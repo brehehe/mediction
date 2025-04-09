@@ -20,27 +20,27 @@
             <div x-show="step === 1" x-transition>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Nama Perusahaan</label>
+                        <label class="block text-sm font-medium text-gray-700">Nama Perusahaan <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="name" placeholder="Contoh: Klinik Sehat Sentosa" autocomplete="organization"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('name') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Slug URL</label>
                         <input type="text" wire:model.defer="slug" placeholder="contoh: klinik-sehat" autocomplete="off"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('slug') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Email Resmi</label>
                         <input type="email" wire:model.defer="email" placeholder="contoh: info@klinik.com" autocomplete="email"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('email') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Telepon</label>
                         <input type="text" wire:model.defer="phone" placeholder="contoh: 08123456789" autocomplete="tel"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('phone') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -59,18 +59,18 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Alamat</label>
                         <input type="text" wire:model.defer="address" placeholder="contoh: Jl. Kesehatan No. 10" autocomplete="street-address"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('address') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Kota</label>
                         <input type="text" wire:model.defer="city" placeholder="contoh: Jakarta" autocomplete="address-level2"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Provinsi</label>
                         <input type="text" wire:model.defer="state" placeholder="contoh: DKI Jakarta" autocomplete="address-level1"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                 </div>
                 <div class="flex justify-between mt-4">
@@ -84,20 +84,19 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Kode Pos</label>
                         <input type="text" wire:model.defer="postal_code" placeholder="contoh: 12345" autocomplete="postal-code"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Negara</label>
                         <input type="text" wire:model.defer="country" placeholder="contoh: Indonesia" autocomplete="country-name"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Logo Perusahaan</label>
                         <input type="file" wire:model="logo"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('logo') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
 
-                        <!-- Optional: Preview -->
                         @if ($logo)
                             <div class="mt-2">
                                 <span class="text-sm text-gray-600">Preview:</span><br>
@@ -108,22 +107,22 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">NPWP / Tax ID</label>
                         <input type="text" wire:model.defer="tax_id" placeholder="contoh: 01.234.567.8-901.000" autocomplete="off"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">No. Registrasi</label>
                         <input type="text" wire:model.defer="registration_number" placeholder="contoh: 987654321" autocomplete="off"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Industri</label>
                         <input type="text" wire:model.defer="industry" placeholder="contoh: Kesehatan / Medis" autocomplete="off"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700">Deskripsi Perusahaan</label>
                         <textarea wire:model.defer="description" rows="3" placeholder="Deskripsikan layanan atau visi klinik Anda..."
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg"></textarea>
+                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required></textarea>
                     </div>
                 </div>
                 <div class="flex justify-between mt-4">
@@ -132,6 +131,7 @@
                 </div>
             </div>
         </form>
+
 
         <p class="mt-6 text-center text-sm text-gray-600">Sudah punya akun? <a href="/login" class="text-teal-600 hover:underline font-medium">Masuk Sekarang</a></p>
     </div>
