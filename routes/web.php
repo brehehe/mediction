@@ -20,3 +20,11 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::group(['namespace' => 'App\Livewire\Auth'], function () {
+    // Add your routes here
+    Route::get('login', 'Login\AuthLoginIndex')->name('login');
+    Route::get('register', 'Register\AuthRegisterIndex')->name('register');
+});
+
+Route::prefix('admin')->group(function () {});
