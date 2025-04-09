@@ -20,3 +20,14 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::get('/admin/dashboard', function () {
+    return view('content.dashboard.dashboard');
+})->name('admin.dashboard');;
+
+
+
+
+Route::get('/login', function () {
+    return view('content.auth.login_admin');
+})->name('login');
