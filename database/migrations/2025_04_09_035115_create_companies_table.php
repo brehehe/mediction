@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary(); // UUID primary key
+            $table->foreignUuid('company_id')->nullable(); // parent perusahan
             $table->char('code', 6); // Kode perusahaan
             $table->string('name'); // Nama perusahaan
             $table->string('email'); // Email resmi
@@ -36,8 +37,8 @@ return new class extends Migration
             // Status dan timestamps
             $table->boolean('is_active')->default(true);
             $table->boolean('is_central')->default(false);
-            $table->softDeletes();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

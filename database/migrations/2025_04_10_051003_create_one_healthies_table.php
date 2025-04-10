@@ -11,13 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('one_healties', function (Blueprint $table) {
+        Schema::create('one_healthies', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('company_id');
             $table->longText('organization_id')->nullable();
             $table->longText('client_id')->nullable();
             $table->longText('client_secret')->nullable();
-            $table->foreignUuid('company_id');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -26,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('one_healties');
+        Schema::dropIfExists('one_healthies');
     }
 };
