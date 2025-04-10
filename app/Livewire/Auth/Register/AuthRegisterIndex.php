@@ -106,7 +106,7 @@ class AuthRegisterIndex extends Component
     public function render()
     {
         return view('livewire.auth.register.auth-register-index')
-            ->extends('layouts.auth.app')
+            ->extends('layout.auth.app')
             ->section('content');
     }
 }

@@ -35,7 +35,9 @@ return new class extends Migration
 
             // Status dan timestamps
             $table->boolean('is_active')->default(true);
+            $table->timestamp('expires_at')->nullable(); // <-- Add expiration timestamp
             $table->boolean('is_central')->default(false);
+
             $table->softDeletes();
             $table->timestamps();
         });
