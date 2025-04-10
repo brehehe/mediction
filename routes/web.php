@@ -23,8 +23,20 @@ require __DIR__.'/auth.php';
 
 Route::get('/admin/dashboard', function () {
     return view('content.dashboard.dashboard');
-})->name('admin.dashboard');;
+})->name('admin.dashboard');
 
-Route::get('/login', function () {
+Route::get('/login_admin', function () {
     return view('content.auth.login_admin');
-})->name('login');
+})->name('login.admin');
+
+Route::get('/login_register', function () {
+    return view('content.auth.login_register');
+})->name('login.register');
+
+Route::group(['namespace' => 'App\Livewire\Auth'], function () {
+    // Add your routes here
+    Route::get('login', 'Login\AuthLoginIndex')->name('login');
+    Route::get('register', 'Register\AuthRegisterIndex')->name('register');
+});
+
+Route::prefix('admin')->group(function () {});

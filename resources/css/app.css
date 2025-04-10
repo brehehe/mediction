@@ -66,3 +66,65 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+.input-style {
+    width: 100%;
+    padding: 0.5rem 2.5rem 0.5rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    outline: none;
+}
+.input-style:focus {
+    border-color: #3b82f6; /* blue-500 */
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.btn-primary {
+    @apply bg-[#1E3A8A] text-white px-4 py-2.5 rounded-xl shadow hover:shadow-md transition;
+}
+
+.btn-secondary {
+    @apply bg-gray-300 text-gray-700 px-4 py-2.5 rounded-xl;
+}
+
+.btn-submit {
+    @apply bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1E3A8A] text-white font-semibold py-2.5 px-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl relative;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: linear-gradient(135deg, #c3d4ec 0%, #e8f0f9 100%);
+}
+
+/* Transition for password icon */
+.eye-icon {
+    transition: all 0.2s ease;
+}
+
+.eye-icon-show path {
+    transition: all 0.2s ease;
+}
+
+.eye-icon-show.hidden-password .eye-line {
+    opacity: 1;
+}
+
+.eye-icon-show.visible-password .eye-line {
+    opacity: 0;
+}

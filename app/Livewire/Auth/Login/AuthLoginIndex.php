@@ -9,26 +9,53 @@ class AuthLoginIndex extends Component
 {
     // use LivewireAlert;
 
+    public $code;
+
+    public $captchaCode;
+
+    public $captchaInput;
+
     public $email;
 
     public $password;
+
+    public function mount()
+    {
+        $this->generateCaptcha();
+    }
+
+    public function generateCaptcha()
+    {
+        $this->captchaCode = collect(str_split('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'))
+            ->shuffle()
+            ->take(6)
+            ->implode('');
+    }
 
     public $remember = false;
 
     public function rules()
     {
         return [
+            'code' => 'required',
             'email' => 'required|email',
             'password' => 'required',
+            'captchaInput' => ['required', function ($attribute, $value, $fail) {
+                if ($value !== $this->captchaCode) {
+                    $fail('Kode captcha tidak sesuai.');
+                }
+            }],
         ];
     }
 
     public function messages()
     {
         return [
+            'code.required' => 'Kode wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Email tidak valid.',
             'password.required' => 'Password wajib diisi.',
+            'captchaInput.required' => 'Captcha wajib diisi.',
         ];
     }
 

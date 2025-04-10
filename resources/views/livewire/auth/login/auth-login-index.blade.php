@@ -1,65 +1,135 @@
-<div class="min-h-screen flex items-center justify-center px-4 bg-gradient-to-tr from-blue-50 to-white">
-    <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-blue-100">
+<div class="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+    <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-md p-6 relative overflow-hidden">
+        <!-- Header Bar -->
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1E3A8A] to-[#C3D4EC]"></div>
+
+        <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
-            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl font-bold">
-                🏥
-            </div>
-            <h1 class="text-2xl font-semibold text-blue-700 mt-4">Selamat Datang Kembali</h1>
-            <p class="text-sm text-gray-500">Masuk ke akun klinik Anda</p>
+            <img src="{{ Vite::asset('resources/img/logo_m.png') }}" alt="Logo Mediction" class="h-12 drop-shadow-md mb-4">
+            <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
+            <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
         </div>
 
-        @if (session()->has('error'))
-            <div class="bg-red-100 text-red-700 p-2 rounded mb-4 text-sm">
-                {{ session('error') }}
-            </div>
-        @endif
+        <!-- Login Form -->
+        <!-- Form Login -->
+        <form wire:submit.prevent="login" id="loginForm" class="space-y-4">
+            @csrf
 
-        <form wire:submit.prevent="login" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
-                <input type="email" wire:model.defer="email" placeholder="you@example.com" class="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
-                @error('email') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-            </div>
-            <div x-data="{ showPassword: false }">
-                <label class="block text-sm font-medium text-gray-700">Password <span class="text-red-500">*</span></label>
+            <!-- Login Key -->
+            <div class="group">
                 <div class="relative">
-                    <input
-                        :type="showPassword ? 'text' : 'password'"
-                        wire:model.defer="password"
-                        placeholder="••••••••"
-                        class="w-full mt-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 pr-10"
-                    >
-                    <button
-                        type="button"
-                        @click="showPassword = !showPassword"
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-500"
-                    >
-                        <svg x-show="!showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    <input type="text" name="code"
+                        class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
+                        placeholder="Login Key" wire:model='code'>
+                    <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                            </path>
                         </svg>
-                        <svg x-show="showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                    </div>
+                </div>
+                @error('code')
+                    <span class="text-sm text-red-500">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Email -->
+            <div>
+                <div class="relative">
+                    <input type="text" name="email"
+                        class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
+                        placeholder="Email">
+                    <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                </div>
+                @error('email')
+                    <span class="text-sm text-red-500">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Password dengan Toggle -->
+            <div x-data="{ showPassword: false }">
+                <div class="relative">
+                    <input :type="showPassword ? 'text' : 'password'" name="password" wire:model="password"
+                        class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
+                        placeholder="kata sandi">
+                    <button type="button" @click="showPassword = !showPassword"
+                        class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none transition-colors duration-200">
+                        <svg class="w-5 h-5 eye-icon-show"
+                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            <path class="eye-line" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 3l18 18" :style="showPassword ? 'opacity: 0' : 'opacity: 1'" />
                         </svg>
                     </button>
                 </div>
-                @error('password') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                @error('password')
+                    <span class="text-sm text-red-500">{{ $message }}</span>
+                @enderror
             </div>
-            <button
-                type="submit"
-                wire:loading.attr="disabled"
-                class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-semibold transition duration-200 relative"
-            >
-                <span wire:loading.remove>Masuk</span>
-                <span wire:loading>
-                    <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                </span>
+
+            <!-- Captcha -->
+            <div>
+                <div class="flex gap-3">
+                    <!-- Input Captcha -->
+                    <input type="text" name="captcha" wire:model='captchaInput'
+                        class="input-style flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
+                        placeholder="Captcha">
+
+                    <!-- Captcha Display with Refresh -->
+                    <div class="flex items-center px-3 py-2 border border-[#1E3A8A]/30 rounded-xl bg-white shadow-sm">
+                        @foreach (str_split($captchaCode) as $char)
+                            <span class="text-[#1E3A8A] font-bold tracking-wider select-none"
+                                oncontextmenu="return false" onselectstart="return false">{{ $char }}</span>
+                        @endforeach
+                    </div>
+                </div>
+                @error('captchaInput')
+                    <span class="text-sm text-red-500">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Ingat Saya -->
+            <div class="flex items-center justify-between">
+                <label class="flex items-center">
+                    <input type="checkbox" name="remember"
+                        class="rounded border-gray-300 text-[#1E3A8A] focus:ring-[#1E3A8A]/20" wire:model='remember'>
+                    <span class="ml-2 text-sm text-gray-600">Ingat saya</span>
+                </label>
+                <a href="#" class="text-sm text-[#1E3A8A] hover:text-[#2563EB] transition-colors">Lupa kata
+                    sandi?</a>
+            </div>
+
+            <!-- Tombol Login -->
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1E3A8A] text-white font-semibold py-2.5 px-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl mt-2">
+                Masuk
             </button>
+
+            <!-- Tombol ke Register -->
+            <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">
+                    Belum punya akun?
+                    <a href="{{ route('register') }}" class="text-[#1E3A8A] hover:underline font-semibold">Daftar di
+                        sini</a>
+                </p>
+            </div>
         </form>
 
-        <p class="mt-6 text-center text-sm text-gray-600">Belum punya akun? <a href="/register" class="text-blue-600 hover:underline font-medium">Daftar Sekarang</a></p>
+
+        <!-- Footer -->
+        <div class="mt-6 text-center text-xs text-gray-500">
+            <p>© 2024 Mediction. All rights reserved.</p>
+            <p class="mt-0.5">Secure login • Admin Portal</p>
+        </div>
     </div>
 </div>
