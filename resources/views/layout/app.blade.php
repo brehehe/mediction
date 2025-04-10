@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pengiriman ke Resto - Pondok Pindang Umak</title>
-    
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -25,12 +25,65 @@
             transition: transform 0.3s ease;
         }
     </style>
+
+
+
+<style>
+    /* Custom scrollbar styles */
+    .overflow-y-auto::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .overflow-y-auto::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .overflow-y-auto::-webkit-scrollbar-thumb {
+        background-color: rgba(30, 58, 138, 0.3);
+        border-radius: 20px;
+    }
+
+    .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(30, 58, 138, 0.5);
+    }
+
+    /* Animation for submenu */
+    .submenu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+
+    .submenu.open {
+        max-height: 500px;
+    }
+
+    /* Submenu indicator rotation */
+    .menu-arrow {
+        transition: transform 0.3s ease;
+    }
+
+    .menu-arrow.rotate {
+        transform: rotate(90deg);
+    }
+    #sidebar {
+    transition: transform 0.3s ease;
+    transform: translateX(0); /* Visible position */
+}
+
+#sidebar.hidden {
+    transform: translateX(-100%); /* Hidden position */
+}
+
+</style>
+
+
 </head>
 <body class="bg-orange-50">
     @include('layout.navbar')
     @include('layout.sidebar')
 
-    <main class="md:ml-64 pt-16">
+    <main id="main-content" class="md:ml-64 pt-16">
         @yield('content')
     </main>
 
@@ -52,7 +105,7 @@
 
                 <div class="p-6">
                     <h3 class="text-lg font-bold text-gray-900 mb-4">Tambah Pengiriman Baru</h3>
-                    
+
                     <form id="deliveryForm" class="space-y-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Resto Tujuan</label>
@@ -77,7 +130,7 @@
                                         <option value="tongkol">Pindang Tongkol</option>
                                         <option value="kembung">Pindang Kembung</option>
                                     </select>
-                                    <input type="number" placeholder="Qty" min="1" 
+                                    <input type="number" placeholder="Qty" min="1"
                                         class="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
                                     <button type="button" onclick="removeProduct(this)" class="text-red-500 hover:text-red-700">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,11 +150,11 @@
                         </div>
 
                         <div class="flex justify-end space-x-3 pt-4">
-                            <button type="button" onclick="closeModal()" 
+                            <button type="button" onclick="closeModal()"
                                 class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
                                 Batal
                             </button>
-                            <button type="submit" 
+                            <button type="submit"
                                 class="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700">
                                 Simpan
                             </button>
@@ -152,5 +205,39 @@
             closeModal();
         });
     </script>
+
+    <script>
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(id);
+            const arrow = document.getElementById(id + '-arrow');
+
+            if (submenu) {
+                submenu.classList.toggle('open');
+            }
+
+            if (arrow) {
+                arrow.classList.toggle('rotate');
+            }
+        }
+    </script>
+
+    <script>
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            var sidebar = document.getElementById('sidebar');
+            var mainContent = document.getElementById('main-content');
+
+            // Toggle sidebar visibility
+            sidebar.classList.toggle('hidden');
+
+            // Adjust margin-left of main content when sidebar is hidden or shown
+            if (sidebar.classList.contains('hidden')) {
+                mainContent.classList.remove('md:ml-64');
+            } else {
+                mainContent.classList.add('md:ml-64');
+            }
+        });
+
+    </script>
+
 </body>
 </html>

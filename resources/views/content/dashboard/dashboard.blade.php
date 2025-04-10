@@ -101,7 +101,7 @@
                             <p class="text-xs text-gray-500">Dr. Sarah Smith</p>
                         </div>
                     </div>
-                    
+
                     <!-- Appointment 2 -->
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div class="flex items-center space-x-3">
@@ -120,7 +120,7 @@
                             <p class="text-xs text-gray-500">Dr. Michael Johnson</p>
                         </div>
                     </div>
-                    
+
                     <!-- Appointment 3 -->
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div class="flex items-center space-x-3">
@@ -139,7 +139,7 @@
                             <p class="text-xs text-gray-500">Dr. Lisa Chen</p>
                         </div>
                     </div>
-                    
+
                     <!-- Appointment 4 -->
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div class="flex items-center space-x-3">
@@ -158,7 +158,7 @@
                             <p class="text-xs text-gray-500">Dr. Robert Lee</p>
                         </div>
                     </div>
-                    
+
                     <!-- Appointment 5 -->
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div class="flex items-center space-x-3">
@@ -231,7 +231,7 @@
                             <p class="text-xs text-gray-500">2 minutes ago</p>
                         </div>
                     </div>
-                    
+
                     <!-- Notification 2 -->
                     <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
                         <div class="bg-blue-100 rounded-full p-2">
@@ -244,7 +244,7 @@
                             <p class="text-xs text-gray-500">15 minutes ago</p>
                         </div>
                     </div>
-                    
+
                     <!-- Notification 3 -->
                     <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
                         <div class="bg-blue-100 rounded-full p-2">
@@ -257,7 +257,7 @@
                             <p class="text-xs text-gray-500">45 minutes ago</p>
                         </div>
                     </div>
-                    
+
                     <!-- Notification 4 -->
                     <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
                         <div class="bg-blue-100 rounded-full p-2">
@@ -275,18 +275,4 @@
         </div>
     </div>
 </div>
-
-<!-- Script for interactivity (minimal for prototype) -->
-<script>
-    // Add any JavaScript needed for the prototype here
-    document.addEventListener('DOMContentLoaded', function() {
-        // Make quick action buttons clickable with feedback
-        const actionButtons = document.querySelectorAll('.grid button');
-        actionButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                alert('This feature would open in the full application');
-            });
-        });
-    });
-</script>
 @endsection
