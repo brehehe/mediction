@@ -18,7 +18,7 @@
         <form wire:submit.prevent="register" class="space-y-4" x-data="{ step: @entangle('step') }">
 
             <div x-show="step === 1" x-transition>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Nama Perusahaan <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="name" placeholder="Contoh: Klinik Sehat Sentosa" autocomplete="organization"
@@ -26,19 +26,13 @@
                         @error('name') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Slug URL</label>
-                        <input type="text" wire:model.defer="slug" placeholder="contoh: klinik-sehat" autocomplete="off"
-                            class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
-                        @error('slug') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Email Resmi</label>
+                        <label class="block text-sm font-medium text-gray-700">Email Resmi <span class="text-red-500">*</span></label>
                         <input type="email" wire:model.defer="email" placeholder="contoh: info@klinik.com" autocomplete="email"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('email') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Telepon</label>
+                        <label class="block text-sm font-medium text-gray-700">Telepon <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="phone" placeholder="contoh: 08123456789" autocomplete="tel"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('phone') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
@@ -57,20 +51,22 @@
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Alamat</label>
+                        <label class="block text-sm font-medium text-gray-700">Alamat <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="address" placeholder="contoh: Jl. Kesehatan No. 10" autocomplete="street-address"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('address') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Kota</label>
+                        <label class="block text-sm font-medium text-gray-700">Kota <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="city" placeholder="contoh: Jakarta" autocomplete="address-level2"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
+                        @error('city') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Provinsi</label>
+                        <label class="block text-sm font-medium text-gray-700">Provinsi <span class="text-red-500">*</span></label>
                         <input type="text" wire:model.defer="state" placeholder="contoh: DKI Jakarta" autocomplete="address-level1"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
+                        @error('state') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div class="flex justify-between mt-4">
@@ -92,7 +88,7 @@
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Logo Perusahaan</label>
+                        <label class="block text-sm font-medium text-gray-700">Logo Perusahaan <span class="text-red-500">*</span></label>
                         <input type="file" wire:model="logo"
                             class="w-full mt-1 p-3 border border-gray-300 rounded-lg" required>
                         @error('logo') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
