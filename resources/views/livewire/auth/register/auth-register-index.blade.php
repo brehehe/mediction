@@ -1,11 +1,11 @@
 <!-- resources/views/auth/register.blade.php -->
-<div class="min-h-screen flex items-center justify-center px-4 bg-gradient-to-tr from-teal-50 to-white">
-    <div class="bg-white w-full max-w-2xl p-8 rounded-2xl shadow-xl border border-teal-100">
+<div class="min-h-screen flex items-center justify-center px-4 bg-gradient-to-tr from-blue-50 to-white">
+    <div class="bg-white w-full max-w-2xl p-8 rounded-2xl shadow-xl border border-blue-100">
         <div class="flex flex-col items-center mb-6">
-            <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-3xl font-bold">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl font-bold">
             🏥
             </div>
-            <h1 class="text-2xl font-semibold text-teal-700 mt-4">Buat Akun Klinik</h1>
+            <h1 class="text-2xl font-semibold text-blue-700 mt-4">Buat Akun Klinik</h1>
             <p class="text-sm text-gray-500">Daftar untuk mulai menggunakan layanan klinik</p>
         </div>
 
@@ -39,7 +39,7 @@
                     </div>
                 </div>
                 <div class="flex justify-end mt-4">
-                    <button type="button" wire:click="nextStep" class="bg-teal-500 text-white px-4 py-2 rounded">Lanjut</button>
+                    <button type="button" wire:click="nextStep" class="bg-blue-500 text-white px-4 py-2 rounded">Lanjut</button>
                 </div>
             </div>
 
@@ -71,7 +71,7 @@
                 </div>
                 <div class="flex justify-between mt-4">
                     <button type="button" wire:click="prevStep" class="bg-gray-300 text-gray-700 px-4 py-2 rounded">Kembali</button>
-                    <button type="button" wire:click="nextStep" class="bg-teal-500 text-white px-4 py-2 rounded">Lanjut</button>
+                    <button type="button" wire:click="nextStep" class="bg-blue-500 text-white px-4 py-2 rounded">Lanjut</button>
                 </div>
             </div>
 
@@ -123,12 +123,24 @@
                 </div>
                 <div class="flex justify-between mt-4">
                     <button type="button" wire:click="prevStep" class="bg-gray-300 text-gray-700 px-4 py-2 rounded">Kembali</button>
-                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Daftar</button>
+                    <button
+                        type="submit"
+                        wire:loading.attr="disabled"
+                        class="bg-green-500 text-white px-4 py-2 rounded relative"
+                    >
+                        <span wire:loading.remove>Daftar</span>
+                        <span wire:loading>
+                            <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </span>
+                    </button>
                 </div>
             </div>
         </form>
 
 
-        <p class="mt-6 text-center text-sm text-gray-600">Sudah punya akun? <a href="/login" class="text-teal-600 hover:underline font-medium">Masuk Sekarang</a></p>
+        <p class="mt-6 text-center text-sm text-gray-600">Sudah punya akun? <a href="/login" class="text-blue-600 hover:underline font-medium">Masuk Sekarang</a></p>
     </div>
 </div>
