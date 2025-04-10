@@ -12,7 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('one_healties', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->longText('organization_id')->nullable();
+            $table->longText('client_id')->nullable();
+            $table->longText('client_secret')->nullable();
+            $table->foreignUuid('company_id');
             $table->timestamps();
         });
     }
