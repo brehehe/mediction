@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary(); // UUID primary key
+            $table->char('code', 6); // Kode perusahaan
             $table->string('name'); // Nama perusahaan
-            $table->string('slug')->unique(); // Slug untuk URL
-            $table->string('email')->unique(); // Email resmi
+            $table->string('email'); // Email resmi
             $table->string('phone'); // Telepon
             $table->string('website')->nullable(); // Website
 
