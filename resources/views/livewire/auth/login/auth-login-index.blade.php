@@ -1,6 +1,5 @@
-<div class="min-h-screen flex items-center justify-center p-4 bg-gray-50">
-    <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-md p-6 relative overflow-hidden">
-        <!-- Header Bar -->
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-lg p-6 relative overflow-hidden">
         <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1E3A8A] to-[#C3D4EC]"></div>
 
         <!-- Logo & Welcome -->
@@ -111,7 +110,7 @@
 
             <!-- Tombol Login -->
             <button type="submit"
-                class="w-full bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1E3A8A] text-white font-semibold py-2.5 px-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl mt-2">
+                class="w-full bg-gradient-to-r from-[#1E3A8A] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1E3A8A] text-white font-semibold py-2.5 px-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl mt-2 cursor-pointer">
                 Masuk
             </button>
 

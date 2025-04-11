@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Database\Seeders\Company\CompanySeeder;
-use Faker\Extension\CompanyExtension;
+use Database\Seeders\Service\ServiceSeeder;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -23,7 +23,8 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            CompanySeeder::class
+            ServiceSeeder::class,
+            CompanySeeder::class,
         ]);
     }
 }

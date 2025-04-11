@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth\Register;
 
+use App\Models\Company\Company;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -9,24 +10,44 @@ class AuthRegisterIndex extends Component
 {
     use WithFileUploads;
 
+    // Step management
     public $step = 1;
 
+    // Company information
     public $name;
 
     public $phone;
 
     public $website;
 
+    // PIC
+
+    public $pic_name;
+
+    // public $pic_email;
+
+    public $pic_phone;
+
+    public $pic_position;
+
+    // Address information
     public $address;
 
     public $city;
 
-    public $state;
+    public $province;
+
+    public $district;
+
+    public $sub_district;
 
     public $postal_code;
 
+    public $email_company;
+
     public $country;
 
+    // Company details
     public $logo;
 
     public $tax_id;
@@ -35,6 +56,7 @@ class AuthRegisterIndex extends Component
 
     public $description;
 
+    // Account credentials
     public $email;
 
     public $username;
@@ -50,36 +72,51 @@ class AuthRegisterIndex extends Component
 
     public function nextStep()
     {
-        if ($this->step === 1) {
-            $this->validate([
+
+        $validationRules = [
+            1 => [
+                'address' => 'required|string|max:255',
                 'name' => 'required|string|max:255',
                 'phone' => 'required|string|max:20',
+                'email_company' => 'required|email|unique:companies,email',
                 'website' => 'nullable|string|max:255',
-            ]);
-        } elseif ($this->step === 2) {
-            $this->validate([
-                'address' => 'required|string|max:255',
+            ],
+            2 => [
                 'city' => 'required|string|max:100',
-                'state' => 'required|string|max:100',
+                'province' => 'required|string|max:100',
+                'district' => 'required|string|max:100',
+                'sub_district' => 'required|string|max:100',
                 'postal_code' => 'nullable|string|max:20',
                 'country' => 'nullable|string|max:100',
-            ]);
-        } elseif ($this->step === 3) {
-            $this->validate([
-                'logo' => 'required|image|max:2048',
+            ],
+            3 => [
+                'logo' => 'nullable|image|max:2048',
                 // 'tax_id' => 'required|string|max:50',
                 // 'industry' => 'required|string|max:100',
                 // 'description' => 'required|string|max:1000',
-            ]);
-        } elseif ($this->step === 4) {
-            $this->validate([
+            ],
+            4 => [
+                'pic_name' => 'required|string|max:255',
+                'pic_position' => 'required|string|max:100',
+                // 'pic_email' => 'required|email|max:255',
+                'pic_phone' => 'required|string|max:20',
+            ],
+            5 => [
                 'email' => 'required|email|unique:users,email',
-                'username' => 'required|string|min:4|max:20|unique:users,username',
+                'username' => [
+                    'required',
+                    'string',
+                    'min:4',
+                    'max:20',
+                    'unique:users,username',
+                    'regex:/^\S*$/u', // tidak boleh ada spasi
+                ],
                 'password' => 'required|string|min:8|confirmed',
                 'password_confirmation' => 'required|string|min:8',
-            ]);
-        }
+            ],
+        ];
 
+        $this->validate($validationRules[$this->step]);
         $this->step++;
     }
 
@@ -90,69 +127,131 @@ class AuthRegisterIndex extends Component
 
     public function register()
     {
-        // Validasi akhir sebelum submit
+        // Final validation before submission
         $this->validate([
+            // PIC Information
+            'pic_name' => 'required|string|max:255',
+            'pic_position' => 'required|string|max:100',
+            // 'pic_email' => 'required|email|max:255',
+            'pic_phone' => 'required|string|max:20',
+
+            // Company Information
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
+            'email_company' => 'required|email|unique:companies,email',
             'website' => 'nullable|string|max:255',
 
+            // Address Information
             'address' => 'required|string|max:255',
             'city' => 'required|string|max:100',
-            'state' => 'required|string|max:100',
+            'province' => 'required|string|max:100',
+            'district' => 'required|string|max:100',
+            'sub_district' => 'required|string|max:100',
             'postal_code' => 'nullable|string|max:20',
-            'country' => 'nullable|string|max:100',
+            // 'country' => 'nullable|string|max:100',
 
-            'logo' => 'required|image|max:2048',
+            // Company Details
+            'logo' => 'nullable|image|max:2048',
             // 'tax_id' => 'required|string|max:50',
             // 'industry' => 'required|string|max:100',
             // 'description' => 'required|string|max:1000',
 
+            // Account Credentials
             'email' => 'required|email|unique:users,email',
-            'username' => 'required|string|min:4|max:20|unique:users,username',
+            'username' => [
+                'required',
+                'string',
+                'min:4',
+                'max:20',
+                'unique:users,username',
+                'regex:/^\S*$/u', // tidak boleh ada spasi
+            ],
             'password' => 'required|string|min:8|confirmed',
             'password_confirmation' => 'required|string|min:8',
         ]);
 
-        // Simpan data user (contoh saja)
-        // User::create([...]);
+        Company::create([
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'website' => $this->website,
+            'email_company' => $this->email_company,
 
-        // Reset atau redirect
+            // Address
+            'address' => $this->address,
+            'city' => $this->city,
+            'province' => $this->province,
+            'district' => $this->district,
+            'sub_district' => $this->sub_district,
+            'postal_code' => $this->postal_code,
+            'country' => $this->country,
+
+            // Company Details
+            'logo' => $this->logo->store('company-logos', 'public'),
+            'tax_id' => $this->tax_id,
+            'industry' => $this->industry,
+            'description' => $this->description,
+
+            // PIC Information
+            'pic_name' => $this->pic_name,
+            'pic_position' => $this->pic_position,
+            // 'pic_email' => $this->pic_email,
+            'pic_phone' => $this->pic_phone,
+
+            // Account Information
+            'username' => $this->username,
+            'email' => $this->email,
+            'password' => bcrypt($this->password),
+        ]);
     }
 
     public function messages()
     {
         return [
-            // Step 1
-            'name.required' => 'Nama perusahaan wajib diisi.',
-            'phone.required' => 'Nomor telepon wajib diisi.',
+            // PIC Validation Messages
+            'pic_name.required' => 'Nama PIC wajib diisi.',
+            'pic_name.max' => 'Nama PIC maksimal 255 karakter.',
+            'pic_position.required' => 'Jabatan PIC wajib diisi.',
+            'pic_position.max' => 'Jabatan PIC maksimal 100 karakter.',
+            // 'pic_email.required' => 'Email PIC wajib diisi.',
+            // 'pic_email.email' => 'Format email PIC tidak valid.',
+            // 'pic_email.max' => 'Email PIC maksimal 255 karakter.',
+            'pic_phone.required' => 'Telepon PIC wajib diisi.',
+            'pic_phone.max' => 'Telepon PIC maksimal 20 karakter.',
 
-            // Step 2
+            // Company Information Messages
+            'name.required' => 'Nama Klinik wajib diisi.',
+            'phone.required' => 'Nomor Klinik wajib diisi.',
+            'email_company.required' => 'Email Klinik wajib diisi.',
+            'email_company.email' => 'Format email tidak valid.',
+            'email_company.unique' => 'Email sudah terdaftar.',
+
+            // Address Information Messages
             'address.required' => 'Alamat wajib diisi.',
             'city.required' => 'Kota wajib diisi.',
-            'state.required' => 'Provinsi wajib diisi.',
+            'province.required' => 'Provinsi wajib diisi.',
+            'district.required' => 'Kecamatan wajib diisi.',
+            'sub_district.required' => 'Kelurahan wajib diisi.',
 
-            // Step 3
-            'logo.required' => 'Logo perusahaan wajib diunggah.',
+            // Company Details Messages
+            'logo.required' => 'Logo Klinik wajib diunggah.',
             'logo.image' => 'Logo harus berupa gambar.',
             'logo.max' => 'Ukuran logo maksimal 2MB.',
             'tax_id.required' => 'NPWP / Tax ID wajib diisi.',
             'industry.required' => 'Industri wajib diisi.',
-            'description.required' => 'Deskripsi perusahaan wajib diisi.',
+            'description.required' => 'Deskripsi Klinik wajib diisi.',
 
-            // Step 4
+            // Account Credentials Messages
             'email.required' => 'Email pengguna wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
-
             'username.required' => 'Username wajib diisi.',
             'username.min' => 'Username minimal 4 karakter.',
             'username.max' => 'Username maksimal 20 karakter.',
             'username.unique' => 'Username sudah digunakan.',
-
             'password.required' => 'Password wajib diisi.',
+            'username.regex' => 'Username tidak boleh mengandung spasi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-
             'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
             'password_confirmation.min' => 'Konfirmasi password minimal 8 karakter.',
         ];
