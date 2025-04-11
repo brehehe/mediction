@@ -29,12 +29,14 @@ class AuthController extends BaseController
     public function accessToken()
     {
         $one_healthy = OneHealthy::first();
-        dd($one_healthy, Crypt::decryptString($one_healthy?->organization_id));
+        dd($one_healthy?->organization_id, Crypt::decryptString($one_healthy?->organization_id));
         try {
 
             $response = Http::withUrlParameters([
                 'grant_type' => 'client_credentials'
-            ])->post($this->url .'/oauth2/v1');
+            ])->post($this->url .'/oauth2/v1', [
+                ''
+            ]);
 
         } catch (Exception | Throwable $th) {
             Log::error($th->getMessage());
