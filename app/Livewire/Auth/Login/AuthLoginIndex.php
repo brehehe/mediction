@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth\Login;
 
 use App\Models\Company\Company;
+use Illuminate\Support\Env;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 
@@ -25,6 +26,16 @@ class AuthLoginIndex extends Component
     public function mount()
     {
         $this->generateCaptcha();
+
+
+        if (config('app.env') === 'local') {
+            $this->captchaInput = $this->captchaCode;
+            $this->code = '1Br0ck';
+            $this->username_or_email = 'burningroommediction@gmail.com';
+            $this->password = 12345678;
+
+            $this->login();
+        }
     }
 
     public function generateCaptcha()

@@ -45,6 +45,7 @@ class CompanySeeder extends Seeder
             'is_active' => true,
             'is_central' => true,
             'is_main' => true,
+            'is_lifetime' => true,
             'service_id' => $service->id,
             'expires_at' => true ? null : now()->addDays($service->duration_days),
         ]);
