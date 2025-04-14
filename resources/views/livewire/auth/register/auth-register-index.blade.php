@@ -42,7 +42,7 @@
                 <div class="grid grid-cols-1 gap-4">
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="name"
+                            <input autocomplete="off" type="text" wire:model.defer="name"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Nama Klinik">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -61,7 +61,7 @@
                     <!-- Input Telepon Klinik -->
                     <div class="group">
                         <div class="relative">
-                            <input type="number" wire:model.defer="phone"
+                            <input autocomplete="off" type="number" wire:model.defer="phone"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Telepon Klinik">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -78,7 +78,7 @@
 
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="email_company"
+                            <input autocomplete="off" type="text" wire:model.defer="email_company"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Email Klinik">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -114,7 +114,7 @@
                     <!-- Input Website (opsional) -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="website"
+                            <input autocomplete="off" type="text" wire:model.defer="website"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Website (opsional)">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -139,7 +139,7 @@
                     <!-- Input Provinsi -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="province"
+                            <input autocomplete="off" type="text" wire:model.defer="province"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Provinsi">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -158,7 +158,7 @@
                     <!-- Input Kota -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="city"
+                            <input autocomplete="off" type="text" wire:model.defer="city"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Kota">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -177,7 +177,7 @@
                     <!-- Input Kecamatan -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="district"
+                            <input autocomplete="off" type="text" wire:model.defer="district"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Kecamatan">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -196,7 +196,7 @@
                     <!-- Input Kelurahan -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="sub_district"
+                            <input autocomplete="off" type="text" wire:model.defer="sub_district"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Kelurahan">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -217,7 +217,7 @@
                     <!-- Input Kode Pos -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="postal_code"
+                            <input autocomplete="off" type="text" wire:model.defer="postal_code"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Kode Pos">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -233,7 +233,7 @@
                     <!-- Input Negara -->
                     {{-- <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="country"
+                            <input autocomplete="off" type="text" wire:model.defer="country"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Negara">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -260,8 +260,8 @@
                     <!-- Upload Logo -->
                     <div class="group">
                         <div x-data="{ logoName: '', logoPreview: '' }" class="relative">
-                            <input type="file" wire:model="logo" class="hidden" id="upload-logo"
-                                accept="image/*">
+                            <input autocomplete="off" type="file" wire:model="logo" class="hidden"
+                                id="upload-logo" accept="image/*">
 
                             <label for="upload-logo"
                                 class="inline-flex items-center px-4 py-2 bg-[#1E3A8A] text-white rounded-xl cursor-pointer hover:bg-[#1E3A8A] transition-all">
@@ -290,7 +290,7 @@
                     <!-- Input NPWP / Tax ID -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="tax_id"
+                            <input autocomplete="off" type="text" wire:model.defer="tax_id"
                                 class="input-style w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all"
                                 placeholder="NPWP / Tax ID">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -306,7 +306,7 @@
                     <!-- Input Industri -->
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="industry"
+                            <input autocomplete="off" type="text" wire:model.defer="industry"
                                 class="input-style w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all"
                                 placeholder="Industri">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -336,7 +336,7 @@
                 <div class="grid grid-cols-1 gap-4">
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="pic_name"
+                            <input autocomplete="off" type="text" wire:model.defer="pic_name"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Nama PIC">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -353,7 +353,7 @@
 
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="pic_position"
+                            <input autocomplete="off" type="text" wire:model.defer="pic_position"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Jabatan PIC">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -369,7 +369,7 @@
                     </div>
                     <div class="group">
                         <div class="relative">
-                            <input type="tel" wire:model.defer="pic_phone"
+                            <input autocomplete="off" type="tel" wire:model.defer="pic_phone"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                                 placeholder="Telepon PIC" pattern="[0-9]{10,15}"
                                 title="Masukkan nomor telepon yang valid (10-15 digit)">
@@ -398,7 +398,7 @@
                 <div class="grid grid-cols-1 gap-4">
                     <div class="group">
                         <div class="relative">
-                            <input type="email" wire:model.defer="email"
+                            <input autocomplete="off" type="email" wire:model.defer="email"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white/50 focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all"
                                 placeholder="Email Login">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -416,7 +416,7 @@
 
                     <div class="group">
                         <div class="relative">
-                            <input type="text" wire:model.defer="username"
+                            <input autocomplete="off" type="text" wire:model.defer="username"
                                 class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white/50 focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all"
                                 placeholder="Username">
                             <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">

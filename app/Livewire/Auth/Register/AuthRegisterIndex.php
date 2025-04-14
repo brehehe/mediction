@@ -78,7 +78,7 @@ class AuthRegisterIndex extends Component
                 'address' => 'required|string|max:255',
                 'name' => 'required|string|max:255',
                 'phone' => 'required|string|max:20',
-                'email_company' => 'required|email|unique:companies,email',
+                'email_company' => 'required|email|unique:companies,email_company',
                 'website' => 'nullable|string|max:255',
             ],
             2 => [
@@ -138,7 +138,7 @@ class AuthRegisterIndex extends Component
             // Company Information
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
-            'email_company' => 'required|email|unique:companies,email',
+            'email_company' => 'required|email|unique:companies,email_company',
             'website' => 'nullable|string|max:255',
 
             // Address Information

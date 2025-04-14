@@ -17,7 +17,7 @@
             <!-- Login Key -->
             <div class="group">
                 <div class="relative">
-                    <input type="text" name="code"
+                    <input autocomplete="off" type="text" name="code"
                         class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                         placeholder="Login Key" wire:model='code'>
                     <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
@@ -36,9 +36,9 @@
             <!-- Email -->
             <div>
                 <div class="relative">
-                    <input type="text" name="email"
+                    <input autocomplete="off" type="text" name="username_or_email" wire:model='username_or_email'
                         class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
-                        placeholder="Email">
+                        placeholder="Username or Email">
                     <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -46,7 +46,7 @@
                         </svg>
                     </div>
                 </div>
-                @error('email')
+                @error('username_or_email')
                     <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div>
@@ -80,7 +80,7 @@
             <div>
                 <div class="flex gap-3">
                     <!-- Input Captcha -->
-                    <input type="text" name="captcha" wire:model='captchaInput'
+                    <input autocomplete="off" type="text" name="captcha" wire:model='captchaInput'
                         class="input-style flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
                         placeholder="Captcha">
 
@@ -100,7 +100,7 @@
             <!-- Ingat Saya -->
             <div class="flex items-center justify-between">
                 <label class="flex items-center">
-                    <input type="checkbox" name="remember"
+                    <input autocomplete="off" type="checkbox" name="remember"
                         class="rounded border-gray-300 text-[#1E3A8A] focus:ring-[#1E3A8A]/20" wire:model='remember'>
                     <span class="ml-2 text-sm text-gray-600">Ingat saya</span>
                 </label>

@@ -25,7 +25,7 @@ class CompanySeeder extends Seeder
         $company = Company::create([
             'code' => '1Br0ck', // Str::random(6)
             'name' => 'Burningroom Mediction',
-            'company_email' => 'burningroommediction@gmail.com',
+            'email_company' => 'burningroommediction@gmail.com',
             // 'email' => Factory::create()->email(),
             'phone' => '08'.Factory::create()->numberBetween(100000000, 999999999),
             'website' => Factory::create()->url(),
@@ -67,7 +67,7 @@ class CompanySeeder extends Seeder
         $user = User::create([
             'company_id' => $company->id,
             'name' => $company->pic_name,
-            'email' => $company->company_email,
+            'email' => $company->email_company,
             'username' => strtolower(str_replace(' ', '', $company->pic_name)),
             'password' => bcrypt('12345678'), // Default password, should be changed
             'email_verified_at' => now(),

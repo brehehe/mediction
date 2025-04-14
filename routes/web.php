@@ -7,9 +7,9 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+// Route::view('dashboard', 'dashboard')
+//     ->middleware(['auth', 'verified'])
+//     ->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
@@ -39,4 +39,16 @@ Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     Route::get('register', 'Register\AuthRegisterIndex')->name('register');
 });
 
-Route::prefix('admin')->group(function () {});
+Route::group(['namespace' => 'App\Livewire\Admin'], function () {
+    // Add your routes here
+    // Route::get('register', 'Register\AuthRegisterIndex')->name('register');
+    Route::get('dashboard', 'Dashboard\AdminDashboardIndex')->name('dashboard');
+});
+
+Route::get('logout', function () {
+    auth()->logout();
+
+    return redirect()->route('login');
+})->name('logout');
+
+// Route::prefix('admin')->group(function () {});

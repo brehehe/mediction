@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth\Login;
 
+use App\Models\Company\Company;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 
@@ -15,9 +16,11 @@ class AuthLoginIndex extends Component
 
     public $captchaInput;
 
-    public $email;
+    public $username_or_email;
 
     public $password;
+
+    public $remember = false;
 
     public function mount()
     {
@@ -32,13 +35,11 @@ class AuthLoginIndex extends Component
             ->implode('');
     }
 
-    public $remember = false;
-
     public function rules()
     {
         return [
             'code' => 'required',
-            'email' => 'required|email',
+            'username_or_email' => 'required',
             'password' => 'required',
             'captchaInput' => ['required', function ($attribute, $value, $fail) {
                 if ($value !== $this->captchaCode) {
@@ -52,8 +53,7 @@ class AuthLoginIndex extends Component
     {
         return [
             'code.required' => 'Kode wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Email tidak valid.',
+            'username_or_email.required' => 'Username atau email wajib diisi.',
             'password.required' => 'Password wajib diisi.',
             'captchaInput.required' => 'Captcha wajib diisi.',
         ];
@@ -62,7 +62,32 @@ class AuthLoginIndex extends Component
     public function login()
     {
         $this->validate();
-        if (auth()->attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+
+        $company = Company::where('code', $this->code)->first();
+        if (! $company) {
+            $this->showAlert('Kode perusahaan tidak ditemukan');
+
+            return;
+        }
+
+        // Cek apakah is_main atau sudah expired
+        if (! $company->is_main) {
+            if ($company->expires_at && now()->greaterThan($company->expires_at)) {
+                $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
+
+                return;
+            }
+        }
+
+        $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $credentials = [
+            'company_id' => $company->id,
+            $loginField => $this->username_or_email,
+            'password' => $this->password,
+        ];
+
+        if (auth()->attempt($credentials, $this->remember)) {
             LivewireAlert::title('Berhasil')
                 ->text('Anda berhasil login')
                 ->success()
@@ -71,8 +96,14 @@ class AuthLoginIndex extends Component
 
             return redirect()->intended(route('dashboard'));
         }
+
+        $this->showAlert('Email, username, atau password salah');
+    }
+
+    protected function showAlert($message)
+    {
         LivewireAlert::title('Gagal')
-            ->text('Email atau password salah')
+            ->text($message)
             ->error()
             ->position('top-end')
             ->toast()
@@ -89,9 +120,9 @@ class AuthLoginIndex extends Component
                 'showConfirmButton' => false,
                 'timerProgressBar' => true,
                 'didOpen' => "(toast) => {
-                    const progressBar = toast.querySelector('.swal2-timer-progress-bar');
-                    progressBar.style.backgroundColor = '#dc3545';
-                }",
+                const progressBar = toast.querySelector('.swal2-timer-progress-bar');
+                progressBar.style.backgroundColor = '#dc3545';
+            }",
             ])
             ->show();
     }
