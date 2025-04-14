@@ -47,6 +47,7 @@ return new class extends Migration
             $table->timestamp('expires_at')->nullable(); // <-- Add expiration timestamp
             $table->boolean('is_central')->default(false);
             $table->boolean('is_main')->default(false);
+            $table->boolean('is_lifetime')->default(false);
             $table->timestamps();
             $table->softDeletes();
         });

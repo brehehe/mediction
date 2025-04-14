@@ -18,6 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('username');
             $table->string('password');
+            $table->longText('profile')->nullable();
             $table->foreignUuid('company_id');
             $table->rememberToken();
             $table->timestamps();

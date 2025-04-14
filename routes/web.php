@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Route::get('/', function () {
+//     return view('welcome');
+// })->name('home');
 
 // Route::view('dashboard', 'dashboard')
 //     ->middleware(['auth', 'verified'])
@@ -39,10 +39,8 @@ Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     Route::get('register', 'Register\AuthRegisterIndex')->name('register');
 });
 
-Route::group(['namespace' => 'App\Livewire\Admin'], function () {
-    // Add your routes here
-    // Route::get('register', 'Register\AuthRegisterIndex')->name('register');
-    Route::get('dashboard', 'Dashboard\AdminDashboardIndex')->name('dashboard');
+Route::group(['namespace' => 'App\Livewire\Admin','middleware'=>['auth','verified']], function () {
+    Route::get('/', 'Dashboard\AdminDashboardIndex')->name('dashboard');
 });
 
 Route::get('logout', function () {

@@ -59,10 +59,19 @@ class CompanySeeder extends Seeder
             'status' => 'active',
         ]);
 
-        Role::create([
-            'name' => 'Super Admin',
-            'company_id' => $company->id,
-        ]);
+        $roles = [
+            ['name' => 'Super Admin'],
+            ['name' => 'Dokter'],
+            ['name' => 'Perawat'],
+            ['name' => 'Apoteker'],
+            ['name' => 'Resepsionis'],
+            ['name' => 'Kasir'],
+            ['name' => 'Pasien'], // Tanpa company_id
+        ];
+
+        foreach ($roles as $role) {
+            Role::create($role);
+        }
 
         $user = User::create([
             'company_id' => $company->id,

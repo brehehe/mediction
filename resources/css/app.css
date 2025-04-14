@@ -40,6 +40,7 @@
 }
 
 @layer base {
+
     *,
     ::after,
     ::before,
@@ -71,9 +72,11 @@ select:focus[data-flux-control] {
     0% {
         transform: translateY(0px);
     }
+
     50% {
         transform: translateY(-10px);
     }
+
     100% {
         transform: translateY(0px);
     }
@@ -90,8 +93,10 @@ select:focus[data-flux-control] {
     border-radius: 0.5rem;
     outline: none;
 }
+
 .input-style:focus {
-    border-color: #3b82f6; /* blue-500 */
+    border-color: #3b82f6;
+    /* blue-500 */
     box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
 }
 
@@ -127,4 +132,74 @@ body {
 
 .eye-icon-show.visible-password .eye-line {
     opacity: 0;
+}
+
+
+* {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.delivery-row {
+    transition: all 0.2s ease;
+}
+
+.delivery-row:hover {
+    background-color: rgba(249, 115, 22, 0.05);
+}
+
+.modal {
+    transition: opacity 0.2s ease;
+}
+
+.modal-content {
+    transition: transform 0.3s ease;
+}
+
+/* Custom scrollbar styles */
+.overflow-y-auto::-webkit-scrollbar {
+    width: 5px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+    background-color: rgba(30, 58, 138, 0.3);
+    border-radius: 20px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(30, 58, 138, 0.5);
+}
+
+/* Animation for submenu */
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.submenu.open {
+    max-height: 500px;
+}
+
+/* Submenu indicator rotation */
+.menu-arrow {
+    transition: transform 0.3s ease;
+}
+
+.menu-arrow.rotate {
+    transform: rotate(90deg);
+}
+
+#sidebar {
+    transition: transform 0.3s ease;
+    transform: translateX(0);
+    /* Visible position */
+}
+
+#sidebar.hidden {
+    transform: translateX(-100%);
+    /* Hidden position */
 }
