@@ -203,3 +203,11 @@ body {
     transform: translateX(-100%);
     /* Hidden position */
 }
+
+.pl-4 {
+    padding-left: calc(var(--spacing)*4);
+}
+
+.pl-2 {
+    padding-left: calc(var(--spacing)*2);
+}
