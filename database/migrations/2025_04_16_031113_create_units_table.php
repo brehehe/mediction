@@ -15,7 +15,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name', 255);
             $table->text('description')->nullable();
-            $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->timestamps();
         });

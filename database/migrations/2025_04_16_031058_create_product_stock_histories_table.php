@@ -15,6 +15,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
+            $table->string('code');
+            $table->string('description');
+            $table->foreignUuid('reference')->nullable(); // Referensi (no faktur, no nota, dll)
+            $table->date('date');
             $table->decimal('quantity',15,2);
             $table->enum('type',['in','out'])->default('in');
             $table->decimal('price',15,2);

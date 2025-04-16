@@ -1,37 +1,48 @@
 document.addEventListener('DOMContentLoaded', function() {
-    var sidebar = document.getElementById('sidebar');
-    var mainContent = document.getElementById('main-content');
-    var toggleButton = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const toggleButton = document.getElementById('toggleSidebar');
 
-    var isMobile = window.innerWidth < 768;
+    const isMobile = window.innerWidth < 768;
 
-    // Jika mobile, sembunyikan sidebar tanpa mengubah localStorage
-    if (isMobile) {
-        sidebar.classList.add('hidden');
+    function hideSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebar.classList.remove('translate-x-0');
         mainContent.classList.remove('md:ml-64');
+    }
+
+    function showSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        sidebar.classList.add('translate-x-0');
+        mainContent.classList.add('md:ml-64');
+    }
+
+    // Initial load
+    if (isMobile) {
+        hideSidebar();
     } else {
-        // Cek localStorage dan atur tampilan awal
         if (localStorage.getItem('sidebarHidden') === 'true') {
-            sidebar.classList.add('hidden');
-            mainContent.classList.remove('md:ml-64');
+            hideSidebar();
+        } else {
+            showSidebar();
         }
     }
 
     toggleButton.addEventListener('click', function() {
-        sidebar.classList.toggle('hidden');
-
-        // Simpan status sidebar ke localStorage (hanya untuk desktop)
-        if (!isMobile) {
-            if (sidebar.classList.contains('hidden')) {
-                mainContent.classList.remove('md:ml-64');
-                localStorage.setItem('sidebarHidden', 'true');
-            } else {
-                mainContent.classList.add('md:ml-64');
+        if (sidebar.classList.contains('-translate-x-full')) {
+            showSidebar();
+            if (!isMobile) {
                 localStorage.setItem('sidebarHidden', 'false');
+            }
+        } else {
+            hideSidebar();
+            if (!isMobile) {
+                localStorage.setItem('sidebarHidden', 'true');
             }
         }
     });
 });
+
 
 // Keep track of the currently open submenu
 let currentOpenmenu = null;

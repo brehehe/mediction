@@ -1,5 +1,7 @@
 <!-- Sidebar Container with Flex Structure -->
-<aside class="fixed inset-y-0 left-0 flex flex-col bg-white/80 backdrop-blur-sm w-64 border-r border-gray-100 shadow-lg z-40" id="sidebar">
+<aside id="sidebar" class="fixed inset-y-0 left-0 flex flex-col bg-white/80 backdrop-blur-sm w-64 border-r border-gray-100 shadow-lg z-40 transition-transform duration-300 ease-in-out transform translate-x-0">
+    <!-- Sidebar content -->
+
     <!-- Logo Section -->
     <div class="flex-shrink-0 h-16 flex items-center gap-3 px-6 border-b border-gray-100">
         <div>
@@ -95,123 +97,6 @@
                         <a href="/registration/queue" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('registration/queue') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <span class="w-1.5 h-1.5 {{ request()->is('registration/queue') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             Queue Management
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Medical Records -->
-                <div>
-                    <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg {{ request()->is('medical-records*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('medical-records-menu')">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 mr-3 {{ request()->is('medical-records*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-                                </path>
-                            </svg>
-                            <span>Medical Records</span>
-                        </div>
-                        <svg class="w-4 h-4 menu-arrow {{ request()->is('medical-records*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="medical-records-menu-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
-                            </path>
-                        </svg>
-                    </button>
-                    <div class="submenu pl-8 space-y-1 {{ request()->is('medical-records*') ? 'open' : '' }}" id="medical-records-menu">
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('medical-records/emr') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('medical-records/emr') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            e-Medical Records
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('medical-records/prescriptions') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('medical-records/prescriptions') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Prescriptions
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('medical-records/lab-results') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('medical-records/lab-results') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Lab Results
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Clinical Services -->
-                <div>
-                    <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg {{ request()->is('clinical-services*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('clinical-services-menu')">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 mr-3 {{ request()->is('clinical-services*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
-                                </path>
-                            </svg>
-                            <span>Clinical Services</span>
-                        </div>
-                        <svg class="w-4 h-4 menu-arrow {{ request()->is('clinical-services*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="clinical-services-menu-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
-                            </path>
-                        </svg>
-                    </button>
-                    <div class="submenu pl-8 space-y-1 {{ request()->is('clinical-services*') ? 'open' : '' }}" id="clinical-services-menu">
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/outpatient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('clinical-services/outpatient') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Outpatient Clinic
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/laboratory') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('clinical-services/laboratory') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Laboratory
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/pharmacy') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('clinical-services/pharmacy') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Pharmacy
-                        </a>
-                        <button type="button" class="w-full group flex items-center justify-between px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/special*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('special-services-menu')">
-                            <div class="flex items-center gap-3">
-                                <span class="w-1.5 h-1.5 {{ request()->is('clinical-services/special*') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                                <span>Special Services</span>
-                            </div>
-                            <svg class="w-3 h-3 menu-arrow {{ request()->is('clinical-services/special*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="special-services-menu-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
-                        <div class="submenu pl-6 space-y-1 {{ request()->is('clinical-services/special*') ? 'open' : '' }}" id="special-services-menu">
-                            <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/special/radiology') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                                <span class="w-1 h-1 {{ request()->is('clinical-services/special/radiology') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                                Radiology
-                            </a>
-                            <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('clinical-services/special/physical-therapy') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                                <span class="w-1 h-1 {{ request()->is('clinical-services/special/physical-therapy') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                                Physical Therapy
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Administration -->
-                <div>
-                    <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg {{ request()->is('/adm') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('admin-menu')">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 mr-3 {{ request()->is('admin/adm') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
-                                </path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            <span>Administration</span>
-                        </div>
-                        <svg class="w-4 h-4 menu-arrow {{ request()->is('admin/adm') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="admin-menu-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
-                            </path>
-                        </svg>
-                    </button>
-                    <div class="submenu pl-8 space-y-1 {{ request()->is('admin/adm') ? 'open' : '' }}" id="admin-menu">
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('admin/billing') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('admin/billing') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Billing
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('admin/reports') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('admin/reports') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Reports
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('admin/users') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('admin/users') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            User Management
-                        </a>
-                        <a href="#" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('admin/settings') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 {{ request()->is('admin/settings') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Settings
                         </a>
                     </div>
                 </div>

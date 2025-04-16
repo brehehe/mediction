@@ -83,10 +83,12 @@ class AuthLoginIndex extends Component
 
         // Cek apakah is_main atau sudah expired
         if (! $company->is_main) {
-            if ($company->expires_at && now()->greaterThan($company->expires_at)) {
-                $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
+            if (! $company->is_lifetime) {
+                if ($company->expires_at && now()->greaterThan($company->expires_at)) {
+                    $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
 
-                return;
+                    return;
+                }
             }
         }
 
