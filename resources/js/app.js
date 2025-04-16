@@ -35,15 +35,60 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 // Fungsi toggleSubmenu dibuat global
-window.toggleSubmenu = function(id) {
+// Keep track of the currently open submenu
+let currentOpenSubmenu = null;
+
+window.togglemenu = function(id) {
     const submenu = document.getElementById(id);
     const arrow = document.getElementById(id + '-arrow');
 
+    // Close the currently open submenu if it's not the one being clicked
+    if (currentOpenSubmenu && currentOpenSubmenu !== submenu) {
+        currentOpenSubmenu.classList.remove('open');
+        const currentOpenArrow = document.getElementById(currentOpenSubmenu.id + '-arrow');
+        if (currentOpenArrow) {
+            currentOpenArrow.classList.remove('rotate');
+        }
+    }
+
+    // Toggle the submenu
     if (submenu) {
         submenu.classList.toggle('open');
     }
 
+    // Toggle the arrow
     if (arrow) {
         arrow.classList.toggle('rotate');
     }
+
+    // Update the currently open submenu
+    currentOpenSubmenu = submenu.classList.contains('open') ? submenu : null;
 }
+
+window.toggleSubmenu = function(id) {
+    const submenu = document.getElementById(id);
+    const arrow = document.getElementById(id + '-arrow');
+
+    // Close the currently open submenu if it's not the one being clicked
+    if (currentOpenSubmenu && currentOpenSubmenu !== submenu) {
+        currentOpenSubmenu.classList.remove('open');
+        const currentOpenArrow = document.getElementById(currentOpenSubmenu.id + '-arrow');
+        if (currentOpenArrow) {
+            currentOpenArrow.classList.remove('rotate');
+        }
+    }
+
+    // Toggle the submenu
+    if (submenu) {
+        submenu.classList.toggle('open');
+    }
+
+    // Toggle the arrow
+    if (arrow) {
+        arrow.classList.toggle('rotate');
+    }
+
+    // Update the currently open submenu
+    currentOpenSubmenu = submenu.classList.contains('open') ? submenu : null;
+}
+

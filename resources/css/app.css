@@ -211,3 +211,44 @@ body {
 .pl-2 {
     padding-left: calc(var(--spacing)*2);
 }
+
+.custom-padding {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+}
+
+.p-5 {
+    padding: calc(var(--spacing) * 5);
+}
+
+.p-5 {
+    padding: calc(var(--spacing) * 5);
+}
+
+.p-4 {
+    padding: calc(var(--spacing) * 4);
+}
+
+.p-3 {
+    padding: calc(var(--spacing) * 3);
+}
+
+.p-2 {
+    padding: calc(var(--spacing) * 2);
+}
+
+.submenu {
+    display: none;
+}
+
+.submenu.open {
+    display: block;
+}
+
+.rotate {
+    transform: rotate(90deg);
+    transition: transform 0.2s ease-in-out;
+}
+
+.menu-arrow.rotate {
+    transform: rotate(90deg);
+}
