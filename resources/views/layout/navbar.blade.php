@@ -1,5 +1,5 @@
 <nav class="bg-white/80 backdrop-blur-sm border-b border-gray-100 fixed w-full z-50 shadow-sm">
-    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-full mx-auto">
         <div class="flex justify-between h-16">
             <div class="flex items-center">
                 <button id="toggleSidebar" class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">

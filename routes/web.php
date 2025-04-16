@@ -45,6 +45,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'middleware'=>['auth','verifi
     Route::group(['namespace' => 'Registration', 'prefix'=>'registration'], function () {
         Route::get('/new', 'New\AdminRegistrationNewIndex')->name('registration.new');
         Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('registration.appointments');
+        Route::get('/appointments/upcoming', 'Appointments\Upcoming\AdminRegistrationAppointmentsUpcomingIndex')->name('registration.appointments.upcoming');
+        Route::get('/appointments/history', 'Appointments\Appointment\AdminRegistrationAppointmentsAppointmentIndex')->name('registration.appointments.appointment');
         Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('registration.queue');
     });
 });

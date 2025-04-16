@@ -10,7 +10,7 @@
 
     <!-- Scrollable Menu Section -->
     <div class="flex-1 overflow-y-auto">
-        <div class="p-4">
+        <div class="p-2">
             <nav class="space-y-1">
                 <!-- Dashboard -->
                 <div>
@@ -47,8 +47,8 @@
                         </svg>
                     </button>
 
-                    <div class="submenu pl-2 space-y-1 {{ request()->is('registration*') ? 'open p-1' : '' }}" id="registration-menu">
-                        <a href="/registration/new" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('registration/new') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                    <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('registration*') ? 'open' : '' }}" id="registration-menu">
+                        <a href="/registration/new" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('registration/new') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <span class="w-1.5 h-1.5 {{ request()->is('registration/new') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             New Patient
                         </a>
@@ -66,9 +66,9 @@
                                 </svg>
                             </button>
 
-                            <div class="pl-6 pt-1 space-y-1 submenu {{ request()->is('registration/appointments*') ? 'open' : 'hidden' }}" id="appointments-submenu">
+                            <div class="pl-6 pt-1 space-y-1 submenu {{ request()->is('registration/appointments*') ? 'open' : '' }}" id="appointments-submenu">
                                 <!-- Upcoming Appointments -->
-                                <a href="/registration/appointments/upcoming" class="flex items-center gap-3 px-4 py-2 text-sm rounded-lg transition
+                                <a href="/registration/appointments/upcoming" class="flex items-center gap-3 p-2 text-sm rounded-lg transition
                                    {{ request()->is('registration/appointments/upcoming') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}">
 
                                     <!-- Dot -->
@@ -79,7 +79,7 @@
                                 </a>
 
                                 <!-- Appointment History -->
-                                <a href="/registration/appointments/history" class="flex items-center gap-3 px-4 py-2 text-sm rounded-lg transition
+                                <a href="/registration/appointments/history" class="flex items-center gap-3 p-2 text-sm rounded-lg transition
                                    {{ request()->is('registration/appointments/history') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}">
 
                                     <!-- Dot -->
