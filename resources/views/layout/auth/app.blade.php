@@ -19,28 +19,6 @@
     @stack('scripts')
     @livewireScripts
 
-    <script>
-        // Make sure Alpine.js is loaded via app.js
-        document.addEventListener('alpine:init', () => {
-            // Additional Alpine.js components can be initialized here if needed
-        });
-
-        // For prototype: Login button redirect to dashboard
-        document.addEventListener('DOMContentLoaded', function() {
-            const loginButton = document.getElementById('loginButton');
-
-            loginButton.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                // For prototype, just redirect to dashboard route
-                // In a real app, you would validate and submit the form
-                window.location.href = "{{ route('admin.dashboard') }}";
-
-                // If you prefer using controller, uncomment this:
-                // window.location.href = "/admin/dashboard";
-            });
-        });
-    </script>
 </body>
 
 </html>
