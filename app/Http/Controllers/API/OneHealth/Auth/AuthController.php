@@ -8,6 +8,7 @@ use App\Models\Company\Company;
 use App\Models\Company\OneHealthy;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -28,20 +29,26 @@ class AuthController extends BaseController
 
     public function accessToken()
     {
-        $one_healthy = OneHealthy::first();
-        dd($one_healthy?->organization_id, Crypt::decryptString($one_healthy?->organization_id));
         try {
-
-            $response = Http::withUrlParameters([
-                'grant_type' => 'client_credentials'
-            ])->post($this->url .'/oauth2/v1', [
-                ''
+            $response = Http::asForm()->post($this->url .'/oauth2/v1/accesstoken?grant_type=client_credentials', [
+                'client_id'     => $this->client_id,
+                'client_secret' => $this->client_secret,
             ]);
+
+            if ($response->failed()) {
+                Log::error(json_decode($response->body(), true));
+                Log::error("Ada kesalahan saat Access Token");
+                return $this->sendError("Ada kesalahan saat Access Token");
+            }
 
         } catch (Exception | Throwable $th) {
             Log::error($th->getMessage());
             Log::error("Ada kesalahan saat Access Token");
             return $this->sendError("Ada kesalahan saat Access Token");
         }
+
+        Cache::put('accessToken', json_decode($response->body(), true));
+
+        return $this->sendResponse(json_decode($response->body(), true), "Access Token Successfully");
     }
 }

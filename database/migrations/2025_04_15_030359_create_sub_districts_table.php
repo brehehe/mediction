@@ -11,12 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('regions', function (Blueprint $table) {
+        Schema::create('sub_districts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code');
             $table->string('parent_code')->nullable();
             $table->string('bps_code')->nullable();
-            $table->string('name_code');
+            $table->string('name');
             $table->timestamps();
         });
     }
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('regions');
+        Schema::dropIfExists('sub_districts');
     }
 };
