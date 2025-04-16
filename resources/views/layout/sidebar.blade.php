@@ -140,7 +140,7 @@
                         </a>
                         <a href="/master/product/unit" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('master/product/unit') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <span class="w-1.5 h-1.5 mr-2 {{ request()->is('master/product/unit') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Satun Produk
+                            Satuan Produk
                         </a>
                     </div>
                 </div>

@@ -101,11 +101,10 @@ class AuthLoginIndex extends Component
         ];
 
         if (auth()->attempt($credentials, $this->remember)) {
-            LivewireAlert::title('Berhasil')
-                ->text('Anda berhasil login')
-                ->success()
-                ->position('top-end')
-                ->show();
+            session()->flash('saved', [
+                'title' => 'Login Berhasil!',
+                'text' => 'Anda berhasil login ke sistem!',
+            ]);
 
             return redirect()->intended(route('dashboard'));
         }
