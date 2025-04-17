@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebar.classList.remove('translate-x-0');
         mainContent.classList.remove('ml-64');
         mainContent.classList.add('ml-0');
-        innerMainContent.classList.remove('mr-64');
+        // innerMainContent.classList.remove('mr-64');
     }
 
     function showSidebar() {
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!isMobile()) {
             mainContent.classList.remove('ml-0');
             mainContent.classList.add('ml-64');
-            innerMainContent.classList.add('mr-64');
+            // innerMainContent.classList.add('mr-64');
         }
     }
 

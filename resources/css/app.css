@@ -114,11 +114,24 @@ select:focus[data-flux-control] {
 
 body {
     font-family: "Inter", sans-serif;
-    background: linear-gradient(135deg, #c3d4ec 0%, #e8f0f9 100%);
+    background: #1452fb80;
+    background-image: #1452fb80;
+    background-position-x: initial;
+    background-position-y: initial;
+    background-size: initial;
+    background-repeat: initial;
+    background-attachment: initial;
+    background-origin: initial;
+    background-clip: initial;
+    background-color: initial;
 }
 
 .mr-64 {
     margin-right: calc(var(--spacing) * 64);
+}
+
+.mt-16 {
+    margin-top: calc(var(--spacing) * 16);
 }
 
 /* Transition for password icon */

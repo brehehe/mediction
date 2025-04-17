@@ -11,17 +11,29 @@
     @livewireStyles
 </head>
 
-<body class="bg-orange-50">
+<body class="bg-white">
     @include('layout.navbar')
     @include('layout.sidebar')
 
-    <main id="main-content" class="fixed top-0 left-0 w-full pt-16 transition-all duration-300 ml-64">
-        <div class="main-content transition-all duration-300  mr-64">
-            <div class="min-h-screen p-5 bg-gradient-to-br from-[#F8FAFC] to-[#C3D4EC]/20">
+    <main id="main-content" class="ml-64 h-screen flex flex-col">
+        <!-- Wrapper konten utama dan footer -->
+        <div class="flex flex-col flex-grow mt-16 ">
+
+            <!-- Konten Utama -->
+            <div class="h-full flex-grow p-5">
                 @yield('content')
             </div>
+
+            <!-- Footer -->
+            <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center" style="margin-top: 14px">
+                © 2025 Your Company. All rights reserved.
+            </footer>
+
         </div>
     </main>
+
+
+
     @livewireScripts
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
