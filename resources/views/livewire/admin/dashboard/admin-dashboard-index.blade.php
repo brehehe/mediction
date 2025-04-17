@@ -1,6 +1,5 @@
 @section('title', 'Dashboard')
-<div class="min-h-screen p-6 bg-gradient-to-br from-[#F8FAFC] to-[#C3D4EC]/20">
-    <!-- Welcome Section -->
+<div>
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-[#1E3A8A]">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
         <p class="text-gray-600">Here's what's happening in your clinic today.</p>

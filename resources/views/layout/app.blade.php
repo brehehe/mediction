@@ -26,7 +26,7 @@
 
             <!-- Footer -->
             <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center" style="margin-top: 14px">
-                © 2025 Your Company. All rights reserved.
+                © 2025 Your Mediction. All rights reserved.
             </footer>
 
         </div>
