@@ -10,5 +10,5 @@ class ProductStock extends Model
 {
     //
     use SoftDeletes, HasUuids;
-    protected $quarded = ['id'];
+    protected $guarded = ['id'];
 }

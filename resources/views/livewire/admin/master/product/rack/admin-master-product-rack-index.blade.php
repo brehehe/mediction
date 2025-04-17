@@ -11,7 +11,7 @@
                         <p class="text-gray-600">Kelola produk yang tersedia di toko Anda dengan mudah.</p>
                     </div>
                     <div>
-                        <button wire:click="openModal('exampleModal1')" class="btn btn-primary">
+                        <button wire:click="openModal('modal')" class="btn btn-primary">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
@@ -53,23 +53,31 @@
                                 <th class="w-1 center">No</th>
                                 <th>Nama Rak</th>
                                 <th>Deskripsi</th>
+                                @if (Auth::user()->company->is_main)
+                                    <th>Perusahaan</th>
+                                    <th>Anak Perusahaan</th>
+                                @endif
                                 <th class="w-1 center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($products as $product)
-                                <tr data-id="1">
-                                    <td class="center">1</td>
-                                    <td>Poli Anak</td>
-                                    <td>dr. Andi Wijaya, Sp.A</td>
+                            @forelse ($products as $index => $product)
+                                <tr>
+                                    <td class="center">{{ $products->firstItem() + $index }}</td>
+                                    <td>{{ $product->name }}</td>
+                                    <td>{{ $product->description ?? '-' }}</td>
+                                    @if (Auth::user()->company->is_main)
+                                        <td>{{ $product->company->name }}</td>
+                                        <td>{{ $product->company->company->name ?? 'Pusat' }}</td>
+                                    @endif
                                     <td class="center">
                                         <div class="flex items-center">
-                                            <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" data-id="1">
+                                            <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $product->id }}')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                 </svg>
                                             </button>
-                                            <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" data-id="1">
+                                            <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $product->id }}')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                 </svg>
@@ -79,7 +87,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="no-data">Tidak ada data</td>
+                                    <td colspan="{{ Auth::user()->company->is_main ? 6 : 4 }}" class="no-data">Tidak ada data</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -94,7 +102,7 @@
                         </div>
                         <div>
                             <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                                {{ $products->links('pagination::tailwind') }} <!-- Menampilkan pagination -->
+                                {{ $products->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
                             </nav>
                         </div>
                     </div>

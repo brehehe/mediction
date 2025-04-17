@@ -15,8 +15,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name', 255);
             $table->text('description')->nullable();
-            $table->tinyInteger('normal')->unsigned(); // For values 0-100
-            $table->tinyInteger('recipe')->unsigned(); // For values 0-100
+            $table->tinyInteger('normal')->default(0); // For values 0-100
+            $table->tinyInteger('recipe')->default(0); // For values 0-100
             $table->decimal('price', 10, 2); // 10 digits in total, 2 digits after the decimal
             $table->foreignUuid('company_id');
             $table->softDeletes();

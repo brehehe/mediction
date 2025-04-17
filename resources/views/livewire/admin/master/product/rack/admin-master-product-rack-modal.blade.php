@@ -1,4 +1,4 @@
-<div wire:ignore.self id="exampleModal1" class="fixed inset-0 bg-opacity-50 hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+<div wire:ignore.self id="modal" class="fixed inset-0 bg-opacity-50 hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
@@ -8,22 +8,38 @@
                 </svg>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Rak</h2>
             </div>
-            <button wire:click="closeModal('exampleModal1')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none">
+            <button wire:click="closeModal('modal')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
                 &times;
             </button>
         </div>
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
-            <p>Ini adalah isi dari modal dengan tampilan yang lebih menarik dan bersih.</p>
+            <div class="px-2 py-2 text-gray-600">
+                <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700">Nama Rak <span class="text-red-600">*</span></label>
+                    <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama rak" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    @error('name')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                    <textarea id="description" wire:model.defer="description" rows="3" placeholder="Tambahkan deskripsi rak" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    @error('description')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
         </div>
 
         <!-- Footer -->
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
-            <button wire:click="closeModal('exampleModal1')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition">
+            <button wire:click="closeModal('modal')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
                 Batal
             </button>
-            <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
+            <button wire:click='submit' class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
                 Simpan
             </button>
         </div>

@@ -9,8 +9,6 @@ use Livewire\Component;
 
 class AuthLoginIndex extends Component
 {
-    // use LivewireAlert;
-
     public $code;
 
     public $captchaCode;
@@ -26,7 +24,6 @@ class AuthLoginIndex extends Component
     public function mount()
     {
         $this->generateCaptcha();
-
 
         if (config('app.env') === 'local') {
             $this->captchaInput = $this->captchaCode;

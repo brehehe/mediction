@@ -2,6 +2,7 @@
 
 namespace App\Models\Product;
 
+use App\Models\Company\Company;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -10,5 +11,23 @@ class ProductCategory extends Model
 {
     //
     use SoftDeletes, HasUuids;
-    protected $quarded = ['id'];
+    protected $guarded = ['id'];
+
+    public function scopeSearch($query, $search)
+    {
+        if ($search) {
+            return $query->where('name', 'ilike', '%' . $search . '%')
+                         ->orWhere('description', 'ilike', '%' . $search . '%')
+                         ->orWhere('normal', 'ilike', '%' . $search . '%')
+                         ->orWhere('recipe', 'ilike', '%' . $search . '%')
+                         ->orWhere('price', 'ilike', '%' . $search . '%');
+        }
+
+        return $query;
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
 }
