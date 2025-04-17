@@ -25,7 +25,7 @@
             </div>
 
             <!-- Footer -->
-            <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center" style="margin-top: 14px">
+            <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center">
                 © 2025 Your Mediction. All rights reserved.
             </footer>
 
