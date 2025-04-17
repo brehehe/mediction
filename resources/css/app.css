@@ -117,6 +117,10 @@ body {
     background: linear-gradient(135deg, #c3d4ec 0%, #e8f0f9 100%);
 }
 
+.mr-64 {
+    margin-right: calc(var(--spacing) * 64);
+}
+
 /* Transition for password icon */
 .eye-icon {
     transition: all 0.2s ease;

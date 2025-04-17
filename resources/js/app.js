@@ -1,24 +1,33 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebar');
     const mainContent = document.getElementById('main-content');
+    const innerMainContent = document.querySelector('#main-content .main-content');
     const toggleButton = document.getElementById('toggleSidebar');
 
-    const isMobile = window.innerWidth < 768;
+    function isMobile() {
+        return window.innerWidth < 768;
+    }
 
     function hideSidebar() {
         sidebar.classList.add('-translate-x-full');
         sidebar.classList.remove('translate-x-0');
-        mainContent.classList.remove('md:ml-64');
+        mainContent.classList.remove('ml-64');
+        mainContent.classList.add('ml-0');
+        innerMainContent.classList.remove('mr-64');
     }
 
     function showSidebar() {
         sidebar.classList.remove('-translate-x-full');
         sidebar.classList.add('translate-x-0');
-        mainContent.classList.add('md:ml-64');
+        if (!isMobile()) {
+            mainContent.classList.remove('ml-0');
+            mainContent.classList.add('ml-64');
+            innerMainContent.classList.add('mr-64');
+        }
     }
 
-    // Initial load
-    if (isMobile) {
+    // Initial check
+    if (isMobile()) {
         hideSidebar();
     } else {
         if (localStorage.getItem('sidebarHidden') === 'true') {
@@ -28,20 +37,50 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    toggleButton.addEventListener('click', function() {
-        if (sidebar.classList.contains('-translate-x-full')) {
-            showSidebar();
-            if (!isMobile) {
-                localStorage.setItem('sidebarHidden', 'false');
+    if (toggleButton) {
+        toggleButton.addEventListener('click', function () {
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            if (isHidden) {
+                showSidebar();
+                if (!isMobile()) {
+                    localStorage.setItem('sidebarHidden', 'false');
+                }
+            } else {
+                hideSidebar();
+                if (!isMobile()) {
+                    localStorage.setItem('sidebarHidden', 'true');
+                }
             }
-        } else {
+        });
+    }
+
+    window.addEventListener('resize', function () {
+        if (isMobile()) {
             hideSidebar();
-            if (!isMobile) {
-                localStorage.setItem('sidebarHidden', 'true');
+        } else {
+            if (localStorage.getItem('sidebarHidden') === 'true') {
+                hideSidebar();
+            } else {
+                showSidebar();
             }
         }
     });
 });
+
+
+window.addEventListener('resize', function () {
+    const isMobileNow = window.innerWidth < 768;
+    if (isMobileNow) {
+        hideSidebar();
+    } else {
+        if (localStorage.getItem('sidebarHidden') === 'true') {
+            hideSidebar();
+        } else {
+            showSidebar();
+        }
+    }
+});
+
 
 
 // Keep track of the currently open submenu

@@ -22,7 +22,7 @@ class AdminMasterProductCategoryIndex extends Component
     ];
     public $search = '';
 
-    public $perPage = 10;
+    public $perPage = 5;
     public $data_id;
     public $name;
     public $description;
@@ -43,7 +43,13 @@ class AdminMasterProductCategoryIndex extends Component
     }
 
     // Reset pagination when search changes
-    public function updated()
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // Reset pagination when perPage changes
+    public function updatedPerPage()
     {
         $this->resetPage();
     }
@@ -153,8 +159,9 @@ class AdminMasterProductCategoryIndex extends Component
 
     public function render()
     {
-
-        $products = ProductCategory::search($this->search);
+        $products = ProductCategory::search($this->search)
+        ->select('id','name','description','normal','recipe','price','company_id')
+        ->with('company:id,name');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

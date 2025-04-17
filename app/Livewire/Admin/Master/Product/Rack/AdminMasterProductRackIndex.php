@@ -21,7 +21,7 @@ class AdminMasterProductRackIndex extends Component
     ];
     public $search = '';
 
-    public $perPage = 10;
+    public $perPage = 5;
     public $data_id;
     public $name;
     public $description;
@@ -36,7 +36,13 @@ class AdminMasterProductRackIndex extends Component
     }
 
     // Reset pagination when search changes
-    public function updated()
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // Reset pagination when perPage changes
+    public function updatedPerPage()
     {
         $this->resetPage();
     }
@@ -135,7 +141,9 @@ class AdminMasterProductRackIndex extends Component
 
     public function render()
     {
-        $products = ProductRack::search($this->search);
+        $products = ProductRack::search($this->search)
+        ->select('id','name','description','company_id')
+        ->with('company:id,name');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

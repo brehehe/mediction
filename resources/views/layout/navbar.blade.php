@@ -1,5 +1,5 @@
 <nav class="bg-white/80 backdrop-blur-sm border-b border-gray-100 fixed w-full z-50 shadow-sm">
-    <div class="max-w-full mx-auto  px-2 sm:px-4 lg:px-6">
+    <div class="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
         <div class="flex justify-between h-16">
             <div class="flex items-center">
                 <img src="{{ Vite::asset('resources/img/logo_m.png') }}" alt="Mediction Logo" class="h-10 w-auto mr-2">

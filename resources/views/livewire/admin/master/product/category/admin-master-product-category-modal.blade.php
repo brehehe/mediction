@@ -35,7 +35,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
                         <label for="normal" class="block text-sm font-medium text-gray-700">
-                            Normal <span class="text-red-600">*</span>
+                            Normal
                         </label>
                         <div class="relative mt-1">
                             <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
@@ -50,7 +50,7 @@
 
                     <div>
                         <label for="recipe" class="block text-sm font-medium text-gray-700">
-                            Recipe <span class="text-red-600">*</span>
+                            Recipe
                         </label>
                         <div class="relative mt-1">
                             <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
@@ -65,7 +65,7 @@
                 </div>
                 <div>
                     <label for="price" class="block text-sm font-medium text-gray-700">
-                        Harga Kategori <span class="text-red-600">*</span>
+                        Harga Kategori
                     </label>
                     <div class="relative mt-1">
                         <div class="absolute inset-y-0 left-0 flex items-center p-3 pointer-events-none text-gray-500 text-sm">
