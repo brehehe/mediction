@@ -68,7 +68,7 @@
                                 </svg>
                             </button>
 
-                            <div class="pl-6 pt-1 space-y-1 submenu {{ request()->is('registration/appointments*') ? 'open' : '' }}" id="appointments-submenu">
+                            <div class="pl-4 pt-1 space-y-1 submenu {{ request()->is('registration/appointments*') ? 'open' : '' }}" id="appointments-submenu">
                                 <!-- Upcoming Appointments -->
                                 <a href="/registration/appointments/upcoming" class="flex items-center gap-3 p-2 text-sm rounded-lg transition
                                    {{ request()->is('registration/appointments/upcoming') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}">
