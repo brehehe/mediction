@@ -11,7 +11,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    Tambah Produk
+                    Tambah Rak Produk
                 </button>
             </div>
         </div>
@@ -105,36 +105,3 @@
 
     </div>
 </div>
-@push('scripts')
-    <script>
-        // Dengar event dari Livewire untuk buka modal berdasarkan ID yang dikirimkan
-        window.addEventListener('open-modal', event => {
-            console.log(event.detail[0].id); // Memastikan ID yang dikirim sesuai
-            const modal = document.getElementById(event.detail[0].id);
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        });
-
-
-        // Dengar event dari Livewire untuk tutup modal berdasarkan ID yang dikirimkan
-        window.addEventListener('close-modal', event => {
-            const modal = document.getElementById(event.detail[0].id);
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        });
-
-        // Tutup modal jika klik luar konten
-        document.addEventListener('click', function(e) {
-            const modals = document.querySelectorAll('.modal');
-            modals.forEach(modal => {
-                if (!modal.classList.contains('hidden') && e.target === modal) {
-                    window.livewire.emit('closeModal', modal.id); // Kirim event untuk menutup modal tertentu
-                }
-            });
-        });
-    </script>
-@endpush

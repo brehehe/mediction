@@ -162,3 +162,32 @@ function convertToRupiah(input) {
 
 // Ini penting! Daftarkan ke global scope
 window.convertToRupiah = convertToRupiah;
+
+window.addEventListener('open-modal', event => {
+    console.log(event.detail[0].id); // Memastikan ID yang dikirim sesuai
+    const modal = document.getElementById(event.detail[0].id);
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+});
+
+
+// Dengar event dari Livewire untuk tutup modal berdasarkan ID yang dikirimkan
+window.addEventListener('close-modal', event => {
+    const modal = document.getElementById(event.detail[0].id);
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+});
+
+// Tutup modal jika klik luar konten
+document.addEventListener('click', function(e) {
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if (!modal.classList.contains('hidden') && e.target === modal) {
+            window.livewire.emit('closeModal', modal.id); // Kirim event untuk menutup modal tertentu
+        }
+    });
+});
