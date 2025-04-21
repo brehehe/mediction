@@ -24,4 +24,8 @@ class Company extends Model
     {
         return $this->hasOne(OneHealthy::class, 'company_id', 'id');
     }
+
+    public function company () {
+        return $this->hasOne(Company::class, 'company_id', 'id');
+    }
 }

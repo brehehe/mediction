@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('purchase_orders', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('user_id');
+            $table->foreignUuid('supplier_id');
+            $table->foreignUuid('branch_id')->nullable();
+            $table->string('status')->default('draft');
+            $table->decimal('price', 10, 2);
+            $table->decimal('discount', 10, 2);
+            $table->decimal('grant_total', 10, 2);
+            $table->longText('note')->nullable();
+            $table->foreignUuid('company_id');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('purchase_orders');
+    }
+};

@@ -12,6 +12,7 @@
         "php": "^8.2",
         "guzzlehttp/guzzle": "^7.9",
         "jantinnerezo/livewire-alert": "^4.0",
+        "laravel-lang/lang": "^15.19",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
@@ -34,7 +35,11 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+     "files": [
+        "app/Helpers/AlertHelper.php",
+        "app/Helpers/FormatHelper.php"
+    ]
     },
     "autoload-dev": {
         "psr-4": {

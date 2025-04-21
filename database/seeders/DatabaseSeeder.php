@@ -12,6 +12,8 @@ use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
 use Database\Seeders\Service\ServiceSeeder;
+use Database\Seeders\Type\TypeSeeder;
+use Database\Seeders\Unit\UnitSeeder;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,13 +24,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
         $this->call([
             ServiceSeeder::class,
             CompanySeeder::class,
@@ -40,6 +35,8 @@ class DatabaseSeeder extends Seeder
             ContactRelationshipSeeder::class,
             ContactPointSystemSeeder::class,
             ContactPointUseSeeder::class,
+            UnitSeeder::class,
+            TypeSeeder::class,
         ]);
     }
 }

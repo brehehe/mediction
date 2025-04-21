@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Company;
 
+use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyServiceHistory;
 use App\Models\Service\Service;
@@ -89,6 +90,11 @@ class CompanySeeder extends Seeder
             'organization_id' => Crypt::encryptString(config('app.one_health.organization_id')),
             'client_id' => Crypt::encryptString(config('app.one_health.client_id')),
             'client_secret' => Crypt::encryptString(config('app.one_health.client_secret')),
+        ]);
+
+        Branch::create([
+            'company_id' => $company->id,
+            'name' => 'Pusat',
         ]);
     }
 }

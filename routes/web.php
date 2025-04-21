@@ -3,14 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-// Route::get('/', function () {
-//     return view('welcome');
-// })->name('home');
-
-// Route::view('dashboard', 'dashboard')
-//     ->middleware(['auth', 'verified'])
-//     ->name('dashboard');
-
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
@@ -20,18 +12,6 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
-
-Route::get('/admin/dashboard', function () {
-    return view('content.dashboard.dashboard');
-})->name('admin.dashboard');
-
-Route::get('/login_admin', function () {
-    return view('content.auth.login_admin');
-})->name('login.admin');
-
-Route::get('/login_register', function () {
-    return view('content.auth.login_register');
-})->name('login.register');
 
 Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     // Add your routes here
@@ -47,6 +27,17 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'middleware'=>['auth','verifi
         Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('registration.appointments');
         Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('registration.queue');
     });
+
+    Route::group(['namespace' => 'Master', 'prefix'=>'master'], function () {
+        Route::group(['namespace' => 'Product', 'prefix'=>'product'], function () {
+            Route::get('/detail','Detail\AdminMasterProductDetailIndex')->name('master.product.detail');
+            Route::get('/detail/data','Detail\AdminMasterProductDetailData')->name('master.product.detail.data');
+            Route::get('/category','Category\AdminMasterProductCategoryIndex')->name('master.product.category');
+            Route::get('/factory','Factory\AdminMasterProductFactoryIndex')->name('master.product.factory');
+            Route::get('/rack','Rack\AdminMasterProductRackIndex')->name('master.product.rack');
+            Route::get('/unit','Unit\AdminMasterProductUnitIndex')->name('master.product.unit');
+        });
+    });
 });
 
 Route::get('logout', function () {
@@ -54,5 +45,3 @@ Route::get('logout', function () {
 
     return redirect()->route('login');
 })->name('logout');
-
-// Route::prefix('admin')->group(function () {});

@@ -7,92 +7,42 @@
     <title>@yield('title') | Mediction</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Add Selectize CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/css/selectize.bootstrap5.min.css" integrity="sha512-Ars0BmSwpsUJnWMw+KoUKGKunT7+T8NGK0ORRKj+HT8naZzLSIQoOSIIM3oyaJljgLxFi0xImI5oZkAWEFARSA==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 
-<body class="bg-orange-50">
+<body class="bg-white">
     @include('layout.navbar')
     @include('layout.sidebar')
 
-    <main id="main-content" class="md:ml-64 pt-16">
-        @yield('content')
+    <main id="main-content" class="ml-64 h-screen flex flex-col">
+        <!-- Wrapper konten utama dan footer -->
+        <div class="flex flex-col flex-grow mt-16 ">
+
+            <!-- Konten Utama -->
+            <div class="h-full flex-grow p-5">
+                @yield('content')
+            </div>
+
+            <!-- Footer -->
+            <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center">
+                © 2025 Your Mediction. All rights reserved.
+            </footer>
+
+        </div>
     </main>
 
-    <!-- Add Delivery Modal -->
-    <div id="deliveryModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center">
-            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
+    @livewireScripts
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Add jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-            <div class="modal-content bg-white rounded-xl shadow-xl transform transition-all sm:max-w-lg sm:w-full">
-                <div class="absolute top-0 right-0 pt-4 pr-4">
-                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-500">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="p-6">
-                    <h3 class="text-lg font-bold text-gray-900 mb-4">Tambah Pengiriman Baru</h3>
-
-                    <form id="deliveryForm" class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Resto Tujuan</label>
-                            <select class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                                <option value="">Pilih Resto</option>
-                                <option value="1">Resto Pindang 1</option>
-                                <option value="2">Resto Pindang 2</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Jadwal Pengiriman</label>
-                            <input type="datetime-local" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                        </div>
-
-                        <div id="productList">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Produk</label>
-                            <div class="space-y-2">
-                                <div class="product-item flex items-center gap-2">
-                                    <select class="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                                        <option value="">Pilih Produk</option>
-                                        <option value="tongkol">Pindang Tongkol</option>
-                                        <option value="kembung">Pindang Kembung</option>
-                                    </select>
-                                    <input type="number" placeholder="Qty" min="1" class="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                                    <button type="button" onclick="removeProduct(this)" class="text-red-500 hover:text-red-700">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                            <button type="button" onclick="addProduct()" class="mt-2 text-orange-600 hover:text-orange-800 text-sm">
-                                + Tambah Produk Lain
-                            </button>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Catatan (Opsional)</label>
-                            <textarea rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"></textarea>
-                        </div>
-
-                        <div class="flex justify-end space-x-3 pt-4">
-                            <button type="button" onclick="closeModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
-                                Batal
-                            </button>
-                            <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700">
-                                Simpan
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Add Selectize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/js/selectize.min.js" integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    @stack('scripts')
 </body>
 
 </html>

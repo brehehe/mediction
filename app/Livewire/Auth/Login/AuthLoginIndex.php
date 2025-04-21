@@ -9,8 +9,6 @@ use Livewire\Component;
 
 class AuthLoginIndex extends Component
 {
-    // use LivewireAlert;
-
     public $code;
 
     public $captchaCode;
@@ -26,7 +24,6 @@ class AuthLoginIndex extends Component
     public function mount()
     {
         $this->generateCaptcha();
-
 
         if (config('app.env') === 'local') {
             $this->captchaInput = $this->captchaCode;
@@ -83,10 +80,12 @@ class AuthLoginIndex extends Component
 
         // Cek apakah is_main atau sudah expired
         if (! $company->is_main) {
-            if ($company->expires_at && now()->greaterThan($company->expires_at)) {
-                $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
+            if (! $company->is_lifetime) {
+                if ($company->expires_at && now()->greaterThan($company->expires_at)) {
+                    $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
 
-                return;
+                    return;
+                }
             }
         }
 
@@ -99,11 +98,10 @@ class AuthLoginIndex extends Component
         ];
 
         if (auth()->attempt($credentials, $this->remember)) {
-            LivewireAlert::title('Berhasil')
-                ->text('Anda berhasil login')
-                ->success()
-                ->position('top-end')
-                ->show();
+            session()->flash('saved', [
+                'title' => 'Login Berhasil!',
+                'text' => 'Anda berhasil login ke sistem!',
+            ]);
 
             return redirect()->intended(route('dashboard'));
         }
