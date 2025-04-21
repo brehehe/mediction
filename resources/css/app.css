@@ -480,7 +480,7 @@ input[type=number] {
     /* rounded-md */
     border: 1px solid #d1d5db;
     /* border-gray-300 */
-    padding-block: calc(var(--spacing) * 1.8);
+    padding-block: calc(var(--spacing) * 1.7);
     padding-inline: calc(var(--spacing) * 4);
     padding-inline-start: calc(1rem);
 

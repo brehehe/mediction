@@ -36,42 +36,101 @@
             </div>
 
             <!-- Kategori -->
-            <div>
+            {{-- <div>
                 <label class="block text-sm font-medium text-gray-700">Kategori Produk</label>
                 <select wire:model="product_category_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                     <option value="">-- Pilih Kategori --</option>
+                    @foreach ($productCategorys as $productCategory)
+                        <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                    @endforeach
                 </select>
+            </div> --}}
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Kategori Produk</label>
+                <div wire:key="select-{{ rand() }}">
+                    <!-- Jalur Registrasi -->
+                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        dropdownParent: 'body',
+                        allowClear: true,
+                        plugins: ['clear_button'],
+                        onChange: function(e) {
+                            @this.set('product_category_id', e ? e : '');
+                        }
+                    });" wire:model.live="product_category_id" id="product_category_id">
+                        <option value="">-- Pilih Kategori Produk --</option>
+                        @foreach ($productCategorys as $productCategory)
+                            <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            <!-- Pabrik -->
             <div>
                 <label class="block text-sm font-medium text-gray-700">Pabrik Produk (Opsional)</label>
-                <select wire:model="product_factory_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                    <option value="">-- Pilih Pabrik --</option>
-                </select>
+                <div wire:key="select-{{ rand() }}">
+                    <!-- Jalur Registrasi -->
+                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        dropdownParent: 'body',
+                        allowClear: true,
+                        plugins: ['clear_button'],
+                        onChange: function(e) {
+                            @this.set('product_category_id', e ? e : '');
+                        }
+                    });" wire:model.live="product_category_id" id="product_category_id">
+                        <option value="">-- Pilih Pabrik Produk --</option>
+                        @foreach ($productFactorys as $productFactory)
+                            <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            <!-- Rak -->
             <div>
                 <label class="block text-sm font-medium text-gray-700">Rak Produk</label>
-                <select wire:model="product_rack_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                    <option value="">-- Pilih Rak --</option>
-                </select>
+                <div wire:key="select-{{ rand() }}">
+                    <!-- Jalur Registrasi -->
+                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        dropdownParent: 'body',
+                        allowClear: true,
+                        plugins: ['clear_button'],
+                        onChange: function(e) {
+                            @this.set('product_rack_id', e ? e : '');
+                        }
+                    });" wire:model.live="product_rack_id" id="product_rack_id">
+                        <option value="">-- Pilih Rak Produk --</option>
+                        @foreach ($productRacks as $productRack)
+                            <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <!-- Tipe Produk -->
             <div>
                 <label class="block text-sm font-medium text-gray-700">Tipe Produk</label>
-                <select wire:model="product_type_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                    <option value="">-- Pilih Tipe --</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Tipe Produk</label>
                 <div wire:key="select-{{ rand() }}">
                     <!-- Jalur Registrasi -->
                     <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        dropdownParent: 'body',
+                        allowClear: true,
+                        plugins: ['clear_button'],
+                        onChange: function(e) {
+                            @this.set('product_rack_id', e ? e : '');
+                        }
+                    });" wire:model.live="product_rack_id" id="product_rack_id">
+                        <option value="">-- Pilih Tipe Produk --</option>
+                        @foreach ($productTypes as $productType)
+                            <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            {{-- <div>
+                <label class="block text-sm font-medium text-gray-700">Tipe Produk</label>
+                <div wire:key="select-{{ rand() }}">
+                    <!-- Jalur Registrasi -->
+                    <select wire:model.live="registration_path" id="registration_path" x-data x-ref="input" x-init="$($refs.input).selectize({
                         dropdownParent: 'body',
                         allowClear: true,
                         plugins: ['clear_button'],
@@ -92,7 +151,7 @@
                         <option value="9cbd6e8e-e801-48ab-ab7c-696a744b0db7">Test 456 - Pelanggan</option>
                     </select>
                 </div>
-            </div>
+            </div> --}}
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Deviasi Harga Jual</label>
