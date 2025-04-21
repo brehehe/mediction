@@ -4,11 +4,14 @@ namespace App\Http\Controllers\API\OneHealth\Deployment;
 
 use App\Http\Controllers\API\BaseController;
 use App\Http\Controllers\Controller;
+use App\Models\Master\CodeSystem\Patient\IdentifierUse;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class PatientController extends BaseController
@@ -19,6 +22,46 @@ class PatientController extends BaseController
     public function __construct()
     {
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+    }
+
+    public function createPatient(Request $request)
+    {
+        // dd(json_decode($request->identifier_uses));
+        $data = $request->all();
+
+        $rules = [
+            'identifier_uses'         => ['required', 'array'],
+            'identifier_uses.*.use'   => ['required', Rule::exists('identifier_uses', 'code')],
+            'identifier_uses.*.value' => ['required'],
+
+            'name'         => ['required'],
+            'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
+            'birthDate'    => ['required', 'date'],
+            'deceasedDate' => ['nullable', 'date'],
+
+            'addresses'                         => ['required', 'array'],
+            'addresses.*.use'                   => ['required', Rule::exists('address_uses', 'code')],
+            'addresses.*.city'                  => ['required'],
+            'addresses.*.postalCode'            => ['required'],
+            'addresses.*.extension'             => ['required'],
+            'addresses.*.extension.*.extension' => ['required', 'array'],
+
+            'maritalStatus' => ['required', Rule::exists('marital_statuses', 'display')],
+        ];
+
+        if ($request->has('identifier_uses') && is_string($request->identifier_uses)) {
+            $data['identifier_uses'] = json_decode($request->identifier_uses, true);
+        }
+
+        if ($request->has('addresses') && is_string($request->addresses)) {
+            $data['addresses'] = json_decode($request->addresses, true);
+        }
+
+        $validator = Validator::make($data, $rules);
+
+        if ($validator->fails()) {
+            return $this->sendError('Input tidak sesuai dengan ketentuan.', $validator->errors(), 400);
+        }
     }
 
     public function createdByNIK()

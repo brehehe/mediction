@@ -20,7 +20,8 @@ Route::prefix('/master-data')->group(function() {
 });
 
 Route::prefix('/deployment')->group(function () {
-    Route::get('created-by-nik', [PatientController::class, 'createdByNIK']);
+    Route::post('create-patient', [PatientController::class, 'createPatient']);
+    // Route::get('created-by-nik', [PatientController::class, 'createdByNIK']);
 });
 
 
