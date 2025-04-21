@@ -527,3 +527,7 @@ input[type=number] {
 .selectize-control.plugin-clear_button.single .clear {
     right: calc(0.75rem - 5px + 1.5rem);
 }
+
+.bg-overlay {
+    background-color: #00000073;
+}
