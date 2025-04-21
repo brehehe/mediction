@@ -31,6 +31,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'middleware'=>['auth','verifi
     Route::group(['namespace' => 'Master', 'prefix'=>'master'], function () {
         Route::group(['namespace' => 'Product', 'prefix'=>'product'], function () {
             Route::get('/detail','Detail\AdminMasterProductDetailIndex')->name('master.product.detail');
+            Route::get('/detail/data','Detail\AdminMasterProductDetailData')->name('master.product.detail.data');
             Route::get('/category','Category\AdminMasterProductCategoryIndex')->name('master.product.category');
             Route::get('/factory','Factory\AdminMasterProductFactoryIndex')->name('master.product.factory');
             Route::get('/rack','Rack\AdminMasterProductRackIndex')->name('master.product.rack');
