@@ -24,6 +24,7 @@ return new class extends Migration
             $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment'])->default('manual')->nullable();
             $table->bigInteger('sale_price_deviation')->default(0);
             $table->boolean('is_narcotics')->default(0);
+            $table->boolean('is_use_stock')->default(1);
             $table->integer('medicine_dosage')->default(0);
             $table->string('dosage_unit')->nullable();
             $table->integer('minimun_stock')->default(0);
