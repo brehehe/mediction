@@ -531,3 +531,7 @@ input[type=number] {
 .bg-overlay {
     background-color: #00000073;
 }
+
+.notification-dropdown {
+    width: 400px;
+}

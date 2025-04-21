@@ -15,13 +15,37 @@
                 </div>
 
                 <!-- Notifications -->
-                <button class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
-                        </path>
-                    </svg>
-                    <span class="absolute top-1 right-1 h-4 w-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
-                </button>
+                <div x-data="{ open: false }" class="relative">
+                    <!-- Notifikasi Button -->
+                    <button @click="open = !open" class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-1 right-1 h-4 w-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
+                    </button>
+
+                    <!-- Dropdown Notifikasi -->
+                    <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 notification-dropdown bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                        <div class="p-4 font-semibold text-gray-700 border-b">Notifikasi</div>
+                        <ul class="max-h-60 overflow-y-auto divide-y divide-gray-100">
+                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
+                                <p class="text-sm font-medium text-gray-800">Pengguna baru mendaftar</p>
+                                <span class="text-xs text-gray-500">2 menit yang lalu</span>
+                            </li>
+                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
+                                <p class="text-sm font-medium text-gray-800">Pesanan #1234 telah dikirim</p>
+                                <span class="text-xs text-gray-500">10 menit yang lalu</span>
+                            </li>
+                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
+                                <p class="text-sm font-medium text-gray-800">Server sedang melakukan maintenance</p>
+                                <span class="text-xs text-gray-500">1 jam yang lalu</span>
+                            </li>
+                        </ul>
+                        <div class="text-center p-2 text-sm text-blue-600 hover:underline cursor-pointer">
+                            Lihat semua notifikasi
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Profile Dropdown -->
                 <div x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" class="relative cursor-pointer">
