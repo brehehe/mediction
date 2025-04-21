@@ -31,6 +31,7 @@ class AdminMasterProductDetailData extends Component
     public $reorder_level;
     public $reorder_quantity;
     public $reorder_time;
+    public $is_use_stock;
 
     public $productCategorys = [];
     public $productFactorys = [];
@@ -66,6 +67,30 @@ class AdminMasterProductDetailData extends Component
         $this->productFactorys = ProductFactory::select('id','name')->get()->toArray();
         $this->productRacks = ProductRack::select('id','name')->get()->toArray();
         $this->productTypes = ProductType::select('id','name')->get()->toArray();
+    }
+
+    public function save() {
+        $this->validate([
+            'sku_number' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'product_category_id' => 'required|uuid|exists:product_categories,id',
+            'product_factory_id' => 'nullable|uuid|exists:product_factories,id',
+            'product_rack_id' => 'required|uuid|exists:product_racks,id',
+            'product_type_id' => 'required|uuid|exists:product_types,id',
+            'registration_path' => 'required|in:manual,sales,purchase,consignment',
+            'sale_price_deviation' => 'nullable|integer',
+            'is_narcotics' => 'nullable|boolean',
+            'is_use_stock' => 'nullable|boolean',
+            'medicine_dosage' => 'nullable|integer',
+            'dosage_unit' => 'nullable|string|max:255',
+            'minimun_stock' => 'nullable|integer',
+            'safety_stock' => 'nullable|integer',
+            'maximum_stock' => 'nullable|integer',
+            'reorder_level' => 'nullable|integer',
+            'reorder_quantity' => 'nullable|integer',
+            'reorder_time' => 'nullable|integer',
+        ]);
     }
 
     public function render()
