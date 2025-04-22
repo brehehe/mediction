@@ -25,7 +25,7 @@ class AuthLoginIndex extends Component
     {
         $this->generateCaptcha();
 
-        if (config('app.env') === 'local') {
+        if (config('app.env') === 'local' || config('app.env') === 'development') {
             $this->captchaInput = $this->captchaCode;
             $this->code = '1Br0ck';
             $this->username_or_email = 'burningroommediction@gmail.com';
@@ -103,7 +103,7 @@ class AuthLoginIndex extends Component
                 'text' => 'Anda berhasil login ke sistem!',
             ]);
 
-            return redirect()->intended(route('dashboard'));
+            return redirect()->intended(route('user.dashboard'));
         }
 
         $this->showAlert('Email, username, atau password salah');

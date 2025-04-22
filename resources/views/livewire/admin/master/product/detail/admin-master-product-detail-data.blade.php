@@ -228,29 +228,6 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-
-                <!-- Reorder Info -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Level Pemesanan Ulang <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="reorder_level" placeholder="Contoh: 30" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                    @error('reorder_level')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Jumlah Pemesanan Ulang <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="reorder_quantity" placeholder="Contoh: 50" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                    @error('reorder_quantity')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Waktu Pemesanan Ulang (hari) <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="reorder_time" placeholder="Contoh: 7" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                    @error('reorder_time')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
             </div>
         </div>
     </div>

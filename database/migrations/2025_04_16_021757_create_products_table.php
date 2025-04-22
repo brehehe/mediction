@@ -29,9 +29,6 @@ return new class extends Migration
             $table->integer('minimun_stock')->nullable()->default(0);
             $table->integer('safety_stock')->nullable()->default(0);
             $table->integer('maximum_stock')->nullable()->default(0);
-            $table->integer('reorder_level')->nullable()->default(0);
-            $table->integer('reorder_quantity')->nullable()->default(0);
-            $table->integer('reorder_time')->nullable()->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

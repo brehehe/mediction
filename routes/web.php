@@ -19,24 +19,31 @@ Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     Route::get('register', 'Register\AuthRegisterIndex')->name('register');
 });
 
-Route::group(['namespace' => 'App\Livewire\Admin', 'middleware'=>['auth','verified']], function () {
-    Route::get('/', 'Dashboard\AdminDashboardIndex')->name('dashboard');
+Route::group(['namespace' => 'App\Livewire\Admin', 'prefix'=>'user', 'middleware'=>['auth','verified']], function () {
+    Route::get('/', 'Dashboard\AdminDashboardIndex')->name('user.dashboard');
 
     Route::group(['namespace' => 'Registration', 'prefix'=>'registration'], function () {
-        Route::get('/new', 'New\AdminRegistrationNewIndex')->name('registration.new');
-        Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('registration.appointments');
-        Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('registration.queue');
+        Route::get('/new', 'New\AdminRegistrationNewIndex')->name('user.registration.new');
+        Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('user.registration.appointments');
+        Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('user.registration.queue');
+    });
+
+    Route::group(['namespace' => 'Purchase', 'prefix'=>'purchase'], function () {
+        Route::get('/defecta', 'Defecta\AdminPurchaseDefectaIndex')->name('user.purchase.defecta');
+        Route::get('/mail-order', 'MailOrder\AdminPurchaseMailOrderIndex')->name('user.purchase.mail-order');
     });
 
     Route::group(['namespace' => 'Master', 'prefix'=>'master'], function () {
         Route::group(['namespace' => 'Product', 'prefix'=>'product'], function () {
-            Route::get('/detail','Detail\AdminMasterProductDetailIndex')->name('master.product.detail');
-            Route::get('/detail/data','Detail\AdminMasterProductDetailData')->name('master.product.detail.data');
-            Route::get('/category','Category\AdminMasterProductCategoryIndex')->name('master.product.category');
-            Route::get('/factory','Factory\AdminMasterProductFactoryIndex')->name('master.product.factory');
-            Route::get('/rack','Rack\AdminMasterProductRackIndex')->name('master.product.rack');
-            Route::get('/unit','Unit\AdminMasterProductUnitIndex')->name('master.product.unit');
+            Route::get('/detail','Detail\AdminMasterProductDetailIndex')->name('user.master.product.detail');
+            Route::get('/detail/data','Detail\AdminMasterProductDetailData')->name('user.master.product.detail.data');
+            Route::get('/category','Category\AdminMasterProductCategoryIndex')->name('user.master.product.category');
+            Route::get('/factory','Factory\AdminMasterProductFactoryIndex')->name('user.master.product.factory');
+            Route::get('/rack','Rack\AdminMasterProductRackIndex')->name('user.master.product.rack');
+            Route::get('/unit','Unit\AdminMasterProductUnitIndex')->name('user.master.product.unit');
         });
+        Route::get('/supplier','Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
+        Route::get('/setting','Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });
 });
 

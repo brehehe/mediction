@@ -240,14 +240,18 @@ class RegionController extends BaseController
 
         try {
             $access_token = Cache::get('accessToken');
-            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/sub-districts', [
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/masterdata/v1/sub-districts', [
                 'district_codes' => (string)$request?->district_codes
             ]);
 
             if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
-                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/sub-districts', [
+                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/masterdata/v1/sub-districts', [
                     'district_codes' => (string)$request?->district_codes
                 ]);
             }

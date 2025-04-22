@@ -126,7 +126,7 @@ class AdminMasterProductUnitIndex extends Component
             }
 
             DB::rollBack();
-            Log::error('Product rack not found for deletion', ['id' => $itemId]);
+            Log::error('Product unit not found for deletion', ['id' => $itemId]);
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
 
         } catch (\Exception $e) {

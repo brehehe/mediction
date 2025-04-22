@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_stock_id');
             $table->foreignUuid('product_id');
-            // $table->foreignUuid('branch_id');
+            $table->foreignUuid('branch_id');
             $table->bigInteger('minimum_stock');
             $table->bigInteger('edited_minimum_stock')->nullable();
             $table->enum('status', ['new', 'need-approval', 'rejected', 'submitted'])->default('new');
