@@ -6,7 +6,7 @@ use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 
 class AlertHelper
 {
-    public static function show(string $title, string $text, string $type = 'success', int $timer = 2000)
+    public static function show(string $title, string $text, string $type = 'success', int $timer = 3000)
     {
         $colorMap = [
             'success' => '#28a745',
@@ -46,27 +46,27 @@ class AlertHelper
             ->show();
     }
 
-    public static function success(string $title, string $text, int $timer = 2000)
+    public static function success(string $title, string $text, int $timer = 3000)
     {
         self::show($title, $text, 'success', $timer);
     }
 
-    public static function error(string $title, string $text, int $timer = 2000)
+    public static function error(string $title, string $text, int $timer = 3000)
     {
         self::show($title, $text, 'error', $timer);
     }
 
-    public static function warning(string $title, string $text, int $timer = 2000)
+    public static function warning(string $title, string $text, int $timer = 3000)
     {
         self::show($title, $text, 'warning', $timer);
     }
 
-    public static function info(string $title, string $text, int $timer = 2000)
+    public static function info(string $title, string $text, int $timer = 3000)
     {
         self::show($title, $text, 'info', $timer);
     }
 
-    public static function question(string $title, string $text, int $timer = 2000)
+    public static function question(string $title, string $text, int $timer = 3000)
     {
         self::show($title, $text, 'question', $timer);
     }

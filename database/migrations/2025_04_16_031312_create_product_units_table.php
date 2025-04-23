@@ -18,6 +18,7 @@ return new class extends Migration
             $table->integer('quantity');
             $table->foreignUuid('company_id'); // Add the company_id column
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('value')->comment('Berisi kode atau nomor pasien.');
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
     }
 

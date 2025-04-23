@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignUuid('company_id');
             $table->text('medical_number_record');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

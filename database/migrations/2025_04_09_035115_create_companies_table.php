@@ -50,6 +50,7 @@ return new class extends Migration
             $table->boolean('is_lifetime')->default(false);
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
     }
 

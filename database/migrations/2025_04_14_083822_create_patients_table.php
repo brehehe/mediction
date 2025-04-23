@@ -30,6 +30,7 @@ return new class extends Migration
             $table->string('marital_status')->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes.');
             $table->enum('status', ['active', 'non-active', 'block'])->default('active');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

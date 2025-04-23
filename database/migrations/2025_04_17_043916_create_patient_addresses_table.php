@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('postal_code')->comment('Berisi data kode pos');
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
     }
 

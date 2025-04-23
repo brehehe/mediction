@@ -40,7 +40,6 @@
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -151,9 +150,8 @@ body {
     opacity: 0;
 }
 
-
 * {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .delivery-row {
@@ -222,19 +220,20 @@ body {
 }
 
 .pl-4 {
-    padding-left: calc(var(--spacing)*4);
+    padding-left: calc(var(--spacing) * 4);
 }
 
 .pl-5 {
-    padding-left: calc(var(--spacing)*4);
+    padding-left: calc(var(--spacing) * 4);
 }
 
 .pl-2 {
-    padding-left: calc(var(--spacing)*2);
+    padding-left: calc(var(--spacing) * 2);
 }
 
 .custom-padding {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
+        calc(var(--spacing) * 2) calc(var(--spacing) * 4);
 }
 
 .p-5 {
@@ -278,7 +277,8 @@ body {
 .table-container {
     overflow-x: auto;
     border-radius: 0.75rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .table {
@@ -292,11 +292,11 @@ body {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #6B7280;
+    color: #6b7280;
     font-size: 0.75rem;
     padding: 0.75rem 1rem;
     text-align: left;
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .table th.left {
@@ -326,8 +326,8 @@ body {
 .table td {
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
-    color: #1F2937;
-    border-bottom: 1px solid #F3F4F6;
+    color: #1f2937;
+    border-bottom: 1px solid #f3f4f6;
 }
 
 .table tbody tr:hover {
@@ -345,14 +345,14 @@ body {
     font-size: 0.875rem;
     line-height: 1.25rem;
     border-radius: 0.5rem;
-    border: 1px solid #D1D5DB;
-    background-color: #FFFFFF;
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
     transition: all 200ms;
 }
 
 .form-control:focus {
     outline: none;
-    border-color: #1E3A8A;
+    border-color: #1e3a8a;
     box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
 }
 
@@ -375,7 +375,7 @@ body {
 }
 
 .btn-primary {
-    background-color: #1E3A8A;
+    background-color: #1e3a8a;
     color: white;
     border: none;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
@@ -388,12 +388,12 @@ body {
 .btn-secondary {
     background-color: white;
     color: #374151;
-    border: 1px solid #D1D5DB;
+    border: 1px solid #d1d5db;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
 .btn-secondary:hover {
-    background-color: #F3F4F6;
+    background-color: #f3f4f6;
 }
 
 .btn-icon {
@@ -412,23 +412,23 @@ body {
 }
 
 .badge-blue {
-    background-color: #EBF5FF;
-    color: #1E40AF;
+    background-color: #ebf5ff;
+    color: #1e40af;
 }
 
 .badge-green {
-    background-color: #ECFDF5;
+    background-color: #ecfdf5;
     color: #047857;
 }
 
 .badge-yellow {
-    background-color: #FFFBEB;
-    color: #B45309;
+    background-color: #fffbeb;
+    color: #b45309;
 }
 
 .badge-red {
-    background-color: #FEF2F2;
-    color: #B91C1C;
+    background-color: #fef2f2;
+    color: #b91c1c;
 }
 
 .no-data {
@@ -455,14 +455,14 @@ body {
     animation: fade-in 0.3s ease-out forwards;
 }
 
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
 /* Untuk Firefox */
-input[type=number] {
+input[type="number"] {
     -moz-appearance: textfield;
 }
 
@@ -484,7 +484,6 @@ input[type=number] {
     padding-inline: calc(var(--spacing) * 4);
     padding-inline-start: calc(1rem);
 
-
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     /* shadow-sm */
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -497,7 +496,6 @@ input[type=number] {
     /* ring-blue-500 */
 }
 
-
 /* Clear button umum */
 .selectize-control.plugin-clear_button .clear {
     text-decoration: none;
@@ -506,9 +504,9 @@ input[type=number] {
     height: 80%;
     width: 25px;
     top: 0;
-    right: calc(.75rem - 5px);
+    right: calc(0.75rem - 5px);
     color: #000;
-    opacity: .4;
+    opacity: 0.4;
     font-weight: 700;
     border: 0;
     cursor: pointer;
@@ -538,4 +536,10 @@ input[type=number] {
 
 .h-100 {
     height: calc(var(--spacing) * 100);
+}
+
+.input-disabled {
+    background-color: #f3f4f6; /* Tailwind's bg-gray-100 */
+    color: #6b7280; /* Tailwind's text-gray-500 */
+    cursor: not-allowed;
 }

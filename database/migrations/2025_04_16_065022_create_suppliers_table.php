@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('sub_district')->nullable();
             $table->foreignUuid('company_id');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

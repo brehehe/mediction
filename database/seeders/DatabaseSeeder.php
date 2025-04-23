@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder;
@@ -11,10 +10,10 @@ use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder;
 use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
+use Database\Seeders\Country\CountrySeeder;
 use Database\Seeders\Region\CitySeeder;
 use Database\Seeders\Region\DistrictSeeder;
 use Database\Seeders\Region\ProvinceSeeder;
-use Database\Seeders\Region\RegionSeeder;
 use Database\Seeders\Region\SubDistrictSeeder;
 use Database\Seeders\Service\ServiceSeeder;
 use Database\Seeders\Type\TypeSeeder;
@@ -36,7 +35,7 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             CompanySeeder::class,
 
-            //Master
+            // Master
             IdentifierUseSeeder::class,
             AdministrativeGenderSeeder::class,
             AddressUseSeeder::class,
@@ -44,11 +43,12 @@ class DatabaseSeeder extends Seeder
             ContactRelationshipSeeder::class,
             ContactPointSystemSeeder::class,
             ContactPointUseSeeder::class,
-            
+
             UnitSeeder::class,
             TypeSeeder::class,
 
             // Region
+            CountrySeeder::class,
             // ProvinceSeeder::class,
             // CitySeeder::class,
             // DistrictSeeder::class,
