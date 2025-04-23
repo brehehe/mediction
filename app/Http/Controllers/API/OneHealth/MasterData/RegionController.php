@@ -58,7 +58,6 @@ class RegionController extends BaseController
             try {
                 DB::beginTransaction();
                     foreach ($data as $key => $value) {
-                        // dd($value);
                         Province::updateOrCreate(
                             [
                                 'code' => $value['code'],

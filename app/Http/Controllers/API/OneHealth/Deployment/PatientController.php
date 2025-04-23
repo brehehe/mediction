@@ -47,6 +47,11 @@ class PatientController extends BaseController
             'addresses.*.extension.*.extension' => ['required', 'array'],
 
             'maritalStatus' => ['required', Rule::exists('marital_statuses', 'display')],
+
+            'contacts'               => ['required', 'array'],
+            'contacts.*.code'        => ['required', Rule::exists('contact_relationships', 'code')],
+            'contacts.*.name.use'    => ['required', Rule::exists('identifier_uses', 'code')],
+            'contacts.*.name.system' => ['required', Rule::exists('contact_point_systems', 'code')],
         ];
 
         if ($request->has('identifier_uses') && is_string($request->identifier_uses)) {
@@ -55,6 +60,10 @@ class PatientController extends BaseController
 
         if ($request->has('addresses') && is_string($request->addresses)) {
             $data['addresses'] = json_decode($request->addresses, true);
+        }
+
+        if ($request->has('contacts') && is_string($request->contacts)) {
+            $data['contacts'] = json_decode($request->contacts, true);
         }
 
         $validator = Validator::make($data, $rules);

@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
             ContactRelationshipSeeder::class,
             ContactPointSystemSeeder::class,
             ContactPointUseSeeder::class,
+            
             UnitSeeder::class,
             TypeSeeder::class,
         ]);
