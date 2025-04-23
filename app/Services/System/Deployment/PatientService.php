@@ -5,6 +5,7 @@ namespace App\Services\System\Deployment;
 use Exception;
 use Throwable;
 use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,8 @@ class PatientService
 {
     public function createPatient($body)
     {
+        dd($body['identifier_uses'][0]['use']);
+
         try {
             DB::beginTransaction();
                 $user =  User::create([
@@ -27,7 +30,13 @@ class PatientService
                 $user->assignRole('Pasien');
 
                 foreach ($body['identifier_uses'] as $key => $identifier_use) {
-                    
+                    dd($identifier_use);
+                    if ($key == 0) {
+                        $user->patient()->create([
+                            'identity_card' => Crypt::encryptString($identifier_use['use']),
+                            'identity_card' => Crypt::encryptString($identifier_use['use']),
+                        ]);
+                    }
                 }
 
 

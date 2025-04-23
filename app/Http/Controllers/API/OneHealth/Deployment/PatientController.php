@@ -41,10 +41,11 @@ class PatientController extends BaseController
             'identifier_uses.*.value' => ['required'],
 
             'name'         => ['required'],
-            // 'email'        => ['nullable', 'email'],
+            'email'        => ['nullable', 'email'],
             'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
             'birthDate'    => ['required', 'date'],
             'deceasedDate' => ['nullable', 'date'],
+            'blood_group'  => ['nullable'],
 
             'addresses'                         => ['required', 'array'],
             'addresses.*.use'                   => ['required', Rule::exists('address_uses', 'code')],
