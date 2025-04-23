@@ -2,32 +2,38 @@
 
 namespace App\Http\Controllers\API\OneHealth\Deployment;
 
-use App\Http\Controllers\API\BaseController;
-use App\Http\Controllers\Controller;
-use App\Models\Master\CodeSystem\Patient\IdentifierUse;
 use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Throwable;
+use App\Models\User;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\API\BaseController;
+use App\Models\Master\CodeSystem\Patient\IdentifierUse;
+use App\Services\System\Deployment\PatientService as System_PatientService;
+use App\Services\OneHealth\Deployment\PatientService as OneHealth_PatientService;
 
 class PatientController extends BaseController
 {
     //
-    public $url;
+    public $url, $oneHealthPatientService, $systemPatientService;
 
     public function __construct()
     {
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+        $this->oneHealthPatientService = new OneHealth_PatientService();
+        $this->systemPatientService = new System_PatientService();
     }
 
     public function createPatient(Request $request)
     {
-        // dd(json_decode($request->identifier_uses));
-        $data = $request->all();
+        $body = $request->all();
 
         $rules = [
             'identifier_uses'         => ['required', 'array'],
@@ -35,6 +41,7 @@ class PatientController extends BaseController
             'identifier_uses.*.value' => ['required'],
 
             'name'         => ['required'],
+            'email'         => ['nullable', 'email'],
             'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
             'birthDate'    => ['required', 'date'],
             'deceasedDate' => ['nullable', 'date'],
@@ -51,25 +58,44 @@ class PatientController extends BaseController
             'contacts'               => ['required', 'array'],
             'contacts.*.code'        => ['required', Rule::exists('contact_relationships', 'code')],
             'contacts.*.name.use'    => ['required', Rule::exists('identifier_uses', 'code')],
-            'contacts.*.name.system' => ['required', Rule::exists('contact_point_systems', 'code')],
+            'contacts.*.telecom.*.system' => ['required', Rule::exists('contact_point_systems', 'code')],
+            'contacts.*.telecom.*.use' => ['required', Rule::exists('contact_point_uses', 'code')],
         ];
 
         if ($request->has('identifier_uses') && is_string($request->identifier_uses)) {
-            $data['identifier_uses'] = json_decode($request->identifier_uses, true);
+            $body['identifier_uses'] = json_decode($request->identifier_uses, true);
         }
 
         if ($request->has('addresses') && is_string($request->addresses)) {
-            $data['addresses'] = json_decode($request->addresses, true);
+            $body['addresses'] = json_decode($request->addresses, true);
         }
 
         if ($request->has('contacts') && is_string($request->contacts)) {
-            $data['contacts'] = json_decode($request->contacts, true);
+            $body['contacts'] = json_decode($request->contacts, true);
         }
 
-        $validator = Validator::make($data, $rules);
+        $validator = Validator::make($body, $rules);
 
         if ($validator->fails()) {
-            return $this->sendError('Input tidak sesuai dengan ketentuan.', $validator->errors(), 400);
+            return $this->sendError("Input tidak sesuai dengan ketentuan.". json_encode($body) , $validator->errors(), 400);
+        }
+
+        $unique_email = User::where('email', Str::lower($request->email))->first();
+
+        if ($unique_email) {
+            return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
+        }
+
+        try {
+            $proccess_1 = $this->systemPatientService->createPatient($body);
+
+        } catch (Exception | Throwable $th) {
+            Log::error($th->getMessage());
+            $error = [
+                'location' => get_class(),
+                'error_message' => $th->getMessage()
+            ];
+            return $this->sendError('Ada Kesalahaan saat createPatient', $error);
         }
     }
 
