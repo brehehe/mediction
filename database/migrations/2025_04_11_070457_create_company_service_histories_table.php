@@ -16,10 +16,7 @@ return new class extends Migration
             $table->foreignUuid('company_id');
             $table->foreignUuid('service_id');
             $table->foreignUuid('service_month_id');
-            $table->timestamp('start_date');
-            $table->integer('duration_days')->default(0);
             $table->bigInteger('order')->default(0);
-            $table->boolean('is_lifetime')->default(false);
             $table->softDeletes();
             $table->timestamps();
         });

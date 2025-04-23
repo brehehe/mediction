@@ -4,6 +4,7 @@ namespace Database\Seeders\Company;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Company\CompanyService;
 use App\Models\Company\CompanyServiceHistory;
 use App\Models\Service\Service;
 use App\Models\Service\ServiceMonth;
@@ -54,13 +55,19 @@ class CompanySeeder extends Seeder
         $serviceMonth = ServiceMonth::where('is_lifetime', true)->first();
 
         foreach ($services as $service) {
-            CompanyServiceHistory::create([
+            CompanyService::create([
                 'company_id' => $company->id,
                 'service_id' => $service->id,
                 'service_month_id' => $serviceMonth->id,
                 'start_date' => now(),
                 'duration_days' => 0,
                 'is_lifetime' => true,
+            ]);
+
+            CompanyServiceHistory::create([
+                'company_id' => $company->id,
+                'service_id' => $service->id,
+                'service_month_id' => $serviceMonth->id,
             ]);
         }
 
