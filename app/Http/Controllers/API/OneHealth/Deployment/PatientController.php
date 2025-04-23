@@ -41,7 +41,7 @@ class PatientController extends BaseController
             'identifier_uses.*.value' => ['required'],
 
             'name'         => ['required'],
-            'email'         => ['nullable', 'email'],
+            // 'email'        => ['nullable', 'email'],
             'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
             'birthDate'    => ['required', 'date'],
             'deceasedDate' => ['nullable', 'date'],
@@ -80,7 +80,7 @@ class PatientController extends BaseController
             return $this->sendError("Input tidak sesuai dengan ketentuan.". json_encode($body) , $validator->errors(), 400);
         }
 
-        $unique_email = User::where('email', Str::lower($request->email))->first();
+        $unique_email = User::where('email', Str::lower($body['email']))->first();
 
         if ($unique_email) {
             return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
