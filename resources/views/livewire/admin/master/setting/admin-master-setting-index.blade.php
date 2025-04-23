@@ -87,32 +87,117 @@
                         <h2 class="text-lg font-semibold text-gray-800 mb-4">Alamat Perusahaan</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Alamat</label>
-                                <input type="text" wire:model="address" placeholder="Contoh: Jl. Gatot Subroto No. 45" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <label class="block text-sm font-medium text-gray-700">Provinsi <span class="text-red-600">*</span></label>
+                                <div wire:key="select-{{ rand() }}">
+                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('province', e ? e : '');
+                                        }
+                                    });" wire:model.live="province" id="province">
+                                        <option value="">-- Pilih Provinsi --</option>
+                                        @foreach ($getProvinces as $getProvince)
+                                            <option value="{{ $getProvince['code'] }}">{{ $getProvince['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('province')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Provinsi</label>
-                                <input type="text" wire:model="province" placeholder="Contoh: Jawa Barat" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <label class="block text-sm font-medium text-gray-700">Kota / Kabupaten <span class="text-red-600">*</span></label>
+                                <div wire:key="select-{{ rand() }}">
+                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('city', e ? e : '');
+                                        }
+                                    });" wire:model.live="city" id="city">
+                                        <option value="">-- Pilih Kota / Kabupaten --</option>
+                                        @foreach ($getCities as $getCitie)
+                                            <option value="{{ $getCitie['code'] }}">{{ $getCitie['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('city')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Kota/Kabupaten</label>
-                                <input type="text" wire:model="city" placeholder="Contoh: Bandung" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <label class="block text-sm font-medium text-gray-700">Kecamatan <span class="text-red-600">*</span></label>
+                                <div wire:key="select-{{ rand() }}">
+                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('district', e ? e : '');
+                                        }
+                                    });" wire:model.live="district" id="district">
+                                        <option value="">-- Pilih Kecamatan --</option>
+                                        @foreach ($getDistricts as $getDistrict)
+                                            <option value="{{ $getDistrict['code'] }}">{{ $getDistrict['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('district')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Kecamatan</label>
-                                <input type="text" wire:model="district" placeholder="Contoh: Cibeunying Kaler" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Kelurahan</label>
-                                <input type="text" wire:model="sub_district" placeholder="Contoh: Sukaluyu" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <label class="block text-sm font-medium text-gray-700">Kelurahan <span class="text-red-600">*</span></label>
+                                <div wire:key="select-{{ rand() }}">
+                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('sub_district', e ? e : '');
+                                        }
+                                    });" wire:model.live="sub_district" id="sub_district">
+                                        <option value="">-- Pilih Kelurahan --</option>
+                                        @foreach ($getSubDistricts as $getSubDistrict)
+                                            <option value="{{ $getSubDistrict['code'] }}">{{ $getSubDistrict['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('sub_district')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kode Pos</label>
                                 <input type="text" wire:model="postal_code" placeholder="Contoh: 40123" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Negara <span class="text-red-600">*</span></label>
+                                <div wire:key="select-{{ rand() }}">
+                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('country', e ? e : '');
+                                        }
+                                    });" wire:model.live="country" id="country">
+                                        <option value="">-- Pilih Negara --</option>
+                                        @foreach ($getCountrys as $getCountry)
+                                            <option value="{{ $getCountry['code'] }}">{{ $getCountry['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('country')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
                             <div class="md:col-span-2">
-                                <label class="block text-sm font-medium text-gray-700">Negara</label>
-                                <input type="text" wire:model="country" placeholder="Contoh: Indonesia" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <label class="block text-sm font-medium text-gray-700">Alamat</label>
+                                <input type="text" wire:model="address" placeholder="Contoh: Jl. Gatot Subroto No. 45" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                         </div>
                     </div>
@@ -121,15 +206,35 @@
                     <div class="p-6 bg-white shadow rounded-lg">
                         <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Tambahan</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Logo Perusahaan</label>
-                                <input type="file" wire:model="logo" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                            <div class="{{ $logo || $logo_old ? null : 'md:col-span-2' }}">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Logo Perusahaan</label>
+
+                                <input type="file" wire:model.live="logo" class="block text-sm text-gray-500 w-full
+                                           file:px-2 file:py-1 file:rounded-md
+                                           file:border file:border-gray-300
+                                           file:text-xs file:font-medium
+                                           file:bg-blue-50 file:text-blue-700
+                                           hover:file:bg-blue-100" />
                             </div>
+                            @if ($logo_old)
+                                <div class="mt-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Preview Logo:</label>
+                                    <img src="{{ asset('storage/' . $logo_old) }}" alt="Preview Logo" class="h-100 w-auto rounded border shadow" />
+                                </div>
+                            @else
+                                @if ($logo)
+                                    <div class="mt-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Preview Logo:</label>
+                                        <img src="{{ $logo->temporaryUrl() }}" alt="Preview Logo" class="h-100 w-auto rounded border shadow" />
+                                    </div>
+                                @endif
+                            @endif
+
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">NPWP / Tax ID</label>
                                 <input type="text" wire:model="tax_id" placeholder="Contoh: 01.234.567.8-901.000" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
-                            <div class="md:col-span-2">
+                            <div>
                                 <label class="block text-sm font-medium text-gray-700">Industri</label>
                                 <input type="text" wire:model="industry" placeholder="Contoh: Teknologi Informasi, Konstruksi, dll." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>

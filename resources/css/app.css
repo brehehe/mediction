@@ -535,3 +535,7 @@ input[type=number] {
 .notification-dropdown {
     width: 400px;
 }
+
+.h-100 {
+    height: calc(var(--spacing) * 100);
+}

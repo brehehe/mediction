@@ -12,6 +12,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class RegionSeeder extends Seeder
 {
@@ -27,35 +28,52 @@ class RegionSeeder extends Seeder
         $access_token = Cache::get('accessToken');
 
         if (empty($access_token)) {
+            Log::warning('Access token not found. Generating new token...');
             (new AuthController)->accessToken();
             $access_token = Cache::get('accessToken');
         }
 
-        // Helper untuk fetch data dengan retry
+        // Helper fetch data
         $fetchData = function ($url, $params = []) use (&$access_token) {
             for ($attempt = 0; $attempt < 3; $attempt++) {
-                $response = Http::withToken($access_token['access_token'] ?? '')
-                                ->withOptions(['verify' => false])
-                                ->get($url, $params);
+                Log::info("Fetching from API", ['url' => $url, 'params' => $params, 'attempt' => $attempt + 1]);
 
-                // Handle unauthorized
+                $response = Http::withToken($access_token['access_token'] ?? '')
+                    ->withOptions(['verify' => false])
+                    ->get($url, $params);
+
                 if ($response->unauthorized()) {
+                    Log::warning('Unauthorized response. Regenerating token...');
                     (new AuthController)->accessToken();
                     $access_token = Cache::get('accessToken');
                     continue;
                 }
 
-                $data = json_decode($response->body(), true)['data'] ?? [];
+                if (!$response->successful()) {
+                    Log::error('Request failed', [
+                        'url' => $url,
+                        'status' => $response->status(),
+                        'body' => $response->body()
+                    ]);
+                    continue;
+                }
+
+                $body = json_decode($response->body(), true);
+                $data = $body['data'] ?? [];
 
                 if (!empty($data)) {
                     return $data;
                 }
+
+                Log::info('Empty data response', ['url' => $url]);
             }
 
             return [];
         };
 
+        // Fetch provinces
         $provinces = $fetchData($this->url . "/masterdata/v1/provinces");
+        Log::info("Total provinces fetched: " . count($provinces));
 
         foreach ($provinces as $province) {
             Province::updateOrCreate(
@@ -70,6 +88,7 @@ class RegionSeeder extends Seeder
             $cities = $fetchData($this->url . "/masterdata/v1/cities", [
                 'province_codes' => $province['code'],
             ]);
+            Log::info("Total cities for province {$province['code']}: " . count($cities));
 
             foreach ($cities as $city) {
                 City::updateOrCreate(
@@ -86,6 +105,7 @@ class RegionSeeder extends Seeder
                 $districts = $fetchData($this->url . "/masterdata/v1/districts", [
                     'city_codes' => $city['code'],
                 ]);
+                Log::info("Total districts for city {$city['code']}: " . count($districts));
 
                 foreach ($districts as $district) {
                     District::updateOrCreate(
@@ -102,6 +122,7 @@ class RegionSeeder extends Seeder
                     $sub_districts = $fetchData($this->url . "/masterdata/v1/sub-districts", [
                         'district_codes' => $district['code'],
                     ]);
+                    Log::info("Total sub-districts for district {$district['code']}: " . count($sub_districts));
 
                     foreach ($sub_districts as $sub_district) {
                         SubDistrict::updateOrCreate(
@@ -118,5 +139,8 @@ class RegionSeeder extends Seeder
                 }
             }
         }
-    }   
+
+        Log::info("Data sync selesai.");
+    }
+
 }

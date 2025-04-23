@@ -11,7 +11,11 @@ use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder;
 use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
+use Database\Seeders\Region\CitySeeder;
+use Database\Seeders\Region\DistrictSeeder;
+use Database\Seeders\Region\ProvinceSeeder;
 use Database\Seeders\Region\RegionSeeder;
+use Database\Seeders\Region\SubDistrictSeeder;
 use Database\Seeders\Service\ServiceSeeder;
 use Database\Seeders\Type\TypeSeeder;
 use Database\Seeders\Unit\UnitSeeder;
@@ -31,8 +35,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ServiceSeeder::class,
             CompanySeeder::class,
-            RegionSeeder::class,
-            //master
+
+            //Master
             IdentifierUseSeeder::class,
             AdministrativeGenderSeeder::class,
             AddressUseSeeder::class,
@@ -40,9 +44,14 @@ class DatabaseSeeder extends Seeder
             ContactRelationshipSeeder::class,
             ContactPointSystemSeeder::class,
             ContactPointUseSeeder::class,
-
             UnitSeeder::class,
             TypeSeeder::class,
+
+            // Region
+            // ProvinceSeeder::class,
+            // CitySeeder::class,
+            // DistrictSeeder::class,
+            // SubDistrictSeeder::class,
         ]);
     }
 }
