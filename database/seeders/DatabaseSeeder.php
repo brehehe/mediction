@@ -15,6 +15,7 @@ use Database\Seeders\Region\CitySeeder;
 use Database\Seeders\Region\DistrictSeeder;
 use Database\Seeders\Region\ProvinceSeeder;
 use Database\Seeders\Region\SubDistrictSeeder;
+use Database\Seeders\Service\ServiceMonthSeeder;
 use Database\Seeders\Service\ServiceSeeder;
 use Database\Seeders\Type\TypeSeeder;
 use Database\Seeders\Unit\UnitSeeder;
@@ -33,6 +34,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ServiceSeeder::class,
+            ServiceMonthSeeder::class,
             CompanySeeder::class,
 
             // Master

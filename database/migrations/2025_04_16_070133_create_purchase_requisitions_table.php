@@ -18,6 +18,8 @@ return new class extends Migration
             $table->foreignUuid('company_id');
             $table->foreignUuid('branch_id')->nullable();
             $table->timestamps();
+            $table->bigInteger('order')->default(0);
+            $table->softDeletes();
         });
     }
 

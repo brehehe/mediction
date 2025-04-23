@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('parent_code')->nullable();
             $table->string('bps_code')->nullable();
             $table->string('name');
+            $table->bigInteger('order')->default(0);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

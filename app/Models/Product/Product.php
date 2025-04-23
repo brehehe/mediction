@@ -10,23 +10,35 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function scopeSearch($query, $search)
     {
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('sku_number', 'ilike', "%{$search}%")
-                  ->orWhere('name', 'ilike', "%{$search}%")
-                  ->orWhere('description', 'ilike', "%{$search}%");
+                    ->orWhere('name', 'ilike', "%{$search}%")
+                    ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
+
         return $query;
     }
 
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

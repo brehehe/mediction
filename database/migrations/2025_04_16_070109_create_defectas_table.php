@@ -21,6 +21,8 @@ return new class extends Migration
             $table->enum('status', ['new', 'need-approval', 'rejected', 'submitted'])->default('new');
             $table->foreignUuid('company_id')->nullable();
             $table->timestamps();
+            $table->bigInteger('order')->default(0);
+            $table->softDeletes();
         });
     }
 

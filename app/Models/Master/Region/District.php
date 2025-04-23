@@ -17,8 +17,6 @@ class District extends Model
 
     /**
      * Get the user that owns the District
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function city(): BelongsTo
     {
@@ -27,11 +25,19 @@ class District extends Model
 
     /**
      * Get all of the subDistricts for the District
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function subDistricts(): HasMany
     {
         return $this->hasMany(SubDistrict::class, 'parent_code', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

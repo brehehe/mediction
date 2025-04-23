@@ -16,11 +16,19 @@ class SubDistrict extends Model
 
     /**
      * Get the district that owns the SubDistrict
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function district(): BelongsTo
     {
         return $this->belongsTo(District::class, 'parent_code', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

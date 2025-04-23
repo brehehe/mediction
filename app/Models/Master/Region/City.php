@@ -17,8 +17,6 @@ class City extends Model
 
     /**
      * Get the user that owns the City
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function province(): BelongsTo
     {
@@ -27,11 +25,19 @@ class City extends Model
 
     /**
      * Get all of the comments for the City
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function districts(): HasMany
     {
         return $this->hasMany(District::class, 'parent_code', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

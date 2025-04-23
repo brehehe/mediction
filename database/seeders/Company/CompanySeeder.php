@@ -6,6 +6,7 @@ use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyServiceHistory;
 use App\Models\Service\Service;
+use App\Models\Service\ServiceMonth;
 use App\Models\Spatie\Role;
 use App\Models\User;
 use Faker\Factory;
@@ -21,8 +22,6 @@ class CompanySeeder extends Seeder
     public function run(): void
     {
         //
-        $service = Service::where('is_trial', true)->first();
-
         $company = Company::create([
             'code' => '1Br0ck', // Str::random(6)
             'name' => 'Burningroom Mediction',
@@ -51,15 +50,19 @@ class CompanySeeder extends Seeder
             'expires_at' => true ? null : now()->addDays($service->duration_days),
         ]);
 
-        CompanyServiceHistory::create([
-            'company_id' => $company->id,
-            'service_id' => $service->id,
-            'start_date' => now(),
-            'end_date' => now()->addDays($service->duration_days),
-            'duration_days' => $service->duration_days,
-            'price' => $service->price,
-            'status' => 'active',
-        ]);
+        $services = Service::get();
+        $serviceMonth = ServiceMonth::where('is_lifetime', true)->first();
+
+        foreach ($services as $service) {
+            CompanyServiceHistory::create([
+                'company_id' => $company->id,
+                'service_id' => $service->id,
+                'service_month_id' => $serviceMonth->id,
+                'start_date' => now(),
+                'duration_days' => 0,
+                'is_lifetime' => true,
+            ]);
+        }
 
         $roles = [
             ['name' => 'Super Admin'],

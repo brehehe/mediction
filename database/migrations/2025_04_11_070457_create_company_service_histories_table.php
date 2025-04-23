@@ -15,11 +15,12 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id');
             $table->foreignUuid('service_id');
+            $table->foreignUuid('service_month_id');
             $table->timestamp('start_date');
-            $table->timestamp('end_date');
-            $table->decimal('price', 15, 2);
             $table->integer('duration_days')->default(0);
-            $table->enum('status', ['active', 'inactive']);
+            $table->bigInteger('order')->default(0);
+            $table->boolean('is_lifetime')->default(false);
+            $table->softDeletes();
             $table->timestamps();
         });
     }
