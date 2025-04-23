@@ -5,9 +5,9 @@ namespace App\Livewire\Admin\Master\Setting;
 use App\Helpers\AlertHelper;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
+use App\Models\Company\CompanyServiceHistory;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
-use App\Models\Service\Service;
 use App\Traits\Region\RegionTrait;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -20,7 +20,7 @@ class AdminMasterSettingIndex extends Component
     use RegionTrait, WithFileUploads;
 
     public $tabs = [
-        'perusahaan', 'satu-sehat',
+        'perusahaan', 'satu-sehat', 'layanan',
     ];
 
     public $currentTab;
@@ -36,15 +36,11 @@ class AdminMasterSettingIndex extends Component
 
     public $getSubDistricts = [];
 
-    public $services = [];
-
     public $url;
 
     public $getCountrys = [];
 
     // Perusahaan
-    public $service_id;
-
     public $code;
 
     public $name;
@@ -94,6 +90,9 @@ class AdminMasterSettingIndex extends Component
 
     public $client_secret;
 
+    // Service
+    public $companyServiceHistories = [];
+
     public function mount()
     {
         $this->company_id = auth()->user()->company_id;
@@ -109,13 +108,13 @@ class AdminMasterSettingIndex extends Component
         $this->getProvinces = $this->getProvinceTrait();
 
         $this->getCountrys = Country::select('code', 'name')->orderBy('name', 'asc')->get()->toArray();
-        $this->services = Service::select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
+        $this->companyServiceHistories = CompanyServiceHistory::with('service')->where('company_id', $this->company_id)->get();
         $this->setTab('perusahaan');
     }
 
     public function setTab($tab)
     {
-        $this->reset(['organization_id', 'client_id', 'client_secret', 'service_id', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email']);
+        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email']);
 
         if ($tab === 'satu-sehat') {
             $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
@@ -127,7 +126,6 @@ class AdminMasterSettingIndex extends Component
         } elseif ($tab === 'perusahaan') {
             $company = Company::select([
                 'id',
-                'service_id',
                 'code',
                 'name',
                 'email_company',
@@ -151,7 +149,6 @@ class AdminMasterSettingIndex extends Component
             ])->find($this->company_id);
 
             if ($company) {
-                $this->service_id = $company->service_id;
                 $this->code = $company->code;
                 $this->name = $company->name;
                 $this->email_company = $company->email_company;
@@ -237,7 +234,6 @@ class AdminMasterSettingIndex extends Component
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } elseif ($this->currentTab === 'perusahaan') {
             $this->validate([
-                'service_id' => 'required',
                 'code' => 'required',
                 'name' => 'required',
                 'email_company' => 'required',
@@ -267,7 +263,6 @@ class AdminMasterSettingIndex extends Component
             $company = Company::updateOrCreate([
                 'id' => $this->company_id,
             ], [
-                'service_id' => $this->service_id,
                 'code' => $this->code,
                 'name' => $this->name,
                 'email_company' => $this->email_company,

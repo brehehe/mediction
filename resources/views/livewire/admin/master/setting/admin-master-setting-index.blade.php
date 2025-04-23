@@ -77,30 +77,7 @@
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Paket <span
-                                        class="text-red-600">*</span></label>
-                                <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                        dropdownParent: 'body',
-                                        allowClear: true,
-                                        onChange: function(e) {
-                                            @this.set('service_id', e ? e : '');
-                                        }
-                                    });" wire:model.live="service_id"
-                                        id="service_id" disabled class="input-disabled">
-                                        <option value="">-- Pilih Paket --</option>
-                                        @foreach ($services as $service)
-                                            <option value="{{ $service['id'] }}">{{ $service['name'] }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                @error('service_id')
-                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div>
+                            <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Website</label>
                                 <input type="url" wire:model="website"
                                     placeholder="Contoh: https://www.perusahaan.com"
@@ -200,8 +177,8 @@
                                         onChange: function(e) {
                                             @this.set('sub_district', e ? e : '');
                                         }
-                                    });"
-                                        wire:model.live="sub_district" id="sub_district">
+                                    });" wire:model.live="sub_district"
+                                        id="sub_district">
                                         <option value="">-- Pilih Kelurahan --</option>
                                         @foreach ($getSubDistricts as $getSubDistrict)
                                             <option value="{{ $getSubDistrict['code'] }}">
