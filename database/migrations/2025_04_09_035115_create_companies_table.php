@@ -22,12 +22,12 @@ return new class extends Migration
             $table->string('website')->nullable(); // Website
 
             // Alamat
-            $table->string('address');
             $table->string('province'); // Provinsi
             $table->string('city'); // Kota/Kabupaten
             $table->string('district'); // Kecamatan
             $table->string('sub_district'); // Kelurahan
             $table->string('postal_code');
+            $table->longText('address');
             $table->string('country');
 
             // Informasi tambahan
@@ -39,7 +39,7 @@ return new class extends Migration
             // PIC Information
             $table->string('pic_name')->nullable(); // Nama PIC
             $table->string('pic_position')->nullable(); // Jabatan PIC
-            // $table->string('pic_email')->nullable(); // Email PIC
+            $table->string('pic_email')->nullable(); // Email PIC
             $table->string('pic_phone')->nullable(); // Telepon PIC
 
             // Status dan timestamps

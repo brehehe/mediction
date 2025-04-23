@@ -15,9 +15,9 @@
                 </div>
 
                 <!-- Notifications -->
-                <div x-data="{ open: false }" class="relative">
+                <div x-data="{ open: false }" class="relative" @mouseenter="open = true" @mouseleave="open = false">
                     <!-- Notifikasi Button -->
-                    <button @click="open = !open" class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
+                    <button class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
@@ -25,7 +25,7 @@
                     </button>
 
                     <!-- Dropdown Notifikasi -->
-                    <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 notification-dropdown bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                    <div x-show="open" x-transition class="absolute right-0 mt-2 notification-dropdown bg-white border border-gray-200 rounded-xl shadow-lg z-50">
                         <div class="p-4 font-semibold text-gray-700 border-b">Notifikasi</div>
                         <ul class="max-h-60 overflow-y-auto divide-y divide-gray-100">
                             <li class="p-4 hover:bg-gray-50 cursor-pointer">

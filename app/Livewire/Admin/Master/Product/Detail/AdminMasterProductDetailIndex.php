@@ -73,12 +73,12 @@ class AdminMasterProductDetailIndex extends Component
     public function createProduct() {
         Session::forget('product_id');
 
-        return redirect()->route('master.product.detail.data');
+        return redirect()->route('user.master.product.detail.data');
     }
 
     public function editProduct($id) {
         Session::put('product_id', $id);
-        return redirect()->route('master.product.detail.data');
+        return redirect()->route('user.master.product.detail.data');
     }
 
     public function render()

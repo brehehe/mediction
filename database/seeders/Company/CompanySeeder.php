@@ -32,8 +32,8 @@ class CompanySeeder extends Seeder
             'website' => Factory::create()->url(),
 
             'address' => Factory::create()->streetAddress(),
-            'city' => Factory::create()->city(),
             'province' => Factory::create()->state(),
+            'city' => Factory::create()->city(),
             'district' => Factory::create()->citySuffix(),
             'sub_district' => Factory::create()->streetName(),
             'postal_code' => Factory::create()->postcode(),
@@ -41,6 +41,7 @@ class CompanySeeder extends Seeder
 
             'pic_name' => 'Burningroom Technology',
             'pic_position' => 'CEO',
+            'pic_email' => 'burningroomofficial.co.id@gmail.com',
             'pic_phone' => '08'.Factory::create()->numberBetween(100000000, 999999999),
 
             'is_active' => true,

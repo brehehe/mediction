@@ -30,7 +30,9 @@ class AuthController extends BaseController
     public function accessToken()
     {
         try {
-            $response = Http::asForm()->post($this->url .'/oauth2/v1/accesstoken?grant_type=client_credentials', [
+            $response = Http::asForm()
+            ->withOptions(['verify' => false])
+            ->post($this->url .'/oauth2/v1/accesstoken?grant_type=client_credentials', [
                 'client_id'     => $this->client_id,
                 'client_secret' => $this->client_secret,
             ]);

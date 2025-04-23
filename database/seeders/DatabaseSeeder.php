@@ -11,11 +11,17 @@ use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder;
 use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
+use Database\Seeders\Region\CitySeeder;
+use Database\Seeders\Region\DistrictSeeder;
+use Database\Seeders\Region\ProvinceSeeder;
+use Database\Seeders\Region\RegionSeeder;
+use Database\Seeders\Region\SubDistrictSeeder;
 use Database\Seeders\Service\ServiceSeeder;
 use Database\Seeders\Type\TypeSeeder;
 use Database\Seeders\Unit\UnitSeeder;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 
 class DatabaseSeeder extends Seeder
 {
@@ -24,10 +30,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        Artisan::call('optimize:clear');
+
         $this->call([
             ServiceSeeder::class,
             CompanySeeder::class,
-            //master
+
+            //Master
             IdentifierUseSeeder::class,
             AdministrativeGenderSeeder::class,
             AddressUseSeeder::class,
@@ -38,6 +47,12 @@ class DatabaseSeeder extends Seeder
             
             UnitSeeder::class,
             TypeSeeder::class,
+
+            // Region
+            // ProvinceSeeder::class,
+            // CitySeeder::class,
+            // DistrictSeeder::class,
+            // SubDistrictSeeder::class,
         ]);
     }
 }

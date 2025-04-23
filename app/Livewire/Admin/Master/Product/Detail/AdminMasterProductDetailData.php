@@ -31,9 +31,6 @@ class AdminMasterProductDetailData extends Component
     public $minimun_stock;
     public $safety_stock;
     public $maximum_stock;
-    public $reorder_level;
-    public $reorder_quantity;
-    public $reorder_time;
     public $is_use_stock;
 
     public $productCategorys = [];
@@ -60,9 +57,6 @@ class AdminMasterProductDetailData extends Component
             $this->minimun_stock = $product->minimun_stock;
             $this->safety_stock = $product->safety_stock;
             $this->maximum_stock = $product->maximum_stock;
-            $this->reorder_level = $product->reorder_level;
-            $this->reorder_quantity = $product->reorder_quantity;
-            $this->reorder_time = $product->reorder_time;
         }
 
         $this->productCategorys = ProductCategory::select('id','name')->get()->toArray();
@@ -87,9 +81,6 @@ class AdminMasterProductDetailData extends Component
             'minimun_stock' => 'nullable|integer',
             'safety_stock' => 'nullable|integer',
             'maximum_stock' => 'nullable|integer',
-            'reorder_level' => 'nullable|integer',
-            'reorder_quantity' => 'nullable|integer',
-            'reorder_time' => 'nullable|integer',
         ]);
 
 
@@ -114,9 +105,6 @@ class AdminMasterProductDetailData extends Component
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
                     'maximum_stock' => $this->maximum_stock,
-                    'reorder_level' => $this->reorder_level,
-                    'reorder_quantity' => $this->reorder_quantity,
-                    'reorder_time' => $this->reorder_time,
                     'company_id'=> auth()->user()->company_id,
                 ]
             );
@@ -127,7 +115,7 @@ class AdminMasterProductDetailData extends Component
 
             AlertHelper::success('Berhasil','Data produk berhasil disimpan');
 
-            return redirect()->route('master.product.detail');
+            return redirect()->route('user.master.product.detail');
 
         } catch (\Exception $e) {
             DB::rollBack();

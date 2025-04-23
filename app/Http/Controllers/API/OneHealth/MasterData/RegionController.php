@@ -32,12 +32,16 @@ class RegionController extends BaseController
     {
         try {
             $access_token = Cache::get('accessToken');
-            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url ."/masterdata/v1/provinces");
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url ."/masterdata/v1/provinces");
 
             if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
-                $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url ."/masterdata/v1/provinces");
+                $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url ."/masterdata/v1/provinces");
             }
 
             if ($response->failed()) {
@@ -99,14 +103,18 @@ class RegionController extends BaseController
         try {
 
             $access_token = Cache::get('accessToken');
-            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/cities', [
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/masterdata/v1/cities', [
                 'province_codes' => (string)$request?->province_codes
             ]);
 
             if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
-                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/cities', [
+                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/masterdata/v1/cities', [
                     'province_codes' => (string)$request?->province_codes
                 ]);
             }
@@ -169,14 +177,18 @@ class RegionController extends BaseController
 
         try {
             $access_token = Cache::get('accessToken');
-            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/districts', [
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/masterdata/v1/districts', [
                 'city_codes' => (string)$request?->city_codes
             ]);
 
             if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
-                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/districts', [
+                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/masterdata/v1/districts', [
                     'city_codes' => (string)$request?->city_codes
                 ]);
             }
@@ -239,14 +251,18 @@ class RegionController extends BaseController
 
         try {
             $access_token = Cache::get('accessToken');
-            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/sub-districts', [
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/masterdata/v1/sub-districts', [
                 'district_codes' => (string)$request?->district_codes
             ]);
 
             if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
-                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')->get($this->url .'/masterdata/v1/sub-districts', [
+                $response     = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/masterdata/v1/sub-districts', [
                     'district_codes' => (string)$request?->district_codes
                 ]);
             }

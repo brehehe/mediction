@@ -38,7 +38,8 @@
         },
      "files": [
         "app/Helpers/AlertHelper.php",
-        "app/Helpers/FormatHelper.php"
+        "app/Helpers/FormatHelper.php",
+        "app/Helpers/RegionHelper.php"
     ]
     },
     "autoload-dev": {
