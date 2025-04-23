@@ -12,7 +12,8 @@ class AdminDashboardIndex extends Component
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
             session()->forget('saved');
-            return ;
+
+            return;
         }
     }
 

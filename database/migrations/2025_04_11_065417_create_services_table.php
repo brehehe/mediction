@@ -16,10 +16,9 @@ return new class extends Migration
             $table->string('name');
             $table->text('description');
             $table->decimal('price', 15, 2);
-            $table->integer('duration_days')->default(0); // Duration of the service in days
-            $table->boolean('is_trial')->default('true'); // Status of the service (active, inactive, etc.)
             $table->boolean('is_active')->default('true'); // Status of the service (active, inactive, etc.)
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

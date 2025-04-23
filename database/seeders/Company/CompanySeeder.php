@@ -48,7 +48,6 @@ class CompanySeeder extends Seeder
             'is_central' => true,
             'is_main' => true,
             'is_lifetime' => true,
-            'service_id' => $service->id,
             'expires_at' => true ? null : now()->addDays($service->duration_days),
         ]);
 
@@ -85,7 +84,7 @@ class CompanySeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $user->assignRole('Super Admin');
+        $user->assignRole(['Super Admin', 'Pasien']);
 
         $company->oneHealthy()->create([
             'organization_id' => Crypt::encryptString(config('app.one_health.organization_id')),

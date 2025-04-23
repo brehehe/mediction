@@ -15,11 +15,12 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
-            $table->decimal('hpp_average',15,2);
-            $table->decimal('price',15,2);
-            $table->decimal('recipe',15,2);
+            $table->decimal('hpp_average', 15, 2);
+            $table->decimal('price', 15, 2);
+            $table->decimal('recipe', 15, 2);
             $table->foreignUuid('company_id');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

@@ -15,9 +15,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
-            $table->decimal('quantity',15,2);
+            $table->decimal('quantity', 15, 2);
             $table->foreignUuid('company_id');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

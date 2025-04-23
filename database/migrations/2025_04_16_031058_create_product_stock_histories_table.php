@@ -19,12 +19,13 @@ return new class extends Migration
             $table->string('description');
             $table->foreignUuid('reference')->nullable(); // Referensi (no faktur, no nota, dll)
             $table->date('date');
-            $table->decimal('quantity',15,2);
-            $table->enum('type',['in','out'])->default('in');
-            $table->decimal('price',15,2);
-            $table->decimal('sub_total_price',15,2);
+            $table->decimal('quantity', 15, 2);
+            $table->enum('type', ['in', 'out'])->default('in');
+            $table->decimal('price', 15, 2);
+            $table->decimal('sub_total_price', 15, 2);
             $table->foreignUuid('company_id');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

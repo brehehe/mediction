@@ -20,6 +20,7 @@ return new class extends Migration
             $table->decimal('price', 10, 2); // 10 digits in total, 2 digits after the decimal
             $table->foreignUuid('company_id');
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

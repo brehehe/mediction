@@ -23,6 +23,7 @@ return new class extends Migration
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

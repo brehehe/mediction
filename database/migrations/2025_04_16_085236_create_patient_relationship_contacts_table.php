@@ -15,11 +15,12 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('patient_id');
             $table->string('name_use')->comment('Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse');
-            $table->string('name_text')->comment("Berisi data nama lengkap kontak");
+            $table->string('name_text')->comment('Berisi data nama lengkap kontak');
             $table->jsonb('telecoms')->nullable();
             $table->jsonb('relationships')->nullable();
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
     }
 

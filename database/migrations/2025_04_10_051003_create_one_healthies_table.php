@@ -19,6 +19,7 @@ return new class extends Migration
             $table->longText('client_secret')->nullable();
             $table->timestamps();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
         });
     }
 

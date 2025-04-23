@@ -3,7 +3,6 @@
 namespace App\Livewire\Auth\Login;
 
 use App\Models\Company\Company;
-use Illuminate\Support\Env;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 
@@ -79,15 +78,15 @@ class AuthLoginIndex extends Component
         }
 
         // Cek apakah is_main atau sudah expired
-        if (! $company->is_main) {
-            if (! $company->is_lifetime) {
-                if ($company->expires_at && now()->greaterThan($company->expires_at)) {
-                    $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
+        // if (! $company->is_main) {
+        //     if (! $company->is_lifetime) {
+        //         if ($company->expires_at && now()->greaterThan($company->expires_at)) {
+        //             $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
 
-                    return;
-                }
-            }
-        }
+        //             return;
+        //         }
+        //     }
+        // }
 
         $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 

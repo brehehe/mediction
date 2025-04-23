@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name', 255);
             $table->string('code', 255)->unique();
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }

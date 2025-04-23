@@ -30,6 +30,7 @@ return new class extends Migration
             $table->integer('safety_stock')->nullable()->default(0);
             $table->integer('maximum_stock')->nullable()->default(0);
             $table->softDeletes();
+            $table->bigInteger('order')->default(0);
             $table->timestamps();
         });
     }
