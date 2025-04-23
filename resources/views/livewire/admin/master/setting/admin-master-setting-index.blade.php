@@ -214,7 +214,7 @@
                                            file:border file:border-gray-300
                                            file:text-xs file:font-medium
                                            file:bg-blue-50 file:text-blue-700
-                                           hover:file:bg-blue-100" />
+                                           hover:file:bg-blue-100" accept="image/*" />
                             </div>
                             @if ($logo_old)
                                 <div class="mt-4">
@@ -246,16 +246,20 @@
                         <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi PIC</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Nama PIC</label>
+                                <label class="block text-sm font-medium text-gray-700">Nama PIC <span class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_name" placeholder="Contoh: Budi Santoso" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Jabatan PIC</label>
+                                <label class="block text-sm font-medium text-gray-700">Jabatan PIC <span class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_position" placeholder="Contoh: Manajer Operasional" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Telepon PIC</label>
+                                <label class="block text-sm font-medium text-gray-700">Telepon PIC <span class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_phone" placeholder="Contoh: 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Telepon Email <span class="text-red-600">*</span></label>
+                                <input type="text" wire:model="pic_email" placeholder="Contoh: 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                         </div>
                     </div>

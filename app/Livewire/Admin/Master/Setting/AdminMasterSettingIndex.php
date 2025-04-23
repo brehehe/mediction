@@ -238,21 +238,30 @@ class AdminMasterSettingIndex extends Component
                 'name' =>'required',
                 'email_company' =>'required',
                 'phone' =>'required',
-                'website' =>'required',
                 'province' =>'required',
                 'city' =>'required',
                 'district' =>'required',
                 'sub_district' =>'required',
                 'postal_code' =>'required',
+                'country' =>'required',
                 'address' =>'required',
-                'tax_id' =>'required',
-                'industry' =>'required',
                 'description' =>'required',
                 'pic_name' =>'required',
                 'pic_position' =>'required',
                 'pic_phone' =>'required',
                 'pic_email' =>'required',
+                'logo'=>'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
+
+            if ($this->logo) {
+                $logoPath = $this->logo->storeAs(
+                    'public/company',
+                    $this->name . '_' . time() . '.' . $this->logo->getClientOriginalExtension()
+                );
+                $this->logo = str_replace('public/', '', $logoPath); // Simpan hanya path relatif untuk database
+            } else {
+                $this->logo = $this->logo_old;
+            }
 
             Company::updateOrCreate([
                 'id' => $this->company_id,
