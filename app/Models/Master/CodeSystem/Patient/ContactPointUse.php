@@ -18,11 +18,19 @@ class ContactPointUse extends Model
 
     /**
      * Get all of the comments for the ContactPointSystem
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function patientContacts(): HasMany
     {
         return $this->hasMany(PatientContact::class, 'system', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

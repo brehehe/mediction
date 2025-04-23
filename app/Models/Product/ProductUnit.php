@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ProductUnit extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -24,18 +25,19 @@ class ProductUnit extends Model
         return $this->hasMany(Product::class);
     }
 
-    public function unit () {
+    public function unit()
+    {
         return $this->hasMany(Unit::class);
     }
 
     public function scopeSearch($query, $term)
     {
-        if (!empty($term)) {
+        if (! empty($term)) {
             $query->where(function ($query) use ($term) {
                 $query->where('quantity', 'like', "%{$term}%")
                     ->orWhereHas('product', function ($q) use ($term) {
                         $q->where('name', 'like', "%{$term}%")
-                          ->orWhere('sku_number', 'like', "%{$term}%");
+                            ->orWhere('sku_number', 'like', "%{$term}%");
                     })
                     ->orWhereHas('unit', function ($q) use ($term) {
                         $q->where('name', 'like', "%{$term}%");
@@ -45,6 +47,17 @@ class ProductUnit extends Model
                     });
             });
         }
+
         return $query;
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

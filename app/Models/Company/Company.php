@@ -17,15 +17,24 @@ class Company extends Model
 
     /**
      * Get the user associated with the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function oneHealthy(): HasOne
     {
         return $this->hasOne(OneHealthy::class, 'company_id', 'id');
     }
 
-    public function company () {
+    public function company()
+    {
         return $this->hasOne(Company::class, 'company_id', 'id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

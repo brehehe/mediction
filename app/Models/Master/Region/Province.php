@@ -16,11 +16,19 @@ class Province extends Model
 
     /**
      * Get all of the cities for the Province
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function cities(): HasMany
     {
         return $this->hasMany(City::class, 'parent_code', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

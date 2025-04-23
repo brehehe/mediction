@@ -13,14 +13,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PatientContact extends Model
 {
     //
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
     /**
      * Get the user that owns the PatientContact
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -29,8 +27,6 @@ class PatientContact extends Model
 
     /**
      * Get the user that owns the PatientContact
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function contactPointUse(): BelongsTo
     {
@@ -39,11 +35,19 @@ class PatientContact extends Model
 
     /**
      * Get the user that owns the PatientContact
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function contactPointSystem(): BelongsTo
     {
         return $this->belongsTo(ContactPointSystem::class, 'system', 'code');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
     }
 }

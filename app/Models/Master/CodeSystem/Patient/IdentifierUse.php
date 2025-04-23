@@ -14,5 +14,13 @@ class IdentifierUse extends Model
 
     protected $guarded = ['id'];
 
-    
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
+    }
 }

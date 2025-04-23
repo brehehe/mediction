@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary(); // UUID primary key
             $table->foreignUuid('company_id')->nullable(); // parent perusahan
-            $table->foreignUuid('service_id')->nullable(); // parent perusahan
+            // $table->foreignUuid('service_id')->nullable(); // parent perusahan
             $table->char('code', 6); // Kode perusahaan
             $table->string('name'); // Nama perusahaan
             $table->string('email_company'); // Email resmi
