@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Master\Setting;
 use App\Helpers\AlertHelper;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
+use App\Models\Company\CompanyService;
 use App\Models\Company\CompanyServiceHistory;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
@@ -91,7 +92,7 @@ class AdminMasterSettingIndex extends Component
     public $client_secret;
 
     // Service
-    public $companyServiceHistories = [];
+    public $companyServices = [];
 
     public function mount()
     {
@@ -108,7 +109,7 @@ class AdminMasterSettingIndex extends Component
         $this->getProvinces = $this->getProvinceTrait();
 
         $this->getCountrys = Country::select('code', 'name')->orderBy('name', 'asc')->get()->toArray();
-        $this->companyServiceHistories = CompanyServiceHistory::with('service')->where('company_id', $this->company_id)->get();
+        $this->companyServices = CompanyService::select('id','start_date','company_id','service_id','service_month_id','duration_days','is_lifetime')->with('service:id,name,description','serviceMonth:id,name,description','company:id,name,description')->where('company_id', $this->company_id)->get();
         $this->setTab('perusahaan');
     }
 

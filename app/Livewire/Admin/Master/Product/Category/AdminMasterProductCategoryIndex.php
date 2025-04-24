@@ -156,7 +156,6 @@ class AdminMasterProductCategoryIndex extends Component
         $this->dispatch('open-modal', ['id' => $modalId]);
     }
 
-
     public function render()
     {
         $products = ProductCategory::search($this->search)

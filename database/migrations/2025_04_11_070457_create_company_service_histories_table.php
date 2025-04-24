@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignUuid('service_id');
             $table->foreignUuid('service_month_id');
             $table->bigInteger('order')->default(0);
+            $table->timestamp('start_date');
             $table->softDeletes();
             $table->timestamps();
         });

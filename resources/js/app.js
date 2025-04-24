@@ -164,7 +164,6 @@ function convertToRupiah(input) {
 window.convertToRupiah = convertToRupiah;
 
 window.addEventListener('open-modal', event => {
-    console.log(event.detail[0].id); // Memastikan ID yang dikirim sesuai
     const modal = document.getElementById(event.detail[0].id);
     if (modal) {
         modal.classList.remove('hidden');

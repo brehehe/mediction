@@ -40,6 +40,7 @@
 }
 
 @layer base {
+
     *,
     ::after,
     ::before,
@@ -101,6 +102,10 @@ select:focus[data-flux-control] {
 
 .btn-primary {
     @apply bg-[#1E3A8A] text-white px-4 py-2.5 rounded-xl shadow hover:shadow-md transition;
+}
+
+.btn-warning {
+    @apply bg-[#F59E0B] text-white px-4 py-2.5 rounded-xl shadow hover:shadow-md transition;
 }
 
 .btn-secondary {
@@ -232,8 +237,7 @@ body {
 }
 
 .custom-padding {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
-        calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
 }
 
 .p-5 {
@@ -539,7 +543,31 @@ input[type="number"] {
 }
 
 .input-disabled {
-    background-color: #f3f4f6; /* Tailwind's bg-gray-100 */
-    color: #6b7280; /* Tailwind's text-gray-500 */
+    background-color: #f3f4f6;
+    /* Tailwind's bg-gray-100 */
+    color: #6b7280;
+    /* Tailwind's text-gray-500 */
     cursor: not-allowed;
+}
+
+.overflow-y-auto {
+    overflow-y: auto;
+}
+
+@keyframes move {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    50% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.animate-move {
+    animation: move 5s linear infinite;
 }
