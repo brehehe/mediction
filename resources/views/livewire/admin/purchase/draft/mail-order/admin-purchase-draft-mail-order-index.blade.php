@@ -40,6 +40,13 @@
                     </tr>
                 </thead>
                 <tbody>
+                @foreach ($purchaseRequisitionItems as $index => $purchaseRequisitionItem)
+                    <tr>
+                    <td class="center">{{ $purchaseRequisitionItems->firstItem() + $index }}</td>
+                    <td>{{$purchaseRequisitionItem->product_name}}</td>
+                    <td>@number($purchaseRequisitionItem->quantity)</td>
+                    </tr>
+                @endforeach
                 </tbody>
             </table>
         </div>

@@ -5,6 +5,8 @@ namespace App\Models\PurchaseRequisition;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Product\Product;
+use App\Models\Company\Company;
 
 class PurchaseRequisitionItem extends Model
 {
@@ -21,5 +23,13 @@ class PurchaseRequisitionItem extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
+    }
+
+    public function company() {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function product() {
+        return $this->belongsTo(Product::class);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
 use App\Models\Product\ProductRack;
 use App\Models\Product\ProductType;
+use App\Models\Unit\Unit;
 use Illuminate\Support\Facades\Auth;
 
 trait ProductTrait
@@ -25,5 +26,9 @@ trait ProductTrait
     public function getProductTypes()
     {
        return ProductType::select('id','name')->get()->toArray();
+    }
+    public function getUnits()
+    {
+       return Unit::select('id','name')->get()->toArray();
     }
 }

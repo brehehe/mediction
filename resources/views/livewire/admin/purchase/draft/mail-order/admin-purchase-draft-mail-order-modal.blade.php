@@ -53,7 +53,7 @@
         <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
             <div class="p-6 bg-white shadow rounded-lg">
                 <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Umum Produk</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <!-- SKU Number -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700">SKU Number <span class="text-red-600">*</span></label>
@@ -72,11 +72,34 @@
                         @enderror
                     </div>
 
-                    <!-- Deskripsi -->
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                        <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Satuan Terkecil <span class="text-red-600">*</span></label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('unit_id', e ? e : '');
+                                }
+                            });" wire:model.live="unit_id" id="unit_id">
+                                <option value="">-- Pilih Satuan Terkecil --</option>
+                                @foreach ($units as $unit)
+                                    <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('unit_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
+
+                    <!-- Deskripsi -->
+                    <!-- Deskripsi -->
+<div class="md:col-span-3">
+    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
+    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+</div>
                 </div>
             </div>
 
@@ -120,22 +143,33 @@
 
                     <!-- Pabrik Produk -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Pabrik Produk (Opsional)</label>
-                        <div wire:key="select-{{ rand() }}">
-                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                dropdownParent: 'body',
-                                allowClear: true,
-                                plugins: ['clear_button'],
-                                onChange: function(e) {
-                                    @this.set('product_factory_id', e ? e : '');
-                                }
-                            });" wire:model.live="product_factory_id" id="product_factory_id">
-                                <option value="">-- Pilih Pabrik Produk --</option>
-                                @foreach ($productFactorys as $productFactory)
-                                    <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
-                                @endforeach
-                            </select>
+                        <label class="block text-sm font-medium text-gray-700">
+                            Pabrik Produk (Opsional)
+                        </label>
+
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1" wire:key="select-{{ rand() }}">
+                                <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    dropdownParent: 'body',
+                                    allowClear: true,
+                                    plugins: ['clear_button'],
+                                    onChange: function(e) {
+                                        @this.set('product_factory_id', e ? e : '');
+                                    }
+                                });" wire:model.live="product_factory_id" id="product_factory_id">
+                                    <option value="">-- Pilih Pabrik Produk --</option>
+                                    @foreach ($productFactorys as $productFactory)
+                                        <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Tombol Tambah -->
+                            <button type="button" wire:click="openModalFactory('modalFactory')" class="px-2 py-2 bg-blue-500 text-white text-sm rounded hover:bg-blue-600">
+                                + Tambah
+                            </button>
                         </div>
+
                         @error('product_factory_id')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -143,22 +177,33 @@
 
                     <!-- Rak Produk -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Rak Produk <span class="text-red-600">*</span></label>
-                        <div wire:key="select-{{ rand() }}">
-                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                dropdownParent: 'body',
-                                allowClear: true,
-                                plugins: ['clear_button'],
-                                onChange: function(e) {
-                                    @this.set('product_rack_id', e ? e : '');
-                                }
-                            });" wire:model.live="product_rack_id" id="product_rack_id">
-                                <option value="">-- Pilih Rak Produk --</option>
-                                @foreach ($productRacks as $productRack)
-                                    <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
-                                @endforeach
-                            </select>
+                        <label class="block text-sm font-medium text-gray-700">
+                            Rak Produk <span class="text-red-600">*</span>
+                        </label>
+
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1" wire:key="select-{{ rand() }}">
+                                <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    dropdownParent: 'body',
+                                    allowClear: true,
+                                    plugins: ['clear_button'],
+                                    onChange: function(e) {
+                                        @this.set('product_rack_id', e ? e : '');
+                                    }
+                                });" wire:model.live="product_rack_id" id="product_rack_id">
+                                    <option value="">-- Pilih Rak Produk --</option>
+                                    @foreach ($productRacks as $productRack)
+                                        <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Tombol Tambah -->
+                            <button type="button" wire:click="openModalRack('modalRack')" class="px-2 py-2 bg-blue-500 text-white text-sm rounded hover:bg-blue-600">
+                                + Tambah
+                            </button>
                         </div>
+
                         @error('product_rack_id')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -233,23 +278,9 @@
 
                     <!-- Minimum - Safety - Maximum Stock -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Stok Minimum <span class="text-red-600">*</span></label>
-                        <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                        @error('minimun_stock')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Stok Aman <span class="text-red-600">*</span></label>
-                        <input type="number" wire:model="safety_stock" placeholder="Contoh: 20" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                        @error('safety_stock')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Stok Maksimum <span class="text-red-600">*</span></label>
-                        <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                        @error('maximum_stock')
+                        <label class="block text-sm font-medium text-gray-700">Stok Request <span class="text-red-600">*</span></label>
+                        <input type="number" wire:model="stock" placeholder="Contoh: 10" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        @error('stock')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -395,6 +426,99 @@
                 Batal
             </button>
             <button wire:click='submitCategory()' class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
+                Simpan
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<div wire:ignore.self id="modalRack" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Rak</h2>
+            </div>
+            <button wire:click="closeModalRack('modalRack')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 py-4 text-gray-600">
+            <div class="mb-4">
+                <label for="name_rack" class="block text-sm font-medium text-gray-700">Nama Rak <span class="text-red-600">*</span></label>
+                <input type="text" id="name_rack" wire:model.defer="name_rack" placeholder="Masukkan nama rak" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                @error('name_rack')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="description_rack" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                <textarea id="description_rack" wire:model.defer="description_rack" rows="3" placeholder="Tambahkan deskripsi rak" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                @error('description_rack')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-end gap-2 px-6 py-4 border-t">
+            <button wire:click="closeModalRack('modalRack')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                Batal
+            </button>
+            <button wire:click='submitRack' class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
+                Simpan
+            </button>
+        </div>
+    </div>
+</div>
+
+<div wire:ignore.self id="modalFactory" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Pabrik</h2>
+            </div>
+            <button wire:click="closeModalFactory('modalFactory')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 py-4 text-gray-600">
+            <div class="mb-4">
+                <label for="name_factory" class="block text-sm font-medium text-gray-700">Nama Pabrik <span class="text-red-600">*</span></label>
+                <input type="text" id="name_factory" wire:model.defer="name_factory" placeholder="Masukkan nama Pabrik" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                @error('name_factory')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="description_factory" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                <textarea id="description_factory" wire:model.defer="description_factory" rows="3" placeholder="Tambahkan deskripsi Pabrik" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                @error('description_factory')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-end gap-2 px-6 py-4 border-t">
+            <button wire:click="closeModalFactory('modalFactory')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                Batal
+            </button>
+            <button wire:click='submitFactory' class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
                 Simpan
             </button>
         </div>

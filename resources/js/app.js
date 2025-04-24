@@ -190,3 +190,13 @@ document.addEventListener('click', function(e) {
         }
     });
 });
+
+
+// Saat DOM sudah siap
+document.addEventListener('DOMContentLoaded', function () {
+    const allElements = document.querySelectorAll('input, textarea, select');
+    allElements.forEach(el => {
+        el.setAttribute('autocomplete', 'off');
+    });
+});
+  
