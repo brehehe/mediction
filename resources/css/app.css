@@ -571,3 +571,9 @@ input[type="number"] {
 .animate-move {
     animation: move 5s linear infinite;
 }
+
+@media (min-width: 48rem) {
+    .md\:col-span-3 {
+        grid-column: span 3 / span 3;
+    }
+}

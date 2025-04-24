@@ -53,7 +53,7 @@
         <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
             <div class="p-6 bg-white shadow rounded-lg">
                 <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Umum Produk</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <!-- SKU Number -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700">SKU Number <span class="text-red-600">*</span></label>
@@ -72,11 +72,34 @@
                         @enderror
                     </div>
 
-                    <!-- Deskripsi -->
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                        <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Satuan Terkecil <span class="text-red-600">*</span></label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('unit_id', e ? e : '');
+                                }
+                            });" wire:model.live="unit_id" id="unit_id">
+                                <option value="">-- Pilih Satuan Terkecil --</option>
+                                @foreach ($units as $unit)
+                                    <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('unit_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
+
+                    <!-- Deskripsi -->
+                    <!-- Deskripsi -->
+<div class="md:col-span-3">
+    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
+    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+</div>
                 </div>
             </div>
 

@@ -38,6 +38,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $product_factory_id;
     public $product_rack_id;
     public $product_type_id;
+    public $unit_id;
     public $is_narcotics;
     public $medicine_dosage;
     public $dosage_unit;
@@ -46,11 +47,12 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $safety_stock;
     public $maximum_stock;
 
-
+    // Array Get
     public $productCategorys = [];
     public $productFactorys = [];
     public $productRacks = [];
     public $productTypes = [];
+    public $units = [];
 
     // Product Category
 
@@ -74,6 +76,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productFactorys = $this->getProductFactorys();
         $this->productRacks = $this->getProductRacks();
         $this->productTypes = $this->getProductTypes();
+        $this->units = $this->getUnits();
     }
 
     public function openModal($modalId)
@@ -257,6 +260,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'product_category_id' => 'required',
             'product_factory_id' => 'nullable',
             'product_rack_id' => 'required',
+            'unit_id' => 'required',
             'product_type_id' => 'required',
             'is_narcotics' => 'nullable|boolean',
             'medicine_dosage' => 'required|integer',
@@ -276,6 +280,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'product_factory_id' => $this->product_factory_id,
                     'product_rack_id' => $this->product_rack_id,
                     'product_type_id' => $this->product_type_id,
+                    'unit_id' => $this->unit_id,
                     'registration_path' => 'purchase',
                     'is_narcotics' => $this->is_narcotics,
                     'is_use_stock' => 1,
