@@ -17,12 +17,9 @@ class PatientContact extends Model
 
     protected $guarded = ['id'];
 
-    /**
-     * Get the user that owns the PatientContact
-     */
-    public function patient(): BelongsTo
+    public function contactable()
     {
-        return $this->belongsTo(Patient::class, 'patient_id', 'id');
+        return $this->MorphTo();
     }
 
     /**

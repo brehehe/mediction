@@ -36,6 +36,8 @@ class PatientController extends BaseController
         $body = $request->all();
 
         $rules = [
+            'user_id' => ['nullable'],
+
             'identifier_uses'         => ['required', 'array'],
             'identifier_uses.*.use'   => ['required', Rule::exists('identifier_uses', 'code')],
             'identifier_uses.*.value' => ['required'],
@@ -43,15 +45,15 @@ class PatientController extends BaseController
             'name'         => ['required'],
             'email'        => ['nullable', 'email'],
             'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
-            'birthDate'    => ['required', 'date'],
-            'deceasedDate' => ['nullable', 'date'],
+            'birth_date'    => ['required', 'date'],
+            'deceased_date' => ['nullable', 'date'],
             'blood_group'  => ['nullable'],
 
             'addresses'                         => ['required', 'array'],
             'addresses.*.use'                   => ['required', Rule::exists('address_uses', 'code')],
             'addresses.*.city'                  => ['required'],
             'addresses.*.postalCode'            => ['required'],
-            'addresses.*.extension'             => ['required'],
+            'addresses.*.extension'             => ['required', 'array'],
             'addresses.*.extension.*.extension' => ['required', 'array'],
 
             'maritalStatus' => ['required', Rule::exists('marital_statuses', 'display')],

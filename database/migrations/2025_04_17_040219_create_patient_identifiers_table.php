@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignUuid('patient_id');
             $table->string('use')->comment('Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse');
             $table->string('system')->comment('Berisi data yang nilainya memiliki format : nik, paspor, kk');
-            $table->string('value')->comment('Berisi kode atau nomor pasien.');
+            $table->longText('value')->comment('Berisi kode atau nomor pasien.');
             $table->timestamps();
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

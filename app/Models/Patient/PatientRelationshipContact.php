@@ -23,6 +23,11 @@ class PatientRelationshipContact extends Model
         return $this->belongsTo(Patient::class, 'patient_id', 'id');
     }
 
+    public function contacts()
+    {
+        return $this->MorphMany(PatientContact::class, 'contactable');
+    }
+
     protected static function boot()
     {
         parent::boot();

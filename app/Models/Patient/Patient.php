@@ -37,9 +37,9 @@ class Patient extends Model
     /**
      * Get all of the comments for the Patient
      */
-    public function contacts(): HasMany
+    public function contacts()
     {
-        return $this->hasMany(PatientContact::class, 'patient_id', 'id');
+        return $this->MorphMany(PatientContact::class, 'contactable');
     }
 
     /**
