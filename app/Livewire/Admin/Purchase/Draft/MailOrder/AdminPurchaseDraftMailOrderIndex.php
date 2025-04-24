@@ -16,10 +16,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\WithPagination;
 
 class AdminPurchaseDraftMailOrderIndex extends Component
 {
     use ProductTrait;
+    use WithPagination;
+    protected $queryString = [
+        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        'search' => ['except' => ''],
+    ];
+    public $search = '';
+
+    public $perPage = 5;
 
     public $registration_path;
     public $sku_number;
@@ -283,7 +292,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 'product_id'=>$product->id,
                 'product_name'=>$product->name,
                 'quantity'=>$this->stock,
-                'branch_id'=>Branch::where('company_id', Auth::user()->company_id)->first()->id
+                'branch_id'=>Branch::where('company_id', Auth::user()->company_id)->first()->id,
+                'company_id'=>Auth::user()->company_id
             ]);
 
 
@@ -307,7 +317,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function render()
     {
         return view('livewire.admin.purchase.draft.mail-order.admin-purchase-draft-mail-order-index',[
-            'purchaseRequisitionItems'=>PurchaseRequisitionItem::where('company_id', Auth::user()->company_id)->select('product_id','product_name','id')
+            'purchaseRequisitionItems'=>PurchaseRequisitionItem::where('company_id', Auth::user()->company_id)->with('product:id,name')->select('product_id','product_name','id','quantity')->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

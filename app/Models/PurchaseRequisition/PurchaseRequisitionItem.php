@@ -5,8 +5,8 @@ namespace App\Models\PurchaseRequisition;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Model\Product\Product;
-use App\Model\Company\Company;
+use App\Models\Product\Product;
+use App\Models\Company\Company;
 
 class PurchaseRequisitionItem extends Model
 {
