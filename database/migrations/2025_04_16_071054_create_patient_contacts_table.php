@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('patient_contacts', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuidMorphs('patient_id');
+            $table->uuidMorphs('contactable');
             $table->string('use')->comment('Berisi data penggunaan kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointUse');
             $table->string('system')->comment('Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem');
             $table->string('value');

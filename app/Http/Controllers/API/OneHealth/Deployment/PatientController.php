@@ -42,27 +42,27 @@ class PatientController extends BaseController
             'identifier_uses.*.use'   => ['required', Rule::exists('identifier_uses', 'code')],
             'identifier_uses.*.value' => ['required'],
 
-            'name'         => ['required'],
-            'email'        => ['nullable', 'email'],
-            'gender'       => ['required', Rule::exists('administrative_genders', 'code')],
+            'name'          => ['required'],
+            'email'         => ['nullable'],
+            'gender'        => ['required', Rule::exists('administrative_genders', 'code')],
             'birth_date'    => ['required', 'date'],
             'deceased_date' => ['nullable', 'date'],
-            'blood_group'  => ['nullable'],
+            'blood_group'   => ['nullable'],
 
-            'addresses'                         => ['required', 'array'],
-            'addresses.*.use'                   => ['required', Rule::exists('address_uses', 'code')],
-            'addresses.*.city'                  => ['required'],
-            'addresses.*.postalCode'            => ['required'],
-            'addresses.*.extension'             => ['required', 'array'],
-            'addresses.*.extension.*.extension' => ['required', 'array'],
+            'addresses'               => ['required', 'array'],
+            'addresses.*.use'         => ['required', Rule::exists('address_uses', 'code')],
+            'addresses.*.city'        => ['required'],
+            'addresses.*.postal_code' => ['required'],
+            'addresses.*.extension'   => ['required', 'array'],
+            // 'addresses.*.extension.*.extension' => ['required', 'array'],
 
-            'maritalStatus' => ['required', Rule::exists('marital_statuses', 'display')],
+            'marital_status' => ['required', Rule::exists('marital_statuses', 'display')],
 
-            'contacts'               => ['required', 'array'],
-            'contacts.*.code'        => ['required', Rule::exists('contact_relationships', 'code')],
-            'contacts.*.name.use'    => ['required', Rule::exists('identifier_uses', 'code')],
+            'contacts'                    => ['required', 'array'],
+            'contacts.*.code'             => ['required', Rule::exists('contact_relationships', 'code')],
+            'contacts.*.name.use'         => ['required', Rule::exists('identifier_uses', 'code')],
             'contacts.*.telecom.*.system' => ['required', Rule::exists('contact_point_systems', 'code')],
-            'contacts.*.telecom.*.use' => ['required', Rule::exists('contact_point_uses', 'code')],
+            'contacts.*.telecom.*.use'    => ['required', Rule::exists('contact_point_uses', 'code')],
         ];
 
         if ($request->has('identifier_uses') && is_string($request->identifier_uses)) {
@@ -83,14 +83,16 @@ class PatientController extends BaseController
             return $this->sendError("Input tidak sesuai dengan ketentuan.". json_encode($body) , $validator->errors(), 400);
         }
 
-        $unique_email = User::where('email', Str::lower($body['email']))->first();
+        $unique_email = User::where('email', Str::lower(isset($body['email']) ? $body['email'] : null))->first();
 
-        if ($unique_email) {
-            return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
-        }
+        // if ($unique_email) {
+        //     return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
+        // }
 
         try {
             $proccess_1 = $this->systemPatientService->createPatient($body);
+
+            dd(is_object($proccess_1));
 
         } catch (Exception | Throwable $th) {
             Log::error($th->getMessage());
