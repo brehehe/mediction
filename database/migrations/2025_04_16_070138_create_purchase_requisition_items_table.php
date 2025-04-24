@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('purchase_requisition_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('purchase_requisition_id');
+            $table->foreignUuid('purchase_requisition_id')->nullable();
+            $table->foreignUuid('branch_id')->nullable();
+            $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('product_id');
             $table->string('product_name');
-            $table->foreignUuid('unit_id');
-            $table->foreignUuid('product_unit_id');
+            $table->foreignUuid('unit_id')->nullable();
+            $table->foreignUuid('product_unit_id')->nullable();
             $table->bigInteger('quantity');
             $table->bigInteger('quantity_detail')->default(0);
             $table->bigInteger('quantity_real')->default(0);
