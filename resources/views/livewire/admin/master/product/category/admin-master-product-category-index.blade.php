@@ -95,7 +95,6 @@
                 </tbody>
             </table>
         </div>
-
         <!-- Pagination -->
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">

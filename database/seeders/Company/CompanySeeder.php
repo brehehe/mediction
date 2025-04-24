@@ -68,6 +68,7 @@ class CompanySeeder extends Seeder
                 'company_id' => $company->id,
                 'service_id' => $service->id,
                 'service_month_id' => $serviceMonth->id,
+                'start_date' => now(),
             ]);
         }
 

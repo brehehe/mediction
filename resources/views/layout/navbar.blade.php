@@ -2,7 +2,7 @@
     <div class="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
         <div class="flex justify-between h-16">
             <div class="flex items-center">
-                <img src="{{ Vite::asset('resources/img/logo_m.png') }}" alt="Mediction Logo" class="h-10 w-auto mr-2">
+                <img src="{{ asset('asset/img/logo.png') }}" alt="Mediction Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar" class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
