@@ -54,7 +54,6 @@ class PatientController extends BaseController
             'addresses.*.city'        => ['required'],
             'addresses.*.postal_code' => ['required'],
             'addresses.*.extension'   => ['required', 'array'],
-            // 'addresses.*.extension.*.extension' => ['required', 'array'],
 
             'marital_status' => ['required', Rule::exists('marital_statuses', 'display')],
 
@@ -97,8 +96,6 @@ class PatientController extends BaseController
             }
             
             $proccess_2 = $this->oneHealthPatientService->createByNik($proccess_1);
-
-            dd(is_object($proccess_1));
 
         } catch (Exception | Throwable $th) {
             Log::error($th->getMessage());
