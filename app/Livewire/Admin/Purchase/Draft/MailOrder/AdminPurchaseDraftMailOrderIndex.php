@@ -57,6 +57,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $safety_stock;
     public $maximum_stock;
 
+    // Product Old
+    public $productOld;
+
     // Array Get
     public $productCategorys = [];
     public $productFactorys = [];
@@ -143,6 +146,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
+            'productOld'
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -164,7 +168,12 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
+            'productOld'
         ]);
+
+        if ($modalId == 'modalProductOld') {
+            $this->productOld = true;
+        }
 
         $this->dispatch('close-modal', ['id' => 'modal']);
         $this->dispatch('open-modal', ['id' => $modalId]);
@@ -186,6 +195,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
+            'productOld'
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -263,7 +273,10 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
+            'productOld'
         ]);
+
+        $this->productOld = true;
 
         $this->dispatch('close-modal', ['id' => 'modalProductChoice']);
         $this->dispatch('open-modal', ['id' => 'modalProductOld']);
@@ -285,6 +298,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
+            'productOld'
         ]);
 
         $this->dispatch('close-modal', ['id' => 'modalProductChoice']);
@@ -387,6 +401,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public function choiceProduct($product_id)
     {
+        $this->reset(['productOld']);
+
         $product = Product::find($product_id);
 
         $purchaseRequisitionItemStocks = PurchaseRequisitionItem::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)->where('status', 'draft')->sum('quantity');
@@ -515,6 +531,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'stock' => 'required|integer',
         ]);
 
+
         DB::beginTransaction();
 
         try {
@@ -530,6 +547,23 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 'branch_id'  => $branchId,
             ])->first();
 
+            $quantity = $this->stock;
+            $quantity_detail = 0;
+            $quantity_real = 0;
+
+
+            if ($purchaseRequisitionItem) {
+                if ($purchaseRequisitionItem->product_unit_id) {
+                    $productUnit = ProductUnit::find($purchaseRequisitionItem->product_unit_id);
+
+                    $quantityProdukUnit = $productUnit->quantity;
+                    $quantityProdukPurchaseRequisitionItem = $quantity;
+
+                    $quantity_detail = ceil($quantityProdukPurchaseRequisitionItem / $quantityProdukUnit);
+                    $quantity_real = $quantity_detail * $quantityProdukUnit;
+                }
+            }
+
             PurchaseRequisitionItem::updateOrCreate([
                 'id' => optional($purchaseRequisitionItem)->id,
             ], [
@@ -538,6 +572,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 'quantity'     => $this->stock,
                 'branch_id'    => $branchId,
                 'company_id'   => $companyId,
+                'quantity_detail' => $quantity_detail,
+                'quantity_real' => $quantity_real,
                 'status'       => 'draft',
             ]);
 
@@ -658,7 +694,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
         return view('livewire.admin.purchase.draft.mail-order.admin-purchase-draft-mail-order-index', [
             'purchaseRequisitionItems' => $items,
-            'products' => $this->getProductPaginates(),
+            'products' => $this->productOld ? $this->getProductPaginates() : [],
         ])
             ->extends('layout.app')
             ->section('content');

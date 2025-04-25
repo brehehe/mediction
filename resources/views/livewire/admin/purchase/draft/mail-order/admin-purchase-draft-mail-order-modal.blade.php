@@ -612,83 +612,82 @@
                     </div>
                 </div>
             </div>
-
-            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-                <div class="table-container">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th class="w-1 center">No</th>
-                                <th>Sku Number</th>
-                                <th>Nama Produk</th>
-                                <th>Deskripsi</th>
-                                @if (Auth::user()->company->is_main)
-                                    <th>Perusahaan</th>
-                                @endif
-                                <th class="w-1 center">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($products as $index => $product)
+            @if ($productOld)
+                <div
+                    class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
                                 <tr>
-                                    <td class="center">{{ $products->firstItem() + $index }}</td>
-                                    <td>{{ $product->sku_number }}</td>
-                                    <td>{{ $product->name }}</td>
-                                    <td>{{ $product->description ?? '-' }}</td>
+                                    <th class="w-1 center">No</th>
+                                    <th>Sku Number</th>
+                                    <th>Nama Produk</th>
+                                    <th>Deskripsi</th>
                                     @if (Auth::user()->company->is_main)
-                                        <td>{{ $product->company->name }}</td>
+                                        <th>Perusahaan</th>
                                     @endif
-                                    <td class="center">
-                                        <div class="flex items-center">
-                                            <button
-                                                class="btn btn-icon text-yellow-500 hover:text-yellow-600 transition-colors edit-btn"
-                                                wire:click="choiceProduct('{{ $product->id }}')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </td>
+                                    <th class="w-1 center">Action</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">Tidak
-                                        ada data</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
-                    <div class="flex items-center justify-between">
-                        <div class="text-sm text-gray-700">
-                            Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span
-                                class="font-medium">{{ $products->lastItem() }}</span> dari <span
-                                class="font-medium">{{ $products->total() }}</span> hasil
-                        </div>
-                        <div>
-                            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
-                                aria-label="Pagination">
-                                {{ $products->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
-                            </nav>
+                            </thead>
+                            <tbody>
+                                @forelse ($products as $index => $product)
+                                    <tr>
+                                        <td class="center">{{ $products->firstItem() + $index }}</td>
+                                        <td>{{ $product->sku_number }}</td>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ $product->description ?? '-' }}</td>
+                                        @if (Auth::user()->company->is_main)
+                                            <td>{{ $product->company->name }}</td>
+                                        @endif
+                                        <td class="center">
+                                            <div class="flex items-center">
+                                                <button
+                                                    class="btn btn-icon text-yellow-500 hover:text-yellow-600 transition-colors edit-btn"
+                                                    wire:click="choiceProduct('{{ $product->id }}')">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
+                                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">
+                                            Tidak
+                                            ada data</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-gray-700">
+                                Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span
+                                    class="font-medium">{{ $products->lastItem() }}</span> dari <span
+                                    class="font-medium">{{ $products->total() }}</span> hasil
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                                    aria-label="Pagination">
+                                    {{ $products->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                                </nav>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 </div>
-
 <div wire:ignore.self id="modalCategory"
     class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
     <div
         class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
-        <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
@@ -703,8 +702,6 @@
                 &times;
             </button>
         </div>
-
-        <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name_category" class="block text-sm font-medium text-gray-700">Nama Kategori <span
@@ -716,7 +713,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div class="mb-4">
                 <label for="description_category" class="block text-sm font-medium text-gray-700">Deskripsi</label>
                 <textarea id="description_category" wire:model.defer="description_category" rows="3"
@@ -726,7 +722,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label for="normal_category" class="block text-sm font-medium text-gray-700">
@@ -746,7 +741,6 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-
                 <div>
                     <label for="recipe_category" class="block text-sm font-medium text-gray-700">
                         Recipe
@@ -786,10 +780,7 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
         </div>
-
-        <!-- Footer -->
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
             <button wire:click="closeModalCategory('modalCategory')"
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
@@ -802,13 +793,10 @@
         </div>
     </div>
 </div>
-
-
 <div wire:ignore.self id="modalRack"
     class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
     <div
         class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
-        <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
@@ -823,8 +811,6 @@
                 &times;
             </button>
         </div>
-
-        <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name_rack" class="block text-sm font-medium text-gray-700">Nama Rak <span
@@ -835,7 +821,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div>
                 <label for="description_rack" class="block text-sm font-medium text-gray-700">Deskripsi</label>
                 <textarea id="description_rack" wire:model.defer="description_rack" rows="3"
@@ -846,8 +831,6 @@
                 @enderror
             </div>
         </div>
-
-        <!-- Footer -->
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
             <button wire:click="closeModalRack('modalRack')"
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
@@ -860,12 +843,10 @@
         </div>
     </div>
 </div>
-
 <div wire:ignore.self id="modalFactory"
     class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
     <div
         class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
-        <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
@@ -880,8 +861,6 @@
                 &times;
             </button>
         </div>
-
-        <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name_factory" class="block text-sm font-medium text-gray-700">Nama Pabrik <span
@@ -893,7 +872,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div>
                 <label for="description_factory" class="block text-sm font-medium text-gray-700">Deskripsi</label>
                 <textarea id="description_factory" wire:model.defer="description_factory" rows="3"
@@ -904,8 +882,6 @@
                 @enderror
             </div>
         </div>
-
-        <!-- Footer -->
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
             <button wire:click="closeModalFactory('modalFactory')"
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
@@ -918,13 +894,10 @@
         </div>
     </div>
 </div>
-
-
 <div wire:ignore.self id="modalProductUnit"
     class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
     <div
         class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
-        <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
@@ -939,8 +912,6 @@
                 &times;
             </button>
         </div>
-
-        <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Produk <span
@@ -952,7 +923,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Satuan <span
                         class="text-red-600">*</span></label>
@@ -976,7 +946,6 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
             <div>
                 <label for="quantity_product_unit" class="block text-sm font-medium text-gray-700">Quantity <span
                         class="text-red-600">*</span></label>
@@ -988,8 +957,6 @@
                 @enderror
             </div>
         </div>
-
-        <!-- Footer -->
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
             <button wire:click="closeModalProductUnit('modalProductUnit')"
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
