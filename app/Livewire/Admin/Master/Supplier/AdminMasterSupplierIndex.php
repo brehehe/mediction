@@ -157,7 +157,7 @@ class AdminMasterSupplierIndex extends Component
         $company = Company::where('id', Auth::user()->company_id)->first();
 
         if (!$company->is_main) {
-            $company->where('company_id', $company->id);
+            $supplier->where('company_id', $company->id);
         }
 
         return view('livewire.admin.master.supplier.admin-master-supplier-index',[
