@@ -943,25 +943,12 @@
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700">Produk <span
+                <label for="name" class="block text-sm font-medium text-gray-700">Nama Produk <span
                         class="text-red-600">*</span></label>
-                <div wire:key="select-{{ rand() }}">
-                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                        dropdownParent: 'body',
-                        allowClear: true,
-                        plugins: ['clear_button'],
-                        onChange: function(e) {
-                            @this.set('product_product_unit_id', e ? e : '');
-                        }
-                    });" wire:model.live="product_product_unit_id"
-                        id="product_product_unit_id">
-                        <option value="">-- Pilih Produk --</option>
-                        @foreach ($productNots as $productNot)
-                            <option value="{{ $productNot['id'] }}">{{ $productNot['name'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                @error('product_product_unit_id')
+                <input id="name" type="text" wire:model.defer="name" placeholder="Contoh : Paracetamol"
+                    disabled
+                    class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>

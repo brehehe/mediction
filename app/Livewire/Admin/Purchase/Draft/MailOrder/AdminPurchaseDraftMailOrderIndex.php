@@ -293,13 +293,16 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function closeModalProductUnit($modalId)
     {
         $this->resetValidation();
-        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit']);
+        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
     public function openModalProductUnit($modalId)
     {
         $this->purchase_requisition_item_id = $modalId;
+        $purchaseRequisitionItem = PurchaseRequisitionItem::find($modalId);
+        $this->product_product_unit_id = $purchaseRequisitionItem->product_id;
+        $this->name = $purchaseRequisitionItem?->product?->name;
 
         $this->dispatch('open-modal', ['id' => 'modalProductUnit']);
     }
@@ -617,7 +620,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit']);
+            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
             $this->closeModalProductUnit('modalProductUnit');
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
@@ -656,7 +659,6 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         return view('livewire.admin.purchase.draft.mail-order.admin-purchase-draft-mail-order-index', [
             'purchaseRequisitionItems' => $items,
             'products' => $this->getProductPaginates(),
-            'productNots' => $this->getProducts(),
         ])
             ->extends('layout.app')
             ->section('content');
