@@ -3,6 +3,7 @@
 namespace App\Models\Product;
 
 use App\Models\Company\Company;
+use App\Models\Unit\Unit;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -30,6 +31,10 @@ class Product extends Model
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    public function unit() {
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
     protected static function boot()

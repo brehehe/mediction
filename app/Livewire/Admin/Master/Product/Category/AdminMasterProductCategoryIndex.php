@@ -165,7 +165,7 @@ class AdminMasterProductCategoryIndex extends Component
         $company = Company::where('id', Auth::user()->company_id)->first();
 
         if (!$company->is_main) {
-            $company->where('company_id', $company->id);
+            $products->where('company_id', $company->id);
         }
 
         return view('livewire.admin.master.product.category.admin-master-product-category-index',[
