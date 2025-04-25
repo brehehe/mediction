@@ -22,18 +22,18 @@ class PatientService
     {
         try {
             DB::beginTransaction();
-                $user = User::withTrashed()->find('01966726-0df1-715f-b1d1-3db4963e48a3');
-                // $user =  User::updateOrCreate(
-                //     [
-                //         'id' => isset($body['user_id']) ? $body['user_id'] : null
-                //     ],
-                //     [
-                //         'name'     => isset($body['name']) ? $body['name'] : null,
-                //         'email'    => isset($body['email']) ? $body['email'] : null,
-                //         'username' => isset($body['name']) ? Str::lower($body['name']).rand(1111,9999) : null,
-                //         'password' => Hash::make(12345678),
-                //     ]
-                // );
+                // $user = User::withTrashed()->find('01966726-0df1-715f-b1d1-3db4963e48a3');
+                $user =  User::updateOrCreate(
+                    [
+                        'id' => isset($body['user_id']) ? $body['user_id'] : null
+                    ],
+                    [
+                        'name'     => isset($body['name']) ? $body['name'] : null,
+                        'email'    => isset($body['email']) ? $body['email'] : null,
+                        'username' => isset($body['name']) ? Str::lower($body['name']).rand(1111,9999) : null,
+                        'password' => Hash::make(12345678),
+                    ]
+                );
 
                 $user->assignRole('Pasien');
 
