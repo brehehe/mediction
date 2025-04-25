@@ -118,6 +118,9 @@
     color: var(--yellow-900);
 }
 
+.w400 { 
+    width: 400px;
+}
 
 @layer theme {
     .dark {

@@ -33,11 +33,13 @@ class Product extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    public function unit() {
+    public function unit()
+    {
         return $this->belongsTo(Unit::class, 'unit_id');
     }
 
-    public function productUnits() {
+    public function productUnits()
+    {
         return $this->hasMany(ProductUnit::class);
     }
 

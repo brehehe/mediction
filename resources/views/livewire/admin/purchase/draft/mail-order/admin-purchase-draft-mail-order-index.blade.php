@@ -69,6 +69,9 @@
                 </thead>
                 <tbody>
                     @forelse ($purchaseRequisitionItems as $index => $purchaseRequisitionItem)
+                        @php
+                            $itemId = $purchaseRequisitionItem->id; // UUID
+                        @endphp
                         <tr>
                             <td class="center">{{ $purchaseRequisitionItems->firstItem() + $index }}</td>
                             <td>{{ $purchaseRequisitionItem->product_name }}</td>
@@ -79,6 +82,53 @@
                                         class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div wire:key="select-{{ rand() }}">
+                                        <select x-data x-ref="input" x-init="$nextTick(() => {
+                                            $($refs.input).selectize({
+                                                dropdownParent: 'body',
+                                                allowClear: true,
+                                                plugins: ['clear_button'],
+                                                onChange: function(value) {
+                                                    @this.set('selectedUnitIds.{{ $itemId }}', value || '');
+                                                    @this.call('updateSelectedUnit', '{{ $itemId }}', value);
+                                                }
+                                            });
+                                        })"
+                                            id="unit_id_{{ $itemId }}" style="width: 350px;">
+                                            <option value="">-- Pilih Satuan Terkecil --</option>
+                                            @foreach ($purchaseRequisitionItem->product->productUnits as $productUnit)
+                                                <option value="{{ $productUnit->id }}" @selected(($selectedUnitIds[$itemId] ?? '') == $productUnit->id)>
+                                                    {{ $productUnit->quantity }} / {{ $productUnit->unit->name ?? '-' }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <button type="button"
+                                        wire:click="openModalProductUnit('{{ $purchaseRequisitionItem->id }}')"
+                                        class="px-2 py-2 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600">
+                                        + Tambah
+                                    </button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-1">
+                                    <span>@number($purchaseRequisitionItem->quantity_detail)</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-1">
+                                    <span>@number($purchaseRequisitionItem->quantity_real)</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
+                                </div>
+                            </td>
+                            @if (Auth::user()->company->is_main)
+                                <td>{{ $purchaseRequisitionItem->company->name }}</td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
@@ -98,7 +148,8 @@
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                        {{ $purchaseRequisitionItems->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                        {{ $purchaseRequisitionItems->links('vendor.livewire.custom') }}
+                        <!-- Menampilkan pagination -->
                     </nav>
                 </div>
             </div>
