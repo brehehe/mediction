@@ -87,6 +87,30 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->units = $this->getUnits();
     }
 
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSearchProduct()
+    {
+        $this->resetPage('pageProduct');
+    }
+    
+    public function updatedPerPageProduct()
+    {
+        $this->resetPage('pageProduct');
+    }
+
+    public function hydrate() {
+        $this->resetValidation();
+    }
+
     public function openModal($modalId)
     {
         $this->dispatch('open-modal', ['id' => $modalId]);
@@ -132,26 +156,6 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
         $this->dispatch('close-modal', ['id' => 'modal']);
         $this->dispatch('open-modal', ['id' => $modalId]);
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    // Reset pagination when perPage changes
-    public function updatedPerPage()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedSearchProduct()
-    {
-        $this->resetPage('pageProduct');
-    }
-    public function updatedPerPageProduct()
-    {
-        $this->resetPage('pageProduct');
     }
 
     public function closeModalProduct($modalId) {
@@ -215,6 +219,13 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productFactorys = $this->getProductFactorys();
         $this->dispatch('close-modal', ['id' => $modalId]);
         $this->dispatch('open-modal', ['id' =>'modalProductNew']);
+    }
+
+    public function generateSkuNumber()
+    {
+        do {
+            $this->sku_number = random_int(00000000000001, 99999999999999);
+        } while (strlen(strval($this->sku_number)) < 14 || Product::where('sku_number', $this->sku_number)->first());
     }
 
     public function closeModalProductChoice() {
@@ -393,7 +404,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public function saveProduct() {
         $this->validate([
-            'sku_number' => 'required|string|max:255',
+            'sku_number' => 'required',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'product_category_id' => 'required',
@@ -504,10 +515,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         }
     }
 
-
     public function render()
     {
-        $purchaseRequisitionItems = PurchaseRequisitionItem::with('product:id,name,unit_id','product.unit:id,name');
+        $purchaseRequisitionItems = PurchaseRequisitionItem::with('product:id,name,unit_id','product.unit:id,name','product.productUnits:id,product_id,unit_id,quantity','product.productUnits.unit:id,name');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

@@ -37,6 +37,10 @@ class Product extends Model
         return $this->belongsTo(Unit::class, 'unit_id');
     }
 
+    public function productUnits() {
+        return $this->hasMany(ProductUnit::class);
+    }
+
     protected static function boot()
     {
         parent::boot();

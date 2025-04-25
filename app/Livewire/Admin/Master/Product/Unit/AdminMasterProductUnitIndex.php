@@ -155,8 +155,8 @@ class AdminMasterProductUnitIndex extends Component
     public function render()
     {
         $productUnits = ProductUnit::search($this->search)
-        ->select('id','name','description','company_id')
-        ->with('company:id,name');
+        ->select('id','product_id','unit_id','quantity','company_id')
+        ->with('company:id,name','product:id,name','unit:id,name');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

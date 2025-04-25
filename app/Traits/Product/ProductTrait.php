@@ -69,4 +69,12 @@ trait ProductTrait
     {
         return $this->getProductPaginates(); // gunakan method reusable
     }
+
+    public function generateSkuNumber()
+    {
+        do {
+            $this->sku_number = random_int(00000000000001, 99999999999999);
+        } while (strlen(strval($this->sku_number)) < 14 || Product::where('sku_number', $this->sku_number)->first());
+    }
+
 }
