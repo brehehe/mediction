@@ -30,7 +30,7 @@ class AuthLoginIndex extends Component
             $this->username_or_email = 'burningroommediction@gmail.com';
             $this->password = 12345678;
 
-            // $this->login();
+            $this->login();
         }
     }
 
