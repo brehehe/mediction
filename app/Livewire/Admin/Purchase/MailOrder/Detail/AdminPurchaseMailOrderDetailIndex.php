@@ -38,8 +38,8 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     {
         $this->purchase_requisition_id = Session::get('purchase_requisition_id');
         $purchaseRequisition = $this->getPurchaseRequisition($this->purchase_requisition_id);
-        $this->supplier_id = $purchaseRequisition->supplier_id;
-        $this->number = $purchaseRequisition->number;
+        $this->supplier_id = $purchaseRequisition?->supplier_id;
+        $this->number = $purchaseRequisition?->number;
         $this->suppliers = $this->getSuppliers();
     }
 
