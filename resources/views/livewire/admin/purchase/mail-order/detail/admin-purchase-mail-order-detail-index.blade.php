@@ -11,6 +11,14 @@
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
+                <label class="block text-sm font-medium text-gray-700">Nomer SP <span
+                        class="text-red-600">*</span></label>
+                <div class="flex items-center gap-2">
+                    <input type="text" wire:model="number" placeholder="Contoh: SKU12345" disabled
+                        class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                </div>
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-700">
                     Supplier <span class="text-red-600">*</span>
                 </label>
@@ -44,7 +52,7 @@
                     </button>
 
                     <!-- Tombol Tambah -->
-                    <button type="button" wire:click="openModalSupplier('modalCategory')"
+                    <button type="button" wire:click="saveSupplier()"
                         class="mt-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center">
                         <!-- Ikon + -->
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-5" fill="none" viewBox="0 0 24 24"
@@ -68,13 +76,55 @@
                             </g>
                         </svg>
                     </button>
-
                 </div>
-
                 @error('supplier_id')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
+        </div>
+    </div>
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>Produk</th>
+                        <th>Quantity Order</th>
+                        <th>Quantity Diterima</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($purchaseRequisitionItems as $index => $purchaseRequisitionItem)
+                        @php
+                            $itemId = $purchaseRequisitionItem->id; // UUID
+                        @endphp
+                        <tr>
+                            <td class="center">{{ $loop->iteration }} </td>
+                            <td>{{ $purchaseRequisitionItem->product_name }}</td>
+                            <td>
+                                <div class="flex items-center gap-1">
+                                    <span>@number($purchaseRequisitionItem->quantity_detail)</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-1">
+                                    <span>@number($purchaseRequisitionItem->quantity_real)</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ Auth::user()->company->is_main ? 7 : 6 }}" class="no-data">Tidak ada data
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

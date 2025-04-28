@@ -4,6 +4,7 @@ namespace App\Traits\Purchase;
 
 use App\Models\Company\Company;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
+use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use Illuminate\Support\Facades\Auth;
 
 trait PurchaseRequisitionTrait
@@ -37,7 +38,22 @@ trait PurchaseRequisitionTrait
 
     public function getPurchaseRequisitionItems($purchase_requisition_id)
     {
-        $details = PurchaseRequisition::find($purchase_requisition_id)->purchaseRequisitionItems;
+        $query = PurchaseRequisitionItem::with(
+            'product:id,name,unit_id',
+            'product.unit:id,name',
+            'product.productUnits:id,product_id,unit_id,quantity',
+            'product.productUnits.unit:id,name',
+            'productUnit:id,quantity,unit_id',
+            'productUnit.unit:id,name',
+            'company:id,name'
+        )->where('purchase_requisition_id', $purchase_requisition_id);
+
+        return $query->orderBy('order', 'desc')->get();
+    }
+
+    public function getPurchaseRequisition($purchase_requisition_id)
+    {
+        $details = PurchaseRequisition::find($purchase_requisition_id);
 
         return $details;
     }
