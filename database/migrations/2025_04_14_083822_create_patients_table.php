@@ -17,7 +17,7 @@ return new class extends Migration
             $table->longText('identity_card')->nullable();
             $table->string('blood_group')->nullable();
             $table->string('administrative_gender')->comment('Berisi data jenis kelamin pasien dengan tipe data code, yang nilainya mengacu pada salah satu data di terminologi dengan nama AdministrativeGender');
-            $table->timestamp('birth_date')->comment('Berisi data tanggal lahir pasien.');
+            $table->date('birth_date')->comment('Berisi data tanggal lahir pasien.');
             $table->date('deceased_date')->nullable()->comment('Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak.');
             // $table->string('address_use')->comment('Berisi data penggunaan alamat pasien dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse');
             // $table->string('line')->comment('Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data');

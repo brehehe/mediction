@@ -2,19 +2,35 @@
 
 namespace App\Services\OneHealth\Deployment;
 
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Crypt;
+use App\Models\Master\CodeSystem\Patient\MaritalStatus;
+use Exception;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Throwable;
+
 class PatientService
 {
+    public $url;
+
+    public function __construct()
+    {
+        $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+    }
+
     public function createByNik($user)
     {
         try {
             $identifier_data = $address_data = $contact_data = array();
 
             $identifiers = $user?->patient?->identifiers;
-
+            // dd($user?->patient);
             foreach ($identifiers as $key => $identifier) {
                 $identifier_data[] = array(
                     'use' => $identifier?->use,
-                    'system' => "https://fhir.kemkes.go.id/id/{$identifier?->system}",
+                    'system' => 'https://fhir.kemkes.go.id/id/'.$identifier?->system,
                     'value' => Crypt::decryptString($identifier?->value),
                 );
             }
@@ -28,7 +44,7 @@ class PatientService
                     'city' => $address?->city,
                     'postalCode' => $address?->postal_code,
                     'country' => $address?->country,
-                    'extention' => array(
+                    'extension' => array(
                         array(
                             'url'       => 'https://fhir.kemkes.go.id/r4/StructureDefinition/administrativeCode',
                             'extension' => [
@@ -54,7 +70,7 @@ class PatientService
                                 ],
                                 [
                                     'url'       => 'rw',
-                                    'valueCode' => $address?->rt,
+                                    'valueCode' => $address?->rw,
                                 ],
                             ]
                         )
@@ -67,13 +83,13 @@ class PatientService
             foreach ($relationship_contacts as $key => $relationship_contact) {
                 $telecoms = array();
                 foreach ($relationship_contact?->contacts as $key => $telecom) {
-                    $telecoms[] => array(
+                    $telecoms[] = array(
                         'system' => $telecom?->system,
                         'value' => $telecom?->value,
                         'use' => $telecom?->use,
                     );
                 }
-                $contact_data[] => array(
+                $contact_data[] = array(
                     'relationship' => [
                         [
                             'coding' => [
@@ -145,10 +161,32 @@ class PatientService
                 ]
             ];
 
-            dd($request);
+            // dd($request);
+
+            $access_token = Cache::get('accessToken');
+
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                // ->withOptions(['verify' => false])
+                ->post($this->url .'/Patient', json_encode($request));
+
+            if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
+                (new AuthController)->accessToken();
+
+                $access_token = Cache::get('accessToken');
+                $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                    // ->withOptions(['verify' => false])
+                    ->post($this->url .'/Patient', json_encode($request));
+            }
+
+            if ($response->failed()) {
+                throw new Exception(json_encode($response->json()), 500);
+            }
 
         } catch (Exception | Throwable $th) {
-            throw $th;
+            throw new \Exception(json_encode([
+                'location'      => __NAMESPACE__,
+                'error_message' => $th->getMessage()
+            ]));
         }
     }
 

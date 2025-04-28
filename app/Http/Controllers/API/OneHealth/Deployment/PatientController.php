@@ -94,18 +94,20 @@ class PatientController extends BaseController
             if (!is_object($proccess_1)) {
                 return $this->sendError("Ada kesalahan saat Service/OneHealth/Deployment/PatientService-createPatient");
             }
-            
-            $proccess_2 = $this->oneHealthPatientService->createByNik($proccess_1);
+
+            $data = User::find($proccess_1?->id);
+
+            $proccess_2 = $this->oneHealthPatientService->createByNik($data);
 
         } catch (Exception | Throwable $th) {
             Log::error($th->getMessage());
             $error = [
-                'location' => get_class(),
-                'error_message' => $th->getMessage()
+                'location' => __NAMESPACE__,
+                'error_message' => json_decode($th->getMessage(),true)
             ];
             return $this->sendError('Ada Kesalahaan saat createPatient', $error);
         }
-    }
 
-    
+        return $this->sendSuccess("Create Patient $this->saved_msg");
+    }
 }

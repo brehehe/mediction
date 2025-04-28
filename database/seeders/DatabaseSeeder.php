@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\CodeSystem\Encounter\ActCodeSeeder;
+use Database\Seeders\CodeSystem\Encounter\EncounterStatusSeeder;
+use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder;
@@ -45,6 +48,10 @@ class DatabaseSeeder extends Seeder
             ContactRelationshipSeeder::class,
             ContactPointSystemSeeder::class,
             ContactPointUseSeeder::class,
+
+            EncounterStatusSeeder::class,
+            ActCodeSeeder::class,
+            EncounterTypeSeeder::class,
 
             UnitSeeder::class,
             TypeSeeder::class,

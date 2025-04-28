@@ -5,6 +5,7 @@ namespace App\Services\System\Deployment;
 use App\Models\Patient\PatientAddress;
 use App\Models\Patient\PatientContact;
 use App\Models\Patient\PatientIdentifier;
+use App\Models\Patient\PatientRelationshipContact;
 use Exception;
 use Throwable;
 use App\Models\User;
@@ -21,8 +22,8 @@ class PatientService
     public function createPatient($body)
     {
         try {
+
             DB::beginTransaction();
-                // $user = User::withTrashed()->find('01966726-0df1-715f-b1d1-3db4963e48a3');
                 $user =  User::updateOrCreate(
                     [
                         'id' => isset($body['user_id']) ? $body['user_id'] : null
@@ -88,6 +89,10 @@ class PatientService
                     ]);
                 }
 
+                if (!empty($user?->patient?->relationshipContacts)) {
+                    PatientRelationshipContact::where('patient_id', $user?->patient?->id)->delete();
+                }
+
                 foreach ($body['contacts'] as $key => $contact) {
                     $relationship_contact = $patient->relationshipContacts()->create([
                         'code'      => isset($contact['code']) ? $contact['code'] : null,
@@ -107,7 +112,10 @@ class PatientService
             DB::commit();
         } catch (Exception | Throwable $th) {
             DB::rollBack();
-            throw $th;
+            throw new \Exception(json_encode([
+                'location'      => __NAMESPACE__,
+                'error_message' => $th->getMessage()
+            ]));
         }
 
         return $user;

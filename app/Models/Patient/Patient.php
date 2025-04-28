@@ -17,8 +17,8 @@ class Patient extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'identity_card' => 'encrypted'
-        'birth_date' => 'date',
+        'identity_card' => 'encrypted',
+        'birth_date'    => 'date',
         'deceased_date' => 'date',
     ];
 
