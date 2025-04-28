@@ -3,58 +3,77 @@
 namespace App\Livewire\Admin\Purchase\Draft\MailOrder;
 
 use App\Helpers\AlertHelper;
+use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\Product\Product;
 use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
 use App\Models\Product\ProductRack;
-use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
-use App\Models\Product\ProductType;
-use App\Models\Branch\Branch;
-use App\Models\Company\Company;
 use App\Models\Product\ProductUnit;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
+use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminPurchaseDraftMailOrderIndex extends Component
 {
     use ProductTrait;
     use WithPagination;
+
     protected $queryString = [
         'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
         'pageProduct' => ['except' => 1],
         'searchProduct' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $searchProduct = '';
 
     public $perPage = 5;
+
     public $perPageProduct = 5;
 
     public $purchase_requisition_item_id;
 
     public $product_id;
+
     public $registration_path;
+
     public $sku_number;
+
     public $name;
+
     public $description;
+
     public $product_category_id;
+
     public $product_factory_id;
+
     public $product_rack_id;
+
     public $product_type_id;
+
     public $unit_id;
+
     public $is_narcotics;
+
     public $medicine_dosage;
+
     public $dosage_unit;
+
     public $stock;
+
     public $minimun_stock;
+
     public $safety_stock;
+
     public $maximum_stock;
 
     // Product Old
@@ -62,25 +81,35 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     // Array Get
     public $productCategorys = [];
+
     public $productFactorys = [];
+
     public $productRacks = [];
+
     public $productTypes = [];
+
     public $units = [];
 
     // Product Category
 
     public $name_category;
+
     public $description_category;
+
     public $normal_category;
+
     public $recipe_category;
+
     public $price_category;
 
     // Product Rack
     public $name_rack;
+
     public $description_rack;
 
     // Product Factory
     public $name_factory;
+
     public $description_factory;
 
     // ProductRequisitionItems
@@ -88,8 +117,16 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     // ProductUnit
     public $product_product_unit_id;
+
     public $unit_product_unit_id;
+
     public $quantity_product_unit;
+
+    // Select
+
+    public $selectAll = false;
+
+    public $selected = [];
 
     public function mount()
     {
@@ -98,6 +135,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productRacks = $this->getProductRacks();
         $this->productTypes = $this->getProductTypes();
         $this->units = $this->getUnits();
+
+        // Update ProductUnit
+        $this->generateUpdatePurchaseUnit();
     }
 
     public function updatedSearch()
@@ -146,7 +186,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
-            'productOld'
+            'productOld',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -168,7 +208,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
-            'productOld'
+            'productOld',
         ]);
 
         if ($modalId == 'modalProductOld') {
@@ -195,7 +235,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
-            'productOld'
+            'productOld',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -273,7 +313,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
-            'productOld'
+            'productOld',
         ]);
 
         $this->productOld = true;
@@ -298,7 +338,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'medicine_dosage',
             'dosage_unit',
             'stock',
-            'productOld'
+            'productOld',
         ]);
 
         $this->dispatch('close-modal', ['id' => 'modalProductChoice']);
@@ -328,7 +368,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'description_category' => 'nullable',
             'normal_category' => 'min:0|max:100',
             'recipe_category' => 'min:0|max:100',
-            'price_category' => 'nullable'
+            'price_category' => 'nullable',
         ]);
 
         try {
@@ -360,8 +400,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             DB::rollBack();
             Log::error('Error saving product category', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -388,13 +429,15 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $this->closeModalRack('modalRack');
             $this->reset(['name_rack', 'description_rack']);
             $this->product_rack_id = $productRack->id;
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving product rack', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -447,13 +490,15 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $this->closeModalFactory('modalFactory');
             $this->reset(['name_factory', 'description_factory']);
             $this->product_factory_id = $productFactory->id;
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving product factory', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -517,8 +562,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
+            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data. Silakan coba lagi.');
@@ -530,7 +575,6 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->validate([
             'stock' => 'required|integer',
         ]);
-
 
         DB::beginTransaction();
 
@@ -544,13 +588,12 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $purchaseRequisitionItem = PurchaseRequisitionItem::where([
                 'product_id' => $product->id,
                 'company_id' => $companyId,
-                'branch_id'  => $branchId,
+                'branch_id' => $branchId,
             ])->first();
 
             $quantity = $this->stock;
             $quantity_detail = 0;
             $quantity_real = 0;
-
 
             if ($purchaseRequisitionItem) {
                 if ($purchaseRequisitionItem->product_unit_id) {
@@ -567,14 +610,14 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             PurchaseRequisitionItem::updateOrCreate([
                 'id' => optional($purchaseRequisitionItem)->id,
             ], [
-                'product_id'   => $product->id,
+                'product_id' => $product->id,
                 'product_name' => $product->name,
-                'quantity'     => $this->stock,
-                'branch_id'    => $branchId,
-                'company_id'   => $companyId,
+                'quantity' => $this->stock,
+                'branch_id' => $branchId,
+                'company_id' => $companyId,
                 'quantity_detail' => $quantity_detail,
                 'quantity_real' => $quantity_real,
-                'status'       => 'draft',
+                'status' => 'draft',
             ]);
 
             DB::commit();
@@ -585,8 +628,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
+            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data. Silakan coba lagi.');
@@ -614,7 +657,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             Log::info("Berhasil update item ID: $itemId dengan unit ID: $unitId");
         } catch (\Throwable $e) {
-            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: " . $e->getMessage());
+            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: ".$e->getMessage());
         }
     }
 
@@ -658,18 +701,34 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $this->dispatch('close-modal', ['id' => 'modal']);
             $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
             $this->closeModalProductUnit('modalProductUnit');
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving product unit', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
 
-    public function render()
+    public function updatedSelectAll($value)
+    {
+        if ($value) {
+            $this->selected = $this->purchaseRequisitionItems->pluck('id')->toArray();
+        } else {
+            $this->selected = [];
+        }
+    }
+
+    public function updatedSelected()
+    {
+        $this->selectAll = count($this->selected) === $this->purchaseRequisitionItems->count();
+    }
+
+    public function getPurchaseRequisitionItemsProperty()
     {
         $query = PurchaseRequisitionItem::with(
             'product:id,name,unit_id',
@@ -683,12 +742,52 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 
-        if (!$company->is_main) {
+        if (! $company->is_main) {
             $query->where('company_id', $company->id);
         }
 
-        $items = $query->paginate($this->perPage);
+        return $query->orderBy('order', 'desc')->paginate($this->perPage);
+    }
 
+    public function save()
+    {
+        if (count($this->selected) > 0) {
+
+            $items = PurchaseRequisitionItem::whereIn('id', $this->selected)->get();
+
+            // Cek kalau ada item yang belum punya product_unit_id
+            if ($items->contains(fn ($item) => ! $item->product_unit_id)) {
+                return AlertHelper::info('Gagal', 'Satuan Order belum terpilih!');
+            }
+
+            // Buat Purchase Requisition
+            $purchaseRequisition = PurchaseRequisition::create([
+                'company_id' => auth()->user()->company_id,
+                'user_id' => auth()->user()->id,
+                'branch_id' => Branch::where('company_id', auth()->user()->company_id)->value('id'),
+                'status' => 'success',
+            ]);
+
+            // Update semua item sekaligus
+            foreach ($items as $item) {
+                $item->update([
+                    'purchase_requisition_id' => $purchaseRequisition->id,
+                    'status' => 'success',
+                ]);
+            }
+
+            $this->reset(['selected', 'selectAll']);
+
+            return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
+
+        } else {
+            return AlertHelper::info('Gagal', 'Checklist Terlebih Dahulu!');
+        }
+    }
+
+    public function render()
+    {
+        $items = $this->purchaseRequisitionItems;
         // Set selected unit ID dari database
         $this->selectedUnitIds = $items->pluck('product_unit_id', 'id')->toArray();
 

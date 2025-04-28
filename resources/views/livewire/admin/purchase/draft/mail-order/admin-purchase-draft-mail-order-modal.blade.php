@@ -70,9 +70,16 @@
                         <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
                             class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                         <button type="button" wire:click="generateSkuNumber()"
-                            class="px-2 py-2 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600">
-                            Generate
+                            class="mt-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
+                            <!-- Ikon Refresh -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 5v14m7-7H5" />
+                            </svg>
+                            <span>Generate</span>
                         </button>
+
                     </div>
                     @error('sku_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -137,20 +144,28 @@
                                 onChange: function(e) {
                                     @this.set('product_category_id', e ? e : '');
                                 }
-                            });" wire:model.live="product_category_id"
-                                id="product_category_id">
+                            });"
+                                wire:model.live="product_category_id" id="product_category_id">
                                 <option value="">-- Pilih Kategori Produk --</option>
                                 @foreach ($productCategorys as $productCategory)
-                                    <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                                    <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
 
                         <!-- Tombol Tambah -->
                         <button type="button" wire:click="openModalCategory('modalCategory')"
-                            class="px-2 py-2 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600">
-                            + Tambah
+                            class="mt-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
+                            <!-- Ikon + -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 5v14m7-7H5" />
+                            </svg>
+                            <span>Tambah</span>
                         </button>
+
                     </div>
 
                     @error('product_category_id')
@@ -185,9 +200,16 @@
 
                         <!-- Tombol Tambah -->
                         <button type="button" wire:click="openModalFactory('modalFactory')"
-                            class="px-2 py-2 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600">
-                            + Tambah
+                            class="mt-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
+                            <!-- Ikon + -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 5v14m7-7H5" />
+                            </svg>
+                            <span>Tambah</span>
                         </button>
+
                     </div>
 
                     @error('product_factory_id')
@@ -218,11 +240,15 @@
                                 @endforeach
                             </select>
                         </div>
-
-                        <!-- Tombol Tambah -->
                         <button type="button" wire:click="openModalRack('modalRack')"
-                            class="px-2 py-2 bg-yellow-500 text-white text-sm rounded hover:bg-yellow-600">
-                            + Tambah
+                            class="mt-1 px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
+                            <!-- Ikon + -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 5v14m7-7H5" />
+                            </svg>
+                            <span>Tambah</span>
                         </button>
                     </div>
 

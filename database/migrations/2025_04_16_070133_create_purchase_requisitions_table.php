@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('purchase_requisitions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
+            $table->string('number');
             $table->string('status')->default('draft');
             $table->foreignUuid('company_id');
             $table->foreignUuid('branch_id')->nullable();
+            $table->foreignUuid('supplier_id')->nullable();
+            $table->decimal('grand_total', 15, 2)->default(0);
             $table->timestamps();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
