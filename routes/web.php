@@ -32,6 +32,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/defecta', 'Defecta\AdminPurchaseDefectaIndex')->name('user.purchase.defecta');
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order', 'MailOrder\AdminPurchaseMailOrderIndex')->name('user.purchase.mail-order');
+        Route::get('/mail-order/detail', 'MailOrder\Detail\AdminPurchaseMailOrderDetailIndex')->name('user.purchase.mail-order.detail');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {

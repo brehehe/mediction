@@ -22,12 +22,12 @@ class ProductUnit extends Model
 
     public function product()
     {
-        return $this->hasMany(Product::class);
+        return $this->belongsTo(Product::class);
     }
 
     public function unit()
     {
-        return $this->hasMany(Unit::class);
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
     public function scopeSearch($query, $term)

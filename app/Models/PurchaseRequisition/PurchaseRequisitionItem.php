@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Product\Product;
 use App\Models\Company\Company;
+use App\Models\Product\ProductUnit;
 
 class PurchaseRequisitionItem extends Model
 {
@@ -25,11 +26,18 @@ class PurchaseRequisitionItem extends Model
         });
     }
 
-    public function company() {
+    public function company()
+    {
         return $this->belongsTo(Company::class);
     }
 
-    public function product() {
+    public function product()
+    {
         return $this->belongsTo(Product::class);
+    }
+
+    public function productUnit()
+    {
+        return $this->belongsTo(ProductUnit::class);
     }
 }

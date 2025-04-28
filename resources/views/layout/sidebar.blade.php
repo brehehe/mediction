@@ -73,9 +73,9 @@
 
                 <div>
                     <a href="/user/purchase/mail-order"
-                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/mail-order') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/mail-order*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 mr-2 {{ Request::is('user/purchase/mail-order') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0"
+                            <svg class="w-5 h-5 mr-2 {{ Request::is('user/purchase/mail-order*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0"
                                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3" />
                                 <path

@@ -8,6 +8,7 @@ use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
 use App\Models\Product\ProductRack;
 use App\Models\Product\ProductType;
+use App\Traits\Product\ProductTrait;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,10 +17,12 @@ use Livewire\Component;
 
 class AdminMasterProductDetailData extends Component
 {
+    use ProductTrait;
     public $data_id;
     public $registration_path;
     public $sku_number;
     public $name;
+    public $unit_id;
     public $description;
     public $product_category_id;
     public $product_factory_id;
@@ -37,8 +40,10 @@ class AdminMasterProductDetailData extends Component
     public $productFactorys = [];
     public $productRacks = [];
     public $productTypes = [];
+    public $units = [];
 
-    public function mount() {
+    public function mount()
+    {
         $product_id = Session::get('product_id');
         if ($product_id) {
             $product = Product::find($product_id);
@@ -46,6 +51,7 @@ class AdminMasterProductDetailData extends Component
             $this->registration_path = $product->registration_path;
             $this->sku_number = $product->sku_number;
             $this->name = $product->name;
+            $this->unit_id = $product->unit_id;
             $this->description = $product->description;
             $this->product_category_id = $product->product_category_id;
             $this->product_factory_id = $product->product_factory_id;
@@ -59,15 +65,18 @@ class AdminMasterProductDetailData extends Component
             $this->maximum_stock = $product->maximum_stock;
         }
 
-        $this->productCategorys = ProductCategory::select('id','name')->get()->toArray();
-        $this->productFactorys = ProductFactory::select('id','name')->get()->toArray();
-        $this->productRacks = ProductRack::select('id','name')->get()->toArray();
-        $this->productTypes = ProductType::select('id','name')->get()->toArray();
+        $this->productCategorys = $this->getProductCategorys();
+        $this->productFactorys = $this->getProductFactorys();
+        $this->productRacks = $this->getProductRacks();
+        $this->productTypes = $this->getProductTypes();
+        $this->units = $this->getUnits();
     }
 
-    public function save() {
+    public function save()
+    {
         $this->validate([
-            'sku_number' => 'required|string|max:255',
+            'sku_number' => 'required',
+            'unit_id' => 'required',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'product_category_id' => 'required',
@@ -91,6 +100,7 @@ class AdminMasterProductDetailData extends Component
                 ['id' => $this->data_id],
                 [
                     'sku_number' => $this->sku_number,
+                    'unit_id' => $this->unit_id,
                     'name' => $this->name,
                     'description' => $this->description,
                     'product_category_id' => $this->product_category_id,
@@ -105,7 +115,7 @@ class AdminMasterProductDetailData extends Component
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
                     'maximum_stock' => $this->maximum_stock,
-                    'company_id'=> auth()->user()->company_id,
+                    'company_id' => auth()->user()->company_id,
                 ]
             );
 
@@ -113,10 +123,9 @@ class AdminMasterProductDetailData extends Component
 
             DB::commit();
 
-            AlertHelper::success('Berhasil','Data produk berhasil disimpan');
+            AlertHelper::success('Berhasil', 'Data produk berhasil disimpan');
 
             return redirect()->route('user.master.product.detail');
-
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -124,14 +133,14 @@ class AdminMasterProductDetailData extends Component
                 'trace' => $e->getTraceAsString()
             ]);
 
-            AlertHelper::error('Gagal','Terjadi kesalahan saat menyimpan data produk. Silakan coba lagi.');
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data produk. Silakan coba lagi.');
             return redirect()->back();
         }
     }
     public function render()
     {
         return view('livewire.admin.master.product.detail.admin-master-product-detail-data')
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }
