@@ -85,7 +85,6 @@ trait PurchaseRequisitionTrait
             'productUnit:id,quantity,unit_id',
             'productUnit.unit:id,name',
             'company:id,name',
-            'purchaseOrder:id,name'
         )->where('purchase_requisition_id', $purchase_requisition_id);
 
         return $query->orderBy('order', 'desc')->get();

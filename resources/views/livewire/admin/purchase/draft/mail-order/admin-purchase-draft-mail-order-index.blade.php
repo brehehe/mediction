@@ -97,8 +97,8 @@
                                             <option value="">-- Pilih Satuan Terkecil --</option>
                                             @foreach ($purchaseRequisitionItem->product->productUnits as $productUnit)
                                                 <option value="{{ $productUnit->id }}" @selected(($selectedUnitIds[$itemId] ?? '') == $productUnit->id)>
-                                                    {{ $productUnit->quantity }} /
-                                                    {{ $purchaseRequisitionItem->product->unit->name ?? '-' }}
+                                                    {{ $productUnit->unit->name ?? '-' }} -
+                                                    {{ $productUnit->quantity }} / {{ $productUnit->product->unit->name }}
                                                 </option>
                                             @endforeach
                                         </select>

@@ -45,13 +45,15 @@ class AdminLogisticGoodComeIndex extends Component
         ]);
 
         $this->createPurchaseOrder($this->purchase_requisition_id, $this->number);
-        $this->closeCreatePO();
 
         if (Session::get('detail') == 'detail') {
 
             Session::forget('detail');
             return $this->detail($this->purchase_requisition_id);
         }
+
+        $this->closeCreatePO();
+
     }
 
     public function detail($id) {

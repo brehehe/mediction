@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Product\Product;
 use App\Models\Company\Company;
 use App\Models\Product\ProductUnit;
+use App\Models\PurchaseOrder\PurchaseOrder;
 
 class PurchaseRequisitionItem extends Model
 {

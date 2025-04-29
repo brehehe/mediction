@@ -129,6 +129,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public $selected = [];
 
+    public $product_unit_name;
+
     public function mount()
     {
         $this->productCategorys = $this->getProductCategorys();
@@ -348,7 +350,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function closeModalProductUnit($modalId)
     {
         $this->resetValidation();
-        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
+        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
@@ -358,6 +360,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $purchaseRequisitionItem = PurchaseRequisitionItem::find($modalId);
         $this->product_product_unit_id = $purchaseRequisitionItem->product_id;
         $this->name = $purchaseRequisitionItem?->product?->name;
+        $this->product_unit_name = $purchaseRequisitionItem?->product?->unit?->name;
 
         $this->dispatch('open-modal', ['id' => 'modalProductUnit']);
     }
@@ -701,7 +704,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
+            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
             $this->closeModalProductUnit('modalProductUnit');
 
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');

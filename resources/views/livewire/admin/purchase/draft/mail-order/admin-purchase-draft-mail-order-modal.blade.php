@@ -824,7 +824,13 @@
             </div>
             <div>
                 <label for="quantity_product_unit" class="block text-sm font-medium text-gray-700">Quantity <span class="text-red-600">*</span></label>
-                <input id="quantity_product_unit" type="number" wire:model.defer="quantity_product_unit" placeholder="XXXXXXXXXX" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input id="quantity_product_unit" type="number" wire:model.defer="quantity_product_unit" placeholder="Masukkan nominal" class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        {{ $product_unit_name }}
+                    </span>
+                </div>
+
                 @error('quantity_product_unit')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror

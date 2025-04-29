@@ -10,10 +10,19 @@ class AdminLogisticGoodComeDetailIndex extends Component
 {
     use PurchaseOrderTrait;
 
-    public $purchase_order_id;
+    public $purchase_order_id, $purchase_order_item_id;
 
     public function mount() {
         $this->purchase_order_id = Session::get('purchase_order_id');
+    }
+
+    public function detail($id) {
+        $this->purchase_order_item_id = $id;
+        $this->dispatch('open-modal',['id' => 'modalAccepted']);
+    }
+
+    public function closeModal()  {
+        $this->dispatch('close-modal',['id' => 'modalAccepted']);
     }
 
     public function render()

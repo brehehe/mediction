@@ -1,4 +1,5 @@
 <div>
+    @include('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-modal')
     <div class="mb-6">
         <div class="flex items-center justify-between">
             <div>
@@ -42,7 +43,7 @@
                         <th class="w-1 center" rowspan="2">No</th>
                         <th rowspan="2">Nama Produk</th>
                         <th colspan="3" class="center">Kuantitas</th>
-                        <th rowspan="2">Status</th>
+                        <th rowspan="2" class="center">Status</th>
                         <th class="w-1 center" rowspan="2">Action</th>
                     </tr>
                     <tr>
@@ -52,7 +53,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($purchaseOrder->purchaseOrderItems as $index => $purchaseOrderItem)
+                    @forelse (optional($purchaseOrder)->purchaseOrderItems ?? [] as $index => $purchaseOrderItem)
                         <tr>
                             <td class="w-1 center">{{ $index + 1 }}</td>
                             <td>{{ $purchaseOrderItem->product->name }}</td>
@@ -67,12 +68,16 @@
                                 @endif
                             </td>
                             <td class="w-1 center">
-                                <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
-                                    <i class="fas fa-eye text-blue-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
+                                <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
+                                    <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
                                 </button>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8" class="center no-data">Tidak ada data</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

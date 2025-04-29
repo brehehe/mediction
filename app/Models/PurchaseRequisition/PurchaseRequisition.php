@@ -53,7 +53,7 @@ class PurchaseRequisition extends Model
                         $q->where('name', 'ilike', '%'.$search.'%');
                     });
             });
-        }); 
+        });
     }
 
     protected static function boot()
