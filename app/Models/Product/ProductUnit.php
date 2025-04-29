@@ -34,16 +34,16 @@ class ProductUnit extends Model
     {
         if (! empty($term)) {
             $query->where(function ($query) use ($term) {
-                $query->where('quantity', 'like', "%{$term}%")
+                $query->where('quantity', 'ilike', "%{$term}%")
                     ->orWhereHas('product', function ($q) use ($term) {
-                        $q->where('name', 'like', "%{$term}%")
-                            ->orWhere('sku_number', 'like', "%{$term}%");
+                        $q->where('name', 'ilike', "%{$term}%")
+                            ->orWhere('sku_number', 'ilike', "%{$term}%");
                     })
                     ->orWhereHas('unit', function ($q) use ($term) {
-                        $q->where('name', 'like', "%{$term}%");
+                        $q->where('name', 'ilike', "%{$term}%");
                     })
                     ->orWhereHas('company', function ($q) use ($term) {
-                        $q->where('name', 'like', "%{$term}%");
+                        $q->where('name', 'ilike', "%{$term}%");
                     });
             });
         }

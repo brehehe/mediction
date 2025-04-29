@@ -33,6 +33,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     public $address_supplier;
 
     public $number;
+    public $status;
 
     public function mount()
     {
@@ -40,6 +41,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
         $purchaseRequisition = $this->getPurchaseRequisition($this->purchase_requisition_id);
         $this->supplier_id = $purchaseRequisition?->supplier_id;
         $this->number = $purchaseRequisition?->number;
+        $this->status = $purchaseRequisition?->status;
         $this->suppliers = $this->getSuppliers();
     }
 

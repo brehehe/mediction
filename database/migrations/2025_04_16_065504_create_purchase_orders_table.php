@@ -16,10 +16,11 @@ return new class extends Migration
             $table->foreignUuid('user_id');
             $table->foreignUuid('supplier_id');
             $table->foreignUuid('branch_id')->nullable();
+            $table->string('number')->nullable();
             $table->string('status')->default('draft');
-            $table->decimal('price', 10, 2);
-            $table->decimal('discount', 10, 2);
-            $table->decimal('grant_total', 10, 2);
+            $table->decimal('price', 10, 2)->default(0);
+            $table->decimal('discount', 10, 2)->default(0);
+            $table->decimal('grand_total', 10, 2)->default(0);
             $table->longText('note')->nullable();
             $table->foreignUuid('company_id');
             $table->softDeletes();

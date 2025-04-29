@@ -33,6 +33,12 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order', 'MailOrder\AdminPurchaseMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order/detail', 'MailOrder\Detail\AdminPurchaseMailOrderDetailIndex')->name('user.purchase.mail-order.detail');
+        Route::get('/return', 'Return\AdminPurchaseReturnIndex')->name('user.purchase.return');
+    });
+
+    Route::group(['namespace' => 'Logistic', 'prefix' => 'logistic'], function () {
+        Route::get('/good-come', 'GoodCome\AdminLogisticGoodComeIndex')->name('user.logistic.good-come');
+        Route::get('/good-come/detail', 'GoodCome\Detail\AdminLogisticGoodComeDetailIndex')->name('user.logistic.good-come.detail');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
