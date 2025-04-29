@@ -131,6 +131,7 @@
 }
 
 @layer base {
+
     *,
     ::after,
     ::before,
@@ -327,8 +328,7 @@ body {
 }
 
 .custom-padding {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
-        calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
 }
 
 .p-5 {
@@ -671,4 +671,33 @@ input[type="number"] {
     .md\:col-span-3 {
         grid-column: span 3 / span 3;
     }
+}
+
+button {
+    cursor: pointer;
+}
+
+.h-965 {
+    height: calc(var(--spacing) * 9.65);
+}
+
+.grid-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+
+.grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #2b7fff;
+    box-shadow: 0 0 0 1px #2b7fff;
 }

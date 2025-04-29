@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -127,6 +128,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $selectAll = false;
 
     public $selected = [];
+
+    public $product_unit_name;
 
     public function mount()
     {
@@ -347,7 +350,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function closeModalProductUnit($modalId)
     {
         $this->resetValidation();
-        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
+        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
@@ -357,6 +360,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $purchaseRequisitionItem = PurchaseRequisitionItem::find($modalId);
         $this->product_product_unit_id = $purchaseRequisitionItem->product_id;
         $this->name = $purchaseRequisitionItem?->product?->name;
+        $this->product_unit_name = $purchaseRequisitionItem?->product?->unit?->name;
 
         $this->dispatch('open-modal', ['id' => 'modalProductUnit']);
     }
@@ -589,6 +593,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 'product_id' => $product->id,
                 'company_id' => $companyId,
                 'branch_id' => $branchId,
+                'status' => 'draft',
             ])->first();
 
             $quantity = $this->stock;
@@ -699,7 +704,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name']);
+            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
             $this->closeModalProductUnit('modalProductUnit');
 
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
@@ -714,23 +719,11 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         }
     }
 
-    public function updatedSelectAll($value)
-    {
-        if ($value) {
-            $this->selected = $this->purchaseRequisitionItems->pluck('id')->toArray();
-        } else {
-            $this->selected = [];
-        }
-    }
-
-    public function updatedSelected()
-    {
-        $this->selectAll = count($this->selected) === $this->purchaseRequisitionItems->count();
-    }
-
     public function getPurchaseRequisitionItemsProperty()
     {
-        $query = PurchaseRequisitionItem::with(
+        $company = Company::find(Auth::user()->company_id);
+
+        $query = PurchaseRequisitionItem::with([
             'product:id,name,unit_id',
             'product.unit:id,name',
             'product.productUnits:id,product_id,unit_id,quantity',
@@ -738,9 +731,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit:id,quantity,unit_id',
             'productUnit.unit:id,name',
             'company:id,name'
-        )->where('status', 'draft');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
+        ])->where('status', 'draft');
 
         if (! $company->is_main) {
             $query->where('company_id', $company->id);
@@ -749,39 +740,133 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         return $query->orderBy('order', 'desc')->paginate($this->perPage);
     }
 
+    public function updatedSelectAll($value)
+    {
+        if ($value) {
+            $company = Company::find(Auth::user()->company_id);
+
+            $query = PurchaseRequisitionItem::query()
+                ->select('id')
+                ->where('status', 'draft');
+
+            if (! $company->is_main) {
+                $query->where('company_id', $company->id);
+            }
+
+            $this->selected = $query->pluck('id')->toArray();
+        } else {
+            $this->selected = [];
+        }
+    }
+
+    public function updatedSelected()
+    {
+        $this->selectAll = count($this->selected) === $this->purchaseRequisitionItems->total();
+    }
+
     public function save()
     {
         if (count($this->selected) > 0) {
+            return $this->confirmSelected();
+        }
 
-            $items = PurchaseRequisitionItem::whereIn('id', $this->selected)->get();
+        return AlertHelper::info('Info', 'Checklist terlebih dahulu!');
+    }
 
-            // Cek kalau ada item yang belum punya product_unit_id
-            if ($items->contains(fn ($item) => ! $item->product_unit_id)) {
-                return AlertHelper::info('Gagal', 'Satuan Order belum terpilih!');
-            }
+    public function confirmSelected()
+    {
+        LivewireAlert::title('Buat Surat Pesanan?')
+            ->text('Apakah Anda yakin ingin membuat Surat Pesanan dari item yang dipilih?')
+            ->withConfirmButton('Ya, Buat', '#1E3A8A')
+            ->withCancelButton('Batal')
+            ->confirmButtonColor('#1E3A8A')
+            ->denyButtonColor('#dc3545')
+            ->withOptions([
+                'customClass' => [
+                    'title' => 'text-lg font-bold text-start',
+                    'content' => 'text-start text-sm',
+                    'popup' => 'text-left',
+                ],
+            ])
+            ->onConfirm('createPurchaseRequisition')
+            ->show();
+    }
 
-            // Buat Purchase Requisition
-            $purchaseRequisition = PurchaseRequisition::create([
-                'company_id' => auth()->user()->company_id,
-                'user_id' => auth()->user()->id,
-                'branch_id' => Branch::where('company_id', auth()->user()->company_id)->value('id'),
-                'status' => 'success',
+    public function createPurchaseRequisition()
+    {
+        $items = PurchaseRequisitionItem::whereIn('id', $this->selected)->get();
+
+        // Cek jika ada item yang belum memiliki product_unit_id
+        if ($items->contains(fn ($item) => ! $item->product_unit_id)) {
+            return AlertHelper::info('Info', 'Satuan Order belum terpilih!');
+        }
+
+        // Buat Purchase Requisition baru
+        $purchaseRequisition = PurchaseRequisition::create([
+            'company_id' => auth()->user()->company_id,
+            'user_id'    => auth()->user()->id,
+            'branch_id'  => Branch::where('company_id', auth()->user()->company_id)->value('id'),
+            'status'     => 'draft',
+        ]);
+
+        // Update semua item terpilih
+        foreach ($items as $item) {
+            $item->update([
+                'purchase_requisition_id' => $purchaseRequisition->id,
+                'status'                  => 'success',
             ]);
+        }
 
-            // Update semua item sekaligus
-            foreach ($items as $item) {
-                $item->update([
-                    'purchase_requisition_id' => $purchaseRequisition->id,
-                    'status' => 'success',
-                ]);
+        // Reset pilihan
+        $this->reset(['selected', 'selectAll']);
+
+        return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
+    }
+
+    public function confirmDelete($id) {
+        LivewireAlert::title('Delete?')
+        ->text('Apakah Anda yakin ingin menghapus data ini?')
+        ->withConfirmButton('Delete', '#dc3545')
+        ->withCancelButton('Batal')
+        ->confirmButtonColor('#dc3545')
+        ->denyButtonColor('#dc3545')
+        ->withOptions([
+            'customClass' => [
+                'title' => 'text-lg font-bold text-start',
+                'content' => 'text-start text-sm',
+                'popup' => 'text-left',
+            ],
+        ])
+        ->onConfirm('delete', ['id' => $id])
+        ->show();
+    }
+
+    public function delete($data) {
+        $itemId = $data['id'];
+
+        try {
+            DB::beginTransaction();
+
+            $purchaseRequisitionItem = PurchaseRequisitionItem::findOrFail($itemId);
+            if ($purchaseRequisitionItem) {
+                $purchaseRequisitionItem->delete();
+
+                DB::commit();
+                return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
-            $this->reset(['selected', 'selectAll']);
+            DB::rollBack();
+            Log::error('Purchase Requisition not found for deletion', ['id' => $itemId]);
+            return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
 
-            return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
-
-        } else {
-            return AlertHelper::info('Gagal', 'Checklist Terlebih Dahulu!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error deleting Purchase Requisition', [
+                'id' => $itemId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }
 

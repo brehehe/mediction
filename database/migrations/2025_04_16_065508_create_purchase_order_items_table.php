@@ -14,9 +14,18 @@ return new class extends Migration
         Schema::create('purchase_order_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('purchase_order_id');
+            $table->foreignUuid('purchase_requisition_item_id');
+            $table->foreignUuid('product_unit_id');
             $table->foreignUuid('product_id');
-            $table->decimal('quantity', 15, 2);
-            $table->decimal('price', 15, 2);
+            $table->string('product_name');
+            $table->bigInteger('quantity', 15, 2);
+            $table->bigInteger('quantity_bonus')->default(0);
+            $table->bigInteger('quantity_accepted')->default(0);
+            $table->bigInteger('quantity_return')->default(0);
+            $table->bigInteger('quantity_total')->default(0);
+            $table->bigInteger('quantity_detail')->default(0);
+            $table->bigInteger('quantity_real')->default(0);
+            $table->decimal('price', 15, 2)->default(0);
             $table->decimal('hna', 15, 2)->default(0);
             $table->decimal('hna_ppn', 15, 2)->default(0);
             $table->decimal('subtotal', 15, 2)->default(0);

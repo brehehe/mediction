@@ -1,0 +1,84 @@
+<div wire:ignore.self id="modalAccepted" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-full w-full h-screen flex flex-col">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Penerimaan Barang</h2>
+            </div>
+            <button wire:click="closeModal()" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
+            <div class="grid grid-cols-4 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Produk</label>
+                    <input type="text" placeholder="Contoh: SKU12345" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">SKU Number</label>
+                    <input type="text" placeholder="Contoh: SKU12345" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Jumlah Dipesan</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" placeholder="Contoh: SKU12345" class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                            Box
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Jumlah Diterima</label>
+                    <input type="text" placeholder="Contoh: SKU12345" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- SKU Number -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">SKU Number <span class="text-red-600">*</span></label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <button type="button" wire:click="generateSkuNumber()" class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1 relative group">
+                            <!-- Ikon Refresh -->
+                            <i class="fa-solid fa-repeat text-white text-lg"></i>
+                        </button>
+                    </div>
+                    @error('sku_number')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Nama Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nama Produk <span class="text-red-600">*</span></label>
+                    <input type="text" wire:model="name" placeholder="Nama produk" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    @error('name')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="p-4 border-t flex justify-end space-x-2">
+            <button wire:click="closeModal()" class="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                Batal
+            </button>
+            <button wire:click="saveProduct" class="cursor-pointer px-6 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                Simpan Produk
+            </button>
+        </div>
+
+    </div>
+</div>

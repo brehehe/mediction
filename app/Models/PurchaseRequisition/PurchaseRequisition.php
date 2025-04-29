@@ -3,6 +3,7 @@
 namespace App\Models\PurchaseRequisition;
 
 use App\Models\Company\Company;
+use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\Supplier\Supplier;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -30,18 +31,26 @@ class PurchaseRequisition extends Model
         return $this->belongsTo(Supplier::class);
     }
 
+    public function purchaseOrder()
+    {
+        return $this->belongsTo(PurchaseOrder::class);
+    }
+
     public function scopeSearch($query, $search)
     {
         return $query->when($search, function ($q) use ($search) {
             $q->where(function ($query) use ($search) {
-                $query->where('number', 'like', '%'.$search.'%')
-                    ->orWhere('status', 'like', '%'.$search.'%')
-                    ->orWhere('grand_total', 'like', '%'.$search.'%')
+                $query->where('number', 'ilike', '%'.$search.'%')
+                    ->orWhere('status', 'ilike', '%'.$search.'%')
+                    ->orWhere('grand_total', 'ilike', '%'.$search.'%')
                     ->orWhereHas('company', function ($q) use ($search) {
-                        $q->where('name', 'like', '%'.$search.'%');
+                        $q->where('name', 'ilike', '%'.$search.'%');
+                    })
+                    ->orWhereHas('purchaseOrder', function ($q) use ($search) {
+                        $q->where('number', 'ilike', '%'.$search.'%');
                     })
                     ->orWhereHas('supplier', function ($q) use ($search) {
-                        $q->where('name', 'like', '%'.$search.'%');
+                        $q->where('name', 'ilike', '%'.$search.'%');
                     });
             });
         });
@@ -59,7 +68,7 @@ class PurchaseRequisition extends Model
             // Set number
             $today = now()->format('Ymd');
             $lastNumber = static::whereDate('created_at', now()->toDateString())
-                ->where('number', 'like', 'SP'.$today.'%')
+                ->where('number', 'ilike', 'SP'.$today.'%')
                 ->orderBy('number', 'desc')
                 ->value('number');
 

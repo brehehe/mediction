@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Purchase\MailOrder\Detail;
 
 use App\Helpers\AlertHelper;
+use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\Supplier\Supplier;
 use App\Traits\Purchase\PurchaseRequisitionTrait;
 use App\Traits\Supplier\SupplierTrait;
@@ -31,9 +32,16 @@ class AdminPurchaseMailOrderDetailIndex extends Component
 
     public $address_supplier;
 
+    public $number;
+    public $status;
+
     public function mount()
     {
         $this->purchase_requisition_id = Session::get('purchase_requisition_id');
+        $purchaseRequisition = $this->getPurchaseRequisition($this->purchase_requisition_id);
+        $this->supplier_id = $purchaseRequisition?->supplier_id;
+        $this->number = $purchaseRequisition?->number;
+        $this->status = $purchaseRequisition?->status;
         $this->suppliers = $this->getSuppliers();
     }
 
@@ -89,9 +97,35 @@ class AdminPurchaseMailOrderDetailIndex extends Component
         }
     }
 
+    public function saveSupplier()
+    {
+        $this->validate([
+            'supplier_id' => 'required',
+        ]);
+        try {
+            DB::beginTransaction();
+
+            PurchaseRequisition::find($this->purchase_requisition_id)->update(['supplier_id' => $this->supplier_id]);
+
+            DB::commit();
+
+            return AlertHelper::success('Berhasil', 'Data Supplier berhasil disimpan.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error saving supplier', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
+        }
+    }
+
     public function render()
     {
-        return view('livewire.admin.purchase.mail-order.detail.admin-purchase-mail-order-detail-index')
+        return view('livewire.admin.purchase.mail-order.detail.admin-purchase-mail-order-detail-index', [
+            'purchaseRequisitionItems' => $this->getPurchaseRequisitionItems($this->purchase_requisition_id),
+        ])
             ->extends('layout.app')
             ->section('content');
     }
