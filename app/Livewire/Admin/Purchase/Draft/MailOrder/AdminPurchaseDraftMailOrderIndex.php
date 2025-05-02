@@ -775,18 +775,20 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public function confirmSelected()
     {
-        LivewireAlert::title('Buat Surat Pesanan?')
+        return LivewireAlert::title('Buat Surat Pesanan?')
             ->text('Apakah Anda yakin ingin membuat Surat Pesanan dari item yang dipilih?')
             ->withConfirmButton('Ya, Buat', '#1E3A8A')
             ->withCancelButton('Batal')
             ->confirmButtonColor('#1E3A8A')
             ->denyButtonColor('#dc3545')
             ->withOptions([
+                'toast' => false,
                 'customClass' => [
                     'title' => 'text-lg font-bold text-start',
                     'content' => 'text-start text-sm',
                     'popup' => 'text-left',
                 ],
+                'backdrop' => true,
             ])
             ->onConfirm('createPurchaseRequisition')
             ->show();

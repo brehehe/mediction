@@ -694,10 +694,22 @@ button {
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.border-end {
+    border-right: 1px solid #e5e7eb;
+    padding-right: 10px;
+}
+
 input:focus,
 textarea:focus,
 select:focus {
     outline: none;
     border-color: #2b7fff;
     box-shadow: 0 0 0 1px #2b7fff;
+}
+
+
+button:focus {
+    outline: none;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1px #ffffff;
 }

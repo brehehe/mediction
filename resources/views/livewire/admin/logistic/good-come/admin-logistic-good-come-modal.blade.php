@@ -6,7 +6,7 @@
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
-                <h2 class="text-xl font-semibold text-gray-800">Modal Kategori Produk</h2>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Invoice</h2>
             </div>
             <button wire:click="closeCreatePO('modalCreatePO')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
                 &times;
@@ -16,8 +16,8 @@
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
-                <label for="number" class="block text-sm font-medium text-gray-700">Nomer PO <span class="text-red-600">*</span></label>
-                <input type="text" id="number" wire:model.defer="number" placeholder="Masukkan nama PO" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <label for="number" class="block text-sm font-medium text-gray-700">Nomer Invoice <span class="text-red-600">*</span></label>
+                <input type="text" id="number" wire:model.defer="number" placeholder="Masukkan Nomor Invoice" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                 @error('number')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
