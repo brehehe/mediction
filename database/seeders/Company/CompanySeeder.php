@@ -67,7 +67,7 @@ class CompanySeeder extends Seeder
         ]);
 
         $services = Service::select('id')->get();
-        dd($services);
+      
         $serviceMonth = ServiceMonth::where('is_lifetime', true)->first();
 
         foreach ($services as $service) {
@@ -162,10 +162,10 @@ class CompanySeeder extends Seeder
                 'postal_code'  => null,
                 'country'      => 'Indonesia',
 
-                'pic_name'     => null,
-                'pic_position' => null,
-                'pic_email'    => null,
-                'pic_phone'    => null,
+                'pic_name'     => 'Pradipto Natryo Nugroho,Sp.KG',
+                'pic_position' => 'CEO',
+                'pic_email'    => "pradiptopradipto31@gmail.com",
+                'pic_phone'    => '031-123456',
 
                 'is_active'   => true,
                 'is_central'  => true,
@@ -178,15 +178,8 @@ class CompanySeeder extends Seeder
             ]
         ];
 
-        $user = User::create([
-            'company_id'        => $company->id,
-            'name'              => $company->pic_name,
-            'email'             => $company->email_company,
-            'username'          => strtolower(str_replace(' ', '', $company->pic_name)),
-            'password'          => bcrypt('12345678'),                                     // Default password, should be changed
-            'email_verified_at' => now(),
-        ]);
+        foreach ($company_datas as $key => $company) {
 
-        $user->assignRole(['Super Admin', 'Pasien']);
+        }
     }
 }

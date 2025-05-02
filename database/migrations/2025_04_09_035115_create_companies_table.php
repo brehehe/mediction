@@ -30,6 +30,7 @@ return new class extends Migration
             $table->longText('address')->nullable();
             $table->string('country')->nullable();
 
+
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)
             $table->string('tax_id')->nullable(); // NPWP / Tax ID
