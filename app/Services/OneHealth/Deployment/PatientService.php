@@ -161,8 +161,6 @@ class PatientService
                 ]
             ];
 
-            // dd($request);
-
             $access_token = Cache::get('accessToken');
 
             $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
@@ -184,8 +182,9 @@ class PatientService
 
         } catch (Exception | Throwable $th) {
             throw new \Exception(json_encode([
-                'location'      => __NAMESPACE__,
-                'error_message' => $th->getMessage()
+                'error_message' => $th->getMessage(),
+                'file'          => $th->getFile(),
+                'line'          => $th->getLine(),
             ]));
         }
     }

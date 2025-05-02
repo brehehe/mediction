@@ -22,13 +22,13 @@ return new class extends Migration
             $table->string('website')->nullable(); // Website
 
             // Alamat
-            $table->string('province'); // Provinsi
-            $table->string('city'); // Kota/Kabupaten
-            $table->string('district'); // Kecamatan
-            $table->string('sub_district'); // Kelurahan
-            $table->string('postal_code');
-            $table->longText('address');
-            $table->string('country');
+            $table->string('province')->nullable(); // Provinsi
+            $table->string('city')->nullable(); // Kota/Kabupaten
+            $table->string('district')->nullable(); // Kecamatan
+            $table->string('sub_district')->nullable(); // Kelurahan
+            $table->string('postal_code')->nullable();
+            $table->longText('address')->nullable();
+            $table->string('country')->nullable();
 
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)

@@ -113,8 +113,9 @@ class PatientService
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             throw new \Exception(json_encode([
-                'location'      => __NAMESPACE__,
-                'error_message' => $th->getMessage()
+                'error_message' => $th->getMessage(),
+                'file'          => $th->getFile(),
+                'line'          => $th->getLine(),
             ]));
         }
 

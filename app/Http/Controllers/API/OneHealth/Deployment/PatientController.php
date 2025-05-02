@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Master\CodeSystem\Patient\IdentifierUse;
 use App\Services\System\Deployment\PatientService as System_PatientService;
 use App\Services\OneHealth\Deployment\PatientService as OneHealth_PatientService;
@@ -84,9 +85,9 @@ class PatientController extends BaseController
 
         $unique_email = User::where('email', Str::lower(isset($body['email']) ? $body['email'] : null))->first();
 
-        // if ($unique_email) {
-        //     return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
-        // }
+        if ($unique_email) {
+            return $this->sendError('Maaf, Alamat Email sudah terdaftar di database !');
+        }
 
         try {
             $proccess_1 = $this->systemPatientService->createPatient($body);
@@ -100,14 +101,86 @@ class PatientController extends BaseController
             $proccess_2 = $this->oneHealthPatientService->createByNik($data);
 
         } catch (Exception | Throwable $th) {
-            Log::error($th->getMessage());
             $error = [
-                'location' => __NAMESPACE__,
-                'error_message' => json_decode($th->getMessage(),true)
+                'error_message' => json_decode($th->getMessage(),true),
+                'file'          => $th->getFile(),
+                'line'          => $th->getLine(),
             ];
+            Log::error($error);
             return $this->sendError('Ada Kesalahaan saat createPatient', $error);
         }
 
         return $this->sendSuccess("Create Patient $this->saved_msg");
+    }
+
+    public function getPatient($user_id)
+    {
+        $user = User::find($user_id);
+
+        if (!$user && !$user?->hasRole('Patient')) {
+            return $this->sendError("Data Pasien $this->notfound_msg");
+        }
+
+        try {
+            $request = [
+                "name"      => $user?->name,
+                "birthdate" => $user?->patient?->birth_date?->toDateString(),
+                "gender"    => $user?->patient?->administrative_gender,
+            ];
+
+            $access_token = Cache::get('accessToken');
+
+            $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/Patient', $request);
+
+            if ($response->unauthorized() || empty(Cache::get('accessToken'))) {
+                (new AuthController)->accessToken();
+
+                $access_token = Cache::get('accessToken');
+
+                $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/Patient', $request);
+            }
+
+            if ($response->failed()) {
+                throw new Exception(json_encode($response->json()), 500);
+            }
+
+        } catch (Exception | Throwable $th) {
+            $error = [
+                'error_message' => json_decode($th->getMessage(),true),
+                'file'          => $th->getFile(),
+                'line'          => $th->getLine(),
+            ];
+            Log::error($error);
+            return $this->sendError('Ada Kesalahaan saat getPatient', $error);
+        }
+
+        if (isset($response->json()['entry'][0]['resource']['identifier'])) {
+            try {
+                $identifier = $response->json()['entry'][0]['resource']['identifier'];
+
+                $collectionIdentifier = collect($identifier)->firstWhere('system', 'https://fhir.kemkes.go.id/id/ihs-number');
+
+                DB::beginTransaction();
+                    $user->patient()->update([
+                        "ihs_number" => isset($collectionIdentifier['value']) ? $collectionIdentifier['value'] : null
+                    ]);
+                DB::commit();
+            } catch (Exception | Throwable $th) {
+                DB::rollBack();
+                $error = [
+                    'error_message' => json_decode($th->getMessage(),true),
+                    'file'          => $th->getFile(),
+                    'line'          => $th->getLine(),
+                ];
+                Log::error($error);
+                return $this->sendError('Ada Kesalahaan saat getPatient', $error);
+            }
+        }
+
+        return $this->sendResponse($response->json(), "Data getPatient $this->found_msg");
     }
 }
