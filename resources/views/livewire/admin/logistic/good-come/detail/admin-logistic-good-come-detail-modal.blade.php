@@ -15,7 +15,7 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Produk</label>
                     <input type="text" placeholder="Contoh: SKU12345" value="{{ $purchase_order_item?->product?->name }}" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
@@ -33,15 +33,6 @@
                         </span>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Jumlah Diterima</label>
-                    <div class="mt-1 flex rounded-md shadow-sm">
-                        <input type="text" placeholder="Contoh: SKU12345" value="{{ $purchase_order_item?->quantity_accepted }}" disabled class="input-disabled block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                        <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
-                            {{ $purchase_order_item?->productUnit?->unit?->name }}
-                        </span>
-                    </div>
-                </div>
             </div>
             <hr class="my-3">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -54,7 +45,7 @@
                                 <span class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
                                     RP
                                 </span>
-                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" class="block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" wire:model.live='hna' {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }} class="{{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'input-disabled' : null }} block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                         </div>
                         <div>
@@ -63,7 +54,7 @@
                                 <span class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
                                     RP
                                 </span>
-                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" class="block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" wire:model.live='hna_ppn' {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }} class="{{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'input-disabled' : null }} block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                         </div>
                         <div>
@@ -72,26 +63,77 @@
                                 <span class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
                                     RP
                                 </span>
-                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" class="block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" placeholder="XXXXXXXX" onkeyup="convertToRupiah(this);" wire:model.live='sub_total' {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }} class="{{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'input-disabled' : null }} block w-full rounded-r-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="border-end">
-                    <label class="block text-sm font-medium text-gray-700">Jumlah Diterima</label>
-                    <div class="mt-1 flex rounded-md shadow-sm">
-                        <input type="text" placeholder="Contoh: SKU12345" value="{{ $purchase_order_item?->quantity_accepted }}" disabled class="input-disabled block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                        <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
-                            {{ $purchase_order_item?->productUnit?->unit?->name }}
-                        </span>
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Jumlah Datang</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <input type="text" placeholder="XXXXXXXXX" wire:model.live='quantity_arrival' oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                    {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Jumlah Terima</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <input type="text" placeholder="XXXXXXXXX" value="{{ $quantity_arrival + $purchase_order_item?->quantity_accepted }}" disabled class="input-disabled block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                    {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Jumlah Kurang</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <input type="text" placeholder="XXXXXXXXX" value="{{ $quantity_arrival - $purchase_order_item?->quantity_less }}" disabled class="input-disabled block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                    {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700">Tanggal Diterima</label>
-                    <input type="date" wire:model="received_at" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                    @error('received_at')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Expired Date <span class="text-red-600">*</span></label>
+                            <button wire:click="addBatchNumber()" {{ $quantity_arrival ? '' : 'disabled' }} class="mt-1 block w-full px-4 py-2 text-sm h-10 font-semibold text-white {{ $quantity_arrival ? 'btn-yellow-500 hover:btn-yellow-500' : 'btn-secondary-500 hover:btn-secondary-500' }} rounded-lg transition">
+                                Tambah Expired Date
+                            </button>
+                        </div>
+                        <div>
+                            @foreach ($batch_numbers as $key_batch_number => $batch_number)
+                                <div class="grid grid-cols-3 md:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Expired Date</label>
+                                        <input type="date" wire:model.live="batch_numbers.{{ $key_batch_number }}.expired_date" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Jumlah</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <input type="text" wire:model.live="batch_numbers.{{ $key_batch_number }}.stok" placeholder="Masukan Jumlah" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                            <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                                {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Batch Number</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <input type="text" wire:model.live="batch_numbers.{{ $key_batch_number }}.batch_number" placeholder="Masukan Batch Number" class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                            <button wire:click="deleteBatchNumber('{{ $key_batch_number }}')" class="inline-flex items-center rounded-r-md border border-l-0 px-3 bg-red-500 hover:bg-red-500 text-white"><i class="fa-regular fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
 

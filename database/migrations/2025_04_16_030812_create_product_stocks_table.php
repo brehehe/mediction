@@ -15,7 +15,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
-            $table->decimal('quantity', 15, 2);
+            $table->bigInteger('quantity')->default(0);
+            $table->bigInteger('quantity_lock')->default(0);
+            $table->bigInteger('quantity_real')->default(0);
             $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->date('expired_date');
             $table->string('batch_number');
             $table->integer('quantity');
+            $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('company_id');
             $table->timestamps();
             $table->bigInteger('order')->default(0);

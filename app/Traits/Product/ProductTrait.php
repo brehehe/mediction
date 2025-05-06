@@ -5,18 +5,27 @@ namespace App\Traits\Product;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
 use App\Models\Product\ProductCategory;
+use App\Models\Product\ProductExpiredDate;
 use App\Models\Product\ProductFactory;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductPriceHistory;
 use App\Models\Product\ProductRack;
+use App\Models\Product\ProductStock;
+use App\Models\Product\ProductStockHistory;
 use App\Models\Product\ProductType;
 use App\Models\Product\ProductUnit;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use App\Models\Unit\Unit;
+use App\Traits\Branch\BranchTrait;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithPagination;
 
 trait ProductTrait
 {
-    use WithPagination;
+    use WithPagination, BranchTrait;
 
     public function getProductCategorys()
     {
@@ -73,6 +82,17 @@ trait ProductTrait
         return $products->orderBy('name', 'asc')->get();
     }
 
+    public function getProductSelects()
+    {
+        $products = Product::select('id', 'name');
+
+        $company = Company::where('id', Auth::user()->company_id)->first();
+
+            $products->where('company_id', $company->id);
+
+        return $products->orderBy('name', 'asc')->get()->toArray();
+    }
+
     public function getProductsProperty()
     {
         return $this->getProductPaginates(); // gunakan method reusable
@@ -111,5 +131,246 @@ trait ProductTrait
             $purchaseRequisitionItem->quantity_real = $quantity_real;
             $purchaseRequisitionItem->save();
         }
+    }
+
+    public function getProductIncrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price,$purchase_order_item_id = null, $invoice_item_id = null, $product_unit_quantity = null) {
+        $branch = $this->getBranchOne();
+        $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
+
+        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
+
+        $productUnitPrice = $price / $productUnitQuantity;
+
+        $productStock = ProductStock::where('product_id', $product_id)
+            ->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $branch->id)
+            ->first();
+
+        if ($productStock) {
+            $productStock->quantity += $productUnitQuantity;
+            $productStock->save();
+        } else {
+            $productStock = new ProductStock();
+            $productStock->product_id = $product_id;
+            $productStock->branch_id = $branch->id;
+            $productStock->company_id = Auth::user()->company_id;
+            $productStock->quantity = $productUnitQuantity;
+            $productStock->save();
+        }
+
+        foreach ($batch_numbers as $key_batch_number => $batch_number) {
+            // Validasi format tanggal expired_date
+            try {
+                $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
+            } catch (Exception $e) {
+                // Log error atau tambahkan lebih banyak informasi untuk debugging
+                throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
+            }
+
+            // Query untuk mencari data yang sudah ada
+            $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
+                ->where('branch_id', $branch->id)
+                ->where('company_id', Auth::user()->company_id)
+                ->where('batch_number', $batch_number['batch_number'])
+                ->where('product_stock_id', $productStock->id)
+                ->where('expired_date', $formattedExpiredDate)
+                ->first();
+
+            if ($productExpiredDate) {
+                // Update jumlah stok jika data ditemukan
+                $productExpiredDate->quantity += $batch_number['stok'];
+                $productExpiredDate->save();
+            } else {
+                // Buat data baru jika tidak ditemukan
+                ProductExpiredDate::create([
+                    'product_stock_id' => $productStock->id,
+                    'product_id' => $product_id,
+                    'branch_id' => $branch->id,
+                    'company_id' => Auth::user()->company_id,
+                    'expired_date' => $formattedExpiredDate,
+                    'batch_number' => $batch_number['batch_number'],
+                    'quantity' => $batch_number['stok'],
+                    'user_id'=>Auth::user()->id,
+                ]);
+            }
+        }
+
+        // Generate code: IN/YYYYMMDD/00001
+        $today = date('Ymd');
+        $prefix = 'IN/' . $today . '/';
+
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+            ->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $branch->id)
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastHistory && preg_match('/(\d{5})$/', $lastHistory->code, $matches)) {
+            $lastNumber = intval($matches[1]);
+            $nextNumber = str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '00001';
+        }
+
+        $code = $prefix . $nextNumber;
+
+        $description = "Barang masuk: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
+
+        ProductStockHistory::create([
+            'product_id' => $product_id,
+            'product_stock_id' => $productStock->id,
+            'branch_id' => $branch->id,
+            'code' => $code,
+            'date' => Carbon::now(),
+            'product_unit_id' => $product_unit_id,
+            'purchase_order_item_id' => $purchase_order_item_id,
+            'invoice_item_id' => $invoice_item_id,
+            'description' => $description,
+            'company_id' => Auth::user()->company_id,
+            'quantity' => $productUnitQuantity,
+            'price' => $productUnitPrice,
+            'sub_total_price' => $productUnitPrice * $productUnitQuantity,
+            'type' => 'in',
+            'user_id'=>Auth::user()->id,
+        ]);
+    }
+    public function getProductDecrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price, $purchase_order_item_id = null,$invoice_item_id, $product_unit_quantity = null) {
+        $branch = $this->getBranchOne();
+
+        $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
+
+        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
+
+        $productUnitPrice = $price / $productUnitQuantity;
+
+        $productStock = ProductStock::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $branch->id)->first();
+
+        if ($productStock) {
+            $productStock->quantity -= $productUnitQuantity;
+            $productStock->save();
+        } else {
+            $productStock = new ProductStock();
+            $productStock->product_id = $product_id;
+            $productStock->branch_id = $branch->id;
+            $productStock->company_id = Auth::user()->company_id;
+            $productStock->quantity = $productUnitQuantity;
+            $productStock->save();
+        }
+
+        foreach ($batch_numbers as $key_batch_number => $batch_number) {
+            // Validasi format tanggal expired_date
+            try {
+                $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
+            } catch (Exception $e) {
+                // Log error atau tambahkan lebih banyak informasi untuk debugging
+                throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
+            }
+
+            // Query untuk mencari data yang sudah ada
+            $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
+                ->where('branch_id', $branch->id)
+                ->where('company_id', Auth::user()->company_id)
+                ->where('batch_number', $batch_number['batch_number'])
+                ->where('product_stock_id', $productStock->id)
+                ->where('expired_date', $formattedExpiredDate)
+                ->first();
+
+            if ($productExpiredDate) {
+                // Update jumlah stok jika data ditemukan
+                $productExpiredDate->quantity -= $batch_number['stok'];
+                $productExpiredDate->save();
+            } else {
+                // Buat data baru jika tidak ditemukan
+                ProductExpiredDate::create([
+                    'product_stock_id' => $productStock->id,
+                    'product_id' => $product_id,
+                    'branch_id' => $branch->id,
+                    'company_id' => Auth::user()->company_id,
+                    'expired_date' => $formattedExpiredDate,
+                    'batch_number' => $batch_number['batch_number'],
+                    'quantity' => $batch_number['stok'],
+                    'user_id'=>Auth::user()->id,
+                ]);
+            }
+        }
+
+        // Generate code: OUT/YYYYMMDD/00001
+        $today = date('Ymd');
+        $prefix = 'OUT/' . $today . '/';
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $branch->id)
+            ->orderBy('code', 'desc')
+            ->first();
+        if ($lastHistory && preg_match('/(\d{5})$/', $lastHistory->code, $matches)) {
+            $lastNumber = intval($matches[1]);
+            $nextNumber = str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '00001';
+        }
+        $code = $prefix . $nextNumber;
+        $description = "Barang keluar: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
+        ProductStockHistory::create([
+            'product_id' => $product_id,
+            'product_stock_id' => $productStock->id,
+            'branch_id' => $branch->id,
+            'date' => Carbon::now(),
+            'product_unit_id' => $product_unit_id,
+            'purchase_order_item_id' => $purchase_order_item_id,
+            'invoice_item_id' => $invoice_item_id,
+            'code' => $code,
+            'description' => $description,
+            'company_id' => Auth::user()->company_id,
+            'quantity' => $productUnitQuantity,
+            'price' => $productUnitPrice,
+            'sub_total_price' => $productUnitPrice * $productUnitQuantity,
+            'type' => 'out',
+            'user_id'=>Auth::user()->id,
+        ]);
+    }
+
+    public function createProductPrice($product_id, $product_unit_id, $price, $quantity, $product_unit_quantity = null) {
+        $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
+
+        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
+
+        $productUnitPrice = $price / $productUnitQuantity;
+
+        $productPrice = ProductPrice::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->getBranchOne()->id)->first();
+
+        if ($productPrice) {
+            $productPrice->hpp_average = 0;
+            $productPrice->is_updated = false;
+            $productPrice->save();
+        } else {
+            $productPrice = new ProductPrice();
+            $productPrice->product_id = $product_id;
+            $productPrice->branch_id = $this->getBranchOne()->id;
+            $productPrice->company_id = Auth::user()->company_id;
+            $productPrice->hpp_average = 0;
+            $productPrice->is_updated = false;
+            $productPrice->save();
+        }
+
+        ProductPriceHistory::create([
+            'product_id' => $product_id,
+            'product_price_id' => $productPrice->id,
+            'branch_id' => $this->getBranchOne()->id,
+            'company_id' => Auth::user()->company_id,
+            'price' => $productUnitPrice,
+            'quantity' => $productUnitQuantity,
+            'sub_total_price' => $productUnitPrice * $productUnitQuantity,
+            'hpp_average' => ($productUnitPrice * $productUnitQuantity) / $productUnitQuantity,
+            'is_updated' => false,
+            'user_id'=>Auth::user()->id,
+        ]);
+
+        $productPriceHistorys = ProductPriceHistory::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->getBranchOne()->id)->get();
+
+        $sumQuantity = $productPriceHistorys->sum('quantity');
+        $sumSubTotalPrice = $productPriceHistorys->sum('sub_total_price');
+        $hppAverage = $sumSubTotalPrice / $sumQuantity;
+
+        $productPrice->hpp_average = $hppAverage;
+        $productPrice->save();
     }
 }

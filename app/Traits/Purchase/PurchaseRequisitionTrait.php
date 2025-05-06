@@ -4,6 +4,7 @@ namespace App\Traits\Purchase;
 
 use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
@@ -22,8 +23,8 @@ trait PurchaseRequisitionTrait
     public function getPurchaseRequisitionPaginates()
     {
         $purchaseRequisitions = PurchaseRequisition::search($this->search)
-            ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id')
-            ->with('company:id,name', 'supplier:id,name');
+            ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id','purchase_order_id')
+            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 
@@ -50,7 +51,7 @@ trait PurchaseRequisitionTrait
     {
         $purchaseRequisitions = PurchaseRequisition::search($this->search)
             ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id', 'purchase_order_id')
-            ->with('company:id,name', 'supplier:id,name', 'purchaseOrder:id,number')
+            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
             ->where('status', '!=', 'reject')
             ->whereNotNull('supplier_id');
 
@@ -111,10 +112,16 @@ trait PurchaseRequisitionTrait
         ]);
 
         foreach ($purchaseRequisition->purchaseRequisitionItems as $item) {
+
+            $productUnit = ProductUnit::find($item->product_unit_id);
+            $productUnitQuantity = $productUnit->quantity * $item->quantity;
+
             PurchaseOrderItem::create([
                 'purchase_order_id' => $purchaseOrder->id,
                 'product_id' => $item->product_id,
                 'quantity'=>$item->quantity_detail,
+                'quantity_less'=>$item->quantity_detail,
+                'product_unit_quantity'=>$productUnitQuantity,
                 'product_unit_id' => $item->product_unit_id,
                 'product_name'=>$item->product_name,
                 'purchase_requisition_item_id'=>$item->id,

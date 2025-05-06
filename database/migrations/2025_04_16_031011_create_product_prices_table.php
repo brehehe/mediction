@@ -16,8 +16,9 @@ return new class extends Migration
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
             $table->decimal('hpp_average', 15, 2);
-            $table->decimal('price', 15, 2);
-            $table->decimal('recipe', 15, 2);
+            $table->decimal('price', 15, 2)->default();
+            $table->decimal('recipe', 15, 2)->default();
+            $table->boolean('is_updated')->default(false);
             $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

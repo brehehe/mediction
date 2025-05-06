@@ -59,7 +59,7 @@
                 </div>
 
                 <!-- Registration -->
-                <div>
+                {{-- <div>
                     <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/registration*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('registration-menu')">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 mr-2 {{ request()->is('user/registration*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,7 +123,7 @@
                             Queue Management
                         </a>
                     </div>
-                </div>
+                </div> --}}
 
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -142,27 +142,30 @@
                 </div>
 
                 <div>
-                    <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/purchase/goods-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('good-come')">
+                    <a href="/user/logistic/product-stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-envelope-open-text mr-2 text-lg {{ Request::is('user/purchase/goods-come/mail-order*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-
-                            <span>Penerimaan Barang</span>
+                            <i class="fa-solid fa-warehouse mr-2 text-lg {{ Request::is('user/logistic/product-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Produk</span>
                         </div>
-                        <svg class="w-4 h-4 menu-arrow {{ request()->is('user/purchase/goods-come*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="good-come-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
+                    </a>
+                </div>
 
-                    <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/purchase/goods-come*') ? 'open' : '' }}" id="good-come">
-                        <a href="/user/purchase/goods-come/new" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/purchase/goods-come/new') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/purchase/goods-come/new') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            New Patient
-                        </a>
-                        <a href="/user/purchase/goods-come/queue" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('user/purchase/goods-come/queue') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/purchase/goods-come/queue') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Queue Management
-                        </a>
-                    </div>
+                <div>
+                    <a href="/user/logistic/stock-in" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-in*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-inbox-in mr-2 text-lg {{ Request::is('user/logistic/stock-in*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Masuk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/logistic/stock-out" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-out*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-inbox-out mr-2 text-lg {{ Request::is('user/logistic/stock-out*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Keluar</span>
+                        </div>
+                    </a>
                 </div>
 
                 <!-- Divider: Master -->

@@ -22,23 +22,22 @@
                 </label>
 
                 <div class="flex items-center gap-2">
-                    <div class="flex-1" wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('supplier_id', e ? e : '');
-                            }
-                        });" {{ $status == 'reject' ? 'disabled' : null }} class="{{ $status == 'reject' ? 'input-disabled' : null }}" wire:model.live="supplier_id" id="supplier_id">
-                            <option value="">-- Pilih Supplier --</option>
-                            @foreach ($suppliers as $supplier)
-                                <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    @if ($status != 'reject')
+                    @if ($status === 'draft')
+                        <div class="flex-1" wire:key="select-{{ rand() }}">
+                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('supplier_id', e ? e : '');
+                                }
+                            });" wire:model.live="supplier_id" id="supplier_id">
+                                <option value="">-- Pilih Supplier --</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <!-- Tombol Buka Modal Supplier -->
                         <button type="button" wire:click="openModalSupplier()" class="mt-1 px-4 py-2 h-965 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-2">
                             <i class="fa-solid fa-plus text-white text-lg"></i> <!-- Icon Plus dari Font Awesome -->
@@ -48,6 +47,21 @@
                         <button type="button" wire:click="saveSupplier()" class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center gap-2">
                             <i class="fa-solid fa-save text-white text-lg"></i> <!-- Icon Save dari Font Awesome -->
                         </button>
+                    @else
+                        <div class="flex-1" wire:key="select-{{ rand() }}">
+                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                onChange: function(e) {
+                                    @this.set('supplier_id', e ? e : '');
+                                }
+                            });" wire:model.live="supplier_id" id="supplier_id" disabled class="input-disabled">
+                                <option value="">-- Pilih Supplier --</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     @endif
                 </div>
 

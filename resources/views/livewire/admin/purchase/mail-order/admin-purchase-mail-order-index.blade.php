@@ -52,7 +52,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-
+            
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -137,29 +137,36 @@
                             <td>{{ $purchaseRequisition->number }}</td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
                             <td>
-                                @if ($purchaseRequisition->status === 'pending')
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">
-                                        Barang Sebagian Di terima
-                                    </span>
-                                @elseif ($purchaseRequisition->status === 'success')
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
-                                        Barang Diterima
-                                    </span>
-                                @elseif ($purchaseRequisition->status === 'retur')
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-blur-100 text-blur-800">
-                                        Retur
-                                    </span>
-                                @elseif ($purchaseRequisition->status === 'reject')
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800">
-                                        SP Dibatalkan
-                                    </span>
+                                @if ($purchaseRequisition->purchaseOrder)
+                                    @if ($purchaseRequisition->purchaseOrder->status === 'pending')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">
+                                            Barang Sebagian Di terima
+                                        </span>
+                                    @elseif ($purchaseRequisition->purchaseOrder->status === 'success')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
+                                            Barang Diterima
+                                        </span>
+                                    @elseif ($purchaseRequisition->purchaseOrder->status === 'retur')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-blur-100 text-blur-800">
+                                            Retur
+                                        </span>
+                                    @elseif ($purchaseRequisition->purchaseOrder->status === 'reject')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800">
+                                            SP Dibatalkan
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">
+                                            Menunggu Barang Datang
+                                        </span>
+                                    @endif
                                 @else
                                     <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">
                                         Menunggu Barang Datang
                                     </span>
                                 @endif
+
                             </td>
-                            <td>Rp @number($purchaseRequisition->grand_total)</td>
+                            <td>Rp @number($purchaseRequisition?->purchaseOrder?->grand_total)</td>
                             @if (Auth::user()->company->is_main)
                                 <td>{{ $purchaseRequisition->company->name }}</td>
                             @endif

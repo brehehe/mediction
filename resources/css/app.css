@@ -34,6 +34,7 @@
 /* app.css or your main CSS file */
 
 :root {
+    /* Yellow Palette */
     --yellow-100: #f6e05e;
     --yellow-200: #ecc94b;
     --yellow-300: #d69e2e;
@@ -43,9 +44,31 @@
     --yellow-700: #9a7701;
     --yellow-800: #7d5b00;
     --yellow-900: #6b4f00;
+
+    /* Gray Palette */
+    --gray-100: #f7fafc;
+    --gray-200: #edf2f7;
+    --gray-300: #e2e8f0;
+    --gray-400: #cbd5e1;
+    --gray-500: #a0aec0;
+    --gray-600: #718096;
+    --gray-700: #4a5568;
+    --gray-800: #2d3748;
+    --gray-900: #1a202c;
+
+    /* Secondary Colors */
+    --secondary-100: #e2e8f0;
+    --secondary-200: #cbd5e0;
+    --secondary-300: #a0aec0;
+    --secondary-400: #718096;
+    --secondary-500: #4a5568;
+    --secondary-600: #2d3748;
+    --secondary-700: #1a202c;
+    --secondary-800: #171923;
+    --secondary-900: #0f1115;
 }
 
-/* Use the custom colors in your styles */
+/* Text color utilities */
 .text-yellow-100 {
     color: var(--yellow-100);
 }
@@ -82,6 +105,43 @@
     color: var(--yellow-900);
 }
 
+.text-gray-100 {
+    color: var(--gray-100);
+}
+
+.text-gray-200 {
+    color: var(--gray-200);
+}
+
+.text-gray-300 {
+    color: var(--gray-300);
+}
+
+.text-gray-400 {
+    color: var(--gray-400);
+}
+
+.text-gray-500 {
+    color: var(--gray-500);
+}
+
+.text-gray-600 {
+    color: var(--gray-600);
+}
+
+.text-gray-700 {
+    color: var(--gray-700);
+}
+
+.text-gray-800 {
+    color: var(--gray-800);
+}
+
+.text-gray-900 {
+    color: var(--gray-900);
+}
+
+/* Hover text color utilities */
 .hover\:text-yellow-100:hover {
     color: var(--yellow-100);
 }
@@ -116,6 +176,491 @@
 
 .hover\:text-yellow-900:hover {
     color: var(--yellow-900);
+}
+
+.hover\:text-gray-100:hover {
+    color: var(--gray-100);
+}
+
+.hover\:text-gray-200:hover {
+    color: var(--gray-200);
+}
+
+.hover\:text-gray-300:hover {
+    color: var(--gray-300);
+}
+
+.hover\:text-gray-400:hover {
+    color: var(--gray-400);
+}
+
+.hover\:text-gray-500:hover {
+    color: var(--gray-500);
+}
+
+.hover\:text-gray-600:hover {
+    color: var(--gray-600);
+}
+
+.hover\:text-gray-700:hover {
+    color: var(--gray-700);
+}
+
+.hover\:text-gray-800:hover {
+    color: var(--gray-800);
+}
+
+.hover\:text-gray-900:hover {
+    color: var(--gray-900);
+}
+
+/* Button Base Style */
+.btn {
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1.2em;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+    outline: none;
+}
+
+/* Yellow Button Variants */
+.btn-yellow-100 {
+    background-color: var(--yellow-100);
+    color: #222;
+}
+
+.btn-yellow-200 {
+    background-color: var(--yellow-200);
+    color: #222;
+}
+
+.btn-yellow-300 {
+    background-color: var(--yellow-300);
+    color: #fff;
+}
+
+.btn-yellow-400 {
+    background-color: var(--yellow-400);
+    color: #fff;
+}
+
+.btn-yellow-500 {
+    background-color: var(--yellow-500);
+    color: #fff;
+}
+
+.btn-yellow-600 {
+    background-color: var(--yellow-600);
+    color: #fff;
+}
+
+.btn-yellow-700 {
+    background-color: var(--yellow-700);
+    color: #fff;
+}
+
+.btn-yellow-800 {
+    background-color: var(--yellow-800);
+    color: #fff;
+}
+
+.btn-yellow-900 {
+    background-color: var(--yellow-900);
+    color: #fff;
+}
+
+.btn-yellow-100:hover {
+    background-color: var(--yellow-200);
+}
+
+.btn-yellow-200:hover {
+    background-color: var(--yellow-300);
+}
+
+.btn-yellow-300:hover {
+    background-color: var(--yellow-400);
+}
+
+.btn-yellow-400:hover {
+    background-color: var(--yellow-500);
+}
+
+.btn-yellow-500:hover {
+    background-color: var(--yellow-600);
+}
+
+.btn-yellow-600:hover {
+    background-color: var(--yellow-700);
+}
+
+.btn-yellow-700:hover {
+    background-color: var(--yellow-800);
+}
+
+.btn-yellow-800:hover {
+    background-color: var(--yellow-900);
+}
+
+.btn-yellow-900:hover {
+    background-color: var(--yellow-800);
+}
+
+/* Gray Button Variants */
+.btn-gray-100 {
+    background-color: var(--gray-100);
+    color: #222;
+}
+
+.btn-gray-200 {
+    background-color: var(--gray-200);
+    color: #222;
+}
+
+.btn-gray-300 {
+    background-color: var(--gray-300);
+    color: #222;
+}
+
+.btn-gray-400 {
+    background-color: var(--gray-400);
+    color: #222;
+}
+
+.btn-gray-500 {
+    background-color: var(--gray-500);
+    color: #fff;
+}
+
+.btn-gray-600 {
+    background-color: var(--gray-600);
+    color: #fff;
+}
+
+.btn-gray-700 {
+    background-color: var(--gray-700);
+    color: #fff;
+}
+
+.btn-gray-800 {
+    background-color: var(--gray-800);
+    color: #fff;
+}
+
+.btn-gray-900 {
+    background-color: var(--gray-900);
+    color: #fff;
+}
+
+.btn-gray-100:hover {
+    background-color: var(--gray-200);
+}
+
+.btn-gray-200:hover {
+    background-color: var(--gray-300);
+}
+
+.btn-gray-300:hover {
+    background-color: var(--gray-400);
+}
+
+.btn-gray-400:hover {
+    background-color: var(--gray-500);
+    color: #fff;
+}
+
+.btn-gray-500:hover {
+    background-color: var(--gray-600);
+}
+
+.btn-gray-600:hover {
+    background-color: var(--gray-700);
+}
+
+.btn-gray-700:hover {
+    background-color: var(--gray-800);
+}
+
+.btn-gray-800:hover {
+    background-color: var(--gray-900);
+}
+
+.btn-gray-900:hover {
+    background-color: var(--gray-800);
+}
+
+.text-secondary-100 {
+    color: var(--secondary-100);
+}
+
+.text-secondary-200 {
+    color: var(--secondary-200);
+}
+
+.text-secondary-300 {
+    color: var(--secondary-300);
+}
+
+.text-secondary-400 {
+    color: var(--secondary-400);
+}
+
+.text-secondary-500 {
+    color: var(--secondary-500);
+}
+
+.text-secondary-600 {
+    color: var(--secondary-600);
+}
+
+.text-secondary-700 {
+    color: var(--secondary-700);
+}
+
+.text-secondary-800 {
+    color: var(--secondary-800);
+}
+
+.text-secondary-900 {
+    color: var(--secondary-900);
+}
+
+/* Hover Text Color */
+.hover\:text-secondary-100:hover {
+    color: var(--secondary-100);
+}
+
+.hover\:text-secondary-200:hover {
+    color: var(--secondary-200);
+}
+
+.hover\:text-secondary-300:hover {
+    color: var(--secondary-300);
+}
+
+.hover\:text-secondary-400:hover {
+    color: var(--secondary-400);
+}
+
+.hover\:text-secondary-500:hover {
+    color: var(--secondary-500);
+}
+
+.hover\:text-secondary-600:hover {
+    color: var(--secondary-600);
+}
+
+.hover\:text-secondary-700:hover {
+    color: var(--secondary-700);
+}
+
+.hover\:text-secondary-800:hover {
+    color: var(--secondary-800);
+}
+
+.hover\:text-secondary-900:hover {
+    color: var(--secondary-900);
+}
+
+/* Button Styles */
+.btn-secondary-100 {
+    background-color: var(--secondary-100);
+    color: #222;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-200 {
+    background-color: var(--secondary-200);
+    color: #222;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-300 {
+    background-color: var(--secondary-300);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-400 {
+    background-color: var(--secondary-400);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-500 {
+    background-color: var(--secondary-500);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-600 {
+    background-color: var(--secondary-600);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-700 {
+    background-color: var(--secondary-700);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-800 {
+    background-color: var(--secondary-800);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+.btn-secondary-900 {
+    background-color: var(--secondary-900);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    transition: background 0.2s;
+}
+
+/* Hover States for Buttons */
+.btn-secondary-100:hover {
+    background-color: var(--secondary-200);
+}
+
+.btn-secondary-200:hover {
+    background-color: var(--secondary-300);
+}
+
+.btn-secondary-300:hover {
+    background-color: var(--secondary-400);
+}
+
+.btn-secondary-400:hover {
+    background-color: var(--secondary-500);
+}
+
+.btn-secondary-500:hover {
+    background-color: var(--secondary-600);
+}
+
+.btn-secondary-600:hover {
+    background-color: var(--secondary-700);
+}
+
+.btn-secondary-700:hover {
+    background-color: var(--secondary-800);
+}
+
+.btn-secondary-800:hover {
+    background-color: var(--secondary-900);
+}
+
+.btn-secondary-900:hover {
+    background-color: var(--secondary-800);
+}
+
+/* Disabled States for Secondary Buttons */
+.btn-secondary-100:disabled,
+.btn-secondary-100.disabled {
+    background-color: var(--secondary-100);
+    color: #aaa;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-200:disabled,
+.btn-secondary-200.disabled {
+    background-color: var(--secondary-200);
+    color: #aaa;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-300:disabled,
+.btn-secondary-300.disabled {
+    background-color: var(--secondary-300);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-400:disabled,
+.btn-secondary-400.disabled {
+    background-color: var(--secondary-400);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-500:disabled,
+.btn-secondary-500.disabled {
+    background-color: var(--secondary-500);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-600:disabled,
+.btn-secondary-600.disabled {
+    background-color: var(--secondary-600);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-700:disabled,
+.btn-secondary-700.disabled {
+    background-color: var(--secondary-700);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-800:disabled,
+.btn-secondary-800.disabled {
+    background-color: var(--secondary-800);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary-900:disabled,
+.btn-secondary-900.disabled {
+    background-color: var(--secondary-900);
+    color: #ccc;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Disabled Button State */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .w400 {
