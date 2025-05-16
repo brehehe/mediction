@@ -30,7 +30,7 @@ trait ProductStockTrait
         $productStockHistorys = ProductStockHistory::search(trim($this->search))
             ->with('product:id,name,sku_number,unit_id','user:id,name','branch:id,name','company:id,name','product.unit:id,name')
             ->where('type', $type)
-            ->orderBy('created_at', 'desc');
+            ->orderBy('order', 'desc');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

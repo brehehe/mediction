@@ -58,9 +58,13 @@ class AdminMasterProductCategoryIndex extends Component
         $this->validate([
             'name' => 'required',
             'description' => 'nullable',
-            'normal' => 'min:0|max:100',
-            'recipe' => 'min:0|max:100',
+            'normal' => 'required|numeric|min:1|max:100',
+            'recipe' => 'required|numeric|min:1|max:100',
             'price'=>'nullable'
+        ],[
+            'name.required' => 'Nama wajib diisi',
+            'normal.required' => 'Normal wajib diisi',
+            'recipe.required' => 'Recipe wajib diisi',
         ]);
 
         try {

@@ -168,6 +168,57 @@
                     </a>
                 </div>
 
+                <div>
+                    <a href="/user/logistic/import-stock-product" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/import-stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-up-to-line mr-2 text-lg {{ Request::is('user/logistic/import-stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Import Stok Barang</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
+                    <a href="/user/logistic/stock-product" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-pen-to-square mr-2 text-lg {{ Request::is('user/logistic/stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Produk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Divider: Penjualan -->
+                <div>
+                    <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                        Penjualan
+                    </div>
+                </div>
+
+                <div>
+                    <a href="/user/sale/price" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-money-check-dollar-pen mr-2 text-lg {{ Request::is('user/sale/price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Update Harga Jual</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/sale/product-price" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/product-price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-money-check-dollar mr-2 text-lg {{ Request::is('user/sale/product-price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Harga Jual</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/sale/pos" target="_blank" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A]' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/sale/pos*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">POS</span>
+                        </div>
+                    </a>
+                </div>
+
                 <!-- Divider: Master -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">

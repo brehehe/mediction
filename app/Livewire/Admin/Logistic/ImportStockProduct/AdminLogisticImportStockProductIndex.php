@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Livewire\Admin\Logistic\ImportStockProduct;
+
+use App\Helpers\AlertHelper;
+use App\Helpers\ConfirmationHelper;
+use App\Imports\Product\StockProductImport;
+use App\Models\Product\Product;
+use App\Models\Unit\Unit;
+use App\Traits\Product\ProductTrait;
+use Illuminate\Support\Facades\Session;
+use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Str;
+
+class AdminLogisticImportStockProductIndex extends Component
+{
+    use WithFileUploads, ProductTrait;
+    public $importStockProducts = [], $import;
+    public $productCategories = [], $productFactories = [], $productTypes = [], $productRacks = [];
+
+    public function mount() {
+        $this->detailImport();
+        $this->productCategories = $this->getProductCategorys();
+        $this->productFactories = $this->getProductFactorys();
+        $this->productTypes = $this->getProductTypes();
+        $this->productRacks = $this->getProductRacks();
+    }
+
+    public function openModal($modal) {
+    $this->dispatch('open-modal', ['id' => $modal]);
+    }
+
+    public function closeModal($modal) {
+        $this->reset('importStockProducts','import');
+        $this->dispatch('close-modal', ['id' => $modal]);
+    }
+
+    public function saveImport() {
+        $this->validate([
+            'import' => 'required|mimes:xlsx,csv',
+        ]);
+
+        Excel::import(new StockProductImport, $this->import);
+        $this->closeModal('modal');
+
+        if (Session::has('importStockProducts')) {
+                Session::forget('importStockProducts');
+                $this->reset('import','importStockProducts');
+
+            $this->detailImport();
+        } else {
+            return AlertHelper::error('Gagal', 'Gagal mengimpor data produk');
+        }
+    }
+
+    public function detailImport() {
+        $importStockProducts = Session::get('importStockProducts');
+        foreach ($importStockProducts as $key => $value) {
+            $product = Product::where('sku_number', $value['sku_number'])
+                  ->orWhere('name', $value['name'])
+                  ->first();
+
+            if (!$product) {
+                $product = Product::create([
+                    'sku_number' => $value['sku_number'],
+                    'name' => $value['name'],
+                    'company_id' => auth()->user()->company_id,
+                    'registration_path' => 'import',
+                    'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
+                ]);
+            }
+
+            $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
+            $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
+            $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
+            $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
+
+            $this->importStockProducts[] = [
+                'product_id' => $product->id,
+                'product_category_id' => $product?->product_category_id,
+                'product_factory_id' => $product?->product_factory_id,
+                'unit_id'=> $product?->unit_id,
+                'product_type_id' => $product?->product_type_id,
+                'product_rack_id' => $product?->product_rack_id,
+                'sku_number' => $product?->sku_number,
+                'product_name' => $product?->name,
+                'quantity' => number_format($quantity, 0, ',', '.'),
+                'hpp_average'=> number_format($hpp_average, 0, ',', '.'),
+                'selling_price' => number_format($selling_price, 0, ',', '.'),
+                'selling_price_recipe' => number_format($selling_price_recipe, 0, ',', '.'),
+            ];
+        }
+
+        Session::forget('importStockProducts');
+        Session::put('importStockProducts', $this->importStockProducts);
+    }
+
+    public function confirmDelete($index) {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin Untuk Menghapus Data Ini?', $index);
+    }
+
+    public function delete($index) {
+        unset($this->importStockProducts[$index[0]]);
+        $this->importStockProducts = array_values($this->importStockProducts); // reindex biar rapi
+        Session::forget('importStockProducts');
+        Session::put('importStockProducts', $this->importStockProducts);
+        return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
+    }
+
+    public function confirmSave() {
+        return AlertHelper::confirmSave('save','Apakah Anda Yakin Untuk Menyimpan Data Ini?');
+    }
+
+
+    public function updatedImportStockProducts() {
+        foreach ($this->importStockProducts as $key => $value) {
+
+            $product = Product::find($value['product_id']);
+            if (!$product) {
+                $product = Product::create([
+                    'sku_number' => $value['sku_number'],
+                    'name' => $value['product_name'],
+                    'company_id' => auth()->user()->company_id,
+                    'registration_path' => 'import',
+                    'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
+                ]);
+            } else {
+                $product->update([
+                    'product_category_id' => $value['product_category_id'],
+                    'product_factory_id' => $value['product_factory_id'],
+                    'product_type_id' => $value['product_type_id'],
+                    'product_rack_id' => $value['product_rack_id'],
+                ]);
+            }
+
+            $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
+            $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
+            $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
+            $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
+
+            $this->importStockProducts[$key]= [
+                'product_id' => $product->id,
+                'product_category_id' => $product?->product_category_id,
+                'product_factory_id' => $product?->product_factory_id,
+                'unit_id'=> $product?->unit_id,
+                'product_type_id' => $product?->product_type_id,
+                'product_rack_id' => $product?->product_rack_id,
+                'sku_number' => $product?->sku_number,
+                'product_name' => $product?->name,
+                'quantity' => number_format($quantity, 0, ',', '.'),
+                'hpp_average'=> number_format($hpp_average, 0, ',', '.'),
+                'selling_price' => number_format($selling_price, 0, ',', '.'),
+                'selling_price_recipe' => number_format($selling_price_recipe, 0, ',', '.'),
+            ];
+        }
+
+        Session::forget('importStockProducts');
+        Session::put('importStockProducts', $this->importStockProducts);
+    }
+
+
+    public function save() {
+
+        foreach ($this->importStockProducts as $key => $value) {
+            $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
+            $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
+            $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
+            $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
+
+            if ($quantity <= 0) {
+                return AlertHelper::error('Gagal', 'Gagal menyimpan data produk, kuantitas tidak boleh kurang dari 1');
+            }
+
+            if ($hpp_average <= 0) {
+                return AlertHelper::error('Gagal', 'Gagal menyimpan data produk, HPP rata-rata tidak boleh kurang dari 1');
+            }
+
+            if ($selling_price <= 0) {
+                return AlertHelper::error('Gagal', 'Gagal menyimpan data produk, harga jual tidak boleh kurang dari 1');
+            }
+
+            if ($selling_price_recipe <= 0) {
+                return AlertHelper::error('Gagal', 'Gagal menyimpan data produk, harga jual resep tidak boleh kurang dari 1');
+            }
+        }
+    }
+
+    public function render()
+    {
+        return view('livewire.admin.logistic.import-stock-product.admin-logistic-import-stock-product-index')
+        ->extends('layout.app')
+        ->section('content');
+    }
+}

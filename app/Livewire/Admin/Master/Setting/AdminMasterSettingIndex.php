@@ -129,7 +129,7 @@ class AdminMasterSettingIndex extends Component
                 'id',
                 'code',
                 'name',
-                'email_company',
+                'email',
                 'phone',
                 'website',
                 'province',
@@ -152,7 +152,7 @@ class AdminMasterSettingIndex extends Component
             if ($company) {
                 $this->code = $company->code;
                 $this->name = $company->name;
-                $this->email_company = $company->email_company;
+                $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
                 if ($company->province) {
@@ -266,7 +266,7 @@ class AdminMasterSettingIndex extends Component
             ], [
                 'code' => $this->code,
                 'name' => $this->name,
-                'email_company' => $this->email_company,
+                'email' => $this->email_company,
                 'phone' => $this->phone,
                 'website' => $this->website,
                 'province' => $this->province,

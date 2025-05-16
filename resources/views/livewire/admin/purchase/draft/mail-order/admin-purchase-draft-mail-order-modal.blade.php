@@ -545,7 +545,7 @@
                 </div>
 
                 <div class="relative w-full sm:w-64">
-                    <input type="text" class="form-control pl-8 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='searchProduct'>
+                    <input type="text" class="form-control pl-8 pr-4 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='searchProduct'>
                     <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -647,7 +647,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label for="normal_category" class="block text-sm font-medium text-gray-700">
-                        Normal
+                        Normal <span class="text-red-600">*</span>
                     </label>
                     <div class="relative mt-1">
                         <input type="number" id="normal_category" wire:model.defer="normal_category" placeholder="Normal" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
@@ -661,7 +661,7 @@
                 </div>
                 <div>
                     <label for="recipe_category" class="block text-sm font-medium text-gray-700">
-                        Recipe
+                        Recipe <span class="text-red-600">*</span>
                     </label>
                     <div class="relative mt-1">
                         <input type="number" id="recipe_category" wire:model.defer="recipe_category" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />

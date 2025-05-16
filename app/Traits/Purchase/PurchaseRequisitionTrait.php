@@ -44,7 +44,7 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('number', 'asc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionWithoutRejectWithSupplierPaginates()
@@ -73,7 +73,7 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('number', 'asc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionItems($purchase_requisition_id)

@@ -196,7 +196,7 @@ trait ProductTrait
         }
 
         // Generate code: IN/YYYYMMDD/00001
-        $today = date('Ymd');
+        $today = date('ymd'); // Tahun 2 digit
         $prefix = 'IN/' . $today . '/';
 
         $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
@@ -205,11 +205,11 @@ trait ProductTrait
             ->orderBy('code', 'desc')
             ->first();
 
-        if ($lastHistory && preg_match('/(\d{5})$/', $lastHistory->code, $matches)) {
+        if ($lastHistory && preg_match('/(\d{4})$/', $lastHistory->code, $matches)) {
             $lastNumber = intval($matches[1]);
-            $nextNumber = str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
         } else {
-            $nextNumber = '00001';
+            $nextNumber = '0001';
         }
 
         $code = $prefix . $nextNumber;
@@ -295,18 +295,22 @@ trait ProductTrait
         }
 
         // Generate code: OUT/YYYYMMDD/00001
-        $today = date('Ymd');
+        $today = date('ymd'); // Tahun 2 digit
         $prefix = 'OUT/' . $today . '/';
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')->where('company_id', Auth::user()->company_id)
+
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+            ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
             ->first();
-        if ($lastHistory && preg_match('/(\d{5})$/', $lastHistory->code, $matches)) {
+
+        if ($lastHistory && preg_match('/(\d{4})$/', $lastHistory->code, $matches)) {
             $lastNumber = intval($matches[1]);
-            $nextNumber = str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
         } else {
-            $nextNumber = '00001';
+            $nextNumber = '0001';
         }
+
         $code = $prefix . $nextNumber;
         $description = "Barang keluar: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
         ProductStockHistory::create([
@@ -338,6 +342,8 @@ trait ProductTrait
         $productPrice = ProductPrice::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->getBranchOne()->id)->first();
 
         if ($productPrice) {
+            $productPrice->price_generate = 0;
+            $productPrice->recipe_generate = 0;
             $productPrice->hpp_average = 0;
             $productPrice->is_updated = false;
             $productPrice->save();
@@ -346,6 +352,8 @@ trait ProductTrait
             $productPrice->product_id = $product_id;
             $productPrice->branch_id = $this->getBranchOne()->id;
             $productPrice->company_id = Auth::user()->company_id;
+            $productPrice->price_generate = 0;
+            $productPrice->recipe_generate = 0;
             $productPrice->hpp_average = 0;
             $productPrice->is_updated = false;
             $productPrice->save();

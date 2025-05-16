@@ -370,9 +370,13 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->validate([
             'name_category' => 'required',
             'description_category' => 'nullable',
-            'normal_category' => 'min:0|max:100',
-            'recipe_category' => 'min:0|max:100',
+            'normal_category' => 'required|numeric|min:1|max:100',
+            'recipe_category' => 'required|numeric|min:1|max:100',
             'price_category' => 'nullable',
+        ],[
+            'name_category.required' => 'Nama wajib diisi',
+            'normal_category.required' => 'Normal wajib diisi',
+            'recipe_category.required' => 'Recipe wajib diisi',
         ]);
 
         try {

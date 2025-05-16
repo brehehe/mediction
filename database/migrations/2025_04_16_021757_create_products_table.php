@@ -16,13 +16,12 @@ return new class extends Migration
             $table->string('sku_number', 255);
             $table->string('name', 255);
             $table->text('description')->nullable();
-            $table->foreignUuid('product_category_id');
+            $table->foreignUuid('product_category_id')->nullable();
             $table->foreignUuid('product_factory_id')->nullable();
-            $table->foreignUuid('product_unit_id')->nullable();
-            $table->foreignUuid('product_rack_id');
-            $table->foreignUuid('product_type_id');
+            $table->foreignUuid('product_rack_id')->nullable();
+            $table->foreignUuid('product_type_id')->nullable();
             $table->foreignUuid('company_id');
-            $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment'])->default('manual')->nullable();
+            $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment','import'])->default('manual')->nullable();
             $table->boolean('is_narcotics')->nullable()->default(0);
             $table->boolean('is_use_stock')->nullable()->default(1);
             $table->integer('medicine_dosage')->default(0);
