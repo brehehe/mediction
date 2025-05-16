@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('encounters', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('company_id')->nullable();
+            $table->foreignUuid('company_id')->nullable()->comment('Value untuk pasien');
+            $table->foreignUuid('patient_id')->nullable()->comment('Value untuk klinik');
+            $table->date('period_start');
+            $table->date('period_end');
+            $table->string('act_code')->comment('Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.');
+            $table->string('status');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

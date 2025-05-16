@@ -14,7 +14,15 @@ return new class extends Migration
         Schema::create('company_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->nullable();
-            
+            $table->string('one_health_code')->nullable()->comment('Kode satusehat');
+            $table->string('facility_code')->nullable()->comment('Kode sarana by one health');
+            $table->string('organization_id')->nullable()->comment('Nomor organisasi by one health');
+            $table->string('longitude')->nullable()->comment('longitude by one health');
+            $table->string('latitude')->nullable()->comment('latitude by one health');
+            $table->string('province_code')->nullable()->comment('Kode provinsi by one health');
+            $table->string('city_code')->nullable()->comment('Kode kabupaten by one health');
+            $table->string('district_code')->nullable()->comment('Kode kecamatan by one health');
+            $table->string('sub_district_code')->nullable()->comment('Kode kelurahan by one health');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

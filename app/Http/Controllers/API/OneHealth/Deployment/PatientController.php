@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\API\BaseController;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Master\CodeSystem\Patient\IdentifierUse;
+use App\Models\Patient\Patient;
 use App\Services\System\Deployment\PatientService as System_PatientService;
 use App\Services\OneHealth\Deployment\PatientService as OneHealth_PatientService;
 
@@ -37,11 +38,11 @@ class PatientController extends BaseController
         $body = $request->all();
 
         $rules = [
-            'user_id' => ['nullable'],
+            'patient_id' => ['nullable'],
 
-            'identifier_uses'         => ['required', 'array'],
-            'identifier_uses.*.use'   => ['required', Rule::exists('identifier_uses', 'code')],
-            'identifier_uses.*.value' => ['required'],
+            // 'identifier_uses'         => ['required', 'array'],
+            // 'identifier_uses.*.use'   => ['required', Rule::exists('identifier_uses', 'code')],
+            // 'identifier_uses.*.value' => ['required'],
 
             'name'          => ['required'],
             'email'         => ['nullable'],
@@ -106,16 +107,18 @@ class PatientController extends BaseController
                 'file'          => $th->getFile(),
                 'line'          => $th->getLine(),
             ];
-            Log::error($error);
+            Log::error('Ada Kesalahaan saat createPatient', $error);
             return $this->sendError('Ada Kesalahaan saat createPatient', $error);
         }
 
         return $this->sendSuccess("Create Patient $this->saved_msg");
     }
 
-    public function getPatient($user_id)
+    public function getPatient($patient_id)
     {
-        $user = User::find($user_id);
+        $patient = Patient::find($patient_id);
+
+        $user = User::find($patient?->user_id);
 
         if (!$user && !$user?->hasRole('Patient')) {
             return $this->sendError("Data Pasien $this->notfound_msg");

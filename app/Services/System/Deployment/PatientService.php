@@ -22,7 +22,6 @@ class PatientService
     public function createPatient($body)
     {
         try {
-
             DB::beginTransaction();
                 $user =  User::updateOrCreate(
                     [

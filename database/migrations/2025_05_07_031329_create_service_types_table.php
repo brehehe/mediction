@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('system_types', function (Blueprint $table) {
+        Schema::create('service_types', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code');
             $table->string('display');
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('system_types');
+        Schema::dropIfExists('service_types');
     }
 };

@@ -7,6 +7,7 @@ use Database\Seeders\CodeSystem\Encounter\ActPrioritySeeder;
 use Database\Seeders\CodeSystem\Encounter\EncounterStatusSeeder;
 use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\ParticipationTypeSeeder;
+use Database\Seeders\CodeSystem\Encounter\ServiceTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\SystemTypeSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
@@ -55,7 +56,7 @@ class DatabaseSeeder extends Seeder
             EncounterStatusSeeder::class,
             ActCodeSeeder::class,
             EncounterTypeSeeder::class,
-            SystemTypeSeeder::class,
+            ServiceTypeSeeder::class,
             ActPrioritySeeder::class,
             ParticipationTypeSeeder::class,
 

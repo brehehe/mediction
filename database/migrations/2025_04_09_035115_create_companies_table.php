@@ -17,7 +17,7 @@ return new class extends Migration
             // $table->foreignUuid('service_id')->nullable(); // parent perusahan
             $table->char('code', 6); // Kode perusahaan
             $table->string('name'); // Nama perusahaan
-            $table->string('email_company'); // Email resmi
+            $table->string('email'); // Email resmi
             $table->string('phone'); // Telepon
             $table->string('website')->nullable(); // Website
 

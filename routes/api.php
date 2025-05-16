@@ -22,7 +22,7 @@ Route::prefix('/master-data')->group(function() {
 
 Route::prefix('/deployment')->group(function () {
     Route::post('/create-patient', [PatientController::class, 'createPatient']);
-    Route::get('/get-patient/{user_id}', [PatientController::class, 'getPatient']);
+    Route::get('/get-patient/{patient_id}', [PatientController::class, 'getPatient']);
 });
 
 Route::prefix('/out-patient')->group(function () {
