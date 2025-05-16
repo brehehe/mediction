@@ -21,7 +21,30 @@ class Product extends Model
             $query->where(function ($q) use ($search) {
                 $q->where('sku_number', 'ilike', "%{$search}%")
                     ->orWhere('name', 'ilike', "%{$search}%")
-                    ->orWhere('description', 'ilike', "%{$search}%");
+                    ->orWhere('description', 'ilike', "%{$search}%")
+                    ->orWhereHas('company', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('unit', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productCategory', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productFactory', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productRack', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productType', function ($q) use ($search) {
+                        $q->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productStock', function ($q) use ($search) {
+                        $q->where('quantity', 'ilike', "%{$search}%")
+                            ->orWhere('quantity_lock', 'ilike', "%{$search}%")
+                            ->orWhere('quantity_real', 'ilike', "%{$search}%");
+                    });
             });
         }
 
@@ -42,6 +65,41 @@ class Product extends Model
     {
         return $this->hasMany(ProductUnit::class);
     }
+
+    public function productStock()
+    {
+        return $this->hasOne(ProductStock::class);
+    }
+
+    public function productStockHistories()
+    {
+        return $this->hasMany(ProductStockHistory::class);
+    }
+
+    public function productPrice()
+    {
+        return $this->hasOne(ProductPrice::class);
+    }
+
+    public function productPriceHistories()
+    {
+        return $this->hasMany(ProductPriceHistory::class);
+    }
+
+    public function productCategory() {
+        return $this->belongsTo(ProductCategory::class, 'product_category_id');
+    }
+
+    public function productFactory() {
+        return $this->belongsTo(ProductFactory::class, 'product_factory_id');
+    }
+    public function productRack() {
+        return $this->belongsTo(ProductRack::class, 'product_rack_id');
+    }
+    public function productType() {
+        return $this->belongsTo(ProductType::class, 'product_type_id');
+    }
+
 
     protected static function boot()
     {

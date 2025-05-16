@@ -14,12 +14,14 @@ return new class extends Migration
         Schema::create('product_stock_histories', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
+            $table->foreignUuid('product_stock_id')->nullable();
+            $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('branch_id');
             $table->string('code');
             $table->string('description');
             $table->foreignUuid('reference')->nullable(); // Referensi (no faktur, no nota, dll)
             $table->date('date');
-            $table->decimal('quantity', 15, 2);
+            $table->bigInteger('quantity');
             $table->enum('type', ['in', 'out'])->default('in');
             $table->decimal('price', 15, 2);
             $table->decimal('sub_total_price', 15, 2);

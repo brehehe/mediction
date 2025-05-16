@@ -63,14 +63,18 @@
                             <td class="center">
                                 @if ($purchaseOrderItem->quantity_accepted == $purchaseOrderItem->quantity)
                                     <span class="bg-green-500 text-white px-2 py-1 rounded-md text-sm">Selesai</span>
+                                @elseif ($purchaseOrderItem->quantity_accepted != $purchaseOrderItem->quantity)
+                                    <span class="bg-yellow-500 text-white px-2 py-1 rounded-md text-sm">Sebagian</span>
                                 @else
                                     <span class="bg-red-500 text-white px-2 py-1 rounded-md text-sm">Belum Selesai</span>
                                 @endif
                             </td>
                             <td class="w-1 center">
-                                <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
-                                    <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
-                                </button>
+                                @if ($purchaseOrderItem->quantity_accepted < $purchaseOrderItem->quantity)
+                                    <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
+                                        <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty

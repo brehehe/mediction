@@ -14,11 +14,16 @@ return new class extends Migration
         Schema::create('product_price_histories', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
+            $table->foreignUuid('product_price_id')->nullable();
+            $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('branch_id');
-            $table->decimal('purchase_price', 15, 2);
-            $table->decimal('quantity', 15, 2);
-            $table->decimal('sub_total_price', 15, 2);
-            $table->decimal('hpp_average', 15, 2);
+            $table->foreignUuid('product_unit_id')->nullable();
+            $table->foreignUuid('purchase_order_item_id')->nullable();
+            $table->foreignUuid('invoice_item_id')->nullable();
+            $table->decimal('price', 15, 2)->default(0);           $table->decimal('quantity', 15, 2)->default(0);
+            $table->decimal('sub_total_price', 15, 2)->default(0);
+            $table->decimal('hpp_average', 15, 2)->default(0);
+            $table->boolean('is_updated')->default(false);
             $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->bigInteger('order')->default(0);
