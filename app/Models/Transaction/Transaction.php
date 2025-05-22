@@ -49,11 +49,11 @@ class Transaction extends Model
                 ->orWhere('note','ilike', "%{$search}%")
                 ->orWhere('patient_name', 'ilike', "%{$search}%")
                 ->orWhereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'ilike', "%{$search}%");
+                    $q->where('name', 'ilike', "%{$search}%")
+                    ->orWhere('phone','ilike', "%{$search}%");
                 })
                 ->orWhereHas('patient', function ($q) use ($search) {
-                    $q->where('phone', 'ilike', "%{$search}%")
-                    ->orWhere('address', 'ilike', "%{$search}%");
+                    $q->where('address', 'ilike', "%{$search}%");
                 })->orWhereHas('patientCompany', function ($q) use ($search) {
                     $q->where('medical_number_record', 'ilike', "%{$search}%");
                 });

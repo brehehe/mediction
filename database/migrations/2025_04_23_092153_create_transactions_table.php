@@ -26,6 +26,7 @@ return new class extends Migration
             $table->decimal('discount_value', 15, 2)->default(0);
             $table->decimal('sub_total_price_before_rounding',15,2)->default(0);
             $table->decimal('rounding',15,2)->default(0);
+            $table->decimal('rounding_remainder',15,2)->default(0);
             $table->decimal('payment_amount', 15, 2)->default(0);
             $table->decimal('payment_change', 15, 2)->default(0);
             $table->decimal('remaining_bill', 15, 2)->default(0);

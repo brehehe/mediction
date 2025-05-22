@@ -43,11 +43,15 @@ class AdminSalePosDetailIndex extends Component
         if ($transaction_id) {
             $transaction = Transaction::find($transaction_id);
 
-            $this->transaction_id = $transaction_id;
-            $this->discount_type = $transaction->discount_type ?? 'rupiah';
-            $this->discount =$this->discount_type == 'rupiah' ? number_format($transaction->discount,0,',','.') : Str::replace(',','.', $transaction->discount);
-
-            $this->details();
+            if ($transaction) {
+                $this->transaction_id = $transaction_id;
+                $this->discount_type = $transaction->discount_type ?? 'rupiah';
+                $this->discount =$this->discount_type == 'rupiah' ? number_format($transaction->discount,0,',','.') : Str::replace(',','.', $transaction->discount);
+    
+                $this->details();
+            } else {
+                return redirect()->route('user.sale.pos');
+            }
         } else {
             return redirect()->route('user.sale.pos');
         }
