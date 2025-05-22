@@ -33,94 +33,54 @@
                         <th class="w-1 center">No</th>
                         <th style="width: 200px;">SKU Number</th>
                         <th>Nama Produk</th>
-                        <th>Kategori</th>
-                        <th>Rak</th>
-                        <th>Tipe</th>
+                        {{-- <th>Batch Number</th> --}}
+                        {{-- <th>Expired Date</th> --}}
                         <th>Quantity</th>
                         <th>HPP Average</th>
                         <th>Harga Jual</th>
                         <th>Harga Resep</th>
-                        <th class="w-1 center">Action</th>
+                        <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($importStockProducts as $key => $importStockProduct)
                         <tr>
                             <td class="w-1 center">{{ $key + 1 }}</td>
-                            <td>{{ $importStockProduct['sku_number'] }}</td>
-                            <td>{{ $importStockProduct['product_name'] ?? '-' }}</td>
-                            <td>
-                                <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                        dropdownParent: 'body',
-                                        allowClear: true,
-                                        plugins: ['clear_button'],
-                                        onChange: function(e) {
-                                            @this.set('importStockProducts.{{ $key }}.product_category_id', e ? e : '');
-                                        }
-                                    });" wire:model.live="importStockProducts.{{ $key }}.product_category_id" id="importStockProducts.{{ $key }}.product_category_id" style="width: 200px;">
-                                        <option value="">-- Pilih Kategori --</option>
-                                        @foreach ($productCategories as $productCategorie)
-                                            <option value="{{ $productCategorie['id'] }}">{{ $productCategorie['name'] }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.sku_number' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
+                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.name' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
+                            {{-- <td>
+                                <input type="text" style="width: 150px;" wire:model.lazy='importStockProducts.{{ $key }}.batch_number' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                @error("importStockProducts.$key.batch_number")
+                                    <span class="text-red-500 text-sm">{{ $message }}</span>
+                                @enderror
                             </td>
                             <td>
-                                <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                        dropdownParent: 'body',
-                                        allowClear: true,
-                                        plugins: ['clear_button'],
-                                        onChange: function(e) {
-                                            @this.set('importStockProducts.{{ $key }}.product_rack_id', e ? e : '');
-                                        }
-                                    });" wire:model.live="importStockProducts.{{ $key }}.product_rack_id" id="importStockProducts.{{ $key }}.product_rack_id" style="width: 200px;">
-                                        <option value="">-- Pilih Rak --</option>
-                                        @foreach ($productRacks as $productRack)
-                                            <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </td>
-                            <td>
-                                <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                                        dropdownParent: 'body',
-                                        allowClear: true,
-                                        plugins: ['clear_button'],
-                                        onChange: function(e) {
-                                            @this.set('importStockProducts.{{ $key }}.product_type_id', e ? e : '');
-                                        }
-                                    });" wire:model.live="importStockProducts.{{ $key }}.product_type_id" id="importStockProducts.{{ $key }}.product_type_id" style="width: 200px;">
-                                        <option value="">-- Pilih Tipe --</option>
-                                        @foreach ($productTypes as $productType)
-                                            <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </td>
+                                <input type="date" style="width: 150px;" wire:model.lazy='importStockProducts.{{ $key }}.expired_date' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                @error("importStockProducts.$key.expired_date")
+                                    <span class="text-red-500 text-sm">{{ $message }}</span>
+                                @enderror
+                            </td> --}}
                             <td>
                                 <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.quantity' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                @error('importStockProducts.{{ $key }}.quantity')
+                                @error("importStockProducts.$key.quantity")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
                                 <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.hpp_average' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                @error('importStockProducts.{{ $key }}.hpp_average')
+                                @error("importStockProducts.$key.hpp_average")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
                                 <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                @error('importStockProducts.{{ $key }}.selling_price')
+                                @error("importStockProducts.$key.selling_price")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
                                 <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price_recipe' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                @error('importStockProducts.{{ $key }}.selling_price_recipe')
+                                @error("importStockProducts.$key.selling_price_recipe")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
@@ -135,7 +95,7 @@
                             </td>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center">Tidak ada data</td>
+                            <td colspan="11" class="text-center">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

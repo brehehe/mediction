@@ -16,6 +16,12 @@ class AdminSaleProductPriceIndex extends Component
     public $search = '';
     public $perPage = 5;
 
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+
     public function render()
     {
         return view('livewire.admin.sale.product-price.admin-sale-product-price-index',[

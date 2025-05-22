@@ -1,8 +1,15 @@
 <!-- Fixed Header -->
 <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50 px-6 py-3">
     <div class="max-w-full mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-        <!-- Left: Logo & Title -->
+        <!-- Left: Back Button, Logo & Title -->
         <div class="flex items-center gap-4">
+            <!-- Back Button -->
+            @if (Request::is('user/sale/pos/detail'))
+                <a href="/user/sale/pos" class="text-[#1E3A8A] hover:text-blue-700 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            @endif
+
             <h1 class="font-bold text-xl text-[#1E3A8A]">
                 <i class="fas fa-pills mr-2"></i>Mediction
             </h1>

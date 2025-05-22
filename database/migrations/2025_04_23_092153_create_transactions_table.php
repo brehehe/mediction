@@ -13,6 +13,28 @@ return new class extends Migration
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('code')->unique();
+            $table->foreignUuid('user_id')->nullable();
+            $table->foreignUuid('patient_id')->nullable();
+            $table->foreignUuid('patient_company_id')->nullable();
+            $table->foreignUuid('branch_id')->nullable();
+            $table->enum('type_customer', ['umum', 'member','new'])->default('umum');
+            $table->string('patient_name')->nullable();
+            $table->decimal('sub_total_price',15,2)->default(0);
+            $table->decimal('discount',15,2)->default(0);
+            $table->enum('discount_type', ['rupiah', 'percentage'])->default('rupiah');
+            $table->decimal('discount_value', 15, 2)->default(0);
+            $table->decimal('sub_total_price_before_rounding',15,2)->default(0);
+            $table->decimal('rounding',15,2)->default(0);
+            $table->decimal('payment_amount', 15, 2)->default(0);
+            $table->decimal('payment_change', 15, 2)->default(0);
+            $table->decimal('remaining_bill', 15, 2)->default(0);
+            $table->decimal('grand_total_price',15,2)->default(0);
+            $table->foreignUuid('company_id')->nullable();
+            $table->foreignUuid('created_by')->nullable();
+            $table->enum('status', ['draft', 'paid', 'canceled'])->default('draft');
+            $table->enum('type', ['non-resep', 'resep'])->default('non-resep');
+            $table->longText('note')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

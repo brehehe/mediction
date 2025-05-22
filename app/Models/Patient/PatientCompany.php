@@ -13,6 +13,10 @@ class PatientCompany extends Model
 
     protected $guarded = ['id'];
 
+    public function patient() {
+        return $this->belongsTo(Patient::class);
+    }
+
     protected static function boot()
     {
         parent::boot();

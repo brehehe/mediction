@@ -53,7 +53,7 @@
                         @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
                         @endif
-                        <th class="w-1 center">Action</th>
+                        <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>

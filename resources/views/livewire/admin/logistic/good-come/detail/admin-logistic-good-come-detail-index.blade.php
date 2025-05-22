@@ -44,7 +44,7 @@
                         <th rowspan="2">Nama Produk</th>
                         <th colspan="3" class="center">Kuantitas</th>
                         <th rowspan="2" class="center">Status</th>
-                        <th class="w-1 center" rowspan="2">Action</th>
+                        <th class="w-1 center" rowspan="2">Aksith>
                     </tr>
                     <tr>
                         <th class="center">Dipesan</th>

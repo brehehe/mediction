@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('username');
             $table->string('password');
             $table->longText('profile')->nullable();
+            $table->char('phone',16)->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->rememberToken();
             $table->timestamps();

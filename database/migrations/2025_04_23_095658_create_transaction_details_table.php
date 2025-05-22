@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('transaction_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('transaction_id')->nullable();
+            $table->foreignUuid('product_id')->nullable();
+            $table->foreignUuid('company_id')->nullable();
+            $table->decimal('price', 15, 2)->default(0);
+            $table->bigInteger('quantity')->default(0);
+            $table->decimal('discount', 15, 2)->default(0);
+            $table->decimal('sub_total_price', 15, 2)->default(0);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -56,7 +56,7 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name');
+            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 
@@ -71,7 +71,7 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name');
+            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe');
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 

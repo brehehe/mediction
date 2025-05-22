@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
     <link rel="preconnect" href="https://fonts.bunny.net" />
     <link href="https://fonts.bunny.net/css?family=inter:400,600,700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/css/selectize.bootstrap5.min.css" integrity="sha512-Ars0BmSwpsUJnWMw+KoUKGKunT7+T8NGK0ORRKj+HT8naZzLSIQoOSIIM3oyaJljgLxFi0xImI5oZkAWEFARSA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
         body {
             font-family: 'Inter', Arial, sans-serif;
@@ -36,7 +37,16 @@
         #backToTop:hover {
             transform: translateY(-3px);
         }
+
+        .input-disabled {
+            background-color: #f3f4f6;
+            /* Tailwind's bg-gray-100 */
+            color: #6b7280;
+            /* Tailwind's text-gray-500 */
+            cursor: not-allowed;
+        }
     </style>
+    @stack('styles')
     @livewireStyles
 </head>
 
@@ -44,6 +54,9 @@
     @include('layout.pos.header')
     @yield('content')
     @include('layout.pos.footer')
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/js/selectize.min.js" integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // Update DateTime
         function updateDateTime() {
@@ -103,6 +116,54 @@
         window.onload = function() {
             window.scrollTo(0, 0);
         }
+
+        window.addEventListener('open-modal', event => {
+            const modal = document.getElementById(event.detail[0].id);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        });
+
+
+        // Dengar event dari Livewire untuk tutup modal berdasarkan ID yang dikirimkan
+        window.addEventListener('close-modal', event => {
+            const modal = document.getElementById(event.detail[0].id);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        });
+
+        // Tutup modal jika klik luar konten
+        document.addEventListener('click', function(e) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden') && e.target === modal) {
+                    window.livewire.emit('closeModal', modal.id); // Kirim event untuk menutup modal tertentu
+                }
+            });
+        });
+
+        function convertToRupiah(input) {
+            let angka = input.value.replace(/[^,\d]/g, "");
+            let split = angka.split(",");
+            let sisa = split[0].length % 3;
+            let rupiah = split[0].substr(0, sisa);
+            let ribuan = split[0].substr(sisa).match(/\d{3}/g);
+
+            if (ribuan) {
+                let separator = sisa ? "." : "";
+                rupiah += separator + ribuan.join(".");
+            }
+
+            rupiah = split[1] !== undefined ? rupiah + "," + split[1] : rupiah;
+
+            input.value = rupiah;
+        }
+
+        // Ini penting! Daftarkan ke global scope
+        window.convertToRupiah = convertToRupiah;
     </script>
     @livewireScripts
 </body>

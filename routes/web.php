@@ -42,15 +42,16 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/product-stock', 'ProductStock\AdminLogisticProductStockIndex')->name('user.logistic.product-stock');
         Route::get('/stock-in', 'StockIn\AdminLogisticStockInIndex')->name('user.logistic.stock-in');
         Route::get('/stock-out', 'StockOut\AdminLogisticStockOutIndex')->name('user.logistic.stock-out');
-        Route::get('/adjusment', 'Adjusment\AdminLogisticAdjusmentIndex')->name('user.logistic.adjusment');
         Route::get('/import-stock-product', 'ImportStockProduct\AdminLogisticImportStockProductIndex')->name('user.logistic.import-stock-product');
         Route::get('/stock-product', 'StockProduct\AdminLogisticStockProductIndex')->name('user.logistic.stock-product');
+        Route::get('/stock-product/detail', 'StockProduct\Detail\AdminLogisticStockProductDetailIndex')->name('user.logistic.stock-product.detail');
     });
 
     Route::group(['namespace' => 'Sale', 'prefix' => 'sale'], function () {
         Route::get('/price', 'Price\AdminSalePriceIndex')->name('user.sale.price');
         Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.sale.product-price');
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
+        Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
@@ -63,6 +64,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/unit', 'Unit\AdminMasterProductUnitIndex')->name('user.master.product.unit');
         });
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
+        Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });
 });
