@@ -28,8 +28,6 @@ return new class extends Migration
             $table->enum('type_customer', ['umum', 'member','new'])->default('umum');
             $table->enum('type_doctor', ['new','old'])->default('new');
             $table->string('patient_name')->nullable();
-            $table->string('doctor_name')->nullable();
-            $table->foreignUuid('doctor_id')->nullable();
             $table->decimal('first_service_price',15,2)->default(0);
             $table->decimal('price_product_price',15,2)->default(0);
             $table->decimal('product_price',15,2)->default(0);
