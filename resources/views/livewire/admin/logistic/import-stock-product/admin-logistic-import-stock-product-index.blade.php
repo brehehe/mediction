@@ -4,7 +4,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Import Stok Barang</h1>
-                {{-- <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p> --}}
             </div>
             <div>
                 <a href="{{ asset('import/product.xlsx') }}" download class="btn btn-success">
@@ -33,6 +32,7 @@
                         <th class="w-1 center">No</th>
                         <th style="width: 200px;">SKU Number</th>
                         <th>Nama Produk</th>
+                        <th>Tipe Produk</th>
                         {{-- <th>Batch Number</th> --}}
                         {{-- <th>Expired Date</th> --}}
                         <th>Quantity</th>
@@ -48,6 +48,17 @@
                             <td class="w-1 center">{{ $key + 1 }}</td>
                             <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.sku_number' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
                             <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.name' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
+                            <td>
+                                <select wire:model='importStockProducts.{{ $key }}.product_type_id' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="width: 150px">
+                                    <option value="">Pilih Tipe Produk</option>
+                                    @foreach ($productTypes as $productType)
+                                        <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
+                                    @endforeach
+                                </select>
+                                @error("importStockProducts.$key.product_type_id")
+                                    <span class="text-red-500 text-sm">{{ $message }}</span>
+                                @enderror
+                            </td>
                             {{-- <td>
                                 <input type="text" style="width: 150px;" wire:model.lazy='importStockProducts.{{ $key }}.batch_number' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                                 @error("importStockProducts.$key.batch_number")

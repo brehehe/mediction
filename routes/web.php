@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -33,7 +35,6 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order', 'MailOrder\AdminPurchaseMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order/detail', 'MailOrder\Detail\AdminPurchaseMailOrderDetailIndex')->name('user.purchase.mail-order.detail');
-        Route::get('/return', 'Return\AdminPurchaseReturnIndex')->name('user.purchase.return');
     });
 
     Route::group(['namespace' => 'Logistic', 'prefix' => 'logistic'], function () {
@@ -45,6 +46,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/import-stock-product', 'ImportStockProduct\AdminLogisticImportStockProductIndex')->name('user.logistic.import-stock-product');
         Route::get('/stock-product', 'StockProduct\AdminLogisticStockProductIndex')->name('user.logistic.stock-product');
         Route::get('/stock-product/detail', 'StockProduct\Detail\AdminLogisticStockProductDetailIndex')->name('user.logistic.stock-product.detail');
+        Route::get('/return', 'Return\AdminLogisticReturnIndex')->name('user.purchase.return');
+        Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
     });
 
     Route::group(['namespace' => 'Sale', 'prefix' => 'sale'], function () {
@@ -52,6 +55,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.sale.product-price');
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
         Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
+        Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
@@ -64,6 +68,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/unit', 'Unit\AdminMasterProductUnitIndex')->name('user.master.product.unit');
         });
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
+        Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
         Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });
@@ -74,6 +79,12 @@ if (config('app.env') === 'local' || config('app.env') === 'development') {
 }
 
 Route::get('logout', function () {
+    if (Auth::check()) {
+        $user = User::find(auth()->user()->id);
+        $user->update([
+            'company_id' => null,
+        ]);
+    }
     auth()->logout();
 
     return redirect()->route('login');

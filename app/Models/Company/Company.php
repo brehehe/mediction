@@ -2,6 +2,7 @@
 
 namespace App\Models\Company;
 
+use App\Models\MedicineType\MedicineType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,5 +58,10 @@ class Company extends Model
     public function companyDetail(): HasOne
     {
         return $this->hasOne(CompanyDetail::class, 'company_id', 'id');
+    }
+
+    public function medicineTypes()
+    {
+        return $this->hasMany(MedicineType::class, 'company_id', 'id');
     }
 }

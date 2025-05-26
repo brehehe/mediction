@@ -56,13 +56,8 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $products->where('company_id', $company->id);
-        }
+            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->where('company_id', Auth::user()->company_id);
 
         return $products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct');
     }
@@ -71,13 +66,8 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $products->where('company_id', $company->id);
-        }
+            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->where('company_id', Auth::user()->company_id);
 
         return $products->orderBy('name', 'asc')->get();
     }
@@ -158,7 +148,8 @@ trait ProductTrait
             $productStock->save();
         }
 
-        foreach ($batch_numbers as $key_batch_number => $batch_number) {
+        if (!empty($batch_numbers)) {
+            foreach ($batch_numbers as $key_batch_number => $batch_number) {
             // Validasi format tanggal expired_date
             try {
                 $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
@@ -193,6 +184,7 @@ trait ProductTrait
                     'user_id'=>Auth::user()->id,
                 ]);
             }
+        }
         }
 
         // Generate code: IN/YYYYMMDD/00001
@@ -257,7 +249,8 @@ trait ProductTrait
             $productStock->save();
         }
 
-        foreach ($batch_numbers as $key_batch_number => $batch_number) {
+        if (!empty($batch_numbers)) {
+            foreach ($batch_numbers as $key_batch_number => $batch_number) {
             // Validasi format tanggal expired_date
             try {
                 $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
@@ -292,6 +285,7 @@ trait ProductTrait
                     'user_id'=>Auth::user()->id,
                 ]);
             }
+        }
         }
 
         // Generate code: OUT/YYYYMMDD/00001

@@ -1,9 +1,9 @@
 <div>
+    @include('livewire.admin.sale.product-price.admin-sale-product-price-modal')
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Harga Jual</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
         </div>
     </div>
@@ -37,11 +37,11 @@
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
+                        <th>Tipe Produk</th>
+                        <th>Hpp Average</th>
                         <th>Harga Normal</th>
                         <th>Harga Resep</th>
-                        @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -50,15 +50,23 @@
                             <td class="center">{{ $productPrices->firstItem() + $index }}</td>
                             <td>{{ $productPrice->product?->sku_number ?? '-' }}</td>
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>
+                            <td>{{ $productPrice->product?->productType?->name ?? '-' }}</td>
+                            <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price)</td>
                             <td>Rp @number($productPrice->recipe)</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $productPrice->company->name }}</td>
-                            @endif
+                            <td class="center">
+                                <div class="flex items-center">
+                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 5 : 4 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="{{ Auth::user()->company->is_main ? 8 : 7 }}" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

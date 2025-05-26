@@ -4,7 +4,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Surat Pesanan</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
         </div>
     </div>

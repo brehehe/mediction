@@ -3,6 +3,8 @@
 namespace App\Livewire\Auth\Login;
 
 use App\Models\Company\Company;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 
@@ -91,12 +93,15 @@ class AuthLoginIndex extends Component
         $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
         $credentials = [
-            'company_id' => $company->id,
             $loginField => $this->username_or_email,
             'password' => $this->password,
         ];
 
         if (auth()->attempt($credentials, $this->remember)) {
+            $user = User::find(auth()->user()->id);
+            $user->company_id = $company->id;
+            $user->save();
+
             session()->flash('saved', [
                 'title' => 'Login Berhasil!',
                 'text' => 'Anda berhasil login ke sistem!',

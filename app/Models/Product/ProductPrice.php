@@ -50,6 +50,9 @@ class ProductPrice extends Model
                 $query->where('name', 'ilike', "%{$search}%")
                     ->orWhere('sku_number', 'ilike', "%{$search}%");
             })
+            ->orWhereHas('product.productType', function ($query) use ($search) {
+                $query->where('name', 'ilike', "%{$search}%");
+            })
             ->orWhereHas('branch', function ($query) use ($search) {
                 $query->where('name', 'ilike', "%{$search}%");
             })

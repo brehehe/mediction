@@ -164,13 +164,8 @@ class AdminMasterProductCategoryIndex extends Component
     {
         $products = ProductCategory::search($this->search)
         ->select('id','name','description','normal','recipe','price','company_id')
+        ->where('company_id', auth()->user()->company_id)
         ->with('company:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (!$company->is_main) {
-            $products->where('company_id', $company->id);
-        }
 
         return view('livewire.admin.master.product.category.admin-master-product-category-index',[
             'products'=> $products->paginate($this->perPage),

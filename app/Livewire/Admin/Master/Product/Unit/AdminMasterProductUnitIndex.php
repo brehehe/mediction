@@ -156,13 +156,8 @@ class AdminMasterProductUnitIndex extends Component
     {
         $productUnits = ProductUnit::search($this->search)
         ->select('id','product_id','unit_id','quantity','company_id')
-        ->with('company:id,name','product:id,name','unit:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (!$company->is_main) {
-            $productUnits->where('company_id', $company->id);
-        }
+        ->with('company:id,name','product:id,name','unit:id,name')
+        ->where('company_id', auth()->user()->company_id);
 
         return view('livewire.admin.master.product.unit.admin-master-product-unit-index',[
             'productUnits' => $productUnits->paginate($this->perPage),

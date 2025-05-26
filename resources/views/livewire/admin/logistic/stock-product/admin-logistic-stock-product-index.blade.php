@@ -3,7 +3,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Stock Opname</h1>
-                {{-- <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p> --}}
             </div>
             <div>
                 <button wire:click="createOpname()" class="btn btn-primary">

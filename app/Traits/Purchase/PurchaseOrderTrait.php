@@ -98,23 +98,23 @@ trait PurchaseOrderTrait
             return AlertHelper::error('Gagal', 'Jumlah tidak boleh kosong');
         }
 
-        if (count($batch_numbers) == 0) {
-            return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
-        }
+        // if (count($batch_numbers) == 0) {
+        //     return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
+        // }
 
-        foreach ($batch_numbers as $key => $batch) {
-            if (!$batch['expired_date']) {
-                return AlertHelper::error('Gagal', 'Tanggal Expired tidak boleh kosong');
-            }
+        // foreach ($batch_numbers as $key => $batch) {
+        //     if (!$batch['expired_date']) {
+        //         return AlertHelper::error('Gagal', 'Tanggal Expired tidak boleh kosong');
+        //     }
 
-            if (!$batch['batch_number']) {
-                return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
-            }
+        //     if (!$batch['batch_number']) {
+        //         return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
+        //     }
 
-            if (!$batch['stok']) {
-                return AlertHelper::error('Gagal', 'Stok tidak boleh kosong');
-            }
-        }
+        //     if (!$batch['stok']) {
+        //         return AlertHelper::error('Gagal', 'Stok tidak boleh kosong');
+        //     }
+        // }
 
         return true;
     }

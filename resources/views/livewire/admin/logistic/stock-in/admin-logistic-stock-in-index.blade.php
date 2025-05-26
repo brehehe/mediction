@@ -44,7 +44,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-
+            
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -119,9 +119,9 @@
                         <th>Code</th>
                         <th>Description</th>
                         <th>Quantity</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -138,9 +138,9 @@
                                     <span class="text-gray-500 text-sm">/{{ $productStockHistory->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $productStockHistory->company->name }}</td>
-                            @endif
+                            @endif --}}
                         </tr>
                     @empty
                         <tr>

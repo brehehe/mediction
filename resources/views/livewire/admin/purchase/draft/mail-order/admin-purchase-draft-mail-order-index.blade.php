@@ -4,7 +4,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Draft Surat Pesanan</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
             <div>
                 <button wire:click="openModal('modal')" class="btn btn-warning">
@@ -58,9 +57,9 @@
                         <th>Satuan Order</th>
                         <th>Quantity Order</th>
                         <th>Quantity Diterima</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -120,9 +119,9 @@
                                     <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $purchaseRequisitionItem->company->name }}</td>
-                            @endif
+                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $purchaseRequisitionItem->id }}')">

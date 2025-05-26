@@ -735,11 +735,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit:id,quantity,unit_id',
             'productUnit.unit:id,name',
             'company:id,name'
-        ])->where('status', 'draft');
-
-        if (! $company->is_main) {
-            $query->where('company_id', $company->id);
-        }
+        ])->where('status', 'draft')
+        ->where('company_id', Auth::user()->company_id);
 
         return $query->orderBy('order', 'desc')->paginate($this->perPage);
     }
@@ -750,12 +747,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $company = Company::find(Auth::user()->company_id);
 
             $query = PurchaseRequisitionItem::query()
+                ->where('company_id', Auth::user()->company_id)
                 ->select('id')
                 ->where('status', 'draft');
-
-            if (! $company->is_main) {
-                $query->where('company_id', $company->id);
-            }
 
             $this->selected = $query->pluck('id')->toArray();
         } else {

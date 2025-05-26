@@ -16,8 +16,10 @@ return new class extends Migration
             $table->foreignUuid('transaction_id');
             $table->foreignUuid('payment_method_id');
             $table->longText('description')->nullable();
+            $table->double('admin_fee', 20, 2)->default(0);
             $table->double('payment_amount', 20, 2)->default(0);
             $table->double('payment_real', 20, 2)->default(0);
+            $table->boolean('is_single_payment')->default(false);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

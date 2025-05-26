@@ -15,6 +15,11 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
             $table->foreignUuid('product_stock_id')->nullable();
+            $table->foreignUuid('product_unit_id')->nullable();
+            $table->foreignUuid('purchase_order_item_id')->nullable();
+            $table->foreignUuid('transaction_detail_id')->nullable();
+            $table->foreignUuid('transaction_recipe_id')->nullable();
+            $table->foreignUuid('product_import_stock_id')->nullable();
             $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('branch_id');
             $table->string('code');

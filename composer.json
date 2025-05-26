@@ -41,7 +41,8 @@
      "files": [
         "app/Helpers/AlertHelper.php",
         "app/Helpers/FormatHelper.php",
-        "app/Helpers/RegionHelper.php"
+        "app/Helpers/RegionHelper.php",
+        "app/Helpers/RoleHelper.php"
     ]
     },
     "autoload-dev": {

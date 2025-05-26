@@ -180,6 +180,8 @@ class AdminLogisticGoodComeDetailIndex extends Component
     }
 
     public function saveProduct() {
+        $this->reset(['batch_numbers']);
+
         $validation = $this->validateInputPurchaseOrder();
         if ($validation !== true) {
             // Jika validasi gagal, return error dan hentikan eksekusi berikutnya
@@ -205,6 +207,18 @@ class AdminLogisticGoodComeDetailIndex extends Component
         AlertHelper::success('Berhasil', 'Data berhasil disimpan');
 
         return $this->closeModal();
+    }
+
+    public function confirmSave() {
+        return AlertHelper::confirmSave('save','Apakah Anda yakin ingin menyimpan data ini?');
+    }
+
+    public function save() {
+        $purchaseOrder = $this->getPurchaseOrder($this->purchase_order_id);
+        $purchaseOrder->status = 'success';
+        $purchaseOrder->save();
+
+        return AlertHelper::success('Berhasil', 'Data berhasil disimpan');
     }
 
     public function render()

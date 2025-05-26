@@ -42,7 +42,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ServiceSeeder::class,
             ServiceMonthSeeder::class,
-            CompanySeeder::class,
 
             // Master
             IdentifierUseSeeder::class,
@@ -69,6 +68,9 @@ class DatabaseSeeder extends Seeder
             // CitySeeder::class,
             // DistrictSeeder::class,
             // SubDistrictSeeder::class,
+
+            // Company
+            CompanySeeder::class,
         ]);
     }
 }

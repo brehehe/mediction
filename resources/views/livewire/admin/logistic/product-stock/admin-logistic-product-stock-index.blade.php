@@ -53,9 +53,9 @@
                         <th>Safety Stock</th>
                         <th>Maximum Stock</th>
                         <th>Quantity</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                     </tr>
                 </thead>
                 <tbody>

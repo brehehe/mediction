@@ -25,7 +25,7 @@ class ProductService
         $this->branch = Branch::where('company_id', auth()->user()->company_id)->first();
     }
 
-    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $invoice_item_id = null, $product_import_stock_id = null) {
+    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null,$transaction_recipe_id = null, $product_import_stock_id = null) {
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
          $productStock = ProductStock::where('product_id', $product_id)
@@ -110,7 +110,8 @@ class ProductService
             'date' => Carbon::now(),
             'product_unit_id' => $product_unit_id,
             'purchase_order_item_id' => $purchase_order_item_id,
-            'invoice_item_id' => $invoice_item_id,
+            'transaction_detail_id' => $transaction_detail_id,
+            'transaction_recipe_id' => $transaction_recipe_id,
             'product_import_stock_id' => $product_import_stock_id,
             'description' => $description,
             'company_id' => Auth::user()->company_id,
@@ -119,6 +120,98 @@ class ProductService
             'sub_total_price' => $price * $quantity,
             'type' => 'in',
             'user_id'=>Auth::user()->id,
+        ]);
+    }
+
+    public function createProductDecrement(
+        $product_id,
+        $quantity,
+        $batch_number = null,
+        $expired_date = null,
+        $price,
+        $product_unit_id = null,
+        $purchase_order_item_id = null,
+        $transaction_detail_id = null,
+        $transaction_recipe_id = null,
+        $product_import_stock_id = null
+    ) {
+        $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
+
+        $productStock = ProductStock::where('product_id', $product_id)
+            ->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $this->branch->id)
+            ->first();
+
+        if (!$productStock || $productStock->quantity < $quantity) {
+            throw new \Exception('Stok tidak mencukupi untuk barang keluar.');
+        }
+
+        $productStock->quantity -= $quantity;
+        $productStock->save();
+
+        if ($batch_number && $expired_date) {
+            try {
+                $formattedExpiredDate = Carbon::parse($expired_date)->format('Y-m-d');
+            } catch (Exception $e) {
+                throw new Exception("Format tanggal tidak valid untuk batch: {$batch_number} - {$e->getMessage()}");
+            }
+
+            $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
+                ->where('branch_id', $this->branch->id)
+                ->where('company_id', Auth::user()->company_id)
+                ->where('batch_number', $batch_number)
+                ->where('product_stock_id', $productStock->id)
+                ->where('expired_date', $formattedExpiredDate)
+                ->first();
+
+            if ($productExpiredDate) {
+                if ($productExpiredDate->quantity < $quantity) {
+                    throw new \Exception('Stok berdasarkan batch/expired tidak mencukupi.');
+                }
+
+                $productExpiredDate->quantity -= $quantity;
+                $productExpiredDate->save();
+            } else {
+                throw new \Exception('Data batch dan tanggal kedaluwarsa tidak ditemukan.');
+            }
+        }
+
+        $today = date('ymd');
+        $prefix = 'OUT/' . $today . '/';
+
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+            ->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $this->branch->id)
+            ->orderBy('code', 'desc')
+            ->first();
+
+        $nextNumber = '0001';
+        if ($lastHistory && preg_match('/(\d{4})$/', $lastHistory->code, $matches)) {
+            $nextNumber = str_pad(intval($matches[1]) + 1, 4, '0', STR_PAD_LEFT);
+        }
+
+        $code = $prefix . $nextNumber;
+
+        $description = "Barang keluar: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$price}.";
+
+        ProductStockHistory::create([
+            'product_id' => $product_id,
+            'product_stock_id' => $productStock->id,
+            'branch_id' => $this->branch->id,
+            'code' => $code,
+            'date' => Carbon::now(),
+            'product_unit_id' => $product_unit_id,
+            'purchase_order_item_id' => $purchase_order_item_id,
+            'transaction_detail_id' => $transaction_detail_id,
+            'transaction_recipe_id' => $transaction_recipe_id,
+            'product_import_stock_id' => $product_import_stock_id,
+            'description' => $description,
+            'company_id' => Auth::user()->company_id,
+            'quantity' => $quantity,
+            'price' => $price,
+            'sub_total_price' => $price * $quantity,
+            'type' => 'out', // ✅ ini yang benar
+            'user_id' => Auth::user()->id,
         ]);
     }
 

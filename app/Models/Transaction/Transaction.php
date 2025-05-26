@@ -7,6 +7,8 @@ use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
 use App\Models\User;
+use App\Models\User\UserCompanyRole;
+use App\Models\User\UserDetail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -23,19 +25,19 @@ class Transaction extends Model
     }
 
     public function patient() {
-        return $this->belongsTo(Patient::class);
+        return $this->belongsTo(User::class,'patient_id');
     }
 
-    public function user() {
-        return $this->belongsTo(User::class);
-    }
-
-    public function patientCompany() {
-        return $this->belongsTo(PatientCompany::class);
+    public function patientCompanyRole() {
+        return $this->belongsTo(UserCompanyRole::class,'patient_company_role_id');
     }
 
     public function transactionDetails() {
         return $this->hasMany(TransactionDetail::class);
+    }
+
+    public function transactionRecipes() {
+        return $this->hasMany(TransactionRecipe::class);
     }
 
     public function transactionPayments() {
@@ -44,20 +46,13 @@ class Transaction extends Model
 
     public function scopeSearch($query, $search)
     {
-        return $query->where(function ($query) use ($search) {
-            $query->where('code', 'ilike', "%{$search}%")
-                ->orWhere('note','ilike', "%{$search}%")
-                ->orWhere('patient_name', 'ilike', "%{$search}%")
-                ->orWhereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('phone','ilike', "%{$search}%");
-                })
-                ->orWhereHas('patient', function ($q) use ($search) {
-                    $q->where('address', 'ilike', "%{$search}%");
-                })->orWhereHas('patientCompany', function ($q) use ($search) {
-                    $q->where('medical_number_record', 'ilike', "%{$search}%");
-                });
-        });
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('code', 'ilike', "%{$search}%");
+            });
+        }
+        return $query;
+
     }
     protected static function boot()
     {
@@ -66,7 +61,7 @@ class Transaction extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
-            $modelCreate->company_id = auth()->user()->company_id;
+            $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
             $modelCreate->branch_id = Branch::where('company_id', auth()->user()->company_id)->first()->id;
             $modelCreate->created_by = auth()->user()->id;
         });

@@ -168,13 +168,8 @@ class AdminMasterSupplierIndex extends Component
     {
         $supplier = Supplier::search($this->search)
             ->select('id', 'name', 'email', 'phone', 'address', 'company_id')
-            ->with('company:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $supplier->where('company_id', $company->id);
-        }
+            ->with('company:id,name')
+            ->where('company_id', auth()->user()->company_id);
 
         return view('livewire.admin.master.supplier.admin-master-supplier-index', [
             'suppliers' => $supplier->paginate(10),

@@ -2,7 +2,7 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-4">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -21,15 +21,15 @@
         </div>
 
         <!-- Body -->
-        <div class="px-6 py-4 text-gray-600">
+        <div class="px-6 py-4 text-gray-600" style="max-height: 70vh; overflow-y: auto;">
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Tipe Transaksi</label>
-                <div class="mt-1 flex gap-2">
-                    <button type="button" class="{{ $type == 'non-resep' ? 'bg-blue-500 text-white' : 'bg-white-200 border border-blue-400' }} px-4 py-2 rounded-lg flex items-center gap-2" wire:click="$set('type', 'non-resep')">
+                <div class="mt-1 flex gap-4">
+                    <button class="{{ $type == 'non-resep' ? 'bg-blue-500 text-white' : 'bg-white-200 border border-blue-400' }} px-4 py-2 rounded-lg flex items-center gap-4" wire:click="$set('type', 'non-resep')">
                         <i class="fas fa-pills"></i>
                         <span>Non-Resep</span>
                     </button>
-                    <button type="button" class="{{ $type == 'resep' ? 'bg-blue-500 text-white' : 'bg-white-200 border border-blue-400' }} px-4 py-2 rounded-lg flex items-center gap-2" wire:click="$set('type', 'resep')">
+                    <button class="{{ $type == 'resep' ? 'bg-blue-500 text-white' : 'bg-white-200 border border-blue-400' }} px-4 py-2 rounded-lg flex items-center gap-4" wire:click="$set('type', 'resep')">
                         <i class="fas fa-prescription"></i>
                         <span>Resep</span>
                     </button>
@@ -54,23 +54,23 @@
                         <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
-                            plugins: ['clear_button'],
+                            {{-- plugins: ['clear_button'], --}}
                             onChange: function(e) {
-                                @this.set('patient_company_id', e ? e : '');
+                                @this.set('patient_company_role_id', e ? e : '');
                             }
-                        });" wire:model.live="patient_company_id" id="patient_company_id">
+                        });" wire:model.live="patient_company_role_id" id="patient_company_role_id">
                             <option value="">-- Pilih Pasien --</option>
                             @foreach ($patients as $patient)
-                                <option value="{{ $patient->id }}">{{ $patient->patient->user->name }} - {{ $patient->patient->address }} - {{ $patient->medical_number_record }}</option>
+                                <option value="{{ $patient->id }}">{{ $patient->user->name }} - {{ $patient->user->userDetail->address }} - {{ $patient->medical_record_number }}</option>
                             @endforeach
                         </select>
                     </div>
-                    @error('patient_company_id')
+                    @error('patient_company_role_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             @elseif($type_customer == 'new')
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-3 gap-4">
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Nama <span class="text-red-600">*</span></label>
                         <input type="text" wire:model.lazy='patient_name' placeholder="Nama Pasien" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
@@ -114,6 +114,86 @@
                     @enderror
                 </div>
             @endif
+            @if ($type == 'resep')
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Nomor Resep <span class="text-red-600">*</span></label>
+                        <input type="text" wire:model.lazy='number_recipe' placeholder="Nomor Resep" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        @error('number_recipe')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
+                        <select wire:model.lazy='type_doctor' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
+                            <option value="">Pilih Dokter</option>
+                            <option value="old">Lama</option>
+                            <option value="new">Baru</option>
+                        </select>
+                        @error('type_doctor')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+                @if ($type_doctor == 'old')
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Pilih Dokter <span class="text-red-600">*</span></label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                {{-- plugins: ['clear_button'], --}}
+                                onChange: function(e) {
+                                    @this.set('doctor_id', e ? e : '');
+                                }
+                            });" wire:model.live="doctor_id" id="doctor_id">
+                                <option value="">-- Pilih Dokter --</option>
+                                @foreach ($doctors as $doctor)
+                                    <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }} - {{ $doctor['specialization'] }} ({{ $doctor['type'] }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('doctor_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($type_doctor == 'new')
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Nama Dokter <span class="text-red-600">*</span></label>
+                            <input type="text" wire:model.lazy='name_doctor' placeholder="Nama Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            @error('name_doctor')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Spesialis</label>
+                            <input type="text" wire:model.lazy='specialization' placeholder="Spesialis Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            @error('specialization')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Rumah Sakit / Klinik</label>
+                            <input type="text" wire:model.lazy='hospital' placeholder="Rumah Sakit / Klinik Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            @error('hospital')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Internal / External <span class="text-red-600">*</span></label>
+                            <select wire:model.lazy='type_location' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
+                                <option value="">Pilih Tipe</option>
+                                <option value="internal">Internal</option>
+                                <option value="external">External</option>
+                            </select>
+                            @error('type_location')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                @endif
+            @endif
             <!-- Notes -->
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Catatan</label>
@@ -127,7 +207,7 @@
                 <span class="font-medium">Status:</span>
                 <span class="ml-1 px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-4">
                 <button wire:click="closeModal()" wire:loading.attr="disabled" wire:target="saveTransaction" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
                     <i class="fas fa-times mr-2"></i>Batal
                 </button>

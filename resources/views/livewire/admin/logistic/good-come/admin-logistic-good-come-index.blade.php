@@ -4,7 +4,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Penerimaan Barang</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
         </div>
     </div>
@@ -41,9 +40,9 @@
                         <th>No SP</th>
                         <th>No PO</th>
                         <th>Supplier</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -60,9 +59,9 @@
                                 @endif
                             </td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $purchaseRequisition->company->name }}</td>
-                            @endif
+                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->

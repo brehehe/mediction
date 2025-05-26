@@ -19,6 +19,11 @@ class TransactionDetail extends Model
         return $this->belongsTo(Transaction::class);
     }
 
+    public function transactionRecipe()
+    {
+        return $this->belongsTo(TransactionRecipe::class);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);
@@ -36,7 +41,7 @@ class TransactionDetail extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
-            $modelCreate->company_id = auth()->user()->company_id;
+            $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
         });
     }
 }

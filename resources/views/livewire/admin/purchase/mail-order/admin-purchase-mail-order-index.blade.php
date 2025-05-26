@@ -3,7 +3,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Surat Pesanan</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
             {{-- <div>
                 <button wire:click="save()" class="btn btn-primary">
@@ -124,9 +123,9 @@
                         <th>Supplier</th>
                         <th>Status</th>
                         <th>Grand Total</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -167,16 +166,16 @@
 
                             </td>
                             <td>Rp @number($purchaseRequisition?->purchaseOrder?->grand_total)</td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $purchaseRequisition->company->name }}</td>
-                            @endif
+                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
                                         <i class="fas fa-eye text-blue-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
                                     </button>
-                                    @if ($purchaseRequisition->status != 'reject')
+                                    @if (in_array($purchaseRequisition->status, ['draft']))
                                         <!-- Tombol Batalkan SP -->
                                         <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn relative" wire:click="confirmDelete('{{ $purchaseRequisition->id }}')" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" aria-label="Batalkan SP">
 

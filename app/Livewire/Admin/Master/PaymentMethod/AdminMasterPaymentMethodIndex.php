@@ -114,13 +114,8 @@ class AdminMasterPaymentMethodIndex extends Component
     public function render()
     {
         $paymentMethod = PaymentMethod::search($this->search)
-            ->orderBy('order', 'asc');
-
-        $company = Company::where('id', auth()->user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $paymentMethod->where('company_id', $company->id);
-        }
+        ->where('company_id', auth()->user()->company_id)
+        ->orderBy('order', 'asc');
 
         return view('livewire.admin.master.payment-method.admin-master-payment-method-index',[
             'paymentMethods' => $paymentMethod->paginate($this->perPage),

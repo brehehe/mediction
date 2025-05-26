@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('product_import_stocks', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('product_id');
+            $table->foreignUuid('product_type_id');
             $table->string('batch_number')->nullable();
             $table->date('expired_date')->nullable();
             $table->bigInteger('quantity')->default(0);

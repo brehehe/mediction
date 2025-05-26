@@ -143,13 +143,8 @@ class AdminMasterProductRackIndex extends Component
     {
         $products = ProductRack::search($this->search)
         ->select('id','name','description','company_id')
-        ->with('company:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (!$company->is_main) {
-            $products->where('company_id', $company->id);
-        }
+        ->with('company:id,name')
+        ->where('company_id', auth()->user()->company_id);
 
         return view('livewire.admin.master.product.rack.admin-master-product-rack-index',[
             'products'=> $products->paginate($this->perPage),

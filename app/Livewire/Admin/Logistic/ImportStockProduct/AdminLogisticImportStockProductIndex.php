@@ -7,6 +7,7 @@ use App\Imports\Product\StockProductImport;
 use App\Models\Branch\Branch;
 use App\Models\Product\Product;
 use App\Models\Product\ProductImportStock;
+use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
@@ -26,10 +27,7 @@ class AdminLogisticImportStockProductIndex extends Component
     public $productCategories = [], $productFactories = [], $productTypes = [], $productRacks = [];
 
     public function mount() {
-        $this->productCategories = $this->getProductCategorys();
-        $this->productFactories = $this->getProductFactorys();
         $this->productTypes = $this->getProductTypes();
-        $this->productRacks = $this->getProductRacks();
         $this->detailImport();
     }
 
@@ -54,6 +52,8 @@ class AdminLogisticImportStockProductIndex extends Component
                 $this->reset('import','importStockProducts');
 
                 $this->detailImport();
+                $this->reset('import');
+                $this->dispatch('close-modal', ['id' => 'modal']);
         } else {
             return AlertHelper::error('Gagal', 'Gagal mengimpor data produk');
         }
@@ -64,19 +64,7 @@ class AdminLogisticImportStockProductIndex extends Component
 
             if (!empty($importStockProducts)) {
                 foreach ($importStockProducts as $key => $value) {
-                $product = Product::where('sku_number', $value['sku_number'])
-                    ->orWhere('name', $value['name'] ?? $value['product_name'])
-                    ->first();
-
-                if (!$product) {
-                    $product = Product::create([
-                        'sku_number' => $value['sku_number'],
-                        'name' => $value['name'],
-                        'company_id' => auth()->user()->company_id,
-                        'registration_path' => 'import',
-                        'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
-                    ]);
-                }
+                $productType = ProductType::where('name', $value['tipe_produk'] ?? 'Obat')->first();
 
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
@@ -84,9 +72,10 @@ class AdminLogisticImportStockProductIndex extends Component
                 $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
 
                 $this->importStockProducts[] = [
-                    'product_id' => $product->id,
-                    'sku_number' => $product?->sku_number,
-                    'name' => $product?->name,
+                    // 'product_id' => $product->id,
+                    'product_type_id' => $productType ? $productType->id : ProductType::where('name', 'Obat')->first()->id,
+                    'sku_number' => $value['sku_number'],
+                    'name' => $value['name'],
                     'batch_number' => $value['batch_number'] ?? null,
                     'expired_date' => $value['expired_date'] ?? null,
                     'quantity' => number_format($quantity, 0, ',', '.'),
@@ -121,7 +110,7 @@ class AdminLogisticImportStockProductIndex extends Component
     public function updatedImportStockProducts() {
         foreach ($this->importStockProducts as $key => $value) {
 
-            $product = Product::find($value['product_id']);
+            // $product = Product::find($value['product_id']);
 
             $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
             $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
@@ -129,9 +118,10 @@ class AdminLogisticImportStockProductIndex extends Component
             $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
 
             $this->importStockProducts[$key]= [
-                'product_id' => $product->id,
-                'sku_number' => $product?->sku_number,
-                'name' => $product?->name,
+                // 'product_id' => $product->id,
+                'product_type_id' => $value['product_type_id'],
+                'sku_number' => $value['sku_number'] ?? null,
+                'name' => $value['name'] ?? null,
                 'batch_number' => $value['batch_number'] ?? null,
                 'expired_date' => $value['expired_date'] ?? null,
                 'quantity' => number_format($quantity, 0, ',', '.'),
@@ -151,6 +141,22 @@ class AdminLogisticImportStockProductIndex extends Component
             DB::beginTransaction();
 
             foreach ($this->importStockProducts as $key => $value) {
+
+                $product = Product::where('sku_number', $value['sku_number'])
+                ->orWhere('name', $value['name'])
+                ->first();
+
+                if (!$product) {
+                    $product = Product::create([
+                        'sku_number' => $value['sku_number'],
+                        'product_type_id' => $value['product_type_id'] ?? ProductType::where('name', 'Obat')->first()->id,
+                        'name' => $value['name'],
+                        'company_id' => auth()->user()->company_id,
+                        'registration_path' => 'import',
+                        'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
+                    ]);
+                }
+
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
                 $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
@@ -187,7 +193,8 @@ class AdminLogisticImportStockProductIndex extends Component
                 }
 
                 $productImportStock = ProductImportStock::create([
-                    'product_id' => $value['product_id'],
+                    'product_id' => $product->id,
+                    'product_type_id' => $value['product_type_id'] ?? ProductType::where('name', 'Obat')->first()->id,
                     'batch_number' => $value['batch_number']?? null,
                     'expired_date' => $value['expired_date']?? null,
                     'quantity' => $quantity,
@@ -201,7 +208,7 @@ class AdminLogisticImportStockProductIndex extends Component
                 $productService = new ProductService();
 
                 $productService->createProductIncrement(
-                    $value['product_id'],
+                    $product->id,
                     $quantity,
                     $value['batch_number'] ?? null,
                     $value['expired_date'] ?? null,
@@ -213,7 +220,7 @@ class AdminLogisticImportStockProductIndex extends Component
                 );
 
                 $productService->createProductPrice(
-                    $value['product_id'],
+                    $product->id,
                     null,
                     $quantity,
                     $hpp_average,

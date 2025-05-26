@@ -15,6 +15,10 @@ use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
+use App\Helpers\RoleHelper;
+use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\Role\RoleCompany;
+use App\Models\User\UserDetail;
 
 class CompanySeeder extends Seeder
 {
@@ -23,7 +27,6 @@ class CompanySeeder extends Seeder
      */
     public function run(): void
     {
-        //
         $roles = [
             ['name' => 'Super Admin'],
             ['name' => 'Dokter'],
@@ -35,9 +38,15 @@ class CompanySeeder extends Seeder
             ['name' => 'Medis'],
         ];
 
-        foreach ($roles as $role) {
-            Role::create($role);
+         foreach ($roles as $role) {
+            Role::create([
+                'name'        => $role['name'],
+                'guard_name'  => 'web',
+            ]);
         }
+
+
+
 
         $company_datas = [
             [
@@ -72,7 +81,39 @@ class CompanySeeder extends Seeder
                     'client_id'       => config('app.one_health.client_id'),
                     'client_secret'   => config('app.one_health.client_secret'),
                 ],
-                'branch' => 'Pusat'
+                'branch' => 'Pusat',
+                'medicine_types' => [
+                    [
+                        'name'=>'Paten',
+                        'service_price' => 1000,
+                        'is_single' => true,
+                    ],
+                    [
+                        'name'=>'Puyer',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Capsule',
+                        'service_price' => 500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Syrup',
+                        'service_price' => 2000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Cream',
+                        'service_price' => 1500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Mix',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                ],
             ],
             [
                 'code'    => '2P5mpn',                                                     // Str::random(6)
@@ -119,7 +160,39 @@ class CompanySeeder extends Seeder
                     'sub_district_code' => null,
                 ],
 
-                'branch' => 'Pusat'
+                'branch' => 'Pusat',
+                'medicine_types' => [
+                    [
+                        'name'=>'Paten',
+                        'service_price' => 1000,
+                        'is_single' => true,
+                    ],
+                    [
+                        'name'=>'Puyer',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Capsule',
+                        'service_price' => 500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Syrup',
+                        'service_price' => 2000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Cream',
+                        'service_price' => 1500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Mix',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                ],
             ]
         ];
 
@@ -151,8 +224,16 @@ class CompanySeeder extends Seeder
                 'expires_at'  => $company_data['expires_at'],
             ]);
 
+            $roles = Role::get();
+
+            foreach ($roles as $role) {
+                RoleCompany::create([
+                    'role_id'    => $role->uuid,
+                    'company_id' => $company->id,
+                ]);
+            }
+
             $user = User::create([
-                'company_id'        => $company->id,
                 'name'              => $company->pic_name,
                 'email'             => $company->email_company,
                 'username'          => strtolower(str_replace(' ', '', $company->pic_name)),
@@ -160,7 +241,37 @@ class CompanySeeder extends Seeder
                 'email_verified_at' => now(),
             ]);
 
-            $user->assignRole($company_data['roles']);
+            UserDetail::create([
+                'user_id' => $user->id,
+                'administrative_gender'=>AdministrativeGender::first()->code,
+                'address' => $company->address,
+                'status' => 'active',
+                'company_id' => $company->id,
+            ]);
+
+            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id);
+
+            // 1. Buat user baru
+            $dokter = User::create([
+                'name'              => 'Dokter ' . $company->name,
+                'email'             => 'dokter.' . strtolower(str_replace(' ', '', $company->name)) . '@example.com',
+                'username'          => 'dokter' . strtolower(str_replace(' ', '', $company->name)),
+                'password'          => bcrypt('12345678'), // Default password, sebaiknya diganti nanti
+                'email_verified_at' => now(),
+            ]);
+
+            // 2. Detail user dokter
+            UserDetail::create([
+                'user_id' => $dokter->id,
+                'administrative_gender' => AdministrativeGender::first()->code,
+                'address' => $company->address,
+                'status' => 'active',
+                'company_id' => $company->id,
+            ]);
+
+            // 3. Assign role Dokter ke user tersebut
+            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id);
+
 
             if (isset($company_data['one_health']['organization_id'])) {
                 $company->oneHealthy()->create([
@@ -190,6 +301,14 @@ class CompanySeeder extends Seeder
                 'company_id' => $company->id,
                 'name'       => $company_data['branch'],
             ]);
+
+            foreach ($company_data['medicine_types'] as $medicine_type) {
+                $company->medicineTypes()->create([
+                    'name' => $medicine_type['name'],
+                    'service_price' => $medicine_type['service_price'],
+                    'is_single' => $medicine_type['is_single'],
+                ]);
+            }
         }
     }
 }

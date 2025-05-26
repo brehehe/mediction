@@ -24,9 +24,6 @@
                     <input type="text" wire:model.live='search' placeholder="Cari transaksi..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 </div>
-                @error('patient_company_transaction_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                @enderror
                 <select wire:model.live='status' class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua Status</option>
                     <option value="completed">Selesai</option>
@@ -47,17 +44,16 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('patient_company_transaction_id', e ? e : '');
+                            @this.set('patient_company_role_transaction_id', e ? e : '');
                         }
-                    });" wire:model.live="patient_company_transaction_id" id="patient_company_transaction_id">
+                    });" wire:model.live="patient_company_role_transaction_id" id="patient_company_role_transaction_id">
                         <option value="">-- Pilih Pasien --</option>
                         @foreach ($patients as $patient)
-                            <option value="{{ $patient->id }}">{{ $patient->patient->user->name }} - {{ $patient->patient->address }} - {{ $patient->medical_number_record }}</option>
+                            <option value="{{ $patient->id }}">{{ $patient->user->name }} - {{ $patient->user->userDetail->address }} - {{ $patient->medical_record_number }}</option>
                         @endforeach
                     </select>
                 </div>
             </div>
-
             <!-- Transactions Table -->
             <div class="flex-1 overflow-y-auto scrollbar-custom">
                 <table class="w-full text-sm">
@@ -89,6 +85,8 @@
                                 <td class="py-3 px-4">
                                     @if ($transaction->status == 'completed')
                                         <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
+                                    @elseif ($transaction->status == 'process')
+                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Menunggu Pembayaran</span>
                                     @elseif ($transaction->status == 'draft')
                                         <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
                                     @else
@@ -97,11 +95,18 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     @if ($transaction->status == 'completed')
-                                        <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail">
+                                        <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                         <button class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                             <i class="fas fa-print"></i>
+                                        </button>
+                                    @elseif ($transaction->status == 'process')
+                                        <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800 mx-1" wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                            <i class="fas fa-trash"></i>
                                         </button>
                                     @elseif ($transaction->status == 'draft')
                                         <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
@@ -111,7 +116,7 @@
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     @else
-                                        <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail">
+                                        <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail" wire:click="openDetail('{{ $transaction->id }}')">
                                             <i class="fas fa-eye">
                                             </i>
                                         </button>

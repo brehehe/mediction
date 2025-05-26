@@ -5,11 +5,14 @@ namespace App\Livewire\Admin\Sale\Pos\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionPayment;
+use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -25,9 +28,10 @@ class AdminSalePosDetailIndex extends Component
     ];
     public $searchProduct = '';
     public $perPageProduct = 5;
-    public $transaction_id;
+    public $transaction_id, $transaction;
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type;
+    public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
 
     public function mount()
     {
@@ -43,11 +47,17 @@ class AdminSalePosDetailIndex extends Component
         if ($transaction_id) {
             $transaction = Transaction::find($transaction_id);
 
+
             if ($transaction) {
+                if ($transaction->type == 'resep') {
+                    return redirect()->route('user.sale.pos.recipe');
+                }
+
+                $this->transaction = $transaction;
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount =$this->discount_type == 'rupiah' ? number_format($transaction->discount,0,',','.') : Str::replace(',','.', $transaction->discount);
-    
+
                 $this->details();
             } else {
                 return redirect()->route('user.sale.pos');
@@ -85,7 +95,6 @@ class AdminSalePosDetailIndex extends Component
         $product = Product::where('sku_number', $this->search_sku)->first();
 
         if ($product) {
-            $this->reset('search_sku');
 
             $productStock = ProductStock::where('product_id', $product->id)
                 ->where('company_id', auth()->user()->company_id)
@@ -128,8 +137,10 @@ class AdminSalePosDetailIndex extends Component
 
             $this->details();
             $this->updateTotal();
+            $this->reset('search_sku');
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
+            $this->reset('search_sku');
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
     }
@@ -242,7 +253,7 @@ class AdminSalePosDetailIndex extends Component
     }
 
     public function confirmSaveTransaction($type) {
-        $saveFunction = $type == 'draft' ? 'saveDraft' : 'saveTransaction';
+        $saveFunction = $type == 'draft' ? 'saveDraft' : ($type == 'process' ? 'saveTransaction' : 'saveSuccessTransaction');
 
         return AlertHelper::confirmSave($saveFunction,"Apakah Anda yakin ingin menyimpan transaksi ".Str::title($type)." ini?");
     }
@@ -261,7 +272,72 @@ class AdminSalePosDetailIndex extends Component
             return redirect()->route('user.sale.pos');
         }
     }
-        public function updateTotal()
+
+    public function saveTransaction() {
+        $transaction = Transaction::find($this->transaction_id);
+
+        if ($transaction->transactionDetails()->count() <= 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+        }
+
+        if ((float) $transaction->remaining_bill > 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+        }
+
+        if ($transaction) {
+            $transaction->status = 'process';
+            $transaction->save();
+
+            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+            return redirect()->route('user.sale.pos');
+        } else {
+            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            return redirect()->route('user.sale.pos');
+        }
+    }
+
+    public function saveSuccessTransaction() {
+        $transaction = Transaction::find($this->transaction_id);
+
+        if ($transaction->transactionDetails()->count() <= 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+        }
+
+        if ((float) $transaction->remaining_bill > 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+        }
+
+        if ($transaction) {
+
+            $productService = new ProductService();
+            foreach ($this->transaction_details as $transactionDetail) {
+                $transactionDetail = TransactionDetail::find($transactionDetail['id']);
+                $productRecipe = Product::find($transactionDetail['product_id']);
+
+                $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
+                $transactionDetail->price_hpp = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
+                $transactionDetail->sub_total_price_hpp = $transactionDetail->price_hpp * $transactionDetail['quantity'];
+                $transactionDetail->save();
+
+                $productService->createProductDecrement($productRecipe->id, $transactionDetail['quantity'], null, null, $transactionDetail['price'], null, null, $transactionDetail['id'], null, null);
+            }
+
+            $transaction->status = 'completed';
+            $transaction->save();
+
+            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+            return redirect()->route('user.sale.pos');
+        } else {
+            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            return redirect()->route('user.sale.pos');
+        }
+    }
+
+    public function updateTotal()
     {
         $transaction = Transaction::find($this->transaction_id);
 
@@ -327,8 +403,14 @@ class AdminSalePosDetailIndex extends Component
             $transaction->rounding = $rounding;
             $transaction->grand_total_price = $roundedTotal;
             $transaction->rounding_remainder = $remainder; // ✅ disimpan di field baru
-
+            $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
+            $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
+            $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
+            $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
+            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + $transaction->single_payment_admin_fee;
             $transaction->save();
+            $this->reset('transaction');
+            $this->transaction = $transaction;
         }
     }
 
@@ -410,21 +492,143 @@ class AdminSalePosDetailIndex extends Component
         $this->resetPage('pageProduct');
     }
 
+    public function openModalPayment()
+    {
+        $this->dispatch('open-modal',['id'=>'modalPayment']);
+    }
+
+    public function closeModalPayment()
+    {
+        $this->reset('payment_method_id', 'payment_amount', 'description','admin_fee','is_single_payment');
+        $this->dispatch('close-modal',['id'=>'modalPayment']);
+    }
+
+    public function submitPayment()
+    {
+        $this->validate([
+            'payment_method_id' => 'required',
+            'payment_amount' => 'required',
+        ]);
+
+        $payment_amount = intval(Str::replace('.', '', $this->payment_amount));
+
+        if ($payment_amount <= 0) {
+            return AlertHelper::error('Gagal', 'Jumlah pembayaran tidak boleh kurang dari 1.');
+        }
+
+        $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
+
+        TransactionPayment::create([
+            'transaction_id' => $this->transaction_id,
+            'payment_method_id' => $this->payment_method_id,
+            'description' => $this->description,
+            'payment_amount' => $payment_amount,
+            'admin_fee' => $admin_fee,
+            'payment_real'=> $payment_amount + $admin_fee,
+            'company_id' => Auth::user()->company_id,
+        ]);
+
+        $transaction = Transaction::find($this->transaction_id);
+        if ($this->is_single_payment) {
+            $transaction->payment_method_single_payment_id = $this->payment_method_id;
+            $transaction->single_payment_admin_fee = $admin_fee;
+            $transaction->single_payment_payment_amount = $payment_amount;
+            $transaction->single_payment_payment_real = $payment_amount + $admin_fee;
+            $transaction->is_single_payment = true;
+        } else {
+            $transaction->payment_method_single_payment_id = null;
+            $transaction->single_payment_admin_fee = 0;
+            $transaction->single_payment_payment_amount = 0;
+            $transaction->single_payment_payment_real = 0;
+            $transaction->is_single_payment = false;
+        }
+        $transaction->save();
+
+        $this->closeModalPayment();
+        $this->updateTotal();
+        return AlertHelper::success('Berhasil', 'Pembayaran berhasil ditambahkan.');
+    }
+
+    public function confirmDeleteTransactionPayment($transactionPaymentId)
+    {
+        return AlertHelper::confirmDelete('deleteTransactionPayment','Apakah Anda yakin ingin menghapus pembayaran ini?', $transactionPaymentId);
+    }
+
+    public function updatedPaymentMethodId()
+    {
+        $paymentMethod = PaymentMethod::find($this->payment_method_id);
+        if ($paymentMethod->is_single_payment) {
+            $this->is_single_payment = true;
+            $this->payment_amount = number_format($this->transaction->remaining_bill,0,',','.');
+            $this->updatePaymentSinglePayment();
+        } else {
+            $this->payment_amount = 0;
+            $this->is_single_payment = false;
+        }
+    }
+
+    public function deleteTransactionPayment($transactionPaymentId)
+    {
+        $transactionPayment = TransactionPayment::find($transactionPaymentId[0]);
+
+        if ($transactionPayment) {
+            $transaction = Transaction::find($this->transaction_id);
+            if ($transaction->is_single_payment) {
+                $transaction->payment_method_single_payment_id = null;
+                $transaction->single_payment_admin_fee = 0;
+                $transaction->single_payment_payment_amount = 0;
+                $transaction->single_payment_payment_real = 0;
+                $transaction->is_single_payment = false;
+                $transaction->save();
+            }
+
+            $transactionPayment->delete();
+            $this->updateTotal();
+            AlertHelper::success('Berhasil', 'Pembayaran berhasil dihapus.');
+        } else {
+            AlertHelper::error('Gagal', 'Pembayaran tidak ditemukan.');
+        }
+    }
+
+    public function updatedPaymentAmount() {
+       $this->updatePaymentSinglePayment();
+    }
+
+    public function updatePaymentSinglePayment()
+    {
+        $payment_amount = intval(Str::replace('.', '', $this->payment_amount));
+        $this->payment_amount = number_format($payment_amount,0,',','.');
+        if ($this->is_single_payment) {
+            $paymentMethod = PaymentMethod::find($this->payment_method_id);
+            if ($paymentMethod->type_admin_fee == 'percentage') {
+                $this->admin_fee = number_format($payment_amount? $payment_amount * ($paymentMethod->percentage / 100) : 0,0,',','.');
+            } else {
+                $this->admin_fee = number_format($payment_amount ? $paymentMethod->value_admin_fee : 0,0,',','.');
+            }
+        } else {
+            $this->admin_fee = 0;
+        }
+    }
+
     public function render()
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe');
+            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->where('company_id', Auth::user()->company_id);
 
-        $company = Company::where('id', Auth::user()->company_id)->first();
+        $paymentMethod = PaymentMethod::where('company_id', Auth::user()->company_id);
 
-        if (! $company->is_main) {
-            $products->where('company_id', $company->id);
+        if ($this->transaction->transactionPayments()->where('is_single_payment', false)->exists()) {
+            $paymentMethod->where('is_single_payment', false);
         }
 
         return view('livewire.admin.sale.pos.detail.admin-sale-pos-detail-index', [
-            'transaction'=>Transaction::find($this->transaction_id),
             'products'=>$products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct'),
+            'paymentMethods'=> $paymentMethod->orderBy('name', 'asc')->get(),
+            'transactionPayments'=> TransactionPayment::where('transaction_id', $this->transaction_id)
+                ->orderBy('created_at', 'desc')
+                ->get(),
         ])
         ->extends('layout.pos.app')
         ->section('content');

@@ -3,7 +3,6 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Update Harga Jual</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
             <div>
                 <button wire:click="generate()" class="btn bg-yellow-500 text-white hover:bg-yellow-400">
@@ -104,10 +103,6 @@
     </div>
     <div class="mb-4">
         <div class="flex items-center justify-between">
-            {{-- <div>
-                <h1 class="text-2xl font-bold text-[#1E3A8A]">Harga Barang</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
-            </div> --}}
             <div>
                 <button wire:click="confirmUpdatePrice()" class="btn btn-primary">
                     <i class="fa-regular fa-repeat"></i>
