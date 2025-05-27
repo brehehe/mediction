@@ -26,6 +26,7 @@ trait PurchaseRequisitionTrait
             ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id','purchase_order_id')
             ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
             ->where('company_id', Auth::user()->company_id);
+
         if ($this->supplier_id) {
             $purchaseRequisitions->where('supplier_id', $this->supplier_id);
         }
@@ -103,7 +104,7 @@ trait PurchaseRequisitionTrait
         foreach ($purchaseRequisition->purchaseRequisitionItems as $item) {
 
             $productUnit = ProductUnit::find($item->product_unit_id);
-            $productUnitQuantity = $productUnit->quantity * $item->quantity;
+            $productUnitQuantity = $productUnit->quantity * $item->quantity_detail;
 
             PurchaseOrderItem::create([
                 'purchase_order_id' => $purchaseOrder->id,

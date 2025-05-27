@@ -15,10 +15,14 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('purchase_return_id');
             $table->foreignUuid('purchase_order_item_id');
+            $table->foreignUuid('product_unit_id');
             $table->foreignUuid('product_id');
             $table->bigInteger('quantity')->default(0);
-            $table->decimal('price', 10, 2)->default(0);
-            $table->decimal('total', 10, 2)->default(0);
+            $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('hna', 15, 2)->default(0);
+            $table->decimal('ppn', 15, 2)->default(0);
+            $table->decimal('hna_ppn', 15, 2)->default(0);
+            $table->decimal('sub_total', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

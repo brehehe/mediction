@@ -73,9 +73,9 @@
                                     <span class="text-gray-500 text-sm">/{{ $product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $product->company->name }}</td>
-                            @endif
+                            @endif --}}
                         </tr>
                     @empty
                         <tr>

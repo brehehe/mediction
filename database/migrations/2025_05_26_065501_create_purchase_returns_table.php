@@ -16,10 +16,12 @@ return new class extends Migration
             $table->foreignUuid('purchase_order_id');
             $table->foreignUuid('supplier_id');
             $table->foreignUuid('branch_id');
-            $table->string('return_number')->unique();
+            $table->string('return_number');
             $table->date('date');
             $table->decimal('price', 10, 2)->default(0);
             $table->decimal('grand_total', 10, 2)->default(0);
+            $table->enum('type', ['return', 'exchange'])->default('return'); // return, exchange
+            $table->longText('description')->nullable();
             $table->string('status')->default('draft'); // draft, pending, completed, cancelled
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
