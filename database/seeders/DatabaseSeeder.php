@@ -18,6 +18,7 @@ use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
 use Database\Seeders\Country\CountrySeeder;
+use Database\Seeders\Icd\IcdSeeder;
 use Database\Seeders\Region\CitySeeder;
 use Database\Seeders\Region\DistrictSeeder;
 use Database\Seeders\Region\ProvinceSeeder;
@@ -40,6 +41,7 @@ class DatabaseSeeder extends Seeder
         Artisan::call('optimize:clear');
 
         $this->call([
+            IcdSeeder::class,
             ServiceSeeder::class,
             ServiceMonthSeeder::class,
 
