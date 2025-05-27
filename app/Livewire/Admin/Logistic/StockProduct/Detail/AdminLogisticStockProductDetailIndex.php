@@ -22,13 +22,13 @@ class AdminLogisticStockProductDetailIndex extends Component
 {
     use WithPagination, ProductTrait;
 
-      protected $queryString = [
+    protected $queryString = [
         'pageProduct' => ['except' => 1],
         'searchProduct' => ['except' => ''],
     ];
-    public $searchProduct = '';
+    public $searchProduct = '', $perPageProduct = 5;
     public $code, $description, $date, $stock_opname_id, $status;
-    public $search_sku, $perPageProduct = 5;
+    public $search_sku;
     public $detailOpnames = [];
     public $productOld;
 

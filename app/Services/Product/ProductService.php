@@ -25,13 +25,13 @@ class ProductService
         $this->branch = Branch::where('company_id', auth()->user()->company_id)->first();
     }
 
-    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null,$transaction_recipe_id = null, $product_import_stock_id = null) {
+    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null,$transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null) {
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
-         $productStock = ProductStock::where('product_id', $product_id)
-            ->where('company_id', Auth::user()->company_id)
-            ->where('branch_id', $this->branch->id)
-            ->first();
+        $productStock = ProductStock::where('product_id', $product_id)
+        ->where('company_id', Auth::user()->company_id)
+        ->where('branch_id', $this->branch->id)
+        ->first();
 
         if ($productStock) {
             $productStock->quantity += $quantity;
@@ -113,6 +113,7 @@ class ProductService
             'transaction_detail_id' => $transaction_detail_id,
             'transaction_recipe_id' => $transaction_recipe_id,
             'product_import_stock_id' => $product_import_stock_id,
+            'dead_stock_id' => $dead_stock_id,
             'description' => $description,
             'company_id' => Auth::user()->company_id,
             'quantity' => $quantity,
@@ -133,7 +134,8 @@ class ProductService
         $purchase_order_item_id = null,
         $transaction_detail_id = null,
         $transaction_recipe_id = null,
-        $product_import_stock_id = null
+        $product_import_stock_id = null,
+        $dead_stock_id = null
     ) {
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
@@ -205,6 +207,7 @@ class ProductService
             'transaction_detail_id' => $transaction_detail_id,
             'transaction_recipe_id' => $transaction_recipe_id,
             'product_import_stock_id' => $product_import_stock_id,
+            'dead_stock_id' => $dead_stock_id,
             'description' => $description,
             'company_id' => Auth::user()->company_id,
             'quantity' => $quantity,
