@@ -10,8 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 class RoleHelper {
 
-    public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null)
+    public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null, $is_head = null, $is_active = null)
     {
+        $is_head = $is_head ?? false;
+        $is_active = $is_active ?? true;
+
         // Cari role global dulu
         $role = Role::where('name', $roleName)->firstOrFail();
 
@@ -30,7 +33,7 @@ class RoleHelper {
             'user_id' => $user->id,
             'company_id' => $companyId,
             'role_id' => $role->uuid,
-            'role_company_id' => $roleCompany->id,   // simpan role_company_id, bukan role_id
+            'role_company_id' => $roleCompany->id,
         ], [
             'medical_record_number' => $userCompanyRole
                 ? $userCompanyRole->medical_record_number
@@ -40,7 +43,8 @@ class RoleHelper {
                         ? 'PMR' . date('ymd') . str_pad(UserCompanyRole::where('company_id', $companyId)
                             ->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT)
                         : null)),
-            'updated_at' => now(),
+            'is_head' => $is_head,
+            'is_active' => $is_active,
         ]);
     }
 

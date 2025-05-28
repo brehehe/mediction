@@ -1,5 +1,5 @@
 <div>
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Pengaturan</h1>
@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($tabs as $tab)

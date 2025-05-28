@@ -28,6 +28,8 @@ return new class extends Migration
             $table->decimal('discount', 20, 2)->default(0);
             $table->decimal('sub_total_price', 20, 2)->default(0);
             $table->decimal('sub_total_price_hpp', 20, 2)->default(0);
+            $table->boolean('is_narcotic')->default(false);
+            $table->foreignUuid('user_asign_narcotic_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

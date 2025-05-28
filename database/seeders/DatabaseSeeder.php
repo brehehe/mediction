@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
 
 
             // Icd
-            // IcdSeeder::class,
+            IcdSeeder::class,
         ]);
     }
 }

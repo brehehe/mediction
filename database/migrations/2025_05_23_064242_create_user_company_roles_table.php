@@ -18,6 +18,8 @@ return new class extends Migration
             $table->foreignUuid('role_company_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->string('medical_record_number')->nullable()->comment('Nomor rekam medis untuk pasien (bisa kosong untuk non-pasien)');
+            $table->boolean('is_head')->default(false)->comment('Apakah role ini adalah kepala dari perusahaan atau tidak');
+            $table->boolean('is_active')->default(true)->comment('Status aktif dari role ini');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

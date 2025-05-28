@@ -23,4 +23,23 @@ class MaritalStatus extends Model
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
     }
+
+    public function getDisplayIndAttribute()
+    {
+        return match ($this->attributes['display']) {
+            'Annulled'           => 'Pernikahan Dibatalkan',
+            'Divorced'           => 'Bercerai',
+            'Interlocutory'      => 'Putusan Sementara',
+            'Legally Separated'  => 'Pisah Secara Hukum',
+            'Married'            => 'Menikah',
+            'Common Law'         => 'Pernikahan Tidak Resmi',
+            'Polygamous'         => 'Poligami',
+            'Domestic partner'   => 'Pasangan Domestik',
+            'Unmarried'          => 'Tidak Menikah',
+            'Never Married'      => 'Belum Pernah Menikah',
+            'Widowed'            => 'Duda/Janda',
+            'Unknown'            => 'Tidak Diketahui',
+            default              => $this->attributes['display'],
+        };
+    }
 }

@@ -253,7 +253,7 @@ class CompanySeeder extends Seeder
                 'status' => 'active',
             ]);
 
-            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id);
+            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id,null, true, true);
 
             // 1. Buat user baru
             $dokter = User::create([
@@ -273,7 +273,7 @@ class CompanySeeder extends Seeder
             ]);
 
             // 3. Assign role Dokter ke user tersebut
-            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id);
+            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id,null, false, true);
 
 
             if (isset($company_data['one_health']['organization_id'])) {

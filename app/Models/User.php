@@ -103,6 +103,13 @@ class User extends Authenticatable
         return false;
     }
 
+    public function scopeCompanyChoice($query, $companyId)
+    {
+        return $query->whereHas('companyRoles', function ($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        });
+    }
+
     public function scopeCompanyRole($query, $roleName, $companyId)
     {
         return $query->whereHas('companyRoles', function ($q) use ($roleName, $companyId) {
@@ -121,5 +128,18 @@ class User extends Authenticatable
     public function userDetail()
     {
         return $this->hasOne(UserDetail::class, 'user_id', 'id');
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%")
+              ->orWhere('phone', 'like', "%{$search}%")
+              ->orWhereHas('userDetail', function ($qd) use ($search) {
+                  $qd->where('identity_card', 'like', "%{$search}%")
+                     ->orWhere('address', 'like', "%{$search}%");
+              });
+        });
     }
 }

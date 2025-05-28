@@ -1,6 +1,6 @@
 <div>
     @include('livewire.admin.master.product.unit.admin-master-product-unit-modal')
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Satuan Produk</h1>

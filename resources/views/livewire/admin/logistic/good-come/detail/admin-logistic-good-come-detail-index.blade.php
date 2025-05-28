@@ -1,6 +1,6 @@
 <div>
     @include('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-modal')
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Penerimaan Barang</h1>
