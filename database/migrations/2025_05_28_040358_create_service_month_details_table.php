@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('service_month_id');
             $table->foreignUuid('service_id');
+            $table->string('status')->default('active'); // active, inactive, deleted
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -19,7 +19,7 @@
                             </p>
                         </div>
                     </div>
-                    {{-- <div class="h-6 w-px bg-gray-300"></div>
+                    <div class="h-6 w-px bg-gray-300"></div>
                     <div class="flex items-center gap-2">
                         @php
                             $expiredDate = auth()->user()->company->expired_at ?? now()->addDays(30);
@@ -31,23 +31,23 @@
                         @if ($isExpired)
                             <i class="fas fa-exclamation-triangle text-red-500"></i>
                             <div class="text-left">
-                                <p class="text-xs text-red-600 font-medium">EXPIRED</p>
-                                <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
+                                <p class="text-xs text-red-600 font-medium">EXPIRED {{ abs($daysLeft) }} hari yang lalu</p>
+                                {{-- <p class="text-xs text-red-500"></p> --}}
                             </div>
                         @elseif($isExpiringSoon)
                             <i class="fas fa-clock text-orange-500"></i>
                             <div class="text-left">
-                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
-                                <p class="text-xs text-orange-500">{{ $daysLeft }} hari lagi</p>
+                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam {{ $daysLeft }} hari lagi</p>
+                                {{-- <p class="text-xs text-orange-500"></p> --}}
                             </div>
                         @else
                             <i class="fas fa-calendar-check text-green-500"></i>
                             <div class="text-left">
-                                <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
-                                <p class="text-xs text-green-500">{{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                <p class="text-xs text-green-600 font-medium">Aktif Hingga {{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                {{-- <p class="text-xs text-green-500"></p> --}}
                             </div>
                         @endif
-                    </div> --}}
+                    </div>
                 </div>
             </div>
 

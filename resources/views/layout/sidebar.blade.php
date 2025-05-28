@@ -334,6 +334,22 @@
                     </div>
                 @endif
                 <div>
+                    <a href="/user/master/user" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/user') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/master/user') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">User</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
+                    <a href="/user/master/role" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/role') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-users mr-2 text-lg {{ Request::is('user/master/role') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Role</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
                     <a href="/user/master/setting" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/setting') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 mr-2 {{ Request::is('user/master/setting') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

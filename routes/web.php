@@ -69,6 +69,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/unit', 'Unit\AdminMasterProductUnitIndex')->name('user.master.product.unit');
         });
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
+        Route::get('/role', 'Role\AdminMasterRoleIndex')->name('user.master.role');
+        Route::get('/user', 'User\AdminMasterUserIndex')->name('user.master.user');
         Route::get('/poly', 'Poly\AdminMasterPolyIndex')->name('user.master.poly');
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');

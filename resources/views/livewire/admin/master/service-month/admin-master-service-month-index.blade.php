@@ -1,5 +1,5 @@
 <div>
-    @include('livewire.admin.master.medicine-type.admin-master-medicine-type-modal')
+    @include('livewire.admin.master.service-month.admin-master-service-month-modal')
     <div class="mb-6">
         <div class="flex items-center justify-between">
             <div>
