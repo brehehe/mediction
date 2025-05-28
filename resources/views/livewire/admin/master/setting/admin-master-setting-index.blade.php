@@ -297,6 +297,37 @@
                         @enderror
                     </div>
                 </div>
+            @elseif ($currentTab === 'layanan')
+                <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th>Fitur</th>
+                                    <th>Fitur Bulanan</th>
+                                    <th>Durasi</th>
+                                    <th class="text-center">Lifetime</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($companyServices as $index => $companyService)
+                                    <tr>
+                                        <td class="center">{{ $index + 1 }}</td>
+                                        <td>{{ $companyService->service->name }}</td>
+                                        <td>{{ $companyService->serviceMonth->name }}</td>
+                                        <td>{{ $companyService->duration_days }}</td>
+                                        <td>{{ $companyService->is_lifetime ? 'Ya' : 'Tidak' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="{{ Auth::user()->company->is_main ? 9 : 8 }}" class="no-data">Tidak ada data</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             @endif
         </div>
     </div>

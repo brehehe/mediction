@@ -4,12 +4,98 @@
             <div class="flex items-center">
                 <img src="{{ asset('asset/img/logo.png') }}" alt="Mediction Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar" class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
+                    <i class="fas fa-bars text-lg"></i>
                 </button>
             </div>
+
+            <!-- Company Info Section -->
+            <div class="hidden lg:flex items-center gap-4 flex-1 justify-center">
+                <div class="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-building text-blue-600"></i>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-gray-800">
+                                {{ auth()->user()->company->name ?? 'Nama Perusahaan' }}
+                            </p>
+                        </div>
+                    </div>
+                    {{-- <div class="h-6 w-px bg-gray-300"></div>
+                    <div class="flex items-center gap-2">
+                        @php
+                            $expiredDate = auth()->user()->company->expired_at ?? now()->addDays(30);
+                            $daysLeft = now()->diffInDays($expiredDate, false);
+                            $isExpired = $daysLeft < 0;
+                            $isExpiringSoon = $daysLeft <= 7 && $daysLeft >= 0;
+                        @endphp
+
+                        @if ($isExpired)
+                            <i class="fas fa-exclamation-triangle text-red-500"></i>
+                            <div class="text-left">
+                                <p class="text-xs text-red-600 font-medium">EXPIRED</p>
+                                <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
+                            </div>
+                        @elseif($isExpiringSoon)
+                            <i class="fas fa-clock text-orange-500"></i>
+                            <div class="text-left">
+                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
+                                <p class="text-xs text-orange-500">{{ $daysLeft }} hari lagi</p>
+                            </div>
+                        @else
+                            <i class="fas fa-calendar-check text-green-500"></i>
+                            <div class="text-left">
+                                <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
+                                <p class="text-xs text-green-500">{{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                            </div>
+                        @endif
+                    </div> --}}
+                </div>
+            </div>
+
             <div class="flex items-center gap-4">
+                <!-- Mobile Company Info (Collapsed) -->
+                <div class="lg:hidden flex items-center">
+                    <div x-data="{ open: false }" class="relative">
+                        <button @click="open = !open" class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200">
+                            <i class="fas fa-info-circle text-lg"></i>
+                        </button>
+
+                        <div x-show="open" x-transition @click.away="open = false" class="absolute right-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                            <div class="p-4">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <i class="fas fa-building text-blue-600"></i>
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-800">
+                                            {{ auth()->user()->company->name ?? 'Nama Perusahaan' }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <hr class="mb-3 border-gray-100">
+                                {{-- <div class="flex items-center gap-2">
+                                    @if ($isExpired)
+                                        <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                        <div>
+                                            <p class="text-xs text-red-600 font-medium">EXPIRED</p>
+                                            <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
+                                        </div>
+                                    @elseif($isExpiringSoon)
+                                        <i class="fas fa-clock text-orange-500"></i>
+                                        <div>
+                                            <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
+                                            <p class="text-xs text-orange-500">{{ $daysLeft }} hari lagi</p>
+                                        </div>
+                                    @else
+                                        <i class="fas fa-calendar-check text-green-500"></i>
+                                        <div>
+                                            <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
+                                            <p class="text-xs text-green-500">{{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                        </div>
+                                    @endif
+                                </div> --}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="hidden md:flex items-center gap-2">
 
                 </div>
@@ -18,9 +104,7 @@
                 <div x-data="{ open: false }" class="relative" @mouseenter="open = true" @mouseleave="open = false">
                     <!-- Notifikasi Button -->
                     <button class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
+                        <i class="fas fa-bell text-lg"></i>
                         <span class="absolute top-1 right-1 h-4 w-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
                     </button>
 
@@ -57,32 +141,23 @@
                             <p class="text-sm font-medium text-gray-900">{{ auth()->user()->name ?? 'Admin User' }}</p>
                             <p class="text-xs text-gray-500">{{ Auth::user()->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name ?? 'No Role' }}</p>
                         </div>
-                        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        <i class="fas fa-chevron-down text-gray-400"></i>
                     </button>
 
                     <!-- Dropdown Menu -->
                     <div x-show="open" x-transition class="absolute right-0 w-48 mt-2 backdrop-blur-sm rounded-xl shadow-lg border bg-white border-gray-100 z-50" style="display: none;" @click.away="open = false">
                         <div class="p-2">
                             <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
+                                <i class="fas fa-user"></i>
                                 Profile
                             </a>
                             <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
+                                <i class="fas fa-cog"></i>
                                 Settings
                             </a>
                             <hr class="my-1 border-gray-100">
                             <a href="/logout" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                </svg>
+                                <i class="fas fa-sign-out-alt"></i>
                                 Sign Out
                             </a>
                         </div>

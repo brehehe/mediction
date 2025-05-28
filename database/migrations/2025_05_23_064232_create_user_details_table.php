@@ -34,7 +34,6 @@ return new class extends Migration
             $table->enum('doctor_type', ['general', 'specialist'])->default('general')->comment('Tipe dokter (umum atau spesialis)');
             $table->enum('type',['in','out'])->default('in')->comment('Tipe dokter (in house atau out house)');
 
-            $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

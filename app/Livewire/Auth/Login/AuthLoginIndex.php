@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth\Login;
 
+use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -89,6 +90,24 @@ class AuthLoginIndex extends Component
         //         }
         //     }
         // }
+
+        $user = User::where(function ($query) {
+                $query->where('username', $this->username_or_email)
+                    ->orWhere('email', $this->username_or_email);
+            })
+            ->first();
+
+        if (! $user) {
+            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        }
+
+        $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
+
+        if (! $userRoleCompany) {
+            AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
+
+            return;
+        }
 
         $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 

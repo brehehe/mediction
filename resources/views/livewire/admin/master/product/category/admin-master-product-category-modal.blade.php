@@ -62,7 +62,7 @@
                     @enderror
                 </div>
             </div>
-            <div>
+            {{-- <div>
                 <label for="price" class="block text-sm font-medium text-gray-700">
                     Harga Kategori
                 </label>
@@ -78,7 +78,7 @@
                 @error('price')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
-            </div>
+            </div> --}}
 
         </div>
 

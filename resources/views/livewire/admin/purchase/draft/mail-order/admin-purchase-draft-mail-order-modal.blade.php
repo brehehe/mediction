@@ -674,7 +674,7 @@
                     @enderror
                 </div>
             </div>
-            <div>
+            {{-- <div>
                 <label for="price_category" class="block text-sm font-medium text-gray-700">
                     Harga Kategori
                 </label>
@@ -690,7 +690,7 @@
                 @error('price_category')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
-            </div>
+            </div> --}}
         </div>
         <div class="flex justify-end gap-2 px-6 py-4 border-t">
             <button wire:click="closeModalCategory('modalCategory')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">

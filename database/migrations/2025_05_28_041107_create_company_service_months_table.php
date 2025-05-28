@@ -11,13 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('company_service_histories', function (Blueprint $table) {
+        Schema::create('company_service_months', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('company_id');
-            $table->foreignUuid('service_id');
+            $table->foreignUuid('company_service_id');
             $table->foreignUuid('service_month_id');
-            $table->bigInteger('order')->default(0);
             $table->timestamp('start_date');
+            $table->integer('duration_days')->default(0);
+            $table->timestamp('expires_at')->nullable(); // <-- Add expiration timestamp
+            $table->boolean('is_lifetime')->default(false);
+            $table->foreignUuid('company_id')->nullable();
+            $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
@@ -28,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('company_service_histories');
+        Schema::dropIfExists('company_service_months');
     }
 };

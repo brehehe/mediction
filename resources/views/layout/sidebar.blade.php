@@ -308,6 +308,14 @@
                     </a>
                 </div>
                 <div>
+                    <a href="/user/master/icd" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/icd') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-disease mr-2 text-lg {{ Request::is('user/master/icd*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">ICD</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
                     <a href="/user/master/payment-method" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/payment-method') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-credit-card-alt mr-2 text-lg {{ Request::is('user/master/payment-method') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
@@ -315,6 +323,16 @@
                         </div>
                     </a>
                 </div>
+                @if (Auth::user()->company->is_main)
+                    <div>
+                        <a href="/user/master/service-month" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service-month') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-tags mr-2 text-lg {{ Request::is('user/master/service-month') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Service</span>
+                            </div>
+                        </a>
+                    </div>
+                @endif
                 <div>
                     <a href="/user/master/setting" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/setting') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">

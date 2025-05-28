@@ -16,14 +16,12 @@ class ServiceSeeder extends Seeder
         Service::create([
             'name' => 'Rawat Inap',
             'description' => 'Rawat Inap',
-            'price' => 50000,
             'is_active' => true,
         ]);
 
         Service::create([
             'name' => 'Rapat Jalan',
             'description' => 'Rapat Jalan',
-            'price' => 50000,
             'is_active' => true,
         ]);
 
@@ -31,7 +29,6 @@ class ServiceSeeder extends Seeder
         Service::create([
             'name' => 'Laboratorium',
             'description' => 'Laboratorium',
-            'price' => 50000,
             'is_active' => true,
         ]);
 
@@ -39,7 +36,6 @@ class ServiceSeeder extends Seeder
         Service::create([
             'name' => 'Farmasi',
             'description' => 'Farmasi',
-            'price' => 50000,
             'is_active' => true,
         ]);
     }

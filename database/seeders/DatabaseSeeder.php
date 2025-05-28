@@ -41,7 +41,6 @@ class DatabaseSeeder extends Seeder
         Artisan::call('optimize:clear');
 
         $this->call([
-            IcdSeeder::class,
             ServiceSeeder::class,
             ServiceMonthSeeder::class,
 
@@ -73,6 +72,10 @@ class DatabaseSeeder extends Seeder
 
             // Company
             CompanySeeder::class,
+
+
+            // Icd
+            // IcdSeeder::class,
         ]);
     }
 }

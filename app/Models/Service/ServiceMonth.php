@@ -13,6 +13,12 @@ class ServiceMonth extends Model
 
     protected $guarded = ['id'];
 
+    public function scopeSearch($query, $search)
+    {
+        return $query->where('name', 'like', '%' . $search . '%')
+            ->orWhere('description', 'like', '%' . $search . '%');
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -21,5 +27,10 @@ class ServiceMonth extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
+    }
+
+    public function serviceMonthDetails()
+    {
+        return $this->hasMany(ServiceMonthDetail::class);
     }
 }

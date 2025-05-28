@@ -38,4 +38,9 @@ class CompanyService extends Model
     {
         return $this->belongsTo(ServiceMonth::class);
     }
+
+    public function companyServiceMonths()
+    {
+        return $this->hasMany(CompanyServiceMonth::class);
+    }
 }

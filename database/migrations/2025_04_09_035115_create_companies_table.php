@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('companies', function (Blueprint $table) {
             $table->uuid('id')->primary(); // UUID primary key
             $table->foreignUuid('company_id')->nullable(); // parent perusahan
-            // $table->foreignUuid('service_id')->nullable(); // parent perusahan
+            $table->foreignUuid('service_id')->nullable(); // parent perusahan
             $table->char('code', 6); // Kode perusahaan
             $table->string('name'); // Nama perusahaan
             $table->string('email'); // Email resmi
@@ -46,6 +46,8 @@ return new class extends Migration
             // Status dan timestamps
             $table->boolean('is_active')->default(true);
             $table->timestamp('expires_at')->nullable(); // <-- Add expiration timestamp
+            $table->bigInteger('duration_days')->default(0); // Durasi layanan dalam hari
+            $table->date('start_date')->nullable(); // Tanggal mulai layanan
             $table->boolean('is_central')->default(false);
             $table->boolean('is_main')->default(false);
             $table->boolean('is_lifetime')->default(false);

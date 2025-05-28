@@ -73,7 +73,7 @@ class AlertHelper
             ->toast()
             ->timer($timer)
             ->withOptions([
-                'width' => '400px',
+                'width' => '500px',
                 'padding' => '14px',
                 'background' => '#ffffff',
                 'color' => $iconColor,

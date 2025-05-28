@@ -15,10 +15,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->text('description');
-            $table->decimal('price', 15, 2);
             $table->boolean('is_active')->default('true'); // Status of the service (active, inactive, etc.)
-            $table->softDeletes();
             $table->bigInteger('order')->default(0);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

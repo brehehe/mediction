@@ -18,6 +18,16 @@ class Icd9 extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
+    public function scopeSearch($query, $search)
+    {
+        if ($search) {
+            return $query->where('code', 'like', '%' . $search . '%')
+                ->orWhere('display', 'like', '%' . $search . '%')
+                ->orWhere('version', 'like', '%' . $search . '%');
+        }
+        return $query;
+    }
+
     protected static function boot()
     {
         parent::boot();

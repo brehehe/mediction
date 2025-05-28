@@ -47,6 +47,7 @@
                 <thead>
                     <tr>
                         <th class="w-1 center">No</th>
+                        <th>Barcode</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
                         <th>Deskripsi</th>
@@ -60,6 +61,7 @@
                     @forelse ($products as $index => $product)
                         <tr>
                             <td class="center">{{ $products->firstItem() + $index }}</td>
+                            <td>{!! DNS1D::getBarcodeHTML($product->sku_number, 'C128') !!}</td>
                             <td>{{ $product->sku_number }}</td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
