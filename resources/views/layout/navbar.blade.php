@@ -28,24 +28,29 @@
                             $isExpiringSoon = $daysLeft <= 7 && $daysLeft >= 0;
                         @endphp
 
-                        @if ($isExpired)
-                            <i class="fas fa-exclamation-triangle text-red-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-red-600 font-medium">EXPIRED {{ abs($daysLeft) }} hari yang lalu</p>
-                                {{-- <p class="text-xs text-red-500"></p> --}}
-                            </div>
-                        @elseif($isExpiringSoon)
-                            <i class="fas fa-clock text-orange-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam {{ $daysLeft }} hari lagi</p>
-                                {{-- <p class="text-xs text-orange-500"></p> --}}
-                            </div>
+                        @if (Auth::user()->company->is_lifetime)
+                            <i class="fas fa-infinity text-green-500"></i>
+                            <p class="text-xs text-green-600 font-medium">Seumur Hidup</p>
                         @else
-                            <i class="fas fa-calendar-check text-green-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-green-600 font-medium">Aktif Hingga {{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
-                                {{-- <p class="text-xs text-green-500"></p> --}}
-                            </div>
+                            @if ($isExpired)
+                                <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                <div class="text-left">
+                                    <p class="text-xs text-red-600 font-medium">EXPIRED {{ abs($daysLeft) }} hari yang lalu</p>
+                                    {{-- <p class="text-xs text-red-500"></p> --}}
+                                </div>
+                            @elseif($isExpiringSoon)
+                                <i class="fas fa-clock text-orange-500"></i>
+                                <div class="text-left">
+                                    <p class="text-xs text-orange-600 font-medium">Berakhir Dalam {{ $daysLeft }} hari lagi</p>
+                                    {{-- <p class="text-xs text-orange-500"></p> --}}
+                                </div>
+                            @else
+                                <i class="fas fa-calendar-check text-green-500"></i>
+                                <div class="text-left">
+                                    <p class="text-xs text-green-600 font-medium">Aktif Hingga {{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                    {{-- <p class="text-xs text-green-500"></p> --}}
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>
