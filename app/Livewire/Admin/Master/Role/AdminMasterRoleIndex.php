@@ -90,6 +90,9 @@ class AdminMasterRoleIndex extends Component
     {
         $roleCompany = RoleCompany::with(['role', 'company'])
             ->where('company_id', auth()->user()->company_id)
+            ->whereHas('role', function ($query) {
+                $query->where('name', 'not like', '%Pasien%');
+            })
             ->search($this->search)
             ->orderBy('order', 'asc');
 

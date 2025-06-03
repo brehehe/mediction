@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Illuminate\Support\Str;
 
 class AdminMasterUserIndex extends Component
 {
@@ -68,17 +69,23 @@ class AdminMasterUserIndex extends Component
 
         $this->administrativeGenderDetails = AdministrativeGender::select('code', 'display')->get()->toArray();
 
-        $this->roles = RoleCompany::with('role:uuid,name')->select('id', 'role_id', 'company_id')
+        $this->roles = RoleCompany::with(['role' => function ($query) {
+                $query->where('name', 'not like', '%Pasien%');
+            }])
+            ->select('id', 'role_id', 'company_id')
             ->where('company_id', auth()->user()->company_id)
+            ->whereHas('role', function ($query) {
+                $query->where('name', 'not like', '%Pasien%');
+            })
             ->get()
             ->map(function ($role) {
                 return [
                     'id' => $role->id,
                     'name' => $role->role->name,
                 ];
-            })->toArray();
+            })
+            ->toArray();
 
-            // dd($this->roles);
     }
 
     public function openModal()  {

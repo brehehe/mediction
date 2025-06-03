@@ -240,7 +240,6 @@ class ProductService
             $productPrice->save();
         }
 
-
         ProductPriceHistory::create([
             'product_id' => $product_id,
             'product_price_id' => $productPrice->id,

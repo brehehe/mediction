@@ -154,6 +154,7 @@ class AdminLogisticImportStockProductIndex extends Component
                         'company_id' => auth()->user()->company_id,
                         'registration_path' => 'import',
                         'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
+                        'is_narcotic' => rand(0, 1), // Simulate random narcotic status
                     ]);
                 }
 

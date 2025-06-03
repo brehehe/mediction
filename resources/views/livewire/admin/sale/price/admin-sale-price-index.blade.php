@@ -80,7 +80,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 5 : 4 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="{{ Auth::user()->company->is_main ? 8 : 7 }}" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -105,7 +105,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <button wire:click="confirmUpdatePrice()" class="btn btn-primary">
-                    <i class="fa-regular fa-repeat"></i>
+                    <i class="fa-regular fa-circle-check"></i>
                     Simpan Harga Jual
                 </button>
             </div>

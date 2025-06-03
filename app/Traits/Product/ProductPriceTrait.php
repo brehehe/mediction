@@ -52,7 +52,9 @@ trait ProductPriceTrait
     }
 
     public function calculatePrice($productPrice) {
-        $normal = Product::find($productPrice->product_id)?->productCategory?->normal ?? 0;
+        $product = Product::find($productPrice->product_id);
+
+        $normal = $product ? ($product->normal > 0 ? $product->normal : ($product->productCategory?->normal ?? 0)) : 0;
 
         // Jika normal adalah persentase, misal 10 berarti 10%
         // Maka harga akhir = price + (price * normal / 100)
@@ -60,7 +62,9 @@ trait ProductPriceTrait
     }
 
     public function calculateRecipe($productPrice) {
-        $recipe = Product::find($productPrice->product_id)?->productCategory?->recipe ?? 0;
+        $product = Product::find($productPrice->product_id);
+
+        $recipe = $product ? ($product->recipe > 0 ? $product->recipe : ($product->productCategory?->recipe ?? 0)) : 0;
 
         // Jika recipe adalah persentase, misal 10 berarti 10%
         // Maka harga akhir = price + (price * recipe / 100)

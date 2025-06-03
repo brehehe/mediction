@@ -174,14 +174,36 @@
         <div class="p-6 bg-white shadow rounded-lg">
             <h2 class="text-lg font-semibold text-gray-800 mb-4">Stok & Informasi Obat</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {{-- <!-- Deviasi Harga -->
+                <!-- Deviasi Harga -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Deviasi Harga Jual <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="sale_price_deviation" placeholder="Contoh: 1000" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                    @error('sale_price_deviation')
+                    <label for="normal" class="block text-sm font-medium text-gray-700">
+                        Normal
+                    </label>
+                    <div class="relative mt-1">
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
+                            %
+                        </div>
+                    </div>
+                    @error('normal')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div> --}}
+                </div>
+
+                <div>
+                    <label for="recipe" class="block text-sm font-medium text-gray-700">
+                        Recipe
+                    </label>
+                    <div class="relative mt-1">
+                        <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
+                            %
+                        </div>
+                    </div>
+                    @error('recipe')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
                 <!-- Narkotika -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

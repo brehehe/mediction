@@ -12,9 +12,11 @@ use App\Models\Product\ProductStock;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
+use App\Models\User;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Illuminate\Support\Str;
@@ -31,7 +33,7 @@ class AdminSalePosDetailIndex extends Component
     public $transaction_id, $transaction;
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type;
-    public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
+    public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description, $is_narcotic, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password;
 
     public function mount()
     {
@@ -86,7 +88,6 @@ class AdminSalePosDetailIndex extends Component
     public function updatedSearchSku()
     {
         $this->search_sku = ltrim($this->search_sku);
-
         $this->choiceProductChange();
     }
 
@@ -126,23 +127,83 @@ class AdminSalePosDetailIndex extends Component
 
                 $transactionItem->save();
             } else {
+
+                if ($product->is_narcotic || !$this->user_asign_narcotic_id) {
+                    $this->is_narcotic = true;
+                    $this->product_id = $product->id;
+                    $this->product_name = $product->name;
+
+                    return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+                }
+
                 TransactionDetail::create([
                     'transaction_id' => $this->transaction_id,
                     'product_id' => $product->id,
                     'quantity' => 1,
                     'price' => $productPrice->price,
                     'sub_total_price' => $productPrice->price,
+                    'is_narcotic' => $this->is_narcotic,
+                    'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
                 ]);
             }
 
             $this->details();
             $this->updateTotal();
-            $this->reset('search_sku');
+            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id','product_id', 'product_name');
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
+    }
+
+    public function closeModalNarcotic()
+    {
+        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name');
+        $this->dispatch('close-modal', ['id' => 'modalNarcotic']);
+        if ($this->barcode) {
+            $this->openModal();
+            $this->reset('barcode');
+        }
+    }
+
+    public function submitNarcotic() {
+        $company = Company::find(Auth::user()->company_id);
+
+        $this->validate([
+            'username_or_email' => 'required',
+            'password' => 'required',
+        ]);
+
+        $user = User::where(function ($query) {
+                $query->where('username', $this->username_or_email)
+                    ->orWhere('email', $this->username_or_email);
+            })
+            ->first();
+
+        if (! $user) {
+            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        }
+
+        $password = Hash::make($this->password);
+
+        $user = User::where('id', $user->id)
+            ->where('password', $password)
+            ->first();
+
+        if (! $user) {
+            return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        }
+
+        $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
+
+        if (! $userRoleCompany) {
+            AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
+
+            return;
+        }
+
+        $userRoleCompany = $userRoleCompany->compa;
     }
 
     public function updatedTransactionDetails() {
@@ -479,6 +540,7 @@ class AdminSalePosDetailIndex extends Component
     public function getProduct($product_id) {
         $product = Product::find($product_id);
         $this->search_sku = $product->sku_number;
+        $this->barcode = true;
         $this->choiceProductChange();
     }
 

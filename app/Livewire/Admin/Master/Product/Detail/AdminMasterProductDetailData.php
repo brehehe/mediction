@@ -35,6 +35,8 @@ class AdminMasterProductDetailData extends Component
     public $safety_stock;
     public $maximum_stock;
     public $is_use_stock;
+    public $normal;
+    public $recipe;
 
     public $productCategorys = [];
     public $productFactorys = [];
@@ -63,6 +65,8 @@ class AdminMasterProductDetailData extends Component
             $this->minimun_stock = $product->minimun_stock;
             $this->safety_stock = $product->safety_stock;
             $this->maximum_stock = $product->maximum_stock;
+            $this->normal = $product->normal;
+            $this->recipe = $product->recipe;
         }
 
         $this->productCategorys = $this->getProductCategorys();
@@ -90,6 +94,8 @@ class AdminMasterProductDetailData extends Component
             'minimun_stock' => 'nullable|integer',
             'safety_stock' => 'nullable|integer',
             'maximum_stock' => 'nullable|integer',
+            'normal'=> 'nullable|integer|min:0|max:100',
+            'recipe' => 'nullable|integer|min:0|max:100',
         ]);
 
 
