@@ -29,7 +29,8 @@ return new class extends Migration
             $table->string('postal_code')->nullable();
             $table->longText('address')->nullable();
             $table->string('country')->nullable();
-
+            $table->string('rt', 5)->nullable();
+            $table->string('rw', 5)->nullable();
 
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)
@@ -49,8 +50,11 @@ return new class extends Migration
             $table->bigInteger('duration_days')->default(0); // Durasi layanan dalam hari
             $table->date('start_date')->nullable(); // Tanggal mulai layanan
             $table->boolean('is_central')->default(false);
-            $table->boolean('is_main')->default(false);
+            $table->boolean('is_main')->default(false); //
             $table->boolean('is_lifetime')->default(false);
+
+            //akses token
+            $table->longText('one_health_access_token')->nullable()->comment('save auth access token');
             $table->timestamps();
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

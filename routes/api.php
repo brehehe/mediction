@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Http\Controllers\API\OneHealth\Deployment\PatientController;
 use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
+use App\Http\Controllers\API\Onehealth\Organization\OrganizationController;
 use App\Http\Controllers\API\OneHealth\OutPatient\EncounterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,10 @@ Route::prefix('/deployment')->group(function () {
 
 Route::prefix('/out-patient')->group(function () {
     Route::post('/create-encounter', [EncounterController::class, 'createEncounter']);
+});
+
+Route::prefix('organization')->group(function () {
+    Route::post('/create', [OrganizationController::class, 'createOrganization']);
 });
 
 

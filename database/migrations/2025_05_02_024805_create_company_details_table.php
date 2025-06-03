@@ -23,6 +23,8 @@ return new class extends Migration
             $table->string('city_code')->nullable()->comment('Kode kabupaten by one health');
             $table->string('district_code')->nullable()->comment('Kode kecamatan by one health');
             $table->string('sub_district_code')->nullable()->comment('Kode kelurahan by one health');
+            $table->string('rt', 5)->nullable()->comment('Kode RT by one health');
+            $table->string('rt', 5)->nullable()->comment('Kode RW by one health');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Services\OneHealth\Organizaion;
+
+use App\Models\Company\Company;
+use App\Traits\Company\CompanyTrait;
+use App\Traits\OneHealth\AuthenticateTrait;
+use Exception;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class OneHealthOrganizationService
+{
+    /**
+     * Create a new class instance.
+     */
+    use CompanyTrait, AuthenticateTrait;
+
+    public $url;
+
+    public function __construct()
+    {
+        //
+        $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+    }
+
+    public function postPutOrganization($OHOrganization)
+    {
+        $one_health = $this->getOneHealth($OHOrganization?->company);
+
+        $organization_id = $one_health[0];
+
+        $telecoms = $address_extentions = [];
+
+        // telecoms
+        foreach ($OHOrganization?->OHOrganizationTelecoms ?? [] as $key => $telecom) {
+            $telecoms[] = [
+                'system' => $telecom?->system,
+                'value'  => $telecom?->value,
+                'use'    => $telecom?->use,
+            ];
+        }
+
+        // address_extentions
+        foreach ($OHOrganization?->OHOrganizationAddress?->extentions ?? [] as $key => $extention) {
+            $address_extentions[] = [
+                "url" => $extention?->url,
+                "valueCode" => $extention?->value_code,
+            ];
+        }
+
+        $request = [
+            "resourceType" => "Organization",
+            "active"       => $OHOrganization?->active == 1 ? true : false,
+            "identifier"   => [
+                [
+                    "use"    => $OHOrganization?->OHOrganizationIdentifier?->use,
+                    "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $organization_id,
+                    "value"  => $OHOrganization?->OHOrganizationIdentifier?->value
+                ]
+            ],
+             "type" => [
+                [
+                    "coding" => [
+                        [
+                            "system"  => "http://terminology.hl7.org/CodeSystem/organization-type",
+                            "code"    => $OHOrganization?->type_coding_code,
+                            "display" => $OHOrganization?->type_coding_display
+                        ]
+                    ]
+                ]
+            ],
+            "name"    => $OHOrganization?->name,
+            "telecom" => $telecoms,
+            "address" => [
+                [
+                    "use"  => $OHOrganization?->OHOrganizationAddress?->use,
+                    "type" => $OHOrganization?->OHOrganizationAddress?->type,
+                    "line" => [
+                        $OHOrganization?->OHOrganizationAddress?->line
+                    ],
+                    "city"       => $OHOrganization?->OHOrganizationAddress?->city,
+                    "postalCode" => $OHOrganization?->OHOrganizationAddress?->postal_code,
+                    "country"    => $OHOrganization?->OHOrganizationAddress?->country,
+                    "extension"  => [
+                        [
+                            "url"       => $OHOrganization?->OHOrganizationAddress?->extention_url,
+                            "extension" => $address_extentions
+                        ]
+                    ]
+                ]
+            ],
+        ];
+
+        if ($OHOrganization?->part_of_reference) {
+            $request["partOf"] = [
+                "reference" => "Organization/". $OHOrganization?->part_of_reference //no organization one heath
+            ];
+        }
+
+        if ($OHOrganization?->organization_id) {
+            $request['id'] = $OHOrganization?->organization_id;
+
+            return $this->putOrganization($OHOrganization, $request);
+        } else {
+
+            return $this->postOrganization($OHOrganization, $request);
+        }
+
+    }
+
+    private function postOrganization($OHOrganization, $request)
+    {
+        $company = Company::find($OHOrganization?->company?->id);
+
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+        ->post($this->url .'/Organization', $request);
+
+        if ($response->unauthorized()) {
+            $this->accessToken($OHOrganization?->company);
+            $company = Company::find($OHOrganization?->company?->id);
+
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+            // ->withOptions(['verify' => false])
+            ->post($this->url .'/Organization', $request);
+        }
+
+        $responseBody = $response->json();                   
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
+
+        DB::transaction(function () use ($company, $responseBody) {
+            $company->OHOrganization->update([
+                'organization_id' => $responseBody['id']
+            ]);
+        });
+    }
+
+    private function putOrganization($OHOrganization, $request)
+    {
+        $company = Company::find($OHOrganization?->company?->id);
+
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+        ->put($this->url .'/Organization/'. $OHOrganization?->organization_id, $request);
+
+        if ($response->unauthorized()) {
+            $this->accessToken($OHOrganization?->company);
+            $company = Company::find($OHOrganization?->company?->id);
+
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+            // ->withOptions(['verify' => false])
+            ->put($this->url .'/Organization/'. $OHOrganization?->organization_id, $request);
+        }
+
+
+        $responseBody = $response->json();                                       // sudah array
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
+    }
+}

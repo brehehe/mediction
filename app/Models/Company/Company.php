@@ -4,11 +4,16 @@ namespace App\Models\Company;
 
 use App\Models\MedicineType\MedicineType;
 use App\Models\User;
+use App\Services\System\Organizaion\OneHealthOrganizationService;
+use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class Company extends Model
 {
@@ -17,13 +22,46 @@ class Company extends Model
 
     protected $guarded = ['id'];
 
-    protected static function boot()
+    protected $casts = [
+        // 'one_health_access_token' => 'encrypted',
+    ];
+
+    protected static function booted()
     {
         parent::boot();
 
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
+
+        static::saved(function ($model) {
+            try {
+                // Skip if only one_health_access_token was changed to prevent infinite loop
+                if ($model->wasChanged(['one_health_access_token']) && count($model->getChanges()) === 2) {
+                    return;
+                }
+
+                // Force commit any pending transactions before proceeding
+                $initialTransactionLevel = DB::transactionLevel();
+                if ($initialTransactionLevel > 0) {
+
+                    while (DB::transactionLevel() > 0) {
+                        DB::commit();
+                    }
+                }
+
+                app(OneHealthOrganizationService::class)->updateOrCreate($model);
+            } catch (Exception | Throwable $th) {
+                DB::rollBack();
+                $error = [
+                    'message' => $th->getMessage(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
+                ];
+
+                Log::error('Ada kesalahan saat boot Company sync', $error);
+            }
         });
     }
 

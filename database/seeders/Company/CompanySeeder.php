@@ -145,9 +145,9 @@ class CompanySeeder extends Seeder
 
                 'roles'  => ['Medis', 'Pasien'],
                 'one_health' => [
-                    // 'organization_id' => config('app.one_health.organization_id'),
-                    // 'client_id'       => config('app.one_health.client_id'),
-                    // 'client_secret'   => config('app.one_health.client_secret'),
+                    'organization_id' => config('app.one_health.organization_id'),
+                    'client_id'       => config('app.one_health.client_id'),
+                    'client_secret'   => config('app.one_health.client_secret'),
                 ],
 
                 'company_detail' => [

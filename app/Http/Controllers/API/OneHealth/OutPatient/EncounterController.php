@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\OneHealth\OutPatient;
 
 use App\Http\Controllers\API\BaseController;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\OutPatient\Encounter\CreateRequest as Encounter_CreateRequest;
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\User;
@@ -28,28 +29,28 @@ class EncounterController extends BaseController
         $this->oneHealthOutPatientEncounterService = new OneHealth_OutPatient_EncounterService();
     }
 
-    public function createEncounter(Request $request)
+    public function createEncounter(Encounter_CreateRequest $request)
     {
         $body = $request->all();
 
-        $rules = [
-            'patient_id' => ['required'],
-            'company_id' => ['required'],
+        // $rules = [
+        //     'patient_id' => ['required'],
+        //     'company_id' => ['required'],
 
-            'status'         => ['required'],
-            'period_start'   => ['required', 'date'],
-            'class_act_code' => ['required', Rule::exists('act_codes', 'code')],
-            // 'type'           => ['nullable', Rule::exists('encounter_types', 'code')],
-            // 'service_type'   => ['nullable', Rule::exists('service_types', 'code')],
+        //     'status'         => ['required'],
+        //     'period_start'   => ['required', 'date'],
+        //     'class_act_code' => ['required', Rule::exists('act_codes', 'code')],
+        //     // 'type'           => ['nullable', Rule::exists('encounter_types', 'code')],
+        //     // 'service_type'   => ['nullable', Rule::exists('service_types', 'code')],
 
-            'location' => ['required'],
-        ];
+        //     'location' => ['required'],
+        // ];
 
-        $validator = Validator::make($body, $rules);
+        // $validator = Validator::make($body, $rules);
 
-        if ($validator->fails()) {
-            return $this->sendError("Input tidak sesuai dengan ketentuan.". json_encode($body) , $validator->errors(), 400);
-        }
+        // if ($validator->fails()) {
+        //     return $this->sendError("Input tidak sesuai dengan ketentuan.". json_encode($body) , $validator->errors(), 400);
+        // }
 
         // $patient = Patient::find($body['patient_id']);
 
@@ -63,19 +64,22 @@ class EncounterController extends BaseController
         // }
 
         try {
+            // $request->validated();
             // return $this->systemOutPatientEncounterService->createEncounter($body);
 
-            return $this->oneHealthOutPatientEncounterService->createEncounter($body);
+            $response = $this->oneHealthOutPatientEncounterService->createEncounter($body);
 
 
         } catch (Exception | Throwable $th) {
             $error = [
-                'error_message' => json_decode($th->getMessage(),true),
-                'file'          => $th->getFile(),
-                'line'          => $th->getLine(),
+                'message' => json_decode($th->getMessage(),true),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
             ];
-            Log::error('Ada Kesalahaan saat createPatient', $error);
-            return $this->sendError('Ada Kesalahaan saat createPatient', $error);
+            Log::error('Ada Kesalahaan saat createEncounter', $error);
+            return $this->sendError('Ada Kesalahaan saat createEncounter', $error, 500);
         }
+
+        return $this->sendResponse("Berhasil daftar kunjungan baru !", $response);
     }
 }

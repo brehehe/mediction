@@ -9,6 +9,19 @@ use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\ParticipationTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\ServiceTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\SystemTypeSeeder;
+use Database\Seeders\CodeSystem\Location\AddressUseSeeder as Location_AddressUseSeeder;
+use Database\Seeders\CodeSystem\Location\ContactPointSystemSeeder as Location_ContactPointSystemSeeder;
+use Database\Seeders\CodeSystem\Location\ContactPointUseSeeder as Location_ContactPointUseSeeder;
+use Database\Seeders\CodeSystem\Master\General\AddressTypeSeeder;
+use Database\Seeders\CodeSystem\Organization\AddressTypeSeeder as Organization_AddressTypeSeeder;
+use Database\Seeders\CodeSystem\Organization\AddressUseSeeder as Organization_AddressUseSeeder;
+use Database\Seeders\CodeSystem\Organization\ContactPointSystemSeeder as Organization_ContactPointSystemSeeder;
+use Database\Seeders\CodeSystem\Organization\ContactPointUseSeeder as Organization_ContactPointUseSeeder;
+use Database\Seeders\CodeSystem\Organization\IdentifierUseSeeder as Organization_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Location\IdentifierUseSeeder as Location_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Location\LocationModeSeeder as Location_LocationModeSeeder;
+use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_LocationStatusSeeder;
+use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder;
@@ -70,12 +83,30 @@ class DatabaseSeeder extends Seeder
             // DistrictSeeder::class,
             // SubDistrictSeeder::class,
 
+<<<<<<< HEAD
+            //Organization
+            Organization_IdentifierUseSeeder::class,
+            OrganizationTypeSeeder::class,
+            Organization_ContactPointSystemSeeder::class,
+            Organization_ContactPointUseSeeder::class,
+            Organization_AddressUseSeeder::class,
+            Organization_AddressTypeSeeder::class,
+
+            // Location
+            Location_IdentifierUseSeeder::class,
+            Location_LocationStatusSeeder::class,
+            Location_LocationModeSeeder::class,
+            Location_ContactPointSystemSeeder::class,
+            Location_ContactPointUseSeeder::class,
+            Location_AddressUseSeeder::class
+=======
             // Company
             CompanySeeder::class,
 
 
             // Icd
             IcdSeeder::class,
+>>>>>>> 2a2365996329f595e167a3f6f860c0c6282664b1
         ]);
     }
 }
