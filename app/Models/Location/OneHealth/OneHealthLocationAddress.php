@@ -50,7 +50,7 @@ class OneHealthLocationAddress extends Model
                     'line'    => $th->getLine(),
                 ];
 
-                Log::error('Ada kesalahan saat boot OneHealthLocation', $error);
+                Log::error('Ada kesalahan saat boot OneHealthLocationAddress', $error);
             }
         });
     }

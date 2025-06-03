@@ -83,7 +83,6 @@ class DatabaseSeeder extends Seeder
             // DistrictSeeder::class,
             // SubDistrictSeeder::class,
 
-<<<<<<< HEAD
             //Organization
             Organization_IdentifierUseSeeder::class,
             OrganizationTypeSeeder::class,
@@ -99,14 +98,6 @@ class DatabaseSeeder extends Seeder
             Location_ContactPointSystemSeeder::class,
             Location_ContactPointUseSeeder::class,
             Location_AddressUseSeeder::class
-=======
-            // Company
-            CompanySeeder::class,
-
-
-            // Icd
-            IcdSeeder::class,
->>>>>>> 2a2365996329f595e167a3f6f860c0c6282664b1
         ]);
     }
 }

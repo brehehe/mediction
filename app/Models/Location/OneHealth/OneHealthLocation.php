@@ -5,6 +5,7 @@ namespace App\Models\Location\OneHealth;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
+use App\Models\Master\CodeSystem\Location\MasterLocationType;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,9 @@ class OneHealthLocation extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+
+            $modelCreate->updateOrCreateType();
+            $modelCreate->updateOrCreateCoordinate();
         });
 
         static::saved(function ($model) {
@@ -146,6 +150,39 @@ class OneHealthLocation extends Model
                 'city'        => $address?->city,
                 'postal_code' => $address?->postal_code,
                 'country'     => $address?->country,
+            ]
+        );
+    }
+
+    /**
+     * Get the asd that owns the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(MasterLocationType::class, 'physicalType_coding_code', 'code');
+    }
+
+    function updateOrCreateType()
+    {
+        $this->updateOrCreate(
+            [
+                'physicalType_coding_code' => $this?->type?->code
+            ],
+            [
+                'physicalType_coding_display' => $this?->type?->display
+            ]
+        );
+    }
+
+    function updateOrCreateCoordinate()
+    {
+        $this->updateOrCreate(
+            [
+                'position_longitude' => $this?->OHOrganization?->companyDetail?->longitude,
+                'position_latitude'  => $this?->OHOrganization?->companyDetail?->latitude,
+                'position_altitude'  => $this?->OHOrganization?->companyDetail?->altitude,
             ]
         );
     }

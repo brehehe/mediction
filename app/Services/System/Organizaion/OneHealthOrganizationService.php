@@ -143,6 +143,8 @@ class OneHealthOrganizationService
             'city_code'         => 'city',
             'district_code'     => 'district',
             'sub_district_code' => 'village',
+            'rt'                => 'rt',
+            'rw'                => 'rw',
         ];
 
         foreach ($datas as $key => $data) {
