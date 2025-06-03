@@ -30,7 +30,6 @@ return new class extends Migration
             $table->longText('address')->nullable();
             $table->string('country')->nullable();
 
-
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)
             $table->string('tax_id')->nullable(); // NPWP / Tax ID
@@ -47,8 +46,11 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamp('expires_at')->nullable(); // <-- Add expiration timestamp
             $table->boolean('is_central')->default(false);
-            $table->boolean('is_main')->default(false);
+            $table->boolean('is_main')->default(false); //
             $table->boolean('is_lifetime')->default(false);
+
+            //akses token
+            $table->longText('one_health_access_token')->nullable()->comment('save auth access token');
             $table->timestamps();
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

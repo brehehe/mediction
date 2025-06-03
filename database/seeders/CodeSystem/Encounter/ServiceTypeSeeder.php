@@ -15,19 +15,19 @@ class ServiceTypeSeeder extends Seeder
     public function run(): void
     {
         //
-         // Ambil isi file JSON
-         $json = File::get(database_path('seeders/CodeSystem/Files/CodeSystem-service-type.json'));
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/CodeSystem-service-type.json'));
 
-         $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
-         foreach ($datas as $key => $value) {
+        foreach ($datas as $key => $value) {
 
-         ServiceType::create([
-                 'code'       => isset($value['code']) ? $value['code'] : null,
-                 'display'    => isset($value['display']) ? $value['display'] : null,
-                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-             //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
-             ]);
-         }
+        ServiceType::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+            ]);
+        }
     }
 }

@@ -38,15 +38,19 @@ class AuthController extends BaseController
             ]);
 
             if ($response->failed()) {
-                Log::error(json_decode($response->body(), true));
-                Log::error("Ada kesalahan saat Access Token");
-                return $this->sendError("Ada kesalahan saat Access Token");
+                $responseBody = $response->json();                                       // sudah array
+                $message      = $responseBody['message'] ?? json_encode($responseBody);
+                throw new Exception($message, 500);
             }
 
         } catch (Exception | Throwable $th) {
-            Log::error($th->getMessage());
-            Log::error("Ada kesalahan saat Access Token");
-            return $this->sendError("Ada kesalahan saat Access Token");
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error("Ada kesalahan saat Access Token", $error);
+            return $this->sendError("Ada kesalahan saat Access Token", $error);
         }
 
         Cache::put('accessToken', json_decode($response->body(), true));

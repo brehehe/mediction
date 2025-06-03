@@ -72,6 +72,19 @@ class CompanySeeder extends Seeder
                     'client_id'       => config('app.one_health.client_id'),
                     'client_secret'   => config('app.one_health.client_secret'),
                 ],
+
+                'company_detail' => [
+                    'one_health_code'   => '1004946874',
+                    'facility_code'     => '35780100662',
+                    'organization_id'   => '100494687',
+                    'longitude'         => '112.75353',
+                    'latitude'          => '-7.31622',
+                    'province_code'     => '35',
+                    'city_code'         => '3578',
+                    'district_code'     => '357802',
+                    'sub_district_code' => null,
+                ],
+                
                 'branch' => 'Pusat'
             ],
             [
@@ -102,9 +115,9 @@ class CompanySeeder extends Seeder
 
                 'roles'  => ['Medis', 'Pasien'],
                 'one_health' => [
-                    // 'organization_id' => config('app.one_health.organization_id'),
-                    // 'client_id'       => config('app.one_health.client_id'),
-                    // 'client_secret'   => config('app.one_health.client_secret'),
+                    'organization_id' => config('app.one_health.organization_id'),
+                    'client_id'       => config('app.one_health.client_id'),
+                    'client_secret'   => config('app.one_health.client_secret'),
                 ],
 
                 'company_detail' => [

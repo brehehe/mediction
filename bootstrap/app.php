@@ -13,6 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
+        // $middleware
+            // ->redirectTo('/login')
+            // ->api(prepend: [
+            //     AcceptJson::class,
+            // ])
+            // ->alias([
+            //     'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            //     'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            //     'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            //     'api.key'            => \App\Http\Middleware\ApiKeyMiddleware::class
+            // ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
