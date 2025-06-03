@@ -97,7 +97,17 @@ class DatabaseSeeder extends Seeder
             Location_LocationModeSeeder::class,
             Location_ContactPointSystemSeeder::class,
             Location_ContactPointUseSeeder::class,
+<<<<<<< HEAD
             Location_AddressUseSeeder::class
+=======
+            Location_AddressUseSeeder::class,
+            // Company
+            CompanySeeder::class,
+
+
+            // Icd
+            IcdSeeder::class,
+>>>>>>> f4d6fea61b70435877d4656f4fcf964c6d806268
         ]);
     }
 }

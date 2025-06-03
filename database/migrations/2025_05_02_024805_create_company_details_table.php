@@ -23,9 +23,12 @@ return new class extends Migration
             $table->string('sub_district_code')->nullable()->comment('Kode kelurahan by one health');
             $table->string('rt', 5)->nullable()->comment('Kode RT by one health');
             $table->string('rw', 5)->nullable()->comment('Kode RW by one health');
+<<<<<<< HEAD
             $table->string('longitude')->default(0)->comment('Kode longitude by one health');
             $table->string('latitude')->default(0)->comment('Kode latitude by one health');
             $table->string('altitude')->default(0)->comment('Kode altitude by one health');
+=======
+>>>>>>> f4d6fea61b70435877d4656f4fcf964c6d806268
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

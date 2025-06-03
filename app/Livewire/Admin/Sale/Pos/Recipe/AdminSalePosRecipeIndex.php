@@ -15,6 +15,7 @@ use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Helpers\AlertHelper;
 use App\Models\MedicineType\MedicineType;
+use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
@@ -599,6 +600,25 @@ class AdminSalePosRecipeIndex extends Component
 
                 $transactionRecipe->price_hpp = $productPrice ? $productPrice->hpp_average : 0;
                 $transactionRecipe->sub_total_price_hpp = $transactionRecipe->price_hpp * $transactionDetail['quantity'];
+
+                $profitRecipe = ($transactionRecipe['price'] - $transactionRecipe->price_hpp) * $transactionRecipe['quantity'];
+
+                $marginRecipe = (($transactionRecipe['price'] - $transactionRecipe->price_hpp) / $transactionRecipe['price']) * 100;
+
+                TransactionProduct::create([
+                    'transaction_id' => $transaction->id,
+                    'transaction_detail_id' => $transactionDetail['id'],
+                    'product_id' => $transactionDetail['product_id'],
+                    'product_name' => $product->name,
+                    'quantity' => $transactionDetail['quantity'],
+                    'price' => $transactionDetail['price'],
+                    'total' => $transactionDetail['sub_total_price'],
+                    'hpp_average' => $transactionDetail->price_hpp,
+                    'hpp_total' => $transactionDetail->price_hpp * $transactionDetail['quantity'],
+                    'profit' => $profitRecipe,
+                    'margin'=>$marginRecipe,
+                ]);
+
                 $transactionRecipe->save();
 
                 $productService->createProductDecrement($product->id, $transactionDetail['quantity'], null, null, $transactionDetail['price'], null, null, null, $transactionDetail['id'], null);
@@ -612,6 +632,25 @@ class AdminSalePosRecipeIndex extends Component
                         ->first();
                     $transactionDetail->price_hpp = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
                     $transactionDetail->sub_total_price_hpp = $transactionDetail->price_hpp * $value['quantity'];
+
+                    $profitDetail = ($value['price'] - $transactionDetail->price_hpp) * $value['quantity'];
+
+                    $marginDetail = (($value['price'] - $transactionDetail->price_hpp) / $value['price']) * 100;
+
+                    TransactionProduct::create([
+                        'transaction_id' => $transaction->id,
+                        'transaction_detail_id' => $value['id'],
+                        'product_id' => $value['product_id'],
+                        'product_name' => $product->name,
+                        'quantity' => $value['quantity'],
+                        'price' => $value['price'],
+                        'total' => $value['sub_total_price'],
+                        'hpp_average' => $transactionDetail->price_hpp,
+                        'hpp_total' => $transactionDetail->price_hpp * $value['quantity'],
+                        'profit' => $profitDetail,
+                        'margin'=>$marginDetail,
+                    ]);
+
                     $transactionDetail->save();
 
                     $productService->createProductDecrement($productRecipe->id, $value['quantity'], null, null, $value['price'], null, null, $value['id'], null, null);
