@@ -29,6 +29,8 @@ return new class extends Migration
             $table->string('postal_code')->nullable();
             $table->longText('address')->nullable();
             $table->string('country')->nullable();
+            $table->string('rt', 5)->nullable();
+            $table->string('rw', 5)->nullable();
 
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)
