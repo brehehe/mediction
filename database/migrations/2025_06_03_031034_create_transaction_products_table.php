@@ -24,7 +24,6 @@ return new class extends Migration
             $table->decimal('hpp_average', 10, 2)->default(0);
             $table->decimal('hpp_total', 10, 2)->default(0);
             $table->decimal('profit', 10, 2)->default(0);
-            $table->decimal('cost', 5, 2)->default(0);
             $table->tinyInteger('margin')->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

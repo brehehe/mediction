@@ -12,6 +12,7 @@ use App\Models\Product\ProductStock;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
+use App\Models\Transaction\TransactionProduct;
 use App\Models\User;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
@@ -373,18 +374,37 @@ class AdminSalePosDetailIndex extends Component
             $productService = new ProductService();
             foreach ($this->transaction_details as $transactionDetail) {
                 $transactionDetail = TransactionDetail::find($transactionDetail['id']);
-                $productRecipe = Product::find($transactionDetail['product_id']);
+                $product = Product::find($transactionDetail['product_id']);
 
-                $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
+                $productPriceRecipe = ProductPrice::where('product_id', $product->id)
                     ->where('company_id', Auth::user()->company_id)
                     ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
                     ->first();
 
                 $transactionDetail->price_hpp = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
                 $transactionDetail->sub_total_price_hpp = $transactionDetail->price_hpp * $transactionDetail['quantity'];
+
+                $profit = ($transactionDetail['price'] - $transactionDetail->price_hpp) * $transactionDetail['quantity'];
+
+                $margin = (($transactionDetail['price'] - $transactionDetail->price_hpp) / $transactionDetail['price']) * 100;
+
+                TransactionProduct::create([
+                    'transaction_id' => $transaction->id,
+                    'transaction_detail_id' => $transactionDetail['id'],
+                    'product_id' => $transactionDetail['product_id'],
+                    'product_name' => $product->name,
+                    'quantity' => $transactionDetail['quantity'],
+                    'price' => $transactionDetail['price'],
+                    'total' => $transactionDetail['sub_total_price'],
+                    'hpp_average' => $transactionDetail->price_hpp,
+                    'hpp_total' => $transactionDetail->price_hpp * $transactionDetail['quantity'],
+                    'profit' => $profit,
+                    'margin'=>$margin,
+                ]);
+
                 $transactionDetail->save();
 
-                $productService->createProductDecrement($productRecipe->id, $transactionDetail['quantity'], null, null, $transactionDetail['price'], null, null, $transactionDetail['id'], null, null);
+                $productService->createProductDecrement($product->id, $transactionDetail['quantity'], null, null, $transactionDetail['price'], null, null, $transactionDetail['id'], null, null);
             }
 
             $transaction->status = 'completed';
