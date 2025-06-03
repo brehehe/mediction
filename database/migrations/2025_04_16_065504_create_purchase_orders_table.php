@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('purchase_orders', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
+            $table->foreignUuid('purchase_return_id')->nullable();
             $table->foreignUuid('supplier_id');
             $table->foreignUuid('branch_id')->nullable();
             $table->string('number')->nullable();

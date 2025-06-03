@@ -1,10 +1,9 @@
 <div>
     @include('livewire.admin.purchase.draft.mail-order.admin-purchase-draft-mail-order-modal')
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Draft Surat Pesanan</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
             <div>
                 <button wire:click="openModal('modal')" class="btn btn-warning">
@@ -36,7 +35,7 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="form-control pl-8 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="form-control pl-8 pr-4 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -58,10 +57,10 @@
                         <th>Satuan Order</th>
                         <th>Quantity Order</th>
                         <th>Quantity Diterima</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
-                        <th class="w-1 center">Action</th>
+                        @endif --}}
+                        <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -120,9 +119,9 @@
                                     <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $purchaseRequisitionItem->company->name }}</td>
-                            @endif
+                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $purchaseRequisitionItem->id }}')">

@@ -35,7 +35,7 @@
                 </div>
             </div>
             <hr class="my-3">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Jumlah Diterima -->
                 <div class="border-end">
                     <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
@@ -99,7 +99,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="md:col-span-2">
+                {{-- <div class="md:col-span-2">
                     <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Expired Date <span class="text-red-600">*</span></label>
@@ -134,7 +134,7 @@
                             @endforeach
                         </div>
                     </div>
-                </div>
+                </div> --}}
             </div>
 
         </div>

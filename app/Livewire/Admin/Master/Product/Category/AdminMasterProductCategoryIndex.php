@@ -58,9 +58,13 @@ class AdminMasterProductCategoryIndex extends Component
         $this->validate([
             'name' => 'required',
             'description' => 'nullable',
-            'normal' => 'min:0|max:100',
-            'recipe' => 'min:0|max:100',
+            'normal' => 'required|numeric|min:1|max:100',
+            'recipe' => 'required|numeric|min:1|max:100',
             'price'=>'nullable'
+        ],[
+            'name.required' => 'Nama wajib diisi',
+            'normal.required' => 'Normal wajib diisi',
+            'recipe.required' => 'Recipe wajib diisi',
         ]);
 
         try {
@@ -160,13 +164,8 @@ class AdminMasterProductCategoryIndex extends Component
     {
         $products = ProductCategory::search($this->search)
         ->select('id','name','description','normal','recipe','price','company_id')
+        ->where('company_id', auth()->user()->company_id)
         ->with('company:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (!$company->is_main) {
-            $products->where('company_id', $company->id);
-        }
 
         return view('livewire.admin.master.product.category.admin-master-product-category-index',[
             'products'=> $products->paginate($this->perPage),

@@ -370,9 +370,13 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->validate([
             'name_category' => 'required',
             'description_category' => 'nullable',
-            'normal_category' => 'min:0|max:100',
-            'recipe_category' => 'min:0|max:100',
+            'normal_category' => 'required|numeric|min:1|max:100',
+            'recipe_category' => 'required|numeric|min:1|max:100',
             'price_category' => 'nullable',
+        ],[
+            'name_category.required' => 'Nama wajib diisi',
+            'normal_category.required' => 'Normal wajib diisi',
+            'recipe_category.required' => 'Recipe wajib diisi',
         ]);
 
         try {
@@ -731,11 +735,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit:id,quantity,unit_id',
             'productUnit.unit:id,name',
             'company:id,name'
-        ])->where('status', 'draft');
-
-        if (! $company->is_main) {
-            $query->where('company_id', $company->id);
-        }
+        ])->where('status', 'draft')
+        ->where('company_id', Auth::user()->company_id);
 
         return $query->orderBy('order', 'desc')->paginate($this->perPage);
     }
@@ -746,12 +747,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $company = Company::find(Auth::user()->company_id);
 
             $query = PurchaseRequisitionItem::query()
+                ->where('company_id', Auth::user()->company_id)
                 ->select('id')
                 ->where('status', 'draft');
-
-            if (! $company->is_main) {
-                $query->where('company_id', $company->id);
-            }
 
             $this->selected = $query->pluck('id')->toArray();
         } else {

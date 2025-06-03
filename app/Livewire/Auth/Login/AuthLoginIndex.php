@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Auth\Login;
 
+use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 
@@ -27,7 +30,7 @@ class AuthLoginIndex extends Component
         if (config('app.env') === 'local' || config('app.env') === 'development') {
             $this->captchaInput = $this->captchaCode;
             $this->code = '1Br0ck';
-            $this->username_or_email = 'burningroommediction@gmail.com';
+            $this->username_or_email = 'burningroomtechnology';
             $this->password = 12345678;
 
             $this->login();
@@ -88,15 +91,36 @@ class AuthLoginIndex extends Component
         //     }
         // }
 
+        $user = User::where(function ($query) {
+                $query->where('username', $this->username_or_email)
+                    ->orWhere('email', $this->username_or_email);
+            })
+            ->first();
+
+        if (! $user) {
+            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        }
+
+        $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
+
+        if (! $userRoleCompany) {
+            AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
+
+            return;
+        }
+
         $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
         $credentials = [
-            'company_id' => $company->id,
             $loginField => $this->username_or_email,
             'password' => $this->password,
         ];
 
         if (auth()->attempt($credentials, $this->remember)) {
+            $user = User::find(auth()->user()->id);
+            $user->company_id = $company->id;
+            $user->save();
+
             session()->flash('saved', [
                 'title' => 'Login Berhasil!',
                 'text' => 'Anda berhasil login ke sistem!',

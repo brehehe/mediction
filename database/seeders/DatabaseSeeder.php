@@ -31,6 +31,7 @@ use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
 use Database\Seeders\Country\CountrySeeder;
+use Database\Seeders\Icd\IcdSeeder;
 use Database\Seeders\Region\CitySeeder;
 use Database\Seeders\Region\DistrictSeeder;
 use Database\Seeders\Region\ProvinceSeeder;
@@ -55,7 +56,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ServiceSeeder::class,
             ServiceMonthSeeder::class,
-            CompanySeeder::class,
 
             // Master
             IdentifierUseSeeder::class,
@@ -83,6 +83,7 @@ class DatabaseSeeder extends Seeder
             // DistrictSeeder::class,
             // SubDistrictSeeder::class,
 
+<<<<<<< HEAD
             //Organization
             Organization_IdentifierUseSeeder::class,
             OrganizationTypeSeeder::class,
@@ -98,6 +99,14 @@ class DatabaseSeeder extends Seeder
             Location_ContactPointSystemSeeder::class,
             Location_ContactPointUseSeeder::class,
             Location_AddressUseSeeder::class
+=======
+            // Company
+            CompanySeeder::class,
+
+
+            // Icd
+            IcdSeeder::class,
+>>>>>>> 2a2365996329f595e167a3f6f860c0c6282664b1
         ]);
     }
 }

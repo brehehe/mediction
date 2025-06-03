@@ -1,11 +1,17 @@
 <div>
     @include('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-modal')
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Penerimaan Barang</h1>
-                <p class="text-gray-600">Kelola jadwal praktik dokter di klinik Anda.</p>
             </div>
+            @if ($purchaseOrder->status != 'success')
+                <div>
+                    <button class="btn btn-primary" wire:click="confirmSave()">
+                        <i class="fa-solid fa-circle-check mr-2"></i> Akhiri Penerimaan Barang
+                    </button>
+                </div>
+            @endif
         </div>
     </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
@@ -44,7 +50,9 @@
                         <th rowspan="2">Nama Produk</th>
                         <th colspan="3" class="center">Kuantitas</th>
                         <th rowspan="2" class="center">Status</th>
-                        <th class="w-1 center" rowspan="2">Action</th>
+                        @if ($purchaseOrder->status != 'success')
+                            <th class="w-1 center" rowspan="2">Aksi</th>
+                        @endif
                     </tr>
                     <tr>
                         <th class="center">Dipesan</th>
@@ -70,10 +78,12 @@
                                 @endif
                             </td>
                             <td class="w-1 center">
-                                @if ($purchaseOrderItem->quantity_accepted < $purchaseOrderItem->quantity)
-                                    <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
-                                        <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
-                                    </button>
+                                @if ($purchaseOrder->status != 'success')
+                                    @if ($purchaseOrderItem->quantity_accepted < $purchaseOrderItem->quantity)
+                                        <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
+                                            <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
+                                        </button>
+                                    @endif
                                 @endif
                             </td>
                         </tr>

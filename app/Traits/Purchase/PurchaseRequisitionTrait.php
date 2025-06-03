@@ -24,13 +24,8 @@ trait PurchaseRequisitionTrait
     {
         $purchaseRequisitions = PurchaseRequisition::search($this->search)
             ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id','purchase_order_id')
-            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $purchaseRequisitions->where('company_id', $company->id);
-        }
+            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
+            ->where('company_id', Auth::user()->company_id);
 
         if ($this->supplier_id) {
             $purchaseRequisitions->where('supplier_id', $this->supplier_id);
@@ -44,7 +39,7 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('number', 'asc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionWithoutRejectWithSupplierPaginates()
@@ -53,13 +48,8 @@ trait PurchaseRequisitionTrait
             ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id', 'purchase_order_id')
             ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
             ->where('status', '!=', 'reject')
+            ->where('company_id', Auth::user()->company_id)
             ->whereNotNull('supplier_id');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (! $company->is_main) {
-            $purchaseRequisitions->where('company_id', $company->id);
-        }
 
         if ($this->supplier_id) {
             $purchaseRequisitions->where('supplier_id', $this->supplier_id);
@@ -73,7 +63,7 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('number', 'asc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionItems($purchase_requisition_id)
@@ -114,7 +104,7 @@ trait PurchaseRequisitionTrait
         foreach ($purchaseRequisition->purchaseRequisitionItems as $item) {
 
             $productUnit = ProductUnit::find($item->product_unit_id);
-            $productUnitQuantity = $productUnit->quantity * $item->quantity;
+            $productUnitQuantity = $productUnit->quantity * $item->quantity_detail;
 
             PurchaseOrderItem::create([
                 'purchase_order_id' => $purchaseOrder->id,

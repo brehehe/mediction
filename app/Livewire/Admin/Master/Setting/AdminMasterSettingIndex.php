@@ -109,13 +109,12 @@ class AdminMasterSettingIndex extends Component
         $this->getProvinces = $this->getProvinceTrait();
 
         $this->getCountrys = Country::select('code', 'name')->orderBy('name', 'asc')->get()->toArray();
-        $this->companyServices = CompanyService::select('id','start_date','company_id','service_id','service_month_id','duration_days','is_lifetime')->with('service:id,name,description','serviceMonth:id,name,description','company:id,name,description')->where('company_id', $this->company_id)->get();
         $this->setTab('perusahaan');
     }
 
     public function setTab($tab)
     {
-        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email']);
+        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email','companyServices']);
 
         if ($tab === 'satu-sehat') {
             $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
@@ -129,7 +128,7 @@ class AdminMasterSettingIndex extends Component
                 'id',
                 'code',
                 'name',
-                'email_company',
+                'email',
                 'phone',
                 'website',
                 'province',
@@ -152,7 +151,7 @@ class AdminMasterSettingIndex extends Component
             if ($company) {
                 $this->code = $company->code;
                 $this->name = $company->name;
-                $this->email_company = $company->email_company;
+                $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
                 if ($company->province) {
@@ -184,6 +183,8 @@ class AdminMasterSettingIndex extends Component
                 $this->pic_phone = $company->pic_phone;
                 $this->pic_email = $company->pic_email;
             }
+        } elseif ($tab === 'layanan') {
+            $this->companyServices = CompanyService::select('id','start_date','company_id','service_id','service_month_id','duration_days','is_lifetime')->with('service:id,name,description','serviceMonth:id,name,description','company:id,name,description')->where('company_id', $this->company_id)->get();
         }
         $this->currentTab = $tab;
     }
@@ -266,7 +267,7 @@ class AdminMasterSettingIndex extends Component
             ], [
                 'code' => $this->code,
                 'name' => $this->name,
-                'email_company' => $this->email_company,
+                'email' => $this->email_company,
                 'phone' => $this->phone,
                 'website' => $this->website,
                 'province' => $this->province,

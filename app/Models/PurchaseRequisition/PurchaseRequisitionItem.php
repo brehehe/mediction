@@ -41,4 +41,9 @@ class PurchaseRequisitionItem extends Model
     {
         return $this->belongsTo(ProductUnit::class);
     }
+
+    public function purchaseRequisition()
+    {
+        return $this->belongsTo(PurchaseRequisition::class);
+    }
 }

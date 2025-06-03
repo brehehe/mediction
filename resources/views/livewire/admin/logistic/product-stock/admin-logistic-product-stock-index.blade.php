@@ -1,9 +1,9 @@
 <div>
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Stok Produk</h1>
-                <p class="text-gray-600">Kelola produk yang tersedia di toko Anda dengan mudah.</p>
+                {{-- <p class="text-gray-600">Kelola produk yang tersedia di toko Anda dengan mudah.</p> --}}
             </div>
             {{-- <div>
                 <button wire:click="createProduct()" class="btn btn-primary">
@@ -31,7 +31,7 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="form-control pl-8 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="form-control pl-8 pr-4 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -53,9 +53,9 @@
                         <th>Safety Stock</th>
                         <th>Maximum Stock</th>
                         <th>Quantity</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -73,9 +73,9 @@
                                     <span class="text-gray-500 text-sm">/{{ $product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $product->company->name }}</td>
-                            @endif
+                            @endif --}}
                         </tr>
                     @empty
                         <tr>

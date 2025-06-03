@@ -85,13 +85,8 @@ class AdminMasterProductDetailIndex extends Component
     {
         $products = Product::search($this->search)
         ->select('id','sku_number','name','description','company_id')
-        ->with('company:id,name');
-
-        $company = Company::where('id', Auth::user()->company_id)->first();
-
-        if (!$company->is_main) {
-            $products->where('company_id', $company->id);
-        }
+        ->with('company:id,name')
+        ->where('company_id', auth()->user()->company_id);
 
         return view('livewire.admin.master.product.detail.admin-master-product-detail-index',[
             'products' => $products->paginate($this->perPage),

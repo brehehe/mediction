@@ -2,7 +2,11 @@
 
 namespace App\Livewire\Auth\Register;
 
+use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use App\Services\Company\CompanyService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -24,7 +28,7 @@ class AuthRegisterIndex extends Component
 
     public $pic_name;
 
-    // public $pic_email;
+    public $pic_email;
 
     public $pic_phone;
 
@@ -57,7 +61,7 @@ class AuthRegisterIndex extends Component
     public $description;
 
     // Account credentials
-    public $email;
+    // public $email;
 
     public $username;
 
@@ -78,7 +82,7 @@ class AuthRegisterIndex extends Component
                 'address' => 'required|string|max:255',
                 'name' => 'required|string|max:255',
                 'phone' => 'required|string|max:20',
-                'email_company' => 'required|email|unique:companies,email_company',
+                'email_company' => 'required|email|unique:companies,email',
                 'website' => 'nullable|string|max:255',
             ],
             2 => [
@@ -98,11 +102,11 @@ class AuthRegisterIndex extends Component
             4 => [
                 'pic_name' => 'required|string|max:255',
                 'pic_position' => 'required|string|max:100',
-                // 'pic_email' => 'required|email|max:255',
+                'pic_email' => 'required|email|max:255',
                 'pic_phone' => 'required|string|max:20',
             ],
             5 => [
-                'email' => 'required|email|unique:users,email',
+                // 'email' => 'required|email|unique:users,email',
                 'username' => [
                     'required',
                     'string',
@@ -132,13 +136,13 @@ class AuthRegisterIndex extends Component
             // PIC Information
             'pic_name' => 'required|string|max:255',
             'pic_position' => 'required|string|max:100',
-            // 'pic_email' => 'required|email|max:255',
+            'pic_email' => 'required|email|max:255',
             'pic_phone' => 'required|string|max:20',
 
             // Company Information
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
-            'email_company' => 'required|email|unique:companies,email_company',
+            'email_company' => 'required|email|unique:companies,email',
             'website' => 'nullable|string|max:255',
 
             // Address Information
@@ -157,7 +161,7 @@ class AuthRegisterIndex extends Component
             // 'description' => 'required|string|max:1000',
 
             // Account Credentials
-            'email' => 'required|email|unique:users,email',
+            // 'email' => 'required|email|unique:users,email',
             'username' => [
                 'required',
                 'string',
@@ -170,7 +174,7 @@ class AuthRegisterIndex extends Component
             'password_confirmation' => 'required|string|min:8',
         ]);
 
-        Company::create([
+        $data = [
             'name' => $this->name,
             'phone' => $this->phone,
             'website' => $this->website,
@@ -186,7 +190,7 @@ class AuthRegisterIndex extends Component
             'country' => $this->country,
 
             // Company Details
-            'logo' => $this->logo->store('company-logos', 'public'),
+            'logo' => $this->logo ? $this->logo->store('company-logos', 'public') : null,
             'tax_id' => $this->tax_id,
             'industry' => $this->industry,
             'description' => $this->description,
@@ -194,14 +198,43 @@ class AuthRegisterIndex extends Component
             // PIC Information
             'pic_name' => $this->pic_name,
             'pic_position' => $this->pic_position,
-            // 'pic_email' => $this->pic_email,
+            'pic_email' => $this->pic_email,
             'pic_phone' => $this->pic_phone,
 
             // Account Information
             'username' => $this->username,
-            'email' => $this->email,
-            'password' => bcrypt($this->password),
-        ]);
+            'password' => $this->password,
+        ];
+
+         $company = Company::where('email', $data['email_company'])
+            ->orWhere('phone', $data['phone'])
+            ->orWhere('name', $data['name'])
+            ->first();
+
+        if ($company) {
+            // Jika perusahaan sudah ada, kembalikan perusahaan yang ada
+            return AlertHelper::error('Perusahaan Sudah Ada', 'Perusahaan dengan email, telepon, atau nama yang sama sudah terdaftar.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $companyService = new CompanyService();
+            $companyService->createCompany($data);
+
+            DB::commit();
+
+
+            AlertHelper::success('Berhasil', 'Pendaftaran Berhasil, Silahkan Login, dan Konfirmasi Akun Anda');
+
+            return redirect()->route('login');
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            Log::error('Gagal mendaftarkan klinik: ' . $th->getMessage());
+            return AlertHelper::error('Gagal', 'Gagal Mendaftarkan Klinik, Silahkan Coba Lagi');
+        }
     }
 
     public function messages()
@@ -212,9 +245,9 @@ class AuthRegisterIndex extends Component
             'pic_name.max' => 'Nama PIC maksimal 255 karakter.',
             'pic_position.required' => 'Jabatan PIC wajib diisi.',
             'pic_position.max' => 'Jabatan PIC maksimal 100 karakter.',
-            // 'pic_email.required' => 'Email PIC wajib diisi.',
-            // 'pic_email.email' => 'Format email PIC tidak valid.',
-            // 'pic_email.max' => 'Email PIC maksimal 255 karakter.',
+            'pic_email.required' => 'Email PIC wajib diisi.',
+            'pic_email.email' => 'Format email PIC tidak valid.',
+            'pic_email.max' => 'Email PIC maksimal 255 karakter.',
             'pic_phone.required' => 'Telepon PIC wajib diisi.',
             'pic_phone.max' => 'Telepon PIC maksimal 20 karakter.',
 
@@ -241,9 +274,9 @@ class AuthRegisterIndex extends Component
             'description.required' => 'Deskripsi Klinik wajib diisi.',
 
             // Account Credentials Messages
-            'email.required' => 'Email pengguna wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah terdaftar.',
+            // 'email.required' => 'Email pengguna wajib diisi.',
+            // 'email.email' => 'Format email tidak valid.',
+            // 'email.unique' => 'Email sudah terdaftar.',
             'username.required' => 'Username wajib diisi.',
             'username.min' => 'Username minimal 4 karakter.',
             'username.max' => 'Username maksimal 20 karakter.',

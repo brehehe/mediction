@@ -2,7 +2,7 @@
 
 namespace App\Models\Company;
 
-use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Models\MedicineType\MedicineType;
 use App\Models\User;
 use App\Services\System\Organizaion\OneHealthOrganizationService;
 use Exception;
@@ -98,13 +98,8 @@ class Company extends Model
         return $this->hasOne(CompanyDetail::class, 'company_id', 'id');
     }
 
-    /**
-     * Get the OHOrganization associated with the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
-     */
-    public function OHOrganization(): HasOne
+    public function medicineTypes()
     {
-        return $this->hasOne(OneHealthOrganization::class, 'company_id', 'id');
+        return $this->hasMany(MedicineType::class, 'company_id', 'id');
     }
 }

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('purchase_order_id');
             $table->foreignUuid('purchase_requisition_item_id');
+            $table->foreignUuid('purchase_return_index_id')->nullable();
             $table->foreignUuid('product_unit_id');
             $table->foreignUuid('product_id');
             $table->string('product_name');
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->bigInteger('quantity_total')->default(0);
             $table->bigInteger('quantity_detail')->default(0);
             $table->bigInteger('quantity_real')->default(0);
+            $table->bigInteger('quantity_return_accepted')->default(0);
             $table->decimal('price', 15, 2)->default(0);
             $table->decimal('hna', 15, 2)->default(0);
             $table->decimal('ppn', 15, 2)->default(0);

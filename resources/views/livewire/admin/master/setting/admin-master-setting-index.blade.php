@@ -1,5 +1,5 @@
 <div>
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Pengaturan</h1>
@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    <div class="mb-6">
+    <div class="mb-4">
         <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($tabs as $tab)
@@ -295,6 +295,37 @@
                         @error('client_secret')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
+                    </div>
+                </div>
+            @elseif ($currentTab === 'layanan')
+                <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th>Fitur</th>
+                                    <th>Fitur Bulanan</th>
+                                    <th>Durasi</th>
+                                    <th class="text-center">Lifetime</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($companyServices as $index => $companyService)
+                                    <tr>
+                                        <td class="center">{{ $index + 1 }}</td>
+                                        <td>{{ $companyService->service->name }}</td>
+                                        <td>{{ $companyService->serviceMonth->name }}</td>
+                                        <td>{{ $companyService->duration_days }}</td>
+                                        <td>{{ $companyService->is_lifetime ? 'Ya' : 'Tidak' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="{{ Auth::user()->company->is_main ? 9 : 8 }}" class="no-data">Tidak ada data</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             @endif

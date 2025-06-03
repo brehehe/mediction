@@ -4,13 +4,17 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Helpers\RoleHelper;
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
+use App\Models\User\UserCompanyRole;
+use App\Models\User\UserDetail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -69,5 +73,73 @@ class User extends Authenticatable
     public function patient()
     {
         return $this->hasOne(Patient::class, 'user_id','id');
+    }
+
+    public function companies()
+    {
+        return $this->belongsToMany(Company::class, 'company_user_role')
+                    ->withPivot('role_id')
+                    ->withTimestamps();
+    }
+
+    public function rolesInCompany($companyId)
+    {
+        return DB::table('company_user_role')
+                ->where('user_id', $this->id)
+                ->where('company_id', $companyId)
+                ->pluck('role_id');
+    }
+
+    public function hasCompanyRole($roles, $companyId): bool
+    {
+        // Biar fleksibel, bisa string atau array
+        $roles = is_array($roles) ? $roles : [$roles];
+
+        foreach ($roles as $role) {
+            if (RoleHelper::hasCompanyRole($this, $role, $companyId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function scopeCompanyChoice($query, $companyId)
+    {
+        return $query->whereHas('companyRoles', function ($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        });
+    }
+
+    public function scopeCompanyRole($query, $roleName, $companyId)
+    {
+        return $query->whereHas('companyRoles', function ($q) use ($roleName, $companyId) {
+            $q->whereHas('role', function ($qr) use ($roleName) {
+                $qr->where('name', $roleName);
+            })->where('company_id', $companyId);
+        });
+    }
+
+
+    public function companyRoles()
+    {
+        return $this->hasMany(UserCompanyRole::class);
+    }
+
+    public function userDetail()
+    {
+        return $this->hasOne(UserDetail::class, 'user_id', 'id');
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%")
+              ->orWhere('phone', 'like', "%{$search}%")
+              ->orWhereHas('userDetail', function ($qd) use ($search) {
+                  $qd->where('identity_card', 'like', "%{$search}%")
+                     ->orWhere('address', 'like', "%{$search}%");
+              });
+        });
     }
 }

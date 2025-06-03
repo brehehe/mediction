@@ -15,6 +15,11 @@ use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
+use App\Helpers\RoleHelper;
+use App\Models\Company\CompanyServiceMonth;
+use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\Role\RoleCompany;
+use App\Models\User\UserDetail;
 
 class CompanySeeder extends Seeder
 {
@@ -23,7 +28,6 @@ class CompanySeeder extends Seeder
      */
     public function run(): void
     {
-        //
         $roles = [
             ['name' => 'Super Admin'],
             ['name' => 'Dokter'],
@@ -35,9 +39,14 @@ class CompanySeeder extends Seeder
             ['name' => 'Medis'],
         ];
 
-        foreach ($roles as $role) {
-            Role::create($role);
+         foreach ($roles as $role) {
+            Role::create([
+                'name'        => $role['name'],
+                'guard_name'  => 'web',
+            ]);
         }
+
+        $serviceMonth = ServiceMonth::where('name', 'Lifetime')->first();
 
         $company_datas = [
             [
@@ -46,6 +55,7 @@ class CompanySeeder extends Seeder
                 'email'   => 'burningroommediction@gmail.com',
                 'phone'   => '08'.Factory::create()->numberBetween(100000000, 999999999),
                 'website' => 'https://burningroom.co.id',
+                'service_id'=> $serviceMonth->id,
 
                 'address'      => Factory::create()->streetAddress(),
                 'province'     => Factory::create()->state(),
@@ -64,7 +74,7 @@ class CompanySeeder extends Seeder
                 'is_central'  => true,
                 'is_main'     => true,
                 'is_lifetime' => true,
-                'expires_at'  => true ? null : now()->addDays($service->duration_days),
+                'expires_at'  => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
 
                 'roles'      => ['Super Admin', 'Pasien'],
                 'one_health' => [
@@ -72,26 +82,46 @@ class CompanySeeder extends Seeder
                     'client_id'       => config('app.one_health.client_id'),
                     'client_secret'   => config('app.one_health.client_secret'),
                 ],
-
-                'company_detail' => [
-                    'one_health_code'   => '1004946874',
-                    'facility_code'     => '35780100662',
-                    'organization_id'   => '100494687',
-                    'longitude'         => '112.75353',
-                    'latitude'          => '-7.31622',
-                    'province_code'     => '35',
-                    'city_code'         => '3578',
-                    'district_code'     => '357802',
-                    'sub_district_code' => null,
+                'branch' => 'Pusat',
+                'medicine_types' => [
+                    [
+                        'name'=>'Paten',
+                        'service_price' => 1000,
+                        'is_single' => true,
+                    ],
+                    [
+                        'name'=>'Puyer',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Capsule',
+                        'service_price' => 500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Syrup',
+                        'service_price' => 2000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Cream',
+                        'service_price' => 1500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Mix',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
                 ],
-                
-                'branch' => 'Pusat'
             ],
             [
                 'code'    => '2P5mpn',                                                     // Str::random(6)
                 'name'    => 'PRAKTIK SWASTA MANDIRI drg Pradipto Natryo Nugroho,Sp.KG',
                 'email'   => 'pradiptopradipto31@gmail.com',
                 'phone'   => '031123456',
+                'service_id'=> $serviceMonth->id,
                 'website' => null,
 
                 'address'      => "Jl. Raya Jemursari No.240A, Surabaya",
@@ -111,7 +141,7 @@ class CompanySeeder extends Seeder
                 'is_central'  => true,
                 'is_main'     => true,
                 'is_lifetime' => true,
-                'expires_at'  => true ? null : now()->addDays($service->duration_days),
+                'expires_at'  => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
 
                 'roles'  => ['Medis', 'Pasien'],
                 'one_health' => [
@@ -132,7 +162,39 @@ class CompanySeeder extends Seeder
                     'sub_district_code' => null,
                 ],
 
-                'branch' => 'Pusat'
+                'branch' => 'Pusat',
+                'medicine_types' => [
+                    [
+                        'name'=>'Paten',
+                        'service_price' => 1000,
+                        'is_single' => true,
+                    ],
+                    [
+                        'name'=>'Puyer',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Capsule',
+                        'service_price' => 500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Syrup',
+                        'service_price' => 2000,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Cream',
+                        'service_price' => 1500,
+                        'is_single' => false,
+                    ],
+                    [
+                        'name'=>'Mix',
+                        'service_price' => 1000,
+                        'is_single' => false,
+                    ],
+                ],
             ]
         ];
 
@@ -160,12 +222,23 @@ class CompanySeeder extends Seeder
                 'is_active'   => $company_data['is_active'],
                 'is_central'  => $company_data['is_central'],
                 'is_main'     => $company_data['is_main'],
-                'is_lifetime' => $company_data['is_lifetime'],
+                'is_lifetime' => $serviceMonth->is_lifetime,
                 'expires_at'  => $company_data['expires_at'],
+                'service_id' => $company_data['service_id'],
+                'start_date' => now(),
+                'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
             ]);
 
+            $roles = Role::get();
+
+            foreach ($roles as $role) {
+                RoleCompany::create([
+                    'role_id'    => $role->uuid,
+                    'company_id' => $company->id,
+                ]);
+            }
+
             $user = User::create([
-                'company_id'        => $company->id,
                 'name'              => $company->pic_name,
                 'email'             => $company->email_company,
                 'username'          => strtolower(str_replace(' ', '', $company->pic_name)),
@@ -173,7 +246,35 @@ class CompanySeeder extends Seeder
                 'email_verified_at' => now(),
             ]);
 
-            $user->assignRole($company_data['roles']);
+            UserDetail::create([
+                'user_id' => $user->id,
+                'administrative_gender'=>AdministrativeGender::first()->code,
+                'address' => $company->address,
+                'status' => 'active',
+            ]);
+
+            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id,null, true, true);
+
+            // 1. Buat user baru
+            $dokter = User::create([
+                'name'              => 'Dokter ' . $company->name,
+                'email'             => 'dokter.' . strtolower(str_replace(' ', '', $company->name)) . '@example.com',
+                'username'          => 'dokter' . strtolower(str_replace(' ', '', $company->name)),
+                'password'          => bcrypt('12345678'), // Default password, sebaiknya diganti nanti
+                'email_verified_at' => now(),
+            ]);
+
+            // 2. Detail user dokter
+            UserDetail::create([
+                'user_id' => $dokter->id,
+                'administrative_gender' => AdministrativeGender::first()->code,
+                'address' => $company->address,
+                'status' => 'active',
+            ]);
+
+            // 3. Assign role Dokter ke user tersebut
+            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id,null, false, true);
+
 
             if (isset($company_data['one_health']['organization_id'])) {
                 $company->oneHealthy()->create([
@@ -203,6 +304,41 @@ class CompanySeeder extends Seeder
                 'company_id' => $company->id,
                 'name'       => $company_data['branch'],
             ]);
+
+            foreach ($company_data['medicine_types'] as $medicine_type) {
+                $company->medicineTypes()->create([
+                    'name' => $medicine_type['name'],
+                    'service_price' => $medicine_type['service_price'],
+                    'is_single' => $medicine_type['is_single'],
+                ]);
+            }
+
+            $companyService = CompanyService::create([
+                'company_id'      => $company->id,
+                'service_month_id'=> $company_data['service_id'],
+                'start_date'      => now(),
+                'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+                'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                'is_lifetime'     => $serviceMonth->is_lifetime,
+            ]);
+
+            $serviceMonthDetails = ServiceMonth::where('id', $company_data['service_id'])
+                ->with('serviceMonthDetails')
+                ->first()
+                ->serviceMonthDetails;
+
+            foreach ($serviceMonthDetails as $detail) {
+                CompanyServiceMonth::create([
+                    'company_id'=> $company->id,
+                    'company_service_id' => $companyService->id,
+                    'service_month_id' => $detail->id,
+                    'start_date'       => now(),
+                    'duration_days'    => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+                    'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                    'is_lifetime'      => $serviceMonth->is_lifetime,
+                    'order'            => 0,
+                ]);
+            }
         }
     }
 }

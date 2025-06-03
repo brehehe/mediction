@@ -199,4 +199,11 @@ document.addEventListener('DOMContentLoaded', function () {
         el.setAttribute('autocomplete', 'off');
     });
 });
-  
+
+document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('sidebar-menu');
+    const activeMenu = sidebar.querySelector('.active-menu'); // pakai class, bukan id
+    if (sidebar && activeMenu) {
+        sidebar.scrollTop = activeMenu.offsetTop - 100; // scroll ke menu aktif
+    }
+});
