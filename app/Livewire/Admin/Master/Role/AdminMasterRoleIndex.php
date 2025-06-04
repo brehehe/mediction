@@ -11,33 +11,50 @@ use Livewire\WithPagination;
 class AdminMasterRoleIndex extends Component
 {
     use WithPagination;
+    protected $paginationTheme = 'bootstrap'; // atau 'tailwind' sesuai UI
+
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1],
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
     public $search = '';
     public $data_id;
     public $name;
 
-    public function openModal() {
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSearch()
+    {
+        $this->perPage();
+    }
+
+    public function openModal()
+    {
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
         $this->reset(['data_id', 'name']);
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $role = RoleCompany::findOrFail($id);
         $this->data_id = $role->id;
         $this->name = $role->role->name;
         $this->openModal();
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required|string|max:255',
         ]);
@@ -53,8 +70,8 @@ class AdminMasterRoleIndex extends Component
         }
 
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
-                ->where('company_id', auth()->user()->company_id)
-                ->first();
+            ->where('company_id', auth()->user()->company_id)
+            ->first();
 
         if ($roleCompany) {
             if (!$this->data_id) {
@@ -96,10 +113,10 @@ class AdminMasterRoleIndex extends Component
             ->search($this->search)
             ->orderBy('order', 'asc');
 
-        return view('livewire.admin.master.role.admin-master-role-index',[
+        return view('livewire.admin.master.role.admin-master-role-index', [
             'roles' => $roleCompany->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }
