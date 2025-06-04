@@ -131,13 +131,15 @@ class AdminSalePosDetailIndex extends Component
                 $transactionItem->save();
             } else {
 
-                if ($product->is_narcotic || !$this->user_asign_narcotic_id) {
-                    $this->is_narcotic = true;
-                    $this->product_id = $product->id;
-                    $this->product_name = $product->name;
+                if ($product->is_narcotic) {
+                    if (!$this->user_asign_narcotic_id) {
+                        $this->is_narcotic = true;
+                        $this->product_id = $product->id;
+                        $this->product_name = $product->name;
 
-                    $this->dispatch('close-modal', ['id' => 'modalProduct']);
-                    return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+                        $this->dispatch('close-modal', ['id' => 'modalProduct']);
+                        return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+                    }
                 }
 
                 TransactionDetail::create([

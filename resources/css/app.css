@@ -943,10 +943,6 @@ body {
     border-bottom: 1px solid #e5e7eb;
 }
 
-.table th.left {
-    text-align: left;
-}
-
 .table th.right {
     text-align: right;
 }

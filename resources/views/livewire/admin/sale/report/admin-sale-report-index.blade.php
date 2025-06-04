@@ -34,6 +34,7 @@
                         <th class="w-1 center">No</th>
                         <th>Kode</th>
                         <th>Pelanggan</th>
+                        <th>Tipe</th>
                         <th>Sub Total</th>
                         <th>Diskon</th>
                         <th>Grand Total</th>
@@ -46,6 +47,7 @@
                             <td class="center">{{ $transactions->firstItem() + $index }}</td>
                             <td>{{ $transaction->code ?? '-' }}</td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
+                            <td>{{ Str::title(Str::replace('-', ' ', $transaction->type)) }}</td>
                             <td>Rp @number($transaction->sub_total_price)</td>
                             <td>Rp @number($transaction->discount_value)</td>
                             <td>Rp @number($transaction->grand_total_price)</td>

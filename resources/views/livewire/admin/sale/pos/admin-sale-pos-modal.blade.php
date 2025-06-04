@@ -37,7 +37,7 @@
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Tipe Customer <span class="text-red-600">*</span></label>
-                <select wire:model.lazy='type_customer' class="mt-1 form-control">
+                <select wire:model.lazy='type_customer' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                     <option value="">Pilih Pelanggan</option>
                     <option value="umum">Umum</option>
                     <option value="new">Baru</option>
@@ -51,7 +51,7 @@
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Pilih Pasien <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             {{-- plugins: ['clear_button'], --}}
@@ -73,21 +73,21 @@
                 <div class="grid grid-cols-3 gap-4">
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Nama <span class="text-red-600">*</span></label>
-                        <input type="text" wire:model.lazy='patient_name' placeholder="Nama Pasien" class="mt-1 form-control">
+                        <input type="text" wire:model.lazy='patient_name' placeholder="Nama Pasien" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         @error('patient_name')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">No. Telepon <span class="text-red-600">*</span></label>
-                        <input type="number" wire:model.lazy='patient_phone' placeholder="No. Telepon Pasien" class="mt-1 form-control">
+                        <input type="number" wire:model.lazy='patient_phone' placeholder="No. Telepon Pasien" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         @error('patient_phone')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Gender</label>
-                        <select wire:model.lazy='patient_gender' class="mt-1 form-control">
+                        <select wire:model.lazy='patient_gender' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             <option value="">Pilih Gender</option>
                             @foreach ($genders as $gender)
                                 <option value="{{ $gender['code'] }}">{{ $gender['display'] }}</option>
@@ -99,7 +99,7 @@
                     </div>
                     <div class="mb-4 md:col-span-3">
                         <label class="block text-sm font-medium text-gray-700">Alamat <span class="text-red-600">*</span></label>
-                        <textarea wire:model.lazy='patient_address' placeholder="Alamat Pasien" class="mt-1 form-control"></textarea>
+                        <textarea wire:model.lazy='patient_address' placeholder="Alamat Pasien" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
                         @error('patient_address')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -108,7 +108,7 @@
             @elseif ($type_customer == 'umum')
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Nama <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model.lazy='patient_name' placeholder="Umum" disabled class="mt-1 form-control">
+                    <input type="text" wire:model.lazy='patient_name' placeholder="Umum" disabled class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                     @error('patient_name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -118,14 +118,14 @@
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Nomor Resep <span class="text-red-600">*</span></label>
-                        <input type="text" wire:model.lazy='number_recipe' placeholder="Nomor Resep" class="mt-1 form-control">
+                        <input type="text" wire:model.lazy='number_recipe' placeholder="Nomor Resep" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         @error('number_recipe')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
-                        <select wire:model.lazy='type_doctor' class="mt-1 form-control" style="height: 38px">
+                        <select wire:model.lazy='type_doctor' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
                             <option value="">Pilih Dokter</option>
                             <option value="old">Lama</option>
                             <option value="new">Baru</option>
@@ -139,7 +139,7 @@
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Pilih Dokter <span class="text-red-600">*</span></label>
                         <div wire:key="select-{{ rand() }}">
-                            <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 {{-- plugins: ['clear_button'], --}}
@@ -161,28 +161,28 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700">Nama Dokter <span class="text-red-600">*</span></label>
-                            <input type="text" wire:model.lazy='name_doctor' placeholder="Nama Dokter" class="mt-1 form-control">
+                            <input type="text" wire:model.lazy='name_doctor' placeholder="Nama Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             @error('name_doctor')
                                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700">Spesialis</label>
-                            <input type="text" wire:model.lazy='specialization' placeholder="Spesialis Dokter" class="mt-1 form-control">
+                            <input type="text" wire:model.lazy='specialization' placeholder="Spesialis Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             @error('specialization')
                                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700">Rumah Sakit / Klinik</label>
-                            <input type="text" wire:model.lazy='hospital' placeholder="Rumah Sakit / Klinik Dokter" class="mt-1 form-control">
+                            <input type="text" wire:model.lazy='hospital' placeholder="Rumah Sakit / Klinik Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             @error('hospital')
                                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700">Internal / External <span class="text-red-600">*</span></label>
-                            <select wire:model.lazy='type_location' class="mt-1 form-control" style="height: 38px">
+                            <select wire:model.lazy='type_location' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
                                 <option value="">Pilih Tipe</option>
                                 <option value="internal">Internal</option>
                                 <option value="external">External</option>
@@ -197,7 +197,7 @@
             <!-- Notes -->
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Catatan</label>
-                <textarea rows="3" placeholder="Tambahkan catatan jika diperlukan" class="mt-1 form-control"></textarea>
+                <textarea rows="3" placeholder="Tambahkan catatan jika diperlukan" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
             </div>
         </div>
 

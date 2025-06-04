@@ -159,13 +159,15 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
         }
 
-        if ($product->is_narcotic || !$this->user_asign_narcotic_id) {
-            $this->is_narcotic = true;
-            $this->product_id = $product->id;
-            $this->product_name = $product->name;
+        if ($product->is_narcotic) {
+            if (!$this->user_asign_narcotic_id) {
+                $this->is_narcotic = true;
+                $this->product_id = $product->id;
+                $this->product_name = $product->name;
 
-            $this->dispatch('close-modal', ['id' => 'modalProduct']);
-            return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+                $this->dispatch('close-modal', ['id' => 'modalProduct']);
+                return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+            }
         }
 
         // Get or create transaction recipe
@@ -642,144 +644,150 @@ class AdminSalePosRecipeIndex extends Component
         return redirect()->route('user.sale.pos');
     }
 
-  public function saveSuccessTransaction()
-    {
-        try {
-            // Validasi awal
-            $transaction = Transaction::with('transactionDetails')->find($this->transaction_id);
+    public function saveSuccessTransaction()
+        {
+            try {
+                // Validasi awal
+                $transaction = Transaction::with('transactionDetails')->find($this->transaction_id);
 
-            if (!$transaction) {
-                return $this->errorResponse('Transaksi tidak ditemukan.');
+                if (!$transaction) {
+                    return $this->errorResponse('Transaksi tidak ditemukan.');
+                }
+
+                if ($transaction->transactionDetails->count() <= 0) {
+                    return $this->errorResponse('Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+                }
+
+                if ((float) $transaction->remaining_bill > 0) {
+                    return $this->errorResponse('Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+                }
+
+                DB::beginTransaction();
+
+                $this->processTransactionDetails($transaction);
+
+                $transaction->update(['status' => 'completed']);
+
+                DB::commit();
+
+                AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+
+                sleep(2); // Delay untuk memastikan transaksi tersimpan sebelum redirect
+
+                return redirect()->route('user.sale.pos');
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return $this->handleError($e);
             }
-
-            if ($transaction->transactionDetails->count() <= 0) {
-                return $this->errorResponse('Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-            }
-
-            if ((float) $transaction->remaining_bill > 0) {
-                return $this->errorResponse('Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-            }
-
-            DB::beginTransaction();
-
-            $this->processTransactionDetails($transaction);
-
-            $transaction->update(['status' => 'completed']);
-
-            DB::commit();
-
-            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
-            return redirect()->route('user.sale.pos');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return $this->handleError($e);
-        }
-    }
-
-    private function processTransactionDetails($transaction)
-    {
-        $productService = new ProductService();
-        $companyId = Auth::user()->company_id;
-        $branch = Branch::where('company_id', $companyId)->firstOrFail();
-
-        foreach ($this->transaction_details as $transactionDetailData) {
-            $this->processRecipeLevel($transaction, $transactionDetailData, $productService, $companyId, $branch->id);
-            $this->processDetailLevel($transaction, $transactionDetailData, $productService, $companyId, $branch->id);
-        }
-    }
-
-    private function processRecipeLevel($transaction, $data, $productService, $companyId, $branchId)
-    {
-        $transactionRecipe = TransactionRecipe::findOrFail($data['id']);
-        $product = Product::findOrFail($data['product_id']);
-
-        $productPrice = ProductPrice::where('product_id', $product->id)
-            ->where('company_id', $companyId)
-            ->where('branch_id', $branchId)
-            ->first();
-
-        $hppPrice = $productPrice ? $productPrice->hpp_average : 0;
-        $quantity = $data['quantity'];
-        $sellingPrice = $data['price'];
-
-        $transactionRecipe->update([
-            'price_hpp' => $hppPrice,
-            'sub_total_price_hpp' => $hppPrice * $quantity
-        ]);
-
-        $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
-
-        $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, $data['id'], null);
-    }
-
-    private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
-    {
-        if (!isset($data['details']) || !is_array($data['details'])) {
-            return;
         }
 
-        foreach ($data['details'] as $detailData) {
-            $transactionDetail = TransactionDetail::findOrFail($detailData['id']);
-            $productRecipe = Product::findOrFail($detailData['product_id']);
+        private function processTransactionDetails($transaction)
+        {
+            $productService = new ProductService();
+            $companyId = Auth::user()->company_id;
+            $branch = Branch::where('company_id', $companyId)->firstOrFail();
 
-            $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
+            foreach ($this->transaction_details as $transactionDetailData) {
+                $this->processRecipeLevel($transaction, $transactionDetailData, $productService, $companyId, $branch->id);
+                $this->processDetailLevel($transaction, $transactionDetailData, $productService, $companyId, $branch->id);
+            }
+        }
+
+        private function processRecipeLevel($transaction, $data, $productService, $companyId, $branchId)
+        {
+            $transactionRecipe = TransactionRecipe::findOrFail($data['id']);
+            $product = Product::findOrFail($data['product_id']);
+
+            $productPrice = ProductPrice::where('product_id', $product->id)
                 ->where('company_id', $companyId)
                 ->where('branch_id', $branchId)
                 ->first();
 
-            $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
-            $quantity = $detailData['quantity'];
-            $sellingPrice = $detailData['price'];
+            $hppPrice = $productPrice ? $productPrice->hpp_average : 0;
+            $quantity = $data['quantity'];
+            $sellingPrice = $data['price'];
 
-            $transactionDetail->update([
+            $transactionRecipe->update([
                 'price_hpp' => $hppPrice,
                 'sub_total_price_hpp' => $hppPrice * $quantity
             ]);
 
-            $this->createTransactionProduct($transaction, $detailData, $productRecipe, $hppPrice, $quantity, $sellingPrice);
+            $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
 
-            $productService->createProductDecrement($productRecipe->id, $quantity, null, null, $sellingPrice, null, null, $detailData['id'], null, null);
+            $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, $data['id'], null);
         }
-    }
 
-    private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)
-    {
-        $profit = ($sellingPrice - $hppPrice) * $quantity;
-        $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
+        private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
+        {
+            if (!isset($data['details']) || !is_array($data['details'])) {
+                return;
+            }
 
-        TransactionProduct::create([
-            'transaction_id' => $transaction->id,
-            'transaction_detail_id' => $data['id'],
-            'product_id' => $product->id,
-            'product_name' => $product->name,
-            'quantity' => $quantity,
-            'price' => $sellingPrice,
-            'total' => $data['sub_total_price'],
-            'hpp_average' => $hppPrice,
-            'hpp_total' => $hppPrice * $quantity,
-            'profit' => $profit,
-            'margin' => $margin,
-        ]);
-    }
+            foreach ($data['details'] as $detailData) {
+                $transactionDetail = TransactionDetail::findOrFail($detailData['id']);
+                $productRecipe = Product::findOrFail($detailData['product_id']);
 
-    private function errorResponse($message)
-    {
-        AlertHelper::error('Gagal', $message);
-        return redirect()->route('user.sale.pos');
-    }
+                $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->first();
 
-    private function handleError(\Exception $e)
-    {
-        Log::error('Error dalam saveSuccessTransaction: ' . $e->getMessage(), [
-            'transaction_id' => $this->transaction_id,
-            'user_id' => Auth::id(),
-            'trace' => $e->getTraceAsString()
-        ]);
+                $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
+                $quantity = $detailData['quantity'];
+                $sellingPrice = $detailData['price'];
 
-        AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
-        return redirect()->route('user.sale.pos');
-    }
+                $transactionDetail->update([
+                    'price_hpp' => $hppPrice,
+                    'sub_total_price_hpp' => $hppPrice * $quantity
+                ]);
+
+                $this->createTransactionProduct($transaction, $detailData, $productRecipe, $hppPrice, $quantity, $sellingPrice);
+
+                $productService->createProductDecrement($productRecipe->id, $quantity, null, null, $sellingPrice, null, null, $detailData['id'], null, null);
+            }
+        }
+
+        private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)
+        {
+            $profit = ($sellingPrice - $hppPrice) * $quantity;
+            $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
+
+            // Batasi margin maksimal/minimal
+            $margin = max(min($margin, 100), -100); // contoh membatasi antara -100% sampai 100%
+
+
+            TransactionProduct::create([
+                'transaction_id' => $transaction->id,
+                'transaction_detail_id' => $data['id'],
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'quantity' => $quantity,
+                'price' => $sellingPrice,
+                'total' => $data['sub_total_price'],
+                'hpp_average' => $hppPrice,
+                'hpp_total' => $hppPrice * $quantity,
+                'profit' => $profit,
+                'margin' => $margin,
+            ]);
+        }
+
+        private function errorResponse($message)
+        {
+            return AlertHelper::error('Gagal', $message);
+        }
+
+        private function handleError(\Exception $e)
+        {
+            Log::error('Error dalam saveSuccessTransaction: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'user_id' => Auth::id(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
+            return redirect()->route('user.sale.pos');
+        }
 
     public function updateTotal()
     {

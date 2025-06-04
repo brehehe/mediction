@@ -41,9 +41,10 @@ class AdminSaleReportIndex extends Component
     public function render()
     {
         $transaction = Transaction::search($this->search)
-        ->select('id','code','branch_id','company_id','patient_name','sub_total_price','discount_value','grand_total_price')
+        ->select('id','code','branch_id','company_id','patient_name','sub_total_price','discount_value','grand_total_price','type','status')
             ->where('company_id', auth()->user()->company_id)
             ->with(['branch:id,name', 'company:id,name'])
+            ->where('status','completed')
             ->orderBy('order', 'desc');
 
         return view('livewire.admin.sale.report.admin-sale-report-index',[

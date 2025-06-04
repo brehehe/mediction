@@ -29,4 +29,44 @@
             </div>
         </div>
     </div>
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>Produk </th>
+                        <th>Harga</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($transaction->transactionDetails as $item)
+                        <tr>
+                            <td class="center">{{ $loop->iteration }}</td>
+                            <td>{{ $item->product->name }}</td>
+                            <td>Rp {{ number_format($item->price, 0, ',', '.') }}</td>
+                            <td>{{ $item->quantity }}</td>
+                            <td>Rp {{ number_format($item->sub_total_price, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="right font-bold">Sub Total</th>
+                        <th class="font-bold">Rp {{ number_format($transaction->sub_total_price, 0, ',', '.') }}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4" class="right font-bold">Diskon</th>
+                        <th class="font-bold">Rp {{ number_format($transaction->discount_value, 0, ',', '.') }}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4" class="right font-bold">Grand Total</th>
+                        <th class="font-bold">Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
