@@ -17,7 +17,9 @@ use App\Models\User;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Illuminate\Support\Str;
@@ -134,6 +136,7 @@ class AdminSalePosDetailIndex extends Component
                     $this->product_id = $product->id;
                     $this->product_name = $product->name;
 
+                    $this->dispatch('close-modal', ['id' => 'modalProduct']);
                     return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
                 }
 
@@ -150,7 +153,7 @@ class AdminSalePosDetailIndex extends Component
 
             $this->details();
             $this->updateTotal();
-            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id','product_id', 'product_name');
+            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id','product_id', 'product_name','username_or_email', 'password');
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
@@ -160,7 +163,7 @@ class AdminSalePosDetailIndex extends Component
 
     public function closeModalNarcotic()
     {
-        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name');
+        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name','search_sku','username_or_email', 'password');
         $this->dispatch('close-modal', ['id' => 'modalNarcotic']);
         if ($this->barcode) {
             $this->openModal();
@@ -177,34 +180,42 @@ class AdminSalePosDetailIndex extends Component
         ]);
 
         $user = User::where(function ($query) {
-                $query->where('username', $this->username_or_email)
-                    ->orWhere('email', $this->username_or_email);
-            })
-            ->first();
+        $query->where('username', $this->username_or_email)
+                ->orWhere('email', $this->username_or_email);
+        })
+        ->whereHas('companyRoles', function ($q) use ($company) {
+            $q->where('company_id', $company->id);
+        })
+        ->first();
 
-        if (! $user) {
-            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        if (!$user) {
+            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan atau tidak memiliki akses ke perusahaan ini.');
         }
 
-        $password = Hash::make($this->password);
-
-        $user = User::where('id', $user->id)
-            ->where('password', $password)
-            ->first();
-
-        if (! $user) {
+        // Check password
+        if (!Hash::check($this->password, $user->password)) {
             return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
         }
 
-        $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
+        // Check apakah user adalah head di company ini
+        $isHead = $user->companyRoles()
+            ->where('company_id', $company->id)
+            ->where('is_head', true)
+            ->exists();
 
-        if (! $userRoleCompany) {
-            AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
+
+        if ($isHead) {
+            $this->user_asign_narcotic_id = $user->id;
+            $this->choiceProductChange();
+
+            $this->reset('barcode');
+
+            $this->closeModalNarcotic();
+        } else {
+            AlertHelper::error('Akses Ditolak', 'Anda Bukan Supervisor.');
 
             return;
         }
-
-        $userRoleCompany = $userRoleCompany->compa;
     }
 
     public function updatedTransactionDetails() {
@@ -358,63 +369,144 @@ class AdminSalePosDetailIndex extends Component
         }
     }
 
-    public function saveSuccessTransaction() {
-        $transaction = Transaction::find($this->transaction_id);
+    public function saveSuccessTransaction()
+    {
+        try {
+            // Validasi awal di luar transaksi
+            $transaction = Transaction::find($this->transaction_id);
 
-        if ($transaction->transactionDetails()->count() <= 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-        }
-
-        if ((float) $transaction->remaining_bill > 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        }
-
-        if ($transaction) {
-
-            $productService = new ProductService();
-            foreach ($this->transaction_details as $transactionDetail) {
-                $transactionDetail = TransactionDetail::find($transactionDetail['id']);
-                $product = Product::find($transactionDetail['product_id']);
-
-                $productPriceRecipe = ProductPrice::where('product_id', $product->id)
-                    ->where('company_id', Auth::user()->company_id)
-                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
-                    ->first();
-
-                $transactionDetail->price_hpp = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
-                $transactionDetail->sub_total_price_hpp = $transactionDetail->price_hpp * $transactionDetail['quantity'];
-
-                $profit = ($transactionDetail['price'] - $transactionDetail->price_hpp) * $transactionDetail['quantity'];
-
-                $margin = (($transactionDetail['price'] - $transactionDetail->price_hpp) / $transactionDetail['price']) * 100;
-
-                TransactionProduct::create([
-                    'transaction_id' => $transaction->id,
-                    'transaction_detail_id' => $transactionDetail['id'],
-                    'product_id' => $transactionDetail['product_id'],
-                    'product_name' => $product->name,
-                    'quantity' => $transactionDetail['quantity'],
-                    'price' => $transactionDetail['price'],
-                    'total' => $transactionDetail['sub_total_price'],
-                    'hpp_average' => $transactionDetail->price_hpp,
-                    'hpp_total' => $transactionDetail->price_hpp * $transactionDetail['quantity'],
-                    'profit' => $profit,
-                    'margin'=>$margin,
-                ]);
-
-                $transactionDetail->save();
-
-                $productService->createProductDecrement($product->id, $transactionDetail['quantity'], null, null, $transactionDetail['price'], null, null, $transactionDetail['id'], null, null);
+            if (!$transaction) {
+                return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
 
-            $transaction->status = 'completed';
-            $transaction->save();
+            if ($transaction->transactionDetails()->count() <= 0) {
+                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+            }
 
-            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+            if ((float) $transaction->remaining_bill > 0) {
+                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+            }
+
+            // Mulai database transaction
+            DB::beginTransaction();
+
+            $productService = new ProductService();
+            $companyId = Auth::user()->company_id;
+            $branchId = Branch::where('company_id', $companyId)->first()?->id;
+
+            if (!$branchId) {
+                throw new \Exception('Branch tidak ditemukan untuk perusahaan ini.');
+            }
+
+            foreach ($this->transaction_details as $transactionDetailData) {
+                // Ambil transaction detail dengan relasi
+                $transactionDetail = TransactionDetail::with('product')
+                    ->find($transactionDetailData['id']);
+
+                if (!$transactionDetail) {
+                    throw new \Exception("Transaction detail dengan ID {$transactionDetailData['id']} tidak ditemukan.");
+                }
+
+                $product = $transactionDetail->product;
+                if (!$product) {
+                    throw new \Exception("Product dengan ID {$transactionDetail->product_id} tidak ditemukan.");
+                }
+
+                // Ambil product price recipe
+                $productPriceRecipe = ProductPrice::where('product_id', $product->id)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->first();
+
+                $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
+                $quantity = $transactionDetailData['quantity'];
+                $sellingPrice = $transactionDetailData['price'];
+
+                // Update transaction detail
+                $transactionDetail->update([
+                    'price_hpp' => $hppPrice,
+                    'sub_total_price_hpp' => $hppPrice * $quantity
+                ]);
+
+                // Hitung profit dan margin
+                $profit = ($sellingPrice - $hppPrice) * $quantity;
+                $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
+
+                // Create transaction product
+                TransactionProduct::create([
+                    'transaction_id' => $transaction->id,
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'quantity' => $quantity,
+                    'price' => $sellingPrice,
+                    'total' => $transactionDetailData['sub_total_price'],
+                    'hpp_average' => $hppPrice,
+                    'hpp_total' => $hppPrice * $quantity,
+                    'profit' => $profit,
+                    'margin' => $margin,
+                ]);
+
+                // Create product decrement
+                $productService->createProductDecrement(
+                    $product->id,
+                    $quantity,
+                    null,
+                    null,
+                    $sellingPrice,
+                    null,
+                    null,
+                    $transactionDetail->id,
+                    null,
+                    null
+                );
+            }
+
+            // Update transaction status
+            $transaction->update(['status' => 'completed']);
+
+            DB::commit();
+
+            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan.');
+
+            sleep(2); // Delay untuk memastikan alert tampil sebelum redirect
+
             return redirect()->route('user.sale.pos');
-        } else {
-            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
-            return redirect()->route('user.sale.pos');
+
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            DB::rollBack();
+            Log::error('Model tidak ditemukan: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'user_id' => Auth::id()
+            ]);
+            return AlertHelper::error('Gagal', 'Data yang diperlukan tidak ditemukan.');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+            Log::error('Database error: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'user_id' => Auth::id(),
+                'sql' => $e->getSql()
+            ]);
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan database. Silakan coba lagi.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Transaction error: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'user_id' => Auth::id(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::critical('Critical error in saveSuccessTransaction: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'user_id' => Auth::id(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan sistem. Silakan hubungi administrator.');
         }
     }
 

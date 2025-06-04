@@ -17,10 +17,12 @@ use App\Helpers\AlertHelper;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\User;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Session;
@@ -38,7 +40,7 @@ class AdminSalePosRecipeIndex extends Component
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type, $medicine_types = [], $supporting_products = [];
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
-    public $transaction_recipe_id;
+    public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password;
 
     public function mount()
     {
@@ -157,6 +159,15 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
         }
 
+        if ($product->is_narcotic || !$this->user_asign_narcotic_id) {
+            $this->is_narcotic = true;
+            $this->product_id = $product->id;
+            $this->product_name = $product->name;
+
+            $this->dispatch('close-modal', ['id' => 'modalProduct']);
+            return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+        }
+
         // Get or create transaction recipe
         $transactionRecipe = $this->transaction_recipe_id
             ? TransactionRecipe::find($this->transaction_recipe_id)
@@ -183,6 +194,62 @@ class AdminSalePosRecipeIndex extends Component
         $this->closeModal();
 
         return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
+    }
+
+     public function closeModalNarcotic()
+    {
+        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name','search_sku','username_or_email', 'password');
+        $this->dispatch('close-modal', ['id' => 'modalNarcotic']);
+        if ($this->barcode) {
+            $this->openModal();
+            $this->reset('barcode');
+        }
+    }
+
+    public function submitNarcotic() {
+        $company = Company::find(Auth::user()->company_id);
+
+        $this->validate([
+            'username_or_email' => 'required',
+            'password' => 'required',
+        ]);
+
+        $user = User::where(function ($query) {
+        $query->where('username', $this->username_or_email)
+                ->orWhere('email', $this->username_or_email);
+        })
+        ->whereHas('companyRoles', function ($q) use ($company) {
+            $q->where('company_id', $company->id);
+        })
+        ->first();
+
+        if (!$user) {
+            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan atau tidak memiliki akses ke perusahaan ini.');
+        }
+
+        // Check password
+        if (!Hash::check($this->password, $user->password)) {
+            return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        }
+
+        // Check apakah user adalah head di company ini
+        $isHead = $user->companyRoles()
+            ->where('company_id', $company->id)
+            ->where('is_head', true)
+            ->exists();
+
+        if ($isHead) {
+            $this->user_asign_narcotic_id = $user->id;
+            $this->choiceProductChange();
+
+            $this->reset('barcode');
+
+            $this->closeModalNarcotic();
+        } else {
+            AlertHelper::error('Akses Ditolak', 'Anda Bukan Supervisor.');
+
+            return;
+        }
     }
 
     public function details() {
@@ -870,6 +937,7 @@ class AdminSalePosRecipeIndex extends Component
     public function getProduct($product_id) {
         $product = Product::find($product_id);
         $this->search_sku = $product->sku_number;
+        $this->barcode = true;
         $this->choiceProductChange();
     }
 

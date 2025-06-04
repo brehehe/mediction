@@ -53,10 +53,7 @@
                         <th>Deskripsi</th>
                         <th>Normal</th>
                         <th>Resep</th>
-                        <th>+ Harga</th>
-                        @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif
+                        {{-- <th>+ Harga</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -68,10 +65,7 @@
                             <td>{{ $product->description ?? '-' }}</td>
                             <td>{{ $product->normal }} %</td>
                             <td>{{ $product->recipe }} %</td>
-                            <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $product->company->name }}</td>
-                            @endif
+                            {{-- <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $product->id }}')">
