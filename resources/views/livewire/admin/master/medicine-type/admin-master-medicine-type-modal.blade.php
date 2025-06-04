@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Jenis Resep <span class="text-red-600">*</span></label>
-                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
@@ -25,10 +25,10 @@
             <div class="mb-4">
                 <label for="service_price" class="block text-sm font-medium text-gray-700">Jasa 1 <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-700 text-sm">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="service_price" wire:model.defer="service_price" placeholder="XXXXXXXXX" class="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500">
+                    <input type="text" onkeyup="convertToRupiah(this);" id="service_price" wire:model.live="service_price" class="form-control rounded-l-none" placeholder="XXXXXXXXX" />
                 </div>
                 @error('service_price')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

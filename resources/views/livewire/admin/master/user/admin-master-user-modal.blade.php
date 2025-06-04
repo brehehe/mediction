@@ -18,35 +18,35 @@
             <div class="grid grid-cols-2 gap-4 mb-4">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama User <span class="text-red-600">*</span></label>
-                    <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
                     <label for="username" class="block text-sm font-medium text-gray-700">Username <span class="text-red-600">*</span></label>
-                    <input id="username" type="name" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="username" type="name" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('username')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
-                    <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                     @error('email')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span class="text-red-600">*</span></label>
-                    <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 form-control">
                     @error('phone')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="md:col-span-2 mb-4">
                     <label for="address" class="block text-sm font-medium text-gray-700">Alamat <span class="text-red-600">*</span></label>
-                    <textarea id="address" wire:model.defer="address" placeholder="Contoh : Jl. Raya No. 123" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <textarea id="address" wire:model.defer="address" placeholder="Contoh : Jl. Raya No. 123" class="mt-1 form-control"></textarea>
                     @error('address')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -102,11 +102,11 @@
                 @endif
                 <div class="mb-4">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
-                    <input id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
-                    <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model='blood_group'>
+                    <select class="mt-1 form-control" wire:model='blood_group'>
                         <option value="">Pilih Golongan Darah</option>
                         <option value="A">A</option>
                         <option value="B">B</option>
@@ -117,7 +117,7 @@
                 </div>
                 <div class="mb-4">
                     <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender <span class="text-red-600">*</span></label>
-                    <select id="administrative_gender" wire:model.defer="administrative_gender" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select id="administrative_gender" wire:model.defer="administrative_gender" class="mt-1 form-control">
                         <option value="">Pilih Gender</option>
                         @foreach ($administrativeGenderDetails as $administrativeGenderDetail)
                             <option value="{{ $administrativeGenderDetail['code'] }}">{{ $administrativeGenderDetail['display'] }}</option>
@@ -129,7 +129,7 @@
                 </div>
                 <div class="mb-4">
                     <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Perkawinan</label>
-                    <select id="marital_status" wire:model.defer="marital_status" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select id="marital_status" wire:model.defer="marital_status" class="mt-1 form-control">
                         <option value="">Pilih Status Perkawinan</option>
                         @foreach ($maritalStatusDetails as $maritalStatusDetail)
                             <option value="{{ $maritalStatusDetail['code'] }}">{{ $maritalStatusDetail['display_ind'] }}</option>
@@ -138,21 +138,21 @@
                 </div>
                 <div class="mb-4">
                     <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir <span class="text-red-600">*</span></label>
-                    <input id="birth_date" type="date" wire:model.defer="birth_date" placeholder="Contoh : Jakarta" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="birth_date" type="date" wire:model.defer="birth_date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('birth_date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
                     <label for="deceased_date" class="block text-sm font-medium text-gray-700">Tanggal Kematian</label>
-                    <input id="deceased_date" type="date" wire:model.defer="deceased_date" placeholder="Contoh : Jakarta" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input id="deceased_date" type="date" wire:model.defer="deceased_date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('deceased_date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4 md:col-span-2">
                     <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span class="text-red-600">*</span></label>
-                    <select id="role_id" wire:model.defer="role_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select id="role_id" wire:model.defer="role_id" class="mt-1 form-control">
                         <option value="">Pilih Role</option>
                         @foreach ($roles as $role)
                             <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>

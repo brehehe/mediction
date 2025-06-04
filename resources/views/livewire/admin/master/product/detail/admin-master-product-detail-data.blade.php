@@ -24,7 +24,7 @@
                 <!-- SKU Number -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">SKU Number <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345" class="mt-1 form-control" />
                     @error('sku_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -33,7 +33,7 @@
                 <!-- Nama Produk -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nama Produk <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="name" placeholder="Nama produk" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" wire:model="name" placeholder="Nama produk" class="mt-1 form-control" />
                     @error('name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -42,7 +42,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Satuan Terkecil <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -64,7 +64,7 @@
                 <!-- Deskripsi -->
                 <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
                     @error('description')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -80,7 +80,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kategori Produk <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -103,7 +103,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Pabrik Produk (Opsional)</label>
                     <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -126,7 +126,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Rak Produk <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -149,7 +149,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe Produk <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -180,7 +180,7 @@
                         Normal
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="mt-1 form-control" />
                         <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
                             %
                         </div>
@@ -195,7 +195,7 @@
                         Recipe
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="mt-1 form-control" />
                         <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
                             %
                         </div>
@@ -235,7 +235,7 @@
                 <!-- Dosis -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dosis Obat <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500" class="mt-1 form-control" />
                     @error('medicine_dosage')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -244,7 +244,7 @@
                 <!-- Satuan Dosis -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Satuan Dosis <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="dosage_unit" placeholder="Contoh: mg, ml" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" wire:model="dosage_unit" placeholder="Contoh: mg, ml" class="mt-1 form-control" />
                     @error('dosage_unit')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -253,21 +253,21 @@
                 <!-- Minimum - Safety - Maximum Stock -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Stok Minimum <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10" class="mt-1 form-control" />
                     @error('minimun_stock')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Stok Aman <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="safety_stock" placeholder="Contoh: 20" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="number" wire:model="safety_stock" placeholder="Contoh: 20" class="mt-1 form-control" />
                     @error('safety_stock')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Stok Maksimum <span class="text-red-600">*</span></label>
-                    <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100" class="mt-1 form-control" />
                     @error('maximum_stock')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror

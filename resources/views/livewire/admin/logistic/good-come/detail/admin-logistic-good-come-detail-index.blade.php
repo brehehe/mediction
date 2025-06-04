@@ -18,17 +18,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nomer SP <span class="text-red-600">*</span></label>
-                <input type="text" value="{{ $purchaseOrder->purchaseRequisition->number ?? '-' }}" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                <input type="text" value="{{ $purchaseOrder->purchaseRequisition->number ?? '-' }}" disabled class="mt-1 form-control" />
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nomer PO <span class="text-red-600">*</span></label>
-                <input type="text" value="{{ $purchaseOrder->number ?? '-' }}" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                <input type="text" value="{{ $purchaseOrder->number ?? '-' }}" disabled class="mt-1 form-control" />
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Supplier <span class="text-red-600">*</span></label>
-                <input type="text" value="{{ $purchaseOrder->supplier->name ?? '-' }}" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                <input type="text" value="{{ $purchaseOrder->supplier->name ?? '-' }}" disabled class="mt-1 form-control" />
             </div>
-            <div>
+            <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">
                     Grand Total <span class="text-red-600">*</span>
                 </label>
@@ -36,7 +36,7 @@
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" value="@number($purchaseOrder->grand_total ?? 0)" disabled class="input-disabled block w-full rounded-none rounded-r-md border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" disabled value="@number($purchaseOrder->grand_total ?? 0)" class="form-control rounded-l-none" placeholder="0" />
                 </div>
             </div>
         </div>

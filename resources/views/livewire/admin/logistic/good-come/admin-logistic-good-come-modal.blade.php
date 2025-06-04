@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="number" class="block text-sm font-medium text-gray-700">Nomer Invoice <span class="text-red-600">*</span></label>
-                <input type="text" id="number" wire:model.defer="number" placeholder="Masukkan Nomor Invoice" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input type="text" id="number" wire:model.defer="number" placeholder="Masukkan Nomor Invoice" class="mt-1 form-control">
                 @error('number')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror

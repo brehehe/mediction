@@ -17,14 +17,14 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Jenis Resep <span class="text-red-600">*</span></label>
-                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan Jenis Resep" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan Jenis Resep" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                <textarea id="description" wire:model.defer="description" placeholder="Masukkan deskripsi metode pembayaran" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                <textarea id="description" wire:model.defer="description" placeholder="Masukkan deskripsi metode pembayaran" class="mt-1 form-control"></textarea>
                 @error('description')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror

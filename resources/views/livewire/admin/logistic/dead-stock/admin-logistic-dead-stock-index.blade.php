@@ -18,7 +18,7 @@
         <div class="grid grid-cols-1 gap-4">
             <div>
                 <div class="flex items-center justify-between gap-4">
-                    <input type="text" class="form-control pl-4 pr-4 py-2 text-sm w-full" placeholder="Cari SKU Number..." wire:model.live='search_sku'>
+                    <input type="text" class="mt-1 form-control" placeholder="Cari SKU Number..." wire:model.live='search_sku'>
                     <div>
                         <button wire:click="openModal()" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 w-full">
                             <span class="fa-solid fa-box mr-3"></span>
@@ -52,7 +52,7 @@
                             <td>{{ $deadStock['name'] }}</td>
                             <td>{{ $deadStock['quantity_old'] }}</td>
                             <td>
-                                <input type="text" style="width: 150px;" wire:model.live='deadStocks.{{ $index }}.quantity' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" wire:model.live='deadStocks.{{ $index }}.quantity' class="mt-1 form-control">
                             </td>
                             <td>Rp{{ number_format($deadStock['price'], 0, ',', '.') }}</td>
                             <td>Rp{{ number_format($deadStock['total'], 0, ',', '.') }}</td>

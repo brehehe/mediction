@@ -37,7 +37,7 @@
             <div class="grid grid-cols-1 gap-4">
                 <div>
                     <div class="flex items-center justify-between gap-4">
-                        <input type="text" class="form-control pl-4 pr-4 py-2 text-sm w-full" placeholder="Cari SKU Number..." wire:model.live='search_sku'>
+                        <input type="text" class="form-control-search" placeholder="Cari SKU Number..." wire:model.live='search_sku'>
                         <div>
                             <button wire:click="openModal()" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 w-full">
                                 <span class="fa-solid fa-box mr-3"></span>
@@ -57,7 +57,7 @@
                 <!-- Kode -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kode <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="code" placeholder="Contoh: Kode" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="{{ (!$status != $status) == 'draft' ? null : 'input-disabled' }} mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" wire:model="code" placeholder="Contoh: Kode" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
                     @error('code')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -66,7 +66,7 @@
                 <!-- Tanggal -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tanggal <span class="text-red-600">*</span></label>
-                    <input type="date" wire:model="date" placeholder="Tanggal" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="{{ (!$status != $status) == 'draft' ? null : 'input-disabled' }} mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="date" wire:model="date" placeholder="Tanggal" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
                     @error('date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -75,7 +75,7 @@
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..." {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="{{ (!$status != $status) == 'draft' ? null : 'input-disabled' }} mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control"></textarea>
                     @error('description')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -111,7 +111,7 @@
                             <td class="border-t py-2">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1"> Fisik <span class="text-red-500">*</span></label>
-                                    <input type="text" wire:model.lazy="detailOpnames.{{ $index }}.quantity" class="block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 {{ !$status || $status == 'draft' ? null : 'input-disabled' }}" {{ !$status || $status == 'draft' ? null : 'disabled' }}>
+                                    <input type="text" wire:model.lazy="detailOpnames.{{ $index }}.quantity" class="mt-1 form-control" {{ !$status || $status == 'draft' ? null : 'disabled' }}>
                                     @error("detailOpnames.$index.quantity")
                                         <span class="text-red-500 text-sm">{{ $message }}</span>
                                     @enderror
@@ -120,7 +120,7 @@
                             <td class="border-t py-2" rowspan="3">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                                    <textarea wire:model.lazy="detailOpnames.{{ $index }}.description" placeholder="Masukan Deskripsi" class="block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 {{ !$status || $status == 'draft' ? null : 'input-disabled' }}" {{ !$status || $status == 'draft' ? null : 'input-disabled' }} rows="10" cols="50" style="resize: none" {{ !$status || $status == 'draft' ? null : 'disabled' }}></textarea>
+                                    <textarea wire:model.lazy="detailOpnames.{{ $index }}.description" placeholder="Masukan Deskripsi" class="mt-1 form-control" {{ !$status || $status == 'draft' ? null : 'input-disabled' }} rows="10" cols="50" style="resize: none" {{ !$status || $status == 'draft' ? null : 'disabled' }}></textarea>
                                 </div>
                             </td>
                             @if (!$status || $status == 'draft')
@@ -140,11 +140,11 @@
                                 <div class="grid grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1"> Sistem</label>
-                                        <input type="text" value="{{ $detailOpname['quantity_system'] }}" disabled class="input-disabled w-full rounded-md border-gray-300 px-4 py-2 text-gray-700">
+                                        <input type="text" value="{{ $detailOpname['quantity_system'] }}" disabled class="mt-1 form-control">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Selisih </label>
-                                        <input type="text" value="{{ $detailOpname['quantity_difference'] }}" disabled class="input-disabled w-full rounded-md border-gray-300 px-4 py-2 text-gray-700">
+                                        <input type="text" value="{{ $detailOpname['quantity_difference'] }}" disabled class="mt-1 form-control">
                                     </div>
                                 </div>
                             </td>
@@ -154,15 +154,15 @@
                                 <div class="grid grid-cols-3 gap-4">
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">HPP Average</label>
-                                        <input type="text" value="{{ $detailOpname['hpp_average'] }}" disabled class="input-disabled w-full rounded-md border-gray-300 px-4 py-2 text-gray-700">
+                                        <input type="text" value="{{ $detailOpname['hpp_average'] }}" disabled class="mt-1 form-control">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Loss Value</label>
-                                        <input type="text" value="{{ $detailOpname['loss_value'] }}" disabled class="input-disabled w-full rounded-md border-gray-300 px-4 py-2 text-gray-700">
+                                        <input type="text" value="{{ $detailOpname['loss_value'] }}" disabled class="mt-1 form-control">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Excess Value</label>
-                                        <input type="text" value="{{ $detailOpname['excess_value'] }}" disabled class="input-disabled w-full rounded-md border-gray-300 px-4 py-2 text-gray-700">
+                                        <input type="text" value="{{ $detailOpname['excess_value'] }}" disabled class="mt-1 form-control">
                                     </div>
                                 </div>
                             </td>

@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="data_name" class="block text-sm font-medium text-gray-700">Nama Produk <span class="text-red-600">*</span></label>
-                <input type="text" id="data_name" wire:model.defer="data_name" placeholder="Masukkan nama produk" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input type="text" id="data_name" wire:model.defer="data_name" placeholder="Masukkan nama produk" disabled class="mt-1 form-control">
                 @error('data_name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
@@ -25,10 +25,10 @@
             <div class="mb-4">
                 <label for="hpp_average" class="block text-sm font-medium text-gray-700">Hpp Average <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-700 text-sm">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="hpp_average" wire:model.defer="hpp_average" placeholder="XXXXXXXXX" disabled class="input-disabled block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500">
+                    <input type="text" onkeyup="convertToRupiah(this);" id="hpp_average" wire:model.defer="hpp_average" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
                 </div>
                 @error('hpp_average')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -38,10 +38,10 @@
             <div class="mb-4">
                 <label for="price" class="block text-sm font-medium text-gray-700">Harga Normal <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-700 text-sm">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="price" wire:model.defer="price" placeholder="XXXXXXXXX" class="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500">
+                    <input type="text" onkeyup="convertToRupiah(this);" id="price" wire:model.defer="price" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
                 </div>
                 @error('price')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -51,10 +51,10 @@
             <div class="mb-4">
                 <label for="recipe" class="block text-sm font-medium text-gray-700">Harga Resep <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-700 text-sm">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="recipe" wire:model.defer="recipe" placeholder="XXXXXXXXX" class="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500">
+                    <input type="text" onkeyup="convertToRupiah(this);" id="recipe" wire:model.defer="recipe" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
                 </div>
                 @error('recipe')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
