@@ -22,6 +22,10 @@
                     <label class="block text-sm font-medium text-gray-700">Tanggal</label>
                     <input type="text" value="{{ $transaction->created_at->format('Y-m-d') ?? '' }}" placeholder="Contoh: Tanggal" disabled class="mt-1 form-control" />
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe</label>
+                    <input type="text" value="{{ Str::title(Str::replace('-', ' ', $transaction->type)) ?? '' }}" placeholder="Contoh: Tipe" disabled class="mt-1 form-control" />
+                </div>
             </div>
         </div>
     </div>
