@@ -3,6 +3,7 @@
 namespace App\Models\Transaction;
 
 use App\Models\Company\Company;
+use App\Models\MedicineType\MedicineType;
 use App\Models\Product\Product;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,11 @@ class TransactionRecipe extends Model
     public function product()
     {
         return $this->belongsTo(Product::class, 'product_id');
+    }
+
+    public function medicineType()
+    {
+        return $this->belongsTo(MedicineType::class, 'medicine_type_id');
     }
 
     protected static function boot()
