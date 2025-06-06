@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Metode Pembayaran <span class="text-red-600">*</span></label>
-                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
@@ -25,7 +25,7 @@
             <div class="grid grid-cols-2 gap-2 mb-4">
                 <div>
                     <label for="type" class="block text-sm font-medium text-gray-700">Tipe MDR</label>
-                    <select name="type" id="type" wire:model.defer="type" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select name="type" id="type" wire:model.defer="type" class="mt-1 form-control">
                         <option value="rupiah">Rupiah</option>
                         <option value="percentage">Persen</option>
                     </select>
@@ -37,7 +37,7 @@
                 @if ($type == 'percentage')
                     <div>
                         <label for="value" class="block text-sm font-medium text-gray-700">Biaya MDR</label>
-                        <input type="number" id="value" wire:model.defer="value" placeholder="Masukkan Nilai MDR" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="number" id="value" wire:model.defer="value" placeholder="Masukkan Nilai MDR" class="mt-1 form-control">
                         @error('value')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -45,7 +45,7 @@
                 @elseif ($type == 'rupiah')
                     <div>
                         <label for="value" class="block text-sm font-medium text-gray-700">Biaya MDR</label>
-                        <input type="text" onkeyup="convertToRupiah(this)" id="value" wire:model.defer="value" placeholder="Masukkan Nilai MDR" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="text" onkeyup="convertToRupiah(this)" id="value" wire:model.defer="value" placeholder="Masukkan Nilai MDR" class="mt-1 form-control">
                         @error('value')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -55,7 +55,7 @@
             <div class="grid grid-cols-2 gap-2 mb-4">
                 <div>
                     <label for="type_admin_fee" class="block text-sm font-medium text-gray-700">Tipe Biaya Admin</label>
-                    <select name="type_admin_fee" id="type_admin_fee" wire:model.defer="type_admin_fee" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select name="type_admin_fee" id="type_admin_fee" wire:model.defer="type_admin_fee" class="mt-1 form-control">
                         <option value="rupiah">Rupiah</option>
                         <option value="percentage">Persen</option>
                     </select>
@@ -67,7 +67,7 @@
                 @if ($type_admin_fee == 'percentage')
                     <div>
                         <label for="value_admin_fee" class="block text-sm font-medium text-gray-700">Biaya Admin</label>
-                        <input type="number" id="value_admin_fee" wire:model.defer="value_admin_fee" placeholder="Masukkan Biaya Admin" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="number" id="value_admin_fee" wire:model.defer="value_admin_fee" placeholder="Masukkan Biaya Admin" class="mt-1 form-control">
                         @error('value_admin_fee')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -75,7 +75,7 @@
                 @elseif ($type_admin_fee == 'rupiah')
                     <div>
                         <label for="value_admin_fee" class="block text-sm font-medium text-gray-700">Biaya Admin</label>
-                        <input type="text" onkeyup="convertToRupiah(this)" id="value_admin_fee" wire:model.defer="value_admin_fee" placeholder="Masukkan Biaya Admin" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="text" onkeyup="convertToRupiah(this)" id="value_admin_fee" wire:model.defer="value_admin_fee" placeholder="Masukkan Biaya Admin" class="mt-1 form-control">
                         @error('value_admin_fee')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror

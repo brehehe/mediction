@@ -118,7 +118,8 @@ class AdminMasterUserIndex extends Component
             $this->birth_date = $user->userDetail->birth_date;
             $this->deceased_date = $user->userDetail->deceased_date;
             $this->marital_status = $user->userDetail->marital_status;
-
+            $this->is_head = $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->is_head ?? false;
+            $this->is_active = $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->is_active ?? false;
         }
 
         $this->role_id = $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role_company_id ?? null;

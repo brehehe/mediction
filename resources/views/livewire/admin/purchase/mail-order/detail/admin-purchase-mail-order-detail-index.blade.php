@@ -12,7 +12,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nomer SP <span class="text-red-600">*</span></label>
                 <div class="flex items-center gap-2">
-                    <input type="text" wire:model="number" placeholder="Contoh: SKU12345" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                    <input type="text" wire:model="number" placeholder="Contoh: SKU12345" disabled class="mt-1 form-control" />
                 </div>
             </div>
             <div>
@@ -23,7 +23,7 @@
                 <div class="flex items-center gap-2">
                     @if ($status === 'draft')
                         <div class="flex-1" wire:key="select-{{ rand() }}">
-                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 plugins: ['clear_button'],
@@ -48,7 +48,7 @@
                         </button>
                     @else
                         <div class="flex-1" wire:key="select-{{ rand() }}">
-                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 onChange: function(e) {

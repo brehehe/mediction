@@ -51,7 +51,7 @@
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Pilih Pasien <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             {{-- plugins: ['clear_button'], --}}
@@ -108,7 +108,7 @@
             @elseif ($type_customer == 'umum')
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Nama <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model.lazy='patient_name' placeholder="Umum" disabled class="input-disabled mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <input type="text" wire:model.lazy='patient_name' placeholder="Umum" disabled class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                     @error('patient_name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -139,7 +139,7 @@
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Pilih Dokter <span class="text-red-600">*</span></label>
                         <div wire:key="select-{{ rand() }}">
-                            <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 {{-- plugins: ['clear_button'], --}}

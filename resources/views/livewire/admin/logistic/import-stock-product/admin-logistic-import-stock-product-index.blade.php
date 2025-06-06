@@ -46,10 +46,10 @@
                     @forelse ($importStockProducts as $key => $importStockProduct)
                         <tr>
                             <td class="w-1 center">{{ $key + 1 }}</td>
-                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.sku_number' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
-                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.name' disabled class="input-disabled block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500"></td>
+                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.sku_number' disabled class="mt-1 form-control"></td>
+                            <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.name' disabled class="mt-1 form-control"></td>
                             <td>
-                                <select wire:model='importStockProducts.{{ $key }}.product_type_id' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="width: 150px">
+                                <select wire:model='importStockProducts.{{ $key }}.product_type_id' class="mt-1 form-control" style="width: 150px">
                                     <option value="">Pilih Tipe Produk</option>
                                     @foreach ($productTypes as $productType)
                                         <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
@@ -60,7 +60,7 @@
                                 @enderror
                             </td>
                             {{-- <td>
-                                <input type="text" style="width: 150px;" wire:model.lazy='importStockProducts.{{ $key }}.batch_number' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" wire:model.lazy='importStockProducts.{{ $key }}.batch_number' class="mt-1 form-control">
                                 @error("importStockProducts.$key.batch_number")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
@@ -72,25 +72,25 @@
                                 @enderror
                             </td> --}}
                             <td>
-                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.quantity' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.quantity' class="mt-1 form-control">
                                 @error("importStockProducts.$key.quantity")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.hpp_average' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.hpp_average' class="mt-1 form-control">
                                 @error("importStockProducts.$key.hpp_average")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price' class="mt-1 form-control">
                                 @error("importStockProducts.$key.selling_price")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price_recipe' class="block w-full rounded-md border-gray-300 px-4 py-2 pr-10 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price_recipe' class="mt-1 form-control">
                                 @error("importStockProducts.$key.selling_price_recipe")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror

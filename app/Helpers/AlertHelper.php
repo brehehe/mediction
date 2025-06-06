@@ -59,7 +59,7 @@ class AlertHelper
     /**
      * Menampilkan toast notification
      */
-    public static function show(string $title, string $text, string $type = 'success', int $timer = null): void
+    public static function show(?string $title = null, ?string $text = null, string $type = 'success', ?int $timer = null): void
     {
         $type = strtolower($type);
         $config = self::$alertConfig[$type] ?? self::$alertConfig['success'];
@@ -110,14 +110,14 @@ class AlertHelper
      * @param string $type Tipe konfirmasi (question, warning, dll)
      */
     public static function confirm(
-        string $title,
-        string $text,
-        string $confirmText = null,
-        string $cancelText = 'Batalkan',
-        string $confirmColor = null,
-        string $cancelColor = null,
+        ?string $title,
+        ?string $text,
+        ?string $confirmText = null,
+        ?string $cancelText = 'Batalkan',
+        ?string $confirmColor = null,
+        ?string $cancelColor = null,
         $confirmAction = 'save',
-        string $type = 'question'
+        ?string $type = 'question'
     ): void
     {
         $type = strtolower($type);
@@ -181,7 +181,7 @@ class AlertHelper
      * @param mixed $id ID data yang akan dihapus atau parameter lainnya
      * @param string $action Nama action Livewire
      */
-    public static function confirmDelete(string $action = 'delete', string $text = 'Apakah Anda yakin ingin menghapus data ini?', $id = null): void
+    public static function confirmDelete(?string $action = 'delete', ?string $text = 'Apakah Anda yakin ingin menghapus data ini?', $id = null): void
     {
         $confirmAction = $id !== null ? [$action, [$id]] : $action;
 
@@ -204,7 +204,7 @@ class AlertHelper
      * @param mixed $params Parameter tambahan (opsional)
      * @param string $action Nama action Livewire
      */
-    public static function confirmSave(string $action = 'save', string $text = 'Apakah Anda yakin ingin menyimpan perubahan ini?', $params = null): void
+    public static function confirmSave(?string $action = 'save', ?string $text = 'Apakah Anda yakin ingin menyimpan perubahan ini?', $params = null): void
     {
         $confirmAction = $params !== null ? [$action, is_array($params) ? $params : [$params]] : $action;
 
@@ -227,7 +227,7 @@ class AlertHelper
      * @param mixed $params Parameter tambahan (opsional)
      * @param string $action Nama action Livewire
      */
-    public static function confirmSaveAndExit(string $action = 'saveAndExit',string $text = 'Simpan perubahan dan keluar?',  $params = null): void
+    public static function confirmSaveAndExit(?string $action = 'saveAndExit', ?string $text = 'Simpan perubahan dan keluar?', $params = null): void
     {
         $confirmAction = $params !== null ? [$action, is_array($params) ? $params : [$params]] : $action;
 
@@ -250,7 +250,7 @@ class AlertHelper
      * @param mixed $params Parameter tambahan (opsional)
      * @param string $action Nama action Livewire
      */
-    public static function confirmPublish(string $action = 'publish',string $text = 'Apakah Anda yakin ingin mempublikasikan data ini?',  $params = null): void
+    public static function confirmPublish(?string $action = 'publish', ?string $text = 'Apakah Anda yakin ingin mempublikasikan data ini?', $params = null): void
     {
         $confirmAction = $params !== null ? [$action, is_array($params) ? $params : [$params]] : $action;
 
@@ -266,7 +266,7 @@ class AlertHelper
         );
     }
 
-    public static function confirmWarning(string $action = 'warning', string $text = 'Apakah Anda yakin ingin melanjutkan?', $params = null): void
+    public static function confirmWarning(?string $action = 'warning', ?string $text = 'Apakah Anda yakin ingin melanjutkan?', $params = null): void
     {
         $confirmAction = $params !== null ? [$action, is_array($params) ? $params : [$params]] : $action;
 
@@ -285,7 +285,7 @@ class AlertHelper
     /**
      * Menampilkan notifikasi sukses
      */
-    public static function success(string $title = null, string $text = 'Operasi berhasil dilakukan', int $timer = null): void
+    public static function success(?string $title = null, string $text = 'Operasi berhasil dilakukan', ?int $timer = null): void
     {
         $title = $title ?? self::$alertConfig['success']['title'];
         $timer = $timer ?? self::$alertConfig['success']['timer'];
@@ -295,7 +295,7 @@ class AlertHelper
     /**
      * Menampilkan notifikasi error
      */
-    public static function error(string $title = null, string $text = 'Terjadi kesalahan', int $timer = null): void
+    public static function error(?string $title = null, ?string $text = 'Terjadi kesalahan', ?int $timer = null): void
     {
         $title = $title ?? self::$alertConfig['error']['title'];
         $timer = $timer ?? self::$alertConfig['error']['timer'];
@@ -305,7 +305,7 @@ class AlertHelper
     /**
      * Menampilkan notifikasi warning
      */
-    public static function warning(string $title = null, string $text = 'Harap perhatikan', int $timer = null): void
+    public static function warning(?string $title = null, ?string $text = 'Harap perhatikan', ?int $timer = null): void
     {
         $title = $title ?? self::$alertConfig['warning']['title'];
         $timer = $timer ?? self::$alertConfig['warning']['timer'];
@@ -315,7 +315,7 @@ class AlertHelper
     /**
      * Menampilkan notifikasi info
      */
-    public static function info(string $title = null, string $text = 'Informasi penting', int $timer = null): void
+    public static function info(?string $title = null, ?string $text = 'Informasi penting', ?int $timer = null): void
     {
         $title = $title ?? self::$alertConfig['info']['title'];
         $timer = $timer ?? self::$alertConfig['info']['timer'];
@@ -325,7 +325,7 @@ class AlertHelper
     /**
      * Menampilkan notifikasi pertanyaan
      */
-    public static function question(string $title = null, string $text = 'Apakah Anda yakin?', int $timer = null): void
+    public static function question(?string $title = null, ?string $text = 'Apakah Anda yakin?', ?int $timer = null): void
     {
         $title = $title ?? self::$alertConfig['question']['title'];
         $timer = $timer ?? self::$alertConfig['question']['timer'];

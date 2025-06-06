@@ -237,6 +237,42 @@
                     </a>
                 </div>
 
+                <div>
+                    <a href="/user/sale/report-sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-receipt mr-2 text-lg {{ Request::is('user/sale/report-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penjualan</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/sale/report-product-sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-box mr-2 text-lg {{ Request::is('user/sale/report-product-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penjualan Produk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/sale/report-payment" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-payment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-wallet mr-2 text-lg {{ Request::is('user/sale/report-payment*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pembayaran</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/sale/report-profit-loss" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-chart-column mr-2 text-lg {{ Request::is('user/sale/report-profit-loss*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Laba Rugi</span>
+                        </div>
+                    </a>
+                </div>
+
                 <!-- Divider: Master -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">

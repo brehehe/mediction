@@ -22,7 +22,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>
-            <select class="form-control text-sm py-1 px-2 pr-8 w-16" wire:model.live='perPage'>
+            <select class="mt-1 form-control" wire:model.live='perPage'>
                 <option value="5">5</option>
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -33,11 +33,9 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="form-control pl-8 pr-4 py-2 text-sm w-full" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
         </div>
     </div>
@@ -53,10 +51,7 @@
                         <th>Deskripsi</th>
                         <th>Normal</th>
                         <th>Resep</th>
-                        <th>+ Harga</th>
-                        @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif
+                        {{-- <th>+ Harga</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -68,10 +63,7 @@
                             <td>{{ $product->description ?? '-' }}</td>
                             <td>{{ $product->normal }} %</td>
                             <td>{{ $product->recipe }} %</td>
-                            <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $product->company->name }}</td>
-                            @endif
+                            {{-- <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $product->id }}')">

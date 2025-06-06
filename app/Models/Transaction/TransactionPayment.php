@@ -39,4 +39,18 @@ class TransactionPayment extends Model
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
         });
     }
+
+    public function scopeSearch($query, $search)
+    {
+        if (!empty($search)) {
+            $query->where(function ($query) use ($search) {
+                $query->where('payment_real', 'ilike', "%{$search}%")
+                    ->orWhere('payment_amount', 'ilike', "%{$search}%")
+                    ->orWhereHas('transaction', function ($query) use ($search) {
+                        $query->where('code', 'ilike', "%{$search}%");
+                    });
+            });
+        }
+        return $query;
+    }
 }

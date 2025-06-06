@@ -7,6 +7,7 @@ use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyService;
 use App\Models\Company\CompanyServiceHistory;
+use App\Models\Company\CompanyServiceMonth;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
 use App\Traits\Region\RegionTrait;
@@ -21,7 +22,9 @@ class AdminMasterSettingIndex extends Component
     use RegionTrait, WithFileUploads;
 
     public $tabs = [
-        'perusahaan', 'satu-sehat', 'layanan',
+        'perusahaan',
+        'satu-sehat',
+        'layanan',
     ];
 
     public $currentTab;
@@ -114,7 +117,7 @@ class AdminMasterSettingIndex extends Component
 
     public function setTab($tab)
     {
-        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email','companyServices']);
+        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices']);
 
         if ($tab === 'satu-sehat') {
             $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
@@ -184,7 +187,7 @@ class AdminMasterSettingIndex extends Component
                 $this->pic_email = $company->pic_email;
             }
         } elseif ($tab === 'layanan') {
-            $this->companyServices = CompanyService::select('id','start_date','company_id','service_id','service_month_id','duration_days','is_lifetime')->with('service:id,name,description','serviceMonth:id,name,description','company:id,name,description')->where('company_id', $this->company_id)->get();
+            $this->companyServices = CompanyService::select('id', 'start_date', 'company_id', 'service_month_id', 'duration_days', 'is_lifetime')->with('serviceMonth:id,name,description', 'company:id,name,description')->where('company_id', $this->company_id)->get();
         }
         $this->currentTab = $tab;
     }
@@ -255,7 +258,7 @@ class AdminMasterSettingIndex extends Component
             ]);
 
             if ($this->logo) {
-                $randomName = Str::random(40).'.'.$this->logo->getClientOriginalExtension();
+                $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
                 $logoPath = $this->logo->storeAs('public/company', $randomName);
                 $this->logo = $logoPath; // untuk simpan di database
             } else {

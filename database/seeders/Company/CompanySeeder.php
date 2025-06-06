@@ -39,7 +39,7 @@ class CompanySeeder extends Seeder
             ['name' => 'Medis'],
         ];
 
-         foreach ($roles as $role) {
+        foreach ($roles as $role) {
             Role::create([
                 'name'        => $role['name'],
                 'guard_name'  => 'web',
@@ -53,9 +53,9 @@ class CompanySeeder extends Seeder
                 'code'    => '1Br0ck',                                                      // Str::random(6)
                 'name'    => 'Burningroom Mediction',
                 'email'   => 'burningroommediction@gmail.com',
-                'phone'   => '08'.Factory::create()->numberBetween(100000000, 999999999),
+                'phone'   => '08' . Factory::create()->numberBetween(100000000, 999999999),
                 'website' => 'https://burningroom.co.id',
-                'service_id'=> $serviceMonth->id,
+                'service_id' => $serviceMonth->id,
 
                 'address'      => Factory::create()->streetAddress(),
                 'province'     => 35,
@@ -68,7 +68,7 @@ class CompanySeeder extends Seeder
                 'pic_name'     => 'Burningroom Technology',
                 'pic_position' => 'CEO',
                 'pic_email'    => 'burningroomofficial.co.id@gmail.com',
-                'pic_phone'    => '08'.Factory::create()->numberBetween(100000000, 999999999),
+                'pic_phone'    => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active'   => true,
                 'is_central'  => true,
@@ -85,32 +85,32 @@ class CompanySeeder extends Seeder
                 'branch' => 'Pusat',
                 'medicine_types' => [
                     [
-                        'name'=>'Paten',
+                        'name' => 'Paten',
                         'service_price' => 1000,
                         'is_single' => true,
                     ],
                     [
-                        'name'=>'Puyer',
+                        'name' => 'Puyer',
                         'service_price' => 1000,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Capsule',
+                        'name' => 'Capsule',
                         'service_price' => 500,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Syrup',
+                        'name' => 'Syrup',
                         'service_price' => 2000,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Cream',
+                        'name' => 'Cream',
                         'service_price' => 1500,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Mix',
+                        'name' => 'Mix',
                         'service_price' => 1000,
                         'is_single' => false,
                     ],
@@ -121,7 +121,7 @@ class CompanySeeder extends Seeder
                 'name'    => 'PRAKTIK SWASTA MANDIRI drg Pradipto Natryo Nugroho,Sp.KG',
                 'email'   => 'pradiptopradipto31@gmail.com',
                 'phone'   => '031123456',
-                'service_id'=> $serviceMonth->id,
+                'service_id' => $serviceMonth->id,
                 'website' => null,
 
                 'address'      => "Jl. Raya Jemursari No.240A, Surabaya",
@@ -170,32 +170,32 @@ class CompanySeeder extends Seeder
                 'branch' => 'Pusat',
                 'medicine_types' => [
                     [
-                        'name'=>'Paten',
+                        'name' => 'Paten',
                         'service_price' => 1000,
                         'is_single' => true,
                     ],
                     [
-                        'name'=>'Puyer',
+                        'name' => 'Puyer',
                         'service_price' => 1000,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Capsule',
+                        'name' => 'Capsule',
                         'service_price' => 500,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Syrup',
+                        'name' => 'Syrup',
                         'service_price' => 2000,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Cream',
+                        'name' => 'Cream',
                         'service_price' => 1500,
                         'is_single' => false,
                     ],
                     [
-                        'name'=>'Mix',
+                        'name' => 'Mix',
                         'service_price' => 1000,
                         'is_single' => false,
                     ],
@@ -253,12 +253,12 @@ class CompanySeeder extends Seeder
 
             UserDetail::create([
                 'user_id' => $user->id,
-                'administrative_gender'=>AdministrativeGender::first()->code,
+                'administrative_gender' => AdministrativeGender::first()->code,
                 'address' => $company->address,
                 'status' => 'active',
             ]);
 
-            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id,null, true, true);
+            RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id, null, true, true);
 
             // 1. Buat user baru
             $dokter = User::create([
@@ -278,7 +278,7 @@ class CompanySeeder extends Seeder
             ]);
 
             // 3. Assign role Dokter ke user tersebut
-            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id,null, false, true);
+            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id, null, false, true);
 
 
             if (isset($company_data['one_health']['organization_id'])) {
@@ -324,7 +324,7 @@ class CompanySeeder extends Seeder
 
             $companyService = CompanyService::create([
                 'company_id'      => $company->id,
-                'service_month_id'=> $company_data['service_id'],
+                'service_month_id'      => $company_data['service_id'],
                 'start_date'      => now(),
                 'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
                 'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),

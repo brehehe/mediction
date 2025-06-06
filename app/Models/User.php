@@ -103,10 +103,13 @@ class User extends Authenticatable
         return false;
     }
 
-    public function scopeCompanyChoice($query, $companyId)
+    public function scopeCompanyChoice($query, $companyId, $is_head = false)
     {
-        return $query->whereHas('companyRoles', function ($q) use ($companyId) {
+        return $query->whereHas('companyRoles', function ($q) use ($companyId, $is_head) {
             $q->where('company_id', $companyId);
+            if ($is_head) {
+                $q->where('is_head', true);
+            }
         });
     }
 

@@ -18,7 +18,7 @@
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Produk <span class="text-red-600">*</span></label>
                 <div wire:key="select-{{ rand() }}">
-                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                         dropdownParent: 'body',
                         allowClear: true,
                         plugins: ['clear_button'],
@@ -40,7 +40,7 @@
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Satuan <span class="text-red-600">*</span></label>
                 <div wire:key="select-{{ rand() }}">
-                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                         dropdownParent: 'body',
                         allowClear: true,
                         plugins: ['clear_button'],
@@ -61,7 +61,7 @@
 
             <div>
                 <label for="quantity" class="block text-sm font-medium text-gray-700">Quantity <span class="text-red-600">*</span></label>
-                <input id="quantity" type="number" wire:model.defer="quantity" placeholder="XXXXXXXXXX" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input id="quantity" type="number" wire:model.defer="quantity" placeholder="XXXXXXXXXX" class="mt-1 form-control">
                 @error('quantity')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror

@@ -26,6 +26,11 @@ class PaymentMethod extends Model
         });
     }
 
+    public function transactionPayments()
+    {
+        return $this->hasMany('App\Models\Transaction\TransactionPayment');
+    }
+
     protected static function boot()
     {
         parent::boot();

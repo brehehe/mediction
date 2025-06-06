@@ -48,32 +48,32 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Nama Perusahaan <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="name" placeholder="Contoh: PT Maju Jaya" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="name" placeholder="Contoh: PT Maju Jaya" class="mt-1 form-control" />
                                 @error('name')
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Email Resmi</label>
-                                <input type="email" wire:model="email_company" placeholder="Contoh: info@perusahaan.com" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="email" wire:model="email_company" placeholder="Contoh: info@perusahaan.com" class="mt-1 form-control" />
                                 @error('email_company')
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Telepon <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="phone" placeholder="Contoh: 02112345678 atau 08123456789" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="phone" placeholder="Contoh: 02112345678 atau 08123456789" class="mt-1 form-control" />
                                 @error('phone')
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Website</label>
-                                <input type="url" wire:model="website" placeholder="Contoh: https://www.perusahaan.com" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="url" wire:model="website" placeholder="Contoh: https://www.perusahaan.com" class="mt-1 form-control" />
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                                <textarea wire:model="description" placeholder="Ceritakan secara singkat tentang perusahaan Anda..." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                                <textarea wire:model="description" placeholder="Ceritakan secara singkat tentang perusahaan Anda..." class="mt-1 form-control"></textarea>
                             </div>
                         </div>
                     </div>
@@ -85,7 +85,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Provinsi <span class="text-red-600">*</span></label>
                                 <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
@@ -107,7 +107,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kota / Kabupaten <span class="text-red-600">*</span></label>
                                 <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
@@ -128,7 +128,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kecamatan <span class="text-red-600">*</span></label>
                                 <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
@@ -150,7 +150,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kelurahan <span class="text-red-600">*</span></label>
                                 <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
@@ -172,7 +172,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Negara <span class="text-red-600">*</span></label>
                                 <div wire:key="select-{{ rand() }}">
-                                    <select x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
@@ -193,11 +193,11 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kode Pos</label>
-                                <input type="text" wire:model="postal_code" placeholder="Contoh: 40123" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="postal_code" placeholder="Contoh: 40123" class="mt-1 form-control" />
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Alamat</label>
-                                <input type="text" wire:model="address" placeholder="Contoh: Jl. Gatot Subroto No. 45" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="address" placeholder="Contoh: Jl. Gatot Subroto No. 45" class="mt-1 form-control" />
                             </div>
                         </div>
                     </div>
@@ -240,11 +240,11 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">NPWP / Tax ID</label>
-                                <input type="text" wire:model="tax_id" placeholder="Contoh: 01.234.567.8-901.000" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="tax_id" placeholder="Contoh: 01.234.567.8-901.000" class="mt-1 form-control" />
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Industri</label>
-                                <input type="text" wire:model="industry" placeholder="Contoh: Teknologi Informasi, Konstruksi, dll." class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="industry" placeholder="Contoh: Teknologi Informasi, Konstruksi, dll." class="mt-1 form-control" />
                             </div>
                         </div>
                     </div>
@@ -255,19 +255,19 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Nama PIC <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="pic_name" placeholder="Contoh: Budi Santoso" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="pic_name" placeholder="Contoh: Budi Santoso" class="mt-1 form-control" />
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Jabatan PIC <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="pic_position" placeholder="Contoh: Manajer Operasional" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="pic_position" placeholder="Contoh: Manajer Operasional" class="mt-1 form-control" />
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Telepon PIC <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="pic_phone" placeholder="Contoh: 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="pic_phone" placeholder="Contoh: 081234567890" class="mt-1 form-control" />
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Telepon Email <span class="text-red-600">*</span></label>
-                                <input type="text" wire:model="pic_email" placeholder="Contoh: 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="pic_email" placeholder="Contoh: 081234567890" class="mt-1 form-control" />
                             </div>
                         </div>
                     </div>
@@ -277,21 +277,21 @@
                 <div class="p-6 bg-white shadow rounded-lg">
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Organization ID <span class="text-red-600">*</span></label>
-                        <input type="text" wire:model="organization_id" placeholder="Masukan Organization ID dari Satu Sehat" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <input type="text" wire:model="organization_id" placeholder="Masukan Organization ID dari Satu Sehat" class="mt-1 form-control" />
                         @error('organization_id')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Client ID <span class="text-red-600">*</span></label>
-                        <input type="text" wire:model="client_id" placeholder="Masukan Client ID dari Satu Sehat" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <input type="text" wire:model="client_id" placeholder="Masukan Client ID dari Satu Sehat" class="mt-1 form-control" />
                         @error('client_id')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Client Secret <span class="text-red-600">*</span></label>
-                        <input type="text" wire:model="client_secret" placeholder="Masukan Satu Sehat dari Satu Sehat" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        <input type="text" wire:model="client_secret" placeholder="Masukan Satu Sehat dari Satu Sehat" class="mt-1 form-control" />
                         @error('client_secret')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -305,7 +305,7 @@
                                 <tr>
                                     <th class="w-1 center">No</th>
                                     <th>Fitur</th>
-                                    <th>Fitur Bulanan</th>
+                                    {{-- <th>Fitur Bulanan</th> --}}
                                     <th>Durasi</th>
                                     <th class="text-center">Lifetime</th>
                                 </tr>
@@ -314,14 +314,15 @@
                                 @forelse ($companyServices as $index => $companyService)
                                     <tr>
                                         <td class="center">{{ $index + 1 }}</td>
-                                        <td>{{ $companyService->service->name }}</td>
+                                        {{-- <td>{{ $companyService->service->name }}</td> --}}
                                         <td>{{ $companyService->serviceMonth->name }}</td>
                                         <td>{{ $companyService->duration_days }}</td>
                                         <td>{{ $companyService->is_lifetime ? 'Ya' : 'Tidak' }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="{{ Auth::user()->company->is_main ? 9 : 8 }}" class="no-data">Tidak ada data</td>
+                                        <td colspan="{{ Auth::user()->company->is_main ? 9 : 8 }}" class="no-data">
+                                            Tidak ada data</td>
                                     </tr>
                                 @endforelse
                             </tbody>

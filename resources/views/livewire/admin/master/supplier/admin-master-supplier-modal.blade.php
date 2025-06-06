@@ -17,28 +17,28 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Supplier <span class="text-red-600">*</span></label>
-                <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : PT MAKMUR JAYA" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : PT MAKMUR JAYA" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
-                <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                 @error('email')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span class="text-red-600">*</span></label>
-                <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 form-control">
                 @error('phone')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="address" class="block text-sm font-medium text-gray-700">Alamat </label>
-                <textarea id="address" wire:model.defer="address" placeholder="Contoh : Jl. Raya Bogor" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                <textarea id="address" wire:model.defer="address" placeholder="Contoh : Jl. Raya Bogor" class="mt-1 form-control"></textarea>
             </div>
         </div>
 

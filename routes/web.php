@@ -57,6 +57,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
         Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
         Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
+        Route::get('/report-sale','Report\AdminSaleReportIndex')->name('user.sale.report-sale');
+        Route::get('/report-sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.sale.report-sale.detail');
+        Route::get('/report-product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.sale.report-product-sale');
+        Route::get('/report-payment', 'ReportPayment\AdminSaleReportPaymentIndex')->name('user.sale.report-payment');
+        Route::get('/report-profit-loss', 'ReportProfitLoss\AdminSaleReportProfitLossIndex')->name('user.sale.report-profit-loss');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
