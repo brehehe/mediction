@@ -51,7 +51,7 @@
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Pilih Pasien <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             {{-- plugins: ['clear_button'], --}}
@@ -116,14 +116,14 @@
             @endif
             @if ($type == 'resep')
                 <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div class="mb-4">
+                    <div>
                         <label class="block text-sm font-medium text-gray-700">Nomor Resep <span class="text-red-600">*</span></label>
                         <input type="text" wire:model.lazy='number_recipe' placeholder="Nomor Resep" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         @error('number_recipe')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="mb-4">
+                    <div>
                         <label class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
                         <select wire:model.lazy='type_doctor' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
                             <option value="">Pilih Dokter</option>
@@ -139,7 +139,7 @@
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Pilih Dokter <span class="text-red-600">*</span></label>
                         <div wire:key="select-{{ rand() }}">
-                            <select class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            <select x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 {{-- plugins: ['clear_button'], --}}

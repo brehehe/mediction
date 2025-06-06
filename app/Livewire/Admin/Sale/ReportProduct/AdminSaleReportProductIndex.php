@@ -2,26 +2,33 @@
 
 namespace App\Livewire\Admin\Sale\ReportProduct;
 
+use App\Models\Product\Product;
 use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
+use App\Traits\Product\ProductTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminSaleReportProductIndex extends Component
 {
-    use WithPagination;
+    use WithPagination, ProductTrait;
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $search = '';
     public $perPage = 5;
-    public $start_date, $end_date, $type;
+    public $start_date, $end_date, $type, $products = [], $product_id;
 
     public function mount()
     {
         $this->start_date = now()->startOfMonth()->format('Y-m-d');
         $this->end_date = now()->endOfMonth()->format('Y-m-d');
+        $this->products = Product::select('id', 'name', 'sku_number')
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->toArray();
     }
 
     public function hydrate()
@@ -50,6 +57,10 @@ class AdminSaleReportProductIndex extends Component
                 $this->start_date . ' 00:00:00',
                 $this->end_date . ' 23:59:59'
             ]);
+        }
+
+        if ($this->product_id) {
+            $transactionProduct->where('product_id', $this->product_id);
         }
 
         return view('livewire.admin.sale.report-product.admin-sale-report-product-index',[

@@ -389,7 +389,7 @@ class AdminSalePosRecipeIndex extends Component
                             $quantity = $numeroRecipe;
                         }
 
-                        $price = $productPrice?->recipe ?? 0;
+                        $price = $productPrice?->price ?? 0;
                     }
 
                     $transactionRecipe->fill([
@@ -416,7 +416,7 @@ class AdminSalePosRecipeIndex extends Component
                             'is_updated' => true
                         ])->first();
 
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        $priceRecipe = $productPriceRecipe?->recipe ?? 0;
 
                         if ($medicineType->is_single) {
                             if (!$productStockRecipe) {
@@ -610,8 +610,8 @@ class AdminSalePosRecipeIndex extends Component
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
             return redirect()->route('user.sale.pos');
         } else {
-            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
-            return redirect()->route('user.sale.pos');
+            return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            // return redirect()->route('user.sale.pos');
         }
     }
 
@@ -717,7 +717,6 @@ class AdminSalePosRecipeIndex extends Component
             ]);
 
             $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
-
             $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, $data['id'], null);
         }
 
@@ -738,8 +737,8 @@ class AdminSalePosRecipeIndex extends Component
 
                 $hppPrice = $productPriceRecipe ? intval(Str::replace('.', '', number_format($productPriceRecipe->hpp_average,0,',','.'))) : 0;
                 $quantity = $detailData['quantity'];
-                $sellingPrice = intval(Str::replace('.', '', $detailData['price']));
-                $data['sub_total_price'] = intval(Str::replace('.', '', $data['sub_total_price']));
+                $sellingPrice = intval(Str::replace('.', '', number_format($detailData['price'],0,',','.')));
+                $data['sub_total_price'] = intval(Str::replace('.', '', number_format($data['sub_total_price'],0,',','.')));
 
                 $transactionDetail->update([
                     'price_hpp' => $hppPrice,

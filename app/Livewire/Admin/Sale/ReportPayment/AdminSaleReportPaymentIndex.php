@@ -85,7 +85,8 @@ class AdminSaleReportPaymentIndex extends Component
             })
             ->leftJoin('transactions', function ($join) {
                 $join->on('transactions.id', '=', 'transaction_payments.transaction_id')
-                    ->where('transactions.company_id', auth()->user()->company_id);
+                    ->where('transactions.company_id', auth()->user()->company_id)
+                    ->where('transactions.status', 'completed');
 
                 if (!empty($this->search)) {
                     $join->where('transactions.code', 'ilike', "%{$this->search}%");
@@ -117,6 +118,7 @@ class AdminSaleReportPaymentIndex extends Component
         $transactionPayments = Transaction::with(['transactionPayments', 'transactionPayments.paymentMethod'])
             ->search($this->search)
             ->where('company_id', auth()->user()->company_id)
+            ->where('status', 'completed')
             ->orderBy('created_at', 'desc');
 
             if ($this->start_date && $this->end_date) {

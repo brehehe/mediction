@@ -27,24 +27,16 @@ use Livewire\WithPagination;
 class AdminSalePosIndex extends Component
 {
     use WithPagination;
-     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+    protected $queryString = [
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
-    public $search = '', $perPage = 10, $status, $date, $type_transaction, $patient_company_role_transaction_id;
+    public $search, $perPage = 5, $status, $date, $type_transaction, $patient_company_role_transaction_id;
     public $type;
     public $type_customer, $patient_id, $patient_company_role_id,$patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
     public $doctor_id, $doctors = [], $name_doctor, $type_location, $type_doctor, $specialization, $hospital, $number_recipe;
 
     public function mount() {
-
-        if (session()->has('saved')) {
-            AlertHelper::success(session('saved.title'), session('saved.text'));
-            session()->forget('saved');
-
-            return;
-        }
-
        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
         ->get();
 
@@ -52,6 +44,15 @@ class AdminSalePosIndex extends Component
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
         Session::forget('transaction_id');
         $this->date = Carbon::now()->format('Y-m-d');
+
+         if (session()->has('saved')) {
+            AlertHelper::success(session('saved.title'), session('saved.text'));
+            session()->forget('saved');
+        }
+    }
+
+    public function hydrate() {
+        $this->resetPage();
     }
 
     public function openModal() {
@@ -272,39 +273,51 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function updatedSearch()
+    public function updated($property)
     {
-        if ($this->search == '') {
-            $this->reset('search');
+        if (in_array($property, [
+            'search',
+            'status',
+            'date',
+            'type_transaction',
+            'patient_company_role_transaction_id'
+        ])) {
             $this->resetPage();
         }
     }
 
+    public function resetFilters()
+    {
+        $this->search = '';
+        $this->status = '';
+        $this->type_transaction = '';
+        $this->date = '';
+        $this->patient_company_role_transaction_id = '';
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $transactions = Transaction::search($this->search)
-        ->where('company_id', Auth::user()->company_id);
+        // dd($this->search, $this->status, $this->date, $this->type_transaction, $this->patient_company_role_transaction_id);
 
-        if ($this->status) {
-            $transactions->where('status', $this->status);
-        }
+        $transactions = Transaction::query()
+            ->where('company_id', Auth::user()->company_id)
+            ->when($this->search, fn($q) => $q->where('code', 'ilike', '%' . $this->search . '%'))
+            ->when($this->status, fn($q) => $q->where('status', $this->status))
+            ->when($this->date, fn($q) => $q->whereDate('created_at', Carbon::parse($this->date)))
+            ->when($this->type_transaction, fn($q) => $q->where('type', $this->type_transaction))
+            ->when($this->patient_company_role_transaction_id, fn($q) =>
+                $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
+            );
 
-        if ($this->date) {
-            $transactions->whereDate('created_at', Carbon::parse($this->date));
-        }
+        \Log::info('Query SQL: ' . $transactions->toSql());
+        \Log::info('Total items: ' . $transactions->count());
 
-        if ($this->type_transaction) {
-            $transactions->where('type', $this->type_transaction);
-        }
-
-        if ($this->patient_company_role_transaction_id) {
-            $transactions->where('patient_company_role_id', $this->patient_company_role_transaction_id);
-        }
-
-        return view('livewire.admin.sale.pos.admin-sale-pos-index',[
-            'transactions'=> $transactions->orderBy('order', 'desc')->paginate($this->perPage),
+        return view('livewire.admin.sale.pos.admin-sale-pos-index', [
+            'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
         ])
         ->extends('layout.pos.app')
         ->section('content');
     }
+
 }

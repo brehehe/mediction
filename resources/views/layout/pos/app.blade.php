@@ -45,9 +45,43 @@
             /* Tailwind's text-gray-500 */
             cursor: not-allowed;
         }
+
+        .scrollbar-custom {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e0 #f7fafc;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: #f7fafc;
+            border-radius: 3px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+
+        /* Loading states */
+        .opacity-50 {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Smooth transitions */
+        .transition-colors {
+            transition: background-color 0.2s ease-in-out;
+        }
     </style>
-    @stack('styles')
     @livewireStyles
+    @stack('styles')
 </head>
 
 <body class="bg-blue-50 min-h-screen text-[#1E3A8A]">
@@ -56,6 +90,7 @@
     @include('layout.pos.footer')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/js/selectize.min.js" integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    @livewireScripts
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // Update DateTime
@@ -165,7 +200,6 @@
         // Ini penting! Daftarkan ke global scope
         window.convertToRupiah = convertToRupiah;
     </script>
-    @livewireScripts
 </body>
 
 </html>
