@@ -37,6 +37,14 @@ class AdminSalePosIndex extends Component
     public $doctor_id, $doctors = [], $name_doctor, $type_location, $type_doctor, $specialization, $hospital, $number_recipe;
 
     public function mount() {
+
+        if (session()->has('saved')) {
+            AlertHelper::success(session('saved.title'), session('saved.text'));
+            session()->forget('saved');
+
+            return;
+        }
+
        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
         ->get();
 

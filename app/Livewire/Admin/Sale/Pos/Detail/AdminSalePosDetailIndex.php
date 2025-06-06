@@ -371,6 +371,23 @@ class AdminSalePosDetailIndex extends Component
         }
     }
 
+    public function processTransactionPayments($transaction)
+    {
+        $payments = $transaction->transactionPayments;
+
+        $lastPayment = $payments->last();
+
+        foreach ($payments as $payment) {
+            if ($payment->is($lastPayment)) {
+                $payment->payment_real = $payment->payment_amount - $transaction->payment_change;
+            } else {
+                $payment->payment_real = $payment->payment_amount;
+            }
+
+            $payment->save();
+        }
+    }
+
     public function saveSuccessTransaction()
     {
         try {
@@ -463,6 +480,8 @@ class AdminSalePosDetailIndex extends Component
                     null
                 );
             }
+
+            $this->processTransactionPayments($transaction);
 
             // Update transaction status
             $transaction->update(['status' => 'completed']);

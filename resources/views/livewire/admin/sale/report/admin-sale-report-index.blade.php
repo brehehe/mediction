@@ -6,6 +6,29 @@
             </div>
         </div>
     </div>
+    <div class="space-y-6 mb-6">
+        <!-- SECTION 1: Informasi Umum Produk -->
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
+                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal" class="mt-1 form-control" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
+                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal" class="mt-1 form-control" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipe</label>
+                    <select wire:model.live="type" class="mt-1 form-control">
+                        <option value="">Semua Tipe</option>
+                        <option value="non-resep">Non Resep</option>
+                        <option value="resep">Resep</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>

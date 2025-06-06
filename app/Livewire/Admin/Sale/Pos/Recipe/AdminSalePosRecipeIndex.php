@@ -648,7 +648,7 @@ class AdminSalePosRecipeIndex extends Component
         {
             try {
                 // Validasi awal
-                $transaction = Transaction::with('transactionDetails')->find($this->transaction_id);
+                $transaction = Transaction::with('transactionDetails','transactionRecipes','transactionPayments')->find($this->transaction_id);
 
                 if (!$transaction) {
                     return $this->errorResponse('Transaksi tidak ditemukan.');
@@ -666,13 +666,16 @@ class AdminSalePosRecipeIndex extends Component
 
                 $this->processTransactionDetails($transaction);
 
+                $this->processTransactionPayments($transaction);
+
                 $transaction->update(['status' => 'completed']);
 
                 DB::commit();
 
-                AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
-
-                sleep(2); // Delay untuk memastikan transaksi tersimpan sebelum redirect
+                session()->flash('saved', [
+                    'title' => 'Transaksi Berhasil!',
+                    'text' => 'Transaksi berhasil disimpan sebagai proses.',
+                ]);
 
                 return redirect()->route('user.sale.pos');
 
@@ -704,10 +707,10 @@ class AdminSalePosRecipeIndex extends Component
                 ->where('branch_id', $branchId)
                 ->first();
 
-            $hppPrice = $productPrice ? $productPrice->hpp_average : 0;
+            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average,0,',','.'))) : 0;
             $quantity = $data['quantity'];
-            $sellingPrice = $data['price'];
-
+            $sellingPrice = intval(Str::replace('.', '', $data['price']));
+            $data['sub_total_price'] = intval(Str::replace('.', '', $data['sub_total_price']));
             $transactionRecipe->update([
                 'price_hpp' => $hppPrice,
                 'sub_total_price_hpp' => $hppPrice * $quantity
@@ -733,9 +736,10 @@ class AdminSalePosRecipeIndex extends Component
                     ->where('branch_id', $branchId)
                     ->first();
 
-                $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
+                $hppPrice = $productPriceRecipe ? intval(Str::replace('.', '', number_format($productPriceRecipe->hpp_average,0,',','.'))) : 0;
                 $quantity = $detailData['quantity'];
-                $sellingPrice = $detailData['price'];
+                $sellingPrice = intval(Str::replace('.', '', $detailData['price']));
+                $data['sub_total_price'] = intval(Str::replace('.', '', $data['sub_total_price']));
 
                 $transactionDetail->update([
                     'price_hpp' => $hppPrice,
@@ -751,10 +755,16 @@ class AdminSalePosRecipeIndex extends Component
         private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)
         {
             $profit = ($sellingPrice - $hppPrice) * $quantity;
-            $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
 
-            // Batasi margin maksimal/minimal
-            $margin = max(min($margin, 100), -100); // contoh membatasi antara -100% sampai 100%
+            if ($sellingPrice > 0 && $quantity > 0) {
+                $margin = ($profit / ($sellingPrice * $quantity)) * 100;
+            } else {
+                $margin = 0;
+            }
+
+            // Batasi margin ke rentang -100 s/d 100, lalu bulatkan
+            $margin = max(min($margin, 100), -100);
+            $margin = round($margin);
 
 
             TransactionProduct::create([
@@ -768,13 +778,30 @@ class AdminSalePosRecipeIndex extends Component
                 'hpp_average' => $hppPrice,
                 'hpp_total' => $hppPrice * $quantity,
                 'profit' => $profit,
-                'margin' => $margin,
+                'margin' => $margin, // Sekarang integer
             ]);
         }
 
         private function errorResponse($message)
         {
             return AlertHelper::error('Gagal', $message);
+        }
+
+        public function processTransactionPayments($transaction)
+        {
+            $payments = $transaction->transactionPayments;
+
+            $lastPayment = $payments->last();
+
+            foreach ($payments as $payment) {
+                if ($payment->is($lastPayment)) {
+                    $payment->payment_real = $payment->payment_amount - $transaction->payment_change;
+                } else {
+                    $payment->payment_real = $payment->payment_amount;
+                }
+
+                $payment->save();
+            }
         }
 
         private function handleError(\Exception $e)
@@ -786,7 +813,9 @@ class AdminSalePosRecipeIndex extends Component
             ]);
 
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
-            return redirect()->route('user.sale.pos');
+            // return redirect()->route('user.sale.pos');
+
+            return;
         }
 
     public function updateTotal()
