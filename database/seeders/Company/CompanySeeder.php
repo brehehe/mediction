@@ -58,10 +58,10 @@ class CompanySeeder extends Seeder
                 'service_id'=> $serviceMonth->id,
 
                 'address'      => Factory::create()->streetAddress(),
-                'province'     => Factory::create()->state(),
-                'city'         => Factory::create()->city(),
-                'district'     => Factory::create()->citySuffix(),
-                'sub_district' => Factory::create()->streetName(),
+                'province'     => 35,
+                'city'         => 3578,
+                'district'     => 357809,
+                'sub_district' => 3578091005,
                 'postal_code'  => Factory::create()->postcode(),
                 'country'      => 'Indonesia',
 
@@ -125,10 +125,10 @@ class CompanySeeder extends Seeder
                 'website' => null,
 
                 'address'      => "Jl. Raya Jemursari No.240A, Surabaya",
-                'province'     => 'Jawa Timur',
-                'city'         => 'Kota Surabaya',
-                'district'     => 'Wonocolo',
-                'sub_district' => null,
+                'province'     => 35,
+                'city'         => 3515,
+                'district'     => 351508,
+                'sub_district' => 3515081005,
                 'postal_code'  => null,
                 'country'      => 'Indonesia',
 
@@ -156,10 +156,15 @@ class CompanySeeder extends Seeder
                     'organization_id'   => '100494687',
                     'longitude'         => '112.75353',
                     'latitude'          => '-7.31622',
-                    'province_code'     => '35',
-                    'city_code'         => '3578',
-                    'district_code'     => '357802',
-                    'sub_district_code' => null,
+                    'province_code'     => 35,
+                    'city_code'         => 3515,
+                    'district_code'     => 351508,
+                    'sub_district_code' => 3515081005,
+                    'postal_code'       => null,
+                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
+                    'country'           => 'ID',
+                    'rt'                => 001,
+                    'rw'                => 002,
                 ],
 
                 'branch' => 'Pusat',
@@ -206,13 +211,13 @@ class CompanySeeder extends Seeder
                 'phone'   => $company_data['phone'],
                 'website' => $company_data['website'],
 
-                'address'      => $company_data['address'],
-                'province'     => $company_data['province'],
-                'city'         => $company_data['city'],
-                'district'     => $company_data['district'],
-                'sub_district' => $company_data['sub_district'],
-                'postal_code'  => $company_data['postal_code'],
-                'country'      => $company_data['country'],
+                // 'address'      => $company_data['address'],
+                // 'province'     => $company_data['province'],
+                // 'city'         => $company_data['city'],
+                // 'district'     => $company_data['district'],
+                // 'sub_district' => $company_data['sub_district'],
+                // 'postal_code'  => $company_data['postal_code'],
+                // 'country'      => $company_data['country'],
 
                 'pic_name'     => $company_data['pic_name'],
                 'pic_position' => $company_data['pic_position'],
@@ -296,6 +301,10 @@ class CompanySeeder extends Seeder
                         'city_code'         => $company_data['company_detail']['city_code'],
                         'district_code'     => $company_data['company_detail']['district_code'],
                         'sub_district_code' => $company_data['company_detail']['sub_district_code'],
+                        'postal_code'       => $company_data['company_detail']['postal_code'],
+                        'address'           => $company_data['company_detail']['address'],
+                        'rt'                => $company_data['company_detail']['rt'],
+                        'rw'                => $company_data['company_detail']['rw'],
                     ]
                 );
             }
@@ -329,14 +338,16 @@ class CompanySeeder extends Seeder
 
             foreach ($serviceMonthDetails as $detail) {
                 CompanyServiceMonth::create([
-                    'company_id'=> $company->id,
+                    'company_id'         => $company->id,
                     'company_service_id' => $companyService->id,
-                    'service_month_id' => $detail->id,
-                    'start_date'       => now(),
-                    'duration_days'    => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
-                    'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
-                    'is_lifetime'      => $serviceMonth->is_lifetime,
-                    'order'            => 0,
+                    'service_month_id'   => $detail->id,
+                    'start_date'         => now(),
+                    'duration_days'      => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+                    'expires_at'         =>
+
+                    $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                    'is_lifetime'        => $serviceMonth->is_lifetime,
+                    'order'              => 0,
                 ]);
             }
         }

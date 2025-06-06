@@ -37,8 +37,8 @@ class AuthController extends BaseController
                 'client_secret' => $this->client_secret,
             ]);
 
+            $responseBody = $response->json();                                       // sudah array
             if ($response->failed()) {
-                $responseBody = $response->json();                                       // sudah array
                 $message      = $responseBody['message'] ?? json_encode($responseBody);
                 throw new Exception($message, 500);
             }

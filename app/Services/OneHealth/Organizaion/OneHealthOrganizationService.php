@@ -128,17 +128,19 @@ class OneHealthOrganizationService
             ->post($this->url .'/Organization', $request);
         }
 
-        $responseBody = $response->json();                   
+        $responseBody = $response->json();
         if (!$response->successful()) {
             $message      = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
         DB::transaction(function () use ($company, $responseBody) {
-            $company->OHOrganization->update([
-                'organization_id' => $responseBody['id']
+            $company->OHOrganization->updateQuietly([
+                'organization_id' => isset($responseBody['id']) ? $responseBody['id'] : null
             ]);
         });
+
+        Log::info('Successfully OneOrganizationService->postOrganization', $responseBody);
     }
 
     private function putOrganization($OHOrganization, $request)
@@ -164,5 +166,7 @@ class OneHealthOrganizationService
             $message      = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
+
+        Log::info('Successfully OneOrganizationService->putOrganization', $responseBody);
     }
 }

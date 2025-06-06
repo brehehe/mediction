@@ -21,17 +21,6 @@ return new class extends Migration
             $table->string('phone'); // Telepon
             $table->string('website')->nullable(); // Website
 
-            // Alamat
-            $table->string('province')->nullable(); // Provinsi
-            $table->string('city')->nullable(); // Kota/Kabupaten
-            $table->string('district')->nullable(); // Kecamatan
-            $table->string('sub_district')->nullable(); // Kelurahan
-            $table->string('postal_code')->nullable();
-            $table->longText('address')->nullable();
-            $table->string('country')->nullable();
-            $table->string('rt', 5)->nullable();
-            $table->string('rw', 5)->nullable();
-
             // Informasi tambahan
             $table->string('logo')->nullable(); // Path logo (URL atau lokal)
             $table->string('tax_id')->nullable(); // NPWP / Tax ID

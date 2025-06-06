@@ -3,6 +3,7 @@
 namespace App\Models\Location\OneHealth;
 
 use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
@@ -60,6 +61,16 @@ class OneHealthLocation extends Model
                 Log::error('Ada kesalahan saat boot OneHealthLocation', $error);
             }
         });
+    }
+
+    /**
+     * Get the location that owns the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', 'id');
     }
 
     /**
@@ -159,7 +170,7 @@ class OneHealthLocation extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function type(): BelongsTo
+    public function physicalType(): BelongsTo
     {
         return $this->belongsTo(MasterLocationType::class, 'physicalType_coding_code', 'code');
     }
@@ -168,10 +179,10 @@ class OneHealthLocation extends Model
     {
         $this->updateOrCreate(
             [
-                'physicalType_coding_code' => $this?->type?->code
+                'physicalType_coding_code' => $this?->physicalType?->code
             ],
             [
-                'physicalType_coding_display' => $this?->type?->display
+                'physicalType_coding_display' => $this?->physicalType?->display
             ]
         );
     }

@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Models\Location;
+
+use App\Models\Company\Company;
+use App\Models\Location\OneHealth\OneHealthLocation;
+use App\Models\Master\CodeSystem\Location\MasterLocationMode;
+use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
+use App\Models\Master\CodeSystem\Location\MasterLocationType;
+use Exception;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+class Location extends Model
+{
+    //
+    use SoftDeletes, HasUuids;
+    protected $guarded = ['id'];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+            $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
+        });
+
+        static::saved(function ($model) {
+            try {
+                $model->updateOrCreateOHLocation();
+            } catch (Exception | Throwable $th) {
+                $error = [
+                    'message' => $th->getMessage(),
+                    'file'    => $th->getFile(),
+                    'line'    => $th->getLine(),
+                ];
+
+                Log::error('Ada kesalahan saat boot Location', $error);
+            }
+        });
+    }
+
+    /**
+     * Get the OHLocation associated with the Location
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function OHLocation(): HasOne
+    {
+        return $this->hasOne(OneHealthLocation::class, 'company_id', 'id');
+    }
+
+    public function updateOrCreateOHLocation()
+    {
+        $this->OHLocation()->updateOrCreate(
+            [
+                'company_id' => $this->company_id
+            ],
+            [
+                'name'                     => $this->name,
+                'description'              => $this->description,
+                'status'                   => $this->status,
+                'mode'                     => $this->mode,
+                'physicalType_coding_code' => $this->physical_type,
+            ]
+        );
+    }
+
+    /**
+     * Get the status that owns the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(MasterLocationStatus::class, 'status', 'code');
+    }
+
+    /**
+     * Get the mode that owns the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function mode(): BelongsTo
+    {
+        return $this->belongsTo(MasterLocationMode::class, 'mode', 'code');
+    }
+
+    public function physicalType(): BelongsTo
+    {
+        return $this->belongsTo(MasterLocationType::class, 'physical_type', 'code');
+    }
+}

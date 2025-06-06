@@ -18,10 +18,10 @@ use Database\Seeders\CodeSystem\Organization\AddressUseSeeder as Organization_Ad
 use Database\Seeders\CodeSystem\Organization\ContactPointSystemSeeder as Organization_ContactPointSystemSeeder;
 use Database\Seeders\CodeSystem\Organization\ContactPointUseSeeder as Organization_ContactPointUseSeeder;
 use Database\Seeders\CodeSystem\Organization\IdentifierUseSeeder as Organization_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder as Organization_TypeSeeder;
 use Database\Seeders\CodeSystem\Location\IdentifierUseSeeder as Location_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Location\LocationModeSeeder as Location_LocationModeSeeder;
 use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_LocationStatusSeeder;
-use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder;
@@ -85,7 +85,7 @@ class DatabaseSeeder extends Seeder
 
             //Organization
             Organization_IdentifierUseSeeder::class,
-            OrganizationTypeSeeder::class,
+            Organization_TypeSeeder::class,
             Organization_ContactPointSystemSeeder::class,
             Organization_ContactPointUseSeeder::class,
             Organization_AddressUseSeeder::class,
@@ -97,17 +97,12 @@ class DatabaseSeeder extends Seeder
             Location_LocationModeSeeder::class,
             Location_ContactPointSystemSeeder::class,
             Location_ContactPointUseSeeder::class,
-<<<<<<< HEAD
-            Location_AddressUseSeeder::class
-=======
             Location_AddressUseSeeder::class,
+
             // Company
             CompanySeeder::class,
 
-
-            // Icd
             IcdSeeder::class,
->>>>>>> f4d6fea61b70435877d4656f4fcf964c6d806268
         ]);
     }
 }
