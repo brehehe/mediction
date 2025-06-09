@@ -36,6 +36,7 @@ class CompanySeeder extends Seeder
             ['name' => 'Resepsionis'],
             ['name' => 'Kasir'],
             ['name' => 'Pasien'], // Tanpa company_id
+            ['name'=>'Sales'],
             ['name' => 'Medis'],
         ];
 

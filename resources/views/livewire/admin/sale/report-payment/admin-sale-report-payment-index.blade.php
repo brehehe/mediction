@@ -122,7 +122,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 4 + count($paymentMethods) }}" class="text-center text-gray-500 py-4">Tidak ada data yang ditemukan</td>
+                            <td colspan="{{ 4 + count($paymentMethods) }}" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

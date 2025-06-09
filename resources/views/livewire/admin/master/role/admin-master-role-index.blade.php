@@ -58,7 +58,7 @@
                             <td class="center">{{ $roles->firstItem() + $index }}</td>
                             <td>{{ $role->role->name }}</td>
                             <td class="center">
-                                @if (!in_array($roles->firstItem() + $index, [1, 2, 3, 4, 5, 6, 7]))
+                                @if (!in_array($roles->firstItem() + $index, [1, 2, 3, 4, 5, 6, 7, 8]))
                                     <div class="flex items-center">
                                         <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $role->id }}')">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

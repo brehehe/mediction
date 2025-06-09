@@ -84,7 +84,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 8 : 7 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="7" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

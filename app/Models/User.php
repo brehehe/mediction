@@ -9,6 +9,7 @@ use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Models\User\UserPrice;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -144,5 +145,10 @@ class User extends Authenticatable
                      ->orWhere('address', 'like', "%{$search}%");
               });
         });
+    }
+
+    public function userPrice()
+    {
+        return $this->hasOne(UserPrice::class, 'user_id', 'id');
     }
 }

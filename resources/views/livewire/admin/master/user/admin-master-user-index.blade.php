@@ -46,9 +46,10 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Nama</th>
+                        <th>Role</th>
+                        {{-- <th>Username</th> --}}
+                        {{-- <th>Email</th> --}}
                         <th>Username</th>
-                        <th>Email</th>
-                        <th>Nomor Telepon</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,9 +58,16 @@
                         <tr>
                             <td class="center">{{ $users->firstItem() + $index }}</td>
                             <td>{{ $user->name ?? '-' }}</td>
+                            <td>
+                                @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)
+                                    {{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @else
+                                    Tidak Ada Role
+                                @endif
+                            </td>
                             <td>{{ $user->username ?? '-' }}</td>
-                            <td>{{ $user->email ?? '-' }}</td>
-                            <td>{{ $user->phone ?? '-' }}</td>
+                            {{-- <td>{{ $user->email ?? '-' }}</td> --}}
+                            {{-- <td>{{ $user->phone ?? '-' }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $user->id }}')">

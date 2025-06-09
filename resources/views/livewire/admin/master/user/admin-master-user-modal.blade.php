@@ -15,7 +15,7 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
-            <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama User <span class="text-red-600">*</span></label>
                     <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
@@ -44,6 +44,75 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span class="text-red-600">*</span></label>
+                    <select id="role_id" wire:model.lazy="role_id" class="mt-1 form-control">
+                        <option value="">Pilih Role</option>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('role_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="is_active" class="block text-sm font-medium text-gray-700">Aktif</label>
+                    <input wire:model='is_active' type="checkbox" id="is_active" class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="is_head" class="block text-sm font-medium text-gray-700">Supervisor</label>
+                    <input wire:model='is_head' type="checkbox" id="is_head" class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                @if ($role_name == 'Dokter')
+                    <div class="mb-4">
+                        <label for="sip_number" class="block text-sm font-medium text-gray-700">SIP number <span class="text-red-600">*</span></label>
+                        <input wire:model='sip_number' type="text" id="sip_number" class="mt-1 form-control" placeholder="Contoh : 1234567890">
+                        @error('sip_number')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-4">
+                        <label for="specialization" class="block text-sm font-medium text-gray-700">Spesialis <span class="text-red-600">*</span></label>
+                        <input wire:model='specialization' type="text" id="specialization" class="mt-1 form-control" placeholder="Contoh : Kardiologi, Bedah">
+                        @error('specialization')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-4">
+                        <label for="doctor_type" class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
+                        <select id="doctor_type" wire:model.defer="doctor_type" class="mt-1 form-control">
+                            <option value="general">Umum</option>
+                            <option value="specialist">Spesialis</option>
+                        </select>
+                        @error('doctor_type')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-4">
+                        <label for="price_doctor" class="block text-sm font-medium text-gray-700">Harga Dokter <span class="text-red-600">*</span></label>
+                        <input id="price_doctor" onkeyup="converToRupiah(this);" type="text" wire:model.defer="price_doctor" placeholder="Contoh : 100000" class="mt-1 form-control">
+                        @error('price_doctor')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($role_name == 'Sales')
+                    <div class="mb-4 md:col-span-2">
+                        <label for="incentive_sale" class="block text-sm font-medium text-gray-700">Incentive Sale <span class="text-red-600">*</span></label>
+                        <input id="incentive_sale" onkeyup="converToRupiah(this);" type="text" wire:model.defer="incentive_sale" placeholder="Contoh : 100000" class="mt-1 form-control">
+                        @error('incentive_sale')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($role_name == 'Kasir')
+                    <div class="mb-4 md:col-span-2">
+                        <label for="incentive_cashier" class="block text-sm font-medium text-gray-700">Incentive Kasir <span class="text-red-600">*</span></label>
+                        <input id="incentive_cashier" onkeyup="converToRupiah(this);" type="text" wire:model.defer="incentive_cashier" placeholder="Contoh : 100000" class="mt-1 form-control">
+                        @error('incentive_cashier')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
                 <div class="md:col-span-2 mb-4">
                     <label for="address" class="block text-sm font-medium text-gray-700">Alamat <span class="text-red-600">*</span></label>
                     <textarea id="address" wire:model.defer="address" placeholder="Contoh : Jl. Raya No. 123" class="mt-1 form-control"></textarea>
@@ -69,8 +138,8 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="{{ $profile || $profile_old ? null : 'md:col-span-2' }}">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Profile</label>
+                <div class="{{ $profile || $profile_old ? null : 'md:col-span-2' }} mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Profile</label>
 
                     <input type="file" wire:model.live="profile" class="block text-sm text-gray-500 w-full
                                            file:px-2 file:py-1 file:rounded-md
@@ -87,14 +156,14 @@
                 </div>
                 @if ($profile)
                     <div class="mt-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Preview
+                        <label class="block text-sm font-medium text-gray-700">Preview
                             Profile:</label>
                         <img src="{{ $profile->temporaryUrl() }}" alt="Preview Profile" class="h-20 w-auto rounded border shadow" />
                     </div>
                 @else
                     @if ($profile_old)
                         <div class="mt-4">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Preview
+                            <label class="block text-sm font-medium text-gray-700">Preview
                                 Profile:</label>
                             <img src="{{ asset('storage/' . $profile_old) }}" alt="Preview Profile" class="h-20 w-auto rounded border shadow" />
                         </div>
@@ -149,26 +218,6 @@
                     @error('deceased_date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
-                <div class="mb-4 md:col-span-2">
-                    <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span class="text-red-600">*</span></label>
-                    <select id="role_id" wire:model.defer="role_id" class="mt-1 form-control">
-                        <option value="">Pilih Role</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
-                        @endforeach
-                    </select>
-                    @error('role_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="is_active" class="block text-sm font-medium text-gray-700">Aktif</label>
-                    <input wire:model='is_active' type="checkbox" id="is_active" class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="is_head" class="block text-sm font-medium text-gray-700">Supervisor</label>
-                    <input wire:model='is_head' type="checkbox" id="is_head" class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
                 </div>
             </div>
         </div>
