@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Jenis Resep <span class="text-red-600">*</span></label>
-                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 form-control">
+                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama Jenis Resep" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror

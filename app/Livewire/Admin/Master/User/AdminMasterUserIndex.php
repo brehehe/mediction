@@ -8,8 +8,10 @@ use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MaritalStatus;
 use App\Models\Role\RoleCompany;
 use App\Models\User;
+use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -24,7 +26,7 @@ class AdminMasterUserIndex extends Component
     use WithPagination, WithFileUploads;
 
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
 
@@ -195,158 +197,309 @@ class AdminMasterUserIndex extends Component
         $this->openModal();
     }
 
-    public function submit() {
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'username' => [
-                'required',
-                'string',
-                'min:4',
-                // 'unique:users,username' . ($this->data_id ? ',' . $this->data_id : ''),
-                'regex:/^\S*$/u', // tidak boleh ada spasi
+    public function submit()
+{
+    $currentCompanyId = Auth::user()->company_id;
+
+    $this->validate([
+        'name' => 'required|string|max:255',
+        'username' => [
+            'required',
+            'string',
+            'min:4',
+            'regex:/^\S*$/u', // tidak boleh ada spasi
+            function ($attribute, $value, $fail) use ($currentCompanyId) {
+                $this->validateUniqueInCompany('username', $value, $currentCompanyId, $fail);
+            },
+        ],
+        'email' => [
+            'required',
+            'email',
+            'max:255',
+            function ($attribute, $value, $fail) use ($currentCompanyId) {
+                $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
+            },
+        ],
+        'password' => $this->data_id ? 'nullable|string|min:8' : 'required|string|min:8',
+        'profile' => 'nullable|image|max:2048',
+        'phone' => [
+            'required',
+            'string',
+            'max:20',
+            function ($attribute, $value, $fail) use ($currentCompanyId) {
+                $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
+            },
+        ],
+        'address' => 'required|string|max:500',
+        'identity_card' => 'nullable|string|max:20',
+        'blood_group' => 'nullable|string|max:10',
+        'administrative_gender' => 'required',
+        'birth_date' => 'nullable|date',
+        'deceased_date' => 'nullable|date',
+        'marital_status' => 'nullable',
+        'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
+        'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
+        'doctor_type' => $this->role_name == 'Dokter' ? 'required|in:general,specialist' : 'nullable',
+        'price_doctor' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
+        'type' => $this->role_name == 'Dokter' ? 'required|in:in,out' : 'nullable',
+        'incentive_sale' => $this->role_name == 'Sales' ? 'required' : 'nullable',
+        'incentive_cashier' => $this->role_name == 'Kasir' ? 'required' : 'nullable',
+    ]);
+
+    // Doctor specific validation
+    $role = RoleCompany::find($this->role_id);
+    if ($role && $role->role->name == 'Dokter') {
+        $price_doctor = intval(Str::replace('.', '', $this->price_doctor));
+        if ($price_doctor <= 0) {
+            return AlertHelper::error('Gagal', 'Biaya Dokter harus lebih dari 0.');
+        }
+    }
+
+    try {
+        DB::beginTransaction();
+
+        // Handle user creation/update with smart identity resolution
+        $userResult = $this->handleUserIdentityResolution($currentCompanyId);
+
+        if (!$userResult['success']) {
+            DB::rollBack();
+            return AlertHelper::error('Gagal', $userResult['message']);
+        }
+
+        $user = $userResult['user'];
+
+        // Update user detail
+        $this->updateUserDetail($user);
+
+        // Update user prices
+        $this->updateUserPrices($user, $currentCompanyId);
+
+        // Assign role (hanya untuk karyawan)
+        $this->assignUserRole($user, $currentCompanyId);
+
+        DB::commit();
+
+        $this->closeModal();
+        AlertHelper::success('Berhasil', 'Pengguna berhasil disimpan.');
+
+        return;
+
+    } catch (\Throwable $th) {
+        DB::rollBack();
+        AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
+        Log::error('Error saving user: ' . $th->getMessage(), [
+            'user_id' => Auth::id(),
+            'data' => [
+                'name' => $this->name,
+                'email' => $this->email,
+                'role_id' => $this->role_id,
+                'type_user' => 'employee',
             ],
-            'email' => 'required|email|max:255',
-            // 'email' => 'required|email|max:255|unique:users,email' . ($this->data_id ? ',' . $this->data_id : ''),
-            'password' => $this->data_id ? 'nullable|string|min:8' : 'required|string|min:8',
-            'profile' => 'nullable|image|max:2048',
-            'phone' => 'required|string|max:20',
-            // 'phone' => 'required|string|max:20|unique:users,phone' . ($this->data_id ? ',' . $this->data_id : ''),
-            'address' => 'required|string|max:500',
-            'identity_card' => 'nullable|string|max:20',
-            'blood_group' => 'nullable|string|max:10',
-            'administrative_gender' => 'required',
-            'birth_date' => 'nullable|date',
-            'deceased_date' => 'nullable|date',
-            'marital_status' => 'nullable',
-            'role_id' => 'required',
-            'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
-            'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
-            'doctor_type' => $this->role_name == 'Dokter' ? 'required|in:general,specialist' : 'nullable',
-            'price_doctor' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
-            'type' => $this->role_name == 'Dokter' ? 'required|in:in,out' : 'nullable',
-            'incentive_sale' => $this->role_name == 'Sales' ? 'required' : 'nullable',
-            'incentive_cashier' => $this->role_name == 'Kasir' ? 'required' : 'nullable',
         ]);
 
-        $role = RoleCompany::find($this->role_id);
+        return;
+    }
+}
 
-        if ($role && $role->role->name == 'Dokter') {
-           $this->validate([
+/**
+ * Validate unique dalam company context untuk employee
+ */
+protected function validateUniqueInCompany($field, $value, $companyId, $fail)
+{
+    if (empty($value)) {
+        return;
+    }
 
-            ]);
+    // Query untuk mencari konflik dalam company yang sama
+    $query = User::where($field, $value)
+                ->where('type_user', 'employee')
+                ->where('company_id', $companyId);
 
-            $price_doctor = intval(Str::replace('.', '', $this->price_doctor));
+    // Exclude user yang sedang di-update
+    if ($this->data_id) {
+        $query->where('id', '!=', $this->data_id);
+    }
 
-            if ($price_doctor <= 0) {
-                return AlertHelper::error('Gagal', 'Biaya Dokter harus lebih dari 0.');
-            }
+    $existingUser = $query->first();
+
+    if ($existingUser) {
+        $fieldLabel = $this->getFieldLabel($field);
+        $fail("{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).");
+    }
+}
+
+/**
+ * Get field label for error message
+ */
+protected function getFieldLabel($field)
+{
+    $labels = [
+        'username' => 'Username',
+        'email' => 'Email',
+        'phone' => 'No. Telepon'
+    ];
+
+    return $labels[$field] ?? ucfirst($field);
+}
+
+/**
+ * Handle user identity resolution with smart conflict handling
+ */
+protected function handleUserIdentityResolution($companyId)
+{
+    try {
+        if ($this->data_id) {
+            return $this->updateExistingUser($companyId);
         }
 
-        try {
-            DB::beginTransaction();
+        // Untuk user baru, langsung buat tanpa mencari existing user
+        // karena validasi uniqueness sudah dilakukan di atas
+        $user = $this->createNewUser($companyId);
 
-            $getUser = User::find($this->data_id);
+        return [
+            'success' => true,
+            'user' => $user,
+            'message' => 'New user created successfully'
+        ];
 
-            $password = $this->password ? Hash::make($this->password) : $getUser->password;
+    } catch (\Exception $e) {
+        return [
+            'success' => false,
+            'user' => null,
+            'message' => $e->getMessage()
+        ];
+    }
+}
 
+/**
+ * Update existing user
+ */
+protected function updateExistingUser($companyId)
+{
+    $user = User::find($this->data_id);
+    if (!$user) {
+        throw new \Exception('User tidak ditemukan');
+    }
 
-            $user = User::where('email', $this->email)
-                ->orWhere('username', $this->username)
-                ->orWhere('phone', $this->phone)
-                ->orWhere('name', $this->name)
-                ->first();
+    $password = $this->password ? Hash::make($this->password) : $user->password;
 
-            if (!$user) {
-                $user = User::create(
-                    [
-                        'name' => $this->name,
-                        'username' => $this->username,
-                        'email' => $this->email,
-                        'password' => $password,
-                        'profile' => $this->profile ? $this->profile->store('profiles', 'public') : $this->profile_old,
-                        'phone' => $this->phone,
-                    ]
-                );
-            } else {
-                $user->update(
-                    [
-                        'name' => $this->name,
-                        'username' => $this->username,
-                        'email' => $this->email,
-                        'password' => $password,
-                        'profile' => $this->profile ? $this->profile->store('profiles', 'public') : $this->profile_old,
-                        'phone' => $this->phone,
-                    ]
-                );
-            }
+    $user->update([
+        'name' => $this->name,
+        'username' => $this->username,
+        'email' => $this->email,
+        'password' => $password,
+        'profile' => $this->profile ? $this->profile->store('profiles', 'public') : $user->profile,
+        'phone' => $this->phone,
+        'company_id' => $companyId,
+        'type_user' => 'employee',
+    ]);
 
-            UserDetail::updateOrCreate(
-                [
-                    'user_id' => $user->id
-                ],
-                [
-                    'address' => $this->address,
-                    'identity_card' => $this->identity_card,
-                    'blood_group' => $this->blood_group,
-                    'administrative_gender' => $this->administrative_gender,
-                    'birth_date' => $this->birth_date,
-                    'deceased_date' => $this->deceased_date,
-                    'marital_status' => $this->marital_status,
-                    'sip_number' => $this->sip_number,
-                    'specialization' => $this->specialization,
-                    'doctor_type' => $this->doctor_type,
-                    // 'price_doctor' => intval(Str::replace('.','',$this->price_doctor)),
-                    'type' => $this->type ?? 'in',
-                ]
-            );
+    return [
+        'success' => true,
+        'user' => $user,
+        'message' => 'User updated successfully'
+    ];
+}
 
-            UserPrice::updateOrCreate(
-                [
-                    'user_id' => $user->id,
-                    'company_id' => Auth::user()->company_id,
-                ],
-                [
-                    'price_doctor' => $this->price_doctor ? intval(Str::replace('.', '', $this->price_doctor)) : 0,
-                    'incentive_sale' => $this->incentive_sale ? intval(Str::replace('.', '', $this->incentive_sale)) : 0,
-                    'incentive_cashier' => $this->incentive_cashier ? intval(Str::replace('.', '', $this->incentive_cashier)) : 0,
-                ]
-            );
+/**
+ * Create new user
+ */
+protected function createNewUser($companyId)
+{
+    return User::create([
+        'name' => $this->name,
+        'username' => $this->username,
+        'email' => $this->email,
+        'password' => Hash::make($this->password),
+        'profile' => $this->profile ? $this->profile->store('profiles', 'public') : null,
+        'phone' => $this->phone,
+        'company_id' => $companyId,
+        'type_user' => 'employee',
+    ]);
+}
 
-            $getRole = RoleCompany::find($this->role_id);
-            if (!$getRole) {
-                return AlertHelper::error('Gagal', 'Role tidak ditemukan.');
-            }
+/**
+ * Update user detail
+ */
+protected function updateUserDetail($user)
+{
+    UserDetail::updateOrCreate(
+        ['user_id' => $user->id],
+        [
+            'address' => $this->address,
+            'identity_card' => $this->identity_card,
+            'blood_group' => $this->blood_group,
+            'administrative_gender' => $this->administrative_gender,
+            'birth_date' => $this->birth_date,
+            'deceased_date' => $this->deceased_date,
+            'marital_status' => $this->marital_status,
+            'sip_number' => $this->sip_number,
+            'specialization' => $this->specialization,
+            'doctor_type' => $this->doctor_type,
+            'type' => $this->type ?? 'in',
+        ]
+    );
+}
 
-            $role = $getRole->role->name;
+/**
+ * Update user prices
+ */
+protected function updateUserPrices($user, $companyId)
+{
+    UserPrice::updateOrCreate(
+        [
+            'user_id' => $user->id,
+            'company_id' => $companyId,
+        ],
+        [
+            'price_doctor' => $this->price_doctor ? intval(Str::replace('.', '', $this->price_doctor)) : 0,
+            'incentive_sale' => $this->incentive_sale ? intval(Str::replace('.', '', $this->incentive_sale)) : 0,
+            'incentive_cashier' => $this->incentive_cashier ? intval(Str::replace('.', '', $this->incentive_cashier)) : 0,
+        ]
+    );
+}
 
-            RoleHelper::assignRoleToUserInCompany($user, $role, Auth::user()->company_id, null, $this->is_head, $this->is_active);
+/**
+ * Assign user role
+ */
+protected function assignUserRole($user, $companyId)
+{
+    $getRole = RoleCompany::find($this->role_id);
+    if (!$getRole) {
+        throw new \Exception('Role tidak ditemukan.');
+    }
 
-            DB::commit();
+    $role = $getRole->role->name;
+    RoleHelper::assignRoleToUserInCompany(
+        $user,
+        $role,
+        $companyId,
+        null,
+        $this->is_head,
+        $this->is_active
+    );
+}
 
-            $this->closeModal();
-            AlertHelper::success('Berhasil', 'Pengguna berhasil disimpan.');
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus pengguna ini?', $id);
+    }
 
-            return;
-
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
-            Log::error('Error saving user: ' . $th->getMessage(), [
-                'user_id' => Auth::id(),
-                'data' => [
-                    'name' => $this->name,
-                    'email' => $this->email,
-                    'role_id' => $this->role_id,
-                ],
-            ]);
-
-            return;
+    public function delete($id)
+    {
+        $user = User::findOrFail($id[0]);
+        if ($user->id == Auth::id()) {
+            return AlertHelper::error('Gagal', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
+
+        $user->delete();
+        AlertHelper::success('Pengguna Berhasil Dihapus');
     }
 
     public function render()
     {
         $user = User::companyChoice(Auth::user()->company_id)->search($this->search)
+            ->where('type_user', 'employee')
             ->orderBy('name','asc');
 
         return view('livewire.admin.master.user.admin-master-user-index', [

@@ -17,7 +17,7 @@
         <div class="px-6 py-4 text-gray-600">
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Poli <span class="text-red-600">*</span></label>
-                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama metode pembayaran" class="mt-1 form-control">
+                <input type="text" id="name" wire:model.defer="name" placeholder="Masukkan nama Poli" class="mt-1 form-control">
                 @error('name')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
@@ -31,7 +31,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="{{ $image || $image_old ? null : 'md:col-span-2' }}">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Logo Poli <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Logo Poli </label>
 
                     <input type="file" wire:model.live="image" class="block text-sm text-gray-500 w-full
                                            file:px-2 file:py-1 file:rounded-md

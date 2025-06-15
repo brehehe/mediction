@@ -48,7 +48,7 @@
                 @enderror
             </div>
 
-            <div class="mb-4">
+            {{-- <div class="mb-4">
                 <label for="recipe" class="block text-sm font-medium text-gray-700">Harga Resep <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -59,7 +59,7 @@
                 @error('recipe')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
-            </div>
+            </div> --}}
         </div>
 
         <!-- Footer -->

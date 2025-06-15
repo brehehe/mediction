@@ -185,8 +185,8 @@ class AdminSalePosRecipeIndex extends Component
             'transaction_id' => $this->transaction_id,
             'product_id' => $product->id,
             'quantity' => 1,
-            'price' => $productPrice->recipe,
-            'sub_total_price' => $productPrice->recipe,
+            'price' => $productPrice->price,
+            'sub_total_price' => $productPrice->price,
         ]);
 
         // Clean up and return success
@@ -416,7 +416,7 @@ class AdminSalePosRecipeIndex extends Component
                             'is_updated' => true
                         ])->first();
 
-                        $priceRecipe = $productPriceRecipe?->recipe ?? 0;
+                        $priceRecipe = $productPriceRecipe?->price ?? 0;
 
                         if ($medicineType->is_single) {
                             if (!$productStockRecipe) {

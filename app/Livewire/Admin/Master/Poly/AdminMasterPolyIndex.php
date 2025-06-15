@@ -13,7 +13,7 @@ class AdminMasterPolyIndex extends Component
 {
     use WithPagination, WithFileUploads;
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $perPage = 5;
@@ -58,7 +58,7 @@ class AdminMasterPolyIndex extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'image' => $this->data_id ? 'nullable|image|max:2048' : 'required|image|max:2048', // Maksimal 2MB
+            'image' => 'nullable|image|max:2048', // Maksimal 2MB
         ]);
 
         Poly::updateOrCreate(

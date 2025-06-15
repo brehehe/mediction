@@ -50,7 +50,7 @@
                         <th>Nama Kategori</th>
                         <th>Deskripsi</th>
                         <th>Normal</th>
-                        <th>Resep</th>
+                        {{-- <th>Resep</th> --}}
                         {{-- <th>+ Harga</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -62,7 +62,7 @@
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
                             <td>{{ $product->normal }} %</td>
-                            <td>{{ $product->recipe }} %</td>
+                            {{-- <td>{{ $product->recipe }} %</td> --}}
                             {{-- <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">

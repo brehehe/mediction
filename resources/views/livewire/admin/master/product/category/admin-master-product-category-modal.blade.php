@@ -32,7 +32,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
+                <div class="md:col-span-2">
                     <label for="normal" class="block text-sm font-medium text-gray-700">
                         Normal <span class="text-red-600">*</span>
                     </label>
@@ -47,7 +47,7 @@
                     @enderror
                 </div>
 
-                <div>
+                {{-- <div>
                     <label for="recipe" class="block text-sm font-medium text-gray-700">
                         Recipe <span class="text-red-600">*</span>
                     </label>
@@ -60,7 +60,7 @@
                     @error('recipe')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
             </div>
             {{-- <div>
                 <label for="price" class="block text-sm font-medium text-gray-700">

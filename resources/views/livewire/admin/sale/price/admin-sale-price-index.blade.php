@@ -42,10 +42,10 @@
                         <th>Nama Produk</th>
                         <th>HPP Average</th>
                         <th>Harga Normal</th>
-                        <th>Harga Resep</th>
-                        @if (Auth::user()->company->is_main)
+                        {{-- <th>Harga Resep</th> --}}
+                        {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
-                        @endif
+                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,10 +57,10 @@
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price_generate)</td>
-                            <td>Rp @number($productPrice->recipe_generate)</td>
-                            @if (Auth::user()->company->is_main)
+                            {{-- <td>Rp @number($productPrice->recipe_generate)</td> --}}
+                            {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $productPrice->company->name }}</td>
-                            @endif
+                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">

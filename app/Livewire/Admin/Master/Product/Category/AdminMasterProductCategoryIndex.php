@@ -17,7 +17,7 @@ class AdminMasterProductCategoryIndex extends Component
 {
     use WithPagination;
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $search = '';
@@ -59,7 +59,7 @@ class AdminMasterProductCategoryIndex extends Component
             'name' => 'required',
             'description' => 'nullable',
             'normal' => 'required|numeric|min:1|max:100',
-            'recipe' => 'required|numeric|min:1|max:100',
+            // 'recipe' => 'required|numeric|min:1|max:100',
             'price'=>'nullable'
         ],[
             'name.required' => 'Nama wajib diisi',

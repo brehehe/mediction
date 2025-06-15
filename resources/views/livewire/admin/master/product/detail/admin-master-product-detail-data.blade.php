@@ -173,9 +173,9 @@
         <!-- SECTION 3: Detail Stok & Obat -->
         <div class="p-6 bg-white shadow rounded-lg">
             <h2 class="text-lg font-semibold text-gray-800 mb-4">Stok & Informasi Obat</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                 <!-- Deviasi Harga -->
-                <div>
+                <div class="md:col-span-2">
                     <label for="normal" class="block text-sm font-medium text-gray-700">
                         Normal
                     </label>
@@ -189,49 +189,31 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-
                 <div>
-                    <label for="recipe" class="block text-sm font-medium text-gray-700">
-                        Recipe
-                    </label>
-                    <div class="relative mt-1">
-                        <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="mt-1 form-control" />
-                        <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
-                            %
-                        </div>
+                    <div class="flex items-center mt-6">
+                        <input type="checkbox" wire:model="is_narcotics" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
                     </div>
-                    @error('recipe')
+                    @error('is_narcotics')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- Narkotika -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- ... existing fields ... -->
-
-                    <!-- Narkotika -->
-                    <div>
-                        <div class="flex items-center mt-6">
-                            <input type="checkbox" wire:model="is_narcotics" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                            <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
-                        </div>
-                        @error('is_narcotics')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
+                <!-- Is Non Stock -->
+                <div>
+                    <div class="flex items-center mt-6">
+                        <input type="checkbox" wire:model="is_non_stock" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <label class="ml-2 block text-sm text-gray-700">Is Non Stock</label>
                     </div>
-
-                    <!-- Is Use Stock -->
-                    <div>
-                        <div class="flex items-center mt-6">
-                            <input type="checkbox" wire:model="is_use_stock" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                            <label class="ml-2 block text-sm text-gray-700">Is Use Stock</label>
-                        </div>
-                        @error('is_use_stock')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    @error('is_non_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
+            </div>
+
+            <!-- Narkotika -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Dosis -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dosis Obat <span class="text-red-600">*</span></label>

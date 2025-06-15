@@ -27,6 +27,31 @@
                 <!-- Divider: MENU PEMBELIAN -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                        Konsultasi
+                    </div>
+                </div>
+
+                <div>
+                    <a href="/user/consultation/patient" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/consultation/patient') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pasien</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/consultation/consultation" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/consultation/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Konsultasi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Divider: MENU PEMBELIAN -->
+                <div>
+                    <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
                         Pembelian
                     </div>
                 </div>
@@ -298,6 +323,10 @@
                             <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/detail', 'user/master/product/detail/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             Detail Produk
                         </a>
+                        <a href="/user/master/product/package" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                            Paket Produk
+                        </a>
                         <a href="/user/master/product/category" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/category') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/category') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             Kategori Produk
@@ -315,6 +344,14 @@
                             Satuan Produk
                         </a>
                     </div>
+                </div>
+                <div>
+                    <a href="/user/master/action" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/master/action*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Tindakan</span>
+                        </div>
+                    </a>
                 </div>
                 <div>
                     <a href="/user/master/medicine-type" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/medicine-type*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -344,6 +381,22 @@
                     </a>
                 </div>
                 <div>
+                    <a href="/user/master/discount" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/discount') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-percent mr-2 text-lg {{ Request::is('user/master/discount*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Diskon</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
+                    <a href="/user/master/promotion" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/promotion') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-bullhorn mr-2 text-lg {{ Request::is('user/master/promotion*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Promo</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
                     <a href="/user/master/icd" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/icd') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-disease mr-2 text-lg {{ Request::is('user/master/icd*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
@@ -356,6 +409,14 @@
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-credit-card-alt mr-2 text-lg {{ Request::is('user/master/payment-method') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">Metode Pembayaran</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
+                    <a href="/user/master/doctor-control" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/doctor-control') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-timer mr-2 text-lg {{ Request::is('user/master/doctor-control') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Jadwal Doktor</span>
                         </div>
                     </a>
                 </div>

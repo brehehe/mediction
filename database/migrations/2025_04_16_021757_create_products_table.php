@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('sku_number', 255);
+            $table->string('sku_number', 255)->nullable();
             $table->string('name', 255);
             $table->text('description')->nullable();
             $table->foreignUuid('product_category_id')->nullable();
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignUuid('company_id');
             $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment','import'])->default('manual')->nullable();
             $table->boolean('is_narcotics')->nullable()->default(0);
-            $table->boolean('is_use_stock')->nullable()->default(1);
+            $table->boolean('is_non_stock')->nullable()->default(false);
             $table->integer('medicine_dosage')->default(0);
             $table->string('dosage_unit')->nullable();
             $table->foreignUuid('unit_id')->nullable();

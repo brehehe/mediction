@@ -223,3 +223,52 @@
         </div>
     </div>
 </div>
+
+<div wire:ignore.self id="modalCash" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <div class="flex items-center gap-4">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Cash</h2>
+            </div>
+        </div>
+        <div class="px-6 py-4 text-gray-600" style="max-height: 70vh; overflow-y: auto;">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
+                <input type="text" wire:model.lazy='description' placeholder="Deskripsi" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                @error('description')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Total Cash <span class="text-red-600">*</span></label>
+                <input type="text" onkeyup="convertToRupiah(this)" wire:model.lazy='amount' placeholder="Masukan Total Cash" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                @error('amount')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+        <div class="flex justify-between items-center px-6 py-4 border-t bg-gray-50">
+            {{-- <div class="text-sm text-gray-500">
+                <span class="font-medium">Status:</span>
+                <span class="ml-1 px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
+            </div> --}}
+            <div class="flex gap-4">
+                {{-- <button wire:click="closeModal()" wire:loading.attr="disabled" wire:target="saveTransaction" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                    <i class="fas fa-times mr-2"></i>Batal
+                </button> --}}
+                <button wire:click='submitCashBank()' wire:loading.attr="disabled" wire:target="submitCashBank" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
+                    <span wire:loading.remove wire:target="submitCashBank">
+                        <i class="fas fa-save mr-2"></i>Simpan
+                    </span>
+                    <span wire:loading wire:target="submitCashBank">
+                        <i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

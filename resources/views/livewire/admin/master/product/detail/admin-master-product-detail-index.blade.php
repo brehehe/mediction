@@ -48,6 +48,7 @@
                         <th>Barcode</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
+                        <th>Produk Tipe</th>
                         <th>Deskripsi</th>
                         @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
@@ -59,9 +60,16 @@
                     @forelse ($products as $index => $product)
                         <tr>
                             <td class="center">{{ $products->firstItem() + $index }}</td>
-                            <td>{!! DNS1D::getBarcodeHTML($product->sku_number, 'C128') !!}</td>
+                            <td>
+                                @if ($product->sku_number)
+                                    {!! DNS1D::getBarcodeHTML($product->sku_number, 'C128') !!}
+                                @else
+                                    <span class="text-gray-500">Tidak ada barcode</span>
+                                @endif
+                            </td>
                             <td>{{ $product->sku_number }}</td>
                             <td>{{ $product->name }}</td>
+                            <td>{{ $product->productType->name ?? '-' }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
                             @if (Auth::user()->company->is_main)
                                 <td>{{ $product->company->name }}</td>

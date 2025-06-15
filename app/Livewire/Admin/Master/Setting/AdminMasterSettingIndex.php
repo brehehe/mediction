@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Master\Setting;
 use App\Helpers\AlertHelper;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
+use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;
 use App\Models\Company\CompanyServiceHistory;
 use App\Models\Company\CompanyServiceMonth;
@@ -134,13 +135,6 @@ class AdminMasterSettingIndex extends Component
                 'email',
                 'phone',
                 'website',
-                'province',
-                'city',
-                'district',
-                'sub_district',
-                'postal_code',
-                'country',
-                'address',
                 'logo',
                 'tax_id',
                 'industry',
@@ -149,7 +143,7 @@ class AdminMasterSettingIndex extends Component
                 'pic_position',
                 'pic_phone',
                 'pic_email',
-            ])->find($this->company_id);
+            ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
                 $this->code = $company->code;
@@ -157,26 +151,26 @@ class AdminMasterSettingIndex extends Component
                 $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
-                if ($company->province) {
-                    $this->province = $company->province;
+                if ($company->companyDetail->province_code) {
+                    $this->province = $company->companyDetail->province_code;
                     $this->updatedProvince(); // Trigger the updatedProvince even
                 }
-                if ($company->city) {
-                    $this->city = $company->city;
+                if ($company->companyDetail->city_code) {
+                    $this->city = $company->companyDetail->city_code;
                     $this->updatedCity(); // Trigger the updatedProvince even
                 }
-                if ($company->district) {
-                    $this->district = $company->district;
+                if ($company->companyDetail->district_code) {
+                    $this->district = $company->companyDetail->district_code;
                     $this->updatedDistrict(); // Trigger the updatedProvince even
                 }
 
-                if ($company->sub_district) {
-                    $this->sub_district = $company->sub_district;
+                if ($company->companyDetail->sub_district_code) {
+                    $this->sub_district = $company->companyDetail->sub_district_code;
                 }
 
-                $this->postal_code = $company->postal_code;
-                $this->country = $company->country;
-                $this->address = $company->address;
+                $this->postal_code = $company->companyDetail->postal_code;
+                $this->country = $company->companyDetail->country;
+                $this->address = $company->companyDetail->address;
                 $this->logo_old = $company->logo;
                 $this->tax_id = $company->tax_id;
                 $this->industry = $company->industry;
@@ -247,7 +241,7 @@ class AdminMasterSettingIndex extends Component
                 'city' => 'required',
                 'district' => 'required',
                 'sub_district' => 'required',
-                'postal_code' => 'required',
+                // 'postal_code' => 'required',
                 'country' => 'required',
                 'address' => 'required',
                 'pic_name' => 'required',
@@ -256,6 +250,7 @@ class AdminMasterSettingIndex extends Component
                 'pic_email' => 'required',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
+
 
             if ($this->logo) {
                 $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
@@ -273,12 +268,6 @@ class AdminMasterSettingIndex extends Component
                 'email' => $this->email_company,
                 'phone' => $this->phone,
                 'website' => $this->website,
-                'province' => $this->province,
-                'city' => $this->city,
-                'district' => $this->district,
-                'sub_district' => $this->sub_district,
-                'postal_code' => $this->postal_code,
-                'address' => $this->address,
                 'logo' => $this->logo,
                 'tax_id' => $this->tax_id,
                 'industry' => $this->industry,
@@ -288,6 +277,18 @@ class AdminMasterSettingIndex extends Component
                 'pic_position' => $this->pic_position,
                 'pic_phone' => $this->pic_phone,
                 'pic_email' => $this->pic_email,
+            ]);
+
+            CompanyDetail::updateOrCreate([
+                'company_id' => $company->id,
+            ], [
+                'province_code' => $this->province,
+                'city_code' => $this->city,
+                'district_code' => $this->district,
+                'sub_district_code' => $this->sub_district,
+                'postal_code' => $this->postal_code,
+                'address' => $this->address,
+                'country' => $this->country,
             ]);
 
             $this->reset(['logo']);

@@ -14,8 +14,14 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code')->unique();
+            $table->string('code_consultation')->nullable();
             $table->foreignUuid('doctor_id')->nullable();
             $table->string('doctor_name')->nullable();
+            $table->foreignUuid('poly_id')->nullable();
+            $table->string('poly_name')->nullable();
+            $table->date('date')->nullable();
+            $table->string('day')->nullable();
+            $table->foreignUuid('control_doctor_id')->nullable();
             $table->string('number_recipe')->nullable();
             $table->foreignUuid('patient_id')->nullable();
             $table->foreignUuid('patient_company_role_id')->nullable();
@@ -35,6 +41,8 @@ return new class extends Migration
             $table->decimal('embalage',15,2)->default(0);
             $table->decimal('sub_total_price_embalage',15,2)->default(0);
             $table->decimal('sub_total_price',15,2)->default(0);
+            $table->foreignUuid('discount_id')->nullable();
+            $table->decimal('discount_real',15,2)->default(0);
             $table->decimal('discount',15,2)->default(0);
             $table->enum('discount_type', ['rupiah', 'percentage'])->default('rupiah');
             $table->decimal('discount_value', 15, 2)->default(0);
@@ -48,8 +56,10 @@ return new class extends Migration
             $table->decimal('remaining_bill', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('created_by')->nullable();
-            $table->enum('status', ['draft', 'process','completed', 'canceled'])->default('draft');
-            $table->enum('type', ['non-resep', 'resep'])->default('non-resep');
+            $table->enum('status', ['draft_consultation','call_consultation','confirmation_call','consultation','draft', 'process','completed', 'canceled'])->default('draft');
+            $table->enum('consultation',['yes', 'no'])->default('no');
+            $table->enum('type', ['non-resep', 'resep','konsultasi'])->default('non-resep');
+            $table->boolean('is_outside_pharmacy')->default(false);
             $table->longText('note')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

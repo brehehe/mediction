@@ -47,6 +47,11 @@ trait ProductTrait
         return ProductType::select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
     }
 
+    public function getProductTypeWithoutTindakans()
+    {
+        return ProductType::whereNotIn('name',['Tindakan','Paket'])->select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
+    }
+
     public function getUnits()
     {
         return Unit::select('id', 'name')->orderBy('name', 'asc')->get()->toArray();

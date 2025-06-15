@@ -6,7 +6,9 @@ use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
+use App\Models\Poly\Poly;
 use App\Models\User;
+use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -48,11 +50,39 @@ class Transaction extends Model
         return $this->hasMany(TransactionPayment::class);
     }
 
+    public function doctor() {
+        return $this->belongsTo(User::class,'doctor_id');
+    }
+
+    public function createdBy() {
+        return $this->belongsTo(User::class,'created_by');
+    }
+
+    public function controlDoctor() {
+        return $this->belongsTo(ControlDoctor::class,'control_doctor_id');
+    }
+
+    public function poly() {
+        return $this->belongsTo(Poly::class,'poly_id');
+    }
+
     public function scopeSearch($query, $search)
     {
         if (!empty($search)) {
             $query->where(function ($query) use ($search) {
-                $query->where('code', 'ilike', "%{$search}%");
+                $query->where('code', 'ilike', "%{$search}%")
+                    ->orWhere('code_consultation', 'ilike', "%{$search}%")
+                    ->orWhereHas('patient', function ($query) use ($search) {
+                        $query->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('patientCompanyRole', function ($query) use ($search) {
+                        $query->where('name', 'ilike', "%{$search}%");
+                    })->orWhereHas('doctor', function ($query) use ($search) {
+                        $query->where('name', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('poly', function ($query) use ($search) {
+                        $query->where('name', 'ilike', "%{$search}%");
+                    });
             });
         }
         return $query;
@@ -67,6 +97,7 @@ class Transaction extends Model
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
             $modelCreate->branch_id = Branch::where('company_id', auth()->user()->company_id)->first()->id;
+            $modelCreate->date = $modelCreate->date ?? now();
             $modelCreate->created_by = auth()->user()->id;
         });
     }

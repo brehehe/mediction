@@ -11,10 +11,18 @@
                     </h2>
                 </div>
                 <div class="text-sm text-gray-600">
-                    <button wire:click='openModal()' class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
-                        <i class="fas fa-plus"></i>
-                        <span>Tambah Data</span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        @if ($cashBank)
+                            <button wire:click='confirmCloseCashier()' class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center gap-2">
+                                <i class="fas fa-cash-register"></i>
+                                <span>Tutup Kasir</span>
+                            </button>
+                        @endif
+                        <button wire:click='openModal()' class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Tambah Data</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -92,8 +100,10 @@
                                 <td class="py-3 px-4">
                                     @if ($transaction->type == 'non-resep')
                                         <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Non-Resep</span>
-                                    @else
+                                    @elseif ($transaction->type == 'resep')
                                         <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Resep</span>
+                                    @else
+                                        <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Konsultasi</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4">Rp {{ number_format($transaction->grand_total_price ?? 0, 0, ',', '.') }}</td>

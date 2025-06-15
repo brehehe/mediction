@@ -15,16 +15,18 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->string('email')->nullable();
+            $table->string('username')->nullable();
+            $table->char('phone', 15)->nullable();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('username');
             $table->string('password');
             $table->longText('profile')->nullable();
-            $table->char('phone',16)->nullable();
             $table->foreignUuid('company_id')->nullable();
+            $table->bigInteger('order')->default(0);
+            $table->jsonb('alternative_contacts')->nullable()->after('phone')->comment('Alternative emails/phones for different contexts');
+            $table->enum('type_user',['employee','patient'])->default('employee')->comment('Type of user: employee, or patient');
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();
-            $table->bigInteger('order')->default(0);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -35,7 +37,7 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignUuId('user_id')->nullable()->index();
+            $table->foreignUuid('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Master\Product\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
+use App\Models\Product\ProductType;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,7 +18,7 @@ class AdminMasterProductDetailIndex extends Component
 {
     use WithPagination;
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $search = '';
@@ -83,9 +84,12 @@ class AdminMasterProductDetailIndex extends Component
 
     public function render()
     {
+        $product_type_id = ProductType::select('id')->where('name', 'Tindakan')->first()->id;
+
         $products = Product::search($this->search)
-        ->select('id','sku_number','name','description','company_id')
-        ->with('company:id,name')
+        ->whereNotIn('product_type_id', [$product_type_id])
+        ->select('id','sku_number','name','description','company_id','product_type_id')
+        ->with(['company:id,name','productType:id,name'])
         ->orderBy('name','asc')
         ->where('company_id', auth()->user()->company_id);
 

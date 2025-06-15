@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Livewire\Admin\Consultation\Consultation;
+
+use App\Helpers\AlertHelper;
+use App\Models\Transaction\Transaction;
+use Illuminate\Console\View\Components\Alert;
+use Illuminate\Support\Facades\Session;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class AdminConsultationConsultationIndex extends Component
+{
+    use WithPagination;
+    protected $paginationTheme = 'bootstrap';
+    public $search = '';
+    public $perPage = 5;
+    protected $queryString = [
+        'search' => ['except' => ''],
+    ];
+
+    public function mount()
+    {
+        Session::forget('transaction_id');
+    }
+
+    public function hydrate()
+    {
+        $this->resetPage();
+    }
+
+    public function confirmCall($id) {
+        return AlertHelper::confirmWarning('warning','Apakah Anda Yakin Memanggil Pasien Ini?', $id);
+    }
+
+    public function confirmCallPatient($id) {
+        return AlertHelper::confirmWarning('callPatient','Apakah Anda yakin ingin mengkonfirmasi panggilan pasien ini?', $id);
+    }
+
+    public function confirmCancelled($id) {
+        return AlertHelper::confirmDelete('deleteCancel','Apakah Anda yakin ingin membatalkan konsultasi pasien ini?', $id);
+    }
+
+    public function confirmConsultation($id) {
+        return AlertHelper::confirmWarning('konsultasi','Apakah Anda yakin ingin memulai konsultasi pasien ini?', $id);
+    }
+
+    public function deleteCancel($id) {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
+            $transaction->update([
+                'status' => 'canceled',
+            ]);
+
+            return AlertHelper::success('Berhasil', 'Konsultasi pasien '.$transaction->patient_name.' berhasil dibatalkan.');
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
+    public function callPatient($id) {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
+            $transaction->update([
+                'status' => 'call_consultation',
+            ]);
+
+            return AlertHelper::success('Berhasil', 'Pasien '.$transaction->patient_name.' berhasil dipanggil.');
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
+    public function warning($id) {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
+            $transaction->update([
+                'status' => 'confirmation_call',
+            ]);
+
+            $text = 'Pasien atas nama '.$transaction->patient_name.', silahkan masuk ke '.$transaction->poly_name.' bertemu '.$transaction->doctor->name.'.';
+
+            $this->dispatch('callPasienAlert', $text);
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
+    public function konsultasi($id) {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
+
+            $transaction->update([
+                'status' => 'consultation',
+            ]);
+
+            Session::put('transaction_id', $transaction->id);
+            return redirect()->route('user.consultation.consultation.detail');
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
+    public function render()
+    {
+        $transactions = Transaction::search($this->search)
+            ->where('consultation', 'yes')
+            ->orderBy('created_at', 'desc')
+            ->where('company_id', auth()->user()->company_id)
+            ->paginate($this->perPage);
+
+        return view('livewire.admin.consultation.consultation.admin-consultation-consultation-index',[
+            'transactions' => $transactions,
+        ])
+        ->extends('layout.app')
+        ->section('content');
+    }
+}

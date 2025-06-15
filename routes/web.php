@@ -30,6 +30,13 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('user.registration.queue');
     });
 
+    Route::group(['namespace' => 'Consultation', 'prefix' => 'consultation'], function () {
+        Route::get('/patient', 'Patient\AdminConsultationPatientIndex')->name('user.consultation.patient');
+        Route::get('/patient/detail', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail');
+        Route::get('/consultation', 'Consultation\AdminConsultationConsultationIndex')->name('user.consultation.consultation');
+        Route::get('/consultation/detail', 'Consultation\Detail\AdminConsultationConsultationDetailIndex')->name('user.consultation.consultation.detail');
+    });
+
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {
         Route::get('/defecta', 'Defecta\AdminPurchaseDefectaIndex')->name('user.purchase.defecta');
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.mail-order');
@@ -68,6 +75,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::group(['namespace' => 'Product', 'prefix' => 'product'], function () {
             Route::get('/detail', 'Detail\AdminMasterProductDetailIndex')->name('user.master.product.detail');
             Route::get('/detail/data', 'Detail\AdminMasterProductDetailData')->name('user.master.product.detail.data');
+            Route::get('/package', 'Package\AdminMasterProductPackageIndex')->name('user.master.product.package');
+            Route::get('/package/data', 'Package\AdminMasterProductPackageData')->name('user.master.product.package.data');
             Route::get('/category', 'Category\AdminMasterProductCategoryIndex')->name('user.master.product.category');
             Route::get('/factory', 'Factory\AdminMasterProductFactoryIndex')->name('user.master.product.factory');
             Route::get('/rack', 'Rack\AdminMasterProductRackIndex')->name('user.master.product.rack');
@@ -82,6 +91,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
         Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
         Route::get('/service-month', 'ServiceMonth\AdminMasterServiceMonthIndex')->name('user.master.service-month');
+        Route::get('/doctor-control', 'DoctorControl\AdminMasterDoctorControlIndex')->name('user.master.doctor-control');
+        Route::get('/action', 'Action\AdminMasterActionIndex')->name('user.master.action');
+        Route::get('/discount', 'Discount\AdminMasterDiscountIndex')->name('user.master.discount');
+        Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('user.master.promotion');
+        Route::get('/promotion/detail', 'Promotion\Detail\AdminMasterPromotionDetailIndex')->name('user.master.promotion.detail');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });
 });
