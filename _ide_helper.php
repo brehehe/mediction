@@ -24458,6 +24458,51 @@ namespace Illuminate\Http {
             }
     }
 
+namespace Illuminate\Routing {
+    /**
+     * 
+     *
+     */
+    class Route {
+        /**
+         * 
+         *
+         * @see \Livewire\Features\SupportLazyLoading\SupportLazyLoading::registerRouteMacro()
+         * @param mixed $enabled
+         * @static 
+         */
+        public static function lazy($enabled = true)
+        {
+            return \Illuminate\Routing\Route::lazy($enabled);
+        }
+
+        /**
+         * 
+         *
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $roles
+         * @static 
+         */
+        public static function role($roles = [])
+        {
+            return \Illuminate\Routing\Route::role($roles);
+        }
+
+        /**
+         * 
+         *
+         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
+         * @param mixed $permissions
+         * @static 
+         */
+        public static function permission($permissions = [])
+        {
+            return \Illuminate\Routing\Route::permission($permissions);
+        }
+
+            }
+    }
+
 namespace Illuminate\View {
     /**
      * 
@@ -24601,51 +24646,6 @@ namespace Illuminate\View {
             }
     }
 
-namespace Illuminate\Routing {
-    /**
-     * 
-     *
-     */
-    class Route {
-        /**
-         * 
-         *
-         * @see \Livewire\Features\SupportLazyLoading\SupportLazyLoading::registerRouteMacro()
-         * @param mixed $enabled
-         * @static 
-         */
-        public static function lazy($enabled = true)
-        {
-            return \Illuminate\Routing\Route::lazy($enabled);
-        }
-
-        /**
-         * 
-         *
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $roles
-         * @static 
-         */
-        public static function role($roles = [])
-        {
-            return \Illuminate\Routing\Route::role($roles);
-        }
-
-        /**
-         * 
-         *
-         * @see \Spatie\Permission\PermissionServiceProvider::registerMacroHelpers()
-         * @param mixed $permissions
-         * @static 
-         */
-        public static function permission($permissions = [])
-        {
-            return \Illuminate\Routing\Route::permission($permissions);
-        }
-
-            }
-    }
-
 namespace Illuminate\Testing {
     /**
      * 
@@ -24674,6 +24674,384 @@ namespace Illuminate\Testing {
          * @static 
          */
         public static function assertDontSeeVolt($component)
+        {
+            return \Illuminate\Testing\TestResponse::assertDontSeeVolt($component);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Auth\Login {
+    /**
+     * 
+     *
+     */
+    class AuthLoginIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Auth\Login\AuthLoginIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Auth\Register {
+    /**
+     * 
+     *
+     */
+    class AuthRegisterIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Auth\Register\AuthRegisterIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Dashboard {
+    /**
+     * 
+     *
+     */
+    class AdminDashboardIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Dashboard\AdminDashboardIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Registration\New {
+    /**
+     * 
+     *
+     */
+    class AdminRegistrationNewIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Registration\New\AdminRegistrationNewIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Registration\Appointments {
+    /**
+     * 
+     *
+     */
+    class AdminRegistrationAppointmentsIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Registration\Appointments\AdminRegistrationAppointmentsIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Registration\Queue {
+    /**
+     * 
+     *
+     */
+    class AdminRegistrationQueueIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Registration\Queue\AdminRegistrationQueueIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Patient {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationPatientIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Patient\AdminConsultationPatientIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Patient\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationPatientDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Patient\Detail\AdminConsultationPatientDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Consultation {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationConsultationIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Consultation\AdminConsultationConsultationIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Consultation\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationConsultationDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Consultation\Detail\AdminConsultationConsultationDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Purchase\Defecta {
+    /**
+     * 
+     *
+     */
+    class AdminPurchaseDefectaIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Purchase\Defecta\AdminPurchaseDefectaIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Purchase\Draft\MailOrder {
+    /**
+     * 
+     *
+     */
+    class AdminPurchaseDraftMailOrderIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Purchase\Draft\MailOrder\AdminPurchaseDraftMailOrderIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Purchase\MailOrder {
+    /**
+     * 
+     *
+     */
+    class AdminPurchaseMailOrderIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Purchase\MailOrder\AdminPurchaseMailOrderIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Purchase\MailOrder\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminPurchaseMailOrderDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Purchase\MailOrder\Detail\AdminPurchaseMailOrderDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\GoodCome {
+    /**
+     * 
+     *
+     */
+    class AdminLogisticGoodComeIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Logistic\GoodCome\AdminLogisticGoodComeIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\GoodCome\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminLogisticGoodComeDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Logistic\GoodCome\Detail\AdminLogisticGoodComeDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\ProductStock {
+    /**
+     * 
+     *
+     */
+    class AdminLogisticProductStockIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Logistic\ProductStock\AdminLogisticProductStockIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\StockIn {
+    /**
+     * 
+     *
+     */
+    class AdminLogisticStockInIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
         {
             return \App\Livewire\Admin\Logistic\StockIn\AdminLogisticStockInIndex::modal($name);
         }
@@ -24823,6 +25201,132 @@ namespace App\Livewire\Admin\Logistic\Return\Detail {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Logistic\Return\Detail\AdminLogisticReturnDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\Consultation {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacyConsultationIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\Consultation\AdminPharmacyConsultationIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\Consultation\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacyConsultationDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\Consultation\Detail\AdminPharmacyConsultationDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\Sale {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacySaleIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\Sale\AdminPharmacySaleIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\Sale\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacySaleDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\Sale\Detail\AdminPharmacySaleDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\TakeMedicine {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacyTakeMedicineIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\TakeMedicine\AdminPharmacyTakeMedicineIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Pharmacy\TakeMedicine\Detail {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacyTakeMedicineDetailIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\TakeMedicine\Detail\AdminPharmacyTakeMedicineDetailIndex::modal($name);
         }
 
             }

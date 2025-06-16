@@ -3862,7 +3862,6 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property bool|null $is_take_medicine
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -4420,86 +4419,6 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe withoutTrashed()
  */
 	class TransactionRecipe extends \Eloquent {}
-}
-
-namespace App\Models\Transaction{
-/**
- * 
- *
- * @property string $id
- * @property string|null $transaction_recipe_real_id
- * @property string|null $transaction_id
- * @property string|null $transaction_recipe_id
- * @property string|null $product_id
- * @property string|null $product_name
- * @property string|null $medicine_type_id
- * @property string|null $medicine_type_name
- * @property int $numero_recipe
- * @property string|null $company_id
- * @property int $order
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Company\Company|null $company
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereCompanyId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereMedicineTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereMedicineTypeName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereNumeroRecipe($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereProductName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereTransactionRecipeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereTransactionRecipeRealId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal withoutTrashed()
- */
-	class TransactionRecipeReal extends \Eloquent {}
-}
-
-namespace App\Models\Transaction{
-/**
- * 
- *
- * @property string $id
- * @property string|null $transaction_recipe_real_id
- * @property string|null $transaction_id
- * @property string|null $transaction_detail_id
- * @property string|null $product_id
- * @property string|null $product_name
- * @property string|null $company_id
- * @property int $order
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Company\Company|null $company
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereCompanyId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereProductName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereTransactionDetailId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereTransactionRecipeRealId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail withoutTrashed()
- */
-	class TransactionRecipeRealDetail extends \Eloquent {}
 }
 
 namespace App\Models\Transaction{

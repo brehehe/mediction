@@ -46,7 +46,7 @@
                                     <th class="py-3 px-4 text-left font-medium">Nama Tindakan</th>
                                     <th class="py-3 px-4 text-left font-medium">Deskripsi</th>
                                     <th class="py-3 px-4 text-left font-medium">Harga</th>
-                                    <th class="py-3 px-4 text-center font-medium">Aksi</th>
+                                    <th style="width: 10%" class="py-3 px-4 text-left font-medium">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -58,7 +58,7 @@
                                         <td class="py-3 px-4">Rp {{ number_format($action->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="choiceAction('{{ $action->id }}')" title="Edit">
-                                                <i class="fas fa-edit"></i>
+                                                <i class="fas fa-eye"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -136,7 +136,7 @@
                                     <th class="py-3 px-4 text-left font-medium">Nama Tindakan</th>
                                     <th class="py-3 px-4 text-left font-medium">Deskripsi</th>
                                     <th class="py-3 px-4 text-left font-medium">Harga</th>
-                                    <th class="py-3 px-4 text-center font-medium">Aksi</th>
+                                    <th style="width: 10%" class="py-3 px-4 text-center font-medium">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -148,7 +148,7 @@
                                         <td class="py-3 px-4">Rp {{ number_format($medicine->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="choiceProduct('{{ $medicine->id }}')" title="Edit">
-                                                <i class="fas fa-edit"></i>
+                                                <i class="fas fa-eye"></i>
                                             </button>
                                         </td>
                                     </tr>
