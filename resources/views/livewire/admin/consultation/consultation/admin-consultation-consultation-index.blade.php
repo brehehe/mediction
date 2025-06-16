@@ -93,6 +93,10 @@
                                         <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn" wire:click="confirmCancelled('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
+                                    @else
+                                        <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="confirmDetail('{{ $transaction->id }}')">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
                                     @endif
                                 </div>
                             </td>

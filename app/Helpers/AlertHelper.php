@@ -282,6 +282,23 @@ class AlertHelper
         );
     }
 
+    public static function confirmInfo(?string $action = 'info', ?string $text = 'Apakah Anda yakin ingin melihat informasi ini?', $params = null): void
+    {
+        $confirmAction = $params !== null ? [$action, is_array($params) ? $params : [$params]] : $action;
+
+        self::confirm(
+            'Informasi',
+            $text,
+            'Ya, Lihat',
+            'Batalkan',
+            self::$colors['info'],
+            self::$colors['secondary'],
+            $confirmAction,
+            'info'
+        );
+
+    }
+
     /**
      * Menampilkan notifikasi sukses
      */

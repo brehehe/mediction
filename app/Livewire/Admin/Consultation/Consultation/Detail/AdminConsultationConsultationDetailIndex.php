@@ -22,8 +22,11 @@ use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\Transaction\TransactionRecipeReal;
+use App\Models\Transaction\TransactionRecipeRealDetail;
 use App\Models\Transaction\TransactionReference;
 use App\Models\User;
+use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -178,7 +181,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             } elseif($tab == 'rujukan') {
                 $this->detailReference();
             } else {
-                $this->reset(['transaction_actions','subjective', 'objective', 'assessment', 'plan','proof_of_actions','recipes','date','description_control','doctor_id','poly_id','hospital_name','doctor_name','description_refer','date_refer','supporting_products','medicine_types','polys','doctors','transaction_icd10s','transaction_icd9s']);
+                $this->reset(['transaction_actions','subjective', 'objective', 'assessment', 'plan','proof_of_actions','recipes','date','description_control','doctor_id','poly_id','hospital_name','doctor_name','description_refer','date_refer','supporting_products','medicine_types','polys','doctors','transaction_icd10s','transaction_icd9s','allergy_name']);
             }
         } else {
             $this->tab = 'diagnosa';
@@ -295,6 +298,28 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'date' => empty($this->date_refer) ? null : $this->date_refer,
                 ]
             );
+        } elseif ($propertyName === 'allergy_name') {
+            $allergyMedicine = AllergyMedicine::where('user_id', $this->transaction->patient_id)
+                ->where('transaction_id', $this->transaction_id)
+                ->where('company_id', Auth::user()->company_id)
+                ->first();
+
+                if ($this->allergy_name) {
+                    AllergyMedicine::updateOrCreate(
+                        [
+                            'user_id' => $this->transaction->patient_id,
+                            'transaction_id' => $this->transaction_id,
+                            'company_id' => Auth::user()->company_id,
+                        ],
+                        [
+                            'description' => $this->allergy_name,
+                        ]
+                    );
+                } else {
+                    if ($allergyMedicine) {
+                        $allergyMedicine->delete();
+                    }
+                }
         }
     }
 
@@ -506,6 +531,16 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->assessment = '';
             $this->plan = '';
         }
+
+        $allergyMedicine = AllergyMedicine::where('user_id', $this->transaction->patient_id)
+            ->where('transaction_id', $this->transaction_id)
+            ->where('company_id', Auth::user()->company_id)
+            ->first();
+        if ($allergyMedicine) {
+            $this->allergy_name = $allergyMedicine->description;
+        } else {
+            $this->allergy_name = '';
+        }
     }
 
     public function detailSchedule() {
@@ -619,11 +654,11 @@ class AdminConsultationConsultationDetailIndex extends Component
         // Find product with related data in one query
         $product = Product::with(['productStock', 'productPrice'])
             ->where('id', $id)
-            ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
+            // ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
             ->first();
 
         if (!$product) {
-            $this->reset('search_sku');
+            // $this->reset('search_sku');
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
 
@@ -638,7 +673,6 @@ class AdminConsultationConsultationDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
         }
-
 
         $productPrice = $product->productPrice()
             ->where('company_id', $companyId)
@@ -758,7 +792,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
     }
 
-      public function updatedRecipes() {
+    public function updatedRecipes() {
         foreach ($this->recipes as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
@@ -767,6 +801,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             }
 
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'];
+
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
             $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
@@ -801,7 +836,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     }
 
     public function updateTransactionRecipe() {
-       try {
+        try {
             DB::beginTransaction();
 
             $companyId = auth()->user()->company_id;
@@ -834,7 +869,6 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'is_updated' => true
                 ])->first();
 
-
                 $quantity = 0;
                 $price = 0;
 
@@ -842,7 +876,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                     if ($medicineType->is_single) {
                         $transactionRecipe->product_id = null;
                     } else {
-                        if ($product->is_non_stock) {
+                        // Pastikan product tidak null sebelum mengakses propertinya
+                        if ($product && $product->is_non_stock) {
                             $quantity = $numeroRecipe;
                         } else {
                             if (!$productStock) {
@@ -870,6 +905,13 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                     foreach ($transactionRecipe->transactionDetail as $detail) {
                         $productRecipe = Product::find($detail->product_id);
+
+                        // Validasi productRecipe tidak null
+                        if (!$productRecipe) {
+                            AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
+                            continue; // Skip iterasi ini
+                        }
+
                         $productStockRecipe = ProductStock::where([
                             'product_id' => $detail->product_id,
                             'company_id' => $companyId,
@@ -910,7 +952,6 @@ class AdminConsultationConsultationDetailIndex extends Component
                             ])->save();
 
                         } else {
-
                             // Partial / Gramasi handling
                             if ($detail->type == 'partial') {
                                 $detail->doctor_dosage_gram = ($detail->dosage_doctor && $detail->dosage_drug)
@@ -952,7 +993,6 @@ class AdminConsultationConsultationDetailIndex extends Component
                     }
                 }
             }
-
 
             DB::commit();
         } catch (\Exception $e) {
@@ -1047,140 +1087,212 @@ class AdminConsultationConsultationDetailIndex extends Component
         });
     }
 
-    public function save() {
+    public function save()
+    {
+        // Validasi Diagnosa
+        if ($error = $this->validateDiagnosis()) {
+            return $error;
+        }
 
-        // Diagnosa
-        $filledFields = 0;
-        $fields = ['subjective', 'objective', 'assessment', 'plan'];
-        $fieldLabels = [
+        // Validasi Jadwal Kontrol
+        if ($error = $this->validateScheduleControl()) {
+            return $error;
+        }
+
+        // Validasi Rujukan
+        if ($error = $this->validateReferral()) {
+            return $error;
+        }
+
+        // Validasi Resep
+        if ($error = $this->validateRecipes()) {
+            return $error;
+        }
+
+        // Simpan transaksi
+        return $this->saveTransaction();
+    }
+
+    private function validateDiagnosis()
+    {
+        $fields = [
             'subjective' => 'Subjective',
             'objective' => 'Objective',
             'assessment' => 'Assessment',
             'plan' => 'Plan'
         ];
 
-        foreach ($fields as $field) {
-            if (!empty($this->$field)) {
-                $filledFields++;
-            }
-        }
+        $filledFields = array_filter($fields, fn($field) => !empty($this->$field), ARRAY_FILTER_USE_KEY);
+        $filledCount = count($filledFields);
 
-        // Jika ada field yang terisi tapi tidak semua
-        if ($filledFields > 0 && $filledFields < 4) {
-            $emptyFields = [];
-            foreach ($fields as $field) {
-                if (empty($this->$field)) {
-                    $emptyFields[] = $fieldLabels[$field];
-                }
-            }
-
+        // Semua kosong = ok, semua terisi = ok, sebagian terisi = error
+        if ($filledCount > 0 && $filledCount < 4) {
+            $emptyFields = array_diff_key($fields, $filledFields);
             $this->changeTab('diagnosa');
-            return AlertHelper::error('Gagal', 'Semua field diagnosa harus diisi secara lengkap. Field yang kosong: ' . implode(', ', $emptyFields));
+            return AlertHelper::error('Gagal', 'Field diagnosa kosong: ' . implode(', ', $emptyFields));
         }
 
-        if (empty($this->subjective) && empty($this->objective) && empty($this->assessment) && empty($this->plan)) {
+        if ($filledCount === 0) {
             $this->changeTab('diagnosa');
             return AlertHelper::error('Gagal', 'Field diagnosa tidak boleh kosong.');
         }
 
-        // Jadwal Kontrol
-        $fields = [
-            'date' => ['value' => $this->date, 'label' => 'Tanggal'],
-            'doctor_id' => ['value' => $this->doctor_id, 'label' => 'Dokter'],
-            'poly_id' => ['value' => $this->poly_id, 'label' => 'Poliklinik'],
-            'description_control' => ['value' => $this->description_control, 'label' => 'Deskripsi Kontrol']
-        ];
+        return null;
+    }
 
-        $filledFields = [];
-        $emptyFields = [];
+    private function validateScheduleControl()
+    {
+        return $this->validateFieldGroup([
+            'date' => 'Tanggal',
+            'doctor_id' => 'Dokter',
+            'poly_id' => 'Poliklinik',
+            'description_control' => 'Deskripsi Kontrol'
+        ], 'jadwal-kontrol', 'jadwal kontrol');
+    }
 
-        foreach ($fields as $key => $field) {
-            if (!empty($field['value'])) {
-                $filledFields[] = $field['label'];
-            } else {
-                $emptyFields[] = $field['label'];
-            }
+    private function validateReferral()
+    {
+        return $this->validateFieldGroup([
+            'hospital_name' => 'Nama Rumah Sakit',
+            'doctor_name' => 'Nama Dokter',
+            'description_refer' => 'Deskripsi Rujukan',
+            'date_refer' => 'Tanggal Rujukan'
+        ], 'rujukan', 'rujukan');
+    }
+
+    private function validateFieldGroup($fields, $tab, $groupName)
+    {
+        $filledFields = array_filter($fields, fn($field) => !empty($this->$field), ARRAY_FILTER_USE_KEY);
+        $filledCount = count($filledFields);
+        $totalFields = count($fields);
+
+        if ($filledCount > 0 && $filledCount < $totalFields) {
+            $emptyFields = array_diff_key($fields, $filledFields);
+            $this->changeTab($tab);
+            return AlertHelper::error('Gagal',
+                'Lengkapi field ' . $groupName . ' yang kosong: ' .
+                implode(', ', $emptyFields) . ', atau kosongkan semua field ' . $groupName . '.'
+            );
         }
 
-        // Jika ada field yang terisi tapi tidak semua
-        if (!empty($filledFields) && !empty($emptyFields)) {
-            $this->changeTab('jadwal-kontrol');
-            return AlertHelper::error('Gagal', 'Silakan lengkapi field jadwal kontrol yang kosong: ' . implode(', ', $emptyFields) . ', atau kosongkan semua field jadwal kontrol.');
-        }
+        return null;
+    }
 
-        $fields = [
-            'hospital_name' => ['value' => $this->hospital_name, 'label' => 'Nama Rumah Sakit'],
-            'doctor_name' => ['value' => $this->doctor_name, 'label' => 'Nama Dokter'],
-            'description_refer' => ['value' => $this->description_refer, 'label' => 'Deskripsi Rujukan'],
-            'date_refer' => ['value' => $this->date_refer, 'label' => 'Tanggal Rujukan']
-        ];
-
-        $filledFields = [];
-        $emptyFields = [];
-
-        foreach ($fields as $key => $field) {
-            if (!empty($field['value'])) {
-                $filledFields[] = $field['label'];
-            } else {
-                $emptyFields[] = $field['label'];
-            }
-        }
-
-        // Jika ada field yang terisi tapi tidak semua
-        if (!empty($filledFields) && !empty($emptyFields)) {
-            $this->changeTab('rujukan');
-            return AlertHelper::error('Gagal', 'Silakan lengkapi field rujukan yang kosong: ' . implode(', ', $emptyFields) . ', atau kosongkan semua field rujukan.');
-        }
-
+    private function validateRecipes()
+    {
         if ($this->transaction->transactionRecipes()->count() <= 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+            return AlertHelper::error('Gagal', 'Tidak ada item resep yang ditambahkan.');
         }
 
-        // Load semua data sekaligus untuk menghindari N+1 query
         $recipes = $this->transaction->transactionRecipes()
             ->with(['transactionDetail', 'medicineType'])
             ->get();
 
-        if ($recipes->isEmpty()) {
-            return; // Skip validasi jika tidak ada recipes
-        }
+        foreach ($recipes as $key => $recipe) {
+            $index = $key + 1;
 
-        foreach ($recipes as $recipe) {
-            // Cache medicine_type untuk menghindari query berulang
-            $medicine_type = $recipe->medicineType;
-
-            // Validasi dasar
+            // Validasi basic recipe
             if (!$recipe->medicine_type_id) {
-                return AlertHelper::error('Gagal', "Tipe resep pada /R{$recipe->order} belum dipilih.");
+                return AlertHelper::error('Gagal', "Tipe resep /R {$index} belum dipilih.");
             }
 
             if ($recipe->numero_recipe <= 0) {
-                return AlertHelper::error('Gagal', "Quantity Resep pada /R{$recipe->order} belum diisi.");
+                return AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
             }
 
-            if (!$medicine_type->is_single && !$recipe->product_id) {
-                return AlertHelper::error('Gagal', "Produk pendukung pada /R{$recipe->order} belum dipilih.");
+            if (!$recipe->medicineType->is_single && !$recipe->product_id) {
+                return AlertHelper::error('Gagal', "Produk pendukung /R {$index} belum dipilih.");
             }
 
             if ($recipe->transactionDetail->isEmpty()) {
-                return AlertHelper::error('Gagal', "Detail Obat /R{$recipe->order} belum diisi.");
+                return AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
             }
 
-            // Validasi detail dengan kondisi yang lebih sederhana
+            // Validasi detail
             foreach ($recipe->transactionDetail as $detail) {
-                if (!$detail->product_id) {
-                    return AlertHelper::error('Gagal', "Produk pada /R{$recipe->order} belum dipilih.");
-                }
-
-                $isSingleType = $detail->type === 'single' || $detail->type === null;
-                if ($isSingleType && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
-                    return AlertHelper::error('Gagal', "Dosis dokter atau dosis obat pada /R{$recipe->order} belum diisi.");
-                }
-
-                if ($detail->quantity <= 0) {
-                    return AlertHelper::error('Gagal', "Quantity pada /R{$recipe->order} belum diisi.");
+                if ($error = $this->validateRecipeDetail($detail, $index, $recipe->medicineType)) {
+                    return $error;
                 }
             }
+        }
+
+        return null;
+    }
+
+    private function validateRecipeDetail($detail, $recipeIndex, $medicineType)
+    {
+        if (!$detail->product_id) {
+            return AlertHelper::error('Gagal', "Produk /R {$recipeIndex} belum dipilih.");
+        }
+
+        $isSingleType = in_array($detail->type, ['single', null]);
+        if ($isSingleType) {
+            return AlertHelper::error('Gagal', "Opsi dosis /R {$recipeIndex} belum dipilih.");
+        }
+
+        if (!$medicineType->is_single && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
+            return AlertHelper::error('Gagal', "Dosis dokter/obat /R {$recipeIndex} belum diisi.");
+        }
+
+        if ($detail->quantity <= 0) {
+            return AlertHelper::error('Gagal', "Quantity /R {$recipeIndex} belum diisi.");
+        }
+
+        return null;
+    }
+
+    private function saveTransaction()
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = Transaction::find($this->transaction_id);
+            if (!$transaction) {
+                return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            }
+
+            $transactionDetails = TransactionRecipe::where('transaction_id', $this->transaction_id)
+            ->orderBy('order', 'asc')
+            ->get();
+
+            foreach ($transactionDetails as $transactionDetail) {
+                $medicine_type = MedicineType::find($transactionDetail->medicine_type_id);
+                $transaction_recipe_real = TransactionRecipeReal::create([
+                    'transaction_id' => $this->transaction_id,
+                    'transaction_recipe_id' => $transactionDetail->id,
+                    'product_id' => $transactionDetail->product_id,
+                    'product_name' => $transactionDetail->product->name ?? '',
+                    'medicine_type_id' => $transactionDetail->medicine_type_id,
+                    'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
+                    'numero_recipe' => $transactionDetail->numero_recipe ?? 0,
+                ]);
+
+                foreach ($transactionDetail->transactionDetail as $detail) {
+                    TransactionRecipeRealDetail::create([
+                        'transaction_recipe_real_id' => $transaction_recipe_real->id,
+                        'transaction_id' => $this->transaction_id,
+                        'transaction_detail_id' => $detail->id,
+                        'product_id' => $detail->product_id,
+                        'product_name' => $detail->product->name ?? '',
+                    ]);
+                }
+            }
+
+            $transaction->update(['status' => 'pharmacy']);
+
+            DB::commit();
+
+            session()->flash('saved', [
+                'title' => 'Transaksi Berhasil!',
+                'text' => 'Transaksi berhasil disimpan!',
+            ]);
+
+            return redirect()->route('user.consultation.consultation');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error saving transaction: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 }

@@ -22,6 +22,13 @@ class AdminConsultationConsultationIndex extends Component
     public function mount()
     {
         Session::forget('transaction_id');
+
+        if (session()->has('saved')) {
+            AlertHelper::success(session('saved.title'), session('saved.text'));
+            session()->forget('saved');
+
+            return;
+        }
     }
 
     public function hydrate()
@@ -43,6 +50,10 @@ class AdminConsultationConsultationIndex extends Component
 
     public function confirmConsultation($id) {
         return AlertHelper::confirmWarning('konsultasi','Apakah Anda yakin ingin memulai konsultasi pasien ini?', $id);
+    }
+
+    public function confirmDetail($id) {
+        return AlertHelper::confirmInfo('detail','Apakah Anda yakin ingin melihat detail konsultasi pasien ini?', $id);
     }
 
     public function deleteCancel($id) {
@@ -98,6 +109,17 @@ class AdminConsultationConsultationIndex extends Component
                 'status' => 'consultation',
             ]);
 
+            Session::put('transaction_id', $transaction->id);
+            return redirect()->route('user.consultation.consultation.detail');
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
+    public function detail($id) {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
             Session::put('transaction_id', $transaction->id);
             return redirect()->route('user.consultation.consultation.detail');
         } else {

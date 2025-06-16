@@ -173,51 +173,226 @@ class AdminSalePosDetailIndex extends Component
         }
     }
 
-    public function submitNarcotic() {
-        $company = Company::find(Auth::user()->company_id);
-
+    public function submitNarcotic()
+    {
         $this->validate([
             'username_or_email' => 'required',
             'password' => 'required',
         ]);
 
-        $user = User::where(function ($query) {
-        $query->where('username', $this->username_or_email)
-                ->orWhere('email', $this->username_or_email);
-        })
-        ->whereHas('companyRoles', function ($q) use ($company) {
-            $q->where('company_id', $company->id);
-        })
-        ->first();
+        $company = Company::find(Auth::user()->company_id);
 
-        if (!$user) {
-            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan atau tidak memiliki akses ke perusahaan ini.');
+        if (!$company) {
+            return AlertHelper::error('Error', 'Perusahaan tidak ditemukan.');
         }
+
+        // Find user with smart identity resolution
+        $userResult = $this->findHeadUserWithIdentityResolution($company->id);
+
+        if (!$userResult['success']) {
+            return AlertHelper::error('Akses Ditolak', $userResult['message']);
+        }
+
+        $user = $userResult['user'];
+        $loginMethod = $userResult['login_method'];
 
         // Check password
         if (!Hash::check($this->password, $user->password)) {
             return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
         }
 
-        // Check apakah user adalah head di company ini
+        // Check if user is head in this company
         $isHead = $user->companyRoles()
             ->where('company_id', $company->id)
             ->where('is_head', true)
+            ->where('is_active', true)
             ->exists();
 
-
-        if ($isHead) {
-            $this->user_asign_narcotic_id = $user->id;
-            $this->choiceProductChange();
-
-            $this->reset('barcode');
-
-            $this->closeModalNarcotic();
-        } else {
-            AlertHelper::error('Akses Ditolak', 'Anda Bukan Supervisor.');
-
-            return;
+        if (!$isHead) {
+            return AlertHelper::error('Akses Ditolak', 'Anda bukan supervisor di perusahaan ini.');
         }
+
+        // Success - user is authenticated and is head
+         $this->user_asign_narcotic_id = $user->id;
+        $this->choiceProductChange();
+
+        $this->reset('barcode');
+
+        $this->closeModalNarcotic();
+
+        // Log head verification activity
+        $this->logHeadVerificationActivity($user, $company, $loginMethod);
+    }
+
+    /**
+     * Find user with smart identity resolution and head validation
+     */
+    protected function findHeadUserWithIdentityResolution($companyId)
+    {
+        $identifier = $this->username_or_email;
+
+        // Strategy 1: Find by main fields (email, username, phone) - Employee only
+        $mainUser = $this->findHeadByMainFields($identifier, $companyId);
+        if ($mainUser) {
+            return [
+                'success' => true,
+                'user' => $mainUser['user'],
+                'login_method' => $mainUser['method'],
+                'message' => 'Found via main fields'
+            ];
+        }
+
+        // Strategy 2: Find by alternative contacts - Employee only
+        $altUser = $this->findHeadByAlternativeContacts($identifier, $companyId);
+        if ($altUser) {
+            return [
+                'success' => true,
+                'user' => $altUser['user'],
+                'login_method' => $altUser['method'],
+                'message' => 'Found via alternative contacts'
+            ];
+        }
+
+        // Strategy 3: Handle email sama tapi beda phone case - Employee only
+        $conflictUser = $this->handleHeadEmailPhoneConflict($identifier, $companyId);
+        if ($conflictUser) {
+            return [
+                'success' => true,
+                'user' => $conflictUser['user'],
+                'login_method' => $conflictUser['method'],
+                'message' => 'Resolved identity conflict'
+            ];
+        }
+
+        return [
+            'success' => false,
+            'user' => null,
+            'login_method' => null,
+            'message' => 'Username atau email tidak ditemukan, atau Anda bukan supervisor di perusahaan ini.'
+        ];
+    }
+
+    /**
+     * Find user by main fields (email, username, phone) - Employee only with head check
+     */
+    protected function findHeadByMainFields($identifier, $companyId)
+    {
+        // Cari user berdasarkan email, username, atau phone (hanya employee)
+        $users = User::where('type_user', 'employee')
+                    ->where(function ($query) use ($identifier) {
+                        $query->where('username', $identifier)
+                            ->orWhere('email', $identifier)
+                            ->orWhere('phone', $identifier);
+                    })->get();
+
+        // Filter users yang punya akses ke company ini dan is_head
+        foreach ($users as $user) {
+            if ($user->companyRoles()
+                ->where('company_id', $companyId)
+                ->where('is_active', true)
+                ->where('is_head', true)
+                ->exists()) {
+
+                // Determine which field matched
+                $method = $this->determineMatchedField($user, $identifier);
+
+                return [
+                    'user' => $user,
+                    'method' => $method
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find user by alternative contacts - Employee only with head check
+     */
+    protected function findHeadByAlternativeContacts($identifier, $companyId)
+    {
+        // Cari di alternative contacts dengan context company ini (hanya employee)
+        $users = User::where('type_user', 'employee')
+                    ->whereJsonContains('alternative_contacts', function($contact) use ($identifier, $companyId) {
+                        return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                    })->get();
+
+        foreach ($users as $user) {
+            if ($user->companyRoles()
+                ->where('company_id', $companyId)
+                ->where('is_active', true)
+                ->where('is_head', true)
+                ->exists()) {
+
+                // Get contact type from alternative contacts
+                $contacts = $user->alternative_contacts ?? [];
+                $contactType = null;
+
+                foreach ($contacts as $contact) {
+                    if ($contact['value'] === $identifier && $contact['context'] == $companyId) {
+                        $contactType = $contact['type'];
+                        break;
+                    }
+                }
+
+                return [
+                    'user' => $user,
+                    'method' => 'alternative_' . $contactType
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Handle case email sama tapi phone beda - Employee only with head check
+     */
+    protected function handleHeadEmailPhoneConflict($identifier, $companyId)
+    {
+        // Check if identifier is email
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+
+        // Find users with same email but may not have access to this company (hanya employee)
+        $usersWithSameEmail = User::where('type_user', 'employee')
+                                ->where('email', $identifier)
+                                ->get();
+
+        foreach ($usersWithSameEmail as $user) {
+            // Check if user has head role in this company
+            if ($user->companyRoles()
+                ->where('company_id', $companyId)
+                ->where('is_active', true)
+                ->where('is_head', true)
+                ->exists()) {
+
+                return [
+                    'user' => $user,
+                    'method' => 'email'
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Log head verification activity
+     */
+    protected function logHeadVerificationActivity($user, $company, $loginMethod)
+    {
+        \Log::info('Head verification for narcotic', [
+            'user_id' => $user->id,
+            'user_type' => $user->type_user,
+            'company_id' => $company->id,
+            'verification_method' => $loginMethod,
+            'identifier_used' => $this->username_or_email,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'timestamp' => now()
+        ]);
     }
 
     public function updatedTransactionDetails() {

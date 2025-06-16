@@ -295,7 +295,7 @@ class AdminSalePosIndex extends Component
         Session::put('transaction_id', $id);
         $transaction = Transaction::find($id);
 
-        if ($transaction->type == 'resep') {
+        if (in_array($transaction->type, ['resep', 'konsultasi'])) {
             return redirect()->route('user.sale.pos.recipe');
         } else {
             return redirect()->route('user.sale.pos.detail');

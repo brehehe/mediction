@@ -58,6 +58,15 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
     });
 
+    Route::group(['namespace' => 'Pharmacy', 'prefix' => 'pharmacy'], function () {
+        Route::get('/consultation', 'Consultation\AdminPharmacyConsultationIndex')->name('user.pharmacy.consultation');
+        Route::get('/consultation/detail', 'Consultation\Detail\AdminPharmacyConsultationDetailIndex')->name('user.pharmacy.consultation.detail');
+        Route::get('/sale', 'Sale\AdminPharmacySaleIndex')->name('user.pharmacy.sale');
+        Route::get('/sale/detail', 'Sale\Detail\AdminPharmacySaleDetailIndex')->name('user.pharmacy.sale.detail');
+        Route::get('/take-medicine', 'TakeMedicine\AdminPharmacyTakeMedicineIndex')->name('user.pharmacy.take-medicine');
+        Route::get('/take-medicine/detail', 'TakeMedicine\Detail\AdminPharmacyTakeMedicineDetailIndex')->name('user.pharmacy.take-medicine.detail');
+    });
+
     Route::group(['namespace' => 'Sale', 'prefix' => 'sale'], function () {
         Route::get('/price', 'Price\AdminSalePriceIndex')->name('user.sale.price');
         Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.sale.product-price');

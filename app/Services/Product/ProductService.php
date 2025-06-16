@@ -3,6 +3,7 @@
 namespace App\Services\Product;
 
 use App\Models\Branch\Branch;
+use App\Models\Product\Product;
 use App\Models\Product\ProductExpiredDate;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductPriceHistory;
@@ -26,6 +27,8 @@ class ProductService
     }
 
     public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null,$transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null) {
+        $product = Product::find($product_id);
+
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
         $productStock = ProductStock::where('product_id', $product_id)
@@ -34,8 +37,11 @@ class ProductService
         ->first();
 
         if ($productStock) {
-            $productStock->quantity += $quantity;
-            $productStock->save();
+            if ($product->is_non_stock === false) {
+                // Jika produk bukan non-stock, tambahkan kuantitas
+                $productStock->quantity += $quantity;
+                $productStock->save();
+            }
         } else {
             $productStock = new ProductStock();
             $productStock->product_id = $product_id;
@@ -137,6 +143,8 @@ class ProductService
         $product_import_stock_id = null,
         $dead_stock_id = null
     ) {
+        $product = Product::find($product_id);
+
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
         $productStock = ProductStock::where('product_id', $product_id)
@@ -148,8 +156,10 @@ class ProductService
             throw new \Exception('Stok tidak mencukupi untuk barang keluar.');
         }
 
-        $productStock->quantity -= $quantity;
-        $productStock->save();
+        if ($product->is_non_stock === false) {
+            $productStock->quantity -= $quantity;
+            $productStock->save();
+        }
 
         if ($batch_number && $expired_date) {
             try {
