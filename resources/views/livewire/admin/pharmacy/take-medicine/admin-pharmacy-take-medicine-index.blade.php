@@ -38,6 +38,7 @@
                         <th>Dokter</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
+                        <th>Tipe</th>
                         <th>Status</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -48,16 +49,19 @@
                             <td class="center">{{ $transactions->firstItem() + $index }}</td>
                             <td>
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>
-                                <span class="text-xs text-gray-500">
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') }}
-                                    -
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
-                                </span>
+                                @if ($transaction->type == 'konsultasi')
+                                    <span class="text-xs text-gray-500">
+                                        {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') }}
+                                        -
+                                        {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                                    </span>
+                                @endif
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
-                            <td>{{ $transaction->doctor->name ?? '-' }}</td>
+                            <td>{{ $transaction->doctor_name ?? '-' }}</td>
                             <td>{{ $transaction->poly_name ?? '-' }}</td>
                             <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->format('d F Y') : '-' }}</td>
+                            <td>{{ Str::title(Str::replace('-',' ', $transaction->type)) ?? '-' }}</td>
                             <td>
                                 @if($transaction->status === 'take_medicine')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">

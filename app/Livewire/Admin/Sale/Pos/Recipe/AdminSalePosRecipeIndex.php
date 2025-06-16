@@ -235,6 +235,7 @@ class AdminSalePosRecipeIndex extends Component
             'quantity' => 1,
             'price' => $productPrice->price,
             'sub_total_price' => $productPrice->price,
+            'type_transaction' => 'recipe',
         ]);
 
         // Clean up and return success
@@ -789,36 +790,36 @@ class AdminSalePosRecipeIndex extends Component
 
         $recipes = $transaction->transactionRecipes;
 
-        foreach ($recipes as $recipe) {
+        foreach ($recipes as $key_recipe => $recipe) {
             if ($recipe->medicine_type_id == null || $recipe->medicine_type_id == 0) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tipe resep pada /R' . $recipe->order . ' belum dipilih.');
+                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tipe resep pada /R' . ($key_recipe + 1) . ' belum dipilih.');
             }
 
             if ($recipe->numero_recipe <= 0) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity Resep pada /R' . $recipe->order . ' belum diisi.');
+                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity Resep pada /R' . ($key_recipe + 1) . ' belum diisi.');
             }
 
             $medicine_type = MedicineType::find($recipe->medicine_type_id);
 
             if (!$medicine_type->is_single && $recipe->product_id == null) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . $recipe->order . ' belum dipilih.');
+                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . ($key_recipe + 1) . ' belum dipilih.');
             }
 
             if ($recipe->transactionDetail()->count() <= 0) {
-                return AlertHelper::error('Gagal', 'Detail Obat /R' . $recipe->order . ' belum diisi.');
+                return AlertHelper::error('Gagal', 'Detail Obat /R' . ($key_recipe + 1) . ' belum diisi.');
             }
 
             foreach ($recipe->transactionDetail as $detail) {
                 if ($detail->product_id == null) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . $recipe->order . ' belum dipilih.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . ($key_recipe + 1) . ' belum dipilih.');
                 }
 
-                if(($detail->type != null || $detail->type == 'single') && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena dosis dokter atau dosis obat pada /R' . $recipe->order . ' belum diisi.');
+                if(!$medicine_type->is_single && ($detail->type != null || $detail->type == 'single') && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena dosis dokter atau dosis obat pada /R' . ($key_recipe + 1) . ' belum diisi.');
                 }
 
                 if ($detail->quantity <= 0) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . $recipe->order . ' belum diisi.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . ($key_recipe + 1) . ' belum diisi.');
                 }
             }
         }
@@ -878,36 +879,36 @@ class AdminSalePosRecipeIndex extends Component
 
             $recipes = $transaction->transactionRecipes;
 
-            foreach ($recipes as $recipe) {
+            foreach ($recipes as $key_recipe => $recipe) {
                 if ($recipe->medicine_type_id == null || $recipe->medicine_type_id == 0) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tipe resep pada /R' . $recipe->order . ' belum dipilih.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tipe resep pada /R' . ($key_recipe + 1) . ' belum dipilih.');
                 }
 
                 if ($recipe->numero_recipe <= 0) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity Resep pada /R' . $recipe->order . ' belum diisi.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity Resep pada /R' . ($key_recipe + 1) . ' belum diisi.');
                 }
 
                 $medicine_type = MedicineType::find($recipe->medicine_type_id);
 
                 if (!$medicine_type->is_single && $recipe->product_id == null) {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . $recipe->order . ' belum dipilih.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . ($key_recipe + 1) . ' belum dipilih.');
                 }
 
                 if ($recipe->transactionDetail()->count() <= 0) {
-                    return AlertHelper::error('Gagal', 'Detail Obat /R' . $recipe->order . ' belum diisi.');
+                    return AlertHelper::error('Gagal', 'Detail Obat /R' . ($key_recipe + 1) . ' belum diisi.');
                 }
 
                 foreach ($recipe->transactionDetail as $detail) {
                     if ($detail->product_id == null) {
-                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . $recipe->order . ' belum dipilih.');
+                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . ($key_recipe + 1) . ' belum dipilih.');
                     }
 
-                    if(($detail->type != null || $detail->type == 'single') && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
-                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena dosis dokter atau dosis obat pada /R' . $recipe->order . ' belum diisi.');
+                    if(!$medicine_type->is_single && ($detail->type != null || $detail->type == 'single') && ($detail->dosage_doctor <= 0 || $detail->dosage_drug <= 0)) {
+                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena dosis dokter atau dosis obat pada /R' . ($key_recipe + 1) . ' belum diisi.');
                     }
 
                     if ($detail->quantity <= 0) {
-                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . $recipe->order . ' belum diisi.');
+                        return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . ($key_recipe + 1) . ' belum diisi.');
                     }
                 }
             }
@@ -948,7 +949,10 @@ class AdminSalePosRecipeIndex extends Component
                     if ($transactionDetails <= 0) {
                         $transaction->update(['status' => 'completed']);
                     } else {
-                        $transaction->update(['status' => 'take_medicine']);
+                        $transaction->update([
+                            'status' => 'take_medicine',
+                            'is_take_medicine' => true,
+                        ]);
                     }
                 }
 
@@ -956,7 +960,7 @@ class AdminSalePosRecipeIndex extends Component
 
                 session()->flash('saved', [
                     'title' => 'Transaksi Berhasil!',
-                    'text' => 'Transaksi berhasil disimpan sebagai proses.',
+                    'text' => 'Transaksi berhasil disimpan sebagai pengambilan obat.',
                 ]);
 
                 return redirect()->route('user.sale.pos');

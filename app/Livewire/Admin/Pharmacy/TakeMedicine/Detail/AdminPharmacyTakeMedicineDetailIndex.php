@@ -143,6 +143,10 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         }
     }
 
+    public function confirmSave() {
+        return AlertHelper::confirmSave('save', 'Apakah Anda Yakin Mengkonfirmasi Pengambilan Obat?');
+    }
+
     public function save() {
         $transaction = Transaction::find($this->transaction_id);
         if (!$transaction) {
@@ -196,24 +200,27 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
     private function processRecipeLevel($transaction, $data, $productService, $companyId, $branchId)
     {
         $transactionRecipe = TransactionRecipe::findOrFail($data['id']);
-        $product = Product::findOrFail($data['product_id']);
+        $medicineType = MedicineType::findOrFail($data['medicine_type_id']);
+        if (!$medicineType->is_single) {
+            $product = Product::findOrFail($data['product_id']);
 
-        $productPrice = ProductPrice::where('product_id', $product->id)
-            ->where('company_id', $companyId)
-            ->where('branch_id', $branchId)
-            ->first();
+            $productPrice = ProductPrice::where('product_id', $product->id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
 
-        $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average,0,',','.'))) : 0;
-        $quantity = $data->quantity;
-        $sellingPrice = $data->price;
-        $data['sub_total_price'] = $data->price * $quantity;
-        $transactionRecipe->update([
-            'price_hpp' => $hppPrice,
-            'sub_total_price_hpp' => $hppPrice * $quantity
-        ]);
+            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average,0,',','.'))) : 0;
+            $quantity = $data->quantity;
+            $sellingPrice = $data->price;
+            $data['sub_total_price'] = $data->price * $quantity;
+            $transactionRecipe->update([
+                'price_hpp' => $hppPrice,
+                'sub_total_price_hpp' => $hppPrice * $quantity
+            ]);
 
-        $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
-        $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, $data['id'], null);
+            $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
+            $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, $data['id'], null);
+        }
     }
 
    private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)

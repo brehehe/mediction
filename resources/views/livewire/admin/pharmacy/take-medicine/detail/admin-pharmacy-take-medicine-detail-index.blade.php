@@ -9,7 +9,7 @@
             </div>
             <div class="flex items-center gap-4">
                 @if (in_array($status, ['take_medicine']))
-                    <button wire:click="save()" class="btn btn-primary">
+                    <button wire:click="confirmSave()" class="btn btn-primary">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
@@ -27,12 +27,17 @@
                 <p class="mt-1 text-gray-900 font-semibold">{{ $transaction->doctor->name ?? $transaction->doctor_name }}</p>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Spesialisasi</label>
-                <p class="mt-1 text-gray-900">{{ $transaction->doctor->userDetail->specialization ?? '-' }}</p>
+                <label class="block text-sm font-medium text-gray-700">Tipe</label>
+                <p class="mt-1 text-gray-900">{{ Str::title(Str::replace('-',' ', $transaction->type)) ?? '-' }}</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
-                <p class="mt-1 text-gray-900">{{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }} WIB</p>
+                <p class="mt-1 text-gray-900">
+                    {{ optional($transaction->controlDoctor)->start_time && optional($transaction->controlDoctor)->end_time
+                        ? \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') . ' WIB'
+                        : 'Waktu tidak tersedia'
+                    }}
+                </p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nomor Antrian Saat Ini</label>
@@ -178,7 +183,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-                <tbody>
+                {{-- <tfoot>
                     <tr>
                         <th colspan="6" class="right font-bold">
                             Total Produk
@@ -219,7 +224,7 @@
                             Rp{{ number_format($transaction->grand_total_price, 0, ',', '.') }}
                         </th>
                     </tr>
-                </tbody>
+                </tfoot> --}}
             </table>
         </div>
     </div>

@@ -134,7 +134,7 @@ class CompanySeeder extends Seeder
                     ],
                 ],
                 'payment_methods' => [
-                    'cash',
+                    'Tunai',
                 ],
             ],
             [
@@ -222,7 +222,7 @@ class CompanySeeder extends Seeder
                     ],
                 ],
                  'payment_methods' => [
-                    'cash',
+                    'Tunai',
                 ],
             ]
         ];

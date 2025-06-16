@@ -397,7 +397,7 @@ class AdminSalePosIndex extends Component
         // dd($this->search, $this->status, $this->date, $this->type_transaction, $this->patient_company_role_transaction_id);
 
         $transactions = Transaction::query()
-            ->whereIn('status',['draft', 'process','completed', 'canceled'])
+            ->whereIn('status',['draft', 'process','take_medicine','completed', 'canceled'])
             ->where('company_id', Auth::user()->company_id)
             ->when($this->search, fn($q) => $q->where('code', 'ilike', '%' . $this->search . '%'))
             ->when($this->status, fn($q) => $q->where('status', $this->status))

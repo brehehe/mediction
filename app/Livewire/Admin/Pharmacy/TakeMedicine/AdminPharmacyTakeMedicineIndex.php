@@ -53,7 +53,7 @@ class AdminPharmacyTakeMedicineIndex extends Component
     public function render()
     {
         $transactions = Transaction::search($this->search)
-        ->where('consultation', 'yes')
+        // ->where('consultation', 'yes')
         ->whereIn('status', ['take_medicine', 'completed'])
         ->where('is_take_medicine', true)
         ->orderBy('created_at', 'desc')

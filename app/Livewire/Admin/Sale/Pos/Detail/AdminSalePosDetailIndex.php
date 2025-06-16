@@ -148,7 +148,7 @@ class AdminSalePosDetailIndex extends Component
                     'quantity' => 1,
                     'price' => $productPrice->price,
                     'sub_total_price' => $productPrice->price,
-                    'is_narcotic' => $this->is_narcotic,
+                    'is_narcotic' => $this->is_narcotic ?? false,
                     'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
                 ]);
             }
@@ -156,6 +156,7 @@ class AdminSalePosDetailIndex extends Component
             $this->details();
             $this->updateTotal();
             $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id','product_id', 'product_name','username_or_email', 'password');
+            $this->closeModal();
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
@@ -584,88 +585,99 @@ class AdminSalePosDetailIndex extends Component
             // Mulai database transaction
             DB::beginTransaction();
 
-            $productService = new ProductService();
-            $companyId = Auth::user()->company_id;
-            $branchId = Branch::where('company_id', $companyId)->first()?->id;
+            // $productService = new ProductService();
+            // $companyId = Auth::user()->company_id;
+            // $branchId = Branch::where('company_id', $companyId)->first()?->id;
 
-            if (!$branchId) {
-                throw new \Exception('Branch tidak ditemukan untuk perusahaan ini.');
-            }
+            // if (!$branchId) {
+            //     throw new \Exception('Branch tidak ditemukan untuk perusahaan ini.');
+            // }
 
-            foreach ($this->transaction_details as $transactionDetailData) {
-                // Ambil transaction detail dengan relasi
-                $transactionDetail = TransactionDetail::with('product')
-                    ->find($transactionDetailData['id']);
+            // foreach ($this->transaction_details as $transactionDetailData) {
+            //     // Ambil transaction detail dengan relasi
+            //     $transactionDetail = TransactionDetail::with('product')
+            //         ->find($transactionDetailData['id']);
 
-                if (!$transactionDetail) {
-                    throw new \Exception("Transaction detail dengan ID {$transactionDetailData['id']} tidak ditemukan.");
-                }
+            //     if (!$transactionDetail) {
+            //         throw new \Exception("Transaction detail dengan ID {$transactionDetailData['id']} tidak ditemukan.");
+            //     }
 
-                $product = $transactionDetail->product;
-                if (!$product) {
-                    throw new \Exception("Product dengan ID {$transactionDetail->product_id} tidak ditemukan.");
-                }
+            //     $product = $transactionDetail->product;
+            //     if (!$product) {
+            //         throw new \Exception("Product dengan ID {$transactionDetail->product_id} tidak ditemukan.");
+            //     }
 
-                // Ambil product price recipe
-                $productPriceRecipe = ProductPrice::where('product_id', $product->id)
-                    ->where('company_id', $companyId)
-                    ->where('branch_id', $branchId)
-                    ->first();
+            //     // Ambil product price recipe
+            //     $productPriceRecipe = ProductPrice::where('product_id', $product->id)
+            //         ->where('company_id', $companyId)
+            //         ->where('branch_id', $branchId)
+            //         ->first();
 
-                $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
-                $quantity = $transactionDetailData['quantity'];
-                $sellingPrice = $transactionDetailData['price'];
+            //     $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
+            //     $quantity = $transactionDetailData['quantity'];
+            //     $sellingPrice = $transactionDetailData['price'];
 
-                // Update transaction detail
-                $transactionDetail->update([
-                    'price_hpp' => $hppPrice,
-                    'sub_total_price_hpp' => $hppPrice * $quantity
-                ]);
+            //     // Update transaction detail
+            //     $transactionDetail->update([
+            //         'price_hpp' => $hppPrice,
+            //         'sub_total_price_hpp' => $hppPrice * $quantity
+            //     ]);
 
-                // Hitung profit dan margin
-                $profit = ($sellingPrice - $hppPrice) * $quantity;
-                $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
+            //     // Hitung profit dan margin
+            //     $profit = ($sellingPrice - $hppPrice) * $quantity;
+            //     $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
 
-                // Create transaction product
-                TransactionProduct::create([
-                    'transaction_id' => $transaction->id,
-                    'transaction_detail_id' => $transactionDetail->id,
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'quantity' => $quantity,
-                    'price' => $sellingPrice,
-                    'total' => $transactionDetailData['sub_total_price'],
-                    'hpp_average' => $hppPrice,
-                    'hpp_total' => $hppPrice * $quantity,
-                    'profit' => $profit,
-                    'margin' => $margin,
-                ]);
+            //     // Create transaction product
+            //     TransactionProduct::create([
+            //         'transaction_id' => $transaction->id,
+            //         'transaction_detail_id' => $transactionDetail->id,
+            //         'product_id' => $product->id,
+            //         'product_name' => $product->name,
+            //         'quantity' => $quantity,
+            //         'price' => $sellingPrice,
+            //         'total' => $transactionDetailData['sub_total_price'],
+            //         'hpp_average' => $hppPrice,
+            //         'hpp_total' => $hppPrice * $quantity,
+            //         'profit' => $profit,
+            //         'margin' => $margin,
+            //     ]);
 
-                // Create product decrement
-                $productService->createProductDecrement(
-                    $product->id,
-                    $quantity,
-                    null,
-                    null,
-                    $sellingPrice,
-                    null,
-                    null,
-                    $transactionDetail->id,
-                    null,
-                    null
-                );
-            }
+            //     // Create product decrement
+            //     $productService->createProductDecrement(
+            //         $product->id,
+            //         $quantity,
+            //         null,
+            //         null,
+            //         $sellingPrice,
+            //         null,
+            //         null,
+            //         $transactionDetail->id,
+            //         null,
+            //         null
+            //     );
+            // }
 
             $this->processTransactionPayments($transaction);
 
-            // Update transaction status
-            $transaction->update(['status' => 'completed']);
+            $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+                ->whereIn('type_transaction', ['medicine', 'recipe'])
+                ->count();
+
+            if ($transactionDetails <= 0) {
+                $transaction->update(['status' => 'completed']);
+            } else {
+                $transaction->update([
+                    'status' => 'take_medicine',
+                    'is_take_medicine' => true,
+                ]);
+            }
 
             DB::commit();
 
-            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan.');
-
-            sleep(2); // Delay untuk memastikan alert tampil sebelum redirect
+            session()->flash('saved', [
+                'title' => 'Transaksi Berhasil!',
+                'text' => 'Anda berhasil menyimpan transaksi!',
+            ]);
 
             return redirect()->route('user.sale.pos');
 

@@ -110,6 +110,7 @@
                                 <td class="py-3 px-4">Rp {{ number_format($transaction->grand_total_price ?? 0, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4">
                                     @switch($transaction->status)
+                                        @case('take_medicine')
                                         @case('completed')
                                             <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
                                         @break
@@ -128,6 +129,7 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     @switch($transaction->status)
+                                        @case('take_medicine')
                                         @case('completed')
                                             <button class="text-blue-600 hover:text-blue-800 mx-1" wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
