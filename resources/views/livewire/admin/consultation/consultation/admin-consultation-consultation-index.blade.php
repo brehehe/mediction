@@ -38,6 +38,7 @@
                         <th>Dokter</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
+                        <th>Status</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,6 +58,29 @@
                             <td>{{ $transaction->doctor->name ?? '-' }}</td>
                             <td>{{ $transaction->poly_name ?? '-' }}</td>
                             <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->format('d F Y') : '-' }}</td>
+                            <td>
+                                @if ($transaction->status == 'draft_consultation')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Draft
+                                    </span>
+                                @elseif ($transaction->status == 'call_consultation')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        Panggilan
+                                    </span>
+                                @elseif ($transaction->status == 'confirmation_call')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Konfirmasi
+                                    </span>
+                                @elseif ($transaction->status == 'consultation')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Konsultasi
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        Selesai
+                                    </span>
+                                @endif
+                            </td>
                             <td class="center">
                                 <div class="flex items-center">
                                     @if ($transaction->status == 'draft_consultation')

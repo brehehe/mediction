@@ -994,7 +994,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         // Lakukan penyimpanan data transaksi
         $transaction->update([
-            'status'=>'draft',
+            'status'=>'process',
         ]);
 
         session()->flash('saved', [

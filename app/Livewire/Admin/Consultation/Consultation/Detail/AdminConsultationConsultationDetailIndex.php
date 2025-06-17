@@ -490,7 +490,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->transaction_actions[$key]['quantity'] = number_format($quantity, 0, ',', '.');
             $this->transaction_actions[$key]['sub_total_price'] = number_format($price * $quantity, 0, ',', '.');
 
-            $transactionAction = TransactionAction::find($action['id']);
+            $transactionAction = TransactionDetail::find($action['id']);
             if ($transactionAction) {
                 $transactionAction->update([
                     'quantity' => $quantity,
@@ -507,7 +507,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     }
 
     public function deleteAction($id) {
-        $transaction_action = TransactionAction::find($id[0]);
+        $transaction_action = TransactionDetail::find($id[0]);
 
         if ($transaction_action) {
             $transaction_action->delete();
@@ -1255,26 +1255,28 @@ class AdminConsultationConsultationDetailIndex extends Component
             ->orderBy('order', 'asc')
             ->get();
 
-            foreach ($transactionDetails as $transactionDetail) {
-                $medicine_type = MedicineType::find($transactionDetail->medicine_type_id);
-                $transaction_recipe_real = TransactionRecipeReal::create([
-                    'transaction_id' => $this->transaction_id,
-                    'transaction_recipe_id' => $transactionDetail->id,
-                    'product_id' => $transactionDetail->product_id,
-                    'product_name' => $transactionDetail->product->name ?? '',
-                    'medicine_type_id' => $transactionDetail->medicine_type_id,
-                    'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
-                    'numero_recipe' => $transactionDetail->numero_recipe ?? 0,
-                ]);
-
-                foreach ($transactionDetail->transactionDetail as $detail) {
-                    TransactionRecipeRealDetail::create([
-                        'transaction_recipe_real_id' => $transaction_recipe_real->id,
+            if ($transactionDetails->count() > 0) {
+                foreach ($transactionDetails as $transactionDetail) {
+                    $medicine_type = MedicineType::find($transactionDetail->medicine_type_id);
+                    $transaction_recipe_real = TransactionRecipeReal::create([
                         'transaction_id' => $this->transaction_id,
-                        'transaction_detail_id' => $detail->id,
-                        'product_id' => $detail->product_id,
-                        'product_name' => $detail->product->name ?? '',
+                        'transaction_recipe_id' => $transactionDetail->id,
+                        'product_id' => $transactionDetail->product_id,
+                        'product_name' => $transactionDetail->product->name ?? '',
+                        'medicine_type_id' => $transactionDetail->medicine_type_id,
+                        'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
+                        'numero_recipe' => $transactionDetail->numero_recipe ?? 0,
                     ]);
+
+                    foreach ($transactionDetail->transactionDetail as $detail) {
+                        TransactionRecipeRealDetail::create([
+                            'transaction_recipe_real_id' => $transaction_recipe_real->id,
+                            'transaction_id' => $this->transaction_id,
+                            'transaction_detail_id' => $detail->id,
+                            'product_id' => $detail->product_id,
+                            'product_name' => $detail->product->name ?? '',
+                        ]);
+                    }
                 }
             }
 

@@ -56,9 +56,10 @@ return new class extends Migration
             $table->decimal('remaining_bill', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('created_by')->nullable();
-            $table->enum('status', ['draft_consultation','call_consultation','confirmation_call','consultation','pharmacy','call_pharmacy','draft', 'process','take_medicine','completed', 'canceled'])->default('draft');
+            $table->enum('status', ['draft_consultation','call_consultation','confirmation_call','consultation','pharmacy','call_pharmacy','sale_pharmacy','draft', 'process','take_medicine','completed', 'canceled'])->default('draft');
             $table->boolean('is_take_medicine')->default(false);
             $table->enum('consultation',['yes', 'no'])->default('no');
+            $table->enum('pharmacy',['yes', 'no'])->default('no');
             $table->enum('type', ['non-resep', 'resep','konsultasi'])->default('non-resep');
             $table->boolean('is_outside_pharmacy')->default(false);
             $table->longText('note')->nullable();

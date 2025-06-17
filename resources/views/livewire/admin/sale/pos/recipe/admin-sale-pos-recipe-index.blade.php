@@ -258,10 +258,10 @@
                         <span class="text-sm text-gray-600">Jasa 2</span>
                         <span class="text-sm font-semibold text-[#1E3A8A]">Rp {{ number_format($transaction->second_service_price, 0, ',', '.') }}</span>
                     </div> --}}
-                    {{-- <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-600">Produk</span>
                         <span class="text-sm font-semibold text-[#1E3A8A]">Rp {{ number_format($transaction->product_price, 0, ',', '.') }}</span>
-                    </div> --}}
+                    </div>
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-600">Embalage</span>
                         <span class="text-sm font-semibold text-[#1E3A8A]">Rp {{ number_format($transaction->embalage, 0, ',', '.') }}</span>

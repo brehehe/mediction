@@ -14,13 +14,14 @@ use App\Models\User;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
 use App\Helpers\RoleHelper;
 use App\Models\Company\CompanyServiceMonth;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\PaymentMethod\PaymentMethod;
+use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use Str;
 
 class CompanySeeder extends Seeder
 {
@@ -136,6 +137,14 @@ class CompanySeeder extends Seeder
                 'payment_methods' => [
                     'Tunai',
                 ],
+                'poly' => [
+                    [
+                        'name' => 'Poli Umum',
+                    ],
+                    [
+                        'name' => 'Instalasi Farmasi',
+                    ]
+                ],
             ],
             [
                 'code'    => '2P5mpn',                                                     // Str::random(6)
@@ -224,6 +233,14 @@ class CompanySeeder extends Seeder
                  'payment_methods' => [
                     'Tunai',
                 ],
+                'poly' => [
+                    [
+                        'name' => 'Poli Umum',
+                    ],
+                    [
+                        'name' => 'Instalasi Farmasi',
+                    ]
+                ],
             ]
         ];
 
@@ -272,6 +289,14 @@ class CompanySeeder extends Seeder
                     'company_id'            => $company->id,
                     'name'                  => $value,
                     'is_offline_payment'    => true,
+                ]);
+            }
+
+            foreach ($company_data['poly'] as $key => $poly) {
+                Poly::create([
+                    'company_id' => $company->id,
+                    'name' => $poly['name'],
+                    'slug'=> Str::slug($poly['name']),
                 ]);
             }
 

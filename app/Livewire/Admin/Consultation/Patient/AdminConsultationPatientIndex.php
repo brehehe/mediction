@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
+use Session;
 
 class AdminConsultationPatientIndex extends Component
 {
@@ -744,6 +745,11 @@ class AdminConsultationPatientIndex extends Component
             'type_user' => 'patient',
             'company_id' => Auth::user()->company_id
         ];
+    }
+
+    public function confirmDetail($user_id) {
+        Session::put('patient_id', $user_id);
+        return redirect()->route('user.consultation.patient.detail');
     }
 
     public function debugPatientValidation()
