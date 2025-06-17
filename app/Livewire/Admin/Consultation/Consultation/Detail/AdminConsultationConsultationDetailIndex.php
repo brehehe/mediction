@@ -637,6 +637,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     }
 
     public function createMedicine() {
+        $this->transaction_recipe_id = null; // Reset transaction_recipe_id
         $this->type = 'medicine';
         return $this->dispatch('open-modal', ['id'=>'modalProduct']);
     }

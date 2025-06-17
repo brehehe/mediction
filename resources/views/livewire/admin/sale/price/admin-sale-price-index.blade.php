@@ -46,7 +46,7 @@
                         {{-- @if (Auth::user()->company->is_main)
                             <th>Perusahaan</th>
                         @endif --}}
-                        <th class="w-1 center">Aksi</th>
+                        {{-- <th class="w-1 center">Aksi</th> --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +61,7 @@
                             {{-- @if (Auth::user()->company->is_main)
                                 <td>{{ $productPrice->company->name }}</td>
                             @endif --}}
-                            <td class="center">
+                            {{-- <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -74,7 +74,7 @@
                                         </svg>
                                     </button>
                                 </div>
-                            </td>
+                            </td> --}}
                         </tr>
                     @empty
                         <tr>
