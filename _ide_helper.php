@@ -25290,6 +25290,7 @@ namespace App\Livewire\Admin\Pharmacy\Sale\Detail {
             }
     }
 
+<<<<<<< Updated upstream
 namespace App\Livewire\Admin\Pharmacy\Sale\Recipe {
     /**
      * 
@@ -25311,6 +25312,8 @@ namespace App\Livewire\Admin\Pharmacy\Sale\Recipe {
             }
     }
 
+=======
+>>>>>>> Stashed changes
 namespace App\Livewire\Admin\Pharmacy\TakeMedicine {
     /**
      * 
