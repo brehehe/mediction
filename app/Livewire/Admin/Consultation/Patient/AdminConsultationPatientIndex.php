@@ -242,6 +242,8 @@ class AdminConsultationPatientIndex extends Component
         $user = User::findOrFail($id);
         $this->data_id = $user->id;
         $this->name = $user->name;
+        $this->user_id = $user->user_id;
+        $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
         // $this->username = $user->username;
         $this->email = $user->email;
         $this->phone = trim($user->phone);
@@ -568,6 +570,7 @@ class AdminConsultationPatientIndex extends Component
             'created_at' => now(),
             'updated_at' => now()
         ];
+
 
         $user = User::create($userData);
 

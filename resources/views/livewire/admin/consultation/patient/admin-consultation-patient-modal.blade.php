@@ -50,12 +50,16 @@
                 </div>
                 <div class="mb-4 md:col-span-2">
                     <label for="user_detail" class="block text-sm font-medium text-gray-700">Pasien Referensi</label>
+                    @if ($data_id)
+                    <input id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin (Jalan Jalan )" class="mt-1 form-control" disabled>
+                    @else
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin" disabled class="form-control rounded-r-none">
-                        <span wire:click='openModalUser' class="cursor-pointer inline-flex items-center rounded-r-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                            <span wire:click='openModalUser' class="cursor-pointer inline-flex items-center rounded-r-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                             <i class="fa-solid fa-search"></i>
                         </span>
                     </div>
+                    @endif
                     @error('user_detail')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
