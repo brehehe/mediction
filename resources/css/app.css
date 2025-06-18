@@ -748,6 +748,9 @@ select:focus[data-flux-control] {
     @apply bg-[#4CAF50] text-white px-4 py-2.5 rounded-xl shadow hover:shadow-md transition;
 }
 
+.btn-danger {
+    @apply bg-[#F44336] text-white px-4 py-2.5 rounded-xl shadow hover:shadow-md transition;
+}
 .btn-secondary {
     @apply bg-gray-300 text-gray-700 px-4 py-2.5 rounded-xl;
 }
