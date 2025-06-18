@@ -25290,6 +25290,27 @@ namespace App\Livewire\Admin\Pharmacy\Sale\Detail {
             }
     }
 
+namespace App\Livewire\Admin\Pharmacy\Sale\Recipe {
+    /**
+     * 
+     *
+     */
+    class AdminPharmacySaleRecipeIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Pharmacy\Sale\Recipe\AdminPharmacySaleRecipeIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Pharmacy\TakeMedicine {
     /**
      * 
