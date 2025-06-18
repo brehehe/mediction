@@ -51,7 +51,7 @@
                         <th>Alamat</th>
                         {{-- <th>Role</th> --}}
                         {{-- <th>Username</th> --}}
-                        {{-- <th>Email</th> --}}
+                        <th>Email</th>
                         {{-- <th>Username</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -78,7 +78,7 @@
                                 @endif
                             </td> --}}
                             {{-- <td>{{ $patient->username ?? '-' }}</td> --}}
-                            {{-- <td>{{ $patient->email ?? '-' }}</td> --}}
+                            <td>{{ $patient->email ?? '-' }}</td>
                             {{-- <td>{{ $patient->phone ?? '-' }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">

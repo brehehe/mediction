@@ -20,6 +20,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->longText('profile')->nullable();
+            $table->foreignUuid('user_id')->nullable()->comment('User Referensi untuk relasi diri sendiri');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->jsonb('alternative_contacts')->nullable()->after('phone')->comment('Alternative emails/phones for different contexts');

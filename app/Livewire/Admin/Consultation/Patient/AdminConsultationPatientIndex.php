@@ -33,9 +33,12 @@ class AdminConsultationPatientIndex extends Component
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
         'search' => ['except' => ''],
+        'searchUser' => ['except' => ''],
     ];
     public $search = '';
+    public $searchUser = '';
     public $perPage = 5;
+    public $perPagePatient = 5;
 
      // User
     public $data_id;
@@ -43,6 +46,8 @@ class AdminConsultationPatientIndex extends Component
     public $username;
     public $email;
     public $phone;
+    public $user_id;
+    public $user_detail;
 
     // User Detail
     public $address;
@@ -90,7 +95,7 @@ class AdminConsultationPatientIndex extends Component
 
         $this->administrativeGenderDetails = AdministrativeGender::select('code', 'display')->get()->toArray();
         $this->doctors = User::select('id','name')->companyRole('Dokter',Auth::user()->company_id)->get()->toArray();
-        $this->polys = Poly::select('id','name')->get()->toArray();
+        $this->polys = Poly::where('company_id', Auth::user()->company_id)->select('id','name')->get()->toArray();
         $this->date = now()->format('Y-m-d');
 
         $this->provinces = $this->getProvinceTrait();
@@ -131,7 +136,7 @@ class AdminConsultationPatientIndex extends Component
         $this->reset([
             'data_id',
             'name',
-            'username',
+            // 'username',
             'email',
             'phone',
             'address',
@@ -155,6 +160,8 @@ class AdminConsultationPatientIndex extends Component
             'city_code',
             'district_code',
             'sub_district_code',
+            'user_id',
+            'user_detail',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -163,6 +170,7 @@ class AdminConsultationPatientIndex extends Component
     public function hydrate()
     {
         $this->resetPage();
+        $this->resetPage('pagePatient');
     }
 
     public function updatedDoctorId() {
@@ -234,7 +242,7 @@ class AdminConsultationPatientIndex extends Component
         $user = User::findOrFail($id);
         $this->data_id = $user->id;
         $this->name = $user->name;
-        $this->username = $user->username;
+        // $this->username = $user->username;
         $this->email = $user->email;
         $this->phone = trim($user->phone);
 
@@ -262,16 +270,16 @@ class AdminConsultationPatientIndex extends Component
 
         return [
             'name' => 'required|string|max:255',
-            'username' => [
-                'required',
-                'string',
-                'min:4',
-                'max:50',
-                'regex:/^\S*$/u', // tidak boleh ada spasi
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniquePatientInCompany('username', $value, $currentCompanyId, $fail);
-                },
-            ],
+            // 'username' => [
+            //     'required',
+            //     'string',
+            //     'min:4',
+            //     'max:50',
+            //     'regex:/^\S*$/u', // tidak boleh ada spasi
+            //     function ($attribute, $value, $fail) use ($currentCompanyId) {
+            //         $this->validateUniquePatientInCompany('username', $value, $currentCompanyId, $fail);
+            //     },
+            // ],
             'email' => [
                 'required',
                 'email',
@@ -308,9 +316,9 @@ class AdminConsultationPatientIndex extends Component
     {
         return [
             'name.required' => 'Nama wajib diisi',
-            'username.required' => 'Username wajib diisi',
-            'username.min' => 'Username minimal 4 karakter',
-            'username.regex' => 'Username tidak boleh mengandung spasi',
+            // 'username.required' => 'Username wajib diisi',
+            // 'username.min' => 'Username minimal 4 karakter',
+            // 'username.regex' => 'Username tidak boleh mengandung spasi',
             'email.required' => 'Email wajib diisi',
             'email.email' => 'Format email tidak valid',
             'phone.required' => 'Nomor telepon wajib diisi',
@@ -334,7 +342,7 @@ class AdminConsultationPatientIndex extends Component
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
-            'username' => $this->username,
+            // 'username' => $this->username,
             'data_id' => $this->data_id,
             'user_id' => Auth::id()
         ]);
@@ -465,7 +473,7 @@ class AdminConsultationPatientIndex extends Component
         $displayNames = [
             'email' => 'Email',
             'phone' => 'Nomor Telepon',
-            'username' => 'Username'
+            // 'username' => 'Username'
         ];
 
         return $displayNames[$field] ?? ucfirst($field);
@@ -523,7 +531,7 @@ class AdminConsultationPatientIndex extends Component
         // Update patient data
         $user->update([
             'name' => $this->name,
-            'username' => $this->username,
+            // 'username' => $this->username,
             'email' => $this->email,
             'phone' => $this->phone,
             'company_id' => $companyId,
@@ -548,7 +556,8 @@ class AdminConsultationPatientIndex extends Component
     {
         $userData = [
             'name' => $this->name,
-            'username' => $this->username,
+            'user_id' => $this->user_id,
+            // 'username' => $this->username,
             'email' => $this->email,
             'password' => Hash::make('12345678'), // Default password
             'phone' => $this->phone,
@@ -739,7 +748,7 @@ class AdminConsultationPatientIndex extends Component
     {
         return [
             'name' => $this->name,
-            'username' => $this->username,
+            // 'username' => $this->username,
             'email' => $this->email,
             'phone' => $this->phone,
             'type_user' => 'patient',
@@ -759,7 +768,7 @@ class AdminConsultationPatientIndex extends Component
         $conflicts = [
             'email' => $this->findPatientConflictsInCompany('email', $this->email, $currentCompanyId, $this->data_id),
             'phone' => $this->findPatientConflictsInCompany('phone', $this->phone, $currentCompanyId, $this->data_id),
-            'username' => $this->findPatientConflictsInCompany('username', $this->username, $currentCompanyId, $this->data_id)
+            // 'username' => $this->findPatientConflictsInCompany('username', $this->username, $currentCompanyId, $this->data_id)
         ];
 
         Log::info('Patient validation debug', [
@@ -803,12 +812,30 @@ class AdminConsultationPatientIndex extends Component
 
     public function render()
     {
-        $patients = User::search($this->search)->companyRole('Pasien',Auth::user()->company_id);
+        $patients = User::query()->search($this->search)->companyRole('Pasien',Auth::user()->company_id);
 
         return view('livewire.admin.consultation.patient.admin-consultation-patient-index',[
             'patients' => $patients->paginate($this->perPage),
+            'users' => User::query()->where('id','!=',$this->data_id)->search($this->searchUser)->companyRole('Pasien',Auth::user()->company_id)->paginate($this->perPagePatient, ['*'], 'pagePatient')
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    public function openModalUser() {
+        $this->dispatch('close-modal', ['id' => 'modal']);
+        $this->dispatch('open-modal', ['id' => 'modal-user']);
+    }
+
+    public function closeModalUser() {
+        $this->dispatch('close-modal', ['id' => 'modal-user']);
+        $this->dispatch('open-modal', ['id' => 'modal']);
+    }
+
+    public function getUser($id) {
+        $user = User::findOrFail($id);
+        $this->user_id = $user->id;
+        $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';
+        $this->closeModalUser();
     }
 }

@@ -15,7 +15,7 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
-            <div class="grid grid-cols-3 gap-4">
+            <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama Pasien <span class="text-red-600">*</span></label>
                     <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
@@ -23,20 +23,17 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
+                {{-- <div class="mb-4">
                     <label for="username" class="block text-sm font-medium text-gray-700">Username <span class="text-red-600">*</span></label>
                     <input id="username" type="text" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('username')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
                 <div class="mb-4">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
                     <input id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
                     <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
@@ -48,6 +45,18 @@
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span class="text-red-600">*</span></label>
                     <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 form-control">
                     @error('phone')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="user_detail" class="block text-sm font-medium text-gray-700">Pasien Referensi</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin" disabled class="form-control rounded-r-none">
+                        <span wire:click='openModalUser' class="cursor-pointer inline-flex items-center rounded-r-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                            <i class="fa-solid fa-search"></i>
+                        </span>
+                    </div>
+                    @error('user_detail')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -265,6 +274,111 @@
             <button wire:click='submit()' class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
                 Simpan
             </button>
+        </div>
+    </div>
+</div>
+<div wire:ignore.self id="modal-user" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-full w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b flex-none">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal User</h2>
+            </div>
+            <button wire:click="closeModalUser()" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
+            <!-- Button Produk Baru dan Lama -->
+            <!-- Search and Filter Section -->
+            <div class="flex gap-4 mb-4">
+                <select wire:model.live='perPagePatient' class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+                <div class="relative flex-1">
+                    <input type="text" wire:model.live='searchUser' placeholder="Cari Pasien..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto scrollbar-custom" style="max-height: 60vh;">
+                <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>Nomer Rekam Medis</th>
+                        <th>Identity Card</th>
+                        <th>Nama</th>
+                        <th>Alamat</th>
+                        {{-- <th>Role</th> --}}
+                        {{-- <th>Username</th> --}}
+                        {{-- <th>Email</th> --}}
+                        {{-- <th>Username</th> --}}
+                        <th class="w-1 center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($users as $index => $user)
+                        <tr>
+                            <td class="center">{{ $users->firstItem() + $index }}</td>
+                            <td>{{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}</td>
+                            <td>{{ $user->userDetail->identity_card ?? '-' }}</td>
+                            <td>{{ $user->name ?? '-' }}</td>
+                            <td>{{ $user->userDetail->address ?? '-' }}</td>
+                            {{-- <td>
+                                @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first())
+                                    {{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @else
+                                    Tidak Ada Role
+                                @endif
+                            {{-- <td>
+                                @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)
+                                    {{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @else
+                                    Tidak Ada Role
+                                @endif
+                            </td> --}}
+                            {{-- <td>{{ $user->username ?? '-' }}</td> --}}
+                            {{-- <td>{{ $user->email ?? '-' }}</td> --}}
+                            {{-- <td>{{ $user->phone ?? '-' }}</td> --}}
+                            <td class="center">
+                                <div class="flex items-center">
+                                    <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="getUser('{{ $user->id }}')">
+                                        <i class="fa-solid fa-eye text-sm"></i>
+                                        {{-- <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg> --}}
+                                    </button>
+                                    {{-- <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $patient->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button> --}}
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ Auth::user()->company->is_main ? 5 : 4 }}" class="no-data">Tidak ada data</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+            </div>
+            <div class="flex items-center justify-between border-t pt-4 mt-4">
+                <div class="text-sm text-gray-500">
+                    Menampilkan {{ $users->firstItem() }} sampai {{ $users->lastItem() }} dari {{ $users->total() }} data
+                </div>
+
+                {{ $users->links('vendor.livewire.paginate-pos') }}
+            </div>
         </div>
     </div>
 </div>
