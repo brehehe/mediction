@@ -34,12 +34,13 @@ class CompanySeeder extends Seeder
             ['name' => 'Super Admin'],
             ['name' => 'Dokter'],
             ['name' => 'Perawat'],
+            ['name' => 'Terapis'],
             ['name' => 'Apoteker'],
             ['name' => 'Resepsionis'],
             ['name' => 'Kasir'],
             ['name' => 'Pasien'], // Tanpa company_id
-            ['name' => 'Sales'],
-            ['name' => 'Medis'],
+            // ['name' => 'Sales'],
+            // ['name' => 'Medis'],
         ];
 
         foreach ($roles as $role) {
