@@ -9,7 +9,7 @@
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
                     <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal" class="mt-1 form-control" />
@@ -25,6 +25,25 @@
                         <option value="non-resep">Non Resep</option>
                         <option value="resep">Resep</option>
                     </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Produk</label>
+                    <div wire:key="select-{{ rand() }}">
+
+                        <select class="mt-1" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('product_id', e ? e : '');
+                            }
+                        });" wire:model.live="product_id" id="product_id">
+                            <option value="">-- Pilih Produk --</option>
+                            @foreach ($products as $product)
+                                <option value="{{ $product['id'] }}">{{ $product['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
@@ -77,7 +96,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center">Tidak ada data yang ditemukan</td>
+                            <td colspan="6" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

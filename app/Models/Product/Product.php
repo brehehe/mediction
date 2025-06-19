@@ -44,6 +44,11 @@ class Product extends Model
                         $q->where('quantity', 'ilike', "%{$search}%")
                             ->orWhere('quantity_lock', 'ilike', "%{$search}%")
                             ->orWhere('quantity_real', 'ilike', "%{$search}%");
+                    })
+                    ->orWhereHas('productPrice', function ($q) use ($search) {
+                        $q->where('price', 'ilike', "%{$search}%")
+                            ->orWhere('hpp_average', 'ilike', "%{$search}%")
+                            ->orWhere('recipe', 'ilike', "%{$search}%");
                     });
             });
         }
@@ -100,6 +105,10 @@ class Product extends Model
         return $this->belongsTo(ProductType::class, 'product_type_id');
     }
 
+    public function productPackages()
+    {
+        return $this->hasMany(ProductPackage::class);
+    }
 
     protected static function boot()
     {
@@ -108,6 +117,7 @@ class Product extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+            $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id();
         });
     }
 }

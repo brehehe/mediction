@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
             $table->decimal('hpp_average', 15, 2);
+            $table->decimal('hpp_average_generate', 15, 2)->default(0);
             $table->decimal('price_generate', 15, 2)->default(0);
             $table->decimal('price', 15, 2)->default(0);
             $table->decimal('recipe_generate', 15, 2)->default(0);

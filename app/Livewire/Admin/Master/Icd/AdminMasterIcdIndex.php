@@ -11,7 +11,7 @@ class AdminMasterIcdIndex extends Component
 {
     use WithPagination;
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $perPage = 5;

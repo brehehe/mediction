@@ -20,7 +20,7 @@ class AdminPurchaseDefectaIndex extends Component
 
     protected $queryString = [
         'search' => ['except' => ''],
-        'page' => ['except' => 1],
+        // 'page' => ['except' => 1],
     ];
 
     public $perPage = 10;

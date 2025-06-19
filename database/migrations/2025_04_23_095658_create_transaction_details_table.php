@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
             $table->foreignUuid('transaction_recipe_id')->nullable();
-            $table->enum('type', ['partial', 'gramasi','single'])->default('partial');
+            $table->enum('type', ['partial', 'gramasi','single'])->default('single');
             $table->decimal('dosage_doctor',20,2)->default(0);
             $table->decimal('doctor_dosage_gram',20,2)->default(0);
             $table->bigInteger('dosage_drug')->default(0);
@@ -30,6 +30,8 @@ return new class extends Migration
             $table->decimal('sub_total_price_hpp', 20, 2)->default(0);
             $table->boolean('is_narcotic')->default(false);
             $table->foreignUuid('user_asign_narcotic_id')->nullable();
+            $table->enum('type_transaction', ['medicine','action','recipe'])->default('medicine');
+            $table->boolean('is_outside_pharmacy')->default(false);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

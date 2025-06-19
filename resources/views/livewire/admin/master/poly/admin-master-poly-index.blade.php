@@ -56,7 +56,7 @@
                         <tr>
                             <td class="center">{{ $polys->firstItem() + $index }}</td>
                             <td>{{ $poly->name }}</td>
-                            <td>{{ $poly->description }}</td>
+                            <td>{{ $poly->description ?? '-' }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $poly->id }}')">

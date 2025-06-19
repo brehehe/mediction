@@ -37,8 +37,8 @@
                         <th>Nama Produk</th>
                         <th>Tipe Produk</th>
                         <th>Hpp Average</th>
-                        <th>Harga Normal</th>
-                        <th>Harga Resep</th>
+                        <th>Harga</th>
+                        {{-- <th>Harga Resep</th> --}}
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -51,7 +51,7 @@
                             <td>{{ $productPrice->product?->productType?->name ?? '-' }}</td>
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price)</td>
-                            <td>Rp @number($productPrice->recipe)</td>
+                            {{-- <td>Rp @number($productPrice->recipe)</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">

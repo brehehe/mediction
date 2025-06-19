@@ -10,7 +10,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    Tambah
+                    Tambah User
                 </button>
             </div>
         </div>
@@ -46,9 +46,10 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Nama</th>
+                        <th>Role</th>
+                        {{-- <th>Username</th> --}}
+                        {{-- <th>Email</th> --}}
                         <th>Username</th>
-                        <th>Email</th>
-                        <th>Nomor Telepon</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,9 +58,16 @@
                         <tr>
                             <td class="center">{{ $users->firstItem() + $index }}</td>
                             <td>{{ $user->name ?? '-' }}</td>
+                            <td>
+                                @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)
+                                    {{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @else
+                                    Tidak Ada Role
+                                @endif
+                            </td>
                             <td>{{ $user->username ?? '-' }}</td>
-                            <td>{{ $user->email ?? '-' }}</td>
-                            <td>{{ $user->phone ?? '-' }}</td>
+                            {{-- <td>{{ $user->email ?? '-' }}</td> --}}
+                            {{-- <td>{{ $user->phone ?? '-' }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $user->id }}')">

@@ -47,6 +47,11 @@ trait ProductTrait
         return ProductType::select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
     }
 
+    public function getProductTypeWithoutTindakans()
+    {
+        return ProductType::whereNotIn('name',['Tindakan','Paket'])->select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
+    }
+
     public function getUnits()
     {
         return Unit::select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
@@ -127,7 +132,7 @@ trait ProductTrait
         $branch = $this->getBranchOne();
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
-        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
+        $productUnitQuantity = $quantity * $productUnit->quantity;
 
         $productUnitPrice = $price / $productUnitQuantity;
 
@@ -231,7 +236,7 @@ trait ProductTrait
 
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
-        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
+        $productUnitQuantity = $quantity * $productUnit->quantity;
 
         $productUnitPrice = $price / $productUnitQuantity;
 

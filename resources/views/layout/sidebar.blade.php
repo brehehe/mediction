@@ -27,7 +27,31 @@
                 <!-- Divider: MENU PEMBELIAN -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                        Pembelian
+                        Konsultasi
+                    </div>
+                </div>
+
+                <div>
+                    <a href="/user/consultation/patient" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/consultation/patient*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pasien</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/consultation/consultation" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/consultation/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Konsultasi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                        Logistik
                     </div>
                 </div>
 
@@ -57,80 +81,6 @@
                         </div>
                     </a>
                 </div>
-
-                <!-- Registration -->
-                {{-- <div>
-                    <button type="button" class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/registration*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200" onclick="togglemenu('registration-menu')">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 mr-2 {{ request()->is('user/registration*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
-                                </path>
-                            </svg>
-                            <span>Pendaftaran</span>
-                        </div>
-                        <svg class="w-4 h-4 menu-arrow {{ request()->is('user/registration*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" id="registration-menu-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-
-                    <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/registration*') ? 'open' : '' }}" id="registration-menu">
-                        <a href="/user/registration/new" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/registration/new') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/registration/new') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            New Patient
-                        </a>
-
-                        <!-- Appointments with nested submenu -->
-                        <div>
-                            <button type="button" class="group flex items-center justify-between w-full px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('user/registration/appointments*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}" onclick="toggleSubmenu('appointments-submenu')">
-                                <div class="flex items-center gap-3">
-                                    <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/registration/appointments*') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                                    Appointments
-                                </div>
-                                <svg id="appointments-submenu-arrow" class="w-3 h-3 transition-transform duration-200
-                                {{ request()->is('user/registration/appointments*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-
-                            <div class="pl-4 pt-1 space-y-1 submenu {{ request()->is('user/registration/appointments*') ? 'open' : '' }}" id="appointments-submenu">
-                                <!-- Upcoming Appointments -->
-                                <a href="/user/registration/appointments/upcoming" class="flex items-center gap-3 p-2 text-sm rounded-lg transition
-                                   {{ request()->is('user/registration/appointments/upcoming') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}">
-
-                                    <!-- Dot -->
-                                    <span class="w-1.5 h-1.5 mr-2 rounded-full
-                                        {{ request()->is('user/registration/appointments/upcoming') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }}">
-                                    </span>
-                                    Upcoming Appointments
-                                </a>
-
-                                <!-- Appointment History -->
-                                <a href="/user/registration/appointments/history" class="flex items-center gap-3 p-2 text-sm rounded-lg transition
-                                   {{ request()->is('user/registration/appointments/history') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }}">
-
-                                    <!-- Dot -->
-                                    <span class="w-1.5 h-1.5 mr-2 rounded-full
-                                        {{ request()->is('user/registration/appointments/history') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }}">
-                                    </span>
-                                    Appointment History
-                                </a>
-                            </div>
-
-                        </div>
-
-                        <a href="/user/registration/queue" class="group flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg {{ request()->is('user/registration/queue') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/registration/queue') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
-                            Queue Management
-                        </a>
-                    </div>
-                </div> --}}
-
-                <div>
-                    <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                        Logistik
-                    </div>
-                </div>
-
 
                 <div>
                     <a href="/user/logistic/good-come" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/good-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -203,10 +153,43 @@
                     </a>
                 </div>
 
-                <!-- Divider: Penjualan -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                        Penjualan
+                        Instalasi Farmasi
+                    </div>
+                </div>
+
+                <div>
+                    <a href="/user/pharmacy/consultation" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/pharmacy/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Konsultasi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/pharmacy/sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/pharmacy/sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penjualan</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/pharmacy/take-medicine" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-pills mr-2 text-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pengambilan Obat</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Divider: Kasir -->
+                <div>
+                    <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                        Kasir
                     </div>
                 </div>
 
@@ -298,6 +281,10 @@
                             <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/detail', 'user/master/product/detail/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             Detail Produk
                         </a>
+                        <a href="/user/master/product/package" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                            Paket Produk
+                        </a>
                         <a href="/user/master/product/category" class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/category') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <span class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/category') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                             Kategori Produk
@@ -315,6 +302,14 @@
                             Satuan Produk
                         </a>
                     </div>
+                </div>
+                <div>
+                    <a href="/user/master/action" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/master/action*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Tindakan</span>
+                        </div>
+                    </a>
                 </div>
                 <div>
                     <a href="/user/master/medicine-type" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/medicine-type*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -344,6 +339,22 @@
                     </a>
                 </div>
                 <div>
+                    <a href="/user/master/discount" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/discount') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-percent mr-2 text-lg {{ Request::is('user/master/discount*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Diskon</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
+                    <a href="/user/master/promotion" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/promotion') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-bullhorn mr-2 text-lg {{ Request::is('user/master/promotion*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Promo</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
                     <a href="/user/master/icd" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/icd') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i class="fa-solid fa-disease mr-2 text-lg {{ Request::is('user/master/icd*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
@@ -359,6 +370,14 @@
                         </div>
                     </a>
                 </div>
+                <div>
+                    <a href="/user/master/doctor-control" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/doctor-control') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-timer mr-2 text-lg {{ Request::is('user/master/doctor-control') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Jadwal Doktor</span>
+                        </div>
+                    </a>
+                </div>
                 @if (Auth::user()->company->is_main)
                     <div>
                         <a href="/user/master/service-month" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service-month') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -370,9 +389,17 @@
                     </div>
                 @endif
                 <div>
+                    <a href="/user/master/patient" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/patient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/master/patient') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pasien</span>
+                        </div>
+                    </a>
+                </div>
+                <div>
                     <a href="/user/master/user" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/user') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/master/user') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <i class="fa-solid fa-users-medical mr-2 text-lg {{ Request::is('user/master/user') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">User</span>
                         </div>
                     </a>
@@ -380,7 +407,7 @@
                 <div>
                     <a href="/user/master/role" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/role') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-users mr-2 text-lg {{ Request::is('user/master/role') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <i class="fa-solid fa-tag mr-2 text-lg {{ Request::is('user/master/role') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">Role</span>
                         </div>
                     </a>

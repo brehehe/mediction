@@ -27,6 +27,7 @@ class AdminLogisticImportStockProductIndex extends Component
     public $productCategories = [], $productFactories = [], $productTypes = [], $productRacks = [];
 
     public function mount() {
+        Session::forget('importStockProducts');
         $this->productTypes = $this->getProductTypes();
         $this->detailImport();
     }
@@ -81,7 +82,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     'quantity' => number_format($quantity, 0, ',', '.'),
                     'hpp_average'=> number_format($hpp_average, 0, ',', '.'),
                     'selling_price' => number_format($selling_price, 0, ',', '.'),
-                    'selling_price_recipe' => number_format($selling_price_recipe, 0, ',', '.'),
+                    'selling_price_recipe' => $selling_price_recipe ? number_format($selling_price_recipe, 0, ',', '.') : 0,
                 ];
             }
         }
@@ -109,8 +110,6 @@ class AdminLogisticImportStockProductIndex extends Component
 
     public function updatedImportStockProducts() {
         foreach ($this->importStockProducts as $key => $value) {
-
-            // $product = Product::find($value['product_id']);
 
             $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
             $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
@@ -188,10 +187,10 @@ class AdminLogisticImportStockProductIndex extends Component
                     return AlertHelper::error('Gagal', 'harga jual tidak boleh kurang dari 1');
                 }
 
-                if ($selling_price_recipe <= 0) {
-                    DB::rollBack();
-                    return AlertHelper::error('Gagal', 'harga jual resep tidak boleh kurang dari 1');
-                }
+                // if ($selling_price_recipe <= 0) {
+                //     DB::rollBack();
+                //     return AlertHelper::error('Gagal', 'harga jual resep tidak boleh kurang dari 1');
+                // }
 
                 $productImportStock = ProductImportStock::create([
                     'product_id' => $product->id,
@@ -201,7 +200,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     'quantity' => $quantity,
                     'hpp_average' => $hpp_average,
                     'selling_price' => $selling_price,
-                    'selling_price_recipe' => $selling_price_recipe,
+                    'selling_price_recipe' => $selling_price_recipe ?? 0,
                     'branch_id'=> Branch::where('company_id', auth()->user()->company_id)->first()->id,
                     'company_id' => auth()->user()->company_id,
                 ]);

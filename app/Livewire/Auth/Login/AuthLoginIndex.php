@@ -74,52 +74,65 @@ class AuthLoginIndex extends Component
         $this->validate();
 
         $company = Company::where('code', $this->code)->first();
-        if (! $company) {
+        if (!$company) {
             $this->showAlert('Kode perusahaan tidak ditemukan');
-
             return;
         }
 
-        // Cek apakah is_main atau sudah expired
-        // if (! $company->is_main) {
-        //     if (! $company->is_lifetime) {
+        // Company validation (uncomment jika perlu)
+        // if (!$company->is_main) {
+        //     if (!$company->is_lifetime) {
         //         if ($company->expires_at && now()->greaterThan($company->expires_at)) {
         //             $this->showAlert('Akses ditolak. Akun perusahaan sudah kedaluwarsa.');
-
         //             return;
         //         }
         //     }
         // }
 
-        $user = User::where(function ($query) {
-                $query->where('username', $this->username_or_email)
-                    ->orWhere('email', $this->username_or_email);
-            })
-            ->first();
+        // Find user with smart identity resolution
+        $userResult = $this->findUserWithIdentityResolution($company->id);
 
-        if (! $user) {
-            return AlertHelper::error('Akses Ditolak', 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.');
+        if (!$userResult['success']) {
+            return AlertHelper::error('Akses Ditolak', $userResult['message']);
         }
 
+        $user = $userResult['user'];
+        $loginMethod = $userResult['login_method'];
+
+        // Check if user is employee
+        if ($user->type_user !== 'employee') {
+            return AlertHelper::error('Akses Ditolak', 'Hanya karyawan yang dapat mengakses sistem ini.');
+        }
+
+        // Check if user has access to this company
         $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
 
-        if (! $userRoleCompany) {
-            AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
-
-            return;
+        if (!$userRoleCompany) {
+            return AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
         }
 
-        $loginField = filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        // Check if user role is active
+        if (!$userRoleCompany->is_active) {
+            return AlertHelper::error('Akses Ditolak', 'Akun Anda sedang tidak aktif. Silakan hubungi administrator perusahaan.');
+        }
+
+        // Attempt login with found credentials
+        $loginField = $this->determineLoginField($loginMethod);
+        $loginValue = $this->getLoginValue($user, $loginMethod);
 
         $credentials = [
-            $loginField => $this->username_or_email,
+            $loginField => $loginValue,
             'password' => $this->password,
+            'type_user' => 'employee', // Tambahkan filter type_user dalam auth attempt
         ];
 
         if (auth()->attempt($credentials, $this->remember)) {
             $user = User::find(auth()->user()->id);
             $user->company_id = $company->id;
             $user->save();
+
+            // Store login context
+            $this->storeLoginContext($user, $company, $loginMethod);
 
             session()->flash('saved', [
                 'title' => 'Login Berhasil!',
@@ -130,6 +143,250 @@ class AuthLoginIndex extends Component
         }
 
         $this->showAlert('Email, username, atau password salah');
+    }
+
+    /**
+     * Find user with smart identity resolution (Employee only)
+     */
+    protected function findUserWithIdentityResolution($companyId)
+    {
+        $identifier = $this->username_or_email;
+
+        // Strategy 1: Find by main user fields (email, username, phone) - Employee only
+        $mainUser = $this->findByMainFields($identifier, $companyId);
+        if ($mainUser) {
+            return [
+                'success' => true,
+                'user' => $mainUser['user'],
+                'login_method' => $mainUser['method'],
+                'message' => 'Found via main fields'
+            ];
+        }
+
+        // Strategy 2: Find by alternative contacts - Employee only
+        $altUser = $this->findByAlternativeContacts($identifier, $companyId);
+        if ($altUser) {
+            return [
+                'success' => true,
+                'user' => $altUser['user'],
+                'login_method' => $altUser['method'],
+                'message' => 'Found via alternative contacts'
+            ];
+        }
+
+        // Strategy 3: Handle email sama tapi beda phone case - Employee only
+        $conflictUser = $this->handleEmailPhoneConflict($identifier, $companyId);
+        if ($conflictUser) {
+            return [
+                'success' => true,
+                'user' => $conflictUser['user'],
+                'login_method' => $conflictUser['method'],
+                'message' => 'Resolved identity conflict'
+            ];
+        }
+
+        return [
+            'success' => false,
+            'user' => null,
+            'login_method' => null,
+            'message' => 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.'
+        ];
+    }
+
+    /**
+     * Find user by main fields (email, username, phone) - Employee only
+     */
+    protected function findByMainFields($identifier, $companyId)
+    {
+        // Cari user berdasarkan email, username, atau phone (hanya employee)
+        $users = User::where('type_user', 'employee')
+                    ->where(function ($query) use ($identifier) {
+                        $query->where('username', $identifier)
+                            ->orWhere('email', $identifier)
+                            ->orWhere('phone', $identifier);
+                    })->get();
+
+        // Filter users yang punya akses ke company ini
+        foreach ($users as $user) {
+            if ($user->companyRoles()->where('company_id', $companyId)->where('is_active', true)->exists()) {
+                // Determine which field matched
+                $method = $this->determineMatchedField($user, $identifier);
+
+                return [
+                    'user' => $user,
+                    'method' => $method
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find user by alternative contacts - Employee only
+     */
+    protected function findByAlternativeContacts($identifier, $companyId)
+    {
+        // Cari di alternative contacts dengan context company ini (hanya employee)
+        $users = User::where('type_user', 'employee')
+                    ->whereJsonContains('alternative_contacts', function($contact) use ($identifier, $companyId) {
+                        return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                    })->get();
+
+        foreach ($users as $user) {
+            if ($user->companyRoles()->where('company_id', $companyId)->where('is_active', true)->exists()) {
+                // Get contact type from alternative contacts
+                $contacts = $user->alternative_contacts ?? [];
+                $contactType = null;
+
+                foreach ($contacts as $contact) {
+                    if ($contact['value'] === $identifier && $contact['context'] == $companyId) {
+                        $contactType = $contact['type'];
+                        break;
+                    }
+                }
+
+                return [
+                    'user' => $user,
+                    'method' => 'alternative_' . $contactType
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Handle case email sama tapi phone beda - Employee only
+     */
+    protected function handleEmailPhoneConflict($identifier, $companyId)
+    {
+        // Check if identifier is email
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+
+        // Find users with same email but may not have access to this company (hanya employee)
+        $usersWithSameEmail = User::where('type_user', 'employee')
+                                ->where('email', $identifier)
+                                ->get();
+
+        foreach ($usersWithSameEmail as $user) {
+            // Check if user has any role in any company (could be different company)
+            if ($user->companyRoles()->where('is_active', true)->exists()) {
+                // This is existing user but maybe not in current company
+                // Check if we should create access or if there's a different conflict resolution
+
+                // For now, return null to indicate not found in this company
+                // This can be extended to handle automatic company addition if needed
+                continue;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Determine which field matched during search
+     */
+    protected function determineMatchedField($user, $identifier)
+    {
+        if ($user->email === $identifier) {
+            return 'email';
+        } elseif ($user->username === $identifier) {
+            return 'username';
+        } elseif ($user->phone === $identifier) {
+            return 'phone';
+        }
+
+        return 'unknown';
+    }
+
+    /**
+     * Determine login field for auth attempt
+     */
+    protected function determineLoginField($loginMethod)
+    {
+        switch ($loginMethod) {
+            case 'email':
+            case 'alternative_email':
+                return 'email';
+            case 'username':
+                return 'username';
+            case 'phone':
+            case 'alternative_phone':
+                return 'phone';
+            default:
+                return filter_var($this->username_or_email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        }
+    }
+
+    /**
+     * Get login value for auth attempt
+     */
+    protected function getLoginValue($user, $loginMethod)
+    {
+        switch ($loginMethod) {
+            case 'email':
+                return $user->email;
+            case 'username':
+                return $user->username;
+            case 'phone':
+                return $user->phone;
+            case 'alternative_email':
+            case 'alternative_phone':
+                // For alternative contacts, we need to map back to main field for auth
+                return $this->mapAlternativeToMainField($user, $loginMethod);
+            default:
+                return $this->username_or_email;
+        }
+    }
+
+    /**
+     * Map alternative contact back to main field for authentication
+     */
+    protected function mapAlternativeToMainField($user, $loginMethod)
+    {
+        // Since Laravel's auth still uses main fields, we return the main field value
+        // The fact that we found user via alternative contact is just for identification
+
+        switch ($loginMethod) {
+            case 'alternative_email':
+                return $user->email; // Use main email for auth
+            case 'alternative_phone':
+                return $user->phone; // Use main phone for auth
+            default:
+                return $user->email; // Default fallback
+        }
+    }
+
+    /**
+     * Store login context for tracking
+     */
+    protected function storeLoginContext($user, $company, $loginMethod)
+    {
+        session([
+            'current_company_id' => $company->id,
+            'current_company' => $company,
+            'login_method' => $loginMethod,
+            'login_identifier' => $this->username_or_email,
+            'login_timestamp' => now(),
+            'user_type' => $user->type_user, // Store user type in session
+        ]);
+
+        // Update user's last login timestamp
+        $user->update(['last_login_at' => now()]);
+
+        // Log login activity (optional)
+        \Log::info('Employee login', [
+            'user_id' => $user->id,
+            'user_type' => $user->type_user,
+            'company_id' => $company->id,
+            'login_method' => $loginMethod,
+            'identifier_used' => $this->username_or_email,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent()
+        ]);
     }
 
     protected function showAlert($message)

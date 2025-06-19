@@ -14,12 +14,14 @@ use App\Models\User;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
 use App\Helpers\RoleHelper;
 use App\Models\Company\CompanyServiceMonth;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\PaymentMethod\PaymentMethod;
+use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use Str;
 
 class CompanySeeder extends Seeder
 {
@@ -32,11 +34,13 @@ class CompanySeeder extends Seeder
             ['name' => 'Super Admin'],
             ['name' => 'Dokter'],
             ['name' => 'Perawat'],
+            ['name' => 'Terapis'],
             ['name' => 'Apoteker'],
             ['name' => 'Resepsionis'],
             ['name' => 'Kasir'],
             ['name' => 'Pasien'], // Tanpa company_id
-            ['name' => 'Medis'],
+            // ['name' => 'Sales'],
+            // ['name' => 'Medis'],
         ];
 
         foreach ($roles as $role) {
@@ -83,6 +87,22 @@ class CompanySeeder extends Seeder
                     'client_secret'   => config('app.one_health.client_secret'),
                 ],
                 'branch' => 'Pusat',
+                'company_detail' => [
+                    'one_health_code'   => '1004946874',
+                    'facility_code'     => '35780100662',
+                    'organization_id'   => '100494687',
+                    'longitude'         => '112.75353',
+                    'latitude'          => '-7.31622',
+                    'province_code'     => 35,
+                    'city_code'         => 3515,
+                    'district_code'     => 351508,
+                    'sub_district_code' => 3515081005,
+                    'postal_code'       => null,
+                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
+                    'country'           => 'ID',
+                    'rt'                => 001,
+                    'rw'                => 002,
+                ],
                 'medicine_types' => [
                     [
                         'name' => 'Paten',
@@ -114,6 +134,17 @@ class CompanySeeder extends Seeder
                         'service_price' => 1000,
                         'is_single' => false,
                     ],
+                ],
+                'payment_methods' => [
+                    'Tunai',
+                ],
+                'poly' => [
+                    [
+                        'name' => 'Poli Umum',
+                    ],
+                    [
+                        'name' => 'Instalasi Farmasi',
+                    ]
                 ],
             ],
             [
@@ -200,6 +231,17 @@ class CompanySeeder extends Seeder
                         'is_single' => false,
                     ],
                 ],
+                 'payment_methods' => [
+                    'Tunai',
+                ],
+                'poly' => [
+                    [
+                        'name' => 'Poli Umum',
+                    ],
+                    [
+                        'name' => 'Instalasi Farmasi',
+                    ]
+                ],
             ]
         ];
 
@@ -243,12 +285,29 @@ class CompanySeeder extends Seeder
                 ]);
             }
 
+            foreach ($company_data['payment_methods'] as $key => $value) {
+                PaymentMethod::create([
+                    'company_id'            => $company->id,
+                    'name'                  => $value,
+                    'is_offline_payment'    => true,
+                ]);
+            }
+
+            foreach ($company_data['poly'] as $key => $poly) {
+                Poly::create([
+                    'company_id' => $company->id,
+                    'name' => $poly['name'],
+                    'slug'=> Str::slug($poly['name']),
+                ]);
+            }
+
             $user = User::create([
                 'name'              => $company->pic_name,
                 'email'             => $company->email_company,
                 'username'          => strtolower(str_replace(' ', '', $company->pic_name)),
                 'password'          => bcrypt('12345678'),                                     // Default password, should be changed
                 'email_verified_at' => now(),
+                'company_id'        => $company->id,
             ]);
 
             UserDetail::create([
@@ -267,6 +326,7 @@ class CompanySeeder extends Seeder
                 'username'          => 'dokter' . strtolower(str_replace(' ', '', $company->name)),
                 'password'          => bcrypt('12345678'), // Default password, sebaiknya diganti nanti
                 'email_verified_at' => now(),
+                'company_id'        => $company->id,
             ]);
 
             // 2. Detail user dokter

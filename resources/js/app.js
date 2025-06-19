@@ -207,3 +207,105 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebar.scrollTop = activeMenu.offsetTop - 100; // scroll ke menu aktif
     }
 });
+
+document.addEventListener('callPasienAlert', event => {
+    const text = event.detail[0];
+    let count = 0;
+
+    function playAudioAndSpeak() {
+        let audioContext = new(window.AudioContext || window.webkitAudioContext)();
+        let audio = new Audio('/asset/music/nada-suara.mp3');
+        let source = audioContext.createMediaElementSource(audio);
+        let gainNode = audioContext.createGain();
+        gainNode.gain.value = 2;
+        source.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+
+        audio.play().catch(e => console.error('Audio play failed:', e));
+
+        audio.onended = function() {
+            setTimeout(() => {
+                let speech = new SpeechSynthesisUtterance(text);
+                speech.lang = 'id-ID';
+                speech.rate = 0.9;
+                speech.volume = 1;
+
+                function setFemaleVoice() {
+                    window.speechSynthesis.cancel();
+
+                    let voices = window.speechSynthesis.getVoices();
+                    let femaleVoice = null;
+
+                    // Cari Microsoft Andika (biasanya lebih natural dan bisa female)
+                    let microsoftVoice = voices.find(voice =>
+                        voice.name.includes('Microsoft Andika')
+                    );
+
+                    let googleVoice = voices.find(voice =>
+                        voice.name.includes('Google Bahasa Indonesia')
+                    );
+
+                    console.log('=== VOICE COMPARISON ===');
+                    console.log('Microsoft Andika found:', microsoftVoice ? 'Yes' : 'No');
+                    console.log('Google Bahasa found:', googleVoice ? 'Yes' : 'No');
+
+                    // Prioritas: Microsoft Andika dengan pitch tinggi (lebih natural)
+                    if (microsoftVoice) {
+                        femaleVoice = microsoftVoice;
+                        speech.pitch = 1.4; // Pitch lebih tinggi untuk efek female
+                        console.log('✅ Using Microsoft Andika with high pitch for female effect');
+                    } else if (googleVoice) {
+                        femaleVoice = googleVoice;
+                        speech.pitch = 1.6; // Pitch sangat tinggi untuk Google voice
+                        console.log('✅ Using Google Bahasa Indonesia with very high pitch');
+                    } else {
+                        speech.pitch = 1.8; // Fallback dengan pitch maksimal
+                        console.log('⚠️ Using default voice with maximum pitch');
+                    }
+
+                    if (femaleVoice) {
+                        speech.voice = femaleVoice;
+                        console.log('=== FINAL SETTINGS ===');
+                        console.log('Selected Voice:', femaleVoice.name);
+                        console.log('Pitch:', speech.pitch);
+                        console.log('Rate:', speech.rate);
+                    }
+
+                    speech.onstart = function() {
+                        console.log('🔊 Speech started with voice:', speech.voice ? speech.voice.name : 'default');
+                    };
+
+                    speech.onerror = function(event) {
+                        console.error('❌ Speech error:', event.error);
+                    };
+
+                    speech.onend = function() {
+                        console.log('✅ Speech completed');
+                        count++;
+                        if (count < 2) {
+                            setTimeout(() => playAudioAndSpeak(), 500);
+                        }
+                    };
+
+                    try {
+                        window.speechSynthesis.speak(speech);
+                    } catch (error) {
+                        console.error('❌ Speech failed:', error);
+                    }
+                }
+
+                if (window.speechSynthesis.getVoices().length > 0) {
+                    setFemaleVoice();
+                } else {
+                    window.speechSynthesis.onvoiceschanged = setFemaleVoice;
+                }
+            }, 300);
+        };
+    }
+
+    playAudioAndSpeak();
+});

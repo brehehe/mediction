@@ -38,7 +38,7 @@
                         <th>Quantity</th>
                         <th>HPP Average</th>
                         <th>Harga Jual</th>
-                        <th>Harga Resep</th>
+                        {{-- <th>Harga Resep</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -49,7 +49,7 @@
                             <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.sku_number' disabled class="mt-1 form-control"></td>
                             <td><input type="text" style="width: 150px;" wire:model='importStockProducts.{{ $key }}.name' disabled class="mt-1 form-control"></td>
                             <td>
-                                <select wire:model='importStockProducts.{{ $key }}.product_type_id' class="mt-1 form-control" style="width: 150px">
+                                <select wire:model.live='importStockProducts.{{ $key }}.product_type_id' class="mt-1 form-control" style="width: 150px">
                                     <option value="">Pilih Tipe Produk</option>
                                     @foreach ($productTypes as $productType)
                                         <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
@@ -89,12 +89,12 @@
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
                             </td>
-                            <td>
+                            {{-- <td>
                                 <input type="text" style="width: 150px;" onkeyup="convertToRupiah(this);" wire:model.lazy='importStockProducts.{{ $key }}.selling_price_recipe' class="mt-1 form-control">
                                 @error("importStockProducts.$key.selling_price_recipe")
                                     <span class="text-red-500 text-sm">{{ $message }}</span>
                                 @enderror
-                            </td>
+                            </td> --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $key }}')">

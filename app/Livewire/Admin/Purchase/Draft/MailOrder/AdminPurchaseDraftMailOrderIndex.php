@@ -27,9 +27,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     use WithPagination;
 
     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
-        'pageProduct' => ['except' => 1],
+        // 'pageProduct' => ['except' => 1],
         'searchProduct' => ['except' => ''],
     ];
 
@@ -136,7 +136,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productCategorys = $this->getProductCategorys();
         $this->productFactorys = $this->getProductFactorys();
         $this->productRacks = $this->getProductRacks();
-        $this->productTypes = $this->getProductTypes();
+        $this->productTypes = $this->getProductTypeWithoutTindakans();
         $this->units = $this->getUnits();
 
         // Update ProductUnit
@@ -371,7 +371,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'name_category' => 'required',
             'description_category' => 'nullable',
             'normal_category' => 'required|numeric|min:1|max:100',
-            'recipe_category' => 'required|numeric|min:1|max:100',
+            // 'recipe_category' => 'required|numeric|min:1|max:100',
             'price_category' => 'nullable',
         ],[
             'name_category.required' => 'Nama wajib diisi',
@@ -543,7 +543,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'unit_id' => $this->unit_id,
                     'registration_path' => 'purchase',
                     'is_narcotics' => $this->is_narcotics,
-                    'is_use_stock' => 1,
+                    'is_non_stock' => false,
                     'medicine_dosage' => $this->medicine_dosage,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => 0,

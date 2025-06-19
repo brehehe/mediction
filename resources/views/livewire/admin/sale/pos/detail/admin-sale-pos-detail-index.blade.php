@@ -151,7 +151,7 @@
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
                         <label class="block text-sm font-medium">Metode Pembayaran</label>
-                        @if ($transaction->status == 'draft')
+                        @if (in_array($transaction->status, ['draft', 'process']))
                             @if ((float) $transaction->remaining_bill > 0)
                                 <button class="text-sm text-blue-600 hover:text-blue-800" wire:click="openModalPayment()">
                                     <i class="fas fa-plus-circle mr-1"></i>Tambah Metode

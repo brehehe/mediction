@@ -53,7 +53,7 @@
                                 <td class="py-3 px-4">{{ $product->name }}</td>
                                 <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $product->productStock?->quantity ?? 0 }}</td>
-                                <td class="py-3 px-4">Rp {{ number_format($product->productPrice?->recipe ?? 0, 0, ',', '.') }}</td>
+                                <td class="py-3 px-4">Rp {{ number_format($product->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                 @if (Auth::user()->company->is_main)
                                     <td class="py-3 px-4">{{ $product->company->name }}</td>
                                 @endif

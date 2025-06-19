@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('polies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->string('description')->nullable();
             $table->string('image')->nullable();
             $table->foreignUuid('company_id')->nullable();

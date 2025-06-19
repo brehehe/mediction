@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Sale\Pos;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
+use App\Models\Cash\Cash;
 use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\Patient\Patient;
@@ -23,35 +24,91 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Str;
 
 class AdminSalePosIndex extends Component
 {
     use WithPagination;
-     protected $queryString = [
-        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+    protected $queryString = [
+        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
-    public $search = '', $perPage = 10, $status, $date, $type_transaction, $patient_company_role_transaction_id;
+    public $search, $perPage = 5, $status, $date, $type_transaction, $patient_company_role_transaction_id;
     public $type;
     public $type_customer, $patient_id, $patient_company_role_id,$patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
-    public $doctor_id, $doctors = [], $name_doctor, $type_location, $type_doctor, $specialization, $hospital, $number_recipe;
+    public $doctor_id, $doctors = [], $name_doctor, $type_location, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
 
     public function mount() {
+        $cashBank = Cash::where('company_id', Auth::user()->company_id)
+            ->where('user_id', Auth::user()->id)
+            ->where('is_active', true);
 
-        if (session()->has('saved')) {
-            AlertHelper::success(session('saved.title'), session('saved.text'));
-            session()->forget('saved');
-
-            return;
+        if ($cashBank->exists() === false) {
+            return $this->dispatch('open-modal', ['id' => 'modalCash']);
         }
 
-       $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
-        ->get();
+        $this->cashBank = $cashBank->first();
+
+        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
+            ->get();
 
         $this->genders = AdministrativeGender::select('code','display')->get()->toArray();
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
         Session::forget('transaction_id');
         $this->date = Carbon::now()->format('Y-m-d');
+
+        if (session()->has('saved')) {
+            AlertHelper::success(session('saved.title'), session('saved.text'));
+            session()->forget('saved');
+            return;
+        }
+    }
+
+    public function submitCashBank() {
+        $this->validate([
+            'amount' => 'required',
+            'description' => 'required',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            Cash::updateOrCreate(
+                [
+                    'company_id' => Auth::user()->company_id,
+                    'user_id' => Auth::user()->id,
+                    'is_active' => true,
+                ],
+                [
+                    'amount' => intval(Str::replace('.','', $this->amount)),
+                    'amount_real' => intval(Str::replace('.','', $this->amount)),
+                    'description' => $this->description,
+                    'start_date' => Carbon::now(),
+                    'end_date' => null,
+                ]
+            );
+
+            DB::commit();
+
+            session()->flash('saved', [
+                'title' => 'Cash Bank Berhasil!',
+                'text' => 'Anda berhasil membuat Cash Bank baru!',
+            ]);
+
+            $this->dispatch('close-modal', ['id' => 'modalCash']);
+            return redirect()->route('user.sale.pos');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Gagal membuat Cashbank: '.$e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat membuat Cashbank.');
+        }
+    }
+
+    public function hydrate() {
+        $this->resetPage();
     }
 
     public function openModal() {
@@ -238,7 +295,7 @@ class AdminSalePosIndex extends Component
         Session::put('transaction_id', $id);
         $transaction = Transaction::find($id);
 
-        if ($transaction->type == 'resep') {
+        if (in_array($transaction->type, ['resep', 'konsultasi'])) {
             return redirect()->route('user.sale.pos.recipe');
         } else {
             return redirect()->route('user.sale.pos.detail');
@@ -272,39 +329,92 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function updatedSearch()
+    public function updated($property)
     {
-        if ($this->search == '') {
-            $this->reset('search');
+        if (in_array($property, [
+            'search',
+            'status',
+            'date',
+            'type_transaction',
+            'patient_company_role_transaction_id'
+        ])) {
             $this->resetPage();
+        }
+    }
+
+    public function resetFilters()
+    {
+        $this->search = '';
+        $this->status = '';
+        $this->type_transaction = '';
+        $this->date = '';
+        $this->patient_company_role_transaction_id = '';
+        $this->resetPage();
+    }
+
+    public function confirmCloseCashier()
+    {
+        return AlertHelper::confirmSave('closeCashier', 'Apakah Anda yakin ingin menutup kasir ini? Pastikan semua transaksi telah selesai.');
+    }
+
+    public function closeCashier()
+    {
+        try {
+            DB::beginTransaction();
+
+            $cash = Cash::where('company_id', Auth::user()->company_id)
+                ->where('user_id', Auth::user()->id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($cash) {
+                $cash->end_date = Carbon::now();
+                $cash->is_active = false;
+                $cash->save();
+            }
+
+            DB::commit();
+
+            session()->flash('saved', [
+                'title' => 'Kasir Ditutup!',
+                'text' => 'Anda berhasil menutup kasir.',
+            ]);
+
+            return redirect()->route('user.sale.pos');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Gagal menutup kasir: '.$e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menutup kasir.');
         }
     }
 
     public function render()
     {
-        $transactions = Transaction::search($this->search)
-        ->where('company_id', Auth::user()->company_id);
+        // dd($this->search, $this->status, $this->date, $this->type_transaction, $this->patient_company_role_transaction_id);
 
-        if ($this->status) {
-            $transactions->where('status', $this->status);
-        }
+        $transactions = Transaction::query()
+            ->whereIn('status',['draft', 'process','take_medicine','completed', 'canceled'])
+            ->where('company_id', Auth::user()->company_id)
+            ->when($this->search, fn($q) => $q->where('code', 'ilike', '%' . $this->search . '%'))
+            ->when($this->status, fn($q) => $q->where('status', $this->status))
+            ->when($this->date, fn($q) => $q->whereDate('created_at', Carbon::parse($this->date)))
+            ->when($this->type_transaction, fn($q) => $q->where('type', $this->type_transaction))
+            ->when($this->patient_company_role_transaction_id, fn($q) =>
+                $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
+            );
 
-        if ($this->date) {
-            $transactions->whereDate('created_at', Carbon::parse($this->date));
-        }
+        \Log::info('Query SQL: ' . $transactions->toSql());
+        \Log::info('Total items: ' . $transactions->count());
 
-        if ($this->type_transaction) {
-            $transactions->where('type', $this->type_transaction);
-        }
-
-        if ($this->patient_company_role_transaction_id) {
-            $transactions->where('patient_company_role_id', $this->patient_company_role_transaction_id);
-        }
-
-        return view('livewire.admin.sale.pos.admin-sale-pos-index',[
-            'transactions'=> $transactions->orderBy('order', 'desc')->paginate($this->perPage),
+        return view('livewire.admin.sale.pos.admin-sale-pos-index', [
+            'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
         ])
         ->extends('layout.pos.app')
         ->section('content');
     }
+
 }

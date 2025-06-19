@@ -56,6 +56,6 @@ class IcdSeeder extends Seeder
             ]);
         }
 
-        $this->command->info("Berhasil mengimpor data dari CSV.");
+        // $this->command->info("Berhasil mengimpor data dari CSV.");
     }
 }

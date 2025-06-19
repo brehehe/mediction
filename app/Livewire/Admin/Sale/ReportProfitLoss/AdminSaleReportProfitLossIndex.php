@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Sale\ReportProfitLoss;
 
+use App\Models\Product\Product;
 use App\Models\Transaction\TransactionProduct;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,12 +16,17 @@ class AdminSaleReportProfitLossIndex extends Component
     ];
     public $search = '';
     public $perPage = 5;
-    public $start_date, $end_date, $type;
+    public $start_date, $end_date, $type, $products= [], $product_id;
 
     public function mount()
     {
         $this->start_date = now()->startOfMonth()->format('Y-m-d');
         $this->end_date = now()->endOfMonth()->format('Y-m-d');
+        $this->products = Product::select('id', 'name', 'sku_number')
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->toArray();
     }
 
     public function hydrate()
@@ -58,6 +64,9 @@ class AdminSaleReportProfitLossIndex extends Component
                 $this->start_date . ' 00:00:00',
                 $this->end_date . ' 23:59:59'
             ]);
+        })
+        ->when($this->product_id, function ($query) {
+            $query->where('product_id', $this->product_id);
         })
         ->groupBy('product_id', 'product_name')
         ->orderBy('total_quantity', 'desc');

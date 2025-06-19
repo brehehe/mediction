@@ -7,8 +7,10 @@ namespace App\Models;
 use App\Helpers\RoleHelper;
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
+use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Models\User\UserPrice;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -133,6 +135,103 @@ class User extends Authenticatable
         return $this->hasOne(UserDetail::class, 'user_id', 'id');
     }
 
+    public function hasRoleInCompany($companyId, $roleId = null)
+    {
+        $query = $this->companyRoles()
+                     ->where('company_id', $companyId)
+                     ->where('is_active', true);
+
+        if ($roleId) {
+            $query->where('role_id', $roleId);
+        }
+
+        return $query->exists();
+    }
+
+    public function addAlternativeContact($type, $value, $context = null, $reason = null)
+    {
+        $contacts = $this->alternative_contacts ?? [];
+
+        $contacts[] = [
+            'type' => $type, // email, phone
+            'value' => $value,
+            'context' => $context, // company_id
+            'reason' => $reason, // conflict_resolution, user_preference, etc
+            'added_at' => now()->toISOString()
+        ];
+
+        $this->update(['alternative_contacts' => $contacts]);
+        return $this;
+    }
+
+    public function getContactForContext($type, $context = null)
+    {
+        $contacts = $this->alternative_contacts ?? [];
+
+        foreach ($contacts as $contact) {
+            if ($contact['type'] === $type && $contact['context'] === $context) {
+                return $contact['value'];
+            }
+        }
+
+        // Fallback to main contact
+        return $type === 'email' ? $this->email : $this->phone;
+    }
+
+    public function getAllEmails()
+    {
+        $emails = [$this->email];
+        $contacts = $this->alternative_contacts ?? [];
+
+        foreach ($contacts as $contact) {
+            if ($contact['type'] === 'email') {
+                $emails[] = $contact['value'];
+            }
+        }
+
+        return array_unique(array_filter($emails));
+    }
+
+    public function getAllPhones()
+    {
+        $phones = [$this->phone];
+        $contacts = $this->alternative_contacts ?? [];
+
+        foreach ($contacts as $contact) {
+            if ($contact['type'] === 'phone') {
+                $phones[] = $contact['value'];
+            }
+        }
+
+        return array_unique(array_filter($phones));
+    }
+
+    // Static Methods
+    public static function findByEmailOrPhone($emailOrPhone)
+    {
+        // Check main email/phone first
+        $user = static::where('email', $emailOrPhone)
+                     ->orWhere('phone', $emailOrPhone)
+                     ->orWhere('username', $emailOrPhone)
+                     ->first();
+
+        if ($user) {
+            return $user;
+        }
+
+        // Check alternative contacts
+        return static::whereJsonContains('alternative_contacts', function($contact) use ($emailOrPhone) {
+            return ($contact['type'] === 'email' && $contact['value'] === $emailOrPhone) ||
+                   ($contact['type'] === 'phone' && $contact['value'] === $emailOrPhone);
+        })->first();
+    }
+
+    // Scopes
+    public function scopeActive($query)
+    {
+        return $query->whereNull('deleted_at');
+    }
+
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
@@ -144,5 +243,19 @@ class User extends Authenticatable
                      ->orWhere('address', 'like', "%{$search}%");
               });
         });
+    }
+
+    public function userPrice()
+    {
+        return $this->hasOne(UserPrice::class, 'user_id', 'id');
+    }
+
+    public function controlDoctors()
+    {
+        return $this->hasMany(ControlDoctor::class, 'user_id');
+    }
+
+    public function user() {
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }

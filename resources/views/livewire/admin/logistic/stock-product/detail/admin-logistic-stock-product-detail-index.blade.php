@@ -9,7 +9,7 @@
             </div>
             <div>
                 @if (!$status || $status == 'draft')
-                    <button wire:click="confirmSave('process')" class="btn btn-primary">
+                    <button wire:click="confirmSave('draft')" class="btn btn-primary">
                         <span class="fa-solid fa-file-lines mr-1"></span>
                         Buat Draft
                     </button>
@@ -49,7 +49,6 @@
             </div>
         </div>
     @endif
-
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
@@ -57,7 +56,7 @@
                 <!-- Kode -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kode <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="code" placeholder="Contoh: Kode" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
+                    <input type="text" wire:model="code" placeholder="Contoh: Kode" {{ !$status || $status == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
                     @error('code')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -66,7 +65,7 @@
                 <!-- Tanggal -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tanggal <span class="text-red-600">*</span></label>
-                    <input type="date" wire:model="date" placeholder="Tanggal" {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
+                    <input type="date" wire:model="date" placeholder="Tanggal" {{ !$status || $status == 'draft' ? null : 'disabled' }} class="mt-1 form-control" />
                     @error('date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -75,7 +74,7 @@
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..." {{ (!$status != $status) == 'draft' ? null : 'disabled' }} class="mt-1 form-control"></textarea>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." {{ !$status || $status == 'draft' ? null : 'disabled' }} class="mt-1 form-control"></textarea>
                     @error('description')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -105,7 +104,7 @@
                             <td class="align-top border-t py-4" rowspan="3">
                                 {{ $detailOpname['sku_number'] }}
                             </td>
-                            <td class="align-top border-t py-4" rowspan="3">
+                            <td class="align-top border-t py-4" rowspan="3" style="width: 150px">
                                 {{ $detailOpname['product_name'] }}
                             </td>
                             <td class="border-t py-2">

@@ -34,7 +34,7 @@ class AdminMasterProductDetailData extends Component
     public $minimun_stock;
     public $safety_stock;
     public $maximum_stock;
-    public $is_use_stock;
+    public $is_non_stock;
     public $normal;
     public $recipe;
 
@@ -72,7 +72,7 @@ class AdminMasterProductDetailData extends Component
         $this->productCategorys = $this->getProductCategorys();
         $this->productFactorys = $this->getProductFactorys();
         $this->productRacks = $this->getProductRacks();
-        $this->productTypes = $this->getProductTypes();
+        $this->productTypes = $this->getProductTypeWithoutTindakans();
         $this->units = $this->getUnits();
     }
 
@@ -88,14 +88,14 @@ class AdminMasterProductDetailData extends Component
             'product_rack_id' => 'required',
             'product_type_id' => 'required',
             'is_narcotics' => 'nullable|boolean',
-            'is_use_stock' => 'nullable|boolean',
+            'is_non_stock' => 'nullable|boolean',
             'medicine_dosage' => 'required|integer',
             'dosage_unit' => 'nullable|string|max:255',
             'minimun_stock' => 'nullable|integer',
             'safety_stock' => 'nullable|integer',
             'maximum_stock' => 'nullable|integer',
             'normal'=> 'nullable|integer|min:0|max:100',
-            'recipe' => 'nullable|integer|min:0|max:100',
+            // 'recipe' => 'nullable|integer|min:0|max:100',
         ]);
 
 
@@ -115,7 +115,7 @@ class AdminMasterProductDetailData extends Component
                     'product_type_id' => $this->product_type_id,
                     'registration_path' => $this->registration_path ?? 'manual',
                     'is_narcotics' => $this->is_narcotics,
-                    'is_use_stock' => $this->is_use_stock,
+                    'is_non_stock' => $this->is_non_stock,
                     'medicine_dosage' => $this->medicine_dosage,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => $this->minimun_stock,

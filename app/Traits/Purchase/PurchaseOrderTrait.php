@@ -33,6 +33,7 @@ trait PurchaseOrderTrait
 
         $purchaseOrderItem = $this->purchase_order_item;
 
+
         $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $this->batch_numbers, $quantity_arrival, $price, $purchaseOrderItem->id,null, $purchaseOrderItem->product_unit_quantity);
 
         $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity_arrival, $purchaseOrderItem->product_unit_quantity);
