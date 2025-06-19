@@ -3,6 +3,8 @@
 namespace App\Models\Location\OneHealth;
 
 use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Models\Encounter\OneHealth\OneHealthEncounter;
+use App\Models\Encounter\OneHealth\OneHealthEncounterLocation;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -31,9 +34,6 @@ class OneHealthLocation extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
-
-            $modelCreate->updateOrCreateType();
-            $modelCreate->updateOrCreateCoordinate();
         });
 
         static::saved(function ($model) {
@@ -47,8 +47,11 @@ class OneHealthLocation extends Model
                     }
                 }
 
+                $model->updateOrCreateType();
+                $model->updateOrCreateCoordinate();
                 $model->updateOrCreateTelecoms($model);
                 $model->updateOrCreateAddress($model);
+                $model->updateOrCreateIdentifier();
 
             } catch (Exception | Throwable $th) {
                 DB::rollBack();
@@ -91,6 +94,13 @@ class OneHealthLocation extends Model
     public function OHLIdentifier(): HasOne
     {
         return $this->hasOne(OneHealthLocationIdentifier::class, 'one_health_location_id', 'id');
+    }
+
+    function updateOrCreateIdentifier()
+    {
+        $this->OHLIdentifier()->updateOrCreate([
+            'value' => $this->id
+        ]);
     }
 
     /**
@@ -177,11 +187,9 @@ class OneHealthLocation extends Model
 
     function updateOrCreateType()
     {
-        $this->updateOrCreate(
+        $this->updateQuietly(
             [
-                'physicalType_coding_code' => $this?->physicalType?->code
-            ],
-            [
+                'physicalType_coding_code'    => $this?->physicalType?->code,
                 'physicalType_coding_display' => $this?->physicalType?->display
             ]
         );
@@ -189,12 +197,22 @@ class OneHealthLocation extends Model
 
     function updateOrCreateCoordinate()
     {
-        $this->updateOrCreate(
+        $this->updateQuietly(
             [
-                'position_longitude' => $this?->OHOrganization?->companyDetail?->longitude,
-                'position_latitude'  => $this?->OHOrganization?->companyDetail?->latitude,
-                'position_altitude'  => $this?->OHOrganization?->companyDetail?->altitude,
+                'position_longitude' => $this?->OHOrganization?->company?->companyDetail?->longitude,
+                'position_latitude'  => $this?->OHOrganization?->company?->companyDetail?->latitude,
+                'position_altitude'  => $this?->OHOrganization?->company?->companyDetail?->altitude,
             ]
         );
+    }
+
+    /**
+     * Get all of the OHEncounterLocations for the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHEncounterLocations(): HasMany
+    {
+        return $this->hasMany(OneHealthEncounterLocation::class, 'one_health_location_id', 'id');
     }
 }

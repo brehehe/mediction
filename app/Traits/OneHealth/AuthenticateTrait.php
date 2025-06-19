@@ -42,15 +42,15 @@ trait AuthenticateTrait
                 DB::commit();
             }
 
-            // Update using raw DB query to avoid triggering Company model events
-            DB::table('companies')
-                ->where('id', $company->id)
-                ->update([
-                    'one_health_access_token' => $responseBody['access_token'],
-                    // 'one_health_access_token' => isset($responseBody['access_token']) ? Crypt::encrypt($responseBody['access_token']) : null,
-                    'updated_at' => now()
-                ]);
-
+            // dd($company, $responseBody['access_token']);
+                // Update using raw DB query to avoid triggering Company model events
+                DB::table('companies')
+                    ->where('id', $company->id)
+                    ->update([
+                        'one_health_access_token' => $responseBody['access_token'],
+                        // 'one_health_access_token' => isset($responseBody['access_token']) ? Crypt::encrypt($responseBody['access_token']) : null,
+                        'updated_at' => now()
+                    ]);
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [

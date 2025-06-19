@@ -38,6 +38,23 @@ Route::prefix('organization')->group(function () {
 Route::prefix('/testing')->group(function () {
     Route::prefix('/company')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutCompany']);
+        Route::get('/get', [TestingController::class, 'getCompany']);
+    });
+    Route::prefix('/location')->group(function () {
+        Route::post('/post-put', [TestingController::class, 'postPutLocation']);
+    });
+
+    Route::prefix('/practitiont')->group(function () {
+        Route::get('/get-by-nik', [TestingController::class, 'getPractitiont']);
+    });
+
+    Route::prefix('/patient')->group(function () {
+        Route::post('/post-put', [TestingController::class, 'postPutPatient']);
+        Route::get('/get-nik', [TestingController::class, 'getPatient']);
+    });
+
+    Route::prefix('/encounter')->group(function () {
+        Route::post('/post-put', [TestingController::class, 'postPutEncounter']);
     });
 });
 

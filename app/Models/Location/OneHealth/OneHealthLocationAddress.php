@@ -82,12 +82,13 @@ class OneHealthLocationAddress extends Model
      */
     public function extentions(): HasMany
     {
-        return $this->hasMany(OneHealthOrganizationAddressExtention::class, 'one_health_location_address_id', 'local_key');
+        return $this->hasMany(OneHealthLocationAddressExtention::class, 'one_health_location_address_id', 'id');
     }
 
     function updateOrCreateExtention()
     {
         $extentions = $this?->OHLocation?->OHOrganization?->OHOrganizationAddress?->extentions ?? [];
+        // dd($this?->OHLocation?->OHOrganization?->OHOrganizationAddress?->extentions);
         foreach ($extentions as $key => $extention) {
             $this->extentions()->updateOrCreate(
                 [

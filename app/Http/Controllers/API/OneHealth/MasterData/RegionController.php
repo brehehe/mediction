@@ -40,8 +40,8 @@ class RegionController extends BaseController
                 (new AuthController)->accessToken();
                 $access_token = Cache::get('accessToken');
                 $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
-                ->withOptions(['verify' => false])
-                ->get($this->url ."/masterdata/v1/provinces");
+                    ->withOptions(['verify' => false])
+                    ->get($this->url ."/masterdata/v1/provinces");
             }
 
             if ($response->failed()) {

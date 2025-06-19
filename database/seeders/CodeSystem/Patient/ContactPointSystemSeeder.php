@@ -6,6 +6,8 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
+use App\Models\Master\CodeSystem\Patient\MasterPatientContactPointSystem;
+use Illuminate\Support\Facades\File;
 
 class ContactPointSystemSeeder extends Seeder
 {
@@ -15,49 +17,19 @@ class ContactPointSystemSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'phone',
-                'display'    => 'Phone',
-                'definition' => 'The value is a telephone number used for voice calls. Use of full international numbers starting with + is recommended to enable automatic dialing support but not required.',
-            ],
-            [
-                'code'       => 'fax',
-                'display'    => 'Fax',
-                'definition' => 'The value is a fax machine. Use of full international numbers starting with + is recommended to enable automatic dialing support but not required.',
-            ],
-            [
-                'code'       => 'email',
-                'display'    => 'Email',
-                'definition' => 'The value is an email address.',
-            ],
-            [
-                'code'       => 'pager',
-                'display'    => 'Pager',
-                'definition' => 'AThe value is a pager number. These may be local pager numbers that are only usable on a particular pager system.',
-            ],
-            [
-                'code'       => 'url',
-                'display'    => 'URL',
-                'definition' => 'A contact that is not a phone, fax, pager or email address and is expressed as a URL. This is intended for various institutional or personal contacts including web sites, blogs, Skype, Twitter, Facebook, etc. Do not use for email addresses.',
-            ],
-            [
-                'code'       => 'sms',
-                'display'    => 'SMS',
-                'definition' => 'A contact that can be used for sending a sms message (e.g. mobile phones, some landlines).',
-            ],
-            [
-                'code'       => 'other',
-                'display'    => 'Other',
-                'definition' => 'A contact that is not a phone, fax, page or email address and is not expressible as a URL. E.g. Internal mail address. This SHOULD NOT be used for contacts that are expressible as a URL (e.g. Skype, Twitter, Facebook, etc.) Extensions may be used to distinguish "other" contact types.',
-            ],
-        ];
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Patient/CodeSystem-contact-point-system.json'));
+
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            ContactPointSystem::create([
-                'code'       => Str::lower($value['code']),
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
+
+        MasterPatientContactPointSystem::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments'   => isset($value['comments']) ? $value['comments'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

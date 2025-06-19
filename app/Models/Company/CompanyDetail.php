@@ -6,6 +6,7 @@ use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;
 use App\Models\Master\Region\Province;
 use App\Models\Master\Region\SubDistrict;
+use App\Services\System\Organizaion\OneHealthOrganizationService;
 use App\Traits\Region\RegionTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -42,6 +43,8 @@ class CompanyDetail extends Model
                         DB::commit();
                     }
                 }
+
+                // app(OneHealthOrganizationService::class)->updateOrCreate($model?->company);
 
                 $model->setProvince();
                 $model->setCity();

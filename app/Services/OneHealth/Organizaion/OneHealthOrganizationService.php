@@ -26,11 +26,12 @@ class OneHealthOrganizationService
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
     }
 
+    //POST PUT
     public function postPutOrganization($OHOrganization)
     {
         $one_health = $this->getOneHealth($OHOrganization?->company);
 
-        $organization_id = $one_health[0];
+        $one_health_organization_id = $one_health[0];
 
         $telecoms = $address_extentions = [];
 
@@ -57,7 +58,7 @@ class OneHealthOrganizationService
             "identifier"   => [
                 [
                     "use"    => $OHOrganization?->OHOrganizationIdentifier?->use,
-                    "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $organization_id,
+                    "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $one_health_organization_id,
                     "value"  => $OHOrganization?->OHOrganizationIdentifier?->value
                 ]
             ],
@@ -96,15 +97,19 @@ class OneHealthOrganizationService
 
         if ($OHOrganization?->part_of_reference) {
             $request["partOf"] = [
+                // "reference" => "Organization/". $one_health_organization_id //no organization one heath
                 "reference" => "Organization/". $OHOrganization?->part_of_reference //no organization one heath
             ];
         }
 
-        if ($OHOrganization?->organization_id) {
-            $request['id'] = $OHOrganization?->organization_id;
+
+        if ($OHOrganization?->id_organization) {
+            $request['id'] = $OHOrganization?->id_organization;
+            Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             return $this->putOrganization($OHOrganization, $request);
         } else {
+            Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             return $this->postOrganization($OHOrganization, $request);
         }
@@ -117,14 +122,14 @@ class OneHealthOrganizationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->post($this->url .'/Organization', $request);
+            ->post($this->url .'/Organization', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
             $company = Company::find($OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            // ->withOptions(['verify' => false])
+            ->withOptions(['verify' => false])
             ->post($this->url .'/Organization', $request);
         }
 
@@ -134,30 +139,28 @@ class OneHealthOrganizationService
             throw new Exception($message, 500);
         }
 
-        DB::transaction(function () use ($company, $responseBody) {
-            $company->OHOrganization->updateQuietly([
-                'organization_id' => isset($responseBody['id']) ? $responseBody['id'] : null
-            ]);
-        });
+        $OHOrganization->updateQuietly([
+            'id_organization' => isset($responseBody['id']) ? $responseBody['id'] : null
+        ]);
 
         Log::info('Successfully OneOrganizationService->postOrganization', $responseBody);
     }
 
     private function putOrganization($OHOrganization, $request)
     {
-        $company = Company::find($OHOrganization?->company?->id);
+        $company = $OHOrganization?->company;
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->put($this->url .'/Organization/'. $OHOrganization?->organization_id, $request);
+        ->put($this->url .'/Organization/'. $OHOrganization?->id_organization, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
-            $company = Company::find($OHOrganization?->company?->id);
+            $company = $OHOrganization?->company;
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            // ->withOptions(['verify' => false])
-            ->put($this->url .'/Organization/'. $OHOrganization?->organization_id, $request);
+            ->withOptions(['verify' => false])
+            ->put($this->url .'/Organization/'. $OHOrganization?->id_organization, $request);
         }
 
 
@@ -168,5 +171,32 @@ class OneHealthOrganizationService
         }
 
         Log::info('Successfully OneOrganizationService->putOrganization', $responseBody);
+    }
+
+    //GET
+    public function getOrganization($company)
+    {
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+        ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+
+        if ($response->unauthorized()) {
+            $this->accessToken($company);
+            $company = Company::find($company?->id);
+
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+        }
+
+        $responseBody = $response->json();
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
+
+        Log::info('Successfully OneOrganizationService->getOrganization', $responseBody);
+
+        return $responseBody;
     }
 }

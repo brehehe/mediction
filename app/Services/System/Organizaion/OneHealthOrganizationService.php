@@ -19,7 +19,7 @@ class OneHealthOrganizationService
         //
     }
 
-    public function updateOrCreate($company, $request = [])
+    public function updateOrCreateCompany($company, $request = [])
     {
         $request = [
             'organization' => [
@@ -46,72 +46,70 @@ class OneHealthOrganizationService
             ]
         ];
 
-        DB::beginTransaction();
-            // update or create One health Organization
-            $OHOrganization =  $company?->OHOrganization()?->updateOrCreate(
+        // update or create One health Organization
+        $OHOrganization =  $company?->OHOrganization()?->updateOrCreate(
+            [
+                'company_id' => $company?->id
+            ],
+            [
+                // 'organization_id'     => $request['organization']['organization_id'],
+                'type_coding_code'    => $request['organization']['type_coding_code'] ?? 'dept',
+                'type_coding_display' => $request['organization']['type_coding_display'] ?? $company?->name,
+                'name'                => $request['organization']['name'] ?? $company?->name,
+                'active'              => $request['organization']['active'] ?? 1,
+                'part_of_reference'   => $company?->company?->OHOrganization?->id_organization
+            ]
+        );
+
+        // update or create One Organization Identifier
+        $OHOrganization?->OHOrganizationIdentifier()->updateOrCreate(
+            [
+                'one_health_organization_id' => $OHOrganization?->id
+            ],
+            [
+                'use'   => $request['organization_identifier']['use'] ?? 'official',
+                'value' => $request['organization_identifier']['value'] ?? $OHOrganization?->id,
+            ]
+        );
+
+        // update or create One Organization Telecoms
+        foreach ($request['organization_telecoms'] ?? [] as $key => $value) {
+            $OHOrganization?->OHOrganizationTelecoms()->updateOrCreate(
                 [
-                    'company_id' => $company?->id
+                    'system' => $value['system'],
                 ],
                 [
-                    // 'organization_id'     => $request['organization']['organization_id'],
-                    'type_coding_code'    => $request['organization']['type_coding_code'] ?? 'dept',
-                    'type_coding_display' => $request['organization']['type_coding_display'] ?? $company?->name,
-                    'name'                => $request['organization']['name'] ?? $company?->name,
-                    'active'              => $request['organization']['active'] ?? 1,
-                    'part_of_reference'   => $request['organization']['name'] ?? $company?->company?->OHOrganization?->id
+                    'value'  => $value['value'],
                 ]
             );
+        }
 
-            // update or create One Organization Identifier
-            $OHOrganization?->OHOrganizationIdentifier()->updateOrCreate(
+        // update or create One Organization Address
+        $OHorganizationAddress = $OHOrganization?->OHOrganizationAddress()->updateOrCreate(
+            [
+                'one_health_organization_id' => $OHOrganization?->id
+            ],
+            [
+                'use'         => $request['organization_address']['use'] ?? 'work',
+                'type'        => $request['organization_address']['type'] ?? 'both',
+                'line'        => $request['organization_address']['line'] ?? $company?->companyDetail?->address,
+                'city'        => $request['organization_address']['city'] ?? $company?->companyDetail?->city,
+                'postal_code' => $request['organization_address']['postal_code'] ?? $company?->companyDetail?->postal_code,
+                'country'     => $request['organization_address']['country'] ?? $company?->companyDetail?->country,
+            ]
+        );
+
+        // update or create One Organization Address Extention
+        foreach ($request['organization_address']['extentions'] ?? [] as $key => $extention) {
+            $OHorganizationAddress?->extentions()->updateOrCreate(
                 [
-                    'one_health_organization_id' => $OHOrganization?->id
+                    'url' => $extention['url']
                 ],
                 [
-                    'use'   => $request['organization_identifier']['use'] ?? 'official',
-                    'value' => $request['organization_identifier']['value'] ?? $OHOrganization?->id,
+                    'value_code' => $extention['value_code']
                 ]
             );
-
-            // update or create One Organization Telecoms
-            foreach ($request['organization_telecoms'] ?? [] as $key => $value) {
-                $OHOrganization?->OHOrganizationTelecoms()->updateOrCreate(
-                    [
-                        'system' => $value['system'],
-                    ],
-                    [
-                        'value'  => $value['value'],
-                    ]
-                );
-            }
-
-            // update or create One Organization Address
-            $OHorganizationAddress = $OHOrganization?->OHOrganizationAddress()->updateOrCreate(
-                [
-                    'one_health_organization_id' => $OHOrganization?->id
-                ],
-                [
-                    'use'         => $request['organization_address']['use'] ?? 'work',
-                    'type'        => $request['organization_address']['type'] ?? 'both',
-                    'line'        => $request['organization_address']['line'] ?? $company?->address,
-                    'city'        => $request['organization_address']['city'] ?? $company?->city,
-                    'postal_code' => $request['organization_address']['postal_code'] ?? $company?->postal_code,
-                    'country'     => $request['organization_address']['country'] ?? $company?->country,
-                ]
-            );
-
-            // update or create One Organization Address Extention
-            foreach ($request['organization_address']['extentions'] ?? [] as $key => $extention) {
-                $OHorganizationAddress?->extentions()->updateOrCreate(
-                    [
-                        'url' => $extention['url']
-                    ],
-                    [
-                        'value_code' => $extention['value_code']
-                    ]
-                );
-            }
-        DB::commit();
+        }
     }
 
     private function getOrganizationTelecom($company)
@@ -147,6 +145,8 @@ class OneHealthOrganizationService
             'rw'                => 'rw',
         ];
 
+        // dd($company);
+
         foreach ($datas as $key => $data) {
             if ($company?->companyDetail?->$key != null) {
                 $address_extentions [] = [
@@ -156,6 +156,7 @@ class OneHealthOrganizationService
             }
         }
 
+        // dd($address_extentions);
         return $address_extentions;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\CodeSystem\Encounter;
 
+use App\Models\Master\CodeSystem\Encounter\MasterEncounterServiceType;
 use App\Models\Master\CodeSystem\Encounter\ServiceType;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,13 +17,13 @@ class ServiceTypeSeeder extends Seeder
     {
         //
         // Ambil isi file JSON
-        $json = File::get(database_path('seeders/CodeSystem/Files/CodeSystem-service-type.json'));
+        $json = File::get(database_path('seeders/CodeSystem/Files/Encounter/CodeSystem-service-type.json'));
 
         $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
 
-        ServiceType::create([
+        MasterEncounterServiceType::create([
                 'code'       => isset($value['code']) ? $value['code'] : null,
                 'display'    => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,

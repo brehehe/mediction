@@ -3,6 +3,7 @@
 namespace App\Models\Company\OneHealth;
 
 use App\Models\Company\Company;
+use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Organization\MasterOrganizationType;
 use App\Models\Master\CodeSystem\Organization\OrganizationType;
@@ -48,7 +49,7 @@ class OneHealthOrganization extends Model
                         }
                     }
                     // dd('OH');
-                    app(OneHealthOrganizationService::class)->postPutOrganization($model);
+                    // app(OneHealthOrganizationService::class)->postPutOrganization($model);
                 } catch (Exception | Throwable $th) {
                     DB::rollBack();
                     $error = [
@@ -120,5 +121,15 @@ class OneHealthOrganization extends Model
     public function OHLocations(): HasMany
     {
         return $this->hasMany(OneHealthLocation::class, 'one_health_organization_id', 'id');
+    }
+
+    /**
+     * Get all of the OHEncounter for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHEncounter(): HasMany
+    {
+        return $this->hasMany(OneHealthEncounter::class, 'one_health_organization_id', 'id');
     }
 }

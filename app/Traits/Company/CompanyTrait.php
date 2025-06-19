@@ -2,6 +2,7 @@
 
 namespace App\Traits\Company;
 
+use App\Models\Company\Company;
 use Illuminate\Support\Facades\Crypt;
 
 trait CompanyTrait

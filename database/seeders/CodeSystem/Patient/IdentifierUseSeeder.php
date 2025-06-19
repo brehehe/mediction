@@ -5,7 +5,9 @@ namespace Database\Seeders\CodeSystem\Patient;
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use App\Models\Master\CodeSystem\Patient\IdentifierUse;
+use App\Models\Master\CodeSystem\Patient\MasterPatientIdentifierUse;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\File;
 
 class IdentifierUseSeeder extends Seeder
 {
@@ -15,39 +17,19 @@ class IdentifierUseSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'usual',
-                'display'    => 'Usual',
-                'definition' => 'The identifier recommended for display and use in real-world interactions which should be used when such identifier is different from the "official" identifier.',
-            ],
-            [
-                'code'       => 'official',
-                'display'    => 'Official',
-                'definition' => 'The identifier considered to be most trusted for the identification of this item. Sometimes also known as "primary" and "main". The determination of "official" is subjective and implementation guides often provide additional guidelines for use.',
-            ],
-            [
-                'code'       => 'temp',
-                'display'    => 'Temp',
-                'definition' => 'A temporary identifier.',
-            ],
-            [
-                'code'       => 'secondary',
-                'display'    => 'Secondary',
-                'definition' => 'An identifier that was assigned in secondary use - it serves to identify the object in a relative context, but cannot be consistently assigned to the same object again in a different context.',
-            ],
-            [
-                'code'       => 'old',
-                'display'    => 'Old',
-                'definition' => 'The identifier id no longer considered valid, but may be relevant for search purposes. E.g. Changes to identifier schemes, account merges, etc.',
-            ],
-        ];
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Patient/CodeSystem-identifier-use.json'));
+
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            IdentifierUse::create([
-                'code'       => Str::lower($value['code']),
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
+
+        MasterPatientIdentifierUse::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments'   => isset($value['comments']) ? $value['comments'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

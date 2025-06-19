@@ -16,7 +16,7 @@ class ActPrioritySeeder extends Seeder
     {
         //
         // Ambil isi file JSON
-        $json = File::get(database_path('seeders/CodeSystem/Files/CodeSystem-v3-ActPriority.json'));
+        $json = File::get(database_path('seeders/CodeSystem/Files/Encounter/CodeSystem-v3-ActPriority.json'));
 
         $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 

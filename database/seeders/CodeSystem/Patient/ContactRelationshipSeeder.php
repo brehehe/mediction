@@ -6,6 +6,9 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Master\CodeSystem\Patient\ContactRelationship;
+use App\Models\Master\CodeSystem\Patient\MasterPatientContactRelationship;
+use App\Models\Master\CodeSystem\Patient\MasterPatientContractRelationship;
+use Illuminate\Support\Facades\File;
 
 class ContactRelationshipSeeder extends Seeder
 {
@@ -15,70 +18,19 @@ class ContactRelationshipSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'BP',
-                'display'    => 'Billing contact person',
-                'definition' => 'Billing contact person',
-            ],
-            [
-                'code'       => 'CP',
-                'display'    => 'Contact person',
-                'definition' => 'Contact person',
-            ],
-            [
-                'code'       => 'EP',
-                'display'    => 'Emergency contact person',
-                'definition' => 'Emergency contact person',
-            ],
-            [
-                'code'       => 'PR',
-                'display'    => 'Person preparing referral',
-                'definition' => 'Person preparing referral',
-            ],
-            [
-                'code'       => 'E',
-                'display'    => 'Employer',
-                'definition' => 'Employer',
-            ],
-            [
-                'code'       => 'C',
-                'display'    => 'Emergency Contact',
-                'definition' => 'Emergency Contact',
-            ],
-            [
-                'code'       => 'F',
-                'display'    => 'Federal Agency',
-                'definition' => 'Federal Agency',
-            ],
-            [
-                'code'       => 'I',
-                'display'    => 'Insurance Company',
-                'definition' => 'Insurance Company',
-            ],
-            [
-                'code'       => 'N',
-                'display'    => 'Next-of-Kin',
-                'definition' => 'Next-of-Kin',
-            ],
-            [
-                'code'       => 'S',
-                'display'    => 'State Agency',
-                'definition' => 'State Agency',
-            ],
-            [
-                'code'       => 'U',
-                'display'    => 'Unknown',
-                'definition' => 'Unknown',
-            ],
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Patient/CodeSystem-contact-relationship.json'));
 
-        ];
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            ContactRelationship::create([
-                'code'       => Str::upper($value['code']),
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
+
+        MasterPatientContactRelationship::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments'   => isset($value['comments']) ? $value['comments'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

@@ -253,7 +253,7 @@ class CompanySeeder extends Seeder
 
             UserDetail::create([
                 'user_id' => $user->id,
-                'administrative_gender' => AdministrativeGender::first()->code,
+                // 'administrative_gender' => AdministrativeGender::first()->code,
                 'address' => $company->address,
                 'status' => 'active',
             ]);
@@ -272,7 +272,7 @@ class CompanySeeder extends Seeder
             // 2. Detail user dokter
             UserDetail::create([
                 'user_id' => $dokter->id,
-                'administrative_gender' => AdministrativeGender::first()->code,
+                // 'administrative_gender' => AdministrativeGender::first()->code,
                 'address' => $company->address,
                 'status' => 'active',
             ]);

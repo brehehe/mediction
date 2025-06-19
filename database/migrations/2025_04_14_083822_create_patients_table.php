@@ -13,19 +13,26 @@ return new class extends Migration
     {
         Schema::create('patients', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id');
-            $table->longText('address')->nullable();
+            $table->foreignUuid('user_id')->nullable();
             $table->string('ihs_number')->nullable();
-            $table->longText('identity_card')->nullable();
             $table->string('blood_group')->nullable();
-            $table->string('administrative_gender')->comment('Berisi data jenis kelamin pasien dengan tipe data code, yang nilainya mengacu pada salah satu data di terminologi dengan nama AdministrativeGender');
-            $table->date('birth_date')->comment('Berisi data tanggal lahir pasien.')->nullable();
+
+            $table->string('name');
+            $table->date('birth_date')->nullable()->comment('Berisi data tanggal lahir pasien.');
+            $table->string('gender')->nullable()->comment('Jenis kelamin');
             $table->date('deceased_date')->nullable()->comment('Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak.');
-            $table->string('marital_status')->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes.')->nullable();
+            $table->longText('identity_card')->nullable()->comment('Nomor NIK');
+            $table->longText('passport_number')->nullable()->comment('Nomor Pasport');
+            $table->longText('family_card_number')->nullable()->comment('Nomor Kartu keluarga');
+            $table->string('marital_status')->nullable()->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes.');
             $table->enum('status', ['active', 'non-active', 'block'])->default('active');
-            $table->softDeletes();
+
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+
             $table->bigInteger('order')->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

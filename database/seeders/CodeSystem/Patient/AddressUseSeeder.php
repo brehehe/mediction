@@ -5,7 +5,9 @@ namespace Database\Seeders\CodeSystem\Patient;
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use App\Models\Master\CodeSystem\Patient\AddressUse;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAddressUse;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\File;
 
 class AddressUseSeeder extends Seeder
 {
@@ -15,39 +17,19 @@ class AddressUseSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'home',
-                'display'    => 'Home',
-                'definition' => 'A communication address at a home.',
-            ],
-            [
-                'code'       => 'work',
-                'display'    => 'Work',
-                'definition' => 'An office address. First choice for business related contacts during business hours.',
-            ],
-            [
-                'code'       => 'temp',
-                'display'    => 'Temporary',
-                'definition' => 'A temporary address. The period can provide more detailed information.',
-            ],
-            [
-                'code'       => 'old',
-                'display'    => 'Old / Incorrect',
-                'definition' => 'This address is no longer in use (or was never correct but retained for records).',
-            ],
-            [
-                'code'       => 'billing',
-                'display'    => 'Billing',
-                'definition' => 'An address to be used to send bills, invoices, receipts etc.',
-            ],
-        ];
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Patient/CodeSystem-address-use.json'));
+
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            AddressUse::create([
-                'code'       => Str::lower($value['code']),
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
+
+        MasterPatientAddressUse::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments'   => isset($value['comments']) ? $value['comments'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

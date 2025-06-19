@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
-use Database\Seeders\CodeSystem\Encounter\ActCodeSeeder;
-use Database\Seeders\CodeSystem\Encounter\ActPrioritySeeder;
-use Database\Seeders\CodeSystem\Encounter\EncounterStatusSeeder;
-use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder;
-use Database\Seeders\CodeSystem\Encounter\ParticipationTypeSeeder;
-use Database\Seeders\CodeSystem\Encounter\ServiceTypeSeeder;
+use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
+use Database\Seeders\CodeSystem\Encounter\ActCodeSeeder as Encounter_ActCodeSeeder;
+use Database\Seeders\CodeSystem\Encounter\ActPrioritySeeder as Encounter_ActPrioritySeeder;
+use Database\Seeders\CodeSystem\Encounter\EncounterStatusSeeder as Encounter_EncounterStatusSeeder;
+use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder as Encounter_EncounterTypeSeeder;
+use Database\Seeders\CodeSystem\Encounter\IdentifierUseSeeder as Encounter_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Encounter\ParticipantTypeSeeder as Encounter_ParticipantTypeSeeder;
+use Database\Seeders\CodeSystem\Encounter\ServiceTypeSeeder as Encounter_ServiceTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\SystemTypeSeeder;
 use Database\Seeders\CodeSystem\Location\AddressUseSeeder as Location_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Location\ContactPointSystemSeeder as Location_ContactPointSystemSeeder;
@@ -22,13 +24,14 @@ use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder as Organizat
 use Database\Seeders\CodeSystem\Location\IdentifierUseSeeder as Location_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Location\LocationModeSeeder as Location_LocationModeSeeder;
 use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_LocationStatusSeeder;
-use Database\Seeders\CodeSystem\Patient\AddressUseSeeder;
-use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder;
-use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder;
-use Database\Seeders\CodeSystem\Patient\ContactPointUseSeeder;
-use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder;
-use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder;
-use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder;
+use Database\Seeders\CodeSystem\Location\LocationTypeSeeder as Location_TypeSeeder;
+use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
+use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder as Patient_AdministrativeGenderSeeder;
+use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder as Patient_ContactPointSystem;
+use Database\Seeders\CodeSystem\Patient\ContactPointUseSeeder as Patient_ContactPointUseSeeder;
+use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder as Patient_ContactRelationshipSeeder;
+use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder as Patient_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder as Patient_MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
 use Database\Seeders\Country\CountrySeeder;
 use Database\Seeders\Icd\IcdSeeder;
@@ -57,21 +60,12 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             ServiceMonthSeeder::class,
 
-            // Master
-            IdentifierUseSeeder::class,
-            AdministrativeGenderSeeder::class,
-            AddressUseSeeder::class,
-            MaritalStatusSeeder::class,
-            ContactRelationshipSeeder::class,
-            ContactPointSystemSeeder::class,
-            ContactPointUseSeeder::class,
-
-            EncounterStatusSeeder::class,
-            ActCodeSeeder::class,
-            EncounterTypeSeeder::class,
-            ServiceTypeSeeder::class,
-            ActPrioritySeeder::class,
-            ParticipationTypeSeeder::class,
+            // EncounterStatusSeeder::class,
+            // ActCodeSeeder::class,
+            // EncounterTypeSeeder::class,
+            // ServiceTypeSeeder::class,
+            // ActPrioritySeeder::class,
+            // ParticipationTypeSeeder::class,
 
             UnitSeeder::class,
             TypeSeeder::class,
@@ -98,6 +92,26 @@ class DatabaseSeeder extends Seeder
             Location_ContactPointSystemSeeder::class,
             Location_ContactPointUseSeeder::class,
             Location_AddressUseSeeder::class,
+            Location_TypeSeeder::class,
+
+            //Patient
+            Patient_IdentifierUseSeeder::class,
+            Patient_AdministrativeGenderSeeder::class,
+            Patient_AddressUseSeeder::class,
+            Patient_MaritalStatusSeeder::class,
+            Patient_ContactRelationshipSeeder::class,
+            Patient_ContactPointSystem::class,
+            Patient_ContactPointUseSeeder::class,
+
+            //Encounter
+            Encounter_EncounterStatusSeeder::class,
+            Encounter_IdentifierUseSeeder::class,
+            Encounter_ActCodeSeeder::class,
+            Encounter_EncounterTypeSeeder::class,
+            Encounter_ServiceTypeSeeder::class,
+            Encounter_ActPrioritySeeder::class,
+            Encounter_ParticipantTypeSeeder::class,
+
 
             // Company
             CompanySeeder::class,

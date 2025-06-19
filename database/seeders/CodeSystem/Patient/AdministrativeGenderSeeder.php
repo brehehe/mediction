@@ -6,6 +6,8 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use Illuminate\Support\Facades\File;
 
 class AdministrativeGenderSeeder extends Seeder
 {
@@ -15,39 +17,19 @@ class AdministrativeGenderSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'male',
-                'display'    => 'Male',
-                'definition' => 'Male.',
-                'comments'   => 'Male',
-            ],
-            [
-                'code'       => 'female',
-                'display'    => 'Female',
-                'definition' => 'Female.',
-                'comments'   => 'Female',
-            ],
-            [
-                'code'       => 'other',
-                'display'    => 'Other',
-                'definition' => 'Other.',
-                'comments'   => 'The administrative gender is a value other than male/female/unknown. Where this value is selected, systems may often choose to include an extension with the localized more specific value.',
-            ],
-            [
-                'code'       => 'unknown',
-                'display'    => 'Unknown',
-                'definition' => 'Unknown.',
-                'comments'   => "A proper value is applicable, but not known. Usage Notes: This means the actual value is not known. If the only thing that is unknown is how to properly express the value in the necessary constraints (value set, datatype, etc.), then the OTH or UNC flavor should be used. No properties should be included for a datatype with this property unless: Those properties themselves directly translate to a semantic of 'unknown'. (E.g. a local code sent as a translation that conveys 'unknown') Those properties further qualify the nature of what is unknown. (E.g. specifying a use code of 'H' and a URL prefix of 'tel:' to convey that it is the home phone number that is unknown.)",
-            ],
-        ];
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Patient/CodeSystem-administrative-gender.json'));
+
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            AdministrativeGender::create([
-                'code'       => Str::lower($value['code']),
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
-                'comments'   => $value['comments'],
+
+        MasterPatientAdministrativeGender::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments'   => isset($value['comments']) ? $value['comments'] : null,
+            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

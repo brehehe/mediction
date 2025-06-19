@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('locations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->nullable();
+            $table->foreignUuid('location_id')->nullable();
             $table->string('status')->default('active')->comment('Berisi data status lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationStatus.');
             $table->string('name')->comment('Berisi data nama lokasi dengan tipe data string.');
             $table->string('description')->comment('Berisi data deskripsi lokasi dengan tipe data string.');

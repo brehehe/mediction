@@ -3,8 +3,11 @@
 namespace Database\Seeders\CodeSystem\Encounter;
 
 use App\Models\Master\CodeSystem\Encounter\EncounterType;
+use App\Models\Master\CodeSystem\Encounter\MasterEncounterType;
+use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
 class EncounterTypeSeeder extends Seeder
 {
@@ -14,34 +17,19 @@ class EncounterTypeSeeder extends Seeder
     public function run(): void
     {
         //
-        $datas = [
-            [
-                'code'       => 'ADMS',
-                'display'    => 'Annual diabetes mellitus screening',
-                'definition' => null,
-            ],
-            [
-                'code'       => 'BD/BM-clin	',
-                'display'    => 'Bone drilling/bone marrow punction in clinic',
-                'definition' => null,
-            ],
-            [
-                'code'       => 'CCS60',
-                'display'    => 'Infant colon screening - 60 minutes',
-                'definition' => null,
-            ],
-            [
-                'code'       => 'OKI',
-                'display'    => 'Outpatient Kenacort injection',
-                'definition' => null,
-            ],
-        ];
+        // Ambil isi file JSON
+        $json = File::get(database_path('seeders/CodeSystem/Files/Encounter/CodeSystem-encounter-type.json'));
+
+        $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
         foreach ($datas as $key => $value) {
-            EncounterType::create([
-                'code'       => $value['code'],
-                'display'    => $value['display'],
-                'definition' => $value['definition'],
+            $property = isset($value['property']) ? collect($value['property'])->firstWhere('code', 'notSelectable') : null;
+
+            MasterEncounterType::create([
+                'code'       => isset($value['code']) ? $value['code'] : null,
+                'display'    => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

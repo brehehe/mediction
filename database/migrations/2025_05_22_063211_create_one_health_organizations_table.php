@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('one_health_organizations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->nullable();
-            $table->string('organization_id')->nullable()->comment('ID organisasi dari satu sehat');
+            $table->string('id_organization')->nullable()->comment('ID organisasi dari satu sehat');
             $table->boolean('active')->default(true)->comment('Berisi data status keaktifan data organisasi dengan tipe data boolean.');
             $table->string('type_coding_system')->default('http://terminology.hl7.org/CodeSystem/organization-type')->comment('Berisi data tipe organisasi dengan tipe data CodeableConcept.');
             $table->string('type_coding_code')->default('dept')->comment('Berisi data tipe organisasi dengan tipe data CodeableConcept.');

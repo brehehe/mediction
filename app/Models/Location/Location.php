@@ -3,6 +3,7 @@
 namespace App\Models\Location;
 
 use App\Models\Company\Company;
+use App\Models\Encounter\Encounter;
 use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
@@ -11,8 +12,10 @@ use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -39,6 +42,15 @@ class Location extends Model
 
         static::saved(function ($model) {
             try {
+                // Force commit any pending transactions before proceeding
+                $initialTransactionLevel = DB::transactionLevel();
+                if ($initialTransactionLevel > 0) {
+
+                    while (DB::transactionLevel() > 0) {
+                        DB::commit();
+                    }
+                }
+
                 $model->updateOrCreateOHLocation();
             } catch (Exception | Throwable $th) {
                 $error = [
@@ -59,21 +71,34 @@ class Location extends Model
      */
     public function OHLocation(): HasOne
     {
-        return $this->hasOne(OneHealthLocation::class, 'company_id', 'id');
+        return $this->hasOne(OneHealthLocation::class, 'location_id', 'id');
+    }
+
+    /**
+     * Get the location that owns the Location
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', 'id');
     }
 
     public function updateOrCreateOHLocation()
     {
         $this->OHLocation()->updateOrCreate(
             [
-                'company_id' => $this->company_id
+                'location_id' => $this->id
             ],
             [
-                'name'                     => $this->name,
-                'description'              => $this->description,
-                'status'                   => $this->status,
-                'mode'                     => $this->mode,
-                'physicalType_coding_code' => $this->physical_type,
+                'one_health_organization_id'      => $this->company?->OHOrganization?->id,
+                'name'                            => $this->name,
+                'description'                     => $this->description,
+                'status'                          => $this->status,
+                'mode'                            => $this->mode,
+                'physicalType_coding_code'        => $this->physical_type,
+                'managing_organization_reference' => $this->company?->OHOrganization?->id_organization,
+                'part_of_reference'               => $this->location?->OHLocation?->id_location
             ]
         );
     }
@@ -98,8 +123,23 @@ class Location extends Model
         return $this->belongsTo(MasterLocationMode::class, 'mode', 'code');
     }
 
+     /**
+     * Get the mode that owns the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function physicalType(): BelongsTo
     {
         return $this->belongsTo(MasterLocationType::class, 'physical_type', 'code');
+    }
+
+    /**
+     * Get all of the encounters for the Location
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function encounters(): HasMany
+    {
+        return $this->hasMany(Encounter::class, 'location_id', 'id');
     }
 }

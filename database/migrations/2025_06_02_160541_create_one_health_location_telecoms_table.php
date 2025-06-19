@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('one_health_location_telecoms', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('one_health_location_id')->nullable();
-             $table->string('system')->comment('Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.');
+            $table->string('system')->comment('Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.');
             $table->string('value')->comment('Berisi data nomor/email/website kontak organisasi dengan tipe data string.');
             $table->string('use')->default('work')->comment('Berisi data penggunaan kontak organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointUse.');
             $table->bigInteger('order')->default(0);
