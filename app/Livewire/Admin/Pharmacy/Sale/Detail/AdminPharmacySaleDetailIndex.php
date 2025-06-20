@@ -153,6 +153,7 @@ class AdminPharmacySaleDetailIndex extends Component
                     'sub_total_price' => $productPrice->price,
                     'is_narcotic' => $this->is_narcotic ?? false,
                     'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
+                    'type_transaction' => 'medicine',
                 ]);
             }
 
@@ -904,6 +905,7 @@ class AdminPharmacySaleDetailIndex extends Component
         $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
 
         TransactionPayment::create([
+            'user_id' => $this->transaction->patient_id,
             'transaction_id' => $this->transaction_id,
             'payment_method_id' => $this->payment_method_id,
             'description' => $this->description,

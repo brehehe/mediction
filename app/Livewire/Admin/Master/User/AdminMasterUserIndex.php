@@ -4,8 +4,9 @@ namespace App\Livewire\Admin\Master\User;
 
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
-use App\Models\Master\CodeSystem\Patient\MaritalStatus;
+use App\Models\Doctor\Doctor;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Role\RoleCompany;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
@@ -81,7 +82,7 @@ class AdminMasterUserIndex extends Component
 
     public function mount()
     {
-        $this->maritalStatusDetails = MaritalStatus::select('code', 'display')
+        $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')
             ->get()
             ->map(function ($item) {
                 return [
@@ -91,7 +92,7 @@ class AdminMasterUserIndex extends Component
                 ];
             });
 
-        $this->administrativeGenderDetails = AdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
 
         $this->roles = RoleCompany::with([
             'role' => function ($query) {
@@ -354,6 +355,10 @@ class AdminMasterUserIndex extends Component
             // Update user detail
             $this->updateUserDetail($user);
 
+            if ($this->role_name == 'Dokter') {
+                $this->updateUserDoctor($user);
+            }
+
             // Update user prices
             $this->updateUserPrices($user, $currentCompanyId);
 
@@ -448,6 +453,18 @@ class AdminMasterUserIndex extends Component
                 'message' => $e->getMessage(),
             ];
         }
+    }
+
+    public function updateUserDoctor($user){
+        Doctor::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'name' => $user->name,
+                'specialization' => $this->specialization,
+                'type' => 'internal',
+                'company_id' => Auth::user()->company_id,
+            ]
+        );
     }
 
     /**
@@ -567,6 +584,89 @@ class AdminMasterUserIndex extends Component
 
         $user->delete();
         AlertHelper::success('Pengguna Berhasil Dihapus');
+    }
+
+    public function price($id) {
+        $user = User::findOrFail($id);
+        $this->data_id = $user->id;
+
+        if ($user->userPrice) {
+            $this->incentive_doctor = number_format($user->userPrice->incentive_doctor ?? 0, 0, ',', '.');
+            $this->incentive_pharmacy = number_format($user->userPrice->incentive_pharmacy ?? 0, 0, ',', '.');
+            $this->incentive_nurse = number_format($user->userPrice->incentive_nurse ?? 0, 0, ',', '.');
+            $this->incentive_cashier = number_format($user->userPrice->incentive_cashier ?? 0, 0, ',', '.');
+            $this->type_incentive_doctor = $user->userPrice->type_incentive_doctor ?? 'rupiah';
+            $this->type_incentive_nurse = $user->userPrice->type_incentive_nurse ?? 'rupiah';
+            $this->type_incentive_pharmacy = $user->userPrice->type_incentive_pharmacy ?? 'rupiah';
+            $this->type_incentive_cashier = $user->userPrice->type_incentive_cashier ?? 'rupiah';
+        } else {
+            $this->type_incentive_doctor = 'rupiah';
+            $this->type_incentive_nurse = 'rupiah';
+            $this->type_incentive_pharmacy = 'rupiah';
+            $this->type_incentive_cashier = 'rupiah';
+            $this->incentive_doctor = 0;
+            $this->incentive_pharmacy = 0;
+            $this->incentive_nurse = 0;
+            $this->incentive_cashier = 0;
+        }
+
+        return $this->dispatch('open-modal', ['id' => 'modal-price']);
+    }
+
+    public function closeModalPrice() {
+        $this->reset(['data_id', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier']);
+        $this->resetErrorBag();
+        $this->resetValidation();
+        return $this->dispatch('close-modal', ['id' => 'modal-price']);
+    }
+
+    public function submitPrice() {
+        $user = User::findOrFail($this->data_id);
+
+        $this->validate([
+            'incentive_doctor' => 'nullable|numeric',
+            'incentive_pharmacy' => 'nullable|numeric',
+            'incentive_nurse' => 'nullable|numeric',
+            'incentive_cashier' => 'nullable|numeric',
+            'type_incentive_doctor' => 'required|in:rupiah,persen',
+            'type_incentive_nurse' => 'required|in:rupiah,persen',
+            'type_incentive_pharmacy' => 'required|in:rupiah,persen',
+            'type_incentive_cashier' => 'required|in:rupiah,persen',
+        ]);
+        try {
+            DB::beginTransaction();
+
+            UserPrice::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'company_id' => Auth::user()->company_id,
+                ],
+                [
+                    'incentive_doctor' => $this->incentive_doctor ? intval(Str::replace('.', '', $this->incentive_doctor)) : 0,
+                    'incentive_pharmacy' => $this->incentive_pharmacy ? intval(Str::replace('.', '', $this->incentive_pharmacy)) : 0,
+                    'incentive_nurse' => $this->incentive_nurse ? intval(Str::replace('.', '', $this->incentive_nurse)) : 0,
+                    'incentive_cashier' => $this->incentive_cashier ? intval(Str::replace('.', '', $this->incentive_cashier)) : 0,
+                    'type_incentive_doctor' => $this->type_incentive_doctor,
+                    'type_incentive_nurse' => $this->type_incentive_nurse,
+                    'type_incentive_pharmacy' => $this->type_incentive_pharmacy,
+                    'type_incentive_cashier' => $this->type_incentive_cashier,
+                ]
+            );
+
+            DB::commit();
+            AlertHelper::success('Berhasil', 'Insentif berhasil disimpan.');
+            return $this->closeModalPrice();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            AlertHelper::error('Gagal', 'Insentif gagal disimpan. ' . $th->getMessage());
+            Log::error('Error saving user price: ' . $th->getMessage(), [
+                'user_id' => Auth::id(),
+                'data' => [
+                    'user_id' => $user->id,
+                ],
+            ]);
+        }
+        return;
     }
 
     public function render()

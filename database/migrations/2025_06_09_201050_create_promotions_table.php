@@ -13,14 +13,38 @@ return new class extends Migration
     {
         Schema::create('promotions', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->string('code')->unique();
             $table->string('name');
-            $table->string('description')->nullable();
-            $table->timestamp('start_date')->nullable();
-            $table->timestamp('end_date')->nullable();
-            $table->decimal('hpp_average_real', 15, 2)->default(0);
-            $table->decimal('hpp_average', 15, 2)->default(0);
-            $table->decimal('selling_price_real', 15, 2)->default(0);
-            $table->decimal('selling_price', 15, 2)->default(0);
+            $table->text('description')->nullable();
+            $table->enum('type_promotion', ['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle']);
+
+            // Untuk promo percentage atau fixed amount
+            $table->decimal('discount_value', 10, 2)->nullable();
+            $table->decimal('max_discount', 10, 2)->nullable();
+
+            // Untuk promo buy x get y
+            $table->integer('buy_quantity')->nullable();
+            $table->integer('get_quantity')->nullable();
+            $table->unsignedBigInteger('buy_product_id')->nullable();
+            $table->unsignedBigInteger('get_product_id')->nullable();
+
+            // Syarat dan ketentuan
+            $table->decimal('min_purchase', 10, 2)->default(0);
+            $table->integer('max_usage')->nullable();
+            $table->integer('used_count')->default(0);
+
+            // Periode promo
+            $table->datetime('start_date');
+            $table->datetime('end_date');
+
+            // Target customer
+            $table->enum('target_customer', ['all', 'new_customer', 'returning_customer', 'specific_customer']);
+            $table->json('customer_ids')->nullable(); // untuk specific customer
+
+            // Status
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_stackable')->default(false); // bisa dikombinasi dengan promo lain
+
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

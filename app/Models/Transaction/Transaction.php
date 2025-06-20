@@ -99,6 +99,7 @@ class Transaction extends Model
             $modelCreate->branch_id = Branch::where('company_id', auth()->user()->company_id)->first()->id;
             $modelCreate->date = $modelCreate->date ?? now();
             $modelCreate->created_by = auth()->user()->id;
+            $modelCreate->date = $modelCreate->date ?? date('Y-m-d');
         });
     }
 }

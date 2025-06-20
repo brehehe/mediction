@@ -4,7 +4,6 @@ namespace Database\Seeders\CodeSystem\Patient;
 
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
-use App\Models\Master\CodeSystem\Patient\MaritalStatus;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Support\Facades\File;

@@ -785,7 +785,8 @@ class AdminSalePosRecipeIndex extends Component
     public function saveTransaction() {
         $transaction = Transaction::find($this->transaction_id);
 
-        if ($transaction->transactionRecipes()->count() <= 0) {
+        if ($transaction->type == 'resep') {
+            if ($transaction->transactionRecipes()->count() <= 0) {
             return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
         }
 
@@ -823,6 +824,7 @@ class AdminSalePosRecipeIndex extends Component
                     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . ($key_recipe + 1) . ' belum diisi.');
                 }
             }
+        }
         }
 
         if ((float) $transaction->remaining_bill > 0) {
@@ -874,7 +876,7 @@ class AdminSalePosRecipeIndex extends Component
         {
             $transaction = Transaction::find($this->transaction_id);
 
-            if ($transaction->transactionRecipes()->count() <= 0) {
+            if ($transaction->type == 'resep' && $transaction->transactionRecipes()->count() <= 0) {
                 return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
             }
 
@@ -926,7 +928,7 @@ class AdminSalePosRecipeIndex extends Component
                     return $this->errorResponse('Transaksi tidak ditemukan.');
                 }
 
-                if ($transaction->transactionDetails->count() <= 0) {
+                if ($transaction->type == 'resep' && $transaction->transactionRecipes()->count() <= 0) {
                     return $this->errorResponse('Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
                 }
 
@@ -1347,6 +1349,7 @@ class AdminSalePosRecipeIndex extends Component
         $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
 
         TransactionPayment::create([
+            'user_id' => $this->transaction->patient_id,
             'transaction_id' => $this->transaction_id,
             'payment_method_id' => $this->payment_method_id,
             'description' => $this->description,

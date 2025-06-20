@@ -223,7 +223,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         }
     }
 
-   private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
+    private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
     {
         $transactionDetail = TransactionDetail::findOrFail($data['id']);
         $product = Product::findOrFail($data['product_id']);
@@ -295,6 +295,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
 
         TransactionProduct::create([
             'transaction_id' => $transaction->id,
+            'user_id' => $transaction->patient_id, // Menyimpan user_id dari transaksi
+            'user_name' => $transaction->patient_name, // Menyimpan nama user dari transaksi
             'transaction_detail_id' => $data['id'],
             'product_id' => $product->id,
             'product_name' => $product->name,

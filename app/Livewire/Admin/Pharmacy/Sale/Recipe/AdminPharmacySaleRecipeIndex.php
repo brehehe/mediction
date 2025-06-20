@@ -1345,6 +1345,7 @@ class AdminPharmacySaleRecipeIndex extends Component
         $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
 
         TransactionPayment::create([
+            'user_id' => $this->transaction->patient_id,
             'transaction_id' => $this->transaction_id,
             'payment_method_id' => $this->payment_method_id,
             'description' => $this->description,

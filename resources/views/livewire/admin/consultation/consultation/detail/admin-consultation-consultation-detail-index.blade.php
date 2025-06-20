@@ -64,8 +64,8 @@
         <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($get_tabs as $get_tab)
-                    <button wire:click="changeTab('{{ $get_tab }}')" class="flex-1 text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer rounded-2xl
-                            {{ $tab === $get_tab ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-black' }}">
+                    <button wire:click="changeTab('{{ $get_tab }}')" class="text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer rounded-2xl
+                               {{ $tab === $get_tab ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-black' }}">
                         {{ Str::title(Str::replace('-', ' ', $get_tab)) }}
                     </button>
                 @endforeach
@@ -188,7 +188,9 @@
                             <th style="width: 100px">Jumlah</th>
                             <th>Total</th>
                             <th>Deskripsi</th>
+                            @if ($status == 'consultation')
                             <th class="w-1 center">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -212,15 +214,15 @@
                                         {{ $transaction_action['description'] ?? '-' }}
                                     @endif
                                 </td>
+                                @if ($status == 'consultation')
                                 <td class="center">
-                                    @if ($status == 'consultation')
                                         <div class="flex items-center">
                                             <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn" wire:click="confirmDeleteAction('{{ $transaction_action['id'] }}')">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </div>
+                                    </td>
                                     @endif
-                                </td>
                             </tr>
                         @empty
                             <tr>
@@ -246,7 +248,9 @@
                             <th>Deskripsi</th>
                             <th>Sebelum Tindakan</th>
                             <th>Setelah Tindakan</th>
+                            @if ($status == 'consultation')
                             <th class="w-1 center">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -260,15 +264,15 @@
                                 <td>
                                     <img src="{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}" alt="Setelah Tindakan" style="width: 250px; height: 250px;" class=" object-cover rounded-lg cursor-pointer" data-easyzoom="true" id="after-image-{{ $proof_of_action['id'] }}">
                                 </td>
+                                @if ($status == 'consultation')
                                 <td class="center">
-                                    @if ($status == 'consultation')
                                         <div class="flex items-center">
                                             <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn" wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </div>
+                                    </td>
                                     @endif
-                                </td>
                             </tr>
                         @empty
                             <tr>
@@ -459,8 +463,8 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Dokter Rujukan</label>
-                        <input type="text" wire:model.lazy="doctor_refer" placeholder="Contoh: Dr. John Doe" {{ $transaction->status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control" />
-                        @error('doctor_refer')
+                        <input type="text" wire:model.lazy="doctor_name" placeholder="Contoh: Dr. John Doe" {{ $transaction->status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control" />
+                        @error('doctor_name')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>

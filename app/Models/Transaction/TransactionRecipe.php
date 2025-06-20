@@ -35,6 +35,10 @@ class TransactionRecipe extends Model
         return $this->belongsTo(MedicineType::class, 'medicine_type_id');
     }
 
+    public function transaction() {
+        return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
     protected static function boot()
     {
         parent::boot();
