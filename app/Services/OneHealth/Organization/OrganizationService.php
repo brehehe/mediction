@@ -1,17 +1,15 @@
 <?php
 
-namespace App\Services\OneHealth\Organizaion;
+namespace App\Services\OneHealth\Organization;
 
-use App\Models\Company\Company;
-use App\Traits\Company\CompanyTrait;
-use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
+use App\Models\Company\Company;
 use Illuminate\Support\Facades\Log;
+use App\Traits\Company\CompanyTrait;
+use Illuminate\Support\Facades\Http;
+use App\Traits\OneHealth\AuthenticateTrait;
 
-class OneHealthOrganizationService
+class OrganizationService
 {
     /**
      * Create a new class instance.
@@ -143,7 +141,9 @@ class OneHealthOrganizationService
             'id_organization' => isset($responseBody['id']) ? $responseBody['id'] : null
         ]);
 
-        Log::info('Successfully OneOrganizationService->postOrganization', $responseBody);
+        Log::info('Successfully OneHealth_OrganizationService->postOrganization', $responseBody);
+
+        return $responseBody;
     }
 
     private function putOrganization($OHOrganization, $request)
@@ -170,7 +170,9 @@ class OneHealthOrganizationService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneOrganizationService->putOrganization', $responseBody);
+        Log::info('Successfully OneHealth_OrganizationService->putOrganization', $responseBody);
+
+        return $responseBody;
     }
 
     //GET
@@ -178,15 +180,15 @@ class OneHealthOrganizationService
     {
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+            ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);
             $company = Company::find($company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
         }
 
         $responseBody = $response->json();
@@ -195,7 +197,7 @@ class OneHealthOrganizationService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneOrganizationService->getOrganization', $responseBody);
+        Log::info('Successfully OneHealth_OrganizationService->getOrganization', $responseBody);
 
         return $responseBody;
     }

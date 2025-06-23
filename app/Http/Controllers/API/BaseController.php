@@ -42,7 +42,7 @@ class BaseController extends Controller
      *
      * @return \Illuminate\Http\Response json()
      */
-    public function sendResponse(mixed $data, $message, $code = 200)
+    public function sendResponse($message, mixed $data, $code = 200)
     {
         $response = [
             'success' => true,
@@ -55,7 +55,6 @@ class BaseController extends Controller
 
         return response()->json($response, $code);
     }
-
 
     /**
      * return error response.

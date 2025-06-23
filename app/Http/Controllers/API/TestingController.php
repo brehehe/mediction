@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Company\GetCompany;
 use App\Http\Requests\Company\UpdateCreateCompany;
 use App\Http\Requests\Encounter\UpdateCreateEncounter;
 use App\Http\Requests\Location\UpdateCreateLocation;
@@ -15,13 +16,15 @@ use App\Models\Location\Location;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Practitiont\Practitiont;
+use App\Services\System\Organization\OrganizationService as System_OrganizationService;
+use App\Services\OneHealth\Organization\OrganizationService as OneHealth_OrganizationService;
 use App\Services\OneHealth\Encounter\EncounterService as OneHealth_EncounterService;
 use App\Services\OneHealth\Location\OneHealthLocationService as OneHealth_OneHealthLocationService;
-use App\Services\System\Organizaion\OneHealthOrganizationService as System_OneHealthOrganizationService;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
 use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_PractitiontService;
 use App\Services\System\Encounter\EncounterService as System_EncounterService;
+use App\Services\System\Location\LocationService as System_LocationService;
 use App\Services\System\Patient\PatientService as System_PatientService;
 use App\Services\System\Practitiont\PractitiontService as System_PractitiontService;
 use App\Traits\Encryption;
@@ -31,6 +34,8 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+
+use function PHPUnit\Framework\throwException;
 
 class TestingController extends BaseController
 {
@@ -72,60 +77,17 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $company = Company::updateOrCreate(
-                    [
-                        'id'         => $validatedData['id'] ?? null,
-                    ],
-                    [
-                        'company_id' => $validatedData['company_id'] ?? null,
-                        'code'       => $validatedData['code'] ?? null,
-                        'name'       => $validatedData['name'] ?? null,
-                        'email'      => $validatedData['email'] ?? null,
-                        'phone'      => $validatedData['phone'] ?? null,
-                        'website'    => $validatedData['website'] ?? null,
-
-                        'pic_name'     => $validatedData['pic']['name'] ?? null,
-                        'pic_position' => $validatedData['pic']['position'] ?? null,
-                        'pic_email'    => $validatedData['pic']['email'] ?? null,
-                        'pic_phone'    => $validatedData['pic']['phone'] ?? null,
-                    ]
-                );
-
-                $companyDetail = $company->companyDetail()->updateOrCreate(
-                    [
-                        'company_id' => $company?->id ?? null,
-                    ],
-                    [
-                        'province_code'     => $validatedData['company_detail']['province']['code'] ?? null,
-                        'city_code'         => $validatedData['company_detail']['city']['code'] ?? null,
-                        'district_code'     => $validatedData['company_detail']['district']['code'] ?? null,
-                        'sub_district_code' => $validatedData['company_detail']['sub_district']['code'] ?? null,
-                        'address'           => $validatedData['company_detail']['address'] ?? null,
-                        'postal_code'       => $validatedData['company_detail']['postal_code'] ?? null,
-                        'country'           => $validatedData['company_detail']['country'] ?? 'ID',
-                        'rt'                => $validatedData['company_detail']['rt'] ?? null,
-                        'rw'                => $validatedData['company_detail']['rw'] ?? null,
-                        'longitude'         => $validatedData['company_detail']['longitude'] ?? null,
-                        'latitude'          => $validatedData['company_detail']['latitude'] ?? null,
-                        'altitude'          => $validatedData['company_detail']['altitude'] ?? null,
-                    ]
-                );
-
-                if (!isset($validatedData['company_id'])) {
-                    $one_health = $company->oneHealthy()->updateOrCreate(
-                        [
-                            'company_id' => $company?->id ?? null,
-                        ],
-                        [
-                            'organization_id' => $validatedData['one_health']['organization_id'] ? Crypt::encryptString($validatedData['one_health']['organization_id']) : null,
-                            'client_id'       => $validatedData['one_health']['client_id'] ? Crypt::encryptString($validatedData['one_health']['client_id']) : null,
-                            'client_secret'   => $validatedData['one_health']['client_secret'] ? Crypt::encryptString($validatedData['one_health']['client_secret']) : null,
-                        ]
-                    );
+                $company = app(System_OrganizationService::class)->updateOrCreateCompany($validatedData);
+                if (!$company) {
+                    new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateCompany", 500);
                 }
 
-                 app(System_OneHealthOrganizationService::class)->updateOrCreateCompany($company);
-                 app(Onehealth_OneHealthOrganizationService::class)->postPutOrganization($company?->OHOrganization);
+                $OHOrganization = app(System_OrganizationService::class)->updateOrCreateOHOrganization($company);
+                if (!$OHOrganization) {
+                    new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateOHOrganization", 500);
+                }
+
+                $reponseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -139,25 +101,12 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat postPutCompany', $error, 500);
         }
 
-
-        try {
-
-        } catch (Exception | Throwable $th) {
-            $error = [
-                'message' => $th->getMessage(),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
-            ];
-            Log::error('Ada Kesalahaan saat postPutOrganization', $error);
-            return $this->sendError('Ada Kesalahaan saat postPutOrganization', $error, 500);
-
-        }
+        return $this->sendResponse("Successfully postPutCompany", $reponseBody);
     }
 
-    public function getCompany(Request $request)
+    public function getCompany(GetCompany $request)
     {
         $company = Company::find($request?->id);
-
         if (!$company) {
             return $this->sendError('Perusahaan tidak ditemukan', [
                 'id' => $request?->id
@@ -165,7 +114,9 @@ class TestingController extends BaseController
         }
 
         try {
-            $response = app(Onehealth_OneHealthOrganizationService::class)->getOrganization($company);
+
+            $response = app(OneHealth_OrganizationService::class)->getOrganization($company);
+
         } catch (Exception | Throwable $th) {
             $error = [
                 'message' => $th->getMessage(),
@@ -176,7 +127,7 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat getCompany', $error, 500);
         }
 
-        return $this->sendResponse($response, 'Berhasil getCompany');
+        return $this->sendResponse('Successfully getCompany', $response);
     }
 
     // Location
@@ -206,22 +157,13 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $location = Location::updateOrCreate(
-                    [
-                        'id'         => $validatedData['id'] ?? null,
-                    ],
-                    [
-                        'company_id'    => $validatedData['company_id'] ?? null,
-                        'location_id'   => $validatedData['location_id'] ?? null,
-                        'name'          => $validatedData['name'] ?? null,
-                        'description'   => $validatedData['description'] ?? null,
-                        'status'        => $validatedData['status'] ?? null,
-                        'mode'          => $validatedData['mode'] ?? null,
-                        'physical_type' => $validatedData['physical_type'] ?? null,
-                    ]
-                );
+                $location = app(System_LocationService::class)->updateOrCreateLocation($validatedData);
+                if (!$location) {
+                    new Exception("Ada kesalahaan saat System_LocationService => updateOrCreateLocation", 500);
+                }
 
                 app(OneHealth_OneHealthLocationService::class)->postPutLocation($location?->OHLocation);
+
             DB::commit();
         } catch (Exception | Throwable $th) {
             DB::rollBack();
@@ -247,13 +189,17 @@ class TestingController extends BaseController
         }
 
         try {
-            $response = app(OneHealth_PractitiontService::class)->getPractitiont($request);
+            DB::beginTransaction();
 
-            if ($response['success'] != true) throw new Exception($response['message'], 500);
+                $response = app(OneHealth_PractitiontService::class)->getPractitiont($request);
 
-            $data = $response['data']['entry'][0] ?? [];
+                if ($response['success'] != true) throw new Exception($response['message'], 500);
 
-            app(System_PractitiontService::class)->updateOrCreate($data, $request);
+                $data = $response['data']['entry'][0] ?? [];
+
+                $OHPractitioner = app(System_PractitiontService::class)->updateOrCreateOHPractitiont($data, $request);
+
+            DB::commit();
 
         } catch (Exception | Throwable $th) {
             DB::rollBack();
@@ -266,7 +212,8 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat getPractitiont', $error, 500);
         }
 
-        return $this->sendResponse('Succeessfully getPractitiont', $response['data']);
+        $response = app(System_PractitiontService::class)->__responseUpdateOrCreate($OHPractitioner, $response['data']);
+        return $this->sendResponse('Succeessfully getPractitiont', $response);
     }
 
     // Patient
@@ -295,17 +242,19 @@ class TestingController extends BaseController
         }
 
         try {
+
             $patient = app(System_PatientService::class)->updateOrCreatePatient($validatedData);
             if (!$patient) {
-                return $this->sendError("Data pasien terkait kosong", $patient);
+                new Exception("Ada kesalahaan saat System_PatientService => updateOrCreatePatient", 500);
             }
 
             $OHPatient = app(System_PatientService::class)->updateOrCreateOHPatient($patient);
             if (!$OHPatient) {
-                return Log::error('Ada kesalahaan pada PatientService->updateOrCreateOHPatient');
+                new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
             }
 
             app(OneHealth_PatientService::class)->postPatient($OHPatient, $company?->OHOrganization);
+
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -338,7 +287,7 @@ class TestingController extends BaseController
         try {
             $response = app(OneHealth_PatientService::class)->getPatient($validatedData, $company);
 
-            if ($response['success'] != true) throw new Exception($response['message'], 500);
+            if ($response['success'] != true) new Exception("Ada kesalahaan saat OneHealth_PatientService => getPatient", 500);
 
             $data = $response['data']['entry'][0] ?? null;
 
@@ -388,12 +337,12 @@ class TestingController extends BaseController
 
             $patient = app(System_PatientService::class)->updateOrCreatePatient($body);
             if (!$patient) {
-                return $this->sendError("Data pasien terkait kosong", $patient);
+                new Exception("Ada kesalahaan saat System_PatientService => updateOrCreatePatient", 500);
             }
 
             $OHPatient = app(System_PatientService::class)->updateOrCreateOHPatient($patient, $body);
             if (!$OHPatient) {
-                return Log::error('Ada kesalahaan pada PatientService->updateOrCreateOHPatient');
+                 new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
             }
 
         } catch (Exception | Throwable $th) {
@@ -406,6 +355,8 @@ class TestingController extends BaseController
             Log::error('Ada Kesalahaan saat getPatient', $error);
             return $this->sendError('Ada Kesalahaan saat getPatient', $error, 500);
         }
+
+        return $this->sendResponse('Successfully getPatient', $data);
     }
 
     //Encounter
@@ -456,12 +407,12 @@ class TestingController extends BaseController
 
                 $encounter = app(System_EncounterService::class)->updateOrCreateEncounter($request);
                 if (!$encounter) {
-                    return $this->sendError("Data kunjungan pasien terkait kosong", $encounter);
+                    new Exception("Ada kesalahaan saat System_EncounterService => updateOrCreateEncounter", 500);
                 }
 
                 $OHEncounter = app(System_EncounterService::class)->updateOrCreateOHEncounter($encounter);
                 if (!$OHEncounter) {
-                    return $this->sendError("Ada kesalahan saat System/EncounterService/updateOrCreateOHEncounter", $OHEncounter);
+                    new Exception("Ada kesalahaan saat System_EncounterService => updateOrCreateOHEncounter", 500);
                 }
 
                 app(OneHealth_EncounterService::class)->postPutEncounter($OHEncounter);

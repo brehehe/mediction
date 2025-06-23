@@ -18,6 +18,10 @@ class OneHealthPractitioner extends Model
     use SoftDeletes, HasUuids;
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'birth_date' => 'date'
+    ];
+
     protected static function boot()
     {
         parent::boot();

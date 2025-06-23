@@ -61,6 +61,5 @@ class PractitiontService
         ];
 
         return $response;
-
     }
 }

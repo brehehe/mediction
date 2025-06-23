@@ -107,11 +107,11 @@ class OneHealthLocationService
         if ($OHLocation?->id_location) {
             $request['id'] = $OHLocation?->id_location;
 
-            Log::info('Request OneHealtLocationService->postPutLocation', $request);
+            if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
             return $this->putLocation($OHLocation, $request);
         } else {
-            Log::info('Request OneHealtLocationService->postPutLocation', $request);
+            if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
             return $this->postLocation($OHLocation, $request);
         }
@@ -148,7 +148,9 @@ class OneHealthLocationService
             ]);
         });
 
-        Log::info('Successfully OneHealthLocationService->postLocation', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealthLocationService->postLocation', $responseBody);
+
+        return $responseBody;
     }
 
     private function putLocation($OHLocation, $request)
@@ -182,6 +184,8 @@ class OneHealthLocationService
             ]);
         });
 
-        Log::info('Successfully OneHealthLocationService->putLocation', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealthLocationService->putLocation', $responseBody);
+
+        return $responseBody;
     }
 }

@@ -3,8 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
+use Database\Seeders\CodeSystem\Condition\CategorySeeder as Condition_CategorySeeder;
+use Database\Seeders\CodeSystem\Condition\ClinicalStatusSeeder as Condition_ClinicalStatusSeeder;
+use Database\Seeders\CodeSystem\Condition\SeveritySeeder as Condition_SeveritySeeder;
+use Database\Seeders\CodeSystem\Condition\VerificationStatusSeeder as Condition_VerificationStatusSeeder;
 use Database\Seeders\CodeSystem\Encounter\ActCodeSeeder as Encounter_ActCodeSeeder;
 use Database\Seeders\CodeSystem\Encounter\ActPrioritySeeder as Encounter_ActPrioritySeeder;
+use Database\Seeders\CodeSystem\Encounter\DiagnosisRoleSeeder as Encounter_DiagnosisRoleSeeder;
 use Database\Seeders\CodeSystem\Encounter\EncounterStatusSeeder as Encounter_EncounterStatusSeeder;
 use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder as Encounter_EncounterTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\IdentifierUseSeeder as Encounter_IdentifierUseSeeder;
@@ -111,7 +116,13 @@ class DatabaseSeeder extends Seeder
             Encounter_ServiceTypeSeeder::class,
             Encounter_ActPrioritySeeder::class,
             Encounter_ParticipantTypeSeeder::class,
+            Encounter_DiagnosisRoleSeeder::class,
 
+            //Condition
+            Condition_ClinicalStatusSeeder::class,
+            Condition_CategorySeeder::class,
+            Condition_VerificationStatusSeeder::class,
+            Condition_SeveritySeeder::class,
 
             // Company
             CompanySeeder::class,

@@ -1,25 +1,81 @@
 <?php
 
-namespace App\Services\System\Organizaion;
+namespace App\Services\System\Organization;
 
 use App\Models\Company\Company;
 use App\Traits\Company\CompanyTrait;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
+use App\Traits\Encryption;
 
-class OneHealthOrganizationService
+class OrganizationService
 {
     /**
      * Create a new class instance.
      */
-    use CompanyTrait;
+    use CompanyTrait, Encryption;
 
     public function __construct()
     {
         //
     }
 
-    public function updateOrCreateCompany($company, $request = [])
+    public function updateOrCreateCompany($validatedData)
+    {
+        $company = Company::updateOrCreate(
+            [
+                'id'         => $validatedData['id'] ?? null,
+            ],
+            [
+                'company_id' => $validatedData['company_id'] ?? null,
+                'code'       => $validatedData['code'] ?? null,
+                'name'       => $validatedData['name'] ?? null,
+                'email'      => $validatedData['email'] ?? null,
+                'phone'      => $validatedData['phone'] ?? null,
+                'website'    => $validatedData['website'] ?? null,
+
+                'pic_name'     => $validatedData['pic']['name'] ?? null,
+                'pic_position' => $validatedData['pic']['position'] ?? null,
+                'pic_email'    => $validatedData['pic']['email'] ?? null,
+                'pic_phone'    => $validatedData['pic']['phone'] ?? null,
+            ]
+        );
+
+        $companyDetail = $company->companyDetail()->updateOrCreate(
+            [
+                'company_id' => $company?->id ?? null,
+            ],
+            [
+                'province_code'     => $validatedData['company_detail']['province']['code'] ?? null,
+                'city_code'         => $validatedData['company_detail']['city']['code'] ?? null,
+                'district_code'     => $validatedData['company_detail']['district']['code'] ?? null,
+                'sub_district_code' => $validatedData['company_detail']['sub_district']['code'] ?? null,
+                'address'           => $validatedData['company_detail']['address'] ?? null,
+                'postal_code'       => $validatedData['company_detail']['postal_code'] ?? null,
+                'country'           => $validatedData['company_detail']['country'] ?? 'ID',
+                'rt'                => $validatedData['company_detail']['rt'] ?? null,
+                'rw'                => $validatedData['company_detail']['rw'] ?? null,
+                'longitude'         => $validatedData['company_detail']['longitude'] ?? null,
+                'latitude'          => $validatedData['company_detail']['latitude'] ?? null,
+                'altitude'          => $validatedData['company_detail']['altitude'] ?? null,
+            ]
+        );
+
+        if (!isset($validatedData['company_id'])) {
+            $one_health = $company->oneHealthy()->updateOrCreate(
+                [
+                    'company_id' => $company?->id ?? null,
+                ],
+                [
+                    'organization_id' => $validatedData['one_health']['organization_id'] ? $this->encrypted($validatedData['one_health']['organization_id']): null,
+                    'client_id'       => $validatedData['one_health']['client_id'] ? $this->encrypted($validatedData['one_health']['client_id']): null,
+                    'client_secret'   => $validatedData['one_health']['client_secret'] ? $this->encrypted($validatedData['one_health']['client_secret']) : null,
+                ]
+            );
+        }
+
+        return $company;
+    }
+
+    public function updateOrCreateOHOrganization($company, $request = [])
     {
         $request = [
             'organization' => [
@@ -110,6 +166,8 @@ class OneHealthOrganizationService
                 ]
             );
         }
+
+        return $OHOrganization;
     }
 
     private function getOrganizationTelecom($company)
