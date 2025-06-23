@@ -120,6 +120,9 @@ class PractitiontService
                 'village_code'  => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'village')->first()?->value_code,
                 'rt_code'       => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'rt')->first()?->value_code,
                 'rw_code'       => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'rw')->first()?->value_code,
+                'longitude'     => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'longitude')->first()?->value_code ?? 0,
+                'latititude'    => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'latititude')->first()?->value_code ?? 0,
+                'altitude'      => $OHPractitiont?->OHPractitiontAddress?->extensions()->where('url', 'altitude')->first()?->value_code ?? 0,
             ]
         ];
 
