@@ -176,7 +176,7 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat postPutLocation', $error, 500);
         }
 
-        return $this->sendResponse("Successfully postPutCompany", $reponseBody);
+        return $this->sendResponse("Successfully postPutLocation", $reponseBody);
     }
 
     // Practitiont
@@ -255,7 +255,7 @@ class TestingController extends BaseController
                 new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
             }
 
-            app(OneHealth_PatientService::class)->postPatient($OHPatient, $company?->OHOrganization);
+            $reponseBody = app(OneHealth_PatientService::class)->postPatient($OHPatient, $company?->OHOrganization);
 
         } catch (Exception | Throwable $th) {
             DB::rollBack();
@@ -267,6 +267,8 @@ class TestingController extends BaseController
             Log::error('Ada Kesalahaan saat postPutPatient', $error);
             return $this->sendError('Ada Kesalahaan saat postPutPatient', $error, 500);
         }
+
+        return $this->sendResponse("Successfully postPutPatient", $reponseBody);
     }
 
     public function getpatient(GetPatient $request)

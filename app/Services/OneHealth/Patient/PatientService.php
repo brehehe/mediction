@@ -114,32 +114,34 @@ class PatientService
 
         // going to API
         $company  = Company::find($OHOrganization?->company?->id);
-        // $response = Http::withToken($company?->one_health_access_token ?? '')
-        //     ->withOptions(['verify' => false])
-        //     ->post($this->url .'/Patient', json_encode($request));
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+            ->post($this->url .'/Patient', json_encode($request));
 
-        // if ($response->unauthorized()) {
-        //     $this->accessToken($OHOrganization?->company);
-        //     $company = Company::find($OHOrganization?->company?->id);
+        if ($response->unauthorized()) {
+            $this->accessToken($OHOrganization?->company);
+            $company = Company::find($OHOrganization?->company?->id);
 
-        //     $response = Http::withToken($company?->one_health_access_token ?? '')
-        //         ->withOptions(['verify' => false])
-        //         ->post($this->url .'/Patient', json_encode($request));
-        // }
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+                ->withOptions(['verify' => false])
+                ->post($this->url .'/Patient', json_encode($request));
+        }
 
-        // $responseBody = $response->json();
-        // if (!$response->successful()) {
-        //     $message      = $responseBody['message'] ?? json_encode($responseBody);
-        //     throw new Exception($message, 500);
-        // }
+        $responseBody = $response->json();
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
 
-        // DB::transaction(function () use ($OHPatient, $responseBody) {
-        //     $OHPatient->updateQuietly([
-        //         'id_patient' => isset($responseBody['id']) ? $responseBody['id'] : null
-        //     ]);
-        // });
+        DB::transaction(function () use ($OHPatient, $responseBody) {
+            $OHPatient->updateQuietly([
+                'id_patient' => isset($responseBody['id']) ? $responseBody['id'] : null
+            ]);
+        });
 
-        // Log::info('Successfully PatientService->postPatient', $responseBody);
+        Log::info('Successfully PatientService->postPatient', $responseBody);
+
+        return $responseBody;
     }
 
     private function getIdentifier($OHPatient)
