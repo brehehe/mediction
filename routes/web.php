@@ -81,6 +81,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/report-profit-loss', 'ReportProfitLoss\AdminSaleReportProfitLossIndex')->name('user.sale.report-profit-loss');
     });
 
+    Route::group(['namespace' => 'Report', 'prefix' => 'report'], function () {
+        Route::get('/incentive', 'Incentive\AdminReportIncentiveIndex')->name('user.report.incentive');
+    });
+
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
         Route::group(['namespace' => 'Product', 'prefix' => 'product'], function () {
             Route::get('/detail', 'Detail\AdminMasterProductDetailIndex')->name('user.master.product.detail');
@@ -95,6 +99,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
         Route::get('/role', 'Role\AdminMasterRoleIndex')->name('user.master.role');
         Route::get('/user', 'User\AdminMasterUserIndex')->name('user.master.user');
+        Route::get('/doctor', 'Doctor\AdminMasterDoctorIndex')->name('user.master.doctor');
         Route::get('/patient', 'Patient\AdminMasterPatientIndex')->name('user.master.patient');
         Route::get('/poly', 'Poly\AdminMasterPolyIndex')->name('user.master.poly');
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');

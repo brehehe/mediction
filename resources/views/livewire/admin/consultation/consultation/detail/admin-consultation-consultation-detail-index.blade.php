@@ -105,6 +105,24 @@
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+                    <div class="mb-4 md:col-span-2">
+                        <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }} class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('transaction_nurses', e ? e : '');
+                                }
+                            });" wire:model.lazy="transaction_nurses" id="transaction_nurses" multiple>
+                                <option value="">-- Pilih Perawat --</option>
+                                @foreach ($nurses as $nurse)
+                                    <option value="{{ $nurse['id'] }}">{{ $nurse['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700">Alergi Obat</label>
                         <textarea wire:model.lazy="allergy_name" placeholder="Contoh: Alergi terhadap Penicillin" {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-24"></textarea>

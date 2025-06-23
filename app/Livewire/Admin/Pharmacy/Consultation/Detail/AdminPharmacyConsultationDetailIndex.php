@@ -986,6 +986,10 @@ class AdminPharmacyConsultationDetailIndex extends Component
         }
     }
 
+    public function confirmSave() {
+        return AlertHelper::confirm('save', 'Apakah Anda yakin ingin menyimpan transaksi ini?');
+    }
+
     public function save() {
         $transaction = Transaction::find($this->transaction_id);
         if (!$transaction) {
@@ -995,6 +999,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         // Lakukan penyimpanan data transaksi
         $transaction->update([
             'status'=>'process',
+            'pharmacy_id'=> auth()->user()->id,
+            'pharmacy_name' => auth()->user()->name,
         ]);
 
         session()->flash('saved', [

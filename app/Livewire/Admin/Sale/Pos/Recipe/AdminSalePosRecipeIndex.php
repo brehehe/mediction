@@ -833,6 +833,8 @@ class AdminSalePosRecipeIndex extends Component
 
         if ($transaction) {
             $transaction->status = 'process';
+            $transaction->pharmacy_id = $transaction->pharmacy_id ?? Auth::user()->id;
+            $transaction->pharmacy_name = $transaction->pharmacy_name ?? Auth::user()->name;
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
@@ -950,11 +952,17 @@ class AdminSalePosRecipeIndex extends Component
                         ->count();
 
                     if ($transactionDetails <= 0) {
-                        $transaction->update(['status' => 'completed']);
+                        $transaction->update([
+                            'status' => 'completed',
+                            'cashier_id'=> Auth::user()->id,
+                            'cashier_name' => Auth::user()->name,
+                        ]);
                     } else {
                         $transaction->update([
                             'status' => 'take_medicine',
                             'is_take_medicine' => true,
+                            'cashier_id'=> Auth::user()->id,
+                            'cashier_name' => Auth::user()->name,
                         ]);
                     }
                 }

@@ -20,6 +20,7 @@ use App\Models\Transaction\TransactionDetailPackage;
 use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
+use App\Models\Transaction\TransactionNurse;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
@@ -61,6 +62,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $plan,
         $allergy_name,
         $type,
+        $transaction_nurses = [],
         $transaction_icd10s = [],
         $transaction_icd9s = [];
 
@@ -91,6 +93,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $polys = [],
         $doctors = [],
         $product_types = [];
+
 
     public function mount()
     {
@@ -350,6 +353,26 @@ class AdminConsultationConsultationDetailIndex extends Component
                     $allergyMedicine->delete();
                 }
             }
+        } elseif ($propertyName === 'transaction_nurses') {
+            foreach ($this->transaction_nurses as $nurseId) {
+                $user = User::find($nurseId);
+                TransactionNurse::updateOrCreate(
+                    [
+                        'nurse_id' => $nurseId,
+                        'transaction_id' => $this->transaction_id,
+                    ],
+                    [
+                        'nurse_name' => $user ? $user->name : null,
+                        'company_id' => Auth::user()->company_id,
+                    ]
+                );
+            }
+
+            // Hapus yang tidak diinginkan
+            TransactionNurse::where('transaction_id', $this->transaction_id)
+                ->whereNotIn('nurse_id', $this->transaction_nurses)
+                ->delete();
+
         }
     }
 
@@ -1045,6 +1068,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'icds' => $this->getIcds(),
             'actions' => $this->getActions(),
             'medicines' => $this->getMedicines(),
+            'nurses' => $this->getNurses(),
         ])
             ->extends('layout.app')
             ->section('content');
@@ -1077,6 +1101,19 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
 
         return $this->getProducts(false);
+    }
+
+    private function getNurses()
+    {
+        if ($this->tab !== 'diagnosa') {
+            return [];
+        }
+
+        return User::where('company_id', Auth::user()->company_id)
+            ->select('id', 'name')
+            ->where('type_user','employee')
+            ->get()
+            ->toArray();
     }
 
     private function getProducts($isAction = true)

@@ -541,6 +541,8 @@ class AdminPharmacySaleDetailIndex extends Component
 
         if ($transaction) {
             $transaction->status = 'process';
+            $transaction->pharmacy_id = Auth::user()->user_id;
+            $transaction->pharmacy_name = Auth::user()->name;
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');

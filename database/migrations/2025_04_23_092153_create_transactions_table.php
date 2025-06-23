@@ -54,6 +54,10 @@ return new class extends Migration
             $table->decimal('payment_amount', 15, 2)->default(0);
             $table->decimal('payment_change', 15, 2)->default(0);
             $table->decimal('remaining_bill', 15, 2)->default(0);
+            $table->foreignUuid('pharmacy_id')->nullable();
+            $table->string('pharmacy_name')->nullable();
+            $table->foreignUuid('cashier_id')->nullable();
+            $table->string('cashier_name')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('created_by')->nullable();
             $table->enum('status', ['draft_consultation','call_consultation','confirmation_call','consultation','pharmacy','call_pharmacy','sale_pharmacy','draft', 'process','take_medicine','completed', 'canceled'])->default('draft');
