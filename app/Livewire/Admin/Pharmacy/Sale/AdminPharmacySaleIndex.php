@@ -5,7 +5,7 @@ namespace App\Livewire\Admin\Pharmacy\Sale;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Doctor\Doctor;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Poly\Poly;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
@@ -38,7 +38,7 @@ class AdminPharmacySaleIndex extends Component
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = AdministrativeGender::select('code','display')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code','display')->get()->toArray();
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
         Session::forget('transaction_id');
 

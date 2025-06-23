@@ -1331,7 +1331,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
             }
 
-            $transaction->update(['status' => 'pharmacy']);
+            if ($transaction->transactionRecipes()->count() <= 0) {
+                $transaction->update(['status' => 'process']);
+            } else {
+                $transaction->update(['status' => 'pharmacy']);
+            }
 
             DB::commit();
 

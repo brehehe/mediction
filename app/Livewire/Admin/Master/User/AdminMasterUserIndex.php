@@ -73,6 +73,7 @@ class AdminMasterUserIndex extends Component
     public $incentive_pharmacy = 0;
     public $incentive_nurse = 0;
     public $incentive_cashier = 0;
+    public $price_doctor = 0;
 
     // Type Incentive
     public $type_incentive_doctor = 'rupiah';
@@ -125,7 +126,7 @@ class AdminMasterUserIndex extends Component
 
     public function closeModal()
     {
-        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active','sip_number','specialization','doctor_type','type','incentive_doctor','incentive_pharmacy','incentive_nurse','incentive_cashier','type_incentive_doctor','type_incentive_nurse','type_incentive_pharmacy','type_incentive_cashier']);
+        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active','sip_number','specialization','doctor_type','type','incentive_doctor','incentive_pharmacy','incentive_nurse','incentive_cashier','type_incentive_doctor','type_incentive_nurse','type_incentive_pharmacy','type_incentive_cashier','price_doctor','role_name']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -211,6 +212,7 @@ class AdminMasterUserIndex extends Component
         }
 
         if ($user->userPrice) {
+            $this->price_doctor = number_format($user->userPrice->price_doctor ?? 0, 0, ',', '.');
             $this->incentive_doctor = number_format($user->userPrice->incentive_doctor ?? 0, 0, ',', '.');
             $this->incentive_pharmacy = number_format($user->userPrice->incentive_pharmacy ?? 0, 0, ',', '.');
             $this->incentive_nurse = number_format($user->userPrice->incentive_nurse ?? 0, 0, ',', '.');
@@ -224,6 +226,7 @@ class AdminMasterUserIndex extends Component
             $this->type_incentive_nurse = 'rupiah';
             $this->type_incentive_pharmacy = 'rupiah';
             $this->type_incentive_cashier = 'rupiah';
+            $this->price_doctor = 0;
             $this->incentive_doctor = 0;
             $this->incentive_pharmacy = 0;
             $this->incentive_nurse = 0;
@@ -548,6 +551,11 @@ class AdminMasterUserIndex extends Component
                 'company_id' => $companyId,
             ],
             [
+                'price_doctor' => $this->price_doctor ? intval(Str::replace('.', '', $this->price_doctor)) : 0,
+                'type_incentive_doctor' => $this->type_incentive_doctor,
+                'type_incentive_nurse' => $this->type_incentive_nurse,
+                'type_incentive_pharmacy' => $this->type_incentive_pharmacy,
+                'type_incentive_cashier' => $this->type_incentive_cashier,
                 'incentive_doctor' => $this->incentive_doctor ? intval(Str::replace('.', '', $this->incentive_doctor)) : 0,
                 'incentive_pharmacy' => $this->incentive_pharmacy ? intval(Str::replace('.', '', $this->incentive_pharmacy)) : 0,
                 'incentive_nurse' => $this->incentive_nurse ? intval(Str::replace('.', '', $this->incentive_nurse)) : 0,

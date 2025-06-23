@@ -130,7 +130,7 @@ class AdminSalePosRecipeIndex extends Component
         $this->reset(['actions']);
 
         $actions = TransactionDetail::where('transaction_id', $this->transaction_id)
-            ->where('type_transaction', 'action')
+            ->whereIn('type_transaction', ['action', 'other'])
             ->with('product:id,sku_number,name,description,company_id')
             ->orderBy('order', 'asc')
             ->get();
@@ -139,7 +139,7 @@ class AdminSalePosRecipeIndex extends Component
             $this->actions[] = [
                 'id' => $action->id,
                 'product_id' => $action->product_id,
-                'product_name' => $action->product?->name,
+                'product_name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
                 'price' => $action->price,
@@ -1111,9 +1111,10 @@ class AdminSalePosRecipeIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
-            $first_service_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
-            $price_product_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = TransactionDetail::where('transaction_id', $this->transaction_id)
+            $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction',['action','other'])->where('transaction_id', $this->transaction_id)
+                ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;

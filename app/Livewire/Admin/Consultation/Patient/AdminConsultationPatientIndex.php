@@ -11,10 +11,12 @@ use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Models\User\UserPrice;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
 use Illuminate\Console\View\Components\Alert;
@@ -731,6 +733,24 @@ class AdminConsultationPatientIndex extends Component
             ];
 
             $transaction = Transaction::create($transactionData);
+
+            $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                ->where('company_id', $companyId)
+                ->first();
+
+            if ($userPrice) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'user_id' => $this->doctor_id,
+                    'quantity' => 1,
+                    'name'=>'Biaya Konsultasi',
+                    'price' => $userPrice->price_doctor,
+                    'price_hpp' => 0,
+                    'sub_total_price' => $userPrice->price_doctor,
+                    'sub_total_price_hpp' => 0,
+                    'type_transaction' => 'other',
+                ]);
+            }
 
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,

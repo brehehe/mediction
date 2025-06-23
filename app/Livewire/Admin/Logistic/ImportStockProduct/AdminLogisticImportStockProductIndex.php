@@ -70,7 +70,9 @@ class AdminLogisticImportStockProductIndex extends Component
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
                 $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
-                $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
+                $selling_price_recipe = isset($value['selling_price_recipe'])
+                ? intval(Str::replace('.', '', $value['selling_price_recipe']))
+                : 0;
 
                 $this->importStockProducts[] = [
                     // 'product_id' => $product->id,

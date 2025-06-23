@@ -79,13 +79,20 @@
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="mb-4 md:col-span-2">
+                    <div class="mb-4">
                         <label for="doctor_type" class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
                         <select id="doctor_type" wire:model.defer="doctor_type" class="mt-1 form-control">
                             <option value="general">Umum</option>
                             <option value="specialist">Spesialis</option>
                         </select>
                         @error('doctor_type')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-4">
+                        <label for="price_doctor" class="block text-sm font-medium text-gray-700">Harga Dokter <span class="text-red-600">*</span></label>
+                        <input wire:model='price_doctor' onkeyup="convertToRupiah(this)" type="text" id="price_doctor" class="mt-1 form-control" placeholder="Contoh : 100000">
+                        @error('price_doctor')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
