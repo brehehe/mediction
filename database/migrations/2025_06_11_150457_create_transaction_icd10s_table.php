@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('transaction_icd10s', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('icd10_id');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

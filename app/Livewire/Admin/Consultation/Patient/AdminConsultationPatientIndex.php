@@ -5,16 +5,18 @@ namespace App\Livewire\Admin\Consultation\Patient;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
-use App\Models\Master\CodeSystem\Patient\MaritalStatus;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Models\User\UserPrice;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
 use Illuminate\Console\View\Components\Alert;
@@ -85,7 +87,9 @@ class AdminConsultationPatientIndex extends Component
 
     public function mount()
     {
-        $this->maritalStatusDetails = MaritalStatus::select('code', 'display')->get()->map(function ($item) {
+        Session::forget('patient_id');
+
+        $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
                 'code' => $item->code,
                 'display' => $item->display,             // versi asli
@@ -93,7 +97,7 @@ class AdminConsultationPatientIndex extends Component
             ];
         });
 
-        $this->administrativeGenderDetails = AdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
         $this->doctors = User::select('id','name')->companyRole('Dokter',Auth::user()->company_id)->get()->toArray();
         $this->polys = Poly::where('company_id', Auth::user()->company_id)->select('id','name')->get()->toArray();
         $this->date = now()->format('Y-m-d');
@@ -249,11 +253,12 @@ class AdminConsultationPatientIndex extends Component
         $this->phone = trim($user->phone);
 
         if ($user->userDetail) {
+
             $this->address = $user->userDetail->address;
             $this->identity_card = $user->userDetail->identity_card;
             $this->blood_group = $user->userDetail->blood_group;
             $this->administrative_gender = $user->userDetail->administrative_gender;
-            $this->birth_date = $user->userDetail->birth_date;
+            $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
             $this->marital_status = $user->userDetail->marital_status;
             $this->province_code = $user->userDetail->province_code;
             $this->city_code = $user->userDetail->city_code;
@@ -728,6 +733,24 @@ class AdminConsultationPatientIndex extends Component
             ];
 
             $transaction = Transaction::create($transactionData);
+
+            $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                ->where('company_id', $companyId)
+                ->first();
+
+            if ($userPrice) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'user_id' => $this->doctor_id,
+                    'quantity' => 1,
+                    'name'=>'Biaya Konsultasi',
+                    'price' => $userPrice->price_doctor,
+                    'price_hpp' => 0,
+                    'sub_total_price' => $userPrice->price_doctor,
+                    'sub_total_price_hpp' => 0,
+                    'type_transaction' => 'other',
+                ]);
+            }
 
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,

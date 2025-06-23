@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('transaction_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('payment_method_id');
             $table->longText('description')->nullable();
             $table->double('admin_fee', 20, 2)->default(0);

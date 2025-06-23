@@ -151,6 +151,7 @@ class AdminSalePosDetailIndex extends Component
                     'sub_total_price' => $productPrice->price,
                     'is_narcotic' => $this->is_narcotic ?? false,
                     'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
+                    'type_transaction' => 'medicine',
                 ]);
             }
 
@@ -538,6 +539,8 @@ class AdminSalePosDetailIndex extends Component
 
         if ($transaction) {
             $transaction->status = 'process';
+            $transaction->pharmacy_id = Auth::user()->id;
+            $transaction->pharmacy_name = Auth::user()->name;
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
@@ -665,11 +668,17 @@ class AdminSalePosDetailIndex extends Component
                 ->count();
 
             if ($transactionDetails <= 0) {
-                $transaction->update(['status' => 'completed']);
+                $transaction->update([
+                    'status' => 'completed',
+                    'cashier_id' => Auth::user()->id,
+                    'cashier_name' => Auth::user()->name,
+                ]);
             } else {
                 $transaction->update([
                     'status' => 'take_medicine',
                     'is_take_medicine' => true,
+                    'cashier_id' => Auth::user()->id,
+                    'cashier_name' => Auth::user()->name,
                 ]);
             }
 
@@ -902,6 +911,7 @@ class AdminSalePosDetailIndex extends Component
         $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
 
         TransactionPayment::create([
+            'user_id' => $this->transaction->patient_id,
             'transaction_id' => $this->transaction_id,
             'payment_method_id' => $this->payment_method_id,
             'description' => $this->description,

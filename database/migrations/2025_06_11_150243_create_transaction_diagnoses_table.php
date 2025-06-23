@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('transaction_diagnoses', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('user_id')->nullable();
             $table->longText('subjective')->nullable();
             $table->longText('objective')->nullable();
             $table->longText('assessment')->nullable();

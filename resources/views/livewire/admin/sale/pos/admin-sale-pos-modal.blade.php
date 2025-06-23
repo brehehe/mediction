@@ -173,21 +173,10 @@
                                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-4 md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700">Rumah Sakit / Klinik</label>
                             <input type="text" wire:model.lazy='hospital' placeholder="Rumah Sakit / Klinik Dokter" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             @error('hospital')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700">Internal / External <span class="text-red-600">*</span></label>
-                            <select wire:model.lazy='type_location' class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" style="height: 38px">
-                                <option value="">Pilih Tipe</option>
-                                <option value="internal">Internal</option>
-                                <option value="external">External</option>
-                            </select>
-                            @error('type_location')
                                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>

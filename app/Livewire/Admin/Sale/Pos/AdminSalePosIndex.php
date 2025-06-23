@@ -7,9 +7,10 @@ use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
 use App\Models\Cash\Cash;
 use App\Models\Doctor\Doctor;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
+use App\Models\Poly\Poly;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
@@ -36,7 +37,7 @@ class AdminSalePosIndex extends Component
     public $search, $perPage = 5, $status, $date, $type_transaction, $patient_company_role_transaction_id;
     public $type;
     public $type_customer, $patient_id, $patient_company_role_id,$patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
-    public $doctor_id, $doctors = [], $name_doctor, $type_location, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
+    public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
 
     public function mount() {
         $cashBank = Cash::where('company_id', Auth::user()->company_id)
@@ -52,7 +53,7 @@ class AdminSalePosIndex extends Component
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = AdministrativeGender::select('code','display')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code','display')->get()->toArray();
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
         Session::forget('transaction_id');
         $this->date = Carbon::now()->format('Y-m-d');
@@ -119,7 +120,7 @@ class AdminSalePosIndex extends Component
 
     public function changeType($type) {
         $this->type = $type;
-        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_location', 'type_doctor', 'specialization', 'hospital');
+        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital');
     }
 
     public function updatedTypeCustomer() {
@@ -154,20 +155,19 @@ class AdminSalePosIndex extends Component
     }
 
     public function updatedTypeDoctor() {
-        $this->reset(['doctor_id', 'name_doctor', 'type_location', 'specialization', 'hospital']);
+        $this->reset(['doctor_id', 'name_doctor', 'specialization', 'hospital']);
     }
 
     public function updatedDoctorId() {
         $doctor = Doctor::find($this->doctor_id);
         $this->name_doctor = $doctor ? $doctor->name : null;
-        $this->type_location = $doctor ? $doctor->type : null;
         $this->specialization = $doctor ? $doctor->specialization : null;
         $this->hospital = $doctor ? $doctor->hospital : null;
     }
 
     public function closeModal() {
         $this->resetValidation();
-        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_location', 'type_doctor', 'specialization', 'hospital']);
+        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
@@ -181,7 +181,6 @@ class AdminSalePosIndex extends Component
             'number_recipe' => $this->type == 'resep' ? 'required' : 'nullable',
             'doctor_id'=> $this->type == 'resep' ? ($this->type_doctor == 'old' ? 'required' : 'nullable') : 'nullable',
             'name_doctor' => $this->type == 'resep' ? 'required' : 'nullable',
-            'type_location' => $this->type == 'resep' ? ($this->type_doctor == 'new' ? 'required' : 'nullable') : 'nullable',
         ]);
 
         try {
@@ -242,7 +241,7 @@ class AdminSalePosIndex extends Component
                 if ($this->type_doctor == 'new') {
                     $doctor = Doctor::create([
                         'name' => $this->name_doctor,
-                        'type' => $this->type_location,
+                        'type' => 'external',
                         'specialization' => $this->specialization,
                         'hospital' => $this->hospital,
                         'company_id' => Auth::user()->company_id,
@@ -263,6 +262,18 @@ class AdminSalePosIndex extends Component
 
             Session::put('transaction_id', $transaction->id);
 
+            $poly = Poly::where('name','Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
+
+            $polyCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $poly->name))));
+            $todayCount = Transaction::where('poly_id', $poly->id)
+                    ->whereDate('date', Carbon::now())
+                    ->count() + 1;
+
+            $codeConsultation = $polyCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+
+            $transaction->poly_id = $poly->id;
+            $transaction->poly_name = $poly->name;
+            $transaction->code_consultation = $codeConsultation;
             $transaction->patient_name = $user ? $user->name : $this->patient_name;
             $transaction->patient_id = $user ? $user->id : $this->patient_id;
             $transaction->patient_company_role_id = $patient_company ? $patient_company->id : $this->patient_company_role_id;

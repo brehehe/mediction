@@ -136,7 +136,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->reset(['actions']);
 
         $actions = TransactionDetail::where('transaction_id', $this->transaction_id)
-            ->where('type_transaction', 'action')
+            ->whereIn('type_transaction', ['action', 'other'])
             ->with('product:id,sku_number,name,description,company_id')
             ->orderBy('order', 'asc')
             ->get();
@@ -145,7 +145,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
             $this->actions[] = [
                 'id' => $action->id,
                 'product_id' => $action->product_id,
-                'product_name' => $action->product?->name,
+                'product_name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
                 'price' => $action->price,
@@ -878,7 +878,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
         if ($transaction) {
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy ? TransactionDetail::where('type_transaction','action')->where('transaction_id', $this->transaction_id)
+            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction',['action','other'])->where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
@@ -986,6 +986,10 @@ class AdminPharmacyConsultationDetailIndex extends Component
         }
     }
 
+    public function confirmSave() {
+        return AlertHelper::confirm('save', 'Apakah Anda yakin ingin menyimpan transaksi ini?');
+    }
+
     public function save() {
         $transaction = Transaction::find($this->transaction_id);
         if (!$transaction) {
@@ -995,6 +999,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         // Lakukan penyimpanan data transaksi
         $transaction->update([
             'status'=>'process',
+            'pharmacy_id'=> auth()->user()->id,
+            'pharmacy_name' => auth()->user()->name,
         ]);
 
         session()->flash('saved', [

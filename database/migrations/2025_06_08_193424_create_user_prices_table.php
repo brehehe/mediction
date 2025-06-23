@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('user_prices', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
+            $table->decimal('price_doctor', 15, 2)->nullable()->comment('Harga untuk dokter, bisa kosong jika tidak ada harga');
             $table->enum('type_incentive_doctor',['rupiah','persen'])->default('rupiah')->comment('Tipe insentif untuk dokter, bisa berupa rupiah atau persen');
             $table->enum('type_incentive_nurse',['rupiah','persen'])->default('rupiah')->comment('Tipe insentif untuk perawat/terapis, bisa berupa rupiah atau persen');
             $table->enum('type_incentive_pharmacy',['rupiah','persen'])->default('rupiah')->comment('Tipe insentif untuk apoteker, bisa berupa rupiah atau persen');

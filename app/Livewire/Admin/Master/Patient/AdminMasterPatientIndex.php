@@ -4,8 +4,8 @@ namespace App\Livewire\Admin\Master\Patient;
 
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
-use App\Models\Master\CodeSystem\Patient\MaritalStatus;
+use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\User;
@@ -72,7 +72,7 @@ class AdminMasterPatientIndex extends Component
 
     public function mount()
     {
-        $this->maritalStatusDetails = MaritalStatus::select('code', 'display')->get()->map(function ($item) {
+        $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
                 'code' => $item->code,
                 'display' => $item->display,             // versi asli
@@ -80,7 +80,7 @@ class AdminMasterPatientIndex extends Component
             ];
         });
 
-        $this->administrativeGenderDetails = AdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
         $this->provinces = $this->getProvinceTrait();
     }
 

@@ -16,19 +16,15 @@
         </div>
     </div>
 
+
     <div class="mb-4">
         <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($tabs as $tab)
-                    <button wire:click="setTab('{{ $tab }}')" class="flex-1 text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer rounded-2xl
-                            {{ $currentTab === $tab ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-black' }}">
+                    <button wire:click="setTab('{{ $tab }}')" class="text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer rounded-2xl
+                               {{ $currentTab === $tab ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-black' }}">
                         {{ Str::title(Str::replace('-', ' ', $tab)) }}
                     </button>
-
-                    {{-- <button wire:click="setTab('{{ $tab }}')" class="flex-1 text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer
-                    {{ $currentTab === $tab ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                        {{ Str::title(Str::replace('-', ' ', $tab)) }}
-                    </button> --}}
                 @endforeach
             </nav>
         </div>

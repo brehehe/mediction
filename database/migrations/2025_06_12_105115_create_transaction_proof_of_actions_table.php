@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('transaction_proof_of_actions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('user_id')->nullable();
             $table->date('date');
             $table->longText('description')->nullable();
             $table->longText('before_photo')->nullable();

@@ -18,32 +18,32 @@
             <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama Pasien <span class="text-red-600">*</span></label>
-                    <input id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
+                    <input autocomplete="false" id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 {{-- <div class="mb-4">
                     <label for="username" class="block text-sm font-medium text-gray-700">Username <span class="text-red-600">*</span></label>
-                    <input id="username" type="text" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 form-control">
+                    <input autocomplete="false" id="username" type="text" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('username')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div> --}}
                 <div class="mb-4">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
-                    <input id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
+                    <input autocomplete="false" id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
-                    <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
+                    <input autocomplete="false" id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                     @error('email')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span class="text-red-600">*</span></label>
-                    <input id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 form-control">
+                    <input autocomplete="false" id="phone" type="number" wire:model.defer="phone" placeholder="Contoh : 081234567890" class="mt-1 form-control">
                     @error('phone')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -51,10 +51,10 @@
                 <div class="mb-4 md:col-span-2">
                     <label for="user_detail" class="block text-sm font-medium text-gray-700">Pasien Referensi</label>
                     @if ($data_id)
-                    <input id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin (Jalan Jalan )" class="mt-1 form-control" disabled>
+                    <input autocomplete="false" id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin (Jalan Jalan )" class="mt-1 form-control" disabled>
                     @else
                     <div class="mt-1 flex rounded-md shadow-sm">
-                        <input id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin" disabled class="form-control rounded-r-none">
+                        <input autocomplete="false" id="user_detail" type="text" wire:model.defer="user_detail" placeholder="Contoh : Admin" disabled class="form-control rounded-r-none">
                             <span wire:click='openModalUser' class="cursor-pointer inline-flex items-center rounded-r-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                             <i class="fa-solid fa-search"></i>
                         </span>
@@ -189,7 +189,7 @@
                 </div>
                 <div class="mb-4">
                     <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir <span class="text-red-600">*</span></label>
-                    <input id="birth_date" type="date" wire:model.defer="birth_date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
+                    <input autocomplete="false" id="birth_date" type="date" wire:model.defer="birth_date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('birth_date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -240,7 +240,7 @@
                 </div>
                 <div class="mb-4">
                     <label for="date" class="block text-sm font-medium text-gray-700">Tanggal Konsultasi <span class="text-red-600">*</span></label>
-                    <input id="date" type="date" wire:model.lazy="date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
+                    <input autocomplete="false" id="date" type="date" wire:model.lazy="date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -308,7 +308,7 @@
                     <option value="200">200</option>
                 </select>
                 <div class="relative flex-1">
-                    <input type="text" wire:model.live='searchUser' placeholder="Cari Pasien..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+                    <input autocomplete="false" type="text" wire:model.live='searchUser' placeholder="Cari Pasien..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 </div>
             </div>

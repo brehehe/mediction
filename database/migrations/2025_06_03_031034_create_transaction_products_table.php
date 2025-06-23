@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('transaction_products', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('user_id')->nullable();
+            $table->string('user_name')->nullable();
             $table->foreignUuid('transaction_recipe_id')->nullable();
             $table->foreignUuid('transaction_detail_id')->nullable();
             $table->foreignUuid('product_id');
