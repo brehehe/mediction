@@ -162,7 +162,7 @@ class TestingController extends BaseController
                     new Exception("Ada kesalahaan saat System_LocationService => updateOrCreateLocation", 500);
                 }
 
-                app(OneHealth_OneHealthLocationService::class)->postPutLocation($location?->OHLocation);
+                $reponseBody = app(OneHealth_OneHealthLocationService::class)->postPutLocation($location?->OHLocation);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -175,6 +175,8 @@ class TestingController extends BaseController
             Log::error('Ada Kesalahaan saat postPutLocation', $error);
             return $this->sendError('Ada Kesalahaan saat postPutLocation', $error, 500);
         }
+
+        return $this->sendResponse("Successfully postPutCompany", $reponseBody);
     }
 
     // Practitiont
@@ -415,7 +417,7 @@ class TestingController extends BaseController
                     new Exception("Ada kesalahaan saat System_EncounterService => updateOrCreateOHEncounter", 500);
                 }
 
-                app(OneHealth_EncounterService::class)->postPutEncounter($OHEncounter);
+                $reponseBody = app(OneHealth_EncounterService::class)->postPutEncounter($OHEncounter);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -428,5 +430,7 @@ class TestingController extends BaseController
             Log::error('Ada Kesalahaan saat postPutEncounter', $error);
             return $this->sendError('Ada Kesalahaan saat postPutEncounter', $error, 500);
         }
+
+        return $this->sendResponse('Successfully postPutEncounter', $reponseBody);
     }
 }

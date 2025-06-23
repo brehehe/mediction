@@ -56,10 +56,10 @@ class UpdateCreatePatient extends FormRequest
             'patient_detail.latitude'          => 'nullable',
             'patient_detail.altitude'          => 'nullable',
 
-            'contact_relationship.name'  => 'required',
-            'contact_relationship.code'  => 'required|exists:master_patient_contact_relationships,code',
-            'contact_relationship.phone' => 'required|numeric',
-            'contact_relationship.email' => 'required|email',
+            'contact_relationship.name'  => 'nullable',
+            'contact_relationship.code'  => 'nullable|exists:master_patient_contact_relationships,code',
+            'contact_relationship.phone' => 'nullable|numeric',
+            'contact_relationship.email' => 'nullable|email',
         ];
     }
 

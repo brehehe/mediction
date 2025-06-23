@@ -108,6 +108,8 @@ class EncounterService
         ]);
 
         Log::info('Successfully OneHealth_EncounterService->postEncounter', $responseBody);
+
+        return $responseBody;
     }
 
     private function putEncounter($OHEncounter, $request)
@@ -134,6 +136,8 @@ class EncounterService
         }
 
         Log::info('Successfully OneHealth_EncounterService->putEncounter', $responseBody);
+
+        return $responseBody;
     }
 
     private function getLocation($OHEncounter)
