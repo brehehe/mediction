@@ -28,6 +28,8 @@ class OneHealthLocationService
 
     public function postPutLocation($OHLocation)
     {
+        $OHLocation->refresh();
+
         $one_health = $this->getOneHealth($OHLocation?->location?->company);
 
         $one_health_organization_id = $one_health[0];
@@ -94,9 +96,13 @@ class OneHealthLocationService
                 "altitude"  => (float)$OHLocation?->position_altitude,
             ],
             "managingOrganization" => [
-                "reference" => "Organization/" .$OHLocation?->OHOrganization->id_organization
+                "reference" => "Organization/" .$OHLocation?->OHOrganization?->id_organization
             ]
         ];
+
+        if (!$OHLocation?->OHOrganization?->id_organization) {
+            unset($request['managingOrganization']);
+        }
 
         if ($OHLocation?->part_of_reference) {
             $request['partOf'] = [
@@ -142,11 +148,9 @@ class OneHealthLocationService
             throw new Exception($message, 500);
         }
 
-        DB::transaction(function () use ($OHLocation, $responseBody) {
-            $OHLocation->updateQuietly([
-                'id_location' => isset($responseBody['id']) ? $responseBody['id'] : null
-            ]);
-        });
+        $OHLocation->updateQuietly([
+            'id_location' => isset($responseBody['id']) ? $responseBody['id'] : null
+        ]);
 
         if (config('app.name') != 'production') Log::info('Successfully OneHealthLocationService->postLocation', $responseBody);
 
@@ -178,11 +182,9 @@ class OneHealthLocationService
             throw new Exception($message, 500);
         }
 
-        DB::transaction(function () use ($OHLocation, $responseBody) {
-            $OHLocation->updateQuietly([
-                'id_location' => isset($responseBody['id']) ? $responseBody['id'] : null
-            ]);
-        });
+        $OHLocation->updateQuietly([
+            'id_location' => isset($responseBody['id']) ? $responseBody['id'] : null
+        ]);
 
         if (config('app.name') != 'production') Log::info('Successfully OneHealthLocationService->putLocation', $responseBody);
 

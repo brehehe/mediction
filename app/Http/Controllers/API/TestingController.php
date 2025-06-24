@@ -256,7 +256,9 @@ class TestingController extends BaseController
                     new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
                 }
 
-                $reponseBody = app(OneHealth_PatientService::class)->postPatient($OHPatient, $company?->OHOrganization);
+                if (!$OHPatient?->id_patient) {
+                    $reponseBody = app(OneHealth_PatientService::class)->postPatient($OHPatient, $company?->OHOrganization);
+                }
             DB::commit();
 
         } catch (Exception | Throwable $th) {
