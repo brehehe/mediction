@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('user_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
+            $table->string('doctor_id')->nullable()->comment('ID dokter, jika pengguna adalah dokter');
 
             // Untuk semua jenis pengguna
             $table->string('province_code')->nullable()->comment('Kode provinsi by one health');

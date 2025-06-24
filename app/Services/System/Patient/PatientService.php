@@ -36,7 +36,6 @@ class PatientService
                 'family_card_number' => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
                 'marital_status'     => $request['marital_status'] ?? 'U',
                 'status'             => $request['status'] ?? null,
-
                 'phone' => $request['phone'] ?? null,
                 'email' => $request['email'] ?? null,
             ]

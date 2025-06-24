@@ -124,6 +124,15 @@ class User extends Authenticatable
         });
     }
 
+    public function scopeCompanyWithoutRolePasienAndDokter($query, $companyId)
+    {
+        return $query->whereHas('companyRoles', function ($q) use ($companyId) {
+            $q->whereHas('role', function ($qr) {
+                $qr->whereNotIn('name', ['Pasien', 'Dokter']);
+            })->where('company_id', $companyId);
+        });
+    }
+
 
     public function companyRoles()
     {

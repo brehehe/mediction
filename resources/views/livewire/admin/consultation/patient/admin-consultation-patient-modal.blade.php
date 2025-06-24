@@ -156,7 +156,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="identity_card" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
+                    <label for="blood_group" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
                     <select class="mt-1 form-control" wire:model='blood_group'>
                         <option value="">Pilih Golongan Darah</option>
                         <option value="A">A</option>

@@ -64,39 +64,90 @@
                     <label for="is_head" class="block text-sm font-medium text-gray-700">Supervisor</label>
                     <input wire:model='is_head' type="checkbox" id="is_head" class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
                 </div>
-                @if ($role_name == 'Dokter')
-                    <div class="mb-4">
-                        <label for="sip_number" class="block text-sm font-medium text-gray-700">SIP number <span class="text-red-600">*</span></label>
-                        <input wire:model='sip_number' type="text" id="sip_number" class="mt-1 form-control" placeholder="Contoh : 1234567890">
-                        @error('sip_number')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="specialization" class="block text-sm font-medium text-gray-700">Spesialis <span class="text-red-600">*</span></label>
-                        <input wire:model='specialization' type="text" id="specialization" class="mt-1 form-control" placeholder="Contoh : Kardiologi, Bedah">
-                        @error('specialization')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="doctor_type" class="block text-sm font-medium text-gray-700">Tipe Dokter <span class="text-red-600">*</span></label>
-                        <select id="doctor_type" wire:model.defer="doctor_type" class="mt-1 form-control">
-                            <option value="general">Umum</option>
-                            <option value="specialist">Spesialis</option>
+                <div class="mb-4">
+                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span class="text-red-600">*</span></label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('province_code', e ? e : '');
+                            }
+                        });" wire:model.lazy="province_code" id="province_code">
+                            <option value="">-- Pilih Provinsi --</option>
+                            @foreach ($provinces as $province)
+                                <option value="{{ $province['code'] }}">{{ $province['name'] }}</option>
+                            @endforeach
                         </select>
-                        @error('doctor_type')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
-                    <div class="mb-4">
-                        <label for="price_doctor" class="block text-sm font-medium text-gray-700">Harga Dokter <span class="text-red-600">*</span></label>
-                        <input wire:model='price_doctor' onkeyup="convertToRupiah(this)" type="text" id="price_doctor" class="mt-1 form-control" placeholder="Contoh : 100000">
-                        @error('price_doctor')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
+                    @error('province_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota <span class="text-red-600">*</span></label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('city_code', e ? e : '');
+                            }
+                        });" wire:model.lazy="city_code" id="city_code">
+                            <option value="">-- Pilih Kota --</option>
+                            @foreach ($cities as $city)
+                                <option value="{{ $city['code'] }}">{{ $city['name'] }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                @endif
+                    @error('city_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan <span class="text-red-600">*</span></label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('district_code', e ? e : '');
+                            }
+                        });" wire:model.lazy="district_code" id="district_code">
+                            <option value="">-- Pilih Kecamatan --</option>
+                            @foreach ($districts as $district)
+                                <option value="{{ $district['code'] }}">{{ $district['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('district_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan <span class="text-red-600">*</span></label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('sub_district_code', e ? e : '');
+                            }
+                        });" wire:model.lazy="sub_district_code" id="sub_district_code">
+                            <option value="">-- Pilih Kelurahan --</option>
+                            @foreach ($subDistricts as $subDistrict)
+                                <option value="{{ $subDistrict['code'] }}">{{ $subDistrict['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('sub_district_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div class="md:col-span-2 mb-4">
@@ -105,6 +156,14 @@
                     @error('address')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+                 <div class="mb-4">
+                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT</label>
+                    <input autocomplete="false" id="rt_code" type="text" wire:model.defer="rt_code" placeholder="Contoh : 001" class="mt-1 form-control">
+                </div>
+                <div class="mb-4">
+                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW</label>
+                    <input autocomplete="false" id="rw_code" type="text" wire:model.defer="rw_code" placeholder="Contoh : 001" class="mt-1 form-control">
                 </div>
                 <div class="md:col-span-2 mb-4">
                     <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
@@ -211,27 +270,6 @@
                 <label for="">Insentif Pegawai</label>
             </div>
             <div class="grid grid-cols-2 gap-4 mb-4">
-                <div class="mb-4">
-                    <label for="type_incentive_doctor" class="block text-sm font-medium text-gray-700">Tipe Insentif Dokter </label>
-                    <select id="type_incentive_doctor" wire:model.lazy="type_incentive_doctor" class="mt-1 form-control">
-                        <option value="rupiah">Rupiah</option>
-                        <option value="persen">Persen</option>
-                    </select>
-                    @error('type_incentive_doctor')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="incentive_doctor" class="block text-sm font-medium text-gray-700">Insentif Dokter </label>
-                    @if ($type_incentive_doctor == 'rupiah')
-                        <input id="incentive_doctor" onkeyup="convertToRupiah(this);" type="text" wire:model.lazy="incentive_doctor" placeholder="Contoh : 100000" class="mt-1 form-control">
-                    @else
-                        <input id="incentive_doctor" type="number" wire:model.lazy="incentive_doctor" placeholder="Contoh : 10" class="mt-1 form-control">
-                    @endif
-                    @error('incentive_doctor')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
                 <div class="mb-4">
                     <label for="type_incentive_nurse" class="block text-sm font-medium text-gray-700">Tipe Insentif Perawat </label>
                     <select id="type_incentive_nurse" wire:model.lazy="type_incentive_nurse" class="mt-1 form-control">
