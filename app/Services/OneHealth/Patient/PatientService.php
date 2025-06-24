@@ -36,7 +36,7 @@ class PatientService
         $request = [
             "resourceType" => "Patient",
             "meta"         => [
-                "profile" => $OHPatient?->meta_profile
+                "profile" => [$OHPatient?->meta_profile]
             ],
             "identifier" => $this->getIdentifier($OHPatient),
             "active"     => $OHPatient?->active,
@@ -119,7 +119,7 @@ class PatientService
         $company  = Company::find($OHOrganization?->company?->id);
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url .'/Patient', json_encode($request));
+            ->post($this->url .'/Patient', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
@@ -127,7 +127,7 @@ class PatientService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->post($this->url .'/Patient', json_encode($request));
+                ->post($this->url .'/Patient', $request);
         }
 
         $responseBody = $response->json();
