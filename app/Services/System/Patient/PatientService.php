@@ -21,7 +21,8 @@ class PatientService
     {
         $patient = Patient::updateOrCreate(
             [
-                'id' => $request['id'] ?? null
+                'id'      => $request['id'] ?? null,
+                'user_id' => $request['user_id'] ?? null,
             ],
             [
                 'ihs_number'         => $request['ihs_number'] ?? null,

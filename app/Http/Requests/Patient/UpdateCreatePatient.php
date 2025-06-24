@@ -32,6 +32,7 @@ class UpdateCreatePatient extends FormRequest
         return [
             //
             'id'                 => 'nullable|uuid',
+            'user_id'            => 'nullable|uuid',
             'company_id'         => 'required|uuid',
             'name'               => 'required|string|max:255',
             'email'              => 'nullable|email|max:255',
@@ -82,6 +83,7 @@ class UpdateCreatePatient extends FormRequest
 
         return [
             'id.uuid'                    => 'Id harus berupa UUID.',
+            'user_id.required'           => 'Id user wajib diisi.',
             'company_id.required'        => 'Id perusahaan wajib diisi.',
             'company_id.uuid'            => 'Id perusahaan harus berupa UUID.',
             'name.required'              => 'Nama wajib diisi.',
