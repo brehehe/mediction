@@ -3,6 +3,8 @@
 namespace App\Services\OneHealth\Patient;
 
 use App\Models\Company\Company;
+use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\Encryption;
 use App\Traits\OneHealth\AuthenticateTrait;
@@ -30,8 +32,8 @@ class PatientService
     //POST
     public function postPatient($OHPatient, $OHOrganization)
     {
-        $OHPatient->refresh();
-        $OHOrganization->refresh();
+        $OHPatient = OneHealthPatient::find($OHPatient?->id);
+        $OHOrganization = OneHealthOrganization::find($OHOrganization?->id);
 
         $request = [
             "resourceType" => "Patient",
