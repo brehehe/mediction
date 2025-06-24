@@ -39,7 +39,7 @@ class OrganizationService
             ]
         );
 
-        $companyDetail = $company->companyDetail()->updateOrCreate(
+        $company->companyDetail()->updateOrCreate(
             [
                 'company_id' => $company?->id ?? null,
             ],

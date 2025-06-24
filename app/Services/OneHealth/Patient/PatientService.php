@@ -30,6 +30,9 @@ class PatientService
     //POST
     public function postPatient($OHPatient, $OHOrganization)
     {
+        $OHPatient->refresh();
+        $OHOrganization->refresh();
+
         $request = [
             "resourceType" => "Patient",
             "meta"         => [
@@ -133,11 +136,9 @@ class PatientService
             throw new Exception($message, 500);
         }
 
-        DB::transaction(function () use ($OHPatient, $responseBody) {
-            $OHPatient->updateQuietly([
-                'id_patient' => isset($responseBody['id']) ? $responseBody['id'] : null
-            ]);
-        });
+        $OHPatient->updateQuietly([
+            'id_patient' => isset($responseBody['id']) ? $responseBody['id'] : null
+        ]);
 
         if (config('app.name') != 'production') Log::info('Successfully PatientService->postPatient', $responseBody);
 

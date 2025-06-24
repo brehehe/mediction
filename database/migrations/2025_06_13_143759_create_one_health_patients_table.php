@@ -22,7 +22,7 @@ return new class extends Migration
             $table->date('deceased_date')->nullable()->comment('Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak dengan tipe data dateTime');
             $table->boolean('deceased_boolean')->default(false)->comment('Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak dengan tipe data boolean.');
             $table->boolean('active')->default(true)->comment('Berisi data apakah catatan pasien aktif digunakan dengan tipe data boolean.');
-            $table->string('meta_profile')->default('https://fhir.kemkes.go.id/r4/StructureDefinition/Patient')->comment('');
+            $table->string('meta_profile')->default('https://fhir.kemkes.go.id/r4/StructureDefinition/Patient');
             $table->string('marital_status_coding_system')->default('http://terminology.hl7.org/CodeSystem/v3-MaritalStatus')->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes');
             $table->string('marital_status_coding_code')->nullable()->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes');
             $table->string('marital_status_coding_display')->nullable()->comment('Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes');

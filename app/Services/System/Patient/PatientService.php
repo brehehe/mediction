@@ -119,7 +119,7 @@ class PatientService
                 'one_health_patient_id' => $OHPatient?->id
             ],
             [
-                'use'         => $request['organization_address']['use'] ?? 'work',
+                'use'         => $request['organization_address']['use'] ?? 'home',
                 'line'        => $request['organization_address']['line'] ?? $patient?->patientDetail?->address,
                 'city'        => $request['organization_address']['city'] ?? $patient?->patientDetail?->city,
                 'postal_code' => $request['organization_address']['postal_code'] ?? $patient?->patientDetail?->postal_code,

@@ -26,6 +26,8 @@ class EncounterService
 
     public function postPutEncounter($OHEncounter)
     {
+        $OHEncounter->refresh();
+
         $one_health = $this->getOneHealth($OHEncounter?->encounter?->company);
 
         $one_health_organization_id = $one_health[0];

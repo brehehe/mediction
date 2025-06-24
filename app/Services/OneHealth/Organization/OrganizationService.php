@@ -27,6 +27,8 @@ class OrganizationService
     //POST PUT
     public function postPutOrganization($OHOrganization)
     {
+        $OHOrganization->refresh();
+
         $one_health = $this->getOneHealth($OHOrganization?->company);
 
         $one_health_organization_id = $one_health[0];
@@ -100,15 +102,14 @@ class OrganizationService
             ];
         }
 
-
         if ($OHOrganization?->id_organization) {
             $request['id'] = $OHOrganization?->id_organization;
-            Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
+            if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
             return $this->putOrganization($OHOrganization, $request);
         } else {
-            Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
+            if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
             return $this->postOrganization($OHOrganization, $request);
         }
 
@@ -141,7 +142,7 @@ class OrganizationService
             'id_organization' => isset($responseBody['id']) ? $responseBody['id'] : null
         ]);
 
-        Log::info('Successfully OneHealth_OrganizationService->postOrganization', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->postOrganization', $responseBody);
 
         return $responseBody;
     }
@@ -163,14 +164,13 @@ class OrganizationService
             ->put($this->url .'/Organization/'. $OHOrganization?->id_organization, $request);
         }
 
-
         $responseBody = $response->json();                                       // sudah array
         if (!$response->successful()) {
             $message      = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneHealth_OrganizationService->putOrganization', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->putOrganization', $responseBody);
 
         return $responseBody;
     }
@@ -197,7 +197,7 @@ class OrganizationService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneHealth_OrganizationService->getOrganization', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->getOrganization', $responseBody);
 
         return $responseBody;
     }
