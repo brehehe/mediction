@@ -15,7 +15,8 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
-            <div class="mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="mb-4">
                 <label for="user_id" class="block text-sm font-medium text-gray-700">Dokter <span class="text-red-600">*</span></label>
                 <div wire:key="select-{{ rand() }}">
                     <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -60,18 +61,6 @@
                 @enderror
             </div>
             <div class="mb-4">
-                <label for="day" class="block text-sm font-medium text-gray-700">Hari <span class="text-red-600">*</span></label>
-                <select class="mt-1 form-control" wire:model.live='day' id="day">
-                    <option value="">-- Pilih Hari --</option>
-                    @foreach ($getDays as $dayOption)
-                        <option value="{{ $dayOption }}">{{ $dayOption }}</option>
-                    @endforeach
-                </select>
-                @error('day')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-            <div class="mb-4">
                 <label for="start_time" class="block text-sm font-medium text-gray-700">Jam Mulai <span class="text-red-600">*</span></label>
                 <input type="time" class="mt-1 form-control" wire:model.live='start_time' id="start_time">
                 @error('start_time')
@@ -86,11 +75,24 @@
                 @enderror
             </div>
             <div class="mb-4">
+                <label for="day" class="block text-sm font-medium text-gray-700">Hari <span class="text-red-600">*</span></label>
+                <select class="mt-1 form-control" wire:model.live='day' id="day">
+                    <option value="">-- Pilih Hari --</option>
+                    @foreach ($getDays as $dayOption)
+                        <option value="{{ $dayOption }}">{{ $dayOption }}</option>
+                    @endforeach
+                </select>
+                @error('day')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
                 <label for="max_patients" class="block text-sm font-medium text-gray-700">Kuota Pasien <span class="text-red-600">*</span></label>
                 <input type="number" class="mt-1 form-control" wire:model.live='max_patients' id="max_patients" min="1">
                 @error('max_patients')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
+            </div>
             </div>
         </div>
 

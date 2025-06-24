@@ -50,6 +50,15 @@
                 </div>
 
                 <div>
+                    <a href="/user/consultation/history" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-clock-rotate-left mr-2 text-lg {{ Request::is('user/consultation/history*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Histori Konsultasi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
                         Logistik
                     </div>

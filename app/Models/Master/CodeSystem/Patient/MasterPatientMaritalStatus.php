@@ -45,4 +45,23 @@ class MasterPatientMaritalStatus extends Model
     {
         return $this->hasMany(OneHealthPatient::class, 'marital_status', 'code');
     }
+
+     protected $appends = ['display_ind']; // agar otomatis tampil di toArray()
+
+    public function getDisplayIndAttribute()
+    {
+        $translations = [
+            'Annulled' => 'Dibatalkan',
+            'Divorced' => 'Bercerai',
+            'Interlocutory' => 'Dalam Proses Perceraian',
+            'Legally Separated' => 'Pisah Resmi',
+            'Married' => 'Menikah',
+            'Polygamous' => 'Poligami',
+            'Domestic partner' => 'Pasangan Domestik',
+            'unmarried' => 'Belum Menikah',
+            'Widowed' => 'Duda/Janda',
+        ];
+
+        return $translations[$this->display] ?? $this->display;
+    }
 }

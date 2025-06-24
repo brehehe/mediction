@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Traits\Region\RegionTrait;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
 
 class AdminMasterUserIndex extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithPagination, WithFileUploads, RegionTrait;
 
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
@@ -56,10 +57,20 @@ class AdminMasterUserIndex extends Component
     public $role_id;
     public $is_head = false;
     public $is_active = false;
+    public $province_code;
+    public $city_code;
+    public $district_code;
+    public $sub_district_code;
+    public $rt_code;
+    public $rw_code;
 
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
     public $roles = [];
+    public $provinces = [];
+    public $cities = [];
+    public $districts = [];
+    public $subDistricts = [];
 
     // Doctor
     public $sip_number;
@@ -97,13 +108,15 @@ class AdminMasterUserIndex extends Component
 
         $this->roles = RoleCompany::with([
             'role' => function ($query) {
-                $query->where('name', 'not like', '%Pasien%');
+                $query->where('name', 'not like', '%Pasien%')
+                    ->where('name', 'not like', '%Dokter%');
             },
         ])
             ->select('id', 'role_id', 'company_id')
             ->where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
-                $query->where('name', 'not like', '%Pasien%');
+                $query->where('name', 'not like', '%Pasien%')
+                    ->where('name', 'not like', '%Dokter%');
             })
             ->get()
             ->map(function ($role) {
@@ -113,6 +126,9 @@ class AdminMasterUserIndex extends Component
                 ];
             })
             ->toArray();
+
+        $this->provinces = $this->getProvinceTrait();
+
     }
 
     public function openModal()
@@ -121,12 +137,13 @@ class AdminMasterUserIndex extends Component
         $this->type_incentive_nurse = 'rupiah';
         $this->type_incentive_pharmacy = 'rupiah';
         $this->type_incentive_cashier = 'rupiah';
+        $this->provinces = $this->getProvinceTrait();
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
     public function closeModal()
     {
-        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active','sip_number','specialization','doctor_type','type','incentive_doctor','incentive_pharmacy','incentive_nurse','incentive_cashier','type_incentive_doctor','type_incentive_nurse','type_incentive_pharmacy','type_incentive_cashier','price_doctor','role_name']);
+        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active','sip_number','specialization','doctor_type','type','incentive_doctor','incentive_pharmacy','incentive_nurse','incentive_cashier','type_incentive_doctor','type_incentive_nurse','type_incentive_pharmacy','type_incentive_cashier','price_doctor','role_name','province_code','city_code','district_code','sub_district_code','provinces','cities','districts','subDistricts','rt_code','rw_code']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -163,6 +180,24 @@ class AdminMasterUserIndex extends Component
         }
     }
 
+    public function updatedProvinceCode()
+    {
+        $this->cities = $this->getCityTrait($this->province_code);
+        $this->reset(['city_code', 'district_code', 'sub_district_code']);
+    }
+
+    public function updatedCityCode()
+    {
+        $this->districts = $this->getDistrictTrait($this->city_code);
+        $this->reset(['district_code', 'sub_district_code']);
+    }
+
+    public function updatedDistrictCode()
+    {
+        $this->subDistricts = $this->getSubDistrictTrait($this->district_code);
+        $this->reset('sub_district_code');
+    }
+
     public function edit($id)
     {
         $user = User::findOrFail($id);
@@ -189,9 +224,18 @@ class AdminMasterUserIndex extends Component
             $this->identity_card = $user->userDetail->identity_card;
             $this->blood_group = $user->userDetail->blood_group;
             $this->administrative_gender = $user->userDetail->administrative_gender;
-            $this->birth_date = $user->userDetail->birth_date;
+            $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
             $this->deceased_date = $user->userDetail->deceased_date;
             $this->marital_status = $user->userDetail->marital_status;
+            $this->province_code = $user->userDetail->province_code;
+            $this->updatedProvinceCode();
+            $this->city_code = $user->userDetail->city_code;
+            $this->updatedCityCode();
+            $this->district_code = $user->userDetail->district_code;
+            $this->updatedDistrictCode();
+            $this->sub_district_code = $user->userDetail->sub_district_code;
+            $this->rt_code = $user->userDetail->rt;
+            $this->rw_code = $user->userDetail->rw;
             $this->is_head =
                 $user
                     ->companyRoles()
@@ -333,7 +377,11 @@ class AdminMasterUserIndex extends Component
             'identity_card' => 'nullable|string|max:20',
             'blood_group' => 'nullable|string|max:10',
             'administrative_gender' => 'required',
-            'birth_date' => 'nullable|date',
+            'birth_date' => 'required|date',
+            'province_code' => 'required',
+            'city_code' => 'required',
+            'district_code' => 'required',
+            'sub_district_code' => 'required',
             'deceased_date' => 'nullable|date',
             'marital_status' => 'nullable',
             'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
@@ -488,7 +536,7 @@ class AdminMasterUserIndex extends Component
             'email' => $this->email,
             'password' => $password,
             'profile' => $this->profile ? $this->profile->store('profiles', 'public') : $user->profile,
-            'phone' => $this->phone,
+            'phone' => trim($this->phone),
             'company_id' => $companyId,
             'type_user' => 'employee',
         ]);
@@ -511,7 +559,7 @@ class AdminMasterUserIndex extends Component
             'email' => $this->email,
             'password' => Hash::make($this->password),
             'profile' => $this->profile ? $this->profile->store('profiles', 'public') : null,
-            'phone' => $this->phone,
+            'phone' => trim($this->phone),
             'company_id' => $companyId,
             'type_user' => 'employee',
         ]);
@@ -536,6 +584,12 @@ class AdminMasterUserIndex extends Component
                 'specialization' => $this->specialization,
                 'doctor_type' => $this->doctor_type,
                 'type' => $this->type ?? 'in',
+                'province_code' => $this->province_code,
+                'city_code' => $this->city_code,
+                'district_code' => $this->district_code,
+                'sub_district_code' => $this->sub_district_code,
+                'rt' => $this->rt_code,
+                'rw' => $this->rw_code,
             ],
         );
     }
@@ -679,7 +733,7 @@ class AdminMasterUserIndex extends Component
 
     public function render()
     {
-        $user = User::companyChoice(Auth::user()->company_id)
+        $user = User::companyWithoutRolePasienAndDokter(Auth::user()->company_id)
             ->search($this->search)
             ->where('type_user', 'employee')
             ->orderBy('name', 'asc');

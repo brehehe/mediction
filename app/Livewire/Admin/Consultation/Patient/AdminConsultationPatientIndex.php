@@ -63,6 +63,8 @@ class AdminConsultationPatientIndex extends Component
     public $city_code;
     public $district_code;
     public $sub_district_code;
+    public $rt_code;
+    public $rw_code;
 
     // Konsultasi
     public $doctor_id;
@@ -81,6 +83,7 @@ class AdminConsultationPatientIndex extends Component
     public $cities = [];
     public $districts = [];
     public $subDistricts = [];
+
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
     // ];
@@ -166,6 +169,8 @@ class AdminConsultationPatientIndex extends Component
             'sub_district_code',
             'user_id',
             'user_detail',
+            'rt_code',
+            'rw_code',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -605,6 +610,8 @@ class AdminConsultationPatientIndex extends Component
             'city_code' => $this->city_code,
             'district_code' => $this->district_code,
             'sub_district_code' => $this->sub_district_code,
+            'rt' => $this->rt_code,
+            'rw' => $this->rw_code,
             'updated_at' => now()
         ];
 
