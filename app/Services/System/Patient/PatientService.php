@@ -19,149 +19,145 @@ class PatientService
 
     public function updateOrCreatePatient($request)
     {
-        DB::beginTransaction();
-            $patient = Patient::updateOrCreate(
-                [
-                    'id' => $request['id'] ?? null
-                ],
-                [
-                    'ihs_number'         => $request['ihs_number'] ?? null,
-                    'blood_group'        => $request['blood_group'] ?? null,
-                    'name'               => $request['name'] ?? null,
-                    'birth_date'         => $request['birth_date'] ?? null,
-                    'gender'             => $request['gender'] ?? null,
-                    'deceased_date'      => $request['deceased_date'] ?? null,
-                    'identity_card'      => isset($request['identity_card']) ? $this->encrypted($request['identity_card']) : null,
-                    'passport_number'    => isset($request['passport_number']) ? $this->encrypted($request['passport_number']) : null,
-                    'family_card_number' => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
-                    'marital_status'     => $request['marital_status'] ?? 'U',
-                    'status'             => $request['status'] ?? null,
+        $patient = Patient::updateOrCreate(
+            [
+                'id' => $request['id'] ?? null
+            ],
+            [
+                'ihs_number'         => $request['ihs_number'] ?? null,
+                'blood_group'        => $request['blood_group'] ?? null,
+                'name'               => $request['name'] ?? null,
+                'birth_date'         => $request['birth_date'] ?? null,
+                'gender'             => $request['gender'] ?? null,
+                'deceased_date'      => $request['deceased_date'] ?? null,
+                'identity_card'      => isset($request['identity_card']) ? $this->encrypted($request['identity_card']) : null,
+                'passport_number'    => isset($request['passport_number']) ? $this->encrypted($request['passport_number']) : null,
+                'family_card_number' => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
+                'marital_status'     => $request['marital_status'] ?? 'U',
+                'status'             => $request['status'] ?? null,
 
-                    'phone' => $request['phone'] ?? null,
-                    'email' => $request['email'] ?? null,
-                ]
-            );
+                'phone' => $request['phone'] ?? null,
+                'email' => $request['email'] ?? null,
+            ]
+        );
 
-            $patient->patientCompany()->updateOrCreate(
-                [
-                    'patient_id' => $patient?->id,
-                    'company_id' => $request['company_id'] ?? nullValue()
-                ]
-            );
+        $patient->patientCompany()->updateOrCreate(
+            [
+                'patient_id' => $patient?->id,
+                'company_id' => $request['company_id'] ?? nullValue()
+            ]
+        );
 
 
-            $patient->patientDetail()->updateOrCreate(
-                [
-                    'patient_id' => $patient?->id
-                ],
-                [
-                    'province_code'     => $request['patient_detail']['province']['code'] ?? null,
-                    'city_code'         => $request['patient_detail']['city']['code'] ?? null,
-                    'district_code'     => $request['patient_detail']['district']['code'] ?? null,
-                    'sub_district_code' => $request['patient_detail']['sub_district']['code'] ?? null,
-                    'address'           => $request['patient_detail']['address'] ?? null,
-                    'postal_code'       => $request['patient_detail']['postal_code'] ?? null,
-                    'country'           => $request['patient_detail']['country'] ?? 'ID',
-                    'rt'                => $request['patient_detail']['rt'] ?? null,
-                    'rw'                => $request['patient_detail']['rw'] ?? null,
-                    'longitude'         => $request['patient_detail']['longitude'] ?? 0,
-                    'latitude'          => $request['patient_detail']['latitude'] ?? 0,
-                    'altitude'          => $request['patient_detail']['altitude'] ?? 0,
-                ]
-            );
+        $patient->patientDetail()->updateOrCreate(
+            [
+                'patient_id' => $patient?->id
+            ],
+            [
+                'province_code'     => $request['patient_detail']['province']['code'] ?? null,
+                'city_code'         => $request['patient_detail']['city']['code'] ?? null,
+                'district_code'     => $request['patient_detail']['district']['code'] ?? null,
+                'sub_district_code' => $request['patient_detail']['sub_district']['code'] ?? null,
+                'address'           => $request['patient_detail']['address'] ?? null,
+                'postal_code'       => $request['patient_detail']['postal_code'] ?? null,
+                'country'           => $request['patient_detail']['country'] ?? 'ID',
+                'rt'                => $request['patient_detail']['rt'] ?? null,
+                'rw'                => $request['patient_detail']['rw'] ?? null,
+                'longitude'         => $request['patient_detail']['longitude'] ?? 0,
+                'latitude'          => $request['patient_detail']['latitude'] ?? 0,
+                'altitude'          => $request['patient_detail']['altitude'] ?? 0,
+            ]
+        );
 
-            $patient->patientContactRelationship()->updateOrCreate(
-                [
-                    'patient_id' => $patient?->id
-                ],
-                [
-                    'name'                     => $request['contact_relationship']['name'] ?? null,
-                    'relationship_coding_code' => $request['contact_relationship']['code'] ?? null,
-                    'phone'                    => $request['contact_relationship']['phone'] ?? null,
-                    'email'                    => $request['contact_relationship']['email'] ?? null,
-                ]
-            );
-        DB::commit();
+        $patient->patientContactRelationship()->updateOrCreate(
+            [
+                'patient_id' => $patient?->id
+            ],
+            [
+                'name'                     => $request['contact_relationship']['name'] ?? null,
+                'relationship_coding_code' => $request['contact_relationship']['code'] ?? null,
+                'phone'                    => $request['contact_relationship']['phone'] ?? null,
+                'email'                    => $request['contact_relationship']['email'] ?? null,
+            ]
+        );
 
         return $patient;
     }
 
     public function updateOrCreateOHPatient($patient, $request = [])
     {
-        DB::beginTransaction();
-            $OHPatient = $patient->OHPatient()->updateOrCreate(
+        $OHPatient = $patient->OHPatient()->updateOrCreate(
+            [
+                'patient_id' => $patient?->id
+            ],
+            [
+                'id_patient'                 => $request['id_patient'] ?? null,
+                'name_text'                  => $patient?->name,
+                'gender'                     => $patient?->gender,
+                'birth_date'                 => $patient?->birth_date,
+                'deceased_date'              => $patient?->deceased_date,
+                'deceased_boolean'           => $patient?->deceased_date ? true : false,
+                'active'                     => $patient?->status != 'active' ? true : false,
+                'marital_status_coding_code' => $patient?->marital_status,
+            ]
+        );
+
+        foreach ($this->getIdentifier() ?? [] as $key => $identifier) {
+            if ($patient?->$key == null) continue;
+            $OHPatient->OHPatientIdentifiers()->updateOrCreate(
                 [
-                    'patient_id' => $patient?->id
+                    'system' => $identifier
                 ],
                 [
-                    'id_patient'                 => $request['id_patient'] ?? null,
-                    'name_text'                  => $patient?->name,
-                    'gender'                     => $patient?->gender,
-                    'birth_date'                 => $patient?->birth_date,
-                    'deceased_date'              => $patient?->deceased_date,
-                    'deceased_boolean'           => $patient?->deceased_date ? true : false,
-                    'active'                     => $patient?->status != 'active' ? true : false,
-                    'marital_status_coding_code' => $patient?->marital_status,
+                    'value' => $patient?->$key
                 ]
             );
+        }
 
-            foreach ($this->getIdentifier() ?? [] as $key => $identifier) {
-                if ($patient?->$key == null) continue;
-                $OHPatient->OHPatientIdentifiers()->updateOrCreate(
-                    [
-                        'system' => $identifier
-                    ],
-                    [
-                        'value' => $patient?->$key
-                    ]
-                );
-            }
+        $OHPatientAddress = $OHPatient->OHPatientAddress()->updateOrCreate(
+            [
+                'one_health_patient_id' => $OHPatient?->id
+            ],
+            [
+                'use'         => $request['organization_address']['use'] ?? 'work',
+                'line'        => $request['organization_address']['line'] ?? $patient?->patientDetail?->address,
+                'city'        => $request['organization_address']['city'] ?? $patient?->patientDetail?->city,
+                'postal_code' => $request['organization_address']['postal_code'] ?? $patient?->patientDetail?->postal_code,
+                'country'     => $request['organization_address']['country'] ?? $patient?->patientDetail?->country,
+            ]
+        );
 
-            $OHPatientAddress = $OHPatient->OHPatientAddress()->updateOrCreate(
+        foreach ($this->getAddressExtension() ?? [] as $key => $extention) {
+            $OHPatientAddress->extensions()->updateOrCreate(
                 [
-                    'one_health_patient_id' => $OHPatient?->id
+                    'url' => $extention
                 ],
                 [
-                    'use'         => $request['organization_address']['use'] ?? 'work',
-                    'line'        => $request['organization_address']['line'] ?? $patient?->patientDetail?->address,
-                    'city'        => $request['organization_address']['city'] ?? $patient?->patientDetail?->city,
-                    'postal_code' => $request['organization_address']['postal_code'] ?? $patient?->patientDetail?->postal_code,
-                    'country'     => $request['organization_address']['country'] ?? $patient?->patientDetail?->country,
+                    'value_code' => $patient?->patientDetail?->$key
                 ]
             );
+        }
 
-            foreach ($this->getAddressExtension() ?? [] as $key => $extention) {
-                $OHPatientAddress->extensions()->updateOrCreate(
-                    [
-                        'url' => $extention
-                    ],
-                    [
-                        'value_code' => $patient?->patientDetail?->$key
-                    ]
-                );
-            }
+        $OHPatientContactRelationship = $OHPatient->OHPatientContactRelationship()->updateOrCreate(
+            [
+                'one_health_patient_id' => $OHPatient?->id
+            ],
+            [
+                'name_text'                => $patient?->patientContactRelationship?->name,
+                'relationship_coding_code' => $patient?->patientContactRelationship?->relationship_coding_code,
+            ]
+        );
 
-            $OHPatientContactRelationship = $OHPatient->OHPatientContactRelationship()->updateOrCreate(
+        foreach ($this->getContactTelecom() ?? [] as $key => $telecom) {
+            $OHPatientContactRelationship->contactTelecoms()->updateOrCreate(
                 [
-                    'one_health_patient_id' => $OHPatient?->id
+                    'system' => $telecom
                 ],
                 [
-                    'name_text'                => $patient?->patientContactRelationship?->name,
-                    'relationship_coding_code' => $patient?->patientContactRelationship?->relationship_coding_code,
+                    'value' => $patient?->patientContactRelationship?->$telecom
                 ]
             );
-
-            foreach ($this->getContactTelecom() ?? [] as $key => $telecom) {
-                $OHPatientContactRelationship->contactTelecoms()->updateOrCreate(
-                    [
-                        'system' => $telecom
-                    ],
-                    [
-                        'value' => $patient?->patientContactRelationship?->$telecom
-                    ]
-                );
-            }
-        DB::commit();
+        }
 
         return $OHPatient;
     }

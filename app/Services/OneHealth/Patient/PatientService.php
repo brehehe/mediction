@@ -139,7 +139,7 @@ class PatientService
             ]);
         });
 
-        Log::info('Successfully PatientService->postPatient', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully PatientService->postPatient', $responseBody);
 
         return $responseBody;
     }
@@ -217,7 +217,7 @@ class PatientService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully PatientService->getPatient', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully PatientService->getPatient', $responseBody);
 
         $response = [
             'success' => true,

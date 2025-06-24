@@ -63,16 +63,15 @@ class EncounterService
         if (!$OHEncounter?->period_end) {
             unset($request['period']['end']);
         }
-        // dd($request);
 
         if ($OHEncounter?->id_encounter) {
             $request['id'] = $OHEncounter?->id_encounter;
 
-            // Log::info('Request OneHealth_EncounterService->putPutEncounter', $request);
+            if (config('app.name') != 'production') Log::info('Request OneHealth_EncounterService->putPutEncounter', $request);
 
             return $this->putEncounter($OHEncounter, $request);
         } else {
-            // Log::info('Request OneHealth_EncounterService->postPutEncounter', $request);
+            if (config('app.name') != 'production') Log::info('Request OneHealth_EncounterService->postPutEncounter', $request);
 
             return $this->postEncounter($OHEncounter, $request);
         }
@@ -107,7 +106,7 @@ class EncounterService
             'id_encounter' => isset($responseBody['id']) ? $responseBody['id'] : null
         ]);
 
-        Log::info('Successfully OneHealth_EncounterService->postEncounter', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_EncounterService->postEncounter', $responseBody);
 
         return $responseBody;
     }
@@ -135,7 +134,7 @@ class EncounterService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneHealth_EncounterService->putEncounter', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_EncounterService->putEncounter', $responseBody);
 
         return $responseBody;
     }

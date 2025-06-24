@@ -52,7 +52,7 @@ class PractitiontService
             throw new Exception($message, 500);
         }
 
-        Log::info('Successfully OneHealthPractitiontService->getPractitiont', $responseBody);
+        if (config('app.name') != 'production') Log::info('Successfully OneHealthPractitiontService->getPractitiont', $responseBody);
 
         $response = [
             'success' => true,
