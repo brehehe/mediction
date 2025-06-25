@@ -85,6 +85,28 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     Route::group(['namespace' => 'Report', 'prefix' => 'report'], function () {
         Route::get('/incentive', 'Incentive\AdminReportIncentiveIndex')->name('user.report.incentive');
+        Route::get('/stock', 'Stock\AdminReportStockIndex')->name('user.report.stock');
+        Route::get('/in-stock', 'StockIn\AdminReportStockInIndex')->name('user.report.in-stock');
+        Route::get('/out-stock', 'StockOut\AdminReportStockOutIndex')->name('user.report.out-stock');
+        Route::get('/return-purchase', 'ReturPurchase\AdminReportReturnPurchaseIndex')->name('user.report.purchase.return');
+        Route::get('/purchase', 'Purchase\AdminReportPurchaseIndex')->name('user.report.purchase');
+        Route::get('/purchase/detail', 'Purchase\Detail\AdminReportPurchaseDetailIndex')->name('user.report.purchase.detail');
+        Route::get('/product-purchase','PurchaseProduct\AdminReportPurchaseProductIndex')->name('user.report.product.purchase');
+        Route::get('/goods-come', 'GoodsCome\AdminReportGoodsComeIndex')->name('user.report.goods-come');
+        Route::get('/goods-come/detail', 'GoodsCome\Detail\AdminReportGoodsComeDetailIndex')->name('user.report.goods-come.detail');
+        Route::get('/sale','Sale\AdminReportSaleIndex')->name('user.report.sale');
+        Route::get('/sale/detail', 'Sale\Detail\AdminReportSaleDetailIndex')->name('user.report.sale.detail');
+        Route::get('/product-sale', 'SaleProduct\AdminReportSaleProductIndex')->name('user.report.sale.product-sale');
+        Route::get('/payment', 'Payment\AdminReportPaymentIndex')->name('user.report.payment');
+        Route::get('/profit-loss', 'ProfitLoss\AdminReportProfitLossIndex')->name('user.report.profit.loss');
+        Route::get('/dead-stock', 'DeadStock\AdminReportDeadStockIndex')->name('user.report.dead-stock');
+        Route::get('/opname-stock', 'StockOpname\AdminReportStockOpnameIndex')->name('user.report.opname-stock');
+        Route::get('/opname-stock/detail', 'StockOpname\Detail\AdminReportStockOpnameDetailIndex')->name('user.report.opname-stock.detail');
+        Route::get('/product-stock-opname', 'StockOpnameProduct\AdminReportStockOpnameProductIndex')->name('user.report.product-stock-opname');
+        // Route::get('/sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.report.sale.detail');
+        // Route::get('/product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.report.product.sale');
+        // Route::get('/payment', 'ReportPayment\AdminSaleReportPaymentIndex')->name('user.report.payment');
+        // Route::get('/profit-loss', 'ReportProfitLoss\AdminSaleReportProfitLossIndex')->name('user.report.profit.loss');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {

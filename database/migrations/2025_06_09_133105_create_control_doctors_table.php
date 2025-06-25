@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('control_doctors', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
-            $table->foreignUuid('poly_id')->nullable();
+            $table->foreignUuid('location_id')->nullable();
             $table->string('day');
             $table->time('start_time');
             $table->time('end_time');

@@ -51,7 +51,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Poli</label>
-                <p class="mt-1 text-orange-600 font-medium">{{ $transaction->poly->name ?? '-' }}</p>
+                <p class="mt-1 text-orange-600 font-medium">{{ $transaction->location->name ?? '-' }}</p>
             </div>
         </div>
     </div>

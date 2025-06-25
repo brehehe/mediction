@@ -61,7 +61,6 @@ trait AuthenticateTrait
             Log::error("Ada kesalahan saat Access Token", $error);
             return null;
         }
-
         return $responseBody['access_token'];
     }
 }

@@ -46,10 +46,12 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Nomer Rekam Medis</th>
+                        <th>Identity Card</th>
                         <th>Nama</th>
+                        <th>Alamat</th>
                         {{-- <th>Role</th> --}}
-                        <th>Username</th>
-                        {{-- <th>Email</th> --}}
+                        {{-- <th>Username</th> --}}
+                        <th>Email</th>
                         {{-- <th>Username</th> --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -59,7 +61,15 @@
                         <tr>
                             <td class="center">{{ $patients->firstItem() + $index }}</td>
                             <td>{{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}</td>
+                            <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
+                            <td>{{ $patient->userDetail->address ?? '-' }}</td>
+                            {{-- <td>
+                                @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first())
+                                    {{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @else
+                                    Tidak Ada Role
+                                @endif
                             {{-- <td>
                                 @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)
                                     {{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
@@ -67,8 +77,8 @@
                                     Tidak Ada Role
                                 @endif
                             </td> --}}
-                            <td>{{ $patient->username ?? '-' }}</td>
-                            {{-- <td>{{ $patient->email ?? '-' }}</td> --}}
+                            {{-- <td>{{ $patient->username ?? '-' }}</td> --}}
+                            <td>{{ $patient->email ?? '-' }}</td>
                             {{-- <td>{{ $patient->phone ?? '-' }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">

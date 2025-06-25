@@ -125,6 +125,7 @@ class PatientService
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
+            Log::info('Unauthorized access to OneHealth API, refreshing access token.', [$OHOrganization?->company]);
             $company = Company::find($OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')

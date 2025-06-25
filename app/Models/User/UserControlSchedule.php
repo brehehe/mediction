@@ -3,6 +3,7 @@
 namespace App\Models\User;
 
 use App\Models\Company\Company;
+use App\Models\Location\Location;
 use App\Models\Poly\Poly;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
@@ -34,9 +35,14 @@ class UserControlSchedule extends Model
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
-    public function poly()
+    // public function poly()
+    // {
+    //     return $this->belongsTo(Poly::class, 'poly_id');
+    // }
+
+    public function location()
     {
-        return $this->belongsTo(Poly::class, 'poly_id');
+        return $this->belongsTo(Location::class, 'location_id');
     }
 
     protected static function boot()

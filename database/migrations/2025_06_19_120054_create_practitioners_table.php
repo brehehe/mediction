@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('practitioners', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('user_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

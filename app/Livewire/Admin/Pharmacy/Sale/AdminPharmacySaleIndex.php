@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Pharmacy\Sale;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Doctor\Doctor;
+use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Poly\Poly;
 use App\Models\Transaction\Transaction;
@@ -241,17 +242,17 @@ class AdminPharmacySaleIndex extends Component
 
             Session::put('transaction_id', $transaction->id);
 
-            $poly = Poly::where('name','Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
+            $location = Location::where('name','Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
 
-            $polyCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $poly->name))));
-            $todayCount = Transaction::where('poly_id', $poly->id)
+            $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
+            $todayCount = Transaction::where('location_id', $location->id)
                     ->whereDate('date', Carbon::now())
                     ->count() + 1;
 
-            $codeConsultation = $polyCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+            $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
 
-            $transaction->poly_id = $poly->id;
-            $transaction->poly_name = $poly->name;
+            $transaction->location_id = $location->id;
+            $transaction->location_name = $location->name;
             $transaction->code_consultation = $codeConsultation;
 
             $transaction->patient_name = $user ? $user->name : $this->patient_name;

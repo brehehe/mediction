@@ -3,6 +3,7 @@
 namespace App\Models\User;
 
 use App\Models\Company\Company;
+use App\Models\Location\Location;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,11 @@ class ControlDoctor extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class, 'location_id');
     }
 
     protected static function boot()

@@ -17,8 +17,8 @@ return new class extends Migration
             $table->string('code_consultation')->nullable();
             $table->foreignUuid('doctor_id')->nullable();
             $table->string('doctor_name')->nullable();
-            $table->foreignUuid('poly_id')->nullable();
-            $table->string('poly_name')->nullable();
+            $table->foreignUuid('location_id')->nullable();
+            $table->string('location_name')->nullable();
             $table->date('date')->nullable();
             $table->string('day')->nullable();
             $table->foreignUuid('control_doctor_id')->nullable();

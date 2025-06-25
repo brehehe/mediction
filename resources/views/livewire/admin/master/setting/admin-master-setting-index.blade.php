@@ -188,8 +188,11 @@
                                 @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Kode Pos</label>
+                                <label class="block text-sm font-medium text-gray-700">Kode Pos <span class="text-red-600">*</span></label>
                                 <input type="text" wire:model="postal_code" placeholder="Contoh: 40123" class="mt-1 form-control" />
+                                @error('postal_code')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700">Alamat</label>
@@ -267,10 +270,8 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            @elseif ($currentTab === 'satu-sehat')
-                {{-- Informasi Tambahan --}}
-                <div class="p-6 bg-white shadow rounded-lg">
+
+                      <div class="p-6 bg-white shadow rounded-lg">
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Organization ID <span class="text-red-600">*</span></label>
                         <input type="text" wire:model="organization_id" placeholder="Masukan Organization ID dari Satu Sehat" class="mt-1 form-control" />
@@ -293,7 +294,7 @@
                         @enderror
                     </div>
                 </div>
-            @elseif ($currentTab === 'layanan')
+           @elseif ($currentTab === 'layanan')
                 <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
                     <div class="table-container">
                         <table class="table">

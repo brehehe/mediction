@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('description')->comment('Berisi data deskripsi lokasi dengan tipe data string.');
             $table->string('mode')->default('instance')->comment('Berisi data mode lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationMode.');
             $table->string('physical_type')->default('ro')->comment('Berisi satu atau lebih daftar data mengenai informasi terkait tipe fisik lokasi dengan tipe data Coding.');
+            $table->string('slug');
+            $table->string('image')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

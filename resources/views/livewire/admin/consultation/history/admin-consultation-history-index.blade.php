@@ -56,22 +56,29 @@
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
                             <td>{{ $transaction->doctor->name ?? '-' }}</td>
-                            <td>{{ $transaction->poly_name ?? '-' }}</td>
-                            <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->format('d F Y') : '-' }}</td>
+                            <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
-                                @if ($transaction->status == 'cancelled')
+    {{
+        $transaction->date
+            ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y')
+            : '-'
+    }}
+</td>
+
+                            <td>
+                                @if ($transaction->status == 'canceled')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                                         Dibatalkan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                         Selesai
                                     </span>
                                 @endif
                             </td>
                             <td class="center">
                                 <div class="flex items-center">
-                                    @if ($transaction->status == 'cancelled')
+                                    @if ($transaction->status == 'canceled')
                                           <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="confirmDetail('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>

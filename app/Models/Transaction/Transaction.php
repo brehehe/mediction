@@ -4,6 +4,7 @@ namespace App\Models\Transaction;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Location\Location;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
 use App\Models\Poly\Poly;
@@ -65,8 +66,12 @@ class Transaction extends Model
         return $this->belongsTo(ControlDoctor::class,'control_doctor_id');
     }
 
-    public function poly() {
-        return $this->belongsTo(Poly::class,'poly_id');
+    // public function poly() {
+    //     return $this->belongsTo(Poly::class,'poly_id');
+    // }
+
+    public function location() {
+        return $this->belongsTo(Location::class,'location_id');
     }
 
     public function scopeSearch($query, $search)

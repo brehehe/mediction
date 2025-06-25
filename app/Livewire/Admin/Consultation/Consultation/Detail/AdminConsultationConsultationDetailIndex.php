@@ -6,6 +6,7 @@ use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Icd\Icd10;
 use App\Models\Icd\Icd9;
+use App\Models\Location\Location;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Poly\Poly;
 use App\Models\Product\Product;
@@ -40,6 +41,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
+use Notification;
 
 class AdminConsultationConsultationDetailIndex extends Component
 {
@@ -82,7 +84,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transaction_recipe_id;
 
     // Jadwal Kontrol
-    public $date, $description_control, $doctor_id, $poly_id;
+    public $date, $description_control, $doctor_id, $location_id;
 
     // Rujukan
     public $hospital_name, $doctor_name, $description_refer, $date_refer;
@@ -90,7 +92,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     // Array
     public $medicine_types = [],
         $supporting_products = [],
-        $polys = [],
+        $locations = [],
         $doctors = [],
         $product_types = [];
 
@@ -177,7 +179,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $this->reset(['remaining_queue']);
         $this->remaining_queue = Transaction::select('id')
-            ->where([['doctor_id', '=', $this->transaction->doctor_id], ['poly_id', '=', $this->transaction->poly_id], ['control_doctor_id', '=', $this->transaction->control_doctor_id], ['id', '!=', $this->transaction_id]])
+            ->where([['doctor_id', '=', $this->transaction->doctor_id], ['location_id', '=', $this->transaction->location_id], ['control_doctor_id', '=', $this->transaction->control_doctor_id], ['id', '!=', $this->transaction_id]])
             ->whereIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call'])
             ->whereDate('date', $this->transaction->date)
             ->count();
@@ -204,7 +206,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             } elseif ($tab == 'rujukan') {
                 $this->detailReference();
             } else {
-                $this->reset(['transaction_actions', 'subjective', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'poly_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'polys', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name']);
+                $this->reset(['transaction_actions', 'subjective', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name']);
             }
         } else {
             $this->tab = 'diagnosa';
@@ -243,8 +245,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function getPolys()
     {
-        $this->reset(['polys']);
-        $this->polys = Poly::select('id', 'name')
+        $this->reset(['locations']);
+        $this->locations = Location::select('id', 'name')
             ->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
@@ -305,7 +307,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'plan' => empty($this->plan) ? null : $this->plan,
                 ],
             );
-        } elseif ($propertyName === 'date' || $propertyName === 'description_control' || $propertyName === 'doctor_id' || $propertyName === 'poly_id') {
+        } elseif ($propertyName === 'date' || $propertyName === 'description_control' || $propertyName === 'doctor_id' || $propertyName === 'location_id') {
             UserControlSchedule::updateOrCreate(
                 [
                     'transaction_id' => $this->transaction_id,
@@ -315,7 +317,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'date' => empty($this->date) ? null : $this->date, // Fix di sini
                     'description' => empty($this->description_control) ? null : $this->description_control,
                     'doctor_id' => empty($this->doctor_id) ? null : $this->doctor_id,
-                    'poly_id' => empty($this->poly_id) ? null : $this->poly_id,
+                    'location_id' => empty($this->location_id) ? null : $this->location_id,
                 ],
             );
         } elseif ($propertyName === 'hospital_name' || $propertyName === 'doctor_name' || $propertyName === 'description_refer' || $propertyName === 'date_refer') {
@@ -605,12 +607,12 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->date = $schedule->date;
             $this->description_control = $schedule->description;
             $this->doctor_id = $schedule->doctor_id;
-            $this->poly_id = $schedule->poly_id;
+            $this->location_id = $schedule->location_id;
         } else {
             $this->date = null;
             $this->description_control = '';
             $this->doctor_id = null;
-            $this->poly_id = null;
+            $this->location_id = null;
         }
     }
 
@@ -1215,7 +1217,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             [
                 'date' => 'Tanggal',
                 'doctor_id' => 'Dokter',
-                'poly_id' => 'Poliklinik',
+                'location_id' => 'Poliklinik',
                 'description_control' => 'Deskripsi Kontrol',
             ],
             'jadwal-kontrol',
@@ -1370,8 +1372,21 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             if ($transaction->transactionRecipes()->count() <= 0) {
                 $transaction->update(['status' => 'process']);
+
+                // Notification::create([
+                //     'user_id' => $transaction->patient_id,
+                //     'title' => 'Transaksi Baru',
+                //     'description' => 'Anda memiliki transaksi baru.',
+                //     'url' => route('user.sale.pos'),
+                // ]);
             } else {
                 $transaction->update(['status' => 'pharmacy']);
+                // Notification::create([
+                //     'user_id' => $transaction->patient_id,
+                //     'title' => 'Resep Baru',
+                //     'description' => 'Anda memiliki resep baru.',
+                //     'url' => route('user.sale.pos'),
+                // ]);
             }
 
             DB::commit();

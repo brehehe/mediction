@@ -23,12 +23,49 @@
                 @enderror
             </div>
             <div class="mb-4">
-                <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
                 <textarea id="description" wire:model.defer="description" placeholder="Masukkan deskripsi poli" class="mt-1 form-control"></textarea>
                 @error('description')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
+            <div class="mb-4">
+                <label for="status" class="block text-sm font-medium text-gray-700">Status <span class="text-red-600">*</span></label>
+                <select id="status" wire:model.defer="status" class="mt-1 form-control">
+                    <option value="">Pilih Status</option>
+                    @foreach ($getStatuss as $getStatus)
+                        <option value="{{ $getStatus['code'] }}">{{ $getStatus['display'] }}</option>
+                    @endforeach
+                </select>
+                @error('status')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="mode" class="block text-sm font-medium text-gray-700">Mode <span class="text-red-600">*</span></label>
+                <select id="mode" wire:model.defer="mode" class="mt-1 form-control">
+                    <option value="">Pilih Mode</option>
+                    @foreach ($getModes as $getMode)
+                        <option value="{{ $getMode['code'] }}">{{ $getMode['display'] }}</option>
+                    @endforeach
+                </select>
+                @error('mode')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="physical_type" class="block text-sm font-medium text-gray-700">Physical Test <span class="text-red-600">*</span></label>
+                <select id="physical_type" wire:model.defer="physical_type" class="mt-1 form-control">
+                    <option value="">Pilih Physical Test</option>
+                    @foreach ($getPhysicalTypes as $getPhysicalType)
+                        <option value="{{ $getPhysicalType['code'] }}">{{ $getPhysicalType['display'] }}</option>
+                    @endforeach
+                </select>
+                @error('physical_type')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="{{ $image || $image_old ? null : 'md:col-span-2' }}">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Logo Poli </label>
