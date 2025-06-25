@@ -112,7 +112,7 @@ class PractitiontService
             'gender'           => $OHPractitiont?->gender,
             'birth_date'       => $OHPractitiont?->birth_date?->format('Y-m-d'),
             'name'             => $OHPractitiont?->name_text,
-            'practitionaer_id' => $OHPractitiont?->practitioner?->id,
+            'practitioner_id' => $OHPractitiont?->practitioner?->id,
             'address'          => [
                 'city_name'     => $OHPractitiont?->OHPractitiontAddress?->city,
                 'address'       => $OHPractitiont?->OHPractitiontAddress?->line,
