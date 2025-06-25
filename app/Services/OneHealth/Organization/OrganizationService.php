@@ -4,6 +4,7 @@ namespace App\Services\OneHealth\Organization;
 
 use Exception;
 use App\Models\Company\Company;
+use App\Models\Company\OneHealth\OneHealthOrganization;
 use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
@@ -27,7 +28,7 @@ class OrganizationService
     //POST PUT
     public function postPutOrganization($OHOrganization)
     {
-        $OHOrganization->refresh();
+        $OHOrganization = OneHealthOrganization::find($OHOrganization?->id);
 
         $one_health = $this->getOneHealth($OHOrganization?->company);
 

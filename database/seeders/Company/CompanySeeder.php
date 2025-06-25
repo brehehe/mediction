@@ -21,6 +21,7 @@ use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use App\Services\System\Organization\OrganizationService as System_OrganizationService;
 use Str;
 
 class CompanySeeder extends Seeder
@@ -146,102 +147,6 @@ class CompanySeeder extends Seeder
                         'name' => 'Instalasi Farmasi',
                     ]
                 ],
-            ],
-            [
-                'code'    => '2P5mpn',                                                     // Str::random(6)
-                'name'    => 'PRAKTIK SWASTA MANDIRI drg Pradipto Natryo Nugroho,Sp.KG',
-                'email'   => 'pradiptopradipto31@gmail.com',
-                'phone'   => '031123456',
-                'service_id' => $serviceMonth->id,
-                'website' => null,
-
-                'address'      => "Jl. Raya Jemursari No.240A, Surabaya",
-                'province'     => 35,
-                'city'         => 3515,
-                'district'     => 351508,
-                'sub_district' => 3515081005,
-                'postal_code'  => null,
-                'country'      => 'Indonesia',
-
-                'pic_name'     => 'Pradipto Natryo Nugroho,Sp.KG',
-                'pic_position' => 'CEO',
-                'pic_email'    => "pradiptopradipto31@gmail.com",
-                'pic_phone'    => '031123456',
-
-                'is_active'   => true,
-                'is_central'  => true,
-                'is_main'     => true,
-                'is_lifetime' => true,
-                'expires_at'  => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
-
-                'roles'  => ['Medis', 'Pasien'],
-                'one_health' => [
-                    'organization_id' => config('app.one_health.organization_id'),
-                    'client_id'       => config('app.one_health.client_id'),
-                    'client_secret'   => config('app.one_health.client_secret'),
-                ],
-
-                'company_detail' => [
-                    'one_health_code'   => '1004946874',
-                    'facility_code'     => '35780100662',
-                    'organization_id'   => '100494687',
-                    'longitude'         => '112.75353',
-                    'latitude'          => '-7.31622',
-                    'province_code'     => 35,
-                    'city_code'         => 3515,
-                    'district_code'     => 351508,
-                    'sub_district_code' => 3515081005,
-                    'postal_code'       => null,
-                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
-                    'country'           => 'ID',
-                    'rt'                => 001,
-                    'rw'                => 002,
-                ],
-
-                'branch' => 'Pusat',
-                'medicine_types' => [
-                    [
-                        'name' => 'Paten',
-                        'service_price' => 1000,
-                        'is_single' => true,
-                    ],
-                    [
-                        'name' => 'Puyer',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Capsule',
-                        'service_price' => 500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Syrup',
-                        'service_price' => 2000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Cream',
-                        'service_price' => 1500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Mix',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                ],
-                 'payment_methods' => [
-                    'Tunai',
-                ],
-                'poly' => [
-                    [
-                        'name' => 'Poli Umum',
-                    ],
-                    [
-                        'name' => 'Instalasi Farmasi',
-                    ]
-                ],
             ]
         ];
 
@@ -252,14 +157,6 @@ class CompanySeeder extends Seeder
                 'email'   => $company_data['email'],
                 'phone'   => $company_data['phone'],
                 'website' => $company_data['website'],
-
-                // 'address'      => $company_data['address'],
-                // 'province'     => $company_data['province'],
-                // 'city'         => $company_data['city'],
-                // 'district'     => $company_data['district'],
-                // 'sub_district' => $company_data['sub_district'],
-                // 'postal_code'  => $company_data['postal_code'],
-                // 'country'      => $company_data['country'],
 
                 'pic_name'     => $company_data['pic_name'],
                 'pic_position' => $company_data['pic_position'],
@@ -410,6 +307,8 @@ class CompanySeeder extends Seeder
                     'order'              => 0,
                 ]);
             }
+
+            app(System_OrganizationService::class)->updateOrCreateOHOrganization($company);
         }
     }
 }

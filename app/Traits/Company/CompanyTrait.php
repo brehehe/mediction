@@ -29,7 +29,6 @@ trait CompanyTrait
     {
         do {
             if ($company?->oneHealthy) {
-                // return $company;
                 break;
             }
 

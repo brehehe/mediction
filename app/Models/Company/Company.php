@@ -4,6 +4,7 @@ namespace App\Models\Company;
 
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Condition\Condition;
+use App\Models\Medication\Medication;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\PatientCompany;
 use App\Models\User;
@@ -135,5 +136,15 @@ class Company extends Model
     public function conditions(): HasMany
     {
         return $this->hasMany(Condition::class, 'company_id', 'id');
+    }
+
+    /**
+     * Get all of the medications for the Company
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medications(): HasMany
+    {
+        return $this->hasMany(Medication::class, 'company_id', 'id');
     }
 }

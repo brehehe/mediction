@@ -4,6 +4,7 @@ namespace App\Services\OneHealth\Location;
 
 use App\Models\Company\Company;
 use App\Models\Location\Location;
+use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
@@ -28,7 +29,7 @@ class OneHealthLocationService
 
     public function postPutLocation($OHLocation)
     {
-        $OHLocation->refresh();
+        $OHLocation = OneHealthLocation::find($OHLocation?->id);
 
         $one_health = $this->getOneHealth($OHLocation?->location?->company);
 

@@ -21,12 +21,13 @@ class EncounterService
                 'id' => $request?->id
             ],
             [
-                'company_id'  => $request?->company_id,
-                'location_id' => $request?->location_id,
-                'patient_id'  => $request?->patient_id,
-                'type'        => $request?->type,
-                'status'      => $request?->status ?? 'unknown',
-                'class_code'  => $request?->class_code ?? 'AMB',
+                'company_id'     => $request?->company_id,
+                'location_id'    => $request?->location_id,
+                'patient_id'     => $request?->patient_id,
+                'transaction_id' => $request?->transaction_id,
+                'type'           => $request?->type,
+                'status'         => $request?->status ?? 'unknown',
+                'class_code'     => $request?->class_code ?? 'AMB',
             ]
         );
 

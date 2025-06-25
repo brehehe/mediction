@@ -106,11 +106,12 @@ class PractitiontService
     public function __responseUpdateOrCreate($OHPractitiont, $request)
     {
         $datas = [
-            'id_practitioner' => $OHPractitiont?->id_practitiont,
-            'gender'          => $OHPractitiont?->gender,
-            'birth_date'      => $OHPractitiont?->birth_date?->format('Y-m-d'),
-            'name'            => $OHPractitiont?->name_text,
-            'address' => [
+            'id_practitioner'  => $OHPractitiont?->id_practitiont,
+            'gender'           => $OHPractitiont?->gender,
+            'birth_date'       => $OHPractitiont?->birth_date?->format('Y-m-d'),
+            'name'             => $OHPractitiont?->name_text,
+            'practitionaer_id' => $OHPractitiont?->practitioner?->id,
+            'address'          => [
                 'city_name'     => $OHPractitiont?->OHPractitiontAddress?->city,
                 'address'       => $OHPractitiont?->OHPractitiontAddress?->line,
                 'country'       => $OHPractitiont?->OHPractitiontAddress?->country,

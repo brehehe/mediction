@@ -30,6 +30,11 @@ use Database\Seeders\CodeSystem\Location\IdentifierUseSeeder as Location_Identif
 use Database\Seeders\CodeSystem\Location\LocationModeSeeder as Location_LocationModeSeeder;
 use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_LocationStatusSeeder;
 use Database\Seeders\CodeSystem\Location\LocationTypeSeeder as Location_TypeSeeder;
+use Database\Seeders\CodeSystem\Medication\FormSeeder as Medication_FormSeeder;
+use Database\Seeders\CodeSystem\Medication\IdentifierUseSeeder as Medication_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Medication\OrderableDrugFormSeeder as Medication_OrderableDrugFormSeeder;
+use Database\Seeders\CodeSystem\Medication\StatusSeeder as Medication_StatusSeeder;
+use Database\Seeders\CodeSystem\Medication\ValueQuantitySeeder as Medication_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder as Patient_AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder as Patient_ContactPointSystem;
@@ -123,6 +128,13 @@ class DatabaseSeeder extends Seeder
             Condition_CategorySeeder::class,
             Condition_VerificationStatusSeeder::class,
             Condition_SeveritySeeder::class,
+
+            //Medication
+            Medication_StatusSeeder::class,
+            Medication_FormSeeder::class,
+            Medication_IdentifierUseSeeder::class,
+            Medication_OrderableDrugFormSeeder::class,
+            Medication_ValueQuantitySeeder::class,
 
             // Company
             CompanySeeder::class,

@@ -7,6 +7,7 @@ use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Organization\MasterOrganizationType;
 use App\Models\Master\CodeSystem\Organization\OrganizationType;
+use App\Models\Medication\OneHealth\OneHealthMedicationIdentifier;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -131,5 +132,15 @@ class OneHealthOrganization extends Model
     public function OHEncounter(): HasMany
     {
         return $this->hasMany(OneHealthEncounter::class, 'one_health_organization_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationIdentifiers for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationIdentifiers(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationIdentifier::class, 'one_health_organization_id', 'id');
     }
 }

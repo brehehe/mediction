@@ -3,6 +3,7 @@
 namespace App\Services\OneHealth\Encounter;
 
 use App\Models\Company\Company;
+use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
@@ -26,7 +27,7 @@ class EncounterService
 
     public function postPutEncounter($OHEncounter)
     {
-        $OHEncounter->refresh();
+        $OHEncounter = OneHealthEncounter::find($OHEncounter?->id);
 
         $one_health = $this->getOneHealth($OHEncounter?->encounter?->company);
 

@@ -95,7 +95,7 @@ class CompanyService
 
             UserDetail::create([
                 'user_id'=>$user->id,
-                'administrative_gender'=>AdministrativeGender::first()->code,
+                'administrative_gender'=>'male',
                 'address' => $company->address,
                 'status' => 'active',
             ]);
