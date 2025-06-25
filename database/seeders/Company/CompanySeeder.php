@@ -22,11 +22,8 @@ use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
-<<<<<<< HEAD
-use App\Services\System\Organization\OrganizationService as System_OrganizationService;
-=======
 use App\service\apiservice;
->>>>>>> c8b4c701004b2a729a134bf39f51ebb4789a5db2
+use App\Services\System\Organization\OrganizationService;
 use Str;
 
 class CompanySeeder extends Seeder
@@ -147,131 +144,22 @@ class CompanySeeder extends Seeder
                 'poly' => [
                     [
                         'name' => 'Poli Umum',
-                        'slug'=> Str::slug('Poli Umum'),
+                        'slug' => Str::slug('Poli Umum'),
                         'description' => 'Pelayanan umum untuk semua pasien',
-                        'mode'=>'instance',
-                        'physical_type'=>'si',
+                        'mode' => 'instance',
+                        'physical_type' => 'si',
                         'status' => 'active',
                     ],
                     [
                         'name' => 'Instalasi Farmasi',
-                        'slug'=> Str::slug('Instalasi Farmasi'),
+                        'slug' => Str::slug('Instalasi Farmasi'),
                         'description' => 'Pelayanan farmasi untuk semua pasien',
-                        'mode'=>'instance',
-                        'physical_type'=>'si',
+                        'mode' => 'instance',
+                        'physical_type' => 'si',
                         'status' => 'active',
                     ]
                 ],
-<<<<<<< HEAD
-=======
             ],
-            [
-                'code'    => '2P5mpn',                                                     // Str::random(6)
-                'name'    => 'PRAKTIK SWASTA MANDIRI drg Pradipto Natryo Nugroho,Sp.KG',
-                'email'   => 'pradiptopradipto31@gmail.com',
-                'phone'   => '031123456',
-                'service_id' => $serviceMonth->id,
-                'website' => null,
-
-                'address'      => "Jl. Raya Jemursari No.240A, Surabaya",
-                'province'     => 35,
-                'city'         => 3515,
-                'district'     => 351508,
-                'sub_district' => 3515081005,
-                'postal_code'  => null,
-                'country'      => 'Indonesia',
-
-                'pic_name'     => 'Pradipto Natryo Nugroho,Sp.KG',
-                'pic_position' => 'CEO',
-                'pic_email'    => "pradiptopradipto31@gmail.com",
-                'pic_phone'    => '031123456',
-
-                'is_active'   => true,
-                'is_central'  => true,
-                'is_main'     => true,
-                'is_lifetime' => true,
-                'expires_at'  => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
-
-                'roles'  => ['Medis', 'Pasien'],
-                'one_health' => [
-                    'organization_id' => config('app.one_health.organization_id'),
-                    'client_id'       => config('app.one_health.client_id'),
-                    'client_secret'   => config('app.one_health.client_secret'),
-                ],
-
-                'company_detail' => [
-                    'one_health_code'   => '1004946874',
-                    'facility_code'     => '35780100662',
-                    'organization_id'   => '100494687',
-                    'longitude'         => '112.75353',
-                    'latitude'          => '-7.31622',
-                    'province_code'     => 35,
-                    'city_code'         => 3515,
-                    'district_code'     => 351508,
-                    'sub_district_code' => 3515081005,
-                    'postal_code'       => null,
-                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
-                    'country'           => 'ID',
-                    'rt'                => 001,
-                    'rw'                => 002,
-                ],
-
-                'branch' => 'Pusat',
-                'medicine_types' => [
-                    [
-                        'name' => 'Paten',
-                        'service_price' => 1000,
-                        'is_single' => true,
-                    ],
-                    [
-                        'name' => 'Puyer',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Capsule',
-                        'service_price' => 500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Syrup',
-                        'service_price' => 2000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Cream',
-                        'service_price' => 1500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Mix',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                ],
-                 'payment_methods' => [
-                    'Tunai',
-                ],
-                'poly' => [
-                    [
-                        'name' => 'Poli Umum',
-                        'slug'=> Str::slug('Poli Umum'),
-                        'description' => 'Pelayanan umum untuk semua pasien',
-                        'mode'=>'instance',
-                        'physical_type'=>'si',
-                        'status' => 'active',
-                    ],
-                    [
-                        'name' => 'Instalasi Farmasi',
-                        'slug'=> Str::slug('Instalasi Farmasi'),
-                        'description' => 'Pelayanan farmasi untuk semua pasien',
-                        'mode'=>'instance',
-                        'physical_type'=>'si',
-                        'status' => 'active',
-                    ]
-                ],
->>>>>>> c8b4c701004b2a729a134bf39f51ebb4789a5db2
-            ]
         ];
 
         foreach ($company_datas as $key => $company_data) {
@@ -319,7 +207,7 @@ class CompanySeeder extends Seeder
                     'company_id' => $company->id,
                     'name'       => $poly['name'],
                     'slug'       => $poly['slug'],
-                    'description'=> $poly['description'],
+                    'description' => $poly['description'],
                     'mode'       => $poly['mode'],
                     'physical_type' => $poly['physical_type'],
                     'status'     => $poly['status'],
@@ -438,7 +326,7 @@ class CompanySeeder extends Seeder
                 ]);
             }
 
-            app(System_OrganizationService::class)->updateOrCreateOHOrganization($company);
+            app(OrganizationService::class)->updateOrCreateOHOrganization($company);
         }
     }
 }

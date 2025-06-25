@@ -34,9 +34,7 @@ class PractitiontService
             ]
         );
 
-        $practitioner = $OHPractitiont->practitioner == null ? Practitioner::create([
-            'user_id' => $request?->user_id ?? null,
-        ]) : $OHPractitiont->practitioner;
+        $practitioner = $OHPractitiont->practitioner == null ? Practitioner::create() : $OHPractitiont->practitioner;
 
         $OHPractitiont->update([
             'practitioner_id' => $practitioner?->id

@@ -8,6 +8,7 @@ use App\Http\Controllers\API\TestingController;
 use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Practitiont\Practitioner;
 use App\Models\Role\RoleCompany;
 use App\Models\User;
 use App\Models\User\UserDetail;
@@ -99,6 +100,9 @@ class AdminMasterDoctorIndex extends Component
     public $type_incentive_pharmacy = 'rupiah';
     public $type_incentive_cashier = 'rupiah';
 
+    // Other
+    public $practitioner_id;
+
     public function mount()
     {
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
@@ -181,6 +185,9 @@ class AdminMasterDoctorIndex extends Component
         $this->incentive_nurse = 0;
         $this->incentive_cashier = 0;
         $this->price_doctor = 0;
+
+        // Default
+        $this->practitioner_id = '';
     }
 
     public function searchNik()
@@ -200,7 +207,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'data_id', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country']);
+        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country']);
 
         try {
             DB::beginTransaction();
@@ -211,12 +218,20 @@ class AdminMasterDoctorIndex extends Component
             ];
 
             $response = app(apiservice::class)->getPratition($data);
+
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat mengambil data dokter');
             Log::error('Error fetching doctor data', ['data' => $data, 'error' => $e->getMessage()]);
             return;
+        }
+
+        if ($this->data_id) {
+            $this->closeModal();
+            $this->edit($this->data_id);
+            dd($this->username);
         }
 
         $data = $response['data'] ?? null;
@@ -238,6 +253,7 @@ class AdminMasterDoctorIndex extends Component
         $this->longitude = $data['address']['longitude'] ?? '0';
         $this->latitude = $data['address']['latitude'] ?? '0';
         $this->altitude = $data['address']['altitude'] ?? '0';
+        $this->practitioner_id = $data['practitioner_id'] ?? '';
     }
 
     public function updatedProvinceCode()
@@ -316,6 +332,10 @@ class AdminMasterDoctorIndex extends Component
             'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
         ]);
 
+        if (!$this->practitioner_id) {
+            return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
+        }
+
         try {
             DB::beginTransaction();
 
@@ -335,6 +355,10 @@ class AdminMasterDoctorIndex extends Component
             if ($this->role_name == 'Dokter') {
                 $this->updateUserDoctor($user);
             }
+
+            $practitioner = Practitioner::find($this->practitioner_id);
+            $practitioner->user_id = $user->id;
+            $practitioner->save();
 
             // Update user prices
             $this->updateUserPrices($user, $currentCompanyId);
@@ -589,7 +613,7 @@ class AdminMasterDoctorIndex extends Component
         $this->username = $user->username;
         $this->email = $user->email;
         $this->profile_old = $user->profile;
-        $this->phone = $user->phone;
+        $this->phone = trim($user->phone);
 
         $this->role_id =
             $user

@@ -57,7 +57,7 @@
                         @endif
                     </label>
                     <div x-data="{ show: false }" class="relative">
-                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password" placeholder="Contoh : 12345678" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 pr-10">
+                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password" placeholder="Contoh : 12345678" class="mt-1 form-control">
 
                         <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500" tabindex="-1">
                             <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
