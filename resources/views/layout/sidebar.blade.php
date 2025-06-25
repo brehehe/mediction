@@ -228,43 +228,6 @@
                         </div>
                     </a>
                 </div>
-
-                <div>
-                    <a href="/user/sale/report-sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-receipt mr-2 text-lg {{ Request::is('user/sale/report-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Penjualan</span>
-                        </div>
-                    </a>
-                </div>
-
-                <div>
-                    <a href="/user/sale/report-product-sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-box mr-2 text-lg {{ Request::is('user/sale/report-product-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Penjualan Produk</span>
-                        </div>
-                    </a>
-                </div>
-
-                <div>
-                    <a href="/user/sale/report-payment" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-payment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-wallet mr-2 text-lg {{ Request::is('user/sale/report-payment*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Pembayaran</span>
-                        </div>
-                    </a>
-                </div>
-
-                <div>
-                    <a href="/user/sale/report-profit-loss" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/report-profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-file-chart-column mr-2 text-lg {{ Request::is('user/sale/report-profit-loss*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Laba Rugi</span>
-                        </div>
-                    </a>
-                </div>
-
                 <!-- Divider: Master -->
                 <div>
                     <div class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -272,11 +235,137 @@
                     </div>
                 </div>
 
-                 <div>
+                <div>
                     <a href="/user/report/incentive" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/incentive*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-file-chart-column mr-2 text-lg {{ Request::is('user/report/incentive*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <i class="fa-solid fa-coins mr-2 text-lg {{ Request::is('user/report/incentive*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">Insentif</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-warehouse mr-2 text-lg {{ Request::is('user/report/stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/in-stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/in-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-inbox-in mr-2 text-lg {{ Request::is('user/report/in-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Masuk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/out-stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/out-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-inbox-out mr-2 text-lg {{ Request::is('user/report/out-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stok Keluar</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/purchase" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cart-shopping mr-2 text-lg {{ Request::is('user/report/purchase*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pembelian</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/return-purchase" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/return-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-arrow-circle-left mr-2 text-lg {{ Request::is('user/report/return-purchase*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Retur Pembelian</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/product-purchase" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-box-open mr-2 text-lg {{ Request::is('user/report/product-purchase*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Pembelian Produk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/goods-come" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/goods-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-truck mr-2 text-lg {{ Request::is('user/report/goods-come*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penerimaan Barang</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/report/sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penjualan</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/product-sale" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-boxes mr-2 text-lg {{ Request::is('user/report/product-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Penjualan Produk</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/payment" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/payment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-money-bill-wave mr-2 text-lg {{ Request::is('user/report/payment*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Terima Bayar</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/profit-loss" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-invoice-dollar mr-2 text-lg {{ Request::is('user/report/profit-loss*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Laba Rugi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/dead-stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-box mr-2 text-lg {{ Request::is('user/report/dead-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Dead Stock</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/opname-stock" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/opname-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-clipboard-check mr-2 text-lg {{ Request::is('user/report/opname-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stock Opname</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/report/product-stock-opname" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-stock-opname*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-clipboard-list mr-2 text-lg {{ Request::is('user/report/product-stock-opname*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Stock Opname Produk</span>
                         </div>
                     </a>
                 </div>

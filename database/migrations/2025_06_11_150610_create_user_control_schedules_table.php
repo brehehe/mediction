@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignUuid('user_id');
             $table->date('date')->nullable();
             $table->foreignUuid('doctor_id')->nullable();
-            $table->foreignUuid('poly_id')->nullable();
+            $table->foreignUuid('location_id')->nullable();
             $table->longText('description')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

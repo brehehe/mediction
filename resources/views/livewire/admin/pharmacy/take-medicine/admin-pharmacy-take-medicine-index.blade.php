@@ -59,8 +59,15 @@
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
                             <td>{{ $transaction->doctor_name ?? '-' }}</td>
-                            <td>{{ $transaction->poly_name ?? '-' }}</td>
-                            <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->format('d F Y') : '-' }}</td>
+                            <td>{{ $transaction->location_name ?? '-' }}</td>
+                            <td>
+    {{
+        $transaction->date
+            ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y')
+            : '-'
+    }}
+</td>
+
                             <td>{{ Str::title(Str::replace('-',' ', $transaction->type)) ?? '-' }}</td>
                             <td>
                                 @if($transaction->status === 'take_medicine')

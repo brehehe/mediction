@@ -218,7 +218,7 @@ class AdminConsultationPatientDetailIndex extends Component
             return collect();
         }
 
-        return UserControlSchedule::select('id', 'user_id', 'date', 'doctor_id', 'poly_id', 'description', 'created_at')
+        return UserControlSchedule::select('id', 'user_id', 'date', 'doctor_id', 'location_id', 'description', 'created_at')
             ->where('user_id', $this->user_id)
             ->where('company_id', auth()->user()->company_id)
             ->with([

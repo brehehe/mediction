@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Master\DoctorControl;
 
 use App\Helpers\AlertHelper;
+use App\Models\Location\Location;
 use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
@@ -21,8 +22,8 @@ class AdminMasterDoctorControlIndex extends Component
 
     public $data_id;
     public $user_id;
-    public $poly_id;
-    public $polys = [];
+    public $location_id;
+    public $locations = [];
     public $getDays = [];
     public $getTimes = [];
     public $users = [];
@@ -35,7 +36,7 @@ class AdminMasterDoctorControlIndex extends Component
         $this->getDays = [
             'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
         ];
-        $this->polys = Poly::select('id', 'name')
+        $this->locations = Location::select('id', 'name')
             ->where('company_id', Auth::user()->company_id)
             ->get()
             ->toArray();
@@ -54,7 +55,7 @@ class AdminMasterDoctorControlIndex extends Component
     public function closeModal($modal) {
         $this->dispatch('close-modal', ['id' => $modal]);
         return $this->reset([
-            'data_id', 'user_id', 'day', 'start_time', 'end_time', 'max_patients', 'poly_id'
+            'data_id', 'user_id', 'day', 'start_time', 'end_time', 'max_patients', 'location_id'
         ]);
     }
 
@@ -79,7 +80,7 @@ class AdminMasterDoctorControlIndex extends Component
         $this->start_time = $controlDoctor->start_time;
         $this->end_time = $controlDoctor->end_time;
         $this->max_patients = $controlDoctor->max_patients;
-        $this->poly_id = $controlDoctor->poly_id;
+        $this->location_id = $controlDoctor->location_id;
 
         return $this->openModal('modal');
     }
@@ -88,7 +89,7 @@ class AdminMasterDoctorControlIndex extends Component
     {
         $this->validate([
             'user_id' => 'required',
-            'poly_id' => 'required',
+            'location_id' => 'required',
             'day' => 'required',
             'start_time' => 'required',
             'end_time' => 'required',
@@ -98,7 +99,7 @@ class AdminMasterDoctorControlIndex extends Component
         ControlDoctor::updateOrCreate(
             ['id' => $this->data_id],
             [
-                'poly_id' => $this->poly_id,
+                'location_id' => $this->location_id,
                 'user_id' => $this->user_id,
                 'day' => $this->day,
                 'start_time' => $this->start_time,

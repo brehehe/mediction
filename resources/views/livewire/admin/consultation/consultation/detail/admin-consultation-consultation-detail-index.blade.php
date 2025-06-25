@@ -45,7 +45,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Poli</label>
-                <p class="mt-1 text-orange-600 font-medium">{{ $transaction->poly->name ?? '-' }}</p>
+                <p class="mt-1 text-orange-600 font-medium">{{ $transaction->location->name ?? '-' }}</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jumlah Antrian Tersisa</label>
@@ -443,19 +443,19 @@
                         </div>
                     </div>
                     <div class="mb-4">
-                        <label for="poly_id" class="block text-sm font-medium text-gray-700">Poli</label>
+                        <label for="location_id" class="block text-sm font-medium text-gray-700">Poli</label>
                         <div wire:key="select-{{ rand() }}">
                             <select {{ $transaction->status == 'consultation' ? null : 'disabled' }} class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 plugins: ['clear_button'],
                                 onChange: function(e) {
-                                    @this.set('poly_id', e ? e : '');
+                                    @this.set('location_id', e ? e : '');
                                 }
-                            });" wire:model.lazy="poly_id" id="poly_id">
+                            });" wire:model.lazy="location_id" id="location_id">
                                 <option value="">-- Pilih Poli --</option>
-                                @foreach ($polys as $poly)
-                                    <option value="{{ $poly['id'] }}">{{ $poly['name'] }}</option>
+                                @foreach ($locations as $location)
+                                    <option value="{{ $location['id'] }}">{{ $location['name'] }}</option>
                                 @endforeach
                             </select>
                         </div>

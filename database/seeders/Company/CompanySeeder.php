@@ -16,11 +16,13 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
 use App\Helpers\RoleHelper;
 use App\Models\Company\CompanyServiceMonth;
+use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use App\service\apiservice;
 use Str;
 
 class CompanySeeder extends Seeder
@@ -141,9 +143,19 @@ class CompanySeeder extends Seeder
                 'poly' => [
                     [
                         'name' => 'Poli Umum',
+                        'slug'=> Str::slug('Poli Umum'),
+                        'description' => 'Pelayanan umum untuk semua pasien',
+                        'mode'=>'instance',
+                        'physical_type'=>'si',
+                        'status' => 'active',
                     ],
                     [
                         'name' => 'Instalasi Farmasi',
+                        'slug'=> Str::slug('Instalasi Farmasi'),
+                        'description' => 'Pelayanan farmasi untuk semua pasien',
+                        'mode'=>'instance',
+                        'physical_type'=>'si',
+                        'status' => 'active',
                     ]
                 ],
             ],
@@ -237,9 +249,19 @@ class CompanySeeder extends Seeder
                 'poly' => [
                     [
                         'name' => 'Poli Umum',
+                        'slug'=> Str::slug('Poli Umum'),
+                        'description' => 'Pelayanan umum untuk semua pasien',
+                        'mode'=>'instance',
+                        'physical_type'=>'si',
+                        'status' => 'active',
                     ],
                     [
                         'name' => 'Instalasi Farmasi',
+                        'slug'=> Str::slug('Instalasi Farmasi'),
+                        'description' => 'Pelayanan farmasi untuk semua pasien',
+                        'mode'=>'instance',
+                        'physical_type'=>'si',
+                        'status' => 'active',
                     ]
                 ],
             ]
@@ -294,11 +316,17 @@ class CompanySeeder extends Seeder
             }
 
             foreach ($company_data['poly'] as $key => $poly) {
-                Poly::create([
+                $location = Location::create([
                     'company_id' => $company->id,
-                    'name' => $poly['name'],
-                    'slug'=> Str::slug($poly['name']),
+                    'name'       => $poly['name'],
+                    'slug'       => $poly['slug'],
+                    'description'=> $poly['description'],
+                    'mode'       => $poly['mode'],
+                    'physical_type' => $poly['physical_type'],
+                    'status'     => $poly['status'],
                 ]);
+
+                app(apiservice::class)->syncLocation($location);
             }
 
             $user = User::create([

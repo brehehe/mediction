@@ -142,4 +142,17 @@ class Location extends Model
     {
         return $this->hasMany(Encounter::class, 'location_id', 'id');
     }
+
+    public function scopeSearch($query, $search)
+    {
+        if (empty($search)) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', '%' . $search . '%')
+                ->orWhere('description', 'like', '%' . $search . '%')
+                ->orWhere('slug', 'like', '%' . $search . '%');
+        });
+    }
 }

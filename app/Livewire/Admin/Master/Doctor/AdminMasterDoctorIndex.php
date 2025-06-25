@@ -99,7 +99,8 @@ class AdminMasterDoctorIndex extends Component
     public $type_incentive_pharmacy = 'rupiah';
     public $type_incentive_cashier = 'rupiah';
 
-    public function mount() {
+    public function mount()
+    {
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
@@ -111,26 +112,29 @@ class AdminMasterDoctorIndex extends Component
         $this->provinces = $this->getProvinceTrait();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->role_id = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
             ->value('id');
-            $this->role_name = RoleCompany::where('company_id', auth()->user()->company_id)
+        $this->role_name = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
             ->first()->role->name;
-        $this->dispatch('open-modal', ['id'=>'modal']);
+        $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetInputFields();
-        $this->dispatch('close-modal', ['id'=>'modal']);
+        $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function resetInputFields() {
+    public function resetInputFields()
+    {
         $this->data_id = '';
         $this->name = '';
         $this->nik = '';
@@ -179,7 +183,8 @@ class AdminMasterDoctorIndex extends Component
         $this->price_doctor = 0;
     }
 
-    public function searchNik() {
+    public function searchNik()
+    {
         if ($this->name == '' && $this->nik == '') {
             AlertHelper::error('Gagal', 'Nama dan NIK tidak boleh kosong');
             return;
@@ -195,17 +200,17 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code','birth_date', 'administrative_gender','doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'data_id', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude','country']);
+        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'data_id', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country']);
 
         try {
             DB::beginTransaction();
-                $data = [
-                    'company_id' => auth()->user()->company_id,
-                    'nik' => $this->nik,
-                    'name' => $this->name,
-                ];
+            $data = [
+                'company_id' => auth()->user()->company_id,
+                'nik' => $this->nik,
+                'name' => $this->name,
+            ];
 
-                $response = app(apiservice::class)->getPratition($data);
+            $response = app(apiservice::class)->getPratition($data);
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -257,14 +262,14 @@ class AdminMasterDoctorIndex extends Component
     {
         $currentCompanyId = Auth::user()->company_id;
 
-        $this->reset(['role_id','role_name']);
+        $this->reset(['role_id', 'role_name']);
 
         $this->role_id = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
             ->value('id');
-            $this->role_name = RoleCompany::where('company_id', auth()->user()->company_id)
+        $this->role_name = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
@@ -427,7 +432,8 @@ class AdminMasterDoctorIndex extends Component
         }
     }
 
-    public function updateUserDoctor($user){
+    public function updateUserDoctor($user)
+    {
         Doctor::updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -587,14 +593,14 @@ class AdminMasterDoctorIndex extends Component
 
         $this->role_id =
             $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->role_company_id ?? null;
+            ->companyRoles()
+            ->where('company_id', Auth::user()->company_id)
+            ->first()->role_company_id ?? null;
         $this->role_name =
             $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->role->name ?? null;
+            ->companyRoles()
+            ->where('company_id', Auth::user()->company_id)
+            ->first()->role->name ?? null;
 
         if ($user->userDetail) {
             $this->address = $user->userDetail->address;
@@ -606,14 +612,14 @@ class AdminMasterDoctorIndex extends Component
             $this->marital_status = $user->userDetail->marital_status;
             $this->is_head =
                 $user
-                    ->companyRoles()
-                    ->where('company_id', Auth::user()->company_id)
-                    ->first()->is_head ?? false;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->is_head ?? false;
             $this->is_active =
                 $user
-                    ->companyRoles()
-                    ->where('company_id', Auth::user()->company_id)
-                    ->first()->is_active ?? false;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->is_active ?? false;
             $this->province_code = $user->userDetail->province_code;
             $this->updatedProvinceCode();
             $this->city_code = $user->userDetail->city_code;
@@ -663,15 +669,15 @@ class AdminMasterDoctorIndex extends Component
 
     public function render()
     {
-         $user = User::CompanyRole('Dokter', Auth::user()->company_id)
+        $user = User::CompanyRole('Dokter', Auth::user()->company_id)
             ->search($this->search)
             ->where('type_user', 'employee')
             ->orderBy('name', 'asc');
         $users = $user->paginate($this->perPage);
-        return view('livewire.admin.master.doctor.admin-master-doctor-index',[
+        return view('livewire.admin.master.doctor.admin-master-doctor-index', [
             'users' => $users,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

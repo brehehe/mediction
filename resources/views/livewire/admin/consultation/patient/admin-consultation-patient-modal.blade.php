@@ -18,7 +18,7 @@
             <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700">Nama Pasien <span class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="name" type="name" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
+                    <input autocomplete="false" id="name" type="text" wire:model.defer="name" placeholder="Contoh : Admin" class="mt-1 form-control">
                     @error('name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -31,8 +31,11 @@
                     @enderror
                 </div> --}}
                 <div class="mb-4">
-                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
-                    <input autocomplete="false" id="identity_card" type="identity_card" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
+                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK <span class="text-red-600">*</span></label>
+                    <input autocomplete="false" id="identity_card" type="text" wire:model.defer="identity_card" placeholder="Contoh : 12345678" class="mt-1 form-control">
+                     @error('identity_card')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
@@ -155,6 +158,27 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="md:col-span-2 mb-4">
+                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Kode Pos <span class="text-red-600">*</span></label>
+                    <input id="postal_code" type="text" wire:model.defer="postal_code" placeholder="Contoh : 12345" class="mt-1 form-control">
+                    @error('postal_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT <span class="text-red-600">*</span></label>
+                    <input id="rt_code" type="text" wire:model.defer="rt_code" placeholder="Contoh : 01" class="mt-1 form-control">
+                    @error('rt_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW <span class="text-red-600">*</span></label>
+                    <input id="rw_code" type="text" wire:model.defer="rw_code" placeholder="Contoh : 02" class="mt-1 form-control">
+                    @error('rw_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="mb-4">
                     <label for="blood_group" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
                     <select class="mt-1 form-control" wire:model='blood_group'>
@@ -179,13 +203,16 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Perkawinan</label>
+                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Perkawinan <span class="text-red-600">*</span></label>
                     <select id="marital_status" wire:model.defer="marital_status" class="mt-1 form-control">
                         <option value="">Pilih Status Perkawinan</option>
                         @foreach ($maritalStatusDetails as $maritalStatusDetail)
                             <option value="{{ $maritalStatusDetail['code'] }}">{{ $maritalStatusDetail['display_ind'] }}</option>
                         @endforeach
                     </select>
+                    @error('marital_status')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir <span class="text-red-600">*</span></label>
@@ -217,24 +244,24 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="poly_id" class="block text-sm font-medium text-gray-700">Poli <span class="text-red-600">*</span></label>
+                    <label for="location_id" class="block text-sm font-medium text-gray-700">Poli <span class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('poly_id', e ? e : '');
+                                @this.set('location_id', e ? e : '');
                             }
-                        });" wire:model.lazy="poly_id" id="poly_id">
+                        });" wire:model.lazy="location_id" id="location_id">
                             <option value="">-- Pilih Poli --</option>
-                            @foreach ($polys as $poly)
-                                <option value="{{ $poly['id'] }}">{{ $poly['name'] }}
+                            @foreach ($locations as $location)
+                                <option value="{{ $location['id'] }}">{{ $location['name'] }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
-                    @error('poly_id')
+                    @error('location_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

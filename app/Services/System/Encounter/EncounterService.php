@@ -21,6 +21,7 @@ class EncounterService
                 'id' => $request?->id
             ],
             [
+                'transaction_id' => $request?->transaction_id,
                 'company_id'  => $request?->company_id,
                 'location_id' => $request?->location_id,
                 'patient_id'  => $request?->patient_id,

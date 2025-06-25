@@ -44,6 +44,7 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Dokter</th>
+                        <th>Poli</th>
                         <th>Hari</th>
                         <th>Jam Mulai</th>
                         <th>Jam Selesai</th>
@@ -56,6 +57,7 @@
                         <tr>
                             <td class="center">{{ $controlDoctors->firstItem() + $index }}</td>
                             <td>{{ $controlDoctor->user->name ?? 'Dokter Umum' }}</td>
+                            <td>{{ $controlDoctor->location->name ?? '-' }}</td>
                             <td>{{ Str::title($controlDoctor->day) }}</td>
                             <td>{{ $controlDoctor->start_time }}</td>
                             <td>{{ $controlDoctor->end_time }}</td>

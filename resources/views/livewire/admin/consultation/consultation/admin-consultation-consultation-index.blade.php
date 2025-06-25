@@ -56,8 +56,15 @@
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
                             <td>{{ $transaction->doctor->name ?? '-' }}</td>
-                            <td>{{ $transaction->poly_name ?? '-' }}</td>
-                            <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->format('d F Y') : '-' }}</td>
+                            <td>{{ $transaction->location_name ?? '-' }}</td>
+                            <td>
+    {{
+        $transaction->date
+            ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y')
+            : '-'
+    }}
+</td>
+
                             <td>
                                 @if ($transaction->status == 'draft_consultation')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">

@@ -11,6 +11,7 @@ use App\Models\Company\CompanyServiceHistory;
 use App\Models\Company\CompanyServiceMonth;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
+use App\service\apiservice;
 use App\Traits\Region\RegionTrait;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -24,7 +25,7 @@ class AdminMasterSettingIndex extends Component
 
     public $tabs = [
         'perusahaan',
-        'satu-sehat',
+        // 'satu-sehat',
         'layanan',
     ];
 
@@ -120,14 +121,7 @@ class AdminMasterSettingIndex extends Component
     {
         $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices']);
 
-        if ($tab === 'satu-sehat') {
-            $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
-            if ($oneHealth) {
-                $this->organization_id = Crypt::decryptString($oneHealth->organization_id);
-                $this->client_id = Crypt::decryptString($oneHealth->client_id);
-                $this->client_secret = Crypt::decryptString($oneHealth->client_secret);
-            }
-        } elseif ($tab === 'perusahaan') {
+        if ($tab === 'perusahaan') {
             $company = Company::select([
                 'id',
                 'code',
@@ -180,6 +174,13 @@ class AdminMasterSettingIndex extends Component
                 $this->pic_phone = $company->pic_phone;
                 $this->pic_email = $company->pic_email;
             }
+
+            $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
+            if ($oneHealth) {
+                $this->organization_id = Crypt::decryptString($oneHealth->organization_id);
+                $this->client_id = Crypt::decryptString($oneHealth->client_id);
+                $this->client_secret = Crypt::decryptString($oneHealth->client_secret);
+            }
         } elseif ($tab === 'layanan') {
             $this->companyServices = CompanyService::select('id', 'start_date', 'company_id', 'service_month_id', 'duration_days', 'is_lifetime')->with('serviceMonth:id,name,description', 'company:id,name,description')->where('company_id', $this->company_id)->get();
         }
@@ -215,23 +216,7 @@ class AdminMasterSettingIndex extends Component
 
     public function save()
     {
-        if ($this->currentTab === 'satu-sehat') {
-            $this->validate([
-                'organization_id' => 'required',
-                'client_id' => 'required',
-                'client_secret' => 'required',
-            ]);
-
-            OneHealthy::updateOrCreate([
-                'company_id' => $this->company_id,
-            ], [
-                'organization_id' => Crypt::encryptString($this->organization_id),
-                'client_id' => Crypt::encryptString($this->client_id),
-                'client_secret' => Crypt::encryptString($this->client_secret),
-            ]);
-
-            return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
-        } elseif ($this->currentTab === 'perusahaan') {
+        if ($this->currentTab === 'perusahaan') {
             $this->validate([
                 'code' => 'required',
                 'name' => 'required',
@@ -241,7 +226,7 @@ class AdminMasterSettingIndex extends Component
                 'city' => 'required',
                 'district' => 'required',
                 'sub_district' => 'required',
-                // 'postal_code' => 'required',
+                'postal_code' => 'required',
                 'country' => 'required',
                 'address' => 'required',
                 'pic_name' => 'required',
@@ -249,8 +234,10 @@ class AdminMasterSettingIndex extends Component
                 'pic_phone' => 'required',
                 'pic_email' => 'required',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'organization_id' => 'required',
+                'client_id' => 'required',
+                'client_secret' => 'required',
             ]);
-
 
             if ($this->logo) {
                 $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
@@ -290,6 +277,16 @@ class AdminMasterSettingIndex extends Component
                 'address' => $this->address,
                 'country' => $this->country,
             ]);
+
+            OneHealthy::updateOrCreate([
+                'company_id' => $company->id,
+            ], [
+                'organization_id' => Crypt::encryptString($this->organization_id),
+                'client_id' => Crypt::encryptString($this->client_id),
+                'client_secret' => Crypt::encryptString($this->client_secret),
+            ]);
+
+            app(apiservice::class)->syncCompany($company);
 
             $this->reset(['logo']);
 
