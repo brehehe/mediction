@@ -202,20 +202,6 @@ class CompanySeeder extends Seeder
                 ]);
             }
 
-            foreach ($company_data['poly'] as $key => $poly) {
-                $location = Location::create([
-                    'company_id' => $company->id,
-                    'name'       => $poly['name'],
-                    'slug'       => $poly['slug'],
-                    'description' => $poly['description'],
-                    'mode'       => $poly['mode'],
-                    'physical_type' => $poly['physical_type'],
-                    'status'     => $poly['status'],
-                ]);
-
-                app(apiservice::class)->syncLocation($location);
-            }
-
             $user = User::create([
                 'name'              => $company->pic_name,
                 'email'             => $company->email_company,
@@ -327,6 +313,20 @@ class CompanySeeder extends Seeder
             }
 
             app(OrganizationService::class)->updateOrCreateOHOrganization($company);
+
+            foreach ($company_data['poly'] as $key => $poly) {
+                $location = Location::create([
+                    'company_id' => $company->id,
+                    'name'       => $poly['name'],
+                    'slug'       => $poly['slug'],
+                    'description' => $poly['description'],
+                    'mode'       => $poly['mode'],
+                    'physical_type' => $poly['physical_type'],
+                    'status'     => $poly['status'],
+                ]);
+
+                app(apiservice::class)->syncLocation($location);
+            }
         }
     }
 }
