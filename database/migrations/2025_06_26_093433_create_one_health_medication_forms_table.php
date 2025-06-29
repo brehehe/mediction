@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('one_health_medication_form_codings', function (Blueprint $table) {
+        Schema::create('one_health_medication_forms', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('one_health_medication_id')->nullable();
             $table->string('system')->default('http://terminology.kemkes.go.id/CodeSystem/medication-form');
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('one_health_medication_form_codings');
+        Schema::dropIfExists('one_health_medication_forms');
     }
 };

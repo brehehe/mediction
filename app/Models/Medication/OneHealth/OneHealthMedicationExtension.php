@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class OneHealthMedicationFormCoding extends Model
+class OneHealthMedicationExtension extends Model
 {
     //
     use SoftDeletes, HasUuids;
@@ -25,7 +25,7 @@ class OneHealthMedicationFormCoding extends Model
     }
 
     /**
-     * Get the OHMedication that owns the OneHealthMedicationFormCoding
+     * Get the  that owns the OneHealthMedicationExtension
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */

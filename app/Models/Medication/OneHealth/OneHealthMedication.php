@@ -65,7 +65,7 @@ class OneHealthMedication extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
-    public function OHMedocationCode(): HasOne
+    public function OHMedacationCode(): HasOne
     {
         return $this->hasOne(OneHealthMedicationCode::class, 'one_health_medication_id', 'id');
     }
@@ -83,10 +83,30 @@ class OneHealthMedication extends Model
     /**
      * Get all of the OHMedicationFormCodings for the OneHealthMedication
      *
+     * @return \Illuminate\Database\Eloquent\Relations\hasOne
+     */
+    public function OHMedicationForm(): HasOne
+    {
+        return $this->hasOne(OneHealthMedicationForm::class, 'one_health_medication_id', 'id');
+    }
+
+    /**
+     * Get all of the OHIngredients for the OneHealthMedication
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function OHMedicationFormCodings(): HasMany
+    public function OHIngredients(): HasMany
     {
-        return $this->hasMany(OneHealthMedicationFormCoding::class, 'one_health_medication_id', 'id');
+        return $this->hasMany(OneHealthMedicationIngredient::class, 'one_health_medication_id', 'id');
+    }
+
+    /**
+     * Get the OHExtension associated with the OneHealthMedication
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function OHExtension(): HasOne
+    {
+        return $this->hasOne(OneHealthMedicationExtension::class, 'one_health_medication_id', 'id');
     }
 }
