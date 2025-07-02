@@ -4,16 +4,28 @@ namespace App\Livewire\Admin\Consultation\Consultation\Detail;
 
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
+use App\Models\Encounter\Encounter;
 use App\Models\Icd\Icd10;
 use App\Models\Icd\Icd9;
 use App\Models\Location\Location;
+use App\Models\Master\CodeSystem\Condition\MasterConditionBodySite;
+use App\Models\Master\CodeSystem\Condition\MasterConditionCategory;
+use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
+use App\Models\Master\CodeSystem\Condition\MasterConditionSeverity;
+use App\Models\Master\CodeSystem\Consultation\MasterConsultationConditionVerStatus;
+use App\Models\Master\CodeSystem\Consultation\MasterConsultationSnomedCT;
+use App\Models\Master\CodeSystem\Consultation\MasterConsultationTerminology;
+use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\MedicineType\MedicineType;
+use App\Models\Patient\Patient;
 use App\Models\Poly\Poly;
+use App\Models\Practitiont\Practitioner;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
+use App\Models\Transaction\SupportingTransactionIcd10;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionAction;
 use App\Models\Transaction\TransactionDetail;
@@ -22,15 +34,18 @@ use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
 use App\Models\Transaction\TransactionNurse;
+use App\Models\Transaction\TransactionPrimary;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
 use App\Models\Transaction\TransactionRecipeReal;
 use App\Models\Transaction\TransactionRecipeRealDetail;
 use App\Models\Transaction\TransactionReference;
+use App\Models\Transaction\TransactionSecondary;
 use App\Models\User;
 use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
+use App\service\apiservice;
 use App\Services\Product\ProductService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -65,8 +80,23 @@ class AdminConsultationConsultationDetailIndex extends Component
         $allergy_name,
         $type,
         $transaction_nurses = [],
-        $transaction_icd10s = [],
         $transaction_icd9s = [];
+
+    // Diagnosa Keluhan Utama
+    public $description_primary,
+        $verification_status,
+        $clinical_status,
+        $snomed_code,
+        $onset_datetime,
+        $transaction_icd10s = [];
+
+    // Diagnosa Keluhan Sekunder / Penyerta
+    public $description_secondary,
+        $supporting_verification_status,
+        $supporting_clinical_status,
+        $supporting_snomed_code,
+        $supporting_onset_datetime,
+        $supporting_transaction_icd10s = [];
 
     // Action
     public $transaction_actions = [];
@@ -126,6 +156,12 @@ class AdminConsultationConsultationDetailIndex extends Component
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
+    public function createSupportingTransactionIcd10()
+    {
+        $this->type = 'supporting_icd10';
+        return $this->dispatch('open-modal', ['id' => 'modal']);
+    }
+
     public function createTransactionIcd9()
     {
         $this->type = 'icd9';
@@ -175,6 +211,25 @@ class AdminConsultationConsultationDetailIndex extends Component
         $this->closeModal();
     }
 
+    public function choiceSupportingICD($id)
+    {
+        $icd10 = Icd10::find($id);
+
+        if ($icd10) {
+            SupportingTransactionIcd10::create([
+                'transaction_id' => $this->transaction_id,
+                'icd10_id' => $id,
+                'user_id' => $this->transaction->patient_id,
+            ]);
+
+            $this->detailSupportingTransactionIcd10();
+            AlertHelper::success('Berhasil', 'Diagnosa ICD-10 berhasil ditambahkan.');
+        } else {
+            AlertHelper::error('Gagal', 'Diagnosa ICD-10 tidak ditemukan.');
+        }
+        $this->closeModal();
+    }
+
     public function changeTab($tab)
     {
         $this->reset(['remaining_queue']);
@@ -191,8 +246,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $this->detailAction();
             } elseif ($tab == 'diagnosa') {
                 $this->detail();
+                $this->detailPrimary();
+                $this->detailSecondary();
                 $this->detailTransactionIcd10();
-                $this->detailTransactionIcd9();
+                $this->detailSupportingTransactionIcd10();
             } elseif ($tab == 'bukti-tindakan') {
                 $this->detailProofOfAction();
             } elseif ($tab == 'resep') {
@@ -206,10 +263,49 @@ class AdminConsultationConsultationDetailIndex extends Component
             } elseif ($tab == 'rujukan') {
                 $this->detailReference();
             } else {
-                $this->reset(['transaction_actions', 'subjective', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name']);
+                $this->reset(['transaction_actions', 'subjective', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s']);
             }
         } else {
             $this->tab = 'diagnosa';
+        }
+    }
+
+    public function detailPrimary()
+    {
+        $this->description_primary = '';
+        $this->verification_status = '';
+        $this->clinical_status = '';
+        $this->snomed_code = '';
+        $this->onset_datetime = '';
+
+        $transactionPrimary = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
+
+        if ($transactionPrimary) {
+            $this->description_primary = $transactionPrimary->description_primary ?? '';
+            $this->verification_status = $transactionPrimary->verification_status ?? '';
+            $this->clinical_status = $transactionPrimary->clinical_status ?? '';
+            $this->snomed_code = $transactionPrimary->snomed_code ?? '';
+            $this->onset_datetime = $transactionPrimary->onset_datetime ?? '';
+        }
+    }
+
+    public function detailSecondary()
+    {
+        $this->description_secondary = '';
+        $this->supporting_verification_status = '';
+        $this->supporting_clinical_status = '';
+        $this->supporting_snomed_code = '';
+        $this->supporting_onset_datetime = '';
+
+        $transactionSecondary = TransactionSecondary::where('transaction_id', $this->transaction_id)
+            ->first();
+
+        if ($transactionSecondary) {
+            $this->description_secondary = $transactionSecondary->description_secondary ?? '';
+            $this->supporting_verification_status = $transactionSecondary->supporting_verification_status ?? '';
+            $this->supporting_clinical_status = $transactionSecondary->supporting_clinical_status ?? '';
+            $this->supporting_snomed_code = $transactionSecondary->supporting_snomed_code ?? '';
+            $this->supporting_onset_datetime = $transactionSecondary->supporting_onset_datetime ?? '';
         }
     }
 
@@ -220,6 +316,23 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transaction_icd10s = TransactionIcd10::where('transaction_id', $this->transaction_id)->get();
         foreach ($transaction_icd10s as $key => $value) {
             $this->transaction_icd10s[] = [
+                'id' => $value->id,
+                'icd10_id' => $value->icd10_id,
+                'icd10_code' => $value->icd10->code ?? '',
+                'icd10_display' => $value->icd10->display ?? '',
+            ];
+        }
+    }
+
+    public function detailSupportingTransactionIcd10(): void
+    {
+        $this->supporting_transaction_icd10s = [];
+
+        $transaction_icd10s = SupportingTransactionIcd10::where('transaction_id', $this->transaction_id)
+            ->get();
+
+        foreach ($transaction_icd10s as $key => $value) {
+            $this->supporting_transaction_icd10s[] = [
                 'id' => $value->id,
                 'icd10_id' => $value->icd10_id,
                 'icd10_code' => $value->icd10->code ?? '',
@@ -374,13 +487,38 @@ class AdminConsultationConsultationDetailIndex extends Component
             TransactionNurse::where('transaction_id', $this->transaction_id)
                 ->whereNotIn('nurse_id', $this->transaction_nurses)
                 ->delete();
-
+        } elseif ($propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
+            TransactionPrimary::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                ],
+                [
+                    'description_primary' => empty($this->description_primary) ? null : $this->description_primary,
+                    'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
+                    'snomed_code' => empty($this->snomed_code) ? null : $this->snomed_code,
+                    'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
+                ],
+            );
+        } elseif ($propertyName === 'description_secondary' || $propertyName === 'supporting_verification_status' || $propertyName === 'supporting_clinical_status' || $propertyName === 'supporting_snomed_code' || $propertyName === 'supporting_onset_datetime') {
+            TransactionSecondary::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                ],
+                [
+                    'description_secondary' => empty($this->description_secondary) ? null : $this->description_secondary,
+                    'supporting_verification_status' => empty($this->supporting_verification_status) ? null : $this->supporting_verification_status,
+                    'supporting_clinical_status' => empty($this->supporting_clinical_status) ? null : $this->supporting_clinical_status,
+                    'supporting_snomed_code' => empty($this->supporting_snomed_code) ? null : $this->supporting_snomed_code,
+                    'supporting_onset_datetime' => empty($this->supporting_onset_datetime) ? null : $this->supporting_onset_datetime,
+                ],
+            );
         }
     }
 
     public function confirmDeleteTransactionIcd10($id)
     {
-        return AlertHelper::confirmDelete('deleteTransactionIcd10', 'Apakah Anda yakin ingin menghapus diagnosa ini?', $id);
+        return AlertHelper::confirmDelete('deleteTransactionIcd10', 'Apakah Anda yakin ingin menghapus Diagnosa ICD-10 ini?', $id);
     }
 
     public function deleteTransactionIcd10($id)
@@ -393,6 +531,24 @@ class AdminConsultationConsultationDetailIndex extends Component
             AlertHelper::success('Berhasil', 'Diagnosa ICD-10 berhasil dihapus.');
         } else {
             AlertHelper::error('Gagal', 'Diagnosa ICD-10 tidak ditemukan.');
+        }
+    }
+
+    public function confirmDeleteSupportingTransactionIcd10($id)
+    {
+        return AlertHelper::confirmDelete('deleteSupportingTransactionIcd10', 'Apakah Anda yakin ingin menghapus Diagnosa Supporting ICD-10 ini?', $id);
+    }
+
+    public function deleteSupportingTransactionIcd10($id)
+    {
+        $transaction_icd10 = SupportingTransactionIcd10::find($id[0]);
+
+        if ($transaction_icd10) {
+            $transaction_icd10->delete();
+            $this->detailSupportingTransactionIcd10();
+            AlertHelper::success('Berhasil', 'Diagnosa Supporting ICD-10 berhasil dihapus.');
+        } else {
+            AlertHelper::error('Gagal', 'Diagnosa Supporting ICD-10 tidak ditemukan.');
         }
     }
 
@@ -1069,6 +1225,13 @@ class AdminConsultationConsultationDetailIndex extends Component
         return view('livewire.admin.consultation.consultation.detail.admin-consultation-consultation-detail-index', [
             'icds' => $this->getIcds(),
             'actions' => $this->getActions(),
+            'master_consultation_body_sites' => $this->MasterConsultationBodySite(),
+            'master_consultation_categories' => $this->MasterConsultationCategory(),
+            'master_consultation_clinic_statuses' => $this->MasterConsultationClinicStatus(),
+            'master_consultation_severities' => $this->MasterConsultationSeverity(),
+            'master_consultation_verification_statuses' => $this->MasterConsultationVerificationStatus(),
+            'master_consultation_snomed_cts' => $this->MasterConsultationSnomedCT(),
+            'master_consultation_terminologies' => $this->MasterConsultationTerminology(),
             'medicines' => $this->getMedicines(),
             'nurses' => $this->getNurses(),
         ])
@@ -1076,13 +1239,48 @@ class AdminConsultationConsultationDetailIndex extends Component
             ->section('content');
     }
 
+    private function MasterConsultationBodySite()
+    {
+        return $this->tab == 'diagnosa' ? MasterConditionBodySite::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationCategory()
+    {
+        return $this->tab == 'diagnosa' ? MasterConditionCategory::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationClinicStatus()
+    {
+        return $this->tab == 'diagnosa' ? MasterConditionClinicalStatus::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationSeverity()
+    {
+        return $this->tab == 'diagnosa' ? MasterConditionSeverity::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationVerificationStatus()
+    {
+        return $this->tab == 'diagnosa' ? MasterConsultationConditionVerStatus::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationSnomedCT()
+    {
+        return $this->tab == 'diagnosa' ? MasterConsultationSnomedCT::select('code', 'display')->get() : [];
+    }
+
+    private function MasterConsultationTerminology()
+    {
+        return $this->tab == 'diagnosa' ? MasterConsultationTerminology::select('code', 'display')->get() : [];
+    }
+
     private function getIcds()
     {
-        if ($this->type !== 'icd10' && $this->type !== 'icd9') {
+        if ($this->type !== 'icd10' && $this->type !== 'icd9' && $this->type !== 'supporting_icd10') {
             return [];
         }
 
-        $model = $this->type === 'icd10' ? Icd10::class : Icd9::class;
+        $model = in_array($this->type, ['icd10', 'supporting_icd10']) ? Icd10::class : Icd9::class;
 
         return $model::select('id', 'code', 'display')->search($this->search)->paginate($this->perPage);
     }
@@ -1113,7 +1311,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         return User::where('company_id', Auth::user()->company_id)
             ->select('id', 'name')
-            ->where('type_user','employee')
+            ->where('type_user', 'employee')
             ->get()
             ->toArray();
     }
@@ -1153,11 +1351,25 @@ class AdminConsultationConsultationDetailIndex extends Component
         });
     }
 
-    public function save()
+    public function confirmSave()
     {
+        return AlertHelper::confirmSave('simpan', 'Apakah Anda yakin ingin menyimpan perubahan ini?');
+    }
 
+    public function simpan()
+    {
         // Validasi Diagnosa
         $error = $this->validateDiagnosis();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $error = $this->validateTransactionPrimary();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $error = $this->validateTransactionSecondary();
         if ($error !== null) {
             return $error;
         }
@@ -1207,6 +1419,84 @@ class AdminConsultationConsultationDetailIndex extends Component
             return false; // Return boolean false untuk error
         }
 
+
+        return null;
+    }
+
+    public function validateTransactionPrimary()
+    {
+        $fields = [
+            'description_primary' => 'Deskripsi Utama',
+            'verification_status' => 'Status Verifikasi',
+            'clinical_status' => 'Status Klinik',
+            'snomed_code' => 'Snomed Code',
+            'onset_datetime' => 'Onset Datetime'
+        ];
+
+        $isAnyFieldFilled = false;
+        $emptyFields = [];
+
+        // Cek apakah ada salah satu field yang terisi
+        foreach ($fields as $fieldKey => $fieldName) {
+            if (!empty(trim($this->$fieldKey))) {
+                $isAnyFieldFilled = true;
+                break;
+            }
+        }
+
+        // Jika ada salah satu yang terisi, validasi semua
+        if ($isAnyFieldFilled) {
+            foreach ($fields as $fieldKey => $fieldName) {
+                if (empty(trim($this->$fieldKey))) {
+                    $emptyFields[] = $fieldName;
+                }
+            }
+
+            if (!empty($emptyFields)) {
+                $this->changeTab('diagnosa');
+                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: ' . implode(', ', $emptyFields));
+                return false;
+            }
+        }
+
+        return null;
+    }
+
+    public function validateTransactionSecondary()
+    {
+        $fields = [
+            'description_secondary' => 'Deskripsi Sekunder',
+            'supporting_verification_status' => 'Status Verifikasi',
+            'supporting_clinical_status' => 'Status Klinik',
+            'supporting_snomed_code' => 'Snomed Code',
+            'supporting_onset_datetime' => 'Onset Datetime'
+        ];
+
+        $isAnyFieldFilled = false;
+        $emptyFields = [];
+
+        // Cek apakah ada salah satu field yang terisi
+        foreach ($fields as $fieldKey => $fieldName) {
+            if (!empty(trim($this->$fieldKey))) {
+                $isAnyFieldFilled = true;
+                break;
+            }
+        }
+
+        // Jika ada salah satu yang terisi, validasi semua
+        if ($isAnyFieldFilled) {
+            foreach ($fields as $fieldKey => $fieldName) {
+                if (empty(trim($this->$fieldKey))) {
+                    $emptyFields[] = $fieldName;
+                }
+            }
+
+            if (!empty($emptyFields)) {
+                $this->changeTab('diagnosa');
+                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: ' . implode(', ', $emptyFields));
+                return false;
+            }
+        }
 
         return null;
     }
@@ -1329,6 +1619,23 @@ class AdminConsultationConsultationDetailIndex extends Component
         $companyId = Auth::user()->company_id;
         $branch = Branch::where('company_id', $companyId)->firstOrFail();
 
+        $encounter = Encounter::where('transaction_id', $this->transaction_id)->first();
+
+        $data = [
+            'encounter_id' => $encounter ? $encounter->id : null,
+            'transaction_id' => $this->transaction_id,
+            'company_id' => $companyId,
+        ];
+
+        app(apiservice::class)->createConditionPrimary($data);
+
+
+        sleep(2);
+
+        // return;
+
+        $data = [];
+
         try {
             DB::beginTransaction();
 
@@ -1369,6 +1676,25 @@ class AdminConsultationConsultationDetailIndex extends Component
                     }
                 }
             }
+
+            $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+
+            $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+            $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+
+            $data = [
+                'id' => $encounter->id ?? null,
+                'transaction_id' => $transaction->id,
+                'company_id' => $transaction->company_id,
+                'location_id' => $transaction->location_id,
+                'patient_id' => $patient->id ?? null,
+                'practitioner_id' => $doctor->id ?? null,
+                'type' => 'outpatient',
+                'status' => 'discharged',
+                'class_code' => 'AMB'
+            ];
+
+            app(apiservice::class)->createTransaction($data);
 
             if ($transaction->transactionRecipes()->count() <= 0) {
                 $transaction->update(['status' => 'process']);

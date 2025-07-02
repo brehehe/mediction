@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Account\DetailCategoryAccount;
 use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
+use Database\Seeders\Account\AccountSeeder;
+use Database\Seeders\Account\CategoryAccountSeeder;
+use Database\Seeders\Account\DetailCategoryAccountSeeder;
 use Database\Seeders\CodeSystem\Condition\CategorySeeder as Condition_CategorySeeder;
 use Database\Seeders\CodeSystem\Condition\ClinicalStatusSeeder as Condition_ClinicalStatusSeeder;
 use Database\Seeders\CodeSystem\Condition\SeveritySeeder as Condition_SeveritySeeder;
@@ -43,6 +47,11 @@ use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder as Patient_Con
 use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder as Patient_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder as Patient_MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
+use Database\Seeders\Consultation\MasterConsultationCategoryConditionSeeder;
+use Database\Seeders\Consultation\MasterConsultationConditionClinicalSeeder;
+use Database\Seeders\Consultation\MasterConsultationConditionVerStatusSeeder;
+use Database\Seeders\Consultation\MasterConsultationSnomedCTSeeder;
+use Database\Seeders\Consultation\MasterConsultationTerminologySeeder;
 use Database\Seeders\Country\CountrySeeder;
 use Database\Seeders\Icd\IcdSeeder;
 use Database\Seeders\Region\CitySeeder;
@@ -136,9 +145,20 @@ class DatabaseSeeder extends Seeder
             Medication_OrderableDrugFormSeeder::class,
             Medication_ValueQuantitySeeder::class,
 
+            // Condiction
+            MasterConsultationSnomedCTSeeder::class,
+            MasterConsultationTerminologySeeder::class,
+            MasterConsultationConditionVerStatusSeeder::class,
+            MasterConsultationCategoryConditionSeeder::class,
+            MasterConsultationConditionClinicalSeeder::class,
+
             // Company
             CompanySeeder::class,
 
+            // Master
+            DetailCategoryAccountSeeder::class,
+            // CategoryAccountSeeder::class,
+            // AccountSeeder::class,
             IcdSeeder::class,
         ]);
     }

@@ -103,10 +103,10 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
                 $query->where(function($q) {
-                    $q->where('subjective', 'like', '%'.$this->search.'%')
-                    ->orWhere('objective', 'like', '%'.$this->search.'%')
-                    ->orWhere('assessment', 'like', '%'.$this->search.'%')
-                    ->orWhere('plan', 'like', '%'.$this->search.'%');
+                    $q->where('subjective', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('objective', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('assessment', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('plan', 'ilike', '%'.$this->search.'%');
                 });
             })
             ->orderBy('order','desc')
@@ -123,7 +123,7 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('user_id', $this->user_id)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('description', 'like', '%'.$this->search.'%');
+                $query->where('description', 'ilike', '%'.$this->search.'%');
             })
             ->orderBy('order','desc')
             ->paginate($this->perPage);

@@ -22,7 +22,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -38,9 +39,6 @@
                         <th>No SP</th>
                         <th>No PO</th>
                         <th>Supplier</th>
-                        {{-- @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -53,7 +51,9 @@
                                 @if ($purchaseRequisition->purchaseOrder)
                                     {{ $purchaseRequisition->purchaseOrder->number ?? '-' }}
                                 @else
-                                    <a href="javascript:void(0)" wire:click="openCreatePO('{{ $purchaseRequisition->id }}')" class="text-blue-500 hover:text-red-50">Beri No Invoice</a>
+                                    <a href="javascript:void(0)"
+                                        wire:click="openCreatePO('{{ $purchaseRequisition->id }}')"
+                                        class="text-blue-500 hover:text-red-50">Beri No Invoice</a>
                                 @endif
                             </td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
@@ -63,7 +63,9 @@
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->
-                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
+                                    <button
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                        wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
                                         <i class="fas fa-eye text-blue-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
                                     </button>
                                 </div>
@@ -71,7 +73,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">Tidak ada data
+                            <td colspan="5" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse
@@ -82,7 +84,8 @@
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
                     Menampilkan <span class="font-medium">{{ $purchaseRequisitions->firstItem() }}</span> sampai
-                    <span class="font-medium">{{ $purchaseRequisitions->lastItem() }}</span> dari <span class="font-medium">{{ $purchaseRequisitions->total() }}</span> hasil
+                    <span class="font-medium">{{ $purchaseRequisitions->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $purchaseRequisitions->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

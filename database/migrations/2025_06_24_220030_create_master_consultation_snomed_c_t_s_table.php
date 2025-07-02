@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('display');
             $table->string('code_system')->default('http://snomed.info/sct')->comment('Snomed CT Code System');
             $table->longText('keterangan')->nullable();
+            $table->enum('type', ['keluhan-utama', 'riwayat-penyakit'])->default('keluhan-utama')->comment('Type of Snomed CT, e.g., keluhan utama or riwayat penyakit');
             // $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

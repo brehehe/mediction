@@ -76,7 +76,7 @@ class AdminMasterMedicineTypeIndex extends Component
         $medicineTypes = MedicineType::query()
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
+                $query->where('name', 'ilike', '%' . $this->search . '%');
             })
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);

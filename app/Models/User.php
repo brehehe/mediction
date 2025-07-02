@@ -244,12 +244,12 @@ class User extends Authenticatable
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%")
-              ->orWhere('phone', 'like', "%{$search}%")
+            $q->where('name', 'ilike', "%{$search}%")
+              ->orWhere('email', 'ilike', "%{$search}%")
+              ->orWhere('phone', 'ilike', "%{$search}%")
               ->orWhereHas('userDetail', function ($qd) use ($search) {
-                  $qd->where('identity_card', 'like', "%{$search}%")
-                     ->orWhere('address', 'like', "%{$search}%");
+                  $qd->where('identity_card', 'ilike', "%{$search}%")
+                     ->orWhere('address', 'ilike', "%{$search}%");
               });
         });
     }

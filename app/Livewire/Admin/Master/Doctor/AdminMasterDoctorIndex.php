@@ -229,12 +229,59 @@ class AdminMasterDoctorIndex extends Component
         }
 
         if ($this->data_id) {
-            $this->closeModal();
+            $this->name = '';
+            $this->nik = '';
+            $this->username = '';
+            $this->email = '';
+            $this->password = '';
+            $this->profile = null;
+            $this->profile_old = null;
+            $this->phone = '';
+
+            // User Detail
+            $this->address = '';
+            $this->identity_card = '';
+            $this->blood_group = '';
+            $this->administrative_gender = '';
+            $this->birth_date = '';
+            $this->deceased_date = '';
+            $this->marital_status = '';
+            $this->role_id = '';
+            $this->is_head = false;
+            $this->is_active = false;
+            $this->province_code = '';
+            $this->city_code = '';
+            $this->district_code = '';
+            $this->sub_district_code = '';
+            $this->doctor_id = '';
+            $this->country = 'ID';
+            $this->rt_code = '';
+            $this->rw_code = '';
+            $this->longitude = '0';
+            $this->latitude = '0';
+            $this->altitude = '0';
+
+            // Doctor
+            $this->sip_number = '';
+            $this->specialization = '';
+            $this->doctor_type = 'general';
+            $this->type = 'in';
+            $this->role_name = '';
+
+            // Price
+            $this->incentive_doctor = 0;
+            $this->incentive_pharmacy = 0;
+            $this->incentive_nurse = 0;
+            $this->incentive_cashier = 0;
+            $this->price_doctor = 0;
+
+            // Default
+            $this->practitioner_id = '';
             $this->edit($this->data_id);
-            dd($this->username);
         }
 
         $data = $response['data'] ?? null;
+        $this->practitioner_id = $data['practitioner_id'] ?? '';
 
         $this->address = $data['address']['address'] ?? '';
         $this->doctor_id = $data['id_practitioner'] ?? '';
@@ -253,7 +300,6 @@ class AdminMasterDoctorIndex extends Component
         $this->longitude = $data['address']['longitude'] ?? '0';
         $this->latitude = $data['address']['latitude'] ?? '0';
         $this->altitude = $data['address']['altitude'] ?? '0';
-        $this->practitioner_id = $data['practitioner_id'] ?? '';
     }
 
     public function updatedProvinceCode()
@@ -272,6 +318,40 @@ class AdminMasterDoctorIndex extends Component
     {
         $this->subDistricts = $this->getSubDistrictTrait($this->district_code);
         $this->reset('sub_district_code');
+    }
+
+    public function getPratitionerId()
+    {
+        if ($this->nik == '') {
+            AlertHelper::error('Gagal', 'NIK tidak boleh kosong');
+            return;
+        }
+
+        if (!is_numeric($this->nik)) {
+            AlertHelper::error('Gagal', 'NIK harus berupa angka');
+            return;
+        }
+
+        if (strlen($this->nik) < 16) {
+            AlertHelper::error('Gagal', 'NIK harus 16 digit');
+            return;
+        }
+
+        $data = [
+            'company_id' => auth()->user()->company_id,
+            'nik' => $this->nik,
+            'name' => $this->name,
+        ];
+
+        $response = app(apiservice::class)->getPratition($data);
+
+        if ($response['success']) {
+            $data = $response['data'] ?? null;
+            $this->practitioner_id = $data['practitioner_id'] ?? '';
+            AlertHelper::success('Berhasil', 'ID Praktisi berhasil ditemukan.');
+        } else {
+            AlertHelper::error('Gagal', $response['message']);
+        }
     }
 
     public function submit()
@@ -333,6 +413,7 @@ class AdminMasterDoctorIndex extends Component
         ]);
 
         if (!$this->practitioner_id) {
+            $this->getPratitionerId();
             return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
         }
 
@@ -631,7 +712,7 @@ class AdminMasterDoctorIndex extends Component
             $this->identity_card = $user->userDetail->identity_card;
             $this->blood_group = $user->userDetail->blood_group;
             $this->administrative_gender = $user->userDetail->administrative_gender;
-            $this->birth_date = $user->userDetail->birth_date;
+            $this->birth_date = $user->userDetail->birth_date->format('Y-m-d') ?? '';
             $this->deceased_date = $user->userDetail->deceased_date;
             $this->marital_status = $user->userDetail->marital_status;
             $this->is_head =

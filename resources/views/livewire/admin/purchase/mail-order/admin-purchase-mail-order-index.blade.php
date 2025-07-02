@@ -27,7 +27,8 @@
                         onChange: function(e) {
                             @this.set('supplier_id', e ? e : '');
                         }
-                    });" wire:model.live="supplier_id" id="supplier_id">
+                    });"
+                        wire:model.live="supplier_id" id="supplier_id">
                         <option value="">-- Pilih Supplier --</option>
                         @foreach ($suppliers as $supplier)
                             <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
@@ -51,7 +52,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-
+            
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -70,18 +71,21 @@
 
                 <!-- Tanggal Dari -->
                 <div class="relative flex-1">
-                    <input type="text" x-ref="startInput" x-model="startDate" placeholder="Tanggal Dari" class="mt-1 form-control">
+                    <input type="text" x-ref="startInput" x-model="startDate" placeholder="Tanggal Dari"
+                        class="mt-1 form-control">
                 </div>
 
                 <!-- Tanggal Sampai -->
                 <div class="relative flex-1">
-                    <input type="text" x-ref="endInput" x-model="endDate" placeholder="Tanggal Sampai" class="mt-1 form-control">
+                    <input type="text" x-ref="endInput" x-model="endDate" placeholder="Tanggal Sampai"
+                        class="mt-1 form-control">
                 </div>
 
                 <!-- Tombol Reset -->
                 @if ($start_date || $end_date)
                     <div>
-                        <button type="button" @click="resetDates()" wire:click='resetDates()' class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
+                        <button type="button" @click="resetDates()" wire:click='resetDates()'
+                            class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
                             <i class="fa-regular fa-xmark text-white text-lg"></i>
                         </button>
                     </div>
@@ -104,7 +108,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -121,9 +126,6 @@
                         <th>Supplier</th>
                         <th>Status</th>
                         <th>Grand Total</th>
-                        {{-- @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -136,11 +138,13 @@
                             <td>
                                 @if ($purchaseRequisition->purchaseOrder)
                                     @if ($purchaseRequisition->purchaseOrder->status === 'pending')
-                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">
+                                        <span
+                                            class="px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">
                                             Barang Sebagian Di terima
                                         </span>
                                     @elseif ($purchaseRequisition->purchaseOrder->status === 'success')
-                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
+                                        <span
+                                            class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
                                             Barang Diterima
                                         </span>
                                     @elseif ($purchaseRequisition->purchaseOrder->status === 'retur')
@@ -170,17 +174,25 @@
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->
-                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
+                                    <button
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                        wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
                                         <i class="fas fa-eye text-blue-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
                                     </button>
                                     @if (in_array($purchaseRequisition->status, ['draft']))
                                         <!-- Tombol Batalkan SP -->
-                                        <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn relative" wire:click="confirmDelete('{{ $purchaseRequisition->id }}')" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" aria-label="Batalkan SP">
+                                        <button
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn relative"
+                                            wire:click="confirmDelete('{{ $purchaseRequisition->id }}')"
+                                            x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false"
+                                            aria-label="Batalkan SP">
 
-                                            <i class="fas fa-trash-alt text-red-600 text-base"></i> <!-- FontAwesome Trash Icon -->
+                                            <i class="fas fa-trash-alt text-red-600 text-base"></i>
+                                            <!-- FontAwesome Trash Icon -->
 
                                             <!-- Tooltip -->
-                                            <div x-show="open" x-transition class="absolute w-max max-w-xs bg-white text-red-600 text-xs rounded px-2 py-1 bottom-full left-1/2 transform -translate-x-1/2 mb-2 shadow-md">
+                                            <div x-show="open" x-transition
+                                                class="absolute w-max max-w-xs bg-white text-red-600 text-xs rounded px-2 py-1 bottom-full left-1/2 transform -translate-x-1/2 mb-2 shadow-md">
                                                 Batalkan SP
                                             </div>
                                         </button>
@@ -190,7 +202,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">Tidak ada data
+                            <td colspan="10" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse
@@ -201,7 +213,8 @@
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
                     Menampilkan <span class="font-medium">{{ $purchaseRequisitions->firstItem() }}</span> sampai
-                    <span class="font-medium">{{ $purchaseRequisitions->lastItem() }}</span> dari <span class="font-medium">{{ $purchaseRequisitions->total() }}</span> hasil
+                    <span class="font-medium">{{ $purchaseRequisitions->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $purchaseRequisitions->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

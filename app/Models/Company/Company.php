@@ -7,6 +7,7 @@ use App\Models\Condition\Condition;
 use App\Models\Medication\Medication;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\PatientCompany;
+use App\Models\Product\ProductImportStock;
 use App\Models\User;
 use App\Services\System\Organizaion\OneHealthOrganizationService;
 use Exception;
@@ -146,5 +147,10 @@ class Company extends Model
     public function medications(): HasMany
     {
         return $this->hasMany(Medication::class, 'company_id', 'id');
+    }
+
+    public function productImportStocks(): HasMany
+    {
+        return $this->hasMany(ProductImportStock::class, 'company_id', 'id');
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Master\Consultation;
+namespace App\Models\Master\CodeSystem\Consultation;
 
 use App\Models\Company\Company;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

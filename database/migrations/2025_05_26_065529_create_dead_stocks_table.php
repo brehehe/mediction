@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('total', 10, 2)->default(0);
             $table->string('status')->default('draft');
             $table->foreignUuid('company_id')->nullable();
+            $table->boolean('is_process_finance')->default(false);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

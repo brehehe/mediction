@@ -22,11 +22,13 @@ class AdminLogisticGoodComeDetailIndex extends Component
 
     public $batch_numbers = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->purchase_order_id = Session::get('purchase_order_id');
     }
 
-    public function detail($id) {
+    public function detail($id)
+    {
         $this->purchase_order_item_id = $id;
         $this->purchase_order_item = $this->getPurchaseOrderItem($this->purchase_order_id, $this->purchase_order_item_id);
         $this->hna = number_format($this->purchase_order_item->hna, 0, '', '.');
@@ -39,12 +41,13 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $this->price_old = number_format($this->purchase_order_item->price, 0, '', '.');
         $this->sub_total = number_format($this->purchase_order_item->sub_total, 0, '', '.');
         $this->quantity_detail = $this->purchase_order_item->quantity;
-        $this->dispatch('open-modal',['id' => 'modalAccepted']);
+        $this->dispatch('open-modal', ['id' => 'modalAccepted']);
     }
 
-    public function closeModal()  {
-        $this->reset(['purchase_order_item_id','purchase_order_item','batch_numbers','quantity_arrival','hna','hna_ppn','price','sub_total','getQuantityAccepted','ppn','hna_old','hna_ppn_old','price_old','quantity_detail']);
-        $this->dispatch('close-modal',['id' => 'modalAccepted']);
+    public function closeModal()
+    {
+        $this->reset(['purchase_order_item_id', 'purchase_order_item', 'batch_numbers', 'quantity_arrival', 'hna', 'hna_ppn', 'price', 'sub_total', 'getQuantityAccepted', 'ppn', 'hna_old', 'hna_ppn_old', 'price_old', 'quantity_detail']);
+        $this->dispatch('close-modal', ['id' => 'modalAccepted']);
     }
 
     public function updatedQuantityArrival()
@@ -167,19 +170,19 @@ class AdminLogisticGoodComeDetailIndex extends Component
             }
         }
 
-        $this->hna = number_format($hna,0,',','.');
-        $this->hna_old = number_format($hna,0,',','.');
-        $this->hna_ppn = number_format($hna_ppn,0,',','.');
-        $this->hna_ppn_old = number_format($hna_ppn,0,',','.');
-        $this->ppn = number_format($ppn,0,',','.');
-        $this->ppn_old = number_format($ppn,0,',','.');
-        $this->price = number_format($price,0,',','.');
-        $this->price_old = number_format($price,0,',','.');
-        $this->sub_total = number_format($price * $quantity_detail,0,',','.');
-
+        $this->hna = number_format($hna, 0, ',', '.');
+        $this->hna_old = number_format($hna, 0, ',', '.');
+        $this->hna_ppn = number_format($hna_ppn, 0, ',', '.');
+        $this->hna_ppn_old = number_format($hna_ppn, 0, ',', '.');
+        $this->ppn = number_format($ppn, 0, ',', '.');
+        $this->ppn_old = number_format($ppn, 0, ',', '.');
+        $this->price = number_format($price, 0, ',', '.');
+        $this->price_old = number_format($price, 0, ',', '.');
+        $this->sub_total = number_format($price * $quantity_detail, 0, ',', '.');
     }
 
-    public function saveProduct() {
+    public function saveProduct()
+    {
         $this->reset(['batch_numbers']);
 
         $validation = $this->validateInputPurchaseOrder();
@@ -209,11 +212,13 @@ class AdminLogisticGoodComeDetailIndex extends Component
         return $this->closeModal();
     }
 
-    public function confirmSave() {
-        return AlertHelper::confirmSave('save','Apakah Anda yakin ingin menyimpan data ini?');
+    public function confirmSave()
+    {
+        return AlertHelper::confirmSave('save', 'Apakah Anda yakin ingin menyimpan data ini?');
     }
 
-    public function save() {
+    public function save()
+    {
         $purchaseOrder = $this->getPurchaseOrder($this->purchase_order_id);
         $purchaseOrder->status = 'success';
         $purchaseOrder->save();
@@ -223,11 +228,13 @@ class AdminLogisticGoodComeDetailIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-index',
-        [
-            'purchaseOrder' => $this->getPurchaseOrder($this->purchase_order_id)
-        ])
-        ->extends('layout.app')
-        ->section('content');
+        return view(
+            'livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-index',
+            [
+                'purchaseOrder' => $this->getPurchaseOrder($this->purchase_order_id)
+            ]
+        )
+            ->extends('layout.app')
+            ->section('content');
     }
 }

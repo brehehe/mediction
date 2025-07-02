@@ -13,7 +13,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     // Add your routes here
@@ -76,7 +76,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
         Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
         Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
-        Route::get('/report-sale','Report\AdminSaleReportIndex')->name('user.sale.report-sale');
+        Route::get('/report-sale', 'Report\AdminSaleReportIndex')->name('user.sale.report-sale');
         Route::get('/report-sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.sale.report-sale.detail');
         Route::get('/report-product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.sale.report-product-sale');
         Route::get('/report-payment', 'ReportPayment\AdminSaleReportPaymentIndex')->name('user.sale.report-payment');
@@ -91,10 +91,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/return-purchase', 'ReturPurchase\AdminReportReturnPurchaseIndex')->name('user.report.purchase.return');
         Route::get('/purchase', 'Purchase\AdminReportPurchaseIndex')->name('user.report.purchase');
         Route::get('/purchase/detail', 'Purchase\Detail\AdminReportPurchaseDetailIndex')->name('user.report.purchase.detail');
-        Route::get('/product-purchase','PurchaseProduct\AdminReportPurchaseProductIndex')->name('user.report.product.purchase');
+        Route::get('/product-purchase', 'PurchaseProduct\AdminReportPurchaseProductIndex')->name('user.report.product.purchase');
         Route::get('/goods-come', 'GoodsCome\AdminReportGoodsComeIndex')->name('user.report.goods-come');
         Route::get('/goods-come/detail', 'GoodsCome\Detail\AdminReportGoodsComeDetailIndex')->name('user.report.goods-come.detail');
-        Route::get('/sale','Sale\AdminReportSaleIndex')->name('user.report.sale');
+        Route::get('/sale', 'Sale\AdminReportSaleIndex')->name('user.report.sale');
         Route::get('/sale/detail', 'Sale\Detail\AdminReportSaleDetailIndex')->name('user.report.sale.detail');
         Route::get('/product-sale', 'SaleProduct\AdminReportSaleProductIndex')->name('user.report.sale.product-sale');
         Route::get('/payment', 'Payment\AdminReportPaymentIndex')->name('user.report.payment');
@@ -109,6 +109,26 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         // Route::get('/profit-loss', 'ReportProfitLoss\AdminSaleReportProfitLossIndex')->name('user.report.profit.loss');
     });
 
+    Route::group(['namespace' => 'Finance', 'prefix' => 'finance'], function () {
+        Route::get('/cost', 'Cost\AdminFinanceCostIndex')->name('user.finance.cost');
+        Route::get('/cost/detail', 'Cost\Detail\AdminFinanceCostDetailIndex')->name('user.finance.cost.detail');
+        Route::get('/finance', 'Finance\AdminFinanceFinanceIndex')->name('user.finance.finance');
+        Route::get('/finance/detail', 'Finance\Detail\AdminFinanceFinanceDetailIndex')->name('user.finance.finance.detail');
+        Route::get('/dead-stock', 'DeadStock\AdminFinanceDeadStockIndex')->name('user.finance.dead-stock');
+        Route::get('/dead-stock/detail', 'DeadStock\Detail\AdminFinanceDeadStockDetailIndex')->name('user.finance.dead-stock.detail');
+        Route::get('/stock-opname', 'StockOpname\AdminFinanceStockOpnameIndex')->name('user.finance.stock-opname');
+        Route::get('/stock-opname/detail', 'StockOpname\Detail\AdminFinanceStockOpnameDetailIndex')->name('user.finance.stock-opname.detail');
+        Route::get('/purchase', 'Purchase\AdminFinancePurchaseIndex')->name('user.finance.purchase');
+        Route::get('/purchase/detail', 'Purchase\Detail\AdminFinancePurchaseDetailIndex')->name('user.finance.purchase.detail');
+        Route::get('/sale', 'Sale\AdminFinanceSaleIndex')->name('user.finance.sale');
+        Route::get('/sale/detail', 'Sale\Detail\AdminFinanceSaleDetailIndex')->name('user.finance.sale.detail');
+        Route::get('/balance-sheet', 'BalanceSheet\AdminFinanceBalanceSheetIndex')->name('user.finance.balance-sheet');
+        Route::get('/profit-loss', 'ProfitLoss\AdminFinanceProfitLossIndex')->name('user.finance.profit-loss');
+        Route::get('/cash-flow', 'CashFlow\AdminFinanceCashFlowIndex')->name('user.finance.cash-flow');
+        Route::get('/ledger', 'Ledger\AdminFinanceLedgerIndex')->name('user.finance.ledger');
+        Route::get('/journal', 'Journal\AdminFinanceJournalIndex')->name('user.finance.journal');
+    });
+
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
         Route::group(['namespace' => 'Product', 'prefix' => 'product'], function () {
             Route::get('/detail', 'Detail\AdminMasterProductDetailIndex')->name('user.master.product.detail');
@@ -119,6 +139,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/factory', 'Factory\AdminMasterProductFactoryIndex')->name('user.master.product.factory');
             Route::get('/rack', 'Rack\AdminMasterProductRackIndex')->name('user.master.product.rack');
             Route::get('/unit', 'Unit\AdminMasterProductUnitIndex')->name('user.master.product.unit');
+        });
+
+        Route::group(['namespace' => 'Account', 'prefix' => 'account'], function () {
+            Route::get('/account', 'Account\AdminMasterAccountAccountIndex')->name('user.master.account.account');
+            Route::get('/category-account', 'CategoryAccount\AdminMasterAccountCategoryAccountIndex')->name('user.master.account.category-account');
         });
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
         Route::get('/role', 'Role\AdminMasterRoleIndex')->name('user.master.role');

@@ -35,7 +35,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -55,9 +56,6 @@
                         <th>Satuan Order</th>
                         <th>Quantity Order</th>
                         <th>Quantity Diterima</th>
-                        {{-- @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif --}}
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -68,13 +66,15 @@
                         @endphp
                         <tr>
                             <td class="center">
-                                <input type="checkbox" value="{{ $purchaseRequisitionItem->id }}" wire:model.live="selected">
+                                <input type="checkbox" value="{{ $purchaseRequisitionItem->id }}"
+                                    wire:model.live="selected">
                             </td>
                             <td>{{ $purchaseRequisitionItem->product_name }}</td>
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($purchaseRequisitionItem->quantity)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
                             <td>
@@ -90,17 +90,21 @@
                                                     @this.call('updateSelectedUnit', '{{ $itemId }}', value);
                                                 }
                                             });
-                                        })" id="unit_id_{{ $itemId }}" style="width: 250px;">
+                                        })"
+                                            id="unit_id_{{ $itemId }}" style="width: 250px;">
                                             <option value="">-- Pilih Satuan Terkecil --</option>
                                             @foreach ($purchaseRequisitionItem->product->productUnits as $productUnit)
                                                 <option value="{{ $productUnit->id }}" @selected(($selectedUnitIds[$itemId] ?? '') == $productUnit->id)>
                                                     {{ $productUnit->unit->name ?? '-' }} -
-                                                    {{ $productUnit->quantity }} / {{ $productUnit->product->unit->name }}
+                                                    {{ $productUnit->quantity }} /
+                                                    {{ $productUnit->product->unit->name }}
                                                 </option>
                                             @endforeach
                                         </select>
                                     </div>
-                                    <button type="button" wire:click="openModalProductUnit('{{ $purchaseRequisitionItem->id }}')" class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center">
+                                    <button type="button"
+                                        wire:click="openModalProductUnit('{{ $purchaseRequisitionItem->id }}')"
+                                        class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center">
                                         <i class="fa-solid fa-plus text-white text-lg"></i>
                                     </button>
                                 </div>
@@ -108,13 +112,15 @@
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($purchaseRequisitionItem->quantity_detail)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($purchaseRequisitionItem->quantity_real)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
                             {{-- @if (Auth::user()->company->is_main)
@@ -122,9 +128,13 @@
                             @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
-                                    <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $purchaseRequisitionItem->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn"
+                                        wire:click="confirmDelete('{{ $purchaseRequisitionItem->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
                                     </button>
                                 </div>
@@ -132,7 +142,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 7 : 6 }}" class="no-data">Tidak ada data
+                            <td colspan="6" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse
@@ -143,7 +153,8 @@
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
                     Menampilkan <span class="font-medium">{{ $purchaseRequisitionItems->firstItem() }}</span> sampai
-                    <span class="font-medium">{{ $purchaseRequisitionItems->lastItem() }}</span> dari <span class="font-medium">{{ $purchaseRequisitionItems->total() }}</span> hasil
+                    <span class="font-medium">{{ $purchaseRequisitionItems->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $purchaseRequisitionItems->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

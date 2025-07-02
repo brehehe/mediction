@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Master\PaymentMethod;
 
 use App\Helpers\AlertHelper;
+use App\Models\Account\Account;
 use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use Illuminate\Support\Facades\Log;
@@ -27,8 +28,21 @@ class AdminMasterPaymentMethodIndex extends Component
     public $value_admin_fee;
     public $is_offline_payment;
     public $is_single_payment;
+    public $account_id;
+    public $accounts = [];
 
-    public function openModal() {
+    public function mount()
+    {
+        $this->accounts = Account::where('company_id', auth()->user()->company_id)
+            ->where('is_cash', true)
+            ->orderBy('order', 'asc')
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
+    }
+
+    public function openModal()
+    {
         $this->type = $this->type ?? 'rupiah';
         $this->value = $this->value ?? 0;
         $this->type_admin_fee = $this->type_admin_fee ?? 'rupiah';
@@ -36,12 +50,14 @@ class AdminMasterPaymentMethodIndex extends Component
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
-        $this->reset(['data_id', 'name', 'code', 'type', 'value','type_admin_fee','value_admin_fee','is_offline_payment','is_single_payment']);
+    public function closeModal()
+    {
+        $this->reset(['data_id', 'name', 'code', 'type', 'value', 'type_admin_fee', 'value_admin_fee', 'is_offline_payment', 'is_single_payment', 'account_id']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $paymentMethod = PaymentMethod::findOrFail($id);
         $this->data_id = $paymentMethod->id;
         $this->name = $paymentMethod->name;
@@ -49,18 +65,21 @@ class AdminMasterPaymentMethodIndex extends Component
         $this->is_offline_payment = $paymentMethod->is_offline_payment;
         $this->is_single_payment = $paymentMethod->is_single_payment;
         $this->type = $paymentMethod->type;
-        $this->value = $paymentMethod->type == 'rupiah' ? number_format($paymentMethod->value,0,',','.') : $paymentMethod->value;
+        $this->value = $paymentMethod->type == 'rupiah' ? number_format($paymentMethod->value, 0, ',', '.') : $paymentMethod->value;
         $this->type_admin_fee = $paymentMethod->type_admin_fee;
-        $this->value_admin_fee = $paymentMethod->type_admin_fee == 'rupiah'? number_format($paymentMethod->value_admin_fee,0,',','.') : $paymentMethod->value_admin_fee;
+        $this->value_admin_fee = $paymentMethod->type_admin_fee == 'rupiah' ? number_format($paymentMethod->value_admin_fee, 0, ',', '.') : $paymentMethod->value_admin_fee;
+        $this->account_id = $paymentMethod->account_id;
 
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function confirmDelete($id) {
-        return AlertHelper::confirmDelete('delete','Anda Yakin Menghapus Data Ini?', $id);
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
 
-    public function delete($id) {
+    public function delete($id)
+    {
         try {
             $paymentMethod = PaymentMethod::findOrFail($id[0]);
             $paymentMethod->delete();
@@ -70,15 +89,18 @@ class AdminMasterPaymentMethodIndex extends Component
         }
     }
 
-    public function updatedType() {
+    public function updatedType()
+    {
         $this->reset('value');
     }
 
-    public function updatedTypeAdminFee() {
+    public function updatedTypeAdminFee()
+    {
         $this->reset('value_admin_fee');
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required',
             'code' => 'nullable',
@@ -86,6 +108,7 @@ class AdminMasterPaymentMethodIndex extends Component
             'value' => 'nullable',
             'type_admin_fee' => 'required',
             'value_admin_fee' => 'nullable',
+            'account_id' => 'required|exists:accounts,id',
         ]);
 
         try {
@@ -99,7 +122,8 @@ class AdminMasterPaymentMethodIndex extends Component
                     'is_single_payment' => $this->is_single_payment ?? false,
                     'value' => $this->type == 'percentage' ? $this->value : ($this->type == 'rupiah' ? str_replace('.', '', $this->value) : $this->value),
                     'type_admin_fee' => $this->type_admin_fee,
-                    'value_admin_fee' => $this->type_admin_fee == 'percentage'? $this->value_admin_fee : ($this->type_admin_fee == 'rupiah'? str_replace('.', '', $this->value_admin_fee) : $this->value_admin_fee),
+                    'value_admin_fee' => $this->type_admin_fee == 'percentage' ? $this->value_admin_fee : ($this->type_admin_fee == 'rupiah' ? str_replace('.', '', $this->value_admin_fee) : $this->value_admin_fee),
+                    'account_id' => $this->account_id,
                 ]
             );
             AlertHelper::success('Berhasil', 'Data Berhasil Disimpan');
@@ -114,13 +138,13 @@ class AdminMasterPaymentMethodIndex extends Component
     public function render()
     {
         $paymentMethod = PaymentMethod::search($this->search)
-        ->where('company_id', auth()->user()->company_id)
-        ->orderBy('order', 'asc');
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('order', 'asc');
 
-        return view('livewire.admin.master.payment-method.admin-master-payment-method-index',[
+        return view('livewire.admin.master.payment-method.admin-master-payment-method-index', [
             'paymentMethods' => $paymentMethod->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

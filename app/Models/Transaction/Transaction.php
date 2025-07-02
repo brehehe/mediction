@@ -26,52 +26,68 @@ class Transaction extends Model
 
     protected $guarded = ['id'];
 
-    public function company() {
+    public function company()
+    {
         return $this->belongsTo(Company::class);
     }
 
-    public function branch() {
+    public function branch()
+    {
         return $this->belongsTo(Branch::class);
     }
 
-    public function patient() {
-        return $this->belongsTo(User::class,'patient_id');
+    public function patient()
+    {
+        return $this->belongsTo(User::class, 'patient_id');
     }
 
-    public function patientCompanyRole() {
-        return $this->belongsTo(UserCompanyRole::class,'patient_company_role_id');
+    public function patientCompanyRole()
+    {
+        return $this->belongsTo(UserCompanyRole::class, 'patient_company_role_id');
     }
 
-    public function transactionDetails() {
+    public function transactionDetails()
+    {
         return $this->hasMany(TransactionDetail::class);
     }
 
-    public function transactionRecipes() {
+    public function transactionRecipes()
+    {
         return $this->hasMany(TransactionRecipe::class);
     }
 
-    public function transactionPayments() {
+    public function transactionPayments()
+    {
         return $this->hasMany(TransactionPayment::class);
     }
 
-    public function doctor() {
-        return $this->belongsTo(User::class,'doctor_id');
+    public function transactionPrimary()
+    {
+        return $this->belongsTo(TransactionPrimary::class);
     }
 
-    public function createdBy() {
-        return $this->belongsTo(User::class,'created_by');
+    public function doctor()
+    {
+        return $this->belongsTo(User::class, 'doctor_id');
     }
 
-    public function controlDoctor() {
-        return $this->belongsTo(ControlDoctor::class,'control_doctor_id');
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function controlDoctor()
+    {
+        return $this->belongsTo(ControlDoctor::class, 'control_doctor_id');
     }
 
     // public function poly() {
     //     return $this->belongsTo(Poly::class,'poly_id');
     // }
 
-    public function location() {
-        return $this->belongsTo(Location::class,'location_id');
+    public function location()
+    {
+        return $this->belongsTo(Location::class, 'location_id');
     }
 
     public function scopeSearch($query, $search)
@@ -94,7 +110,6 @@ class Transaction extends Model
             });
         }
         return $query;
-
     }
 
     public function transactionNurses()
@@ -496,5 +511,10 @@ class Transaction extends Model
                 'companyId' => $companyId
             ]);
         }
+    }
+
+    public function transactionPhysicalExamination()
+    {
+        return $this->hasOne(TransactionPhysicalExamination::class);
     }
 }

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->bigInteger('selling_price_recipe')->default(0);
             $table->foreignUuid('branch_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
+            $table->boolean('is_process_finance')->default(false);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

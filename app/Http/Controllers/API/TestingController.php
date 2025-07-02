@@ -377,8 +377,8 @@ class TestingController extends BaseController
             ], 404);
         }
 
-        $transaction_id = Transaction::find($request?->transaction_id);
-        if (!$request?->transaction_id || !$transaction_id) {
+        $transaction = Transaction::find($request?->transaction_id);
+        if (!$request?->transaction_id || !$transaction) {
             return $this->sendError('Data Transaksi tidak ditemukan', [
                 'transaction_id' => $request?->transaction_id
             ], 404);
