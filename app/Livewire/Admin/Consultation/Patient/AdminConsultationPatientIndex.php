@@ -8,7 +8,10 @@ use App\Models\Branch\Branch;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Patient\Patient;
 use App\Models\Poly\Poly;
+use App\Models\Practitiont\Practitioner;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
@@ -109,6 +112,7 @@ class AdminConsultationPatientIndex extends Component
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
         $this->date = now()->format('Y-m-d');
 
+        $this->provinces = [];
         $this->provinces = $this->getProvinceTrait();
     }
 
@@ -138,6 +142,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function openModal()
     {
+        $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
         $this->provinces = $this->getProvinceTrait();
         $this->date = now()->format('Y-m-d');
         return $this->dispatch('open-modal', ['id' => 'modal']);
@@ -196,12 +201,14 @@ class AdminConsultationPatientIndex extends Component
 
     public function updatedDate()
     {
+        // $this->mount();
         $this->reset('day', 'control_doctor_id');
         $this->getControlDoctors();
     }
 
     public function getControlDoctors()
     {
+
         if ($this->location_id && $this->doctor_id && $this->date) {
             $days = [
                 'Sunday'    => 'Minggu',
@@ -215,6 +222,7 @@ class AdminConsultationPatientIndex extends Component
 
             $englishDay = date('l', strtotime($this->date));
             $this->day = $days[$englishDay];
+
 
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
@@ -414,16 +422,21 @@ class AdminConsultationPatientIndex extends Component
             $user = $userResult['user'];
             Log::info('Patient handled successfully', ['user_id' => $user->id]);
 
+
             // Update user detail
             $this->updateUserDetail($user);
 
+            $patient = Patient::where('user_id', $user->id)->first();
+            $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
+            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+                app(apiservice::class)->createUser($user);
+            }
 
             // Assign patient role
             $this->assignPatientRole($user, $currentCompanyId);
 
             // $auth = $this->accessToken($user->company);
             // dd($auth);
-            app(apiservice::class)->createUser($user);
             // Create transaction if required
             if ($this->shouldCreateTransaction()) {
                 $this->createPatientTransaction($location, $doctor, $user, $currentCompanyId);
@@ -790,7 +803,22 @@ class AdminConsultationPatientIndex extends Component
                 ]);
             }
 
-            app(apiservice::class)->createTransaction($transaction);
+            $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+            $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+
+            $data = [
+                'id' => null,
+                'transaction_id' => $transaction->id,
+                'company_id' => $transaction->company_id,
+                'location_id' => $transaction->location_id,
+                'patient_id' => $patient->id ?? null,
+                'practitioner_id' => $doctor->id ?? null,
+                'type' => 'outpatient',
+                'status' => 'planned',
+                'class_code' => 'AMB'
+            ];
+
+            app(apiservice::class)->createTransaction($data);
 
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,

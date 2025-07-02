@@ -10,9 +10,11 @@
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Nomer SP <span class="text-red-600">*</span></label>
+                <label class="block text-sm font-medium text-gray-700">Nomer SP <span
+                        class="text-red-600">*</span></label>
                 <div class="flex items-center gap-2">
-                    <input type="text" wire:model="number" placeholder="Contoh: SKU12345" disabled class="mt-1 form-control" />
+                    <input type="text" wire:model="number" placeholder="Contoh: SKU12345" disabled
+                        class="mt-1 form-control" />
                 </div>
             </div>
             <div>
@@ -30,7 +32,8 @@
                                 onChange: function(e) {
                                     @this.set('supplier_id', e ? e : '');
                                 }
-                            });" wire:model.live="supplier_id" id="supplier_id">
+                            });"
+                                wire:model.live="supplier_id" id="supplier_id">
                                 <option value="">-- Pilih Supplier --</option>
                                 @foreach ($suppliers as $supplier)
                                     <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
@@ -38,12 +41,14 @@
                             </select>
                         </div>
                         <!-- Tombol Buka Modal Supplier -->
-                        <button type="button" wire:click="openModalSupplier()" class="mt-1 px-4 py-2 h-965 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-2">
+                        <button type="button" wire:click="openModalSupplier()"
+                            class="mt-1 px-4 py-2 h-965 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-2">
                             <i class="fa-solid fa-plus text-white text-lg"></i> <!-- Icon Plus dari Font Awesome -->
                         </button>
 
                         <!-- Tombol Save Supplier -->
-                        <button type="button" wire:click="saveSupplier()" class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center gap-2">
+                        <button type="button" wire:click="saveSupplier()"
+                            class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center gap-2">
                             <i class="fa-solid fa-save text-white text-lg"></i> <!-- Icon Save dari Font Awesome -->
                         </button>
                     @else
@@ -54,7 +59,8 @@
                                 onChange: function(e) {
                                     @this.set('supplier_id', e ? e : '');
                                 }
-                            });" wire:model.live="supplier_id" id="supplier_id" disabled class="input-disabled">
+                            });"
+                                wire:model.live="supplier_id" id="supplier_id" disabled class="input-disabled">
                                 <option value="">-- Pilih Supplier --</option>
                                 @foreach ($suppliers as $supplier)
                                     <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
@@ -92,19 +98,21 @@
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($purchaseRequisitionItem->quantity_detail)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->productUnit->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($purchaseRequisitionItem->quantity_real)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 7 : 6 }}" class="no-data">Tidak ada data
+                            <td colspan="10" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse

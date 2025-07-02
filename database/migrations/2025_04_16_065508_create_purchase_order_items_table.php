@@ -36,6 +36,9 @@ return new class extends Migration
             $table->decimal('sub_total', 15, 2)->default(0);
             $table->decimal('discount', 15, 2)->default(0);
             $table->decimal('total', 15, 2)->default(0);
+            $table->decimal('hna_total', 15, 2)->default(0);
+            $table->decimal('hna_ppn_total', 15, 2)->default(0);
+            $table->decimal('ppn_total', 15, 2)->default(0);
             $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

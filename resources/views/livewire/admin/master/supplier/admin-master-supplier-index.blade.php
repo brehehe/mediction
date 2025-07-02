@@ -8,7 +8,8 @@
             </div>
             <div>
                 <button wire:click="openModal('modal')" class="btn btn-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                     Tambah Supplier
@@ -32,7 +33,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -49,9 +51,6 @@
                         <th>Nama Supplier</th>
                         <th>Email</th>
                         <th>Nomor Telepon</th>
-                        @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -67,14 +66,22 @@
                             @endif
                             <td class="center">
                                 <div class="flex items-center">
-                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productUnit->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    <button
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                        wire:click="edit('{{ $productUnit->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
-                                    <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $productUnit->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn"
+                                        wire:click="confirmDelete('{{ $productUnit->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
                                     </button>
                                 </div>
@@ -82,7 +89,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 5 : 4 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="4" class="no-data">Tidak ada data
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -93,7 +101,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $suppliers->firstItem() }}</span> sampai <span class="font-medium">{{ $suppliers->lastItem() }}</span> dari <span class="font-medium">{{ $suppliers->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $suppliers->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $suppliers->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $suppliers->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

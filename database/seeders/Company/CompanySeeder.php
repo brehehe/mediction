@@ -221,26 +221,25 @@ class CompanySeeder extends Seeder
             RoleHelper::assignRoleToUserInCompany($user, 'Super Admin', $company->id, null, true, true);
 
             // 1. Buat user baru
-            $dokter = User::create([
-                'name'              => 'Dokter ' . $company->name,
-                'email'             => 'dokter.' . strtolower(str_replace(' ', '', $company->name)) . '@example.com',
-                'username'          => 'dokter' . strtolower(str_replace(' ', '', $company->name)),
-                'password'          => bcrypt('12345678'), // Default password, sebaiknya diganti nanti
-                'email_verified_at' => now(),
-                'company_id'        => $company->id,
-            ]);
+            // $dokter = User::create([
+            //     'name'              => 'Dokter ' . $company->name,
+            //     'email'             => 'dokter.' . strtolower(str_replace(' ', '', $company->name)) . '@example.com',
+            //     'username'          => 'dokter' . strtolower(str_replace(' ', '', $company->name)),
+            //     'password'          => bcrypt('12345678'), // Default password, sebaiknya diganti nanti
+            //     'email_verified_at' => now(),
+            //     'company_id'        => $company->id,
+            // ]);
 
-            // 2. Detail user dokter
-            UserDetail::create([
-                'user_id' => $dokter->id,
-                // 'administrative_gender' => AdministrativeGender::first()->code,
-                'address' => $company->address,
-                'status' => 'active',
-            ]);
+            // // 2. Detail user dokter
+            // UserDetail::create([
+            //     'user_id' => $dokter->id,
+            //     // 'administrative_gender' => AdministrativeGender::first()->code,
+            //     'address' => $company->address,
+            //     'status' => 'active',
+            // ]);
 
-            // 3. Assign role Dokter ke user tersebut
-            RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id, null, false, true);
-
+            // // 3. Assign role Dokter ke user tersebut
+            // RoleHelper::assignRoleToUserInCompany($dokter, 'Dokter', $company->id, null, false, true);
 
             if (isset($company_data['one_health']['organization_id'])) {
                 $company->oneHealthy()->create([

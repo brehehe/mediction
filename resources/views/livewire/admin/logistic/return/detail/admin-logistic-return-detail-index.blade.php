@@ -34,8 +34,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <!-- Kode -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Kode <span class="text-red-600">*</span></label>
-                    <input type="text" wire:model="return_number" placeholder="Masukan Kode" {{ !$status ? null : 'disabled' }} class="mt-1 form-control" />
+                    <label class="block text-sm font-medium text-gray-700">Kode <span
+                            class="text-red-600">*</span></label>
+                    <input type="text" wire:model="return_number" placeholder="Masukan Kode"
+                        {{ !$status ? null : 'disabled' }} class="mt-1 form-control" />
                     @error('return_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -43,8 +45,10 @@
 
                 <!-- Tanggal -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Tanggal <span class="text-red-600">*</span></label>
-                    <input type="date" wire:model="date" placeholder="Tanggal" {{ !$status ? null : 'disabled' }} class="mt-1 form-control" />
+                    <label class="block text-sm font-medium text-gray-700">Tanggal <span
+                            class="text-red-600">*</span></label>
+                    <input type="date" wire:model="date" placeholder="Tanggal" {{ !$status ? null : 'disabled' }}
+                        class="mt-1 form-control" />
                     @error('date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -52,7 +56,8 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Supplier <span class="text-red-600">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700">Supplier <span
+                            class="text-red-600">*</span></label>
                     <div>
                         @if ($status)
                             <div wire:key="select-{{ rand() }}">
@@ -63,7 +68,8 @@
                                     onChange: function(e) {
                                         @this.set('supplier_id', e ? e : '');
                                     }
-                                });" wire:model.live="supplier_id" id="supplier_id">
+                                });"
+                                    wire:model.live="supplier_id" id="supplier_id">
                                     <option value="">-- Pilih Produk --</option>
                                     @foreach ($suppliers as $supplier)
                                         <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
@@ -82,7 +88,8 @@
                                     onChange: function(e) {
                                         @this.set('supplier_id', e ? e : '');
                                     }
-                                });" wire:model.live="supplier_id" id="supplier_id">
+                                });"
+                                    wire:model.live="supplier_id" id="supplier_id">
                                     <option value="">-- Pilih Produk --</option>
                                     @foreach ($suppliers as $supplier)
                                         <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
@@ -97,7 +104,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Purchase Order <span class="text-red-600">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700">Purchase Order <span
+                            class="text-red-600">*</span></label>
                     <div>
                         <div wire:key="select-{{ rand() }}">
                             @if ($status)
@@ -107,24 +115,28 @@
                                     onChange: function(e) {
                                         @this.set('purchase_order_id', e ? e : '');
                                     }
-                                });" wire:model.live="purchase_order_id" id="purchase_order_id">
+                                });"
+                                    wire:model.live="purchase_order_id" id="purchase_order_id">
                                     <option value="">-- Pilih Purchase Order --</option>
                                     @foreach ($purchaseOrders as $purchaseOrder)
-                                        <option value="{{ $purchaseOrder['id'] }}">{{ $purchaseOrder['number'] }}</option>
+                                        <option value="{{ $purchaseOrder['id'] }}">{{ $purchaseOrder['number'] }}
+                                        </option>
                                     @endforeach
                                 </select>
                             @else
-                                <select {{ !$status ? null : 'disabled' }} x-data x-ref="input" x-init="$($refs.input).selectize({
-                                    dropdownParent: 'body',
-                                    allowClear: true,
-                                    plugins: ['clear_button'],
-                                    onChange: function(e) {
-                                        @this.set('purchase_order_id', e ? e : '');
-                                    }
-                                });" wire:model.live="purchase_order_id" id="purchase_order_id">
+                                <select {{ !$status ? null : 'disabled' }} x-data x-ref="input"
+                                    x-init="$($refs.input).selectize({
+                                        dropdownParent: 'body',
+                                        allowClear: true,
+                                        plugins: ['clear_button'],
+                                        onChange: function(e) {
+                                            @this.set('purchase_order_id', e ? e : '');
+                                        }
+                                    });" wire:model.live="purchase_order_id" id="purchase_order_id">
                                     <option value="">-- Pilih Produk --</option>
                                     @foreach ($purchaseOrders as $purchaseOrder)
-                                        <option value="{{ $purchaseOrder['id'] }}">{{ $purchaseOrder['number'] }}</option>
+                                        <option value="{{ $purchaseOrder['id'] }}">{{ $purchaseOrder['number'] }}
+                                        </option>
                                     @endforeach
                                 </select>
                             @endif
@@ -135,8 +147,10 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Tipe <span class="text-red-600">*</span></label>
-                    <select wire:model="type" {{ !$status ? null : 'disabled' }} class="mt-1 form-control" style="height: 40px;">
+                    <label class="block text-sm font-medium text-gray-700">Tipe <span
+                            class="text-red-600">*</span></label>
+                    <select wire:model="type" {{ !$status ? null : 'disabled' }} class="mt-1 form-control"
+                        style="height: 40px;">
                         <option value="">-- Pilih Tipe --</option>
                         <option value="return">Pengembalian Barang</option>
                         <option value="exchange">Penukaran Barang</option>
@@ -148,8 +162,10 @@
 
                 <!-- Deskripsi -->
                 <div class="md:col-span-3">
-                    <label class="block text-sm font-medium text-gray-700">Deskripsi <span class="text-red-600">*</span></label>
-                    <textarea wire:model="description" placeholder="Deskripsi..." {{ !$status ? null : 'disabled' }} class="mt-1 form-control"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">Deskripsi <span
+                            class="text-red-600">*</span></label>
+                    <textarea wire:model="description" placeholder="Deskripsi..." {{ !$status ? null : 'disabled' }}
+                        class="mt-1 form-control"></textarea>
                     @error('description')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -184,7 +200,10 @@
                             <td>{{ $return['quantity_returned'] ?? '-' }} / {{ $return['product_unit_name'] }}</td>
                             <td>
                                 <div>
-                                    <input type="number" wire:model.lazy="purchase_order_items.{{ $index }}.quantity_return" placeholder="Masukan Kode" {{ !$status ? null : 'disabled' }} class="mt-1 form-control" />
+                                    <input type="number"
+                                        wire:model.lazy="purchase_order_items.{{ $index }}.quantity_return"
+                                        placeholder="Masukan Kode" {{ !$status ? null : 'disabled' }}
+                                        class="mt-1 form-control" />
                                     @error('purchase_order_items.' . $index . '.quantity_return')
                                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                     @enderror
@@ -195,7 +214,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 9 : 5 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="10" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>

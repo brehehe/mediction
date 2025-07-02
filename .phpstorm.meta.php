@@ -2882,16 +2882,28 @@ namespace PHPSTORM_META {
 'services.slack.notifications.bot_user_oauth_token','services.slack.notifications.channel','session.driver','session.lifetime','session.expire_on_close',
 'session.encrypt','session.files','session.connection','session.table','session.store',
 'session.lottery','session.cookie','session.path','session.domain','session.secure',
+<<<<<<< HEAD
 'session.http_only','session.same_site','session.partitioned','hashing.driver','hashing.bcrypt.rounds',
 'hashing.bcrypt.verify','hashing.bcrypt.limit','hashing.argon.memory','hashing.argon.threads','hashing.argon.time',
 'hashing.argon.verify','hashing.rehash_on_login','concurrency.default','broadcasting.default','broadcasting.connections.reverb.driver',
+=======
+'session.http_only','session.same_site','session.partitioned','broadcasting.default','broadcasting.connections.reverb.driver',
+>>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
 'broadcasting.connections.reverb.key','broadcasting.connections.reverb.secret','broadcasting.connections.reverb.app_id','broadcasting.connections.reverb.options.host','broadcasting.connections.reverb.options.port',
 'broadcasting.connections.reverb.options.scheme','broadcasting.connections.reverb.options.useTLS','broadcasting.connections.reverb.client_options','broadcasting.connections.pusher.driver','broadcasting.connections.pusher.key',
 'broadcasting.connections.pusher.secret','broadcasting.connections.pusher.app_id','broadcasting.connections.pusher.options.cluster','broadcasting.connections.pusher.options.host','broadcasting.connections.pusher.options.port',
 'broadcasting.connections.pusher.options.scheme','broadcasting.connections.pusher.options.encrypted','broadcasting.connections.pusher.options.useTLS','broadcasting.connections.pusher.client_options','broadcasting.connections.ably.driver',
+<<<<<<< HEAD
 'broadcasting.connections.ably.key','broadcasting.connections.log.driver','broadcasting.connections.null.driver','view.paths','view.compiled',
 'cors.paths','cors.allowed_methods','cors.allowed_origins','cors.allowed_origins_patterns','cors.allowed_headers',
 'cors.exposed_headers','cors.max_age','cors.supports_credentials','excel.exports.chunk_size','excel.exports.pre_calculate_formulas',
+=======
+'broadcasting.connections.ably.key','broadcasting.connections.log.driver','broadcasting.connections.null.driver','concurrency.default','cors.paths',
+'cors.allowed_methods','cors.allowed_origins','cors.allowed_origins_patterns','cors.allowed_headers','cors.exposed_headers',
+'cors.max_age','cors.supports_credentials','hashing.driver','hashing.bcrypt.rounds','hashing.bcrypt.verify',
+'hashing.bcrypt.limit','hashing.argon.memory','hashing.argon.threads','hashing.argon.time','hashing.argon.verify',
+'hashing.rehash_on_login','view.paths','view.compiled','excel.exports.chunk_size','excel.exports.pre_calculate_formulas',
+>>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
 'excel.exports.strict_null_comparison','excel.exports.csv.delimiter','excel.exports.csv.enclosure','excel.exports.csv.line_ending','excel.exports.csv.use_bom',
 'excel.exports.csv.include_separator_line','excel.exports.csv.excel_compatibility','excel.exports.csv.output_encoding','excel.exports.csv.test_auto_detect','excel.exports.properties.creator',
 'excel.exports.properties.lastModifiedBy','excel.exports.properties.title','excel.exports.properties.description','excel.exports.properties.subject','excel.exports.properties.keywords',
@@ -2921,6 +2933,7 @@ namespace PHPSTORM_META {
 'livewire.preview-file','log-viewer.hosts','log-viewer.folders','log-viewer.folders.request-download','log-viewer.folders.clear-cache',
 'log-viewer.folders.delete','log-viewer.files','log-viewer.files.request-download','log-viewer.files.clear-cache','log-viewer.files.delete',
 'log-viewer.files.clear-cache-all','log-viewer.files.delete-multiple-files','log-viewer.logs','log-viewer.folders.download','log-viewer.files.download',
+<<<<<<< HEAD
 'log-viewer.index','settings.profile','settings.password',
 'settings.appearance','login','register','user.dashboard','user.registration.new',
 'user.registration.appointments','user.registration.queue','user.consultation.patient','user.consultation.patient.detail','user.consultation.consultation',
@@ -2941,6 +2954,27 @@ namespace PHPSTORM_META {
 'user.master.payment-method','user.master.service-month','user.master.doctor-control','user.master.action','user.master.discount',
 'user.master.promotion','user.master.promotion.detail','user.master.setting','logout',
 'storage.local',);
+=======
+'log-viewer.index','settings.profile','settings.password','settings.appearance','login',
+'register','user.dashboard','user.registration.new','user.registration.appointments','user.registration.queue',
+'user.consultation.patient','user.consultation.patient.detail','user.consultation.consultation','user.consultation.consultation.detail','user.consultation.history',
+'user.consultation.history.detail','user.purchase.defecta','user.purchase.draft-mail-order','user.purchase.mail-order','user.purchase.mail-order.detail',
+'user.logistic.good-come','user.logistic.good-come.detail','user.logistic.product-stock','user.logistic.stock-in','user.logistic.stock-out',
+'user.logistic.import-stock-product','user.logistic.stock-product','user.logistic.stock-product.detail','user.purchase.return','user.purchase.dead-stock',
+'user.purchase.return.detail','user.pharmacy.consultation','user.pharmacy.consultation.detail','user.pharmacy.sale','user.pharmacy.sale.detail',
+'user.pharmacy.sale.recipe','user.pharmacy.take-medicine','user.pharmacy.take-medicine.detail','user.sale.price','user.sale.product-price',
+'user.sale.pos','user.sale.pos.detail','user.sale.pos.recipe','user.sale.report-sale','user.sale.report-sale.detail',
+'user.sale.report-product-sale','user.sale.report-payment','user.sale.report-profit-loss','user.report.incentive','user.report.stock',
+'user.report.in-stock','user.report.out-stock','user.report.purchase.return','user.report.purchase','user.report.purchase.detail',
+'user.report.product.purchase','user.report.goods-come','user.report.goods-come.detail','user.report.sale','user.report.sale.detail',
+'user.report.sale.product-sale','user.report.payment','user.report.profit.loss','user.report.dead-stock','user.report.opname-stock',
+'user.report.opname-stock.detail','user.report.product-stock-opname','user.master.product.detail','user.master.product.detail.data','user.master.product.package',
+'user.master.product.package.data','user.master.product.category','user.master.product.factory','user.master.product.rack','user.master.product.unit',
+'user.master.supplier','user.master.role','user.master.user','user.master.doctor','user.master.patient',
+'user.master.poly','user.master.icd','user.master.medicine-type','user.master.payment-method','user.master.service-month',
+'user.master.doctor-control','user.master.action','user.master.discount','user.master.promotion','user.master.promotion.detail',
+'user.master.setting','logout','storage.local',);
+>>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
         registerArgumentsSet('views', 
 'components.action-message','components.app-logo','components.app-logo-icon','components.auth-header','components.auth-session-status',
 'components.layouts.app','components.layouts.app.header','components.layouts.app.sidebar','components.layouts.auth','components.layouts.auth.card',

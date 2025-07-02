@@ -20,7 +20,8 @@
                         onChange: function(e) {
                             @this.set('product_id', e ? e : '');
                         }
-                    });" wire:model.live="product_id" id="product_id">
+                    });"
+                        wire:model.live="product_id" id="product_id">
                         <option value="">-- Pilih Produk --</option>
                         @foreach ($products as $product)
                             <option value="{{ $product['id'] }}">{{ $product['name'] }}</option>
@@ -44,7 +45,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-
+            
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -63,18 +64,21 @@
 
                 <!-- Tanggal Dari -->
                 <div class="relative flex-1">
-                    <input type="text" x-ref="startInput" x-model="startDate" placeholder="Tanggal Dari" class="mt-1 form-control">
+                    <input type="text" x-ref="startInput" x-model="startDate" placeholder="Tanggal Dari"
+                        class="mt-1 form-control">
                 </div>
 
                 <!-- Tanggal Sampai -->
                 <div class="relative flex-1">
-                    <input type="text" x-ref="endInput" x-model="endDate" placeholder="Tanggal Sampai" class="mt-1 form-control">
+                    <input type="text" x-ref="endInput" x-model="endDate" placeholder="Tanggal Sampai"
+                        class="mt-1 form-control">
                 </div>
 
                 <!-- Tombol Reset -->
                 @if ($start_date || $end_date)
                     <div>
-                        <button type="button" @click="resetDates()" wire:click='resetDates()' class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
+                        <button type="button" @click="resetDates()" wire:click='resetDates()'
+                            class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
                             <i class="fa-regular fa-xmark text-white text-lg"></i>
                         </button>
                     </div>
@@ -98,7 +102,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -117,9 +122,6 @@
                         <th>Code</th>
                         <th>Description</th>
                         <th>Quantity</th>
-                        {{-- @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -133,16 +135,15 @@
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($productStockHistory?->quantity ?? 0)</span>
-                                    <span class="text-gray-500 text-sm">/{{ $productStockHistory->product->unit->name ?? '-' }}</span>
+                                    <span
+                                        class="text-gray-500 text-sm">/{{ $productStockHistory->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $productStockHistory->company->name }}</td>
-                            @endif --}}
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="6" class="no-data">Tidak ada data
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -153,7 +154,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $productStockHistorys->firstItem() }}</span> sampai <span class="font-medium">{{ $productStockHistorys->lastItem() }}</span> dari <span class="font-medium">{{ $productStockHistorys->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $productStockHistorys->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $productStockHistorys->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $productStockHistorys->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

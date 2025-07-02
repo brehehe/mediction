@@ -19,10 +19,15 @@ return new class extends Migration
             $table->foreignUuid('branch_id')->nullable();
             $table->string('number')->nullable();
             $table->string('status')->default('draft');
-            $table->decimal('price', 10, 2)->default(0);
-            $table->decimal('discount', 10, 2)->default(0);
-            $table->decimal('grand_total', 10, 2)->default(0);
+            $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('discount', 15, 2)->default(0);
+            $table->decimal('grand_total', 15, 2)->default(0);
+            $table->decimal('grand_total_real', 15, 2)->default(0);
+            $table->decimal('price_total', 15, 2)->default(0);
+            $table->decimal('tax_total', 15, 2)->default(0);
+            $table->decimal('price_tax_total', 15, 2)->default(0);
             $table->longText('note')->nullable();
+            $table->boolean('is_process_finance')->default(false);
             $table->foreignUuid('company_id');
             $table->softDeletes();
             $table->bigInteger('order')->default(0);

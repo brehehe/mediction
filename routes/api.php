@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use App\Http\Controllers\API\OneHealth\Consultation\ConsultationIndex;
 use App\Http\Controllers\API\OneHealth\Deployment\PatientController;
 use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
 use App\Http\Controllers\API\Onehealth\Organization\OrganizationController;
@@ -15,7 +16,7 @@ Route::get('/user', function (Request $request) {
 
 Route::post('/access-token', [AuthController::class, 'accessToken']);
 
-Route::prefix('/master-data')->group(function() {
+Route::prefix('/master-data')->group(function () {
     Route::get('/province', [RegionController::class, 'getProvince']);
     Route::get('/city', [RegionController::class, 'getCity']);
     Route::get('/district', [RegionController::class, 'getDistrict']);
@@ -57,9 +58,9 @@ Route::prefix('/testing')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutEncounter']);
     });
 
-    Route::prefix('/consultation')->group(function () {
-        Route::post('/post-put', [TestingController::class, 'postPutConsultation']);
-        Route::get('/get', [TestingController::class, 'getConsultation']);
+    Route::prefix('/condition')->group(function () {
+        Route::post('/post-put', [ConsultationIndex::class, 'postPutConsultation']);
+        // Route::get('/get', [TestingController::class, 'getConsultation']);
     });
 
     Route::prefix('/medication')->group(function () {

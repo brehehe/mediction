@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-      Schema::create('stock_opnames', function (Blueprint $table) {
+        Schema::create('stock_opnames', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('code')->unique();  // Kode unik opname, wajib unik
             $table->date('date');
@@ -25,10 +25,10 @@ return new class extends Migration
             $table->decimal('total_excess_value', 15, 2)->default(0);
             $table->timestamp('approved_at')->nullable();
             $table->foreignUuid('approved_by')->nullable(); // user yang approve
+            $table->boolean('is_process_finance')->default(false);
             $table->softDeletes();
             $table->timestamps();
         });
-
     }
 
     /**

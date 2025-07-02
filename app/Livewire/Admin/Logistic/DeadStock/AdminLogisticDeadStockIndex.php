@@ -25,11 +25,13 @@ class AdminLogisticDeadStockIndex extends Component
     ];
     public $searchProduct = '', $perPageProduct = 5, $productOld, $search_sku, $deadStocks = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->details();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->productOld = true;
         $this->dispatch('open-modal', ['id' => 'modalProduct']);
     }
@@ -137,22 +139,27 @@ class AdminLogisticDeadStockIndex extends Component
         }
     }
 
-    public function updatedDeadStocks() {
+    public function updatedDeadStocks()
+    {
         foreach ($this->deadStocks as $key => $deadStock) {
 
-            $quantity = intval(Str::replace('.','',$deadStock['quantity']));
-            $quantity_old = intval(Str::replace('.','',$deadStock['quantity_old']));
+            $price = floatval(Str::replace('.', '', $deadStock['price']));
+
+            $quantity = intval(Str::replace('.', '', $deadStock['quantity']));
+            $quantity_old = intval(Str::replace('.', '', $deadStock['quantity_old']));
 
             $deadStockModel = DeadStock::find($deadStock['id']);
             $deadStockModel->quantity_old = $quantity_old;
             $deadStockModel->quantity = $quantity_old < $quantity ? $quantity_old : $quantity;
+            $deadStockModel->total = $deadStockModel->quantity * $deadStockModel->price;
             $deadStockModel->save();
         }
 
         $this->details();
     }
 
-    public function choiceProduct($product_id) {
+    public function choiceProduct($product_id)
+    {
         $product = Product::find($product_id);
         $this->search_sku = $product->sku_number;
 
@@ -160,7 +167,8 @@ class AdminLogisticDeadStockIndex extends Component
         $this->closeModal();
     }
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus dead stock ini?', $id);
     }
 
@@ -176,7 +184,8 @@ class AdminLogisticDeadStockIndex extends Component
         }
     }
 
-    public function confirmSave() {
+    public function confirmSave()
+    {
         return AlertHelper::confirmSave('save', 'Apakah Anda yakin ingin menyimpan dead stock ini?');
     }
 
@@ -194,7 +203,7 @@ class AdminLogisticDeadStockIndex extends Component
         foreach ($deadStocks as $deadStock) {
             $productService = new ProductService();
 
-            $productService->createProductDecrement($deadStock->product_id, $deadStock->quantity,null, null, $deadStock->price, null, null, null, null, null, $deadStock->id);
+            $productService->createProductDecrement($deadStock->product_id, $deadStock->quantity, null, null, $deadStock->price, null, null, null, null, null, $deadStock->id);
 
             $deadStock->status = 'finish';
             $deadStock->save();
@@ -206,10 +215,10 @@ class AdminLogisticDeadStockIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.logistic.dead-stock.admin-logistic-dead-stock-index',[
+        return view('livewire.admin.logistic.dead-stock.admin-logistic-dead-stock-index', [
             'products' => $this->productOld ? $this->getProductPaginates() : [],
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

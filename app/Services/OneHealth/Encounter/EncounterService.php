@@ -22,7 +22,7 @@ class EncounterService
     public function __construct()
     {
         //
-        $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+        $this->url = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
     public function postPutEncounter($OHEncounter)
@@ -42,7 +42,7 @@ class EncounterService
                 "display" => $OHEncounter?->class_display,
             ],
             "subject" => [
-                "reference" => $OHEncounter?->subject_reference. $OHEncounter?->OHPatient?->id_patient,
+                "reference" => $OHEncounter?->subject_reference . $OHEncounter?->OHPatient?->id_patient,
                 "display"   => $OHEncounter?->OHPatient?->name_text,
             ],
             "participant" => $this->getParticipant($OHEncounter),
@@ -53,11 +53,11 @@ class EncounterService
             "location"        => $this->getLocation($OHEncounter),
             "statusHistory"   => $this->getStatusHistory($OHEncounter?->encounter),
             "serviceProvider" => [
-                "reference" => $OHEncounter?->service_provider_reference. $one_health_organization_id
+                "reference" => $OHEncounter?->service_provider_reference . $one_health_organization_id
             ],
             "identifier" => [
                 [
-                    "system" => $OHEncounter?->OHEncounterIdentifier?->system. $one_health_organization_id,
+                    "system" => $OHEncounter?->OHEncounterIdentifier?->system . $one_health_organization_id,
                     "value" => $OHEncounter?->OHEncounterIdentifier?->value,
                 ]
             ]
@@ -86,7 +86,7 @@ class EncounterService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url .'/Encounter', $request);
+            ->post($this->url . '/Encounter', $request);
 
         if ($response->unauthorized()) {
 
@@ -94,8 +94,8 @@ class EncounterService
             $company = Company::find($OHEncounter?->encounter?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->post($this->url .'/Encounter', $request);
+                ->withOptions(['verify' => false])
+                ->post($this->url . '/Encounter', $request);
         }
 
         $responseBody = $response->json();
@@ -120,15 +120,15 @@ class EncounterService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->put($this->url .'/Encounter/'. $OHEncounter?->id_encounter, $request);
+            ->put($this->url . '/Encounter/' . $OHEncounter?->id_encounter, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHEncounter?->encounter?->company);
             $company = Company::find($OHEncounter?->encounter?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->put($this->url .'/Encounter/'. $OHEncounter?->id_encounter, $request);
+                ->withOptions(['verify' => false])
+                ->put($this->url . '/Encounter/' . $OHEncounter?->id_encounter, $request);
         }
 
         $responseBody = $response->json();
@@ -149,7 +149,7 @@ class EncounterService
         foreach ($OHEncounter?->OHEncounterLocations ?? [] as $key => $location) {
             $locations[] = [
                 "location" => [
-                    "reference" => $location?->location_reference. $location?->OHLocation?->id_location,
+                    "reference" => $location?->location_reference . $location?->OHLocation?->id_location,
                     "display"   => $location?->location_display
                 ]
             ];
@@ -193,7 +193,7 @@ class EncounterService
                     ]
                 ],
                 "individual" => [
-                    "reference" => $participant?->individual_reference. $participant?->OHPractitioner?->id_practitiont,
+                    "reference" => $participant?->individual_reference . $participant?->OHPractitioner?->id_practitiont,
                     "display"   => $participant?->individual_display
                 ]
             ];

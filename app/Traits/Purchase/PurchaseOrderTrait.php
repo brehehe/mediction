@@ -12,18 +12,20 @@ trait PurchaseOrderTrait
     use ProductTrait;
 
     //
-    public function getPurchaseOrder($purchase_order_id) {
+    public function getPurchaseOrder($purchase_order_id)
+    {
         $details = PurchaseOrder::find($purchase_order_id);
         return $details;
     }
 
-    public function getPurchaseOrderItem($purchase_order_id, $purchase_order_item_id) {
+    public function getPurchaseOrderItem($purchase_order_id, $purchase_order_item_id)
+    {
         $details = PurchaseOrder::find($purchase_order_id)->purchaseOrderItems()->where('id', $purchase_order_item_id)->first();
         return $details;
-
     }
 
-    public function createGoodCome() {
+    public function createGoodCome()
+    {
 
         $quantity_arrival = $this->quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
 
@@ -34,7 +36,7 @@ trait PurchaseOrderTrait
         $purchaseOrderItem = $this->purchase_order_item;
 
 
-        $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $this->batch_numbers, $quantity_arrival, $price, $purchaseOrderItem->id,null, $purchaseOrderItem->product_unit_quantity);
+        $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $this->batch_numbers, $quantity_arrival, $price, $purchaseOrderItem->id, null, $purchaseOrderItem->product_unit_quantity);
 
         $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity_arrival, $purchaseOrderItem->product_unit_quantity);
 
@@ -52,7 +54,8 @@ trait PurchaseOrderTrait
         $this->fixPurchaseOrder();
     }
 
-    public function fixPurchaseOrder() {
+    public function fixPurchaseOrder()
+    {
         $purchaseOrder = $this->getPurchaseOrder($this->purchase_order_id);
 
         $quantity_less = $purchaseOrder->purchaseOrderItems->sum('quantity_less');

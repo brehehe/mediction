@@ -4,6 +4,7 @@ namespace App\service;
 
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
+use App\Models\Practitiont\Practitioner;
 use Auth;
 use Crypt;
 use Http;
@@ -34,6 +35,7 @@ class apiservice
     public function createUser($user)
     {
         $patient = Patient::where('user_id', $user->id)->select('id')->first();
+
 
         $data = [
             "id" => $patient->id ?? null,
@@ -79,14 +81,12 @@ class apiservice
             // ]
         ];
 
-        // dd(Company::find($user->company_id)->oneHealthy, $data);
-
         $response = Http::withHeaders([
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/patient/post-put', $data);
 
-        Log::info('API Response: ', $response->json());
+        Log::info('API Response Patient: ', $response->json());
         return $response->json();
     }
 
@@ -169,17 +169,23 @@ class apiservice
         return $response->json();
     }
 
-    public function createTransaction($transaction)
+    public function createTransaction($data)
     {
-        $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/encounter/post-put', $data);
+        Log::info('API Response Encounter: ', $response->json());
+        return $response->json();
+    }
 
-        $data = [
-            'id' => null,
-            'transaction_id' => $transaction->id,
-            'company_id' => $transaction->company_id,
-            'location_id' => $transaction->poly_id,
-            'patient_id' => $patient->id ?? null,
-            'practitioner_id' => $transaction->doctor_id,
-        ];
+    public function createConditionPrimary($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/condition/post-put', $data);
+        Log::info('API Response Condition Primary: ', $response->json());
+        return $response->json();
     }
 }

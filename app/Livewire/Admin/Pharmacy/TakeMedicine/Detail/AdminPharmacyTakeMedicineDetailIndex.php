@@ -4,7 +4,10 @@ namespace App\Livewire\Admin\Pharmacy\TakeMedicine\Detail;
 
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
+use App\Models\Encounter\Encounter;
 use App\Models\MedicineType\MedicineType;
+use App\Models\Patient\Patient;
+use App\Models\Practitiont\Practitioner;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
@@ -33,7 +36,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
     public $supporting_products = [];
     public $product_types = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->transaction_id = session('transaction_id');
         if (!$this->transaction_id) {
             return redirect()->route('user.pharmacy.take-medicine.index');
@@ -57,22 +61,22 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             ->toArray();
 
         $this->supporting_products = Product::where('company_id', Auth::user()->company_id)
-        ->whereHas('productType', function ($query) {
-            $query->where('name', 'Produk Pendukung'); // atau 'Supporting Product' sesuai isi database
-        })
-        ->whereHas('productPrice', function ($query) {
-            $query->where('price', '>', 0)
-            ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
-        })
-        ->whereHas('productStock', function ($query) {
-            $query->where('quantity', '>', 0)
-            ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-        })
-        ->select('id', 'name')
-        ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
-        ->orderBy('name', 'asc')
-        ->get()
-        ->toArray();
+            ->whereHas('productType', function ($query) {
+                $query->where('name', 'Produk Pendukung'); // atau 'Supporting Product' sesuai isi database
+            })
+            ->whereHas('productPrice', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
+            })
+            ->whereHas('productStock', function ($query) {
+                $query->where('quantity', '>', 0)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+            })
+            ->select('id', 'name')
+            ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
+            ->orderBy('name', 'asc')
+            ->get()
+            ->toArray();
 
         $this->getRecipes();
         $this->getMedicines();
@@ -92,12 +96,12 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                 'id' => $transactionDetail->id,
                 'medicine_type_id' => $transactionDetail->medicine_type_id,
                 'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
-                'is_single'=> $medicine_type ? $medicine_type->is_single : false,
+                'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe ?? null,
-                'price_service_one'=> number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
+                'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
-                'quantity'=> $transactionDetail->quantity,
+                'quantity' => $transactionDetail->quantity,
                 'price' => number_format($transactionDetail->price, 0, ',', '.'),
                 'sub_total_price' => number_format($transactionDetail->sub_total_price, 0, ',', '.'),
                 'description' => $transactionDetail->description,
@@ -108,7 +112,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
-                    'type'=>$detail->type,
+                    'type' => $detail->type,
                     'dosage_doctor' => $detail->dosage_doctor,
                     'doctor_dosage_gram' => $detail->doctor_dosage_gram,
                     'dosage_drug' => $detail->dosage_drug ?? $detail->product->medicine_dosage,
@@ -143,11 +147,13 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         }
     }
 
-    public function confirmSave() {
+    public function confirmSave()
+    {
         return AlertHelper::confirmSave('save', 'Apakah Anda Yakin Mengkonfirmasi Pengambilan Obat?');
     }
 
-    public function save() {
+    public function save()
+    {
         $transaction = Transaction::find($this->transaction_id);
         if (!$transaction) {
             return;
@@ -176,6 +182,27 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
 
             foreach ($transactionDetails as $detail) {
                 $this->processDetailLevel($transaction, $detail, $productService, $companyId, $branch->id);
+            }
+
+            if ($transaction->consultation == 'yes') {
+                $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+
+                $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+                $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+
+                $data = [
+                    'id' => $encounter->id ?? null,
+                    'transaction_id' => $transaction->id,
+                    'company_id' => $transaction->company_id,
+                    'location_id' => $transaction->location_id,
+                    'patient_id' => $patient->id ?? null,
+                    'practitioner_id' => $doctor->id ?? null,
+                    'type' => 'outpatient',
+                    'status' => 'completed',
+                    'class_code' => 'AMB'
+                ];
+
+                app(apiservice::class)->createTransaction($data);
             }
 
             $transaction->update([
@@ -209,7 +236,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                 ->where('branch_id', $branchId)
                 ->first();
 
-            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average,0,',','.'))) : 0;
+            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
             $quantity = $data->quantity;
             $sellingPrice = $data->price;
             $data['sub_total_price'] = $data->price * $quantity;

@@ -31,7 +31,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -51,9 +52,6 @@
                         <th>Safety Stock</th>
                         <th>Maximum Stock</th>
                         <th>Quantity</th>
-                        {{-- @if (Auth::user()->company->is_main)
-                            <th>Perusahaan</th>
-                        @endif --}}
                     </tr>
                 </thead>
                 <tbody>
@@ -71,13 +69,11 @@
                                     <span class="text-gray-500 text-sm">/{{ $product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $product->company->name }}</td>
-                            @endif --}}
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->company->is_main ? 6 : 5 }}" class="no-data">Tidak ada data</td>
+                            <td colspan="7" class="no-data">Tidak ada data
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -88,7 +84,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span class="font-medium">{{ $products->lastItem() }}</span> dari <span class="font-medium">{{ $products->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $products->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $products->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

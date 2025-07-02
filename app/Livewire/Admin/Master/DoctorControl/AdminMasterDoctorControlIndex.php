@@ -32,15 +32,22 @@ class AdminMasterDoctorControlIndex extends Component
     public $end_time;
     public $max_patients = 0;
 
-    public function mount()  {
+    public function mount()
+    {
         $this->getDays = [
-            'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
+            'Senin',
+            'Selasa',
+            'Rabu',
+            'Kamis',
+            'Jumat',
+            'Sabtu',
+            'Minggu'
         ];
         $this->locations = Location::select('id', 'name')
             ->where('company_id', Auth::user()->company_id)
             ->get()
             ->toArray();
-        $this->users = User::select('id','name')->companyRole('Dokter',Auth::user()->company_id)->get()->toArray();
+        $this->users = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
     }
 
     public function hydrate()
@@ -48,20 +55,28 @@ class AdminMasterDoctorControlIndex extends Component
         $this->resetPage();
     }
 
-    public function openModal($modal) {
+    public function openModal($modal)
+    {
         $this->dispatch('open-modal', ['id' => $modal]);
     }
 
-    public function closeModal($modal) {
+    public function closeModal($modal)
+    {
         $this->dispatch('close-modal', ['id' => $modal]);
         return $this->reset([
-            'data_id', 'user_id', 'day', 'start_time', 'end_time', 'max_patients', 'location_id'
+            'data_id',
+            'user_id',
+            'day',
+            'start_time',
+            'end_time',
+            'max_patients',
+            'location_id'
         ]);
     }
 
     public function confirmDelete($id)
     {
-        return AlertHelper::confirmDelete('delete', 'Hapus Kontrol Dokter', 'Apakah Anda yakin ingin menghapus kontrol dokter ini?', $id);
+        return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
 
     public function delete($id)
@@ -120,10 +135,10 @@ class AdminMasterDoctorControlIndex extends Component
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);
 
-        return view('livewire.admin.master.doctor-control.admin-master-doctor-control-index',[
+        return view('livewire.admin.master.doctor-control.admin-master-doctor-control-index', [
             'controlDoctors' => $controlDoctors
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

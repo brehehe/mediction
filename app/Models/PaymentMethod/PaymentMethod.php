@@ -2,6 +2,7 @@
 
 namespace App\Models\PaymentMethod;
 
+use App\Models\Account\Account;
 use App\Models\Company\Company;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,11 @@ class PaymentMethod extends Model
     public function transactionPayments()
     {
         return $this->hasMany('App\Models\Transaction\TransactionPayment');
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'account_id');
     }
 
     protected static function boot()

@@ -17,26 +17,33 @@
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Nomer SP <span class="text-red-600">*</span></label>
-                <input type="text" value="{{ $purchaseOrder->purchaseRequisition->number ?? '-' }}" disabled class="mt-1 form-control" />
+                <label class="block text-sm font-medium text-gray-700">Nomer SP <span
+                        class="text-red-600">*</span></label>
+                <input type="text" value="{{ $purchaseOrder->purchaseRequisition->number ?? '-' }}" disabled
+                    class="mt-1 form-control" />
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Nomer PO <span class="text-red-600">*</span></label>
+                <label class="block text-sm font-medium text-gray-700">Nomer PO <span
+                        class="text-red-600">*</span></label>
                 <input type="text" value="{{ $purchaseOrder->number ?? '-' }}" disabled class="mt-1 form-control" />
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Supplier <span class="text-red-600">*</span></label>
-                <input type="text" value="{{ $purchaseOrder->supplier->name ?? '-' }}" disabled class="mt-1 form-control" />
+                <label class="block text-sm font-medium text-gray-700">Supplier <span
+                        class="text-red-600">*</span></label>
+                <input type="text" value="{{ $purchaseOrder->supplier->name ?? '-' }}" disabled
+                    class="mt-1 form-control" />
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">
                     Grand Total <span class="text-red-600">*</span>
                 </label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                    <span
+                        class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" disabled value="@number($purchaseOrder->grand_total ?? 0)" class="form-control rounded-l-none" placeholder="0" />
+                    <input type="text" disabled value="@number($purchaseOrder->grand_total ?? 0)" class="form-control rounded-l-none"
+                        placeholder="0" />
                 </div>
             </div>
         </div>
@@ -61,7 +68,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse (optional($purchaseOrder)->purchaseOrderItems ?? [] as $index => $purchaseOrderItem)
+                    @php
+                        $items = optional($purchaseOrder)->purchaseOrderItems
+                            ? $purchaseOrder->purchaseOrderItems->sortBy('order')
+                            : collect();
+                    @endphp
+                    @forelse ($items as $index => $purchaseOrderItem)
                         <tr>
                             <td class="w-1 center">{{ $index + 1 }}</td>
                             <td>{{ $purchaseOrderItem->product->name }}</td>
@@ -74,14 +86,19 @@
                                 @elseif ($purchaseOrderItem->quantity_accepted != $purchaseOrderItem->quantity)
                                     <span class="bg-yellow-500 text-white px-2 py-1 rounded-md text-sm">Sebagian</span>
                                 @else
-                                    <span class="bg-red-500 text-white px-2 py-1 rounded-md text-sm">Belum Selesai</span>
+                                    <span class="bg-red-500 text-white px-2 py-1 rounded-md text-sm">Belum
+                                        Selesai</span>
                                 @endif
                             </td>
                             <td class="w-1 center">
                                 @if ($purchaseOrder->status != 'success')
                                     @if ($purchaseOrderItem->quantity_accepted < $purchaseOrderItem->quantity)
-                                        <button class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn" wire:click="detail('{{ $purchaseOrderItem->id }}')" aria-label="Lihat Detail">
-                                            <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
+                                        <button
+                                            class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
+                                            wire:click="detail('{{ $purchaseOrderItem->id }}')"
+                                            aria-label="Lihat Detail">
+                                            <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i>
+                                            <!-- FontAwesome Eye Icon -->
                                         </button>
                                     @endif
                                 @endif

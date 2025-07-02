@@ -200,11 +200,11 @@ class AuthLoginIndex extends Component
     {
         // Cari user berdasarkan email, username, atau phone (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->where(function ($query) use ($identifier) {
-                        $query->where('username', $identifier)
-                            ->orWhere('email', $identifier)
-                            ->orWhere('phone', $identifier);
-                    })->get();
+            ->where(function ($query) use ($identifier) {
+                $query->where('username', $identifier)
+                    ->orWhere('email', $identifier)
+                    ->orWhere('phone', $identifier);
+            })->get();
 
         // Filter users yang punya akses ke company ini
         foreach ($users as $user) {
@@ -229,9 +229,9 @@ class AuthLoginIndex extends Component
     {
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->whereJsonContains('alternative_contacts', function($contact) use ($identifier, $companyId) {
-                        return ($contact['value'] === $identifier && $contact['context'] == $companyId);
-                    })->get();
+            ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
+                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+            })->get();
 
         foreach ($users as $user) {
             if ($user->companyRoles()->where('company_id', $companyId)->where('is_active', true)->exists()) {
@@ -268,8 +268,8 @@ class AuthLoginIndex extends Component
 
         // Find users with same email but may not have access to this company (hanya employee)
         $usersWithSameEmail = User::where('type_user', 'employee')
-                                ->where('email', $identifier)
-                                ->get();
+            ->where('email', $identifier)
+            ->get();
 
         foreach ($usersWithSameEmail as $user) {
             // Check if user has any role in any company (could be different company)
