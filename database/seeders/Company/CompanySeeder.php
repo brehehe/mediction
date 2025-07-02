@@ -315,16 +315,16 @@ class CompanySeeder extends Seeder
 
             foreach ($company_data['poly'] as $key => $poly) {
                 $location = Location::create([
-                    'company_id' => $company->id,
-                    'name'       => $poly['name'],
-                    'slug'       => $poly['slug'],
-                    'description' => $poly['description'],
-                    'mode'       => $poly['mode'],
+                    'company_id'    => $company->id,
+                    'name'          => $poly['name'],
+                    'slug'          => $poly['slug'],
+                    'description'   => $poly['description'],
+                    'mode'          => $poly['mode'],
                     'physical_type' => $poly['physical_type'],
-                    'status'     => $poly['status'],
+                    'status'        => $poly['status'],
                 ]);
 
-                app(apiservice::class)->syncLocation($location);
+                // app(apiservice::class)->syncLocation($location);
             }
         }
     }

@@ -202,4 +202,31 @@ class OrganizationService
 
         return $responseBody;
     }
+
+    //Get Organization by ID
+    public function getOrganizationId($company, $param)
+    {
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+            ->get($this->url .'/Organization/'. $param?->id_organization);
+
+        if ($response->unauthorized()) {
+            $this->accessToken($company);
+            $company = Company::find($company?->id);
+
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+                ->withOptions(['verify' => false])
+                ->get($this->url .'/Organization/'. $param?->id_organization);
+        }
+
+        $responseBody = $response->json();
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
+
+        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->getOrganizationId', $responseBody);
+
+        return $responseBody;
+    }
 }

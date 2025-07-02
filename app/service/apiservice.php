@@ -158,12 +158,14 @@ class apiservice
             'physical_type' => $location->physical_type,
         ];
 
+
         $response = Http::withHeaders([
             'Accept' => 'application/json',
-        ])
+            ])
             ->post($this->url . '/testing/location/post-put', $data);
 
-        Log::info('API Response: ', $response->json());
+            Log::info('API Response: ', $response->json());
+            dd($response);
         return $response->json();
     }
 

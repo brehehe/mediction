@@ -7,12 +7,14 @@ use App\Http\Requests\Company\GetCompany;
 use App\Http\Requests\Company\UpdateCreateCompany;
 use App\Http\Requests\Encounter\UpdateCreateEncounter;
 use App\Http\Requests\Location\UpdateCreateLocation;
+use App\Http\Requests\Medication\UpdateCreateMedication;
 use App\Http\Requests\Patient\GetPatient;
 use App\Http\Requests\Patient\UpdateCreatePatient;
 use App\Http\Requests\Practitiont\GetPractitiont;
 use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\Location\Location;
+use App\Models\Medication\Medication;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Practitiont\Practitiont;
@@ -21,11 +23,13 @@ use App\Services\System\Organization\OrganizationService as System_OrganizationS
 use App\Services\OneHealth\Organization\OrganizationService as OneHealth_OrganizationService;
 use App\Services\OneHealth\Encounter\EncounterService as OneHealth_EncounterService;
 use App\Services\OneHealth\Location\OneHealthLocationService as OneHealth_OneHealthLocationService;
+use App\Services\OneHealth\Medication\MedicationService as OneHealth_MedicationService;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
 use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_PractitiontService;
 use App\Services\System\Encounter\EncounterService as System_EncounterService;
 use App\Services\System\Location\LocationService as System_LocationService;
+use App\Services\System\Medication\MedicationService as System_MedicationService;
 use App\Services\System\Patient\PatientService as System_PatientService;
 use App\Services\System\Practitiont\PractitiontService as System_PractitiontService;
 use App\Traits\Encryption;
@@ -444,5 +448,71 @@ class TestingController extends BaseController
         }
 
         return $this->sendResponse('Successfully postPutEncounter', $reponseBody);
+    }
+
+    //Medication
+    public function postPutMedication(UpdateCreateMedication $request)
+    {
+
+        // check medication
+        $medication = Medication::find($request?->id);
+        if ($request?->id && !$medication) {
+            return $this->sendError('Data peresepan obat tidak ditemukan', [
+                'id' => $request?->id
+            ], 404);
+        }
+
+        // check company
+        $company = Company::find($request?->company_id);
+        if (!$request?->company_id || !$company) {
+            return $this->sendError('Data perusahaan tidak ditemukan', [
+                'company_id' => $request?->company_id
+            ], 404);
+        }
+
+        try {
+            $product_detail = app(OneHealth_MedicationService::class)->getProductDetailV2($request);
+
+            if (!isset($product_detail['result']['name'])) {
+                return $this->sendError("Pencarian kode obat KFA tidak ditemukan", ['kode_kfa' => $request?->code_coding_code], 404);
+            }
+
+            $request->merge([
+                'code_coding_display' => $product_detail['result']['name'],
+                'id_organization'     => $request?->manufacturer_reference,
+            ]);
+
+            //check organization of medication product
+            $organizaton_by_id = app(OneHealth_OrganizationService::class)->getOrganizationId($company, $request);
+
+            if (!isset($organizaton_by_id['id'])) {
+                 return $this->sendError("Pencarian data organisasi yang menyimpan data pabrik obat tidak ditemukan", ['Organization ID (satu sehat)' => $request?->id_organization], 404);
+            }
+
+            DB::beginTransaction();
+                $medication = app(System_MedicationService::class)->updateOrCreateMedication($request);
+                if (!$medication) {
+                    new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateMedication", 500);
+                }
+
+                $OHMedication = app(System_MedicationService::class)->updateOrCreateOHMedication($medication);
+                if (!$OHMedication) {
+                    new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateOHMedication", 500);
+                }
+
+                $responseBody = app(OneHealth_MedicationService::class)->postPutMedication($OHMedication);
+            DB::commit();
+        } catch (Exception | Throwable $th) {
+            DB::rollBack();
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error('Ada Kesalahaan saat postPutMedication', $error);
+            return $this->sendError('Ada Kesalahaan saat postPutMedication', $error, 500);
+        }
+
+        return $this->sendResponse("Successfully postPutMedication", $responseBody);
     }
 }

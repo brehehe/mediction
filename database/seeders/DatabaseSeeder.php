@@ -36,6 +36,7 @@ use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_Locati
 use Database\Seeders\CodeSystem\Location\LocationTypeSeeder as Location_TypeSeeder;
 use Database\Seeders\CodeSystem\Medication\FormSeeder as Medication_FormSeeder;
 use Database\Seeders\CodeSystem\Medication\IdentifierUseSeeder as Medication_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Medication\MedicationTypeSeeder as Medication_MedicationTypeSeeder;
 use Database\Seeders\CodeSystem\Medication\OrderableDrugFormSeeder as Medication_OrderableDrugFormSeeder;
 use Database\Seeders\CodeSystem\Medication\StatusSeeder as Medication_StatusSeeder;
 use Database\Seeders\CodeSystem\Medication\ValueQuantitySeeder as Medication_ValueQuantitySeeder;
@@ -144,6 +145,7 @@ class DatabaseSeeder extends Seeder
             Medication_IdentifierUseSeeder::class,
             Medication_OrderableDrugFormSeeder::class,
             Medication_ValueQuantitySeeder::class,
+            Medication_MedicationTypeSeeder::class,
 
             // Condiction
             MasterConsultationSnomedCTSeeder::class,
