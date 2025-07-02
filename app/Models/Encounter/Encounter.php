@@ -7,6 +7,7 @@ use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
+use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Patient\Patient;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -157,5 +158,15 @@ class Encounter extends Model
     public function OHEncounter(): HasOne
     {
         return $this->hasOne(OneHealthEncounter::class, 'encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the medicationRequests for the Encounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationReqs(): HasMany
+    {
+        return $this->hasMany(MedicationRequest::class, 'encounter_id', 'id');
     }
 }

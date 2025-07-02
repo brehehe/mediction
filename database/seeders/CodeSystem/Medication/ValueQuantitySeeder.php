@@ -16,7 +16,7 @@ class ValueQuantitySeeder extends Seeder
     {
         //
         // Ambil isi file JSON
-        $json = File::get(database_path('seeders/CodeSystem/Files/medication/CodeSystem-value-quantity.json'));
+        $json = File::get(database_path('seeders/CodeSystem/Files/Medication/CodeSystem-value-quantity.json'));
 
         $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 

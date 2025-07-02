@@ -9,6 +9,7 @@ use App\Traits\Company\CompanyTrait;
 use App\Traits\Encryption;
 use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -29,12 +30,21 @@ class PatientService
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
     }
 
-    //POST
-    public function postPatient($OHPatient, $OHOrganization)
+    public function postPutPatient($OHPatient, $OHOrganization)
     {
-        $OHPatient = OneHealthPatient::find($OHPatient?->id);
-        $OHOrganization = OneHealthOrganization::find($OHOrganization?->id);
+        $OHPatient->refresh();
+        $OHOrganization->refresh();
 
+        if ($OHPatient?->id_patient) {
+            return $this->putPatient($OHPatient, $OHOrganization);
+        } else {
+            return $this->postPatient($OHPatient, $OHOrganization);
+        }
+    }
+
+    //POST
+    private function postPatient($OHPatient, $OHOrganization)
+    {
         $request = [
             "resourceType" => "Patient",
             "meta"         => [
@@ -125,7 +135,6 @@ class PatientService
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
-            Log::info('Unauthorized access to OneHealth API, refreshing access token.', [$OHOrganization?->company]);
             $company = Company::find($OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
@@ -140,7 +149,7 @@ class PatientService
         }
 
         $OHPatient->updateQuietly([
-            'id_patient' => isset($responseBody['id']) ? $responseBody['id'] : null
+            'id_patient' => $responseBody['id'] ?? null
         ]);
 
         if (config('app.name') != 'production') Log::info('Successfully PatientService->postPatient', $responseBody);
@@ -190,6 +199,18 @@ class PatientService
         }
 
         return $telecoms;
+    }
+
+    //PUT
+    private function putPatient($OHPatient, $OHOrganization)
+    {
+        $request = [
+            [
+                "op" => "test"
+            ]
+        ];
+
+        dd($request);
     }
 
     //GET

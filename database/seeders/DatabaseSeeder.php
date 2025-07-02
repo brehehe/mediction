@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosagePeriodUnit;
 use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
 use Database\Seeders\CodeSystem\Condition\CategorySeeder as Condition_CategorySeeder;
 use Database\Seeders\CodeSystem\Condition\ClinicalStatusSeeder as Condition_ClinicalStatusSeeder;
@@ -36,6 +37,20 @@ use Database\Seeders\CodeSystem\Medication\MedicationTypeSeeder as Medication_Me
 use Database\Seeders\CodeSystem\Medication\OrderableDrugFormSeeder as Medication_OrderableDrugFormSeeder;
 use Database\Seeders\CodeSystem\Medication\StatusSeeder as Medication_StatusSeeder;
 use Database\Seeders\CodeSystem\Medication\ValueQuantitySeeder as Medication_ValueQuantitySeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\CategorySeeder as MedicationRequest_CategorySeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\CourseOfTherapySeeder as MedicationRequest_CourseOfTherapySeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DispenseExpectSeeder as MedicationRequest_DispenseExpectSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DispenseIntervalSeeder as MedicationRequest_DispenseIntervalSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DosageDoseRateSeeder as MedicationRequest_DosageDoseRateSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DosageDurationUnitSeeder as MedicationRequest_DosageDurationUnitSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DosagePeriodUnitSeeder as MedicationRequest_DosagePeriodUnitSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\DosageRouteSeeder as MedicationRequest_DosageRouteSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\IdentifierUseSeeder as MedicationRequest_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\IntentSeeder as MedicationRequest_IntentSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\OrderableDrugFormSeeder as MedicationRequest_OrderableDrugFormSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\PrioritySeeder as MedicationRequest_PrioritySeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\StatusSeeder as MedicationRequest_StatusSeeder;
+use Database\Seeders\CodeSystem\MedicationRequest\ValueQuantitySeeder as MedicationRequest_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder as Patient_AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder as Patient_ContactPointSystem;
@@ -137,6 +152,22 @@ class DatabaseSeeder extends Seeder
             Medication_OrderableDrugFormSeeder::class,
             Medication_ValueQuantitySeeder::class,
             Medication_MedicationTypeSeeder::class,
+
+            //MedicationRequest
+            MedicationRequest_IdentifierUseSeeder::class,
+            MedicationRequest_StatusSeeder::class,
+            MedicationRequest_IntentSeeder::class,
+            MedicationRequest_CategorySeeder::class,
+            MedicationRequest_PrioritySeeder::class,
+            MedicationRequest_CourseOfTherapySeeder::class,
+            MedicationRequest_DosageDurationUnitSeeder::class,
+            MedicationRequest_DosagePeriodUnitSeeder::class,
+            MedicationRequest_DosageDoseRateSeeder::class,
+            MedicationRequest_DosageRouteSeeder::class,
+            MedicationRequest_OrderableDrugFormSeeder::class,
+            MedicationRequest_ValueQuantitySeeder::class,
+            MedicationRequest_DispenseIntervalSeeder::class,
+            MedicationRequest_DispenseExpectSeeder::class,
 
             // Company
             CompanySeeder::class,

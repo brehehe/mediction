@@ -2,22 +2,23 @@
 
 namespace App\Models\Location;
 
-use App\Models\Company\Company;
-use App\Models\Encounter\Encounter;
-use App\Models\Location\OneHealth\OneHealthLocation;
-use App\Models\Master\CodeSystem\Location\MasterLocationMode;
-use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
-use App\Models\Master\CodeSystem\Location\MasterLocationType;
 use Exception;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Throwable;
+use Illuminate\Support\Str;
+use App\Models\Company\Company;
+use Illuminate\Support\Facades\DB;
+use App\Models\Encounter\Encounter;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Location\OneHealth\OneHealthLocation;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Master\CodeSystem\Location\MasterLocationMode;
+use App\Models\Master\CodeSystem\Location\MasterLocationType;
+use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 
 class Location extends Model
 {
@@ -27,7 +28,7 @@ class Location extends Model
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company_id');
+        return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
     protected static function boot()
@@ -37,7 +38,8 @@ class Location extends Model
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
-            $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
+            // $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
+            $modelCreate->slug = Str::slug($modelCreate->name);
         });
 
         static::saved(function ($model) {
@@ -51,6 +53,9 @@ class Location extends Model
                     }
                 }
 
+                $model->updateQuietly([
+                    'slug' => Str::slug($model->name)
+                ]);
                 $model->updateOrCreateOHLocation();
             } catch (Exception | Throwable $th) {
                 $error = [

@@ -4,6 +4,7 @@ namespace App\Models\Practitiont;
 
 use App\Models\Company\Company;
 use App\Models\Encounter\EncounterPractitiont;
+use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -45,5 +46,10 @@ class Practitioner extends Model
     public function encounterPractitionts(): HasMany
     {
         return $this->hasMany(EncounterPractitiont::class, 'practitioner_id', 'id');
+    }
+
+    public function requestMedicationReqs()
+    {
+        return $this->morphMany(MedicationRequest::class, 'requestable');
     }
 }

@@ -70,7 +70,7 @@ class MedicationService
             ]
         );
 
-        $OHMedication->OHMedacationCode()->updateOrCreate(
+        $OHMedication->OHMedicationCode()->updateOrCreate(
             [
                 'one_health_medication_id' => $OHMedication?->id
             ],

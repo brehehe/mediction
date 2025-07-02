@@ -84,9 +84,9 @@ class MedicationService
             "code" => [
                 "coding" => [
                     [
-                        "system"  => $OHMedication?->OHMedacationCode?->coding_system,
-                        "code"    => $OHMedication?->OHMedacationCode?->coding_code,
-                        "display" => $OHMedication?->OHMedacationCode?->coding_display,
+                        "system"  => $OHMedication?->OHMedicationCode?->coding_system,
+                        "code"    => $OHMedication?->OHMedicationCode?->coding_code,
+                        "display" => $OHMedication?->OHMedicationCode?->coding_display,
                     ]
                 ]
             ],
@@ -97,8 +97,8 @@ class MedicationService
             "form" => [
                 "coding" => [
                     [
-                        "system" => $OHMedication?->OHMedicationForm?->system,
-                        "code" => $OHMedication?->OHMedicationForm?->code,
+                        "system"  => $OHMedication?->OHMedicationForm?->system,
+                        "code"    => $OHMedication?->OHMedicationForm?->code,
                         "display" => $OHMedication?->OHMedicationForm?->display,
                     ]
                 ]
@@ -110,8 +110,8 @@ class MedicationService
                     "valueCodeableConcept" => [
                         "coding" => [
                             [
-                                "system" => $OHMedication?->OHExtension?->value_coding_system,
-                                "code" => $OHMedication?->OHExtension?->value_coding_code,
+                                "system"  => $OHMedication?->OHExtension?->value_coding_system,
+                                "code"    => $OHMedication?->OHExtension?->value_coding_code,
                                 "display" => $OHMedication?->OHExtension?->value_coding_display,
                             ]
                         ]

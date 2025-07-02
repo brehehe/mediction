@@ -100,7 +100,7 @@ class CompanySeeder extends Seeder
                     'city_code'         => 3515,
                     'district_code'     => 351508,
                     'sub_district_code' => 3515081005,
-                    'postal_code'       => null,
+                    'postal_code'       => 12345,
                     'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
                     'country'           => 'ID',
                     'rt'                => 001,

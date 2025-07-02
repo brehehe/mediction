@@ -29,7 +29,7 @@ class OneHealthLocationService
 
     public function postPutLocation($OHLocation)
     {
-        $OHLocation = OneHealthLocation::find($OHLocation?->id);
+        $OHLocation->refresh();
 
         $one_health = $this->getOneHealth($OHLocation?->location?->company);
 

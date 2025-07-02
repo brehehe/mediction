@@ -91,7 +91,7 @@ class PatientService
                 'patient_id' => $patient?->id
             ],
             [
-                'id_patient'                 => $request['id_patient'] ?? null,
+                'id_patient'                 => $request['id_patient'] ?? $patient?->OHPatient?->id_patient,
                 'name_text'                  => $patient?->name,
                 'gender'                     => $patient?->gender,
                 'birth_date'                 => $patient?->birth_date,
@@ -112,6 +112,18 @@ class PatientService
                     'value' => $patient?->$key
                 ]
             );
+        }
+
+        if ($OHPatient?->id_patient) {
+            $OHPatient->OHPatientIdentifiers()->updateOrCreate(
+                [
+                    'system' => 'https://fhir.kemkes.go.id/id/ihs-number'
+                ],
+                [
+                    'value' => $OHPatient?->id_patient
+                ]
+            );
+
         }
 
         $OHPatientAddress = $OHPatient->OHPatientAddress()->updateOrCreate(

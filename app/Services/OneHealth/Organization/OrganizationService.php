@@ -28,7 +28,7 @@ class OrganizationService
     //POST PUT
     public function postPutOrganization($OHOrganization)
     {
-        $OHOrganization = OneHealthOrganization::find($OHOrganization?->id);
+        $OHOrganization->refresh();
 
         $one_health = $this->getOneHealth($OHOrganization?->company);
 

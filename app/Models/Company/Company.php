@@ -5,6 +5,8 @@ namespace App\Models\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Condition\Condition;
 use App\Models\Medication\Medication;
+use App\Models\MedicationRequest\MedicationRequest;
+use App\Models\MedicationRequest\MedicationRequestDispenseRequest;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\PatientCompany;
 use App\Models\User;
@@ -146,5 +148,30 @@ class Company extends Model
     public function medications(): HasMany
     {
         return $this->hasMany(Medication::class, 'company_id', 'id');
+    }
+
+    /**
+     * Get all of the medicationRequests for the Company
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationReqs(): HasMany
+    {
+        return $this->hasMany(MedicationRequest::class, 'company_id', 'id');
+    }
+
+    public function requestMedicationReqs()
+    {
+        return $this->morphMany(MedicationRequest::class, 'requestable');
+    }
+
+    /**
+     * Get all of the medicationReqDispanse for the Company
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationReqDispanse(): HasMany
+    {
+        return $this->hasMany(MedicationRequestDispenseRequest::class, 'company_id', 'id');
     }
 }

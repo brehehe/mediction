@@ -7,6 +7,7 @@ use App\Models\Master\CodeSystem\Medication\MasterMedicationForm;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationStatus;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationType;
 use App\Models\Medication\OneHealth\OneHealthMedication;
+use App\Models\MedicationRequest\MedicationRequest;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -98,5 +99,15 @@ class Medication extends Model
     public function formCodingCode(): BelongsTo
     {
         return $this->belongsTo(MasterMedicationForm::class, 'form_coding_code', 'code');
+    }
+
+    /**
+     * Get all of the medicationReqs for the Medication
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationReqs(): HasMany
+    {
+        return $this->hasMany(MedicationRequest::class, 'medication_id', 'id');
     }
 }

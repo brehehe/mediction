@@ -17,7 +17,7 @@ class OrderableDrugFormSeeder extends Seeder
     {
         //
         // Ambil isi file JSON
-        $json = File::get(database_path('seeders/CodeSystem/Files/medication/CodeSystem-v3-orderableDrugForm.json'));
+        $json = File::get(database_path('seeders/CodeSystem/Files/Medication/CodeSystem-v3-orderableDrugForm.json'));
 
         $datas = isset(json_decode($json, true)['concept']) ? json_decode($json, true)['concept'] : [];
 
