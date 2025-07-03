@@ -40,6 +40,9 @@ use Database\Seeders\CodeSystem\Medication\MedicationTypeSeeder as Medication_Me
 use Database\Seeders\CodeSystem\Medication\OrderableDrugFormSeeder as Medication_OrderableDrugFormSeeder;
 use Database\Seeders\CodeSystem\Medication\StatusSeeder as Medication_StatusSeeder;
 use Database\Seeders\CodeSystem\Medication\ValueQuantitySeeder as Medication_ValueQuantitySeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\CategorySeeder as MedicationDispense_CategorySeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\IdentifierUseSeeder as MedicationDispense_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\StatusSeeder as MedicationDispense_StatusSeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\CategorySeeder as MedicationRequest_CategorySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\CourseOfTherapySeeder as MedicationRequest_CourseOfTherapySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\DispenseExpectSeeder as MedicationRequest_DispenseExpectSeeder;
@@ -176,6 +179,11 @@ class DatabaseSeeder extends Seeder
             MedicationRequest_ValueQuantitySeeder::class,
             MedicationRequest_DispenseIntervalSeeder::class,
             MedicationRequest_DispenseExpectSeeder::class,
+
+            //MedicationDispense
+            MedicationDispense_IdentifierUseSeeder::class,
+            MedicationDispense_StatusSeeder::class,
+            MedicationDispense_CategorySeeder::class,
 
             // Company
             CompanySeeder::class,

@@ -324,7 +324,7 @@ class CompanySeeder extends Seeder
                     'status'        => $poly['status'],
                 ]);
 
-                app(apiservice::class)->syncLocation($location);
+                // app(apiservice::class)->syncLocation($location);
             }
         }
     }
