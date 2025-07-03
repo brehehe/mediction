@@ -246,7 +246,7 @@ class EncounterConditionService
                 ]
             ],
             "code" => [
-                "coding" => $this->getConditionCode($encounterCondition, $OHEncounter, $company)
+                "coding" => $this->getConditionCode($encounterCondition, $OHEncounter, $company, ['snomed', 'icd']),
             ],
             "subject" => [
                 "reference" => "Patient/" . $oneHealthPatient->id_patient,
@@ -295,12 +295,13 @@ class EncounterConditionService
         return $responseBody;
     }
 
-    private function getConditionCode($encounterCondition, $OHEncounter, $company)
+    private function getConditionCode($encounterCondition, $OHEncounter, $company, $types)
     {
         $details = [];
         $oneHealthEncounterCodes = OneHealthEncounterCode::where('one_health_encounter_id', $OHEncounter->id)
             ->where('encounter_condition_id', $encounterCondition->id)
             ->where('company_id', $company->id)
+            ->whereIn('type', $types)
             ->get();
 
         foreach ($oneHealthEncounterCodes as $oneHealthEncounterCode) {

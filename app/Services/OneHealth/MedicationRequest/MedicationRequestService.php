@@ -21,7 +21,7 @@ class MedicationRequestService
     public function __construct()
     {
         //
-        $this->url        = config('app.one_health.url'). '/fhir-r4/v1';
+        $this->url        = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
     public function postPutOHMedicationRequest($OHMedicationReq)
@@ -50,19 +50,19 @@ class MedicationRequestService
             ],
             "priority" => $OHMedicationReq?->priority,
             "medicationReference" => [
-                "reference" => $OHMedicationReq?->medication_reference.$OHMedicationReq?->OHMedication?->id_medication,
+                "reference" => $OHMedicationReq?->medication_reference . $OHMedicationReq?->OHMedication?->id_medication,
                 "display"   => $OHMedicationReq?->medication_display
             ],
             "subject" => [
-                "reference" => $OHMedicationReq?->subject_reference.$OHMedicationReq?->OHPatient?->id_patient,
+                "reference" => $OHMedicationReq?->subject_reference . $OHMedicationReq?->OHPatient?->id_patient,
                 "display"   => $OHMedicationReq?->subject_display,
             ],
             "encounter" => [
-                "reference" => $OHMedicationReq?->encounter_reference.$OHMedicationReq?->OHEncounter?->id_encounter
+                "reference" => $OHMedicationReq?->encounter_reference . $OHMedicationReq?->OHEncounter?->id_encounter
             ],
             "authoredOn" => $OHMedicationReq?->author_on,
             "requester" => [
-                "reference" => $OHMedicationReq?->OHMedicationReqRequester?->reference.$OHMedicationReq?->OHMedicationReqRequester?->reference_id,
+                "reference" => $OHMedicationReq?->OHMedicationReqRequester?->reference . $OHMedicationReq?->OHMedicationReqRequester?->reference_id,
                 "display"   => $OHMedicationReq?->OHMedicationReqRequester?->display
             ],
             "reasonCode" => [
@@ -111,7 +111,7 @@ class MedicationRequestService
                     "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_code,
                 ],
                 "performer" => [
-                    "reference" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->performer_reference.$one_health_organization_id
+                    "reference" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->performer_reference . $one_health_organization_id
                 ]
             ]
         ];
@@ -119,7 +119,6 @@ class MedicationRequestService
         if ($OHMedicationReq?->id_medication_request) {
             $request['id'] = $OHMedicationReq?->id_medication_request;
             return $this->putMedicationRequest($request, $OHMedicationReq);
-
         } else {
             return $this->postMedicationRequest($request, $OHMedicationReq);
         }
@@ -135,7 +134,7 @@ class MedicationRequestService
             $one_health_organization_id = $one_health[0];
 
             $identifiers[] = [
-                "system" => $OHIdentifier?->system.$one_health_organization_id,
+                "system" => $OHIdentifier?->system . $one_health_organization_id,
                 "use"    => $OHIdentifier?->use,
                 "value"  => $OHIdentifier?->value,
             ];
@@ -205,15 +204,15 @@ class MedicationRequestService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url .'/MedicationRequest', $request);
+            ->post($this->url . '/MedicationRequest', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedicationReq?->OHOrganization?->company);
             $company = Company::find($OHMedicationReq?->OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->post($this->url .'/MedicationRequest', $request);
+                ->withOptions(['verify' => false])
+                ->post($this->url . '/MedicationRequest', $request);
         }
 
         $responseBody = $response->json();
@@ -237,15 +236,15 @@ class MedicationRequestService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->put($this->url .'/MedicationRequest/'. $OHMedicationReq?->id_medication_request, $request);
+            ->put($this->url . '/MedicationRequest/' . $OHMedicationReq?->id_medication_request, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedicationReq?->OHOrganization?->company);
             $company = Company::find($OHMedicationReq?->OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->put($this->url .'/MedicationRequest/'. $OHMedicationReq?->id_medication_request, $request);
+                ->withOptions(['verify' => false])
+                ->put($this->url . '/MedicationRequest/' . $OHMedicationReq?->id_medication_request, $request);
         }
 
         $responseBody = $response->json();

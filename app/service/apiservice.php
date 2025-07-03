@@ -161,11 +161,10 @@ class apiservice
 
         $response = Http::withHeaders([
             'Accept' => 'application/json',
-            ])
+        ])
             ->post($this->url . '/testing/location/post-put', $data);
 
-            Log::info('API Response: ', $response->json());
-            dd($response);
+        Log::info('API Response: ', $response->json());
         return $response->json();
     }
 
