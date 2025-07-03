@@ -48,7 +48,7 @@ class UpdateCreateMedicationRequest extends FormRequest
             'intent'                                           => 'required|exists:master_medication_request_intents,code',
             'category'                                         => 'required|exists:master_medication_request_categories,code',
             'priority'                                         => 'required|exists:master_medication_request_priorities,code',
-            'reason_code'                                      => 'required|exists:icd10s,code',
+            // 'reason_code'                                      => 'required|exists:icd10s,code',
             'course_of_therapy'                                => 'required|exists:master_medication_request_course_of_therapies,code',
             'dosage_instructions.*.sequence'                   => 'required|numeric',
             'dosage_instructions.*.text'                       => 'required',

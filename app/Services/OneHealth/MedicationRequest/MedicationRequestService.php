@@ -4,6 +4,7 @@ namespace App\Services\OneHealth\MedicationRequest;
 
 use App\Traits\Encryption;
 use App\Models\Company\Company;
+use App\Models\Encounter\OneHealth\OneHealthEncounterCode;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
 use App\Traits\OneHealth\AuthenticateTrait;
@@ -67,13 +68,14 @@ class MedicationRequestService
             ],
             "reasonCode" => [
                 [
-                    "coding" => [
-                        [
-                            "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
-                            "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
-                            "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
-                        ]
-                    ]
+                    // "coding" => [
+                    //     [
+                    //         "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
+                    //         "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
+                    //         "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
+                    //     ]
+                    // ]
+                    "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['snomed', 'icd'])
                 ]
             ],
             "courseOfTherapyType" => [
@@ -256,5 +258,25 @@ class MedicationRequestService
         if (config('app.name') != 'production') Log::info('Successfully OneHealth_MedicationRequestService->putMedicationRequest', $responseBody);
 
         return $responseBody;
+    }
+
+    private function getConditionCode($encounterCondition, $OHEncounter, $company, $types)
+    {
+        $details = [];
+        $oneHealthEncounterCodes = OneHealthEncounterCode::where('one_health_encounter_id', $OHEncounter->id)
+            ->where('encounter_condition_id', $encounterCondition->id)
+            ->where('company_id', $company->id)
+            ->whereIn('type', $types)
+            ->get();
+
+        foreach ($oneHealthEncounterCodes as $oneHealthEncounterCode) {
+            $details[] = [
+                "system" => $oneHealthEncounterCode->system ?? "http://snomed.info/sct",
+                "code" => $oneHealthEncounterCode->code ?? "274640006",
+                "display" => $oneHealthEncounterCode->display ?? "Fever with chills"
+            ];
+        }
+
+        return $details;
     }
 }

@@ -169,4 +169,14 @@ class Encounter extends Model
     {
         return $this->hasMany(MedicationRequest::class, 'encounter_id', 'id');
     }
+
+    /**
+     * Get the encounterConditon associated with the Encounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function encounterConditon(): HasOne
+    {
+        return $this->hasOne(EncounterCondition::class, 'encounter_id', 'id');
+    }
 }

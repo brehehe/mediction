@@ -31,7 +31,7 @@ class MedicationRequestService
                 'priority'          => $request?->priority,
                 'requestable_type'  => $request?->requestable_type,
                 'requestable_id'    => $request?->requestable_id,
-                'reason_code'       => $request?->reason_code,
+                'reason_code'       => $request?->reason_code ?? "A15.0",
                 'course_of_therapy' => $request?->course_of_therapy,
             ]
         );
