@@ -11,6 +11,168 @@
  */
 
 
+namespace App\Models\Account{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $category_account_id
+ * @property string $name
+ * @property string $code
+ * @property bool $is_cash
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Account\CategoryAccount|null $categoryAccount
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereCategoryAccountId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereIsCash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account withoutTrashed()
+ */
+	class Account extends \Eloquent {}
+}
+
+namespace App\Models\Account{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $finance_id
+ * @property string|null $finance_item_id
+ * @property string|null $finance_recipe_id
+ * @property string|null $finance_payment_id
+ * @property string|null $journal_id
+ * @property string|null $journal_item_id
+ * @property string $account_id
+ * @property string $debit
+ * @property string $credit
+ * @property string|null $description
+ * @property string|null $date
+ * @property string $type
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Account\Account|null $account
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Journal\Journal|null $journal
+ * @property-read \App\Models\Journal\JournalItem|null $journalItem
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereAccountId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereCredit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereDebit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereFinanceItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereFinancePaymentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereFinanceRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereJournalId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereJournalItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction withoutTrashed()
+ */
+	class AccountTransaction extends \Eloquent {}
+}
+
+namespace App\Models\Account{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $name
+ * @property string $detail_category_account_id
+ * @property string $cash_flow
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Account\Account> $accounts
+ * @property-read int|null $accounts_count
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Account\DetailCategoryAccount|null $detailCategoryAccount
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereCashFlow($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereDetailCategoryAccountId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount withoutTrashed()
+ */
+	class CategoryAccount extends \Eloquent {}
+}
+
+namespace App\Models\Account{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $name
+ * @property string $type
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Account\CategoryAccount> $categoryAccounts
+ * @property-read int|null $category_accounts_count
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount withoutTrashed()
+ */
+	class DetailCategoryAccount extends \Eloquent {}
+}
+
 namespace App\Models\Branch{
 /**
  * 
@@ -121,6 +283,10 @@ namespace App\Models\Company{
  * @property-read \App\Models\Company\CompanyDetail|null $companyDetail
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Condition\Condition> $conditions
  * @property-read int|null $conditions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDispenseRequest> $medicationReqDispanse
+ * @property-read int|null $medication_req_dispanse_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\Medication> $medications
  * @property-read int|null $medications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicineType\MedicineType> $medicineTypes
@@ -128,6 +294,8 @@ namespace App\Models\Company{
  * @property-read \App\Models\Company\OneHealthy|null $oneHealthy
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Patient\PatientCompany> $patientCompany
  * @property-read int|null $patient_company_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $requestMedicationReqs
+ * @property-read int|null $request_medication_reqs_count
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company newQuery()
@@ -337,6 +505,12 @@ namespace App\Models\Company\OneHealth{
  * @property-read int|null $o_h_locations_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\OneHealth\OneHealthMedicationIdentifier> $OHMedicationIdentifiers
  * @property-read int|null $o_h_medication_identifiers_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest> $OHMedicationReqDispenseRequest
+ * @property-read int|null $o_h_medication_req_dispense_request_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestIdentifier> $OHMedicationReqIdentifiers
+ * @property-read int|null $o_h_medication_req_identifiers_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, OneHealthOrganization> $OHMedicationReqs
+ * @property-read int|null $o_h_medication_reqs_count
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganizationAddress|null $OHOrganizationAddress
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganizationIdentifier|null $OHOrganizationIdentifier
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Company\OneHealth\OneHealthOrganizationTelecom> $OHOrganizationTelecoms
@@ -636,6 +810,7 @@ namespace App\Models\DeadStock{
  * @property string $total
  * @property string $status
  * @property string|null $company_id
+ * @property bool $is_process_finance
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -651,6 +826,7 @@ namespace App\Models\DeadStock{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereIsProcessFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock wherePrice($value)
@@ -809,8 +985,11 @@ namespace App\Models\Encounter{
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\EncounterClassHistory> $classHistories
  * @property-read int|null $class_histories_count
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Encounter\EncounterCondition|null $encounterConditon
  * @property-read \App\Models\Encounter\EncounterPractitiont|null $encounterPractitiont
  * @property-read \App\Models\Location\Location|null $location
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
  * @property-read \App\Models\Patient\Patient|null $patient
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\EncounterStatusHistory> $statusHistories
  * @property-read int|null $status_histories_count
@@ -891,6 +1070,7 @@ namespace App\Models\Encounter{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Encounter\Encounter|null $encounter
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition onlyTrashed()
@@ -1120,6 +1300,8 @@ namespace App\Models\Encounter\OneHealth{
  * @property-read int|null $o_h_encounter_locations_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\Onehealth\OneHealthEnconterParticipant> $OHEncounterParticipants
  * @property-read int|null $o_h_encounter_participants_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
+ * @property-read int|null $o_h_medication_reqs_count
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
  * @property-read \App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode|null $classCode
@@ -1341,19 +1523,18 @@ namespace App\Models\Encounter\OneHealth{
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string|null $encounter_condition_id
- * @property string|null $descrition
+ * @property string|null $description
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Company\Company|null $company
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereDescrition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereEncounterConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereOneHealthEncounterId($value)
@@ -1406,6 +1587,230 @@ namespace App\Models\Encounter\Onehealth{
 	class OneHealthEnconterParticipant extends \Eloquent {}
 }
 
+namespace App\Models\Finance{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string|null $transaction_id
+ * @property string|null $purchase_order_id
+ * @property string|null $stock_opname_id
+ * @property string $type
+ * @property string|null $description
+ * @property string|null $date
+ * @property string $sub_total
+ * @property string $discount
+ * @property string $tax
+ * @property string $grand_total
+ * @property string $total_loss_value
+ * @property string $total_excess_value
+ * @property string $status
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Finance\FinanceItem> $items
+ * @property-read int|null $items_count
+ * @property-read \App\Models\Finance\FinancePayment|null $paymentFirst
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Finance\FinancePayment> $payments
+ * @property-read int|null $payments_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereGrandTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance wherePurchaseOrderId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereStockOpnameId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereSubTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereTax($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereTotalExcessValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereTotalLossValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereTransactionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance withoutTrashed()
+ */
+	class Finance extends \Eloquent {}
+}
+
+namespace App\Models\Finance{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $finance_id
+ * @property string|null $finance_recipe_id
+ * @property string|null $transaction_recipe_id
+ * @property string|null $transaction_detail_id
+ * @property string|null $purchase_order_item_id
+ * @property string|null $dead_stock_id
+ * @property string|null $stock_opname_item_id
+ * @property string|null $import_stock_id
+ * @property string|null $account_id
+ * @property string|null $product_id
+ * @property string|null $description
+ * @property string $quantity
+ * @property string $price
+ * @property string $price_hpp
+ * @property string $tax
+ * @property string $discount
+ * @property string $sub_total
+ * @property string $sub_total_hpp
+ * @property string $loss_value
+ * @property string $excess_value
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Finance\Finance|null $finance
+ * @property-read \App\Models\Product\Product|null $product
+ * @property-read \App\Models\StockOpname\StockOpnameItem|null $stockOpnameItem
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereAccountId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereDeadStockId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereExcessValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereFinanceRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereImportStockId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereLossValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem wherePriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem wherePurchaseOrderItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereStockOpnameItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereSubTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereSubTotalHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereTax($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereTransactionDetailId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereTransactionRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem withoutTrashed()
+ */
+	class FinanceItem extends \Eloquent {}
+}
+
+namespace App\Models\Finance{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $finance_id
+ * @property string|null $transaction_payment_id
+ * @property string|null $account_payment_id
+ * @property string|null $account_debt_id
+ * @property string $amount
+ * @property string $total_loss_value
+ * @property string $total_excess_value
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Account\Account|null $accountDebt
+ * @property-read \App\Models\Account\Account|null $accountPayment
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Finance\Finance|null $finance
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereAccountDebtId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereAccountPaymentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereTotalExcessValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereTotalLossValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereTransactionPaymentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment withoutTrashed()
+ */
+	class FinancePayment extends \Eloquent {}
+}
+
+namespace App\Models\Finance{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $finance_id
+ * @property string|null $transaction_recipe_id
+ * @property string|null $product_id
+ * @property string|null $product_name
+ * @property string $numero_recipe
+ * @property string $quantity
+ * @property string $price
+ * @property string $price_hpp
+ * @property string $sub_total_price
+ * @property string $sub_total_price_hpp
+ * @property string|null $description
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereNumeroRecipe($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe wherePriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereProductName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereSubTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereSubTotalPriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereTransactionRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe withoutTrashed()
+ */
+	class FinanceRecipe extends \Eloquent {}
+}
+
 namespace App\Models\Icd{
 /**
  * 
@@ -1418,7 +1823,11 @@ namespace App\Models\Icd{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode> $OHMedicationReqReasonCode
+ * @property-read int|null $o_h_medication_req_reason_code_count
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 onlyTrashed()
@@ -1468,6 +1877,86 @@ namespace App\Models\Icd{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 withoutTrashed()
  */
 	class Icd9 extends \Eloquent {}
+}
+
+namespace App\Models\Journal{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $finance_id
+ * @property string $code
+ * @property string $date
+ * @property string|null $description
+ * @property string $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Journal\JournalItem> $items
+ * @property-read int|null $items_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal withoutTrashed()
+ */
+	class Journal extends \Eloquent {}
+}
+
+namespace App\Models\Journal{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $journal_id
+ * @property string $finance_id
+ * @property string|null $finance_item_id
+ * @property string|null $finance_recipe_id
+ * @property string|null $finance_payment_id
+ * @property string|null $account_id
+ * @property string|null $company_id
+ * @property string|null $code
+ * @property string $type
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereAccountId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereFinanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereFinanceItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereFinancePaymentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereFinanceRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereJournalId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem withoutTrashed()
+ */
+	class JournalItem extends \Eloquent {}
 }
 
 namespace App\Models\Location{
@@ -1883,8 +2372,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 	class MasterConditionVerificationStatus extends \Eloquent {}
 }
 
-<<<<<<< HEAD
-=======
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
  * 
@@ -1993,6 +2480,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $display
  * @property string $code_system Snomed CT Code System
  * @property string|null $keterangan
+ * @property string $type Type of Snomed CT, e.g., keluhan utama or riwayat penyakit
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -2009,6 +2497,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereKeterangan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withoutTrashed()
@@ -2048,7 +2537,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 	class MasterConsultationTerminology extends \Eloquent {}
 }
 
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
  * 
@@ -2741,6 +3229,585 @@ namespace App\Models\Master\CodeSystem\Location{
 	class MasterLocationType extends \Eloquent {}
 }
 
+namespace App\Models\Master\CodeSystem\MedicationDispanse{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory withoutTrashed()
+ */
+	class MasterMedicationDispenseCategory extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationDispanse{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse withoutTrashed()
+ */
+	class MasterMedicationDispenseIdentifierUse extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationDispanse{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus withoutTrashed()
+ */
+	class MasterMedicationDispenseStatus extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory withoutTrashed()
+ */
+	class MasterMedicationRequestCategory extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy withoutTrashed()
+ */
+	class MasterMedicationRequestCourseOfTherapy extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest> $OHMedicationRequestDispenceRequest
+ * @property-read int|null $o_h_medication_request_dispence_request_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect withoutTrashed()
+ */
+	class MasterMedicationRequestDispenseExpect extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest> $OHedicationReqDispanseRequest
+ * @property-read int|null $o_hedication_req_dispanse_request_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDispenseRequest> $medicationReqDispenseRequest
+ * @property-read int|null $medication_req_dispense_request_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval withoutTrashed()
+ */
+	class MasterMedicationRequestDispenseInterval extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction> $OHMedicationReqDosageInstructions
+ * @property-read int|null $o_h_medication_req_dosage_instructions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $medicationReqDosageInstructions
+ * @property-read int|null $medication_req_dosage_instructions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate withoutTrashed()
+ */
+	class MasterMedicationRequestDosageDoseRate extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit withoutTrashed()
+ */
+	class MasterMedicationRequestDosageDurationUnit extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $medicationReqDosageInstructions
+ * @property-read int|null $medication_req_dosage_instructions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit withoutTrashed()
+ */
+	class MasterMedicationRequestDosagePeriodUnit extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction> $OHMedicationReqDosageInstructions
+ * @property-read int|null $o_h_medication_req_dosage_instructions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $medicationReqDosageInstructions
+ * @property-read int|null $medication_req_dosage_instructions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute withoutTrashed()
+ */
+	class MasterMedicationRequestDosageRoute extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse withoutTrashed()
+ */
+	class MasterMedicationRequestIdentifierUse extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
+ * @property-read int|null $o_h_medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent withoutTrashed()
+ */
+	class MasterMedicationRequestIntent extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read mixed $code_display
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $medicationReqDosageInstructions
+ * @property-read int|null $medication_req_dosage_instructions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm withoutTrashed()
+ */
+	class MasterMedicationRequestOrderableDrugForm extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReq
+ * @property-read int|null $o_h_medication_req_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReq
+ * @property-read int|null $medication_req_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority withoutTrashed()
+ */
+	class MasterMedicationRequestPriority extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReq
+ * @property-read int|null $o_h_medication_req_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReq
+ * @property-read int|null $medication_req_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus withoutTrashed()
+ */
+	class MasterMedicationRequestStatus extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read mixed $code_display
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $medicationReqDosageInstructions
+ * @property-read int|null $medication_req_dosage_instructions_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity withoutTrashed()
+ */
+	class MasterMedicationRequestValueQuantity extends \Eloquent {}
+}
+
 namespace App\Models\Master\CodeSystem\Medication{
 /**
  * 
@@ -2754,11 +3821,9 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
-<<<<<<< HEAD
+ * @property-read mixed $code_display
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\Medication> $medications
  * @property-read int|null $medications_count
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm onlyTrashed()
@@ -2823,10 +3888,6 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
-<<<<<<< HEAD
-=======
- * @property-read \App\Models\Company\Company|null $company
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm onlyTrashed()
@@ -2895,11 +3956,8 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
-<<<<<<< HEAD
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\Medication> $medications
  * @property-read int|null $medications_count
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType onlyTrashed()
@@ -3384,70 +4442,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 	class MasterPatientMaritalStatus extends \Eloquent {}
 }
 
-namespace App\Models\Master\Consultation{
-/**
- * 
- *
- * @property string $id
- * @property string $code
- * @property string $display
- * @property string $code_system Snomed CT Code System
- * @property string|null $keterangan
- * @property int $order
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereCodeSystem($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereDisplay($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereKeterangan($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withoutTrashed()
- */
-	class MasterConsultationSnomedCT extends \Eloquent {}
-}
-
-namespace App\Models\Master\Consultation{
-/**
- * 
- *
- * @property string $id
- * @property string $code
- * @property string $display
- * @property string $code_system Terminology Code System
- * @property string|null $keterangan
- * @property int $order
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereCodeSystem($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereDisplay($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereKeterangan($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology withoutTrashed()
- */
-	class MasterConsultationTerminology extends \Eloquent {}
-}
-
 namespace App\Models\Master\Region{
 /**
  * 
@@ -3573,14 +4567,548 @@ namespace App\Models\Master\Region{
 	class SubDistrict extends \Eloquent {}
 }
 
-namespace App\Models\Medication{
+namespace App\Models\MedicationRequest{
 /**
  * 
  *
  * @property string $id
  * @property string|null $company_id
+ * @property string|null $patient_id
+ * @property string|null $encounter_id
+ * @property string|null $medication_id
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status Berisi data berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code, yang nilainya mengacu pada data terminologi medicationrequest Status (http://hl7.org/fhir/CodeSystem/medicationrequest-status).
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent Berisi data berkaitan dengan tujuan pengobatan yang diresepkan apakah usulan, rencana, atau rencana pengobatan asli dengan tipe data code, yang nilainya mengacu pada data terminologi medicationRequest Intent (http://hl7.org/fhir/CodeSystem/medicationrequest-intent).
+ * @property string $category Berisi data berkaitan dengan tipe permintaan pengobatan, seperti pengobatan yang diberikan/dikonsumsi pada rawat inap atau rawat jalan dengan tipe data CodeableConcept, yang nilainya mengacu pada data terminologi MedicationRequest Category Codes (http://terminology.hl7.org/CodeSystem/medicationrequest-category).
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority Berisi data yang mengindikasikan seberapa cepat permintaan pengobatan sebaiknya ditangani terkait dengan permintaan lainnya dengan tipe data code, yang nilainya mengacu pada data terminologi RequestPriority (http://hl7.org/fhir/request-priority).
+ * @property \Illuminate\Support\Carbon $author_on Berisi data waktu peresepan dengan tipe data dateTime
+ * @property string $requestable_type
+ * @property string $requestable_id
+ * @property string $reason_code Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
+ * @property string $course_of_therapy Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDosageInstruction> $dosageInstructions
+ * @property-read int|null $dosage_instructions_count
+ * @property-read \App\Models\Encounter\Encounter|null $encounter
+ * @property-read \App\Models\Medication\Medication|null $medication
+ * @property-read \App\Models\MedicationRequest\MedicationRequestDispenseRequest|null $medicationReqDispense
+ * @property-read \App\Models\Patient\Patient|null $patient
+ * @property-read \App\Models\Icd\Icd10|null $reasonCode
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $requestable
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereAuthorOn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereCategory($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereCourseOfTherapy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereEncounterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereIntent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereMedicationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest wherePatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest wherePriority($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereReasonCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereRequestableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereRequestableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest withoutTrashed()
+ */
+	class MedicationRequest extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $medication_request_id
+ * @property string|null $company_id
+ * @property int $dispense_interval_value Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property string $dispense_interval_code Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property \Illuminate\Support\Carbon $validity_start Berisi data Periode waktu peresepan obat valid
+ * @property \Illuminate\Support\Carbon $validity_end Berisi data Periode waktu peresepan obat valid
+ * @property int $number_repeat Berisi data Periode waktu peresepan obat valid
+ * @property int $quantity_value Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property string $quantity_code Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property int $expect_value Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property string $expect_code Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest|null $OHMedicationReqDispanseRequest
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\MedicationRequest\MedicationRequest|null $medicationReq
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereDispenseIntervalCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereDispenseIntervalValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereExpectCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereExpectValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereNumberRepeat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereQuantityCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereQuantityValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereValidityEnd($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereValidityStart($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest withoutTrashed()
+ */
+	class MedicationRequestDispenseRequest extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $medication_request_id
+ * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
+ * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
+ * @property string|null $additional_text Berisi data yang berkaitan dengan instruksi tambahan bagi pasien mengenai bagaimana penggunaan obat
+ * @property string|null $patient_instruction Berisi data instruksi aturan pakai dengan orientasi pasien dengan tipe data string.
+ * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
+ * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
+ * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
+ * @property string $route_coding_code Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
+ * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
+ * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestValueQuantity|null $dosageRateQuantityValue
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestOrderableDrugForm|null $doseRateQuantityOrderable
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageDoseRate|null $doseTypeCodingCode
+ * @property-read \App\Models\MedicationRequest\MedicationRequest|null $medicationReq
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute|null $routeTimingCode
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosagePeriodUnit|null $timingRepeatPeriodUnit
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereAdditionalText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereDoseRateQuantityCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereDoseRateQuantityValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereDoseRateTypeCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction wherePatientInstruction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereRouteCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereTimingRepeatFrequency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereTimingRepeatPeriod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereTimingRepeatPeriodUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction withoutTrashed()
+ */
+	class MedicationRequestDosageInstruction extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $medication_request_id
+ * @property string|null $one_health_organization_id
+ * @property string|null $one_health_patient_id
+ * @property string|null $one_health_encounter_id
+ * @property string|null $one_health_medication_id
+ * @property string|null $id_medication_request
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status Berisi data berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code, yang nilainya mengacu pada data terminologi medicationrequest Status (http://hl7.org/fhir/CodeSystem/medicationrequest-status).
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent Berisi data berkaitan dengan tujuan pengobatan yang diresepkan apakah usulan, rencana, atau rencana pengobatan asli dengan tipe data code, yang nilainya mengacu pada data terminologi medicationRequest Intent (http://hl7.org/fhir/CodeSystem/medicationrequest-intent).
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority Berisi data yang mengindikasikan seberapa cepat permintaan pengobatan sebaiknya ditangani terkait dengan permintaan lainnya dengan tipe data code, yang nilainya mengacu pada data terminologi RequestPriority (http://hl7.org/fhir/request-priority).
+ * @property string $medication_reference Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
+ * @property string $medication_display Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
+ * @property string $subject_reference Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
+ * @property string $subject_display Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
+ * @property string $encounter_reference Berisi data informasi terkait kunjungan di mana peresepan obat dilakukan. WAJIB diisi apabila peresepan obat terjadi di rumah sakit dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Encounter.
+ * @property \Illuminate\Support\Carbon $author_on Berisi data waktu peresepan dengan tipe data dateTime
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Encounter\OneHealth\OneHealthEncounter|null $OHEncounter
+ * @property-read \App\Models\Medication\OneHealth\OneHealthMedication|null $OHMedication
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestCategory|null $OHMedicationReqCategory
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestCourseTherapy|null $OHMedicationReqCourseTherapy
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest|null $OHMedicationReqDispenseRequest
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction> $OHMedicationReqDosageInstructions
+ * @property-read int|null $o_h_medication_req_dosage_instructions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestIdentifier> $OHMedicationReqIdentifiers
+ * @property-read int|null $o_h_medication_req_identifiers_count
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode|null $OHMedicationReqReasonCode
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestRequester|null $OHMedicationReqRequester
+ * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
+ * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
+ * @property-read \App\Models\MedicationRequest\MedicationRequest|null $medicationReq
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereAuthorOn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereEncounterReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereIdMedicationRequest($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereIntent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereMedicationDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereMedicationReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereOneHealthEncounterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereOneHealthMedicationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereOneHealthOrganizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereOneHealthPatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest wherePriority($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereSubjectDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereSubjectReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest withoutTrashed()
+ */
+	class OneHealthMedicationRequest extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string $coding_system
+ * @property string|null $coding_code
+ * @property string|null $coding_display
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestCategory|null $category
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory withoutTrashed()
+ */
+	class OneHealthMedicationRequestCategory extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string $coding_system Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property string $coding_code Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property string $coding_display Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestCourseOfTherapy|null $codingCode
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy withoutTrashed()
+ */
+	class OneHealthMedicationRequestCourseTherapy extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string|null $one_health_organization_id
+ * @property int $dispense_interval_value Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property string $dispense_interval_unit Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property string $dispense_interval_system Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property string $dispense_interval_code Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
+ * @property \Illuminate\Support\Carbon $validity_start Berisi data Periode waktu peresepan obat valid
+ * @property \Illuminate\Support\Carbon $validity_end Berisi data Periode waktu peresepan obat valid
+ * @property int $number_repeat Berisi data Periode waktu peresepan obat valid
+ * @property int $quantity_value Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property string $quantity_unit Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property string $quantity_system Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property string $quantity_code Berisi data jumlah obat yang diberikan dalam 1 kali resep
+ * @property int $expect_value Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property string $expect_unit Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property string $expect_system Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property string $expect_code Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property string $performer_reference Berisi data organisasi yang ditunjuk untuk melakukan dispensing obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedictionReq
+ * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDispenseInterval|null $dispenseIntervalCode
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDispenseExpect|null $expectCode
+ * @property-read \App\Models\MedicationRequest\MedicationRequestDispenseRequest|null $medicationReqDispenseRequest
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereDispenseIntervalCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereDispenseIntervalSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereDispenseIntervalUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereDispenseIntervalValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereExpectCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereExpectSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereExpectUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereExpectValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereNumberRepeat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereOneHealthOrganizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest wherePerformerReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereQuantityCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereQuantitySystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereQuantityUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereQuantityValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereValidityEnd($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereValidityStart($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest withoutTrashed()
+ */
+	class OneHealthMedicationRequestDispenseRequest extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
+ * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
+ * @property string|null $additional_text Berisi data yang berkaitan dengan instruksi tambahan bagi pasien mengenai bagaimana penggunaan obat
+ * @property string|null $patient_instruction Berisi data instruksi aturan pakai dengan orientasi pasien dengan tipe data string.
+ * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
+ * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
+ * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
+ * @property string $route_coding_system Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
+ * @property string $route_coding_code Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
+ * @property string $route_coding_display Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
+ * @property string $dose_rate_type_coding_system Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
+ * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
+ * @property string $dose_rate_type_coding_display Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
+ * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property string $dose_rate_quantity_unit Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property string $dose_rate_quantity_system Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageDoseRate|null $doseRateType
+ * @property-read \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute|null $routeCodingCode
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereAdditionalText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateQuantityCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateQuantitySystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateQuantityUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateQuantityValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateTypeCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateTypeCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereDoseRateTypeCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction wherePatientInstruction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereRouteCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereRouteCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereRouteCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereTimingRepeatFrequency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereTimingRepeatPeriod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereTimingRepeatPeriodUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction withoutTrashed()
+ */
+	class OneHealthMedicationRequestDosageInstruction extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string|null $one_health_organization_id
+ * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
+ * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
+ * @property string $value Berisi ID lokal obat yang disimpan di sistem internal masing-masing organisasi. (value of one_health_medication_request.id)
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereOneHealthOrganizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereUse($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier withoutTrashed()
+ */
+	class OneHealthMedicationRequestIdentifier extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string $coding_system Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
+ * @property string $coding_code Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
+ * @property string $coding_display Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @property-read \App\Models\Icd\Icd10|null $codingCode
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode withoutTrashed()
+ */
+	class OneHealthMedicationRequestReasonCode extends \Eloquent {}
+}
+
+namespace App\Models\MedicationRequest\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_medication_request_id
+ * @property string $requestable_type
+ * @property string $requestable_id
+ * @property string $reference
+ * @property string $reference_id
+ * @property string $display
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest|null $OHMedicationReq
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereOneHealthMedicationRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereReferenceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereRequestableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereRequestableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester withoutTrashed()
+ */
+	class OneHealthMedicationRequestRequester extends \Eloquent {}
+}
+
+namespace App\Models\Medication{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $product_id
+ * @property string|null $company_id
  * @property string|null $code_coding_code Berisi data kode obat yang digunakan akan menggunakan kode obat yang tersedia pada KFA (kamus farmasi dan alat kesehatan) dengan tipe data CodeableConcept.
-<<<<<<< HEAD
  * @property string|null $code_coding_display Berisi data kode obat yang digunakan akan menggunakan kode obat yang tersedia pada KFA (kamus farmasi dan alat kesehatan) dengan tipe data CodeableConcept.
  * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
  * @property string|null $manufacturer_reference Berisi data kode obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization, yang menyimpan data pabrik obat.
@@ -3588,32 +5116,23 @@ namespace App\Models\Medication{
  * @property string|null $form_coding_display Berisi data yang menjelaskan bentuk dari sediaan obat yang merujuk pada Peraturan Kepala Badan Pengawas Obat dan Makanan Republik Indonesia Nomor 24 Tahun 2017 dengan tipe data Coding.
  * @property string $medication_type_code Berisi satu atau lebih data bertipe Extension yang digunakan menyimpan informasi apakah obat yang diresepkan atau dikeluarkan merupakan obat non-racikan, obat racikan dengan instruksi berikan dalam dosis demikian/ d.t.d, atau obat racikan non-d.t.d, yang nilai dan strukturnya mengacu pada extension tambahan dengan nama MedicationType.
  * @property string|null $medication_type_display Berisi satu atau lebih data bertipe Extension yang digunakan menyimpan informasi apakah obat yang diresepkan atau dikeluarkan merupakan obat non-racikan, obat racikan dengan instruksi berikan dalam dosis demikian/ d.t.d, atau obat racikan non-d.t.d, yang nilai dan strukturnya mengacu pada extension tambahan dengan nama MedicationType.
-=======
- * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
- * @property string|null $manufacturer_reference Berisi data kode obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization, yang menyimpan data pabrik obat.
- * @property string|null $form_codings Berisi data yang menjelaskan bentuk dari sediaan obat yang merujuk pada Peraturan Kepala Badan Pengawas Obat dan Makanan Republik Indonesia Nomor 24 Tahun 2017 dengan tipe data Coding.
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedication|null $OHMedication
  * @property-read \App\Models\Company\Company|null $company
-<<<<<<< HEAD
  * @property-read \App\Models\Master\CodeSystem\Medication\MasterMedicationForm|null $formCodingCode
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\MedicationIngredient> $medicationIngredients
  * @property-read int|null $medication_ingredients_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
  * @property-read \App\Models\Master\CodeSystem\Medication\MasterMedicationType|null $medicationType
-=======
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\MedicationIngredient> $medicationIngredients
- * @property-read int|null $medication_ingredients_count
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCodeCodingCode($value)
-<<<<<<< HEAD
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCodeCodingDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCreatedAt($value)
@@ -3624,15 +5143,8 @@ namespace App\Models\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereManufacturerReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereMedicationTypeCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereMedicationTypeDisplay($value)
-=======
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCompanyId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereFormCodings($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereManufacturerReference($value)
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication withTrashed()
@@ -3647,6 +5159,7 @@ namespace App\Models\Medication{
  *
  * @property string $id
  * @property string|null $medication_id
+ * @property string|null $product_id
  * @property string $item_coding_code Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
  * @property string|null $item_coding_display Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
  * @property bool $is_active Berisi data informasi apakah komposisi obat tersebut merupakan zat aktif dengan tipe data boolean.
@@ -3658,10 +5171,7 @@ namespace App\Models\Medication{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
-<<<<<<< HEAD
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationIngredient|null $OHMedictionIngredient
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @property-read \App\Models\Medication\Medication|null $medication
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient newQuery()
@@ -3675,6 +5185,7 @@ namespace App\Models\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereItemCodingDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereMedicationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereStrengthDenominatorCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereStrengthDenominatorValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereStrengthNumeratorCode($value)
@@ -3692,32 +5203,22 @@ namespace App\Models\Medication\OneHealth{
  *
  * @property string $id
  * @property string|null $medication_id
-<<<<<<< HEAD
  * @property string|null $id_medication
  * @property string $meta_profile
  * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
  * @property string|null $manufacturer_reference Berisi data kode obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization, yang menyimpan data pabrik obat.
-=======
- * @property string $meta_profile
- * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
-<<<<<<< HEAD
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationExtension|null $OHExtension
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\OneHealth\OneHealthMedicationIngredient> $OHIngredients
  * @property-read int|null $o_h_ingredients_count
- * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationCode|null $OHMedacationCode
+ * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationCode|null $OHMedicationCode
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationForm|null $OHMedicationForm
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationIdentifier|null $OHMedicationIdentifier
-=======
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Medication\OneHealth\OneHealthMedicationFormCoding> $OHMedicationFormCodings
- * @property-read int|null $o_h_medication_form_codings_count
- * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationIdentifier|null $OHMedicationIdentifier
- * @property-read \App\Models\Medication\OneHealth\OneHealthMedicationCode|null $OHMedocationCode
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
+ * @property-read int|null $o_h_medication_reqs_count
  * @property-read \App\Models\Medication\Medication|null $medication
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication newQuery()
@@ -3726,11 +5227,8 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereId($value)
-<<<<<<< HEAD
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereIdMedication($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereManufacturerReference($value)
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereMedicationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereMetaProfile($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereOrder($value)
@@ -3781,7 +5279,6 @@ namespace App\Models\Medication\OneHealth{
  *
  * @property string $id
  * @property string|null $one_health_medication_id
-<<<<<<< HEAD
  * @property string $url
  * @property string $value_coding_system
  * @property string|null $value_coding_code
@@ -3817,8 +5314,6 @@ namespace App\Models\Medication\OneHealth{
  *
  * @property string $id
  * @property string|null $one_health_medication_id
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
  * @property string $system
  * @property string|null $code
  * @property string|null $display
@@ -3827,7 +5322,6 @@ namespace App\Models\Medication\OneHealth{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Medication\OneHealth\OneHealthMedication|null $OHMedication
-<<<<<<< HEAD
  * @property-read \App\Models\Master\CodeSystem\Medication\MasterMedicationForm|null $masterForm
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm newQuery()
@@ -3846,25 +5340,6 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm withoutTrashed()
  */
 	class OneHealthMedicationForm extends \Eloquent {}
-=======
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereDisplay($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereOneHealthMedicationId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereSystem($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationFormCoding withoutTrashed()
- */
-	class OneHealthMedicationFormCoding extends \Eloquent {}
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
 }
 
 namespace App\Models\Medication\OneHealth{
@@ -3903,7 +5378,6 @@ namespace App\Models\Medication\OneHealth{
 	class OneHealthMedicationIdentifier extends \Eloquent {}
 }
 
-<<<<<<< HEAD
 namespace App\Models\Medication\OneHealth{
 /**
  * 
@@ -3954,8 +5428,6 @@ namespace App\Models\Medication\OneHealth{
 	class OneHealthMedicationIngredient extends \Eloquent {}
 }
 
-=======
->>>>>>> 9c0d7f5d84393da5ac7f6f64f03d9bc5392d98d9
 namespace App\Models\MedicineType{
 /**
  * 
@@ -4052,6 +5524,8 @@ namespace App\Models\Patient\OneHealth{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\OneHealth\OneHealthEncounter> $OHEncounter
  * @property-read int|null $o_h_encounter_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
+ * @property-read int|null $o_h_medication_reqs_count
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatientAddress|null $OHPatientAddress
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatientContactRelationship|null $OHPatientContactRelationship
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Patient\OneHealth\OneHealthPatientIdentifier> $OHPatientIdentifiers
@@ -4288,10 +5762,14 @@ namespace App\Models\Patient{
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\Encounter> $encounters
  * @property-read int|null $encounters_count
  * @property-read \App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus|null $maritalStatus
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
+ * @property-read int|null $medication_reqs_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Patient\PatientCompany> $patientCompany
  * @property-read int|null $patient_company_count
  * @property-read \App\Models\Patient\PatientContactRelationship|null $patientContactRelationship
  * @property-read \App\Models\Patient\PatientDetail|null $patientDetail
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $requestMedicationReqs
+ * @property-read int|null $request_medication_reqs_count
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient newQuery()
@@ -4582,11 +6060,13 @@ namespace App\Models\PaymentMethod{
  * @property float $value_admin_fee
  * @property bool $is_offline_payment
  * @property bool $is_single_payment
+ * @property string|null $account_id
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Account\Account|null $account
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\TransactionPayment> $transactionPayments
  * @property-read int|null $transaction_payments_count
@@ -4595,6 +6075,7 @@ namespace App\Models\PaymentMethod{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereAccountId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereCreatedAt($value)
@@ -4881,6 +6362,8 @@ namespace App\Models\Practitiont{
  * @property-read \App\Models\Practitiont\OneHealth\OneHealthPractitioner|null $OHPractitioner
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\EncounterPractitiont> $encounterPractitionts
  * @property-read int|null $encounter_practitionts_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $requestMedicationReqs
+ * @property-read int|null $request_medication_reqs_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner onlyTrashed()
@@ -4909,12 +6392,20 @@ namespace App\Models\Product{
  * @property string|null $product_factory_id
  * @property string|null $product_rack_id
  * @property string|null $product_type_id
+ * @property string|null $code_coding_code
+ * @property string|null $form_coding_code
  * @property string $company_id
+ * @property string|null $item_code
+ * @property string|null $display
  * @property string|null $registration_path
  * @property bool|null $is_narcotics
  * @property bool|null $is_non_stock
  * @property int $medicine_dosage
- * @property string|null $dosage_unit
+ * @property string $dosage_unit
+ * @property int $numerator_value
+ * @property string|null $numerator_code
+ * @property int $denominator_value
+ * @property string|null $denominator_code
  * @property string|null $unit_id
  * @property int $normal
  * @property int $recipe
@@ -4925,7 +6416,9 @@ namespace App\Models\Product{
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $item_display
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read mixed $name_sku
  * @property-read \App\Models\Product\ProductCategory|null $productCategory
  * @property-read \App\Models\Product\ProductFactory|null $productFactory
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product\ProductPackage> $productPackages
@@ -4946,19 +6439,28 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCodeCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDenominatorCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDenominatorValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereDosageUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereFormCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereIsNarcotics($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereIsNonStock($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereItemCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereItemDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereMaximumStock($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereMedicineDosage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereMinimunStock($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereNormal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereNumeratorCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereNumeratorValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereProductCategoryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereProductFactoryId($value)
@@ -5104,10 +6606,13 @@ namespace App\Models\Product{
  * @property int $selling_price_recipe
  * @property string|null $branch_id
  * @property string|null $company_id
+ * @property bool $is_process_finance
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Product\Product|null $product
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock onlyTrashed()
@@ -5120,6 +6625,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereExpiredDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereHppAverage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereIsProcessFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereProductTypeId($value)
@@ -5598,7 +7104,12 @@ namespace App\Models\PurchaseOrder{
  * @property string $price
  * @property string $discount
  * @property string $grand_total
+ * @property string $grand_total_real
+ * @property string $price_total
+ * @property string $tax_total
+ * @property string $price_tax_total
  * @property string|null $note
+ * @property bool $is_process_finance
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -5620,14 +7131,19 @@ namespace App\Models\PurchaseOrder{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereGrandTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereGrandTotalReal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereIsProcessFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereNote($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder wherePriceTaxTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder wherePriceTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder wherePurchaseReturnId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereSupplierId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereTaxTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder withTrashed()
@@ -5664,6 +7180,9 @@ namespace App\Models\PurchaseOrder{
  * @property string $sub_total
  * @property string $discount
  * @property string $total
+ * @property string $hna_total
+ * @property string $hna_ppn_total
+ * @property string $ppn_total
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -5682,9 +7201,12 @@ namespace App\Models\PurchaseOrder{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereHna($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereHnaPpn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereHnaPpnTotal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereHnaTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem wherePpn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem wherePpnTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem wherePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereProductName($value)
@@ -6186,6 +7708,7 @@ namespace App\Models\StockOpname{
  * @property numeric $total_excess_value
  * @property \Illuminate\Support\Carbon|null $approved_at
  * @property string|null $approved_by
+ * @property bool $is_process_finance
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -6210,6 +7733,7 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereIsProcessFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereTotalExcessValue($value)
@@ -6436,6 +7960,7 @@ namespace App\Models\Transaction{
  * @property string $type
  * @property bool $is_outside_pharmacy
  * @property string|null $note
+ * @property bool $is_process_finance
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6454,6 +7979,7 @@ namespace App\Models\Transaction{
  * @property-read int|null $transaction_nurses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\TransactionPayment> $transactionPayments
  * @property-read int|null $transaction_payments_count
+ * @property-read \App\Models\Transaction\TransactionPhysicalExamination|null $transactionPhysicalExamination
  * @property-read \App\Models\Transaction\TransactionPrimary|null $transactionPrimary
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\TransactionRecipe> $transactionRecipes
  * @property-read int|null $transaction_recipes_count
@@ -6488,6 +8014,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereGrandTotalPriceAdminFee($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereIsOutsidePharmacy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereIsProcessFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereIsSinglePayment($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereIsTakeMedicine($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereLocationId($value)
@@ -6911,6 +8438,49 @@ namespace App\Models\Transaction{
  * 
  *
  * @property string $id
+ * @property string|null $transaction_id
+ * @property string|null $heart_rate
+ * @property string|null $breathing
+ * @property string|null $blood_pressure_sistole
+ * @property string|null $blood_pressure_diastole
+ * @property string|null $body_temperature
+ * @property string|null $height
+ * @property string|null $weight
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereBloodPressureDiastole($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereBloodPressureSistole($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereBodyTemperature($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereBreathing($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereHeartRate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereHeight($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereTransactionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereWeight($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination withoutTrashed()
+ */
+	class TransactionPhysicalExamination extends \Eloquent {}
+}
+
+namespace App\Models\Transaction{
+/**
+ * 
+ *
+ * @property string $id
  * @property string $transaction_id
  * @property string|null $description_primary
  * @property string|null $verification_status
@@ -7260,6 +8830,7 @@ namespace App\Models\Unit{
  *
  * @property string $id
  * @property string $name
+ * @property string|null $code
  * @property string|null $description
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -7269,6 +8840,7 @@ namespace App\Models\Unit{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereDescription($value)

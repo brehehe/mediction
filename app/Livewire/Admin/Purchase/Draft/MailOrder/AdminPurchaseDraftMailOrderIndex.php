@@ -5,13 +5,20 @@ namespace App\Livewire\Admin\Purchase\Draft\MailOrder;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Master\CodeSystem\Medication\MasterMedicationForm;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestOrderableDrugForm;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestValueQuantity;
+use App\Models\Medication\Medication;
 use App\Models\Product\Product;
 use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
 use App\Models\Product\ProductRack;
+use App\Models\Product\ProductType;
 use App\Models\Product\ProductUnit;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
+use App\Models\Unit\Unit;
+use App\service\apiservice;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -44,38 +51,31 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $purchase_requisition_item_id;
 
     public $product_id;
-
     public $registration_path;
-
     public $sku_number;
-
     public $name;
-
-    public $description;
-
-    public $product_category_id;
-
-    public $product_factory_id;
-
-    public $product_rack_id;
-
-    public $product_type_id;
-
     public $unit_id;
-
+    public $description;
+    public $product_category_id;
+    public $product_factory_id;
+    public $product_rack_id;
+    public $product_type_id;
     public $is_narcotics;
-
     public $medicine_dosage;
-
     public $dosage_unit;
-
-    public $stock;
-
     public $minimun_stock;
-
     public $safety_stock;
-
     public $maximum_stock;
+    public $normal;
+    public $recipe;
+    public $code_coding_code;
+    public $form_coding_code;
+    public $item_code;
+    public $item_display;
+    public $numerator_code;
+    public $numerator_value;
+    public $denominator_code;
+    public $stock;
 
     // Product Old
     public $productOld;
@@ -90,6 +90,12 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $productTypes = [];
 
     public $units = [];
+
+    public $master_medication_forms = [];
+
+    public $master_medication_request_value_quantities = [];
+
+    public $master_medication_request_orderable_drug_forms = [];
 
     // Product Category
 
@@ -138,6 +144,24 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productRacks = $this->getProductRacks();
         $this->productTypes = $this->getProductTypeWithoutTindakans();
         $this->units = $this->getUnits();
+
+        $this->master_medication_forms = MasterMedicationForm::orderBy('code')
+            ->select('code', 'display')
+            ->orderBy('code')
+            ->get()
+            ->pluck('code_display', 'code')->toArray();
+
+        $this->master_medication_request_value_quantities = MasterMedicationRequestValueQuantity::orderBy('code')
+            ->select('code', 'display')
+            ->orderBy('code')
+            ->get()
+            ->pluck('code_display', 'code')->toArray();
+
+        $this->master_medication_request_orderable_drug_forms = MasterMedicationRequestOrderableDrugForm::orderBy('code')
+            ->select('code', 'display')
+            ->orderBy('code')
+            ->get()
+            ->pluck('code_display', 'code')->toArray();
 
         // Update ProductUnit
         $this->generateUpdatePurchaseUnit();
@@ -188,8 +212,18 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'is_narcotics',
             'medicine_dosage',
             'dosage_unit',
-            'stock',
+            'minimun_stock',
+            'safety_stock',
+            'maximum_stock',
             'productOld',
+            'code_coding_code',
+            'form_coding_code',
+            'item_code',
+            'item_display',
+            'numerator_code',
+            'numerator_value',
+            'denominator_code',
+            'stock',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -210,8 +244,18 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'is_narcotics',
             'medicine_dosage',
             'dosage_unit',
-            'stock',
+            'minimun_stock',
+            'safety_stock',
+            'maximum_stock',
             'productOld',
+            'code_coding_code',
+            'form_coding_code',
+            'item_code',
+            'item_display',
+            'numerator_code',
+            'numerator_value',
+            'denominator_code',
+            'stock',
         ]);
 
         if ($modalId == 'modalProductOld') {
@@ -237,8 +281,18 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'is_narcotics',
             'medicine_dosage',
             'dosage_unit',
-            'stock',
+            'minimun_stock',
+            'safety_stock',
+            'maximum_stock',
             'productOld',
+            'code_coding_code',
+            'form_coding_code',
+            'item_code',
+            'item_display',
+            'numerator_code',
+            'numerator_value',
+            'denominator_code',
+            'stock',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -315,8 +369,18 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'is_narcotics',
             'medicine_dosage',
             'dosage_unit',
-            'stock',
+            'minimun_stock',
+            'safety_stock',
+            'maximum_stock',
             'productOld',
+            'code_coding_code',
+            'form_coding_code',
+            'item_code',
+            'item_display',
+            'numerator_code',
+            'numerator_value',
+            'denominator_code',
+            'stock',
         ]);
 
         $this->productOld = true;
@@ -340,8 +404,18 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'is_narcotics',
             'medicine_dosage',
             'dosage_unit',
-            'stock',
+            'minimun_stock',
+            'safety_stock',
+            'maximum_stock',
             'productOld',
+            'code_coding_code',
+            'form_coding_code',
+            'item_code',
+            'item_display',
+            'numerator_code',
+            'numerator_value',
+            'denominator_code',
+            'stock',
         ]);
 
         $this->dispatch('close-modal', ['id' => 'modalProductChoice']);
@@ -350,7 +424,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function closeModalProductUnit($modalId)
     {
         $this->resetValidation();
-        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
+        $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name', 'product_unit_name']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
@@ -373,7 +447,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'normal_category' => 'required|numeric|min:1|max:100',
             // 'recipe_category' => 'required|numeric|min:1|max:100',
             'price_category' => 'nullable',
-        ],[
+        ], [
             'name_category.required' => 'Nama wajib diisi',
             'normal_category.required' => 'Normal wajib diisi',
             'recipe_category.required' => 'Recipe wajib diisi',
@@ -470,6 +544,16 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->is_narcotics = $product->is_narcotics;
         $this->medicine_dosage = $product->medicine_dosage;
         $this->dosage_unit = $product->dosage_unit;
+        $this->minimun_stock = $product->minimun_stock;
+        $this->safety_stock = $product->safety_stock;
+        $this->maximum_stock = $product->maximum_stock;
+        $this->code_coding_code = $product->code_coding_code;
+        $this->form_coding_code = $product->form_coding_code;
+        $this->item_code = $product->item_code;
+        $this->item_display = $product->item_display;
+        $this->numerator_code = $product->numerator_code;
+        $this->numerator_value = $product->numerator_value;
+        $this->denominator_code = $product->denominator_code;
         $this->stock = $purchaseRequisitionItemStocks;
 
         $this->dispatch('close-modal', ['id' => 'modalProductOld']);
@@ -511,47 +595,130 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         }
     }
 
+    private function validateOptional($datas)
+    {
+        $errors = [];
+
+        foreach ($datas as $key => $label) {
+            if (empty($this->{$key})) {
+                $errors[$key] = "$label tidak boleh kosong.";
+            }
+        }
+
+        if (!empty($errors)) {
+            AlertHelper::error('Gagal', implode("\n", $errors));
+            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+        }
+    }
+
     public function saveProduct()
     {
+        $this->denominator_code = $this->unit_id ? Unit::find($this->unit_id)->code : null;
+        $this->numerator_value = $this->medicine_dosage;
+        $this->dosage_unit = $this->numerator_code ? MasterMedicationRequestValueQuantity::where('code', $this->numerator_code)->first()?->code : null;
+
+        $productType = ProductType::find($this->product_type_id);
+        $getProductType = null;
+        if (in_array($productType?->name, ['Vaksin', 'Obat'])) {
+            $getProductType = $productType->name;
+        }
+
         $this->validate([
             'sku_number' => 'required',
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'product_category_id' => 'required',
-            'product_factory_id' => 'nullable',
-            'product_rack_id' => 'required',
             'unit_id' => 'required',
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'product_category_id' => 'nullable',
+            'product_factory_id' => 'nullable',
+            'product_rack_id' => 'nullable',
             'product_type_id' => 'required',
             'is_narcotics' => 'nullable|boolean',
-            'medicine_dosage' => 'required|integer',
-            'dosage_unit' => 'required|string|max:255',
-            'stock' => 'required|integer',
+            'medicine_dosage' => 'nullable|integer',
+            'dosage_unit' => 'nullable|string|max:255',
+            'minimun_stock' => 'required|integer',
+            'safety_stock' => 'required|integer',
+            'maximum_stock' => 'required|integer',
+            'normal' => 'required|integer|min:0|max:100',
+            'stock' => 'required|integer|min:1',
+            // 'recipe' => 'nullable|integer|min:0|max:100',
         ]);
+
+        if ($getProductType) {
+            $datas = [
+                'code_coding_code' => 'Produk Varian',
+                'form_coding_code' => 'Bentuk Obat',
+                'item_code' => 'Bahan Baku Kode',
+                'item_display' => 'Bahan Baku Nama',
+                'dosage_unit' => 'Satuan Dosis',
+                'medicine_dosage' => 'Dosis Obat',
+                'numerator_code' => 'Satuan Dosis'
+            ];
+
+            $this->validateOptional($datas);
+        }
 
         DB::beginTransaction();
 
         try {
-            $product = Product::create(
+
+            $product = Product::updateOrCreate(
+                ['id' => $this->product_id],
                 [
                     'sku_number' => $this->sku_number,
+                    'unit_id' => $this->unit_id,
                     'name' => $this->name,
                     'description' => $this->description,
                     'product_category_id' => $this->product_category_id,
                     'product_factory_id' => $this->product_factory_id,
                     'product_rack_id' => $this->product_rack_id,
                     'product_type_id' => $this->product_type_id,
-                    'unit_id' => $this->unit_id,
                     'registration_path' => 'purchase',
                     'is_narcotics' => $this->is_narcotics,
                     'is_non_stock' => false,
                     'medicine_dosage' => $this->medicine_dosage,
                     'dosage_unit' => $this->dosage_unit,
-                    'minimun_stock' => 0,
-                    'safety_stock' => 0,
-                    'maximum_stock' => 0,
+                    'minimun_stock' => $this->minimun_stock,
+                    'safety_stock' => $this->safety_stock,
+                    'maximum_stock' => $this->maximum_stock,
                     'company_id' => auth()->user()->company_id,
+                    'code_coding_code' => $this->code_coding_code,
+                    'form_coding_code' => $this->form_coding_code,
+                    'item_code' => $this->item_code,
+                    'item_display' => $this->item_display,
+                    'numerator_code' => $this->numerator_code,
+                    'numerator_value' => $this->numerator_value,
+                    'denominator_code' => $this->denominator_code,
+                    'denominator_value' => 1,
                 ]
             );
+
+            $medication = Medication::where('product_id', $product->id)
+                ->first();
+
+            $datas = [
+                "id" => $medication?->id ?? null,
+                "product_id" => $product->id,
+                "company_id" => Auth::user()->company_id,
+                "code_coding_code" => $this->code_coding_code,
+                "status" => "active",
+                "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
+                "form_coding_code" => $this->form_coding_code,
+                "ingredients" => [
+                    [
+                        "product_id" => null,
+                        "item_code" => $this->item_code,
+                        "item_display" => $this->item_display,
+                        "is_active" => true,
+                        "numerator_value" => $this->numerator_value,
+                        "numerator_code" => $this->numerator_code,
+                        "denominator_value" => 1,
+                        "denominator_code" => $this->denominator_code
+                    ]
+                ],
+                "medication_type_code" => "NC"
+            ];
+
+            app(apiservice::class)->createMedictation($datas);
 
             PurchaseRequisitionItem::create([
                 'product_id' => $product->id,
@@ -570,7 +737,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
+            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -581,7 +748,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public function saveChoiceProduct()
     {
         $this->validate([
-            'stock' => 'required|integer',
+            'stock' => 'required|integer|min:1',
         ]);
 
         DB::beginTransaction();
@@ -637,7 +804,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
+            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -666,7 +833,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             Log::info("Berhasil update item ID: $itemId dengan unit ID: $unitId");
         } catch (\Throwable $e) {
-            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: ".$e->getMessage());
+            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: " . $e->getMessage());
         }
     }
 
@@ -676,6 +843,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'product_product_unit_id' => 'required',
             'unit_product_unit_id' => 'required',
             'quantity_product_unit' => 'required|numeric',
+            // 'stock' => 'required|numeric|min:1',
         ]);
 
         try {
@@ -708,7 +876,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name','product_unit_name']);
+            $this->reset(['purchase_requisition_item_id', 'product_product_unit_id', 'unit_product_unit_id', 'quantity_product_unit', 'name', 'product_unit_name']);
             $this->closeModalProductUnit('modalProductUnit');
 
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
@@ -736,7 +904,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit.unit:id,name',
             'company:id,name'
         ])->where('status', 'draft')
-        ->where('company_id', Auth::user()->company_id);
+            ->where('company_id', Auth::user()->company_id);
 
         return $query->orderBy('order', 'desc')->paginate($this->perPage);
     }
@@ -797,7 +965,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $items = PurchaseRequisitionItem::whereIn('id', $this->selected)->get();
 
         // Cek jika ada item yang belum memiliki product_unit_id
-        if ($items->contains(fn ($item) => ! $item->product_unit_id)) {
+        if ($items->contains(fn($item) => ! $item->product_unit_id)) {
             return AlertHelper::info('Info', 'Satuan Order belum terpilih!');
         }
 
@@ -823,25 +991,27 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
     }
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         LivewireAlert::title('Delete?')
-        ->text('Apakah Anda yakin ingin menghapus data ini?')
-        ->withConfirmButton('Delete', '#dc3545')
-        ->withCancelButton('Batal')
-        ->confirmButtonColor('#dc3545')
-        ->denyButtonColor('#dc3545')
-        ->withOptions([
-            'customClass' => [
-                'title' => 'text-lg font-bold text-start',
-                'content' => 'text-start text-sm',
-                'popup' => 'text-left',
-            ],
-        ])
-        ->onConfirm('delete', ['id' => $id])
-        ->show();
+            ->text('Apakah Anda yakin ingin menghapus data ini?')
+            ->withConfirmButton('Delete', '#dc3545')
+            ->withCancelButton('Batal')
+            ->confirmButtonColor('#dc3545')
+            ->denyButtonColor('#dc3545')
+            ->withOptions([
+                'customClass' => [
+                    'title' => 'text-lg font-bold text-start',
+                    'content' => 'text-start text-sm',
+                    'popup' => 'text-left',
+                ],
+            ])
+            ->onConfirm('delete', ['id' => $id])
+            ->show();
     }
 
-    public function delete($data) {
+    public function delete($data)
+    {
         $itemId = $data['id'];
 
         try {
@@ -858,7 +1028,6 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             DB::rollBack();
             Log::error('Purchase Requisition not found for deletion', ['id' => $itemId]);
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting Purchase Requisition', [

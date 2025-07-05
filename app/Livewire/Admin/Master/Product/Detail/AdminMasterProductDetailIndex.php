@@ -24,25 +24,27 @@ class AdminMasterProductDetailIndex extends Component
     public $search = '';
     public $perPage = 5;
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         LivewireAlert::title('Delete?')
-        ->text('Apakah Anda yakin ingin menghapus data ini?')
-        ->withConfirmButton('Delete', '#1E3A8A')
-        ->withCancelButton('Batal')
-        ->confirmButtonColor('#1E3A8A')
-        ->denyButtonColor('#dc3545')
-        ->withOptions([
-            'customClass' => [
-                'title' => 'text-lg font-bold text-start',
-                'content' => 'text-start text-sm',
-                'popup' => 'text-left',
-            ],
-        ])
-        ->onConfirm('delete', ['id' => $id])
-        ->show();
+            ->text('Apakah Anda yakin ingin menghapus data ini?')
+            ->withConfirmButton('Delete', '#1E3A8A')
+            ->withCancelButton('Batal')
+            ->confirmButtonColor('#1E3A8A')
+            ->denyButtonColor('#dc3545')
+            ->withOptions([
+                'customClass' => [
+                    'title' => 'text-lg font-bold text-start',
+                    'content' => 'text-start text-sm',
+                    'popup' => 'text-left',
+                ],
+            ])
+            ->onConfirm('delete', ['id' => $id])
+            ->show();
     }
 
-    public function delete($data) {
+    public function delete($data)
+    {
         $itemId = $data['id'];
 
         try {
@@ -59,7 +61,6 @@ class AdminMasterProductDetailIndex extends Component
             DB::rollBack();
             Log::error('Product not found for deletion', ['id' => $itemId]);
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product', [
@@ -71,32 +72,34 @@ class AdminMasterProductDetailIndex extends Component
         }
     }
 
-    public function createProduct() {
+    public function createProduct()
+    {
         Session::forget('product_id');
 
         return redirect()->route('user.master.product.detail.data');
     }
 
-    public function editProduct($id) {
+    public function editProduct($id)
+    {
         Session::put('product_id', $id);
         return redirect()->route('user.master.product.detail.data');
     }
 
     public function render()
     {
-        $product_type_id = ProductType::select('id')->where('name', 'Tindakan')->first()->id;
+        $product_type_id = ProductType::select('id')->whereIn('name', ['Tindakan', 'Resep', 'Paket'])->get()->pluck('id')->toArray();
 
         $products = Product::search($this->search)
-        ->whereNotIn('product_type_id', [$product_type_id])
-        ->select('id','sku_number','name','description','company_id','product_type_id')
-        ->with(['company:id,name','productType:id,name'])
-        ->orderBy('name','asc')
-        ->where('company_id', auth()->user()->company_id);
+            ->whereNotIn('product_type_id', $product_type_id)
+            ->select('id', 'sku_number', 'name', 'description', 'company_id', 'product_type_id')
+            ->with(['company:id,name', 'productType:id,name'])
+            ->orderBy('name', 'asc')
+            ->where('company_id', auth()->user()->company_id);
 
-        return view('livewire.admin.master.product.detail.admin-master-product-detail-index',[
+        return view('livewire.admin.master.product.detail.admin-master-product-detail-index', [
             'products' => $products->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

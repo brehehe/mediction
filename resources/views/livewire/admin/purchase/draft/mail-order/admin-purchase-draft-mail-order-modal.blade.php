@@ -61,20 +61,13 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <!-- SKU Number -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">SKU Number <span
                             class="text-red-600">*</span></label>
-                    <div class="flex items-center gap-2">
-                        <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
-                            class="mt-1 form-control" />
-                        <button type="button" wire:click="generateSkuNumber()"
-                            class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1 relative group">
-                            <!-- Ikon Refresh -->
-                            <i class="fa-solid fa-repeat text-white text-lg"></i>
-                        </button>
-                    </div>
+                    <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
+                        class="mt-1 form-control" />
                     @error('sku_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -114,130 +107,6 @@
                     @enderror
                 </div>
 
-                <div class="md:col-span-3">
-                    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
-                </div>
-            </div>
-
-            <!-- SECTION 2: Detail Kategori & Lokasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Kategori Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Kategori Produk <span class="text-red-600">*</span>
-                    </label>
-
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1" wire:key="select-{{ rand() }}">
-                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                                dropdownParent: 'body',
-                                allowClear: true,
-                                plugins: ['clear_button'],
-                                onChange: function(e) {
-                                    @this.set('product_category_id', e ? e : '');
-                                }
-                            });"
-                                wire:model.live="product_category_id" id="product_category_id">
-                                <option value="">-- Pilih Kategori Produk --</option>
-                                @foreach ($productCategorys as $productCategory)
-                                    <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Tombol Tambah -->
-                        <button type="button" wire:click="openModalCategory('modalCategory')"
-                            class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
-                            <!-- Ikon + -->
-                            <i class="fa-solid fa-plus text-white text-lg"></i>
-                            {{-- <span>Tambah</span> --}}
-                        </button>
-
-                    </div>
-
-                    @error('product_category_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Pabrik Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Pabrik Produk (Opsional)
-                    </label>
-
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1" wire:key="select-{{ rand() }}">
-                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                                dropdownParent: 'body',
-                                allowClear: true,
-                                plugins: ['clear_button'],
-                                onChange: function(e) {
-                                    @this.set('product_factory_id', e ? e : '');
-                                }
-                            });"
-                                wire:model.live="product_factory_id" id="product_factory_id">
-                                <option value="">-- Pilih Pabrik Produk --</option>
-                                @foreach ($productFactorys as $productFactory)
-                                    <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Tombol Tambah -->
-                        <button type="button" wire:click="openModalFactory('modalFactory')"
-                            class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
-                            <!-- Ikon + -->
-                            <i class="fa-solid fa-plus text-white text-lg"></i>
-                            {{-- <span>Tambah</span> --}}
-                        </button>
-
-                    </div>
-
-                    @error('product_factory_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Rak Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Rak Produk <span class="text-red-600">*</span>
-                    </label>
-
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1" wire:key="select-{{ rand() }}">
-                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                                dropdownParent: 'body',
-                                allowClear: true,
-                                plugins: ['clear_button'],
-                                onChange: function(e) {
-                                    @this.set('product_rack_id', e ? e : '');
-                                }
-                            });"
-                                wire:model.live="product_rack_id" id="product_rack_id">
-                                <option value="">-- Pilih Rak Produk --</option>
-                                @foreach ($productRacks as $productRack)
-                                    <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <button type="button" wire:click="openModalRack('modalRack')"
-                            class="mt-1 px-4 py-2 h-965 bg-yellow-500 text-white rounded hover:bg-yellow-600 flex items-center space-x-1">
-                            <!-- Ikon + -->
-                            <i class="fa-solid fa-plus text-white text-lg"></i>
-                            {{-- <span>Tambah</span> --}}
-                        </button>
-                    </div>
-
-                    @error('product_rack_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <!-- Tipe Produk -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe Produk <span
@@ -262,8 +131,196 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Produk Varian</label>
+                    <input type="text" wire:model="code_coding_code" placeholder="Masukan Produk Varian"
+                        class="mt-1 form-control" />
+                    @error('code_coding_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bentuk Obat</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('form_coding_code', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="form_coding_code" id="form_coding_code">
+                            <option value="">-- Pilih Bentuk Obat --</option>
+                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
+                                <option value="{{ $key_master_medication_form }}">
+                                    {{ $master_medication_form }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('form_coding_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Kode</label>
+                    <input type="text" wire:model="item_code" placeholder="Masukan Bahan Baku Kode"
+                        class="mt-1 form-control" />
+                    @error('item_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Nama</label>
+                    <input type="text" wire:model="item_display" placeholder="Masukan Bahan Baku Nama"
+                        class="mt-1 form-control" />
+                    @error('item_display')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dosis Obat</label>
+                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
+                        class="mt-1 form-control" />
+                    @error('medicine_dosage')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Satuan Dosis -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Satuan Dosis</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('numerator_code', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="numerator_code" id="numerator_code">
+                            <option value="">-- Pilih Bentuk Obat --</option>
+                            @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
+                                <option value="{{ $key_master_medication_request_value_quantitie }}">
+                                    {{ $master_medication_request_value_quantitie }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('numerator_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+
+                <!-- Deskripsi -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Deskripsi <span
+                            class="text-red-600">*</span></label>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
+                    @error('description')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Kategori Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kategori Produk</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('product_category_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_category_id" id="product_category_id">
+                            <option value="">-- Pilih Kategori Produk --</option>
+                            @foreach ($productCategorys as $productCategory)
+                                <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_category_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Pabrik Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Pabrik Produk (Opsional)</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('product_factory_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_factory_id" id="product_factory_id">
+                            <option value="">-- Pilih Pabrik Produk --</option>
+                            @foreach ($productFactorys as $productFactory)
+                                <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_factory_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Rak Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Rak Produk</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('product_rack_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_rack_id" id="product_rack_id">
+                            <option value="">-- Pilih Rak Produk --</option>
+                            @foreach ($productRacks as $productRack)
+                                <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_rack_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Deviasi Harga -->
+                <div>
+                    <label for="normal" class="block text-sm font-medium text-gray-700">
+                        Normal
+                    </label>
+                    <div class="relative mt-1">
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal"
+                            min="0" max="100"
+                            oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
+                            class="mt-1 form-control" />
+                        <div
+                            class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
+                            %
+                        </div>
+                    </div>
+                    @error('normal')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div>
                     <div class="flex items-center mt-6">
                         <input type="checkbox" wire:model="is_narcotics"
@@ -275,30 +332,41 @@
                     @enderror
                 </div>
 
-                <!-- Dosis -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Dosis Obat <span
-                            class="text-red-600">*</span></label>
-                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
-                        class="mt-1 form-control" />
-                    @error('medicine_dosage')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
 
-                <!-- Satuan Dosis -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Satuan Dosis <span
-                            class="text-red-600">*</span></label>
-                    <input type="text" wire:model="dosage_unit" placeholder="Contoh: mg, ml"
-                        class="mt-1 form-control" />
-                    @error('dosage_unit')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+            </div>
 
+            <!-- Narkotika -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Minimum - Safety - Maximum Stock -->
                 <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Minimum <span
+                            class="text-red-600">*</span></label>
+                    <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10"
+                        class="mt-1 form-control" />
+                    @error('minimun_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Aman <span
+                            class="text-red-600">*</span></label>
+                    <input type="number" wire:model="safety_stock" placeholder="Contoh: 20"
+                        class="mt-1 form-control" />
+                    @error('safety_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Maksimum <span
+                            class="text-red-600">*</span></label>
+                    <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100"
+                        class="mt-1 form-control" />
+                    @error('maximum_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700">Stok Request <span
                             class="text-red-600">*</span></label>
                     <input type="number" wire:model="stock" placeholder="Contoh: 10" class="mt-1 form-control" />
@@ -342,14 +410,12 @@
             </button>
         </div>
 
-        <!-- Body -->
         <div class="px-6 py-4 text-gray-600 space-y-4 overflow-y-auto flex-grow">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <!-- SKU Number -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">SKU Number <span
-                            class="text-red-600">*</span></label>
-                    <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345" disabled
+                    <label class="block text-sm font-medium text-gray-700">SKU Number</label>
+                    <input disabled type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
                         class="mt-1 form-control" />
                     @error('sku_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -358,9 +424,8 @@
 
                 <!-- Nama Produk -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Nama Produk <span
-                            class="text-red-600">*</span></label>
-                    <input type="text" wire:model="name" placeholder="Nama produk" disabled
+                    <label class="block text-sm font-medium text-gray-700">Nama Produk</label>
+                    <input disabled type="text" wire:model="name" placeholder="Nama produk"
                         class="mt-1 form-control" />
                     @error('name')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -368,18 +433,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Satuan Terkecil <span
-                            class="text-red-600">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700">Satuan Terkecil</label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
-                            plugins: ['clear_button'],
                             onChange: function(e) {
                                 @this.set('unit_id', e ? e : '');
                             }
                         });"
-                            wire:model.live="unit_id" id="unit_id" disabled class="input-disabled">
+                            wire:model.live="unit_id" id="unit_id">
                             <option value="">-- Pilih Satuan Terkecil --</option>
                             @foreach ($units as $unit)
                                 <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
@@ -391,114 +454,18 @@
                     @enderror
                 </div>
 
-                <div class="md:col-span-3">
-                    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..." disabled class="mt-1 form-control"></textarea>
-                </div>
-            </div>
-
-            <!-- SECTION 2: Detail Kategori & Lokasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Kategori Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Kategori Produk <span class="text-red-600">*</span>
-                    </label>
-
-                    <div class="flex-1" wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('product_category_id', e ? e : '');
-                            }
-                        });"
-                            wire:model.live="product_category_id" id="product_category_id" disabled
-                            class="input-disabled">
-                            <option value="">-- Pilih Kategori Produk --</option>
-                            @foreach ($productCategorys as $productCategory)
-                                <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    @error('product_category_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Pabrik Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Pabrik Produk (Opsional)
-                    </label>
-
-                    <div class="flex-1" wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('product_factory_id', e ? e : '');
-                            }
-                        });"
-                            wire:model.live="product_factory_id" id="product_factory_id" disabled
-                            class="input-disabled">
-                            <option value="">-- Pilih Pabrik Produk --</option>
-                            @foreach ($productFactorys as $productFactory)
-                                <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    @error('product_factory_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Rak Produk -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">
-                        Rak Produk <span class="text-red-600">*</span>
-                    </label>
-
-                    <div class="flex-1" wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('product_rack_id', e ? e : '');
-                            }
-                        });"
-                            wire:model.live="product_rack_id" id="product_rack_id" disabled class="input-disabled">
-                            <option value="">-- Pilih Rak Produk --</option>
-                            @foreach ($productRacks as $productRack)
-                                <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    @error('product_rack_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <!-- Tipe Produk -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Tipe Produk <span
-                            class="text-red-600">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700">Tipe Produk</label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
-                            plugins: ['clear_button'],
                             onChange: function(e) {
                                 @this.set('product_type_id', e ? e : '');
                             }
                         });"
-                            wire:model.live="product_type_id" id="product_type_id" disabled class="input-disabled">
+                            wire:model.live="product_type_id" id="product_type_id">
                             <option value="">-- Pilih Tipe Produk --</option>
                             @foreach ($productTypes as $productType)
                                 <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
@@ -509,24 +476,60 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                 <div>
-                    <div class="flex items-center mt-6">
-                        <input type="checkbox" wire:model="is_narcotics" disabled
-                            class="input-disabled rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                        <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
-                    </div>
-                    @error('is_narcotics')
+                    <label class="block text-sm font-medium text-gray-700">Produk Varian</label>
+                    <input type="text" disabled wire:model="code_coding_code" placeholder="Masukan Produk Varian"
+                        class="mt-1 form-control" />
+                    @error('code_coding_code')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- Dosis -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Dosis Obat <span
-                            class="text-red-600">*</span></label>
-                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500" disabled
+                    <label class="block text-sm font-medium text-gray-700">Bentuk Obat</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            onChange: function(e) {
+                                @this.set('form_coding_code', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="form_coding_code" id="form_coding_code">
+                            <option value="">-- Pilih Bentuk Obat --</option>
+                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
+                                <option value="{{ $key_master_medication_form }}">
+                                    {{ $master_medication_form }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('form_coding_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Kode</label>
+                    <input disabled type="text" wire:model="item_code" placeholder="Masukan Bahan Baku Kode"
+                        class="mt-1 form-control" />
+                    @error('item_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Nama</label>
+                    <input disabled type="text" wire:model="item_display" placeholder="Masukan Bahan Baku Nama"
+                        class="mt-1 form-control" />
+                    @error('item_display')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dosis Obat</label>
+                    <input disabled type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
                         class="mt-1 form-control" />
                     @error('medicine_dosage')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -535,17 +538,171 @@
 
                 <!-- Satuan Dosis -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Satuan Dosis <span
-                            class="text-red-600">*</span></label>
-                    <input type="text" wire:model="dosage_unit" placeholder="Contoh: mg, ml" disabled
-                        class="mt-1 form-control" />
-                    @error('dosage_unit')
+                    <label class="block text-sm font-medium text-gray-700">Satuan Dosis</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            onChange: function(e) {
+                                @this.set('numerator_code', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="numerator_code" id="numerator_code">
+                            <option value="">-- Pilih Bentuk Obat --</option>
+                            @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
+                                <option value="{{ $key_master_medication_request_value_quantitie }}">
+                                    {{ $master_medication_request_value_quantitie }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('numerator_code')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
+
+                <!-- Deskripsi -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                    <textarea disabled wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
+                    @error('description')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Kategori Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kategori Produk</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            onChange: function(e) {
+                                @this.set('product_category_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_category_id" id="product_category_id">
+                            <option value="">-- Pilih Kategori Produk --</option>
+                            @foreach ($productCategorys as $productCategory)
+                                <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_category_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Pabrik Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Pabrik Produk (Opsional)</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            onChange: function(e) {
+                                @this.set('product_factory_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_factory_id" id="product_factory_id">
+                            <option value="">-- Pilih Pabrik Produk --</option>
+                            @foreach ($productFactorys as $productFactory)
+                                <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_factory_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Rak Produk -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Rak Produk</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            onChange: function(e) {
+                                @this.set('product_rack_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="product_rack_id" id="product_rack_id">
+                            <option value="">-- Pilih Rak Produk --</option>
+                            @foreach ($productRacks as $productRack)
+                                <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('product_rack_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Deviasi Harga -->
+                <div>
+                    <label for="normal" class="block text-sm font-medium text-gray-700">
+                        Normal
+                    </label>
+                    <div class="relative mt-1">
+                        <input disabled type="number" id="normal" wire:model.defer="normal" placeholder="Normal"
+                            min="0" max="100"
+                            oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
+                            class="mt-1 form-control" />
+                        <div
+                            class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
+                            %
+                        </div>
+                    </div>
+                    @error('normal')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <div class="flex items-center mt-6">
+                        <input disabled type="checkbox" wire:model="is_narcotics"
+                            class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
+                    </div>
+                    @error('is_narcotics')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+
+            </div>
+
+            <!-- Narkotika -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Minimum - Safety - Maximum Stock -->
                 <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Minimum</label>
+                    <input disabled type="number" wire:model="minimun_stock" placeholder="Contoh: 10"
+                        class="mt-1 form-control" />
+                    @error('minimun_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Aman</label>
+                    <input disabled type="number" wire:model="safety_stock" placeholder="Contoh: 20"
+                        class="mt-1 form-control" />
+                    @error('safety_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Stok Maksimum</label>
+                    <input disabled type="number" wire:model="maximum_stock" placeholder="Contoh: 100"
+                        class="mt-1 form-control" />
+                    @error('maximum_stock')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700">Stok Request <span
                             class="text-red-600">*</span></label>
                     <input type="number" wire:model="stock" placeholder="Contoh: 10" class="mt-1 form-control" />
@@ -635,9 +792,6 @@
                                         <td>{{ $product->sku_number }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ $product->description ?? '-' }}</td>
-                                        @if (Auth::user()->company->is_main)
-                                            <td>{{ $product->company->name }}</td>
-                                        @endif
                                         <td class="center">
                                             <div class="flex items-center">
                                                 <button

@@ -58,9 +58,6 @@
                                 <td class="py-3 px-4">{{ $product->productStock?->quantity ?? 0 }}</td>
                                 <td class="py-3 px-4">Rp
                                     {{ number_format($product->productPrice?->price ?? 0, 0, ',', '.') }}</td>
-                                @if (Auth::user()->company->is_main)
-                                    <td class="py-3 px-4">{{ $product->company->name }}</td>
-                                @endif
                                 <td class="py-3 px-4 text-center">
                                     <button class="text-blue-600 hover:text-blue-800 mx-1"
                                         wire:click="getProduct('{{ $product->id }}')" title="Edit">
@@ -70,7 +67,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-3 px-4 text-center text-gray-500">Tidak ada data produk
+                                <td colspan="10" class="py-3 px-4 text-center text-gray-500">Tidak ada data produk
                                 </td>
                             </tr>
                         @endforelse

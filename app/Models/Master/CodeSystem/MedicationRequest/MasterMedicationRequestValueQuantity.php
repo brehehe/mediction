@@ -34,4 +34,9 @@ class MasterMedicationRequestValueQuantity extends Model
     {
         return $this->hasMany(MedicationRequestDosageInstruction::class, 'dose_rate_quantity_code', 'code');
     }
+
+    public function getCodeDisplayAttribute()
+    {
+        return $this->code . ' - ' . $this->display;
+    }
 }

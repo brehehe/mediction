@@ -56,9 +56,6 @@
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price_generate)</td>
                             {{-- <td>Rp @number($productPrice->recipe_generate)</td> --}}
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $productPrice->company->name }}</td>
-                            @endif --}}
                             {{-- <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">

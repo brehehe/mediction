@@ -70,9 +70,6 @@
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->productType->name ?? '-' }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $product->company->name }}</td>
-                            @endif
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
@@ -98,7 +95,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="no-data">Tidak ada data
+                            <td colspan="10" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse

@@ -36,7 +36,6 @@ class apiservice
     {
         $patient = Patient::where('user_id', $user->id)->select('id')->first();
 
-
         $data = [
             "id" => $patient->id ?? null,
             "user_id" => $user->id,
@@ -185,6 +184,16 @@ class apiservice
         ])
             ->post($this->url . '/testing/condition/post-put', $data);
         Log::info('API Response Condition Primary: ', $response->json());
+        return $response->json();
+    }
+
+    public function createMedictation($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/medication/post-put', $data);
+        Log::info('API Response Medication: ', $response->json());
         return $response->json();
     }
 }

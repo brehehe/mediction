@@ -20,12 +20,21 @@ return new class extends Migration
             $table->foreignUuid('product_factory_id')->nullable();
             $table->foreignUuid('product_rack_id')->nullable();
             $table->foreignUuid('product_type_id')->nullable();
+            $table->string('code_coding_code')->nullable();
+            $table->string('form_coding_code')->nullable();
             $table->foreignUuid('company_id');
-            $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment','import'])->default('manual')->nullable();
+            $table->string('item_code')->nullable();
+            $table->string('item_display')->nullable();
+            $table->string('display')->nullable();
+            $table->enum('registration_path', ['manual', 'sales', 'purchase', 'consignment', 'import'])->default('manual')->nullable();
             $table->boolean('is_narcotics')->nullable()->default(0);
             $table->boolean('is_non_stock')->nullable()->default(false);
             $table->integer('medicine_dosage')->default(0);
-            $table->string('dosage_unit')->nullable();
+            $table->string('dosage_unit')->default(0);
+            $table->integer('numerator_value')->default(0);
+            $table->string('numerator_code')->nullable();
+            $table->integer('denominator_value')->default(0);
+            $table->string('denominator_code')->nullable();
             $table->foreignUuid('unit_id')->nullable();
             $table->tinyInteger('normal')->default(0); // For values 0-100
             $table->tinyInteger('recipe')->default(0); // For values 0-100

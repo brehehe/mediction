@@ -52,7 +52,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-            
+
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -168,9 +168,6 @@
 
                             </td>
                             <td>Rp @number($purchaseRequisition?->purchaseOrder?->grand_total)</td>
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $purchaseRequisition->company->name }}</td>
-                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->

@@ -104,9 +104,6 @@ class DatabaseSeeder extends Seeder
             // ActPrioritySeeder::class,
             // ParticipationTypeSeeder::class,
 
-            UnitSeeder::class,
-            TypeSeeder::class,
-
             // Region
             CountrySeeder::class,
             // ProvinceSeeder::class,
@@ -192,6 +189,8 @@ class DatabaseSeeder extends Seeder
             DetailCategoryAccountSeeder::class,
             // CategoryAccountSeeder::class,
             // AccountSeeder::class,
+            UnitSeeder::class,
+            TypeSeeder::class,
             IcdSeeder::class,
         ]);
     }

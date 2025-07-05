@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('finance_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('finance_id')->nullable();
+            $table->foreignUuid('finance_recipe_id')->nullable();
             $table->foreignUuid('transaction_recipe_id')->nullable();
             $table->foreignUuid('transaction_detail_id')->nullable();
             $table->foreignUuid('purchase_order_item_id')->nullable();
@@ -25,9 +26,11 @@ return new class extends Migration
             $table->longText('description')->nullable();
             $table->decimal('quantity', 15, 2)->default(0);
             $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('price_hpp', 15, 2)->default(0);
             $table->decimal('tax', 15, 2)->default(0);
             $table->decimal('discount', 15, 2)->default(0);
             $table->decimal('sub_total', 15, 2)->default(0);
+            $table->decimal('sub_total_hpp', 15, 2)->default(0);
             $table->decimal('loss_value', 15, 2)->default(0);
             $table->decimal('excess_value', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();

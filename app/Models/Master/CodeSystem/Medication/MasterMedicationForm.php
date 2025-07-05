@@ -34,4 +34,9 @@ class MasterMedicationForm extends Model
     {
         return $this->hasMany(Medication::class, 'form_coding_code', 'code');
     }
+
+    public function getCodeDisplayAttribute()
+    {
+        return $this->code . ' - ' . $this->display;
+    }
 }

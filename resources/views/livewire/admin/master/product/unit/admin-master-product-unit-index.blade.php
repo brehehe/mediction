@@ -61,9 +61,6 @@
                             <td>{{ $productUnit->product?->name ?? '-' }}</td>
                             <td>{{ $productUnit->unit?->name ?? '-' }}</td>
                             <td>@number($productUnit->quantity)</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $productUnit->company->name }}</td>
-                            @endif
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

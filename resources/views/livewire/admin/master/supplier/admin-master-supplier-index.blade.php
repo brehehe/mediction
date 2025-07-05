@@ -61,9 +61,6 @@
                             <td>{{ $productUnit->name ?? '-' }}</td>
                             <td>{{ $productUnit->email ?? '-' }}</td>
                             <td>{{ $productUnit->phone ?? '-' }}</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $productUnit->company->name }}</td>
-                            @endif
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

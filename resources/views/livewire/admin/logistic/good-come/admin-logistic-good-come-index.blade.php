@@ -57,9 +57,6 @@
                                 @endif
                             </td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $purchaseRequisition->company->name }}</td>
-                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <!-- Tombol Detail -->
