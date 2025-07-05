@@ -38,10 +38,10 @@ class AdminMasterProductDetailData extends Component
     public $is_narcotics;
     public $medicine_dosage;
     public $dosage_unit;
+    public $is_non_stock;
     public $minimun_stock;
     public $safety_stock;
     public $maximum_stock;
-    public $is_non_stock;
     public $normal;
     public $recipe;
     public $code_coding_code;

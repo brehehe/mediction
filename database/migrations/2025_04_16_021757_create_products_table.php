@@ -38,6 +38,7 @@ return new class extends Migration
             $table->foreignUuid('unit_id')->nullable();
             $table->tinyInteger('normal')->default(0); // For values 0-100
             $table->tinyInteger('recipe')->default(0); // For values 0-100
+            $table->boolean('is_stock_ingredient')->default(false);
             $table->integer('minimun_stock')->nullable()->default(0);
             $table->integer('safety_stock')->nullable()->default(0);
             $table->integer('maximum_stock')->nullable()->default(0);

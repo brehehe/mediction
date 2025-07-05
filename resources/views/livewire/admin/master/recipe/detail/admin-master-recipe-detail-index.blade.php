@@ -34,7 +34,6 @@
                     @enderror
                 </div>
 
-                <!-- Nama Produk -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nama Produk <span
                             class="text-red-600">*</span></label>
@@ -43,6 +42,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Produk Varian <span
                             class="text-red-600">*</span></label>
@@ -106,19 +106,82 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" for="is_stock_ingredient">
+                        is_stock_ingredient <span class="text-red-600">*</span>
+                    </label>
+
+                    <div class="flex items-start mt-2 space-x-2">
+                        <input wire:model.live="is_stock_ingredient" type="checkbox" id="is_stock_ingredient"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                        <label for="is_stock_ingredient" class="text-sm text-gray-600">
+                            Centang jika pengurangan stok dilakukan berdasarkan <strong>produk paket (resep)</strong>
+                            yang terdiri dari beberapa <strong>produk bahan (ingredients)</strong>. <br>
+                            Biarkan tidak dicentang jika pengurangan stok langsung dari <strong>produk utama</strong>.
+                        </label>
+                    </div>
+
+                    @error('is_stock_ingredient')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <div class="flex items-center mt-6">
+                        <input type="checkbox" wire:model="is_narcotics"
+                            class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
+                    </div>
+                    @error('is_narcotics')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
+
+            @if ($is_stock_ingredient == false)
+                <!-- Narkotika -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Minimum - Safety - Maximum Stock -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Stok Minimum <span
+                                class="text-red-600">*</span></label>
+                        <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10"
+                            class="mt-1 form-control" />
+                        @error('minimun_stock')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Stok Aman <span
+                                class="text-red-600">*</span></label>
+                        <input type="number" wire:model="safety_stock" placeholder="Contoh: 20"
+                            class="mt-1 form-control" />
+                        @error('safety_stock')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Stok Maksimum <span
+                                class="text-red-600">*</span></label>
+                        <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100"
+                            class="mt-1 form-control" />
+                        @error('maximum_stock')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#1E3A8A]">Produk</h1>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Produk Paket</h1>
             </div>
             <div>
                 <button wire:click="createProductPackage()" class="btn btn-warning">
                     <!-- Font Awesome File Icon -->
                     <i class="fa-solid fa-circle-plus text-xl me-1"></i>
-                    Tambah Produk
+                    Tambah Produk Paket
                 </button>
             </div>
         </div>
@@ -132,7 +195,7 @@
                 <thead>
                     <tr>
                         <th class="w-1 center">No</th>
-                        <th>Nama Paket</th>
+                        <th>Nama Produk</th>
                         {{-- <th>Hpp Average</th> --}}
                         {{-- <th>Harga</th> --}}
                         {{-- <th>Total</th> --}}
@@ -155,7 +218,7 @@
                                     });"
                                         wire:model.live="details.{{ $index }}.product_id"
                                         id="details.{{ $index }}.product_id">
-                                        <option value="">-- Pilih Kategori Produk --</option>
+                                        <option value="">-- Pilih Produk --</option>
                                         @foreach ($products as $key_product => $product)
                                             @php
                                                 $isSelected = $detail['product_id'] == $key_product;

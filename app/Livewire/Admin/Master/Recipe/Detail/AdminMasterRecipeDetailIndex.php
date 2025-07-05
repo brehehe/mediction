@@ -32,7 +32,9 @@ class AdminMasterRecipeDetailIndex extends Component
     public $description;
     public $product_type_id;
     public $is_narcotics;
-    public $is_non_stock = false;
+    public $minimun_stock;
+    public $safety_stock;
+    public $maximum_stock;
     public $normal;
     public $recipe;
     public $code_coding_code;
@@ -50,6 +52,7 @@ class AdminMasterRecipeDetailIndex extends Component
     public $sub_total;
     public $sub_total_final;
     public $products = [];
+    public $is_stock_ingredient = [];
 
     public function mount()
     {
@@ -98,10 +101,13 @@ class AdminMasterRecipeDetailIndex extends Component
                 $this->code_coding_code = $product->code_coding_code;
                 $this->form_coding_code = $product->form_coding_code;
                 $this->sub_total_final = number_format($product->productPrice->price ?? 0, 0, ',', '.');
+                $this->is_stock_ingredient = $product->is_stock_ingredient;
+                $this->minimun_stock = $product->minimun_stock ?? 0;
+                $this->safety_stock = $product->safety_stock ?? 0;
+                $this->maximum_stock = $product->maximum_stock ?? 0;
             }
         } else {
-            session()->forget('product_id');
-            $this->registration_path = route('user.master.recipe');
+            $this->createProductPackage();
         }
     }
 
@@ -231,8 +237,9 @@ class AdminMasterRecipeDetailIndex extends Component
                     'name' => $this->name,
                     'description' => $this->description,
                     'product_type_id' => $this->product_type_id,
-                    'is_non_stock' => true,
+                    'is_non_stock' => false,
                     'company_id' => auth()->user()->company_id,
+                    'is_stock_ingredient' => $this->is_stock_ingredient,
                 ]
             );
 
@@ -297,6 +304,9 @@ class AdminMasterRecipeDetailIndex extends Component
                 'form_coding_code' => 'required',
                 'description' => 'required|string|max:1000',
                 'sub_total_final' => 'required',
+                'minimun_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
+                'safety_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
+                'maximum_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
                 'details' => 'required|array|min:1',
                 'details.*.product_id' => 'required|exists:products,id',
             ],
@@ -327,6 +337,10 @@ class AdminMasterRecipeDetailIndex extends Component
                     'company_id' => auth()->user()->company_id,
                     'code_coding_code' => $this->code_coding_code,
                     'form_coding_code' => $this->form_coding_code,
+                    'is_stock_ingredient' => $this->is_stock_ingredient ? true : false,
+                    'minimun_stock' => $this->minimun_stock,
+                    'safety_stock' => $this->safety_stock,
+                    'maximum_stock' => $this->maximum_stock,
                 ]
             );
 
@@ -394,8 +408,6 @@ class AdminMasterRecipeDetailIndex extends Component
             "medication_type_code" => "EP"
         ];
 
-        dd($datas);
-
         app(apiservice::class)->createMedictation($datas);
     }
 
@@ -418,6 +430,11 @@ class AdminMasterRecipeDetailIndex extends Component
         }
 
         return $details;
+    }
+
+    public function updatedIsStockIngredient()
+    {
+        $this->reset(['minimun_stock', 'safety_stock', 'maximum_stock']);
     }
 
     public function render()

@@ -142,7 +142,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function openModal()
     {
-        $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
+        // $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
         $this->provinces = $this->getProvinceTrait();
         $this->date = now()->format('Y-m-d');
         return $this->dispatch('open-modal', ['id' => 'modal']);
