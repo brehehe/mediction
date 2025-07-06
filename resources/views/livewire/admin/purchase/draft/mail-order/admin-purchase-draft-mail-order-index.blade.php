@@ -123,9 +123,6 @@
                                         class="text-gray-500 text-sm">/{{ $purchaseRequisitionItem->product->unit->name ?? '-' }}</span>
                                 </div>
                             </td>
-                            {{-- @if (Auth::user()->company->is_main)
-                                <td>{{ $purchaseRequisitionItem->company->name }}</td>
-                            @endif --}}
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
@@ -142,7 +139,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="no-data">Tidak ada data
+                            <td colspan="10" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse

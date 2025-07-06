@@ -22,8 +22,8 @@ class MedicationService
     public function __construct()
     {
         //
-        $this->url        = config('app.one_health.url'). '/fhir-r4/v1';
-        $this->url_kfa_v2 = config('app.one_health.url'). '/kfa-v2/products';
+        $this->url        = config('app.one_health.url') . '/fhir-r4/v1';
+        $this->url_kfa_v2 = config('app.one_health.url') . '/kfa-v2/products';
     }
 
     public function getProductDetailV2($request)
@@ -76,7 +76,7 @@ class MedicationService
             ],
             "identifier" => [
                 [
-                    "system" => $OHMedication?->OHMedicationIdentifier?->system. $one_health_organization_id,
+                    "system" => $OHMedication?->OHMedicationIdentifier?->system . $one_health_organization_id,
                     "use"    => $OHMedication?->OHMedicationIdentifier?->use,
                     "value"  => $OHMedication?->OHMedicationIdentifier?->value
                 ]
@@ -92,7 +92,7 @@ class MedicationService
             ],
             "status" => $OHMedication?->status,
             "manufacturer" => [
-                "reference" => "Organization/". $this->decrypted($OHMedication?->manufacturer_reference)
+                "reference" => "Organization/" . $this->decrypted($OHMedication?->manufacturer_reference)
             ],
             "form" => [
                 "coding" => [
@@ -171,15 +171,15 @@ class MedicationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url .'/Medication', $request);
+            ->post($this->url . '/Medication', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedication?->medication?->company);
             $company = Company::find($OHMedication?->medication?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->post($this->url .'/Medication', $request);
+                ->withOptions(['verify' => false])
+                ->post($this->url . '/Medication', $request);
         }
 
         $responseBody = $response->json();
@@ -203,15 +203,15 @@ class MedicationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->put($this->url .'/Medication/'. $OHMedication?->id_medication, $request);
+            ->put($this->url . '/Medication/' . $OHMedication?->id_medication, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedication?->medication?->company);
             $company = $OHMedication?->medication?->company;
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->put($this->url .'/Medication/'. $OHMedication?->id_medication, $request);
+                ->withOptions(['verify' => false])
+                ->put($this->url . '/Medication/' . $OHMedication?->id_medication, $request);
         }
 
         $responseBody = $response->json();                                       // sudah array

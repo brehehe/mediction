@@ -91,23 +91,35 @@ class Product extends Model
         return $this->hasMany(ProductPriceHistory::class);
     }
 
-    public function productCategory() {
+    public function productCategory()
+    {
         return $this->belongsTo(ProductCategory::class, 'product_category_id');
     }
 
-    public function productFactory() {
+    public function productFactory()
+    {
         return $this->belongsTo(ProductFactory::class, 'product_factory_id');
     }
-    public function productRack() {
+    public function productRack()
+    {
         return $this->belongsTo(ProductRack::class, 'product_rack_id');
     }
-    public function productType() {
+    public function productType()
+    {
         return $this->belongsTo(ProductType::class, 'product_type_id');
     }
 
     public function productPackages()
     {
         return $this->hasMany(ProductPackage::class);
+    }
+
+    public function getNameSkuAttribute()
+    {
+        $sku_number = $this->sku_number ? $this->sku_number . ' - ' : null;
+        $name = $this->name;
+
+        return $sku_number . $name;
     }
 
     protected static function boot()

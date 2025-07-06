@@ -27,11 +27,12 @@ class GetPatient extends FormRequest
             //
             'company_id' => 'required|uuid',
             'nik'        => 'required|numeric',
-            'name'       => 'required'
+            'name'       => 'required',
+            'user_id'    => 'nullable',
         ];
     }
 
-     /**
+    /**
      * Get custom messages for validator errors.
      *
      * @return array
@@ -44,6 +45,7 @@ class GetPatient extends FormRequest
             'nik.required'        => 'Nomor NIK wajib diisi.',
             'nik.numeric'         => 'Nomor NIK harus berupa angka.',
             'name.required'       => 'Nama pasien wajib diisi.',
+            // 'user_id.required'    => 'Id pengguna wajib diisi.',
         ];
     }
 

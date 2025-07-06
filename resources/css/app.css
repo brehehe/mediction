@@ -655,7 +655,6 @@
     cursor: not-allowed;
 }
 
-
 /* Disabled Button State */
 .btn:disabled,
 .btn[aria-disabled="true"] {
@@ -676,7 +675,6 @@
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -880,7 +878,8 @@ body {
 }
 
 .custom-padding {
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2)
+        calc(var(--spacing) * 2) calc(var(--spacing) * 4);
 }
 
 .p-5 {
@@ -1207,7 +1206,6 @@ button {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-
 .grid-cols-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -1228,7 +1226,6 @@ select:focus {
     border-color: #2b7fff;
     box-shadow: 0 0 0 1px #2b7fff;
 }
-
 
 button:focus {
     outline: none;
@@ -1279,4 +1276,8 @@ button:focus {
 
 .form-control-search {
     @apply w-full rounded-md border-gray-300 pl-10 pr-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500;
+}
+
+.selectize-control .selectize-input.disabled {
+    @apply bg-gray-100 text-gray-500 cursor-not-allowed;
 }

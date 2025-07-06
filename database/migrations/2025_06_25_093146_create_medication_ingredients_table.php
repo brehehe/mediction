@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('medication_ingredients', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('medication_id')->nullable();
+            $table->foreignUuid('product_id')->nullable();
             $table->string('item_coding_code')->comment('Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.');
             $table->string('item_coding_display')->nullable()->comment('Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.');
             $table->boolean('is_active')->default(true)->comment('Berisi data informasi apakah komposisi obat tersebut merupakan zat aktif dengan tipe data boolean.');

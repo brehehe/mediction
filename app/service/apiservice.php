@@ -20,7 +20,7 @@ class apiservice
      */
     public function __construct()
     {
-        $this->url = "https://mediction.test/api";
+        $this->url = 'https://mediction.test/api';
     }
 
     public function getPratition($request)
@@ -34,8 +34,28 @@ class apiservice
 
     public function createUser($user)
     {
-        $patient = Patient::where('user_id', $user->id)->select('id')->first();
+        // Langkah 1: Cek apakah sudah ada pasien berdasarkan company_id, nik, dan name
+        $checkResponse = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])->get($this->url . '/testing/patient/get-nik', [
+            'company_id' => $user->company_id,
+            'nik' => $user->userDetail->identity_card,
+            'name' => $user->name,
+            'user_id'=>$user->id,
+        ]);
 
+        // Jika pasien sudah ditemukan di Satu Sehat, hentikan proses
+        if ($checkResponse->ok() && $checkResponse->json('data')) {
+            Log::info('Pasien sudah terdaftar di Satu Sehat.', $checkResponse->json());
+            return [
+                'message' => 'Pasien sudah terdaftar di Satu Sehat.',
+                'status' => 'exists',
+                'data' => $checkResponse->json('data')
+            ];
+        }
+
+        // Jika belum ada, lanjut membuat pasien
+        $patient = Patient::where('user_id', $user->id)->select('id')->first();
 
         $data = [
             "id" => $patient->id ?? null,
@@ -47,8 +67,8 @@ class apiservice
             "birth_date" => $user->userDetail->birth_date,
             "deceased_date" => $user->userDetail->deceased_date,
             "identity_card" => $user->userDetail->identity_card,
-            "passport_number" => $user?->userDetail?->passport_number ?? null,
-            "family_card_number" => $user?->userDetail?->family_card_number ?? null,
+            "passport_number" => $user?->userDetail?->passport_number,
+            "family_card_number" => $user?->userDetail?->family_card_number,
             "marital_status" => $user->userDetail->marital_status,
             "status" => 'active',
             "patient_detail" => [
@@ -73,20 +93,14 @@ class apiservice
                 "latitude" => 0,
                 "altitude" => 0,
             ],
-            // "contact_relationship" => [
-            //     "name" => $user->userDetail->contact_relationship->name,
-            //     "code" => "CP",
-            //     "phone" => $user->userDetail->contact_relationship->phone,
-            //     "email" => $user->userDetail->contact_relationship->email
-            // ]
         ];
 
         $response = Http::withHeaders([
             'Accept' => 'application/json',
-        ])
-            ->post($this->url . '/testing/patient/post-put', $data);
+        ])->post($this->url . '/testing/patient/post-put', $data);
 
         Log::info('API Response Patient: ', $response->json());
+
         return $response->json();
     }
 
@@ -185,6 +199,16 @@ class apiservice
         ])
             ->post($this->url . '/testing/condition/post-put', $data);
         Log::info('API Response Condition Primary: ', $response->json());
+        return $response->json();
+    }
+
+    public function createMedictation($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/medication/post-put', $data);
+        Log::info('API Response Medication: ', $response->json());
         return $response->json();
     }
 }

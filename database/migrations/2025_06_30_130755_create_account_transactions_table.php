@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('finance_id');
             $table->foreignUuid('finance_item_id')->nullable();
+            $table->foreignUuid('finance_recipe_id')->nullable();
             $table->foreignUuid('finance_payment_id')->nullable();
             $table->foreignUuid('journal_id')->nullable();
             $table->foreignUuid('journal_item_id')->nullable();

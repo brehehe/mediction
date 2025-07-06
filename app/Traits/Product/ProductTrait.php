@@ -49,7 +49,7 @@ trait ProductTrait
 
     public function getProductTypeWithoutTindakans()
     {
-        return ProductType::whereNotIn('name',['Tindakan','Paket'])->select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
+        return ProductType::whereNotIn('name', ['Tindakan', 'Paket', 'Resep'])->select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
     }
 
     public function getUnits()
@@ -61,7 +61,7 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->with('company:id,name', 'productStock:id,product_id,quantity', 'productPrice:id,product_id,price,recipe')
             ->where('company_id', Auth::user()->company_id);
 
         return $products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct');
@@ -71,7 +71,7 @@ trait ProductTrait
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->with('company:id,name', 'productStock:id,product_id,quantity', 'productPrice:id,product_id,price,recipe')
             ->where('company_id', Auth::user()->company_id);
 
         return $products->orderBy('name', 'asc')->get();
@@ -83,7 +83,7 @@ trait ProductTrait
 
         $company = Company::where('id', Auth::user()->company_id)->first();
 
-            $products->where('company_id', $company->id);
+        $products->where('company_id', $company->id);
 
         return $products->orderBy('name', 'asc')->get()->toArray();
     }
@@ -128,7 +128,8 @@ trait ProductTrait
         }
     }
 
-    public function getProductIncrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price,$purchase_order_item_id = null, $invoice_item_id = null, $product_unit_quantity = null) {
+    public function getProductIncrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price, $purchase_order_item_id = null, $invoice_item_id = null, $product_unit_quantity = null)
+    {
         $branch = $this->getBranchOne();
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
@@ -155,41 +156,41 @@ trait ProductTrait
 
         if (!empty($batch_numbers)) {
             foreach ($batch_numbers as $key_batch_number => $batch_number) {
-            // Validasi format tanggal expired_date
-            try {
-                $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
-            } catch (Exception $e) {
-                // Log error atau tambahkan lebih banyak informasi untuk debugging
-                throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
-            }
+                // Validasi format tanggal expired_date
+                try {
+                    $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
+                } catch (Exception $e) {
+                    // Log error atau tambahkan lebih banyak informasi untuk debugging
+                    throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
+                }
 
-            // Query untuk mencari data yang sudah ada
-            $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
-                ->where('branch_id', $branch->id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('batch_number', $batch_number['batch_number'])
-                ->where('product_stock_id', $productStock->id)
-                ->where('expired_date', $formattedExpiredDate)
-                ->first();
+                // Query untuk mencari data yang sudah ada
+                $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
+                    ->where('branch_id', $branch->id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('batch_number', $batch_number['batch_number'])
+                    ->where('product_stock_id', $productStock->id)
+                    ->where('expired_date', $formattedExpiredDate)
+                    ->first();
 
-            if ($productExpiredDate) {
-                // Update jumlah stok jika data ditemukan
-                $productExpiredDate->quantity += $batch_number['stok'];
-                $productExpiredDate->save();
-            } else {
-                // Buat data baru jika tidak ditemukan
-                ProductExpiredDate::create([
-                    'product_stock_id' => $productStock->id,
-                    'product_id' => $product_id,
-                    'branch_id' => $branch->id,
-                    'company_id' => Auth::user()->company_id,
-                    'expired_date' => $formattedExpiredDate,
-                    'batch_number' => $batch_number['batch_number'],
-                    'quantity' => $batch_number['stok'],
-                    'user_id'=>Auth::user()->id,
-                ]);
+                if ($productExpiredDate) {
+                    // Update jumlah stok jika data ditemukan
+                    $productExpiredDate->quantity += $batch_number['stok'];
+                    $productExpiredDate->save();
+                } else {
+                    // Buat data baru jika tidak ditemukan
+                    ProductExpiredDate::create([
+                        'product_stock_id' => $productStock->id,
+                        'product_id' => $product_id,
+                        'branch_id' => $branch->id,
+                        'company_id' => Auth::user()->company_id,
+                        'expired_date' => $formattedExpiredDate,
+                        'batch_number' => $batch_number['batch_number'],
+                        'quantity' => $batch_number['stok'],
+                        'user_id' => Auth::user()->id,
+                    ]);
+                }
             }
-        }
         }
 
         // Generate code: IN/YYYYMMDD/00001
@@ -228,10 +229,11 @@ trait ProductTrait
             'price' => $productUnitPrice,
             'sub_total_price' => $productUnitPrice * $productUnitQuantity,
             'type' => 'in',
-            'user_id'=>Auth::user()->id,
+            'user_id' => Auth::user()->id,
         ]);
     }
-    public function getProductDecrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price, $purchase_order_item_id = null,$invoice_item_id, $product_unit_quantity = null) {
+    public function getProductDecrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price, $purchase_order_item_id = null, $invoice_item_id, $product_unit_quantity = null)
+    {
         $branch = $this->getBranchOne();
 
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
@@ -256,41 +258,41 @@ trait ProductTrait
 
         if (!empty($batch_numbers)) {
             foreach ($batch_numbers as $key_batch_number => $batch_number) {
-            // Validasi format tanggal expired_date
-            try {
-                $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
-            } catch (Exception $e) {
-                // Log error atau tambahkan lebih banyak informasi untuk debugging
-                throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
-            }
+                // Validasi format tanggal expired_date
+                try {
+                    $formattedExpiredDate = Carbon::parse($batch_number['expired_date'])->format('Y-m-d');
+                } catch (Exception $e) {
+                    // Log error atau tambahkan lebih banyak informasi untuk debugging
+                    throw new Exception("Invalid date format for batch number: {$batch_number['batch_number']} - {$e->getMessage()}");
+                }
 
-            // Query untuk mencari data yang sudah ada
-            $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
-                ->where('branch_id', $branch->id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('batch_number', $batch_number['batch_number'])
-                ->where('product_stock_id', $productStock->id)
-                ->where('expired_date', $formattedExpiredDate)
-                ->first();
+                // Query untuk mencari data yang sudah ada
+                $productExpiredDate = ProductExpiredDate::where('product_id', $product_id)
+                    ->where('branch_id', $branch->id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('batch_number', $batch_number['batch_number'])
+                    ->where('product_stock_id', $productStock->id)
+                    ->where('expired_date', $formattedExpiredDate)
+                    ->first();
 
-            if ($productExpiredDate) {
-                // Update jumlah stok jika data ditemukan
-                $productExpiredDate->quantity -= $batch_number['stok'];
-                $productExpiredDate->save();
-            } else {
-                // Buat data baru jika tidak ditemukan
-                ProductExpiredDate::create([
-                    'product_stock_id' => $productStock->id,
-                    'product_id' => $product_id,
-                    'branch_id' => $branch->id,
-                    'company_id' => Auth::user()->company_id,
-                    'expired_date' => $formattedExpiredDate,
-                    'batch_number' => $batch_number['batch_number'],
-                    'quantity' => $batch_number['stok'],
-                    'user_id'=>Auth::user()->id,
-                ]);
+                if ($productExpiredDate) {
+                    // Update jumlah stok jika data ditemukan
+                    $productExpiredDate->quantity -= $batch_number['stok'];
+                    $productExpiredDate->save();
+                } else {
+                    // Buat data baru jika tidak ditemukan
+                    ProductExpiredDate::create([
+                        'product_stock_id' => $productStock->id,
+                        'product_id' => $product_id,
+                        'branch_id' => $branch->id,
+                        'company_id' => Auth::user()->company_id,
+                        'expired_date' => $formattedExpiredDate,
+                        'batch_number' => $batch_number['batch_number'],
+                        'quantity' => $batch_number['stok'],
+                        'user_id' => Auth::user()->id,
+                    ]);
+                }
             }
-        }
         }
 
         // Generate code: OUT/YYYYMMDD/00001
@@ -327,11 +329,12 @@ trait ProductTrait
             'price' => $productUnitPrice,
             'sub_total_price' => $productUnitPrice * $productUnitQuantity,
             'type' => 'out',
-            'user_id'=>Auth::user()->id,
+            'user_id' => Auth::user()->id,
         ]);
     }
 
-    public function createProductPrice($product_id, $product_unit_id, $price, $quantity, $product_unit_quantity = null) {
+    public function createProductPrice($product_id, $product_unit_id, $price, $quantity, $product_unit_quantity = null)
+    {
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
         $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
@@ -368,7 +371,7 @@ trait ProductTrait
             'sub_total_price' => $productUnitPrice * $productUnitQuantity,
             'hpp_average' => ($productUnitPrice * $productUnitQuantity) / $productUnitQuantity,
             'is_updated' => false,
-            'user_id'=>Auth::user()->id,
+            'user_id' => Auth::user()->id,
         ]);
 
         $productPriceHistorys = ProductPriceHistory::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->getBranchOne()->id)->get();

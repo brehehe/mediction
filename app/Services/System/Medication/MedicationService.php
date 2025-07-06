@@ -23,6 +23,7 @@ class MedicationService
                 'id' => $request?->id
             ],
             [
+                'product_id'             => $request?->product_id,
                 'company_id'             => $request?->company_id,
                 'code_coding_code'       => $request?->code_coding_code,
                 'code_coding_display'    => $request?->code_coding_display,
@@ -42,6 +43,7 @@ class MedicationService
                     'item_coding_code' => $value['item_code'],
                 ],
                 [
+                    'product_id'                 => $value['product_id'],
                     'item_coding_display'        => $value['item_display'],
                     'is_active'                  => $value['is_active'],
                     'strength_numerator_value'   => $value['numerator_value'],

@@ -212,9 +212,9 @@ class EncounterConditionService
             ], 404);
         }
 
-        $oneHealthEncounterClinicalStatus = OneHealthEncounterClinicalStatus::where('one_health_encounter_id', $OHEncounter->id)
-            ->where('encounter_condition_id', $encounterCondition->id)
-            ->first();
+        // $oneHealthEncounterClinicalStatus = OneHealthEncounterClinicalStatus::where('one_health_encounter_id', $OHEncounter->id)
+        //     ->where('encounter_condition_id', $encounterCondition->id)
+        //     ->first();
 
         $oneHealthEncounterCategory = OneHealthEncounterCategory::where('one_health_encounter_id', $OHEncounter->id)
             ->where('encounter_condition_id', $encounterCondition->id)

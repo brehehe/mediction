@@ -92,20 +92,20 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $company = app(System_OrganizationService::class)->updateOrCreateCompany($validatedData);
-                if (!$company) {
-                    throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateCompany", 500);
-                }
+            $company = app(System_OrganizationService::class)->updateOrCreateCompany($validatedData);
+            if (!$company) {
+                throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateCompany", 500);
+            }
 
-                $OHOrganization = app(System_OrganizationService::class)->updateOrCreateOHOrganization($company);
-                if (!$OHOrganization) {
-                    throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateOHOrganization", 500);
-                }
+            $OHOrganization = app(System_OrganizationService::class)->updateOrCreateOHOrganization($company);
+            if (!$OHOrganization) {
+                throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateOHOrganization", 500);
+            }
 
-                $reponseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization);
-                // if (!isset($responseBody['id'])) {
-                //     throw new Exception("Ada kesalahaan saat OneHealth_OrganizationService => postPutOrganization", 500);
-                // }
+            $reponseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization);
+            // if (!isset($responseBody['id'])) {
+            //     throw new Exception("Ada kesalahaan saat OneHealth_OrganizationService => postPutOrganization", 500);
+            // }
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -117,7 +117,6 @@ class TestingController extends BaseController
             ];
             Log::error('Ada Kesalahaan connetion postPutCompany', $error);
             return $this->sendError('Ada Kesalahaan connetion postPutCompany', $error, 500);
-
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -203,7 +202,6 @@ class TestingController extends BaseController
 
             //logic menyimpan connection api yang gagal
             return $this->sendError('Ada Kesalahaan connetion postPutLocation', $error, 500);
-
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -284,17 +282,17 @@ class TestingController extends BaseController
         try {
 
             DB::beginTransaction();
-                $patient = app(System_PatientService::class)->updateOrCreatePatient($validatedData);
-                if (!$patient) {
-                    throw new Exception("Ada kesalahaan saat System_PatientService => updateOrCreatePatient", 500);
-                }
+            $patient = app(System_PatientService::class)->updateOrCreatePatient($validatedData);
+            if (!$patient) {
+                throw new Exception("Ada kesalahaan saat System_PatientService => updateOrCreatePatient", 500);
+            }
 
-                $OHPatient = app(System_PatientService::class)->updateOrCreateOHPatient($patient);
-                if (!$OHPatient) {
-                    throw new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
-                }
+            $OHPatient = app(System_PatientService::class)->updateOrCreateOHPatient($patient);
+            if (!$OHPatient) {
+                throw new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
+            }
 
-                $reponseBody = app(OneHealth_PatientService::class)->postPutPatient($OHPatient, $company?->OHOrganization);
+            $reponseBody = app(OneHealth_PatientService::class)->postPutPatient($OHPatient, $company?->OHOrganization);
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -349,6 +347,7 @@ class TestingController extends BaseController
 
             $body = [
                 "id"                 => $get_patient?->id ?? null,
+                "user_id"            => $validatedData['user_id'] ?? null,
                 "company_id"         => $company?->id,
                 "id_patient"         => $data['resource']['id'] ?? null,
                 "name"               => $validatedData['name'] ?? $data['resource']['name'][0]['text'],
@@ -492,7 +491,6 @@ class TestingController extends BaseController
 
             //logic menyimpan connection api yang gagal
             return $this->sendError('Ada Kesalahaan connetion postPutEncounter', $error, 500);
-
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -543,21 +541,21 @@ class TestingController extends BaseController
             $organizaton_by_id = app(OneHealth_OrganizationService::class)->getOrganizationId($company, $request);
 
             if (!isset($organizaton_by_id['id'])) {
-                 return $this->sendError("Pencarian data organisasi yang menyimpan data pabrik obat tidak ditemukan", ['Organization ID (satu sehat)' => $request?->id_organization], 404);
+                return $this->sendError("Pencarian data organisasi yang menyimpan data pabrik obat tidak ditemukan", ['Organization ID (satu sehat)' => $request?->id_organization], 404);
             }
 
             DB::beginTransaction();
-                $medication = app(System_MedicationService::class)->updateOrCreateMedication($request);
-                if (!$medication) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateMedication", 500);
-                }
+            $medication = app(System_MedicationService::class)->updateOrCreateMedication($request);
+            if (!$medication) {
+                throw new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateMedication", 500);
+            }
 
-                $OHMedication = app(System_MedicationService::class)->updateOrCreateOHMedication($medication);
-                if (!$OHMedication) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateOHMedication", 500);
-                }
+            $OHMedication = app(System_MedicationService::class)->updateOrCreateOHMedication($medication);
+            if (!$OHMedication) {
+                throw new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateOHMedication", 500);
+            }
 
-                $responseBody = app(OneHealth_MedicationService::class)->postPutMedication($OHMedication);
+            $responseBody = app(OneHealth_MedicationService::class)->postPutMedication($OHMedication);
             DB::commit();
         } catch (ConnectionException $th) {
             DB::rollBack();
@@ -570,7 +568,6 @@ class TestingController extends BaseController
 
             //logic menyimpan connection api yang gagal
             return $this->sendError('Ada Kesalahaan connetion postPutMedication', $error, 500);
-
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -643,17 +640,17 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $medication_request = app(System_MedicationRequestService::class)->updateOrCreateMedicationReq($request);
-                if (!$medication_request) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationRequestService => updateOrCreateMedicationReq", 500);
-                }
+            $medication_request = app(System_MedicationRequestService::class)->updateOrCreateMedicationReq($request);
+            if (!$medication_request) {
+                throw new Exception("Ada kesalahaan saat System_MedicationRequestService => updateOrCreateMedicationReq", 500);
+            }
 
-                $OHMedicationReq = app(System_MedicationRequestService::class)->updateOrCreateOHMedicationReq($medication_request);
-                 if (!$OHMedicationReq) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationRequestService => updateOrCreateOHMedicationReq", 500);
-                }
+            $OHMedicationReq = app(System_MedicationRequestService::class)->updateOrCreateOHMedicationReq($medication_request);
+            if (!$OHMedicationReq) {
+                throw new Exception("Ada kesalahaan saat System_MedicationRequestService => updateOrCreateOHMedicationReq", 500);
+            }
 
-                $responseBody = app(OneHealth_MedicationRequestService::class)->postPutOHMedicationRequest($OHMedicationReq);
+            $responseBody = app(OneHealth_MedicationRequestService::class)->postPutOHMedicationRequest($OHMedicationReq);
 
             DB::commit();
         } catch (Exception | Throwable $th) {

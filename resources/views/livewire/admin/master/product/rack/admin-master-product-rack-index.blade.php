@@ -59,9 +59,6 @@
                             <td class="center">{{ $products->firstItem() + $index }}</td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
-                            @if (Auth::user()->company->is_main)
-                                <td>{{ $product->company->name }}</td>
-                            @endif
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
