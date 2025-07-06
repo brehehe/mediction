@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
+use App\Models\MedicationDispense\MedicationDispense;
 
 class Location extends Model
 {
@@ -159,5 +160,15 @@ class Location extends Model
                 ->orWhere('description', 'like', '%' . $search . '%')
                 ->orWhere('slug', 'like', '%' . $search . '%');
         });
+    }
+
+    /**
+     * Get all of the medicationDispenses for the Location
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'location_id', 'id');
     }
 }

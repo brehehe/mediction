@@ -7,6 +7,7 @@ use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Patient\Patient;
 use Carbon\Carbon;
@@ -178,5 +179,15 @@ class Encounter extends Model
     public function encounterConditon(): HasOne
     {
         return $this->hasOne(EncounterCondition::class, 'encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the medicationDispenses for the Encounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'encounter_id', 'id');
     }
 }

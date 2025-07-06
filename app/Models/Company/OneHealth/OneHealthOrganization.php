@@ -8,6 +8,8 @@ use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Organization\MasterOrganizationType;
 use App\Models\Master\CodeSystem\Organization\OrganizationType;
 use App\Models\Medication\OneHealth\OneHealthMedicationIdentifier;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispenseIdentifier;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestIdentifier;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService;
@@ -174,5 +176,25 @@ class OneHealthOrganization extends Model
     public function OHMedicationReqs(): HasMany
     {
         return $this->hasMany(OneHealthOrganization::class, 'one_health_organization_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_organization_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenseIdentifiers for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenseIdentifiers(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispenseIdentifier::class, 'one_health_organization_id', 'id');
     }
 }

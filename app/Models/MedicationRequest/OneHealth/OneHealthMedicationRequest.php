@@ -21,6 +21,7 @@ use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestCourseTherapy;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction;
@@ -220,5 +221,15 @@ class OneHealthMedicationRequest extends Model
     public function OHMedicationReqDispenseRequest(): HasOne
     {
         return $this->hasOne(OneHealthMedicationRequestDispenseRequest::class, 'one_health_medication_request_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthMedicationRequest
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_medication_request_id', 'id');
     }
 }

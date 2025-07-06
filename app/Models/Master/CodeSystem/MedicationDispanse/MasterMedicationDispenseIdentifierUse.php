@@ -3,8 +3,10 @@
 namespace App\Models\Master\CodeSystem\MedicationDispanse;
 
 use App\Models\Company\Company;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispenseIdentifier;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MasterMedicationDispenseIdentifierUse extends Model
@@ -21,5 +23,15 @@ class MasterMedicationDispenseIdentifierUse extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
+    }
+
+    /**
+     * Get all of the OHMedicationDispenseIdentifiers for the MasterMedicationDispenseIdentifierUse
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenseIdentifiers(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispenseIdentifier::class, 'use', 'code');
     }
 }

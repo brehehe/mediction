@@ -5,6 +5,7 @@ namespace App\Models\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Condition\Condition;
 use App\Models\Medication\Medication;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\MedicationRequestDispenseRequest;
 use App\Models\MedicineType\MedicineType;
@@ -164,6 +165,11 @@ class Company extends Model
     public function requestMedicationReqs()
     {
         return $this->morphMany(MedicationRequest::class, 'requestable');
+    }
+
+    public function performerMedicationDispenses()
+    {
+        return $this->morphMany(MedicationDispense::class, 'performerable');
     }
 
     /**

@@ -41,8 +41,13 @@ use Database\Seeders\CodeSystem\Medication\OrderableDrugFormSeeder as Medication
 use Database\Seeders\CodeSystem\Medication\StatusSeeder as Medication_StatusSeeder;
 use Database\Seeders\CodeSystem\Medication\ValueQuantitySeeder as Medication_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\MedicationDispense\CategorySeeder as MedicationDispense_CategorySeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\DaysSupplySeeder as MedicationDispense_DaysSupplySeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\DosageDoseRateSeeder as MedicationDispense_DosageDoseRateSeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\DosagePeriodUnitSeeder as MedicationDispense_DosagePeriodUnitSeeder;
 use Database\Seeders\CodeSystem\MedicationDispense\IdentifierUseSeeder as MedicationDispense_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\OrderableDrugFormSeeder as MedicationDispense_OrderableDrugFormSeeder;
 use Database\Seeders\CodeSystem\MedicationDispense\StatusSeeder as MedicationDispense_StatusSeeder;
+use Database\Seeders\CodeSystem\MedicationDispense\ValueQuantitySeeder as MedicationDispense_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\CategorySeeder as MedicationRequest_CategorySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\CourseOfTherapySeeder as MedicationRequest_CourseOfTherapySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\DispenseExpectSeeder as MedicationRequest_DispenseExpectSeeder;
@@ -184,6 +189,11 @@ class DatabaseSeeder extends Seeder
             MedicationDispense_IdentifierUseSeeder::class,
             MedicationDispense_StatusSeeder::class,
             MedicationDispense_CategorySeeder::class,
+            MedicationDispense_OrderableDrugFormSeeder::class,
+            MedicationDispense_ValueQuantitySeeder::class,
+            MedicationDispense_DaysSupplySeeder::class,
+            MedicationDispense_DosagePeriodUnitSeeder::class,
+            MedicationDispense_DosageDoseRateSeeder::class,
 
             // Company
             CompanySeeder::class,

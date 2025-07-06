@@ -10,6 +10,7 @@ use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
 use App\Models\Medication\Medication;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use App\Models\Patient\Patient;
 use Carbon\Carbon;
@@ -149,5 +150,15 @@ class MedicationRequest extends Model
     public function medicationReqDispense(): HasOne
     {
         return $this->hasOne(MedicationRequestDispenseRequest::class, 'medication_request_id', 'id');
+    }
+
+    /**
+     * Get all of the medicationDispenses for the MedicationRequest
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'medication_request_id', 'id');
     }
 }

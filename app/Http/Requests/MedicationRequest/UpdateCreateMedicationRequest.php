@@ -38,16 +38,17 @@ class UpdateCreateMedicationRequest extends FormRequest
     {
         return [
             //
-            'id'                                               => 'nullable|uuid',
-            'company_id'                                       => 'required|uuid',
-            'patient_id'                                       => 'required|uuid',
-            'encounter_id'                                     => 'required|uuid',
-            'medication_id'                                    => 'required|uuid',
-            'requester_id'                                     => 'required|uuid',
-            'status'                                           => 'required|exists:master_medication_request_statuses,code',
-            'intent'                                           => 'required|exists:master_medication_request_intents,code',
-            'category'                                         => 'required|exists:master_medication_request_categories,code',
-            'priority'                                         => 'required|exists:master_medication_request_priorities,code',
+            'id'                    => 'nullable|uuid',
+            'transaction_detail_id' => 'nullable|uuid',
+            'company_id'            => 'required|uuid',
+            'patient_id'            => 'required|uuid',
+            'encounter_id'          => 'required|uuid',
+            'medication_id'         => 'required|uuid',
+            'requester_id'          => 'required|uuid',
+            'status'                => 'required|exists:master_medication_request_statuses,code',
+            'intent'                => 'required|exists:master_medication_request_intents,code',
+            'category'              => 'required|exists:master_medication_request_categories,code',
+            'priority'              => 'required|exists:master_medication_request_priorities,code',
             // 'reason_code'                                      => 'required|exists:icd10s,code',
             'course_of_therapy'                                => 'required|exists:master_medication_request_course_of_therapies,code',
             'dosage_instructions.*.sequence'                   => 'required|numeric',
@@ -63,9 +64,9 @@ class UpdateCreateMedicationRequest extends FormRequest
             'dosage_instructions.*.dose_rate_quantity_code'   =>   [
                                                                         'required',
                                                                         function ($attribute, $value, $fail) {
-                                                                            $existsInTable1 = DB::table('master_medication_value_quantities')
+                                                                            $existsInTable1 = DB::table('master_medication_request_value_quantities')
                                                                                 ->where('code', $value)->exists();
-                                                                            $existsInTable2 = DB::table('master_medication_orderable_drug_forms')
+                                                                            $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
                                                                                 ->where('code', $value)->exists();
 
                                                                             if (!$existsInTable1 && !$existsInTable2) {
@@ -82,9 +83,9 @@ class UpdateCreateMedicationRequest extends FormRequest
             'dispense_request.quantity_code' => [
                                                     'required',
                                                     function ($attribute, $value, $fail) {
-                                                        $existsInTable1 = DB::table('master_medication_value_quantities')
+                                                        $existsInTable1 = DB::table('master_medication_request_value_quantities')
                                                             ->where('code', $value)->exists();
-                                                        $existsInTable2 = DB::table('master_medication_orderable_drug_forms')
+                                                        $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
                                                             ->where('code', $value)->exists();
 
                                                         if (!$existsInTable1 && !$existsInTable2) {
@@ -143,32 +144,31 @@ class UpdateCreateMedicationRequest extends FormRequest
         $dispense_expect_codes = MasterMedicationRequestDispenseExpect::pluck('display')->toArray();
         $dispense_expect_codes = implode(', ', $dispense_expect_codes);
 
-
-
         return [
-            'id.uuid'                                                  => 'ID harus berupa UUID.',
-            'company_id.required'                                      => 'Data organisasi wajib diisi.',
-            'company_id.uuid'                                          => 'Data organisasi harus berupa UUID.',
-            'patient_id.required'                                      => 'Data pasien wajib diisi.',
-            'patient_id.uuid'                                          => 'Data pasien harus berupa UUID.',
-            'encounter_id.required'                                    => 'Data kunjungan pasien wajib diisi.',
-            'encounter_id.uuid'                                        => 'Data kunjungan pasien harus berupa UUID.',
-            'medication_id.required'                                   => 'Data peresepan obat wajib diisi.',
-            'medication_id.uuid'                                       => 'Data peresepan obat harus berupa UUID.',
-            'requester_id.required'                                    => 'Pihak yang melakukan peresepan obat wajib diisi.',
-            'requester_id.uuid'                                        => 'Pihak yang melakukan peresepan obat harus berupa UUID.',
-            'status.required'                                          => 'Status pengobatan wajib diisi',
-            'status.exists'                                            => 'Status pengobatan hanya bernilai : '. $statuses,
-            'intent.required'                                          => 'Tujuan pengobatan wajib diisi',
-            'intent.exists'                                            => 'Tujuan pengobatan hanya bernilai : '. $intents,
-            'category.required'                                        => 'Tipe permintaan pengobatan wajib diisi',
-            'category.exists'                                          => 'Tipe permintaan pengobatan hanya bernilai : '. $categories,
-            'priority.required'                                        => 'Seberapa cepat permintaan pengobatan wajib diisi',
-            'priority.exists'                                          => 'Seberapa cepat permintaan pengobatan hanya bernilai : '. $priorities,
-            'reason_code.required'                                     => 'Alasan atau indikasi untuk permintaan pengobatan wajib diisi',
-            'reason_code.exists'                                       => 'Alasan atau indikasi untuk permintaan pengobatan hanya bernilai : '. $reason_codes . ', .....',
-            'course_of_therapy.required'                               => 'Pola pemberian obat pada pasien wajib diisi',
-            'course_of_therapy.exists'                                 => 'Pola pemberian obat pada pasien hanya bernilai : '. $course_of_therapies,
+            'id.uuid'                    => 'ID harus berupa UUID.',
+            'transaction_detail_id.uuid' => 'Data detail transaksi harus berupa UUID.',
+            'company_id.required'        => 'Data organisasi wajib diisi.',
+            'company_id.uuid'            => 'Data organisasi harus berupa UUID.',
+            'patient_id.required'        => 'Data pasien wajib diisi.',
+            'patient_id.uuid'            => 'Data pasien harus berupa UUID.',
+            'encounter_id.required'      => 'Data kunjungan pasien wajib diisi.',
+            'encounter_id.uuid'          => 'Data kunjungan pasien harus berupa UUID.',
+            'medication_id.required'     => 'Data peresepan obat wajib diisi.',
+            'medication_id.uuid'         => 'Data peresepan obat harus berupa UUID.',
+            'requester_id.required'      => 'Pihak yang melakukan peresepan obat wajib diisi.',
+            'requester_id.uuid'          => 'Pihak yang melakukan peresepan obat harus berupa UUID.',
+            'status.required'            => 'Status pengobatan wajib diisi',
+            'status.exists'              => 'Status pengobatan hanya bernilai : '. $statuses,
+            'intent.required'            => 'Tujuan pengobatan wajib diisi',
+            'intent.exists'              => 'Tujuan pengobatan hanya bernilai : '. $intents,
+            'category.required'          => 'Tipe permintaan pengobatan wajib diisi',
+            'category.exists'            => 'Tipe permintaan pengobatan hanya bernilai : '. $categories,
+            'priority.required'          => 'Seberapa cepat permintaan pengobatan wajib diisi',
+            'priority.exists'            => 'Seberapa cepat permintaan pengobatan hanya bernilai : '. $priorities,
+            'reason_code.required'       => 'Alasan atau indikasi untuk permintaan pengobatan wajib diisi',
+            'reason_code.exists'         => 'Alasan atau indikasi untuk permintaan pengobatan hanya bernilai : '. $reason_codes . ', .....',
+            'course_of_therapy.required' => 'Pola pemberian obat pada pasien wajib diisi',
+            'course_of_therapy.exists'   => 'Pola pemberian obat pada pasien hanya bernilai : '. $course_of_therapies,
 
             'dosage_instructions.*.sequence.required'                   => 'Aturan pakai dengan nilai sequence wajib diisi',
             'dosage_instructions.*.sequence.numeric'                    => 'Aturan pakai dengan nilai sequence hanya bernilai angka',

@@ -5,6 +5,7 @@ namespace App\Models\Medication\OneHealth;
 use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationStatus;
 use App\Models\Medication\Medication;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -119,5 +120,15 @@ class OneHealthMedication extends Model
     public function OHMedicationReqs(): HasMany
     {
         return $this->hasMany(OneHealthMedicationRequest::class, 'one_health_medication_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthMedication
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_medication_id', 'id');
     }
 }

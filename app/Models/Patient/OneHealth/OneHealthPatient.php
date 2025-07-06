@@ -6,6 +6,7 @@ use App\Models\Company\Company;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use App\Models\Patient\Patient;
 use Illuminate\Support\Facades\DB;
@@ -150,5 +151,15 @@ class OneHealthPatient extends Model
     public function OHMedicationReqs(): HasMany
     {
         return $this->hasMany(OneHealthMedicationRequest::class, 'one_health_patient_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthPatient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_patient_id', 'id');
     }
 }

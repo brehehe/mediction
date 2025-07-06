@@ -22,7 +22,7 @@ class MedicationRequestService
     public function __construct()
     {
         //
-        $this->url        = config('app.one_health.url') . '/fhir-r4/v1';
+        $this->url = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
     public function postPutOHMedicationRequest($OHMedicationReq)
@@ -68,14 +68,14 @@ class MedicationRequestService
             ],
             "reasonCode" => [
                 [
-                    // "coding" => [
-                    //     [
-                    //         "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
-                    //         "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
-                    //         "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
-                    //     ]
-                    // ]
-                    "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['snomed', 'icd'])
+                    "coding" => [
+                        [
+                            "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
+                            "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
+                            "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
+                        ]
+                    ]
+                    // "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['snomed', 'icd'])
                 ]
             ],
             "courseOfTherapyType" => [

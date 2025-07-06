@@ -7,6 +7,7 @@ use App\Models\Master\CodeSystem\Medication\MasterMedicationForm;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationStatus;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationType;
 use App\Models\Medication\OneHealth\OneHealthMedication;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -109,5 +110,15 @@ class Medication extends Model
     public function medicationReqs(): HasMany
     {
         return $this->hasMany(MedicationRequest::class, 'medication_id', 'id');
+    }
+
+    /**
+     * Get all of the medicationDispenses for the Medication
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'medication_id', 'id');
     }
 }

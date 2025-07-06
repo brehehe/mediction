@@ -9,6 +9,7 @@ use App\Models\Encounter\Onehealth\OneHealthEnconterParticipant;
 use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Practitiont\OneHealth\OneHealthPractitiont;
@@ -142,5 +143,15 @@ class OneHealthEncounter extends Model
     public function OHMedicationReqs(): HasMany
     {
         return $this->hasMany(OneHealthMedicationRequest::class, 'one_health_encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthEncounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_encounter_id', 'id');
     }
 }

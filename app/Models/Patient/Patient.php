@@ -5,6 +5,7 @@ namespace App\Models\Patient;
 use App\Models\Encounter\Encounter;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -186,5 +187,20 @@ class Patient extends Model
     public function requestMedicationReqs()
     {
         return $this->morphMany(MedicationRequest::class, 'requestable');
+    }
+
+    public function performerMedicationDispenses()
+    {
+        return $this->morphMany(MedicationDispense::class, 'performerable');
+    }
+
+    /**
+     * Get all of the medicationDispenses for the Patient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'patient_id', 'id');
     }
 }

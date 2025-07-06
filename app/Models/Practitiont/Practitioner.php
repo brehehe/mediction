@@ -4,6 +4,7 @@ namespace App\Models\Practitiont;
 
 use App\Models\Company\Company;
 use App\Models\Encounter\EncounterPractitiont;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -51,5 +52,20 @@ class Practitioner extends Model
     public function requestMedicationReqs()
     {
         return $this->morphMany(MedicationRequest::class, 'requestable');
+    }
+
+    public function performerMedicationDispenses()
+    {
+        return $this->morphMany(MedicationDispense::class, 'performerable');
+    }
+
+    /**
+     * Get all of the medicationDispenses for the Practitioner
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function medicationDispenses(): HasMany
+    {
+        return $this->hasMany(MedicationDispense::class, 'practitioner_id', 'id');
     }
 }

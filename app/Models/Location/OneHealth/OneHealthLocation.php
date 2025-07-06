@@ -9,6 +9,7 @@ use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
+use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -214,5 +215,15 @@ class OneHealthLocation extends Model
     public function OHEncounterLocations(): HasMany
     {
         return $this->hasMany(OneHealthEncounterLocation::class, 'one_health_location_id', 'id');
+    }
+
+    /**
+     * Get all of the OHMedicationDispenses for the OneHealthLocation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHMedicationDispenses(): HasMany
+    {
+        return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_location_id', 'id');
     }
 }

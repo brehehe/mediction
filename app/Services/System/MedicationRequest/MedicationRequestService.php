@@ -16,31 +16,32 @@ class MedicationRequestService
 
     public function updateOrCreateMedicationReq($request)
     {
-        $medicaton_request = MedicationRequest::updateOrCreate(
+        $medication_request = MedicationRequest::updateOrCreate(
             [
                 'id' => $request?->id
             ],
             [
-                'company_id'        => $request?->company_id,
-                'patient_id'        => $request?->patient_id,
-                'encounter_id'      => $request?->encounter_id,
-                'medication_id'     => $request?->medication_id,
-                'status'            => $request?->status,
-                'intent'            => $request?->intent,
-                'category'          => $request?->category,
-                'priority'          => $request?->priority,
-                'requestable_type'  => $request?->requestable_type,
-                'requestable_id'    => $request?->requestable_id,
-                'reason_code'       => $request?->reason_code ?? "A15.0",
-                'course_of_therapy' => $request?->course_of_therapy,
+                'transaction_detail_id' => $request?->transaction_detail_id,
+                'company_id'            => $request?->company_id,
+                'patient_id'            => $request?->patient_id,
+                'encounter_id'          => $request?->encounter_id,
+                'medication_id'         => $request?->medication_id,
+                'status'                => $request?->status,
+                'intent'                => $request?->intent,
+                'category'              => $request?->category,
+                'priority'              => $request?->priority,
+                'requestable_type'      => $request?->requestable_type,
+                'requestable_id'        => $request?->requestable_id,
+                'reason_code'           => $request?->reason_code ?? "A15.0",
+                'course_of_therapy'     => $request?->course_of_therapy,
             ]
         );
 
-        $medicaton_request->dosageInstructions()->delete();
+        $medication_request->dosageInstructions()->delete();
         foreach ($request?->dosage_instructions as $key => $dosage_instruction) {
-            $medicaton_request->dosageInstructions()->updateOrCreate(
+            $medication_request->dosageInstructions()->updateOrCreate(
                 [
-                    'medication_request_id' => $medicaton_request?->id
+                    'medication_request_id' => $medication_request?->id
                 ],
                 [
                     'sequence'                   => $dosage_instruction['sequence'] ?? null,
@@ -58,12 +59,12 @@ class MedicationRequestService
             );
         }
 
-        $medicaton_request->medicationReqDispense()->updateOrCreate(
+        $medication_request->medicationReqDispense()->updateOrCreate(
             [
-                'medication_request_id' => $medicaton_request?->id
+                'medication_request_id' => $medication_request?->id
             ],
             [
-                'company_id'              => $medicaton_request?->company_id,
+                'company_id'              => $medication_request?->company_id,
                 'dispense_interval_value' => $request?->dispense_request['interval_value'] ?? 0,
                 'dispense_interval_code'  => $request?->dispense_request['interval_code'] ?? null,
                 'validity_start'          => $request?->dispense_request['validity_start'] ?? null,
@@ -76,7 +77,7 @@ class MedicationRequestService
             ]
         );
 
-        return $medicaton_request;
+        return $medication_request;
     }
 
     public function updateOrCreateOHMedicationReq($medication_request)

@@ -8,6 +8,8 @@ use App\Http\Requests\Company\UpdateCreateCompany;
 use App\Http\Requests\Encounter\UpdateCreateEncounter;
 use App\Http\Requests\Location\UpdateCreateLocation;
 use App\Http\Requests\Medication\UpdateCreateMedication;
+use App\Http\Requests\MedicationDispense\UpdateCreateMedicationDispense;
+use App\Http\Requests\MedicationDispense\ßUpdateCreateMedicationDispense;
 use App\Http\Requests\MedicationRequest\UpdateCreateMedicationRequest;
 use App\Http\Requests\Patient\GetPatient;
 use App\Http\Requests\Patient\UpdateCreatePatient;
@@ -16,6 +18,7 @@ use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\Location\Location;
 use App\Models\Medication\Medication;
+use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
@@ -26,6 +29,7 @@ use App\Services\OneHealth\Organization\OrganizationService as OneHealth_Organiz
 use App\Services\OneHealth\Encounter\EncounterService as OneHealth_EncounterService;
 use App\Services\OneHealth\Location\OneHealthLocationService as OneHealth_OneHealthLocationService;
 use App\Services\OneHealth\Medication\MedicationService as OneHealth_MedicationService;
+use App\Services\OneHealth\MedicationDispense\MedicationDispenseService as OneHealth_MedicationDispenseService;
 use App\Services\OneHealth\MedicationRequest\MedicationRequestService as OneHealth_MedicationRequestService;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
@@ -33,6 +37,7 @@ use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_Practitio
 use App\Services\System\Encounter\EncounterService as System_EncounterService;
 use App\Services\System\Location\LocationService as System_LocationService;
 use App\Services\System\Medication\MedicationService as System_MedicationService;
+use App\Services\System\MedicationDispence\MedicationDispenseService as System_MedicationDispenseService;
 use App\Services\System\MedicationRequest\MedicationRequestService as System_MedicationRequestService;
 use App\Services\System\Patient\PatientService as System_PatientService;
 use App\Services\System\Practitiont\PractitiontService as System_PractitiontService;
@@ -193,7 +198,6 @@ class TestingController extends BaseController
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),
-                'request' => $request
             ];
             Log::error('Ada Kesalahaan connetion postPutLocation', $error);
 
@@ -299,7 +303,6 @@ class TestingController extends BaseController
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),
-                // 'response' => $responseBody,
             ];
             Log::error('Ada Kesalahaan connetion postPutPatient', $error);
 
@@ -483,8 +486,7 @@ class TestingController extends BaseController
             $error = [
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
-                'request' => $request
+                'line'    => $th->getLine()
             ];
             Log::error('Ada Kesalahaan connetion postPutEncounter', $error);
 
@@ -563,7 +565,6 @@ class TestingController extends BaseController
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),
-                'request' => $request
             ];
             Log::error('Ada Kesalahaan connetion postPutMedication', $error);
 
@@ -667,5 +668,115 @@ class TestingController extends BaseController
         }
 
         return $this->sendResponse("Successfully postPutMedicationRequest", $responseBody);
+    }
+
+    //Medication Dispense
+    public function postPutMedicationDispense(UpdateCreateMedicationDispense $request)
+    {
+        // check medication Dispense
+        $medication_dispense = MedicationDispense::find($request?->id);
+        if ($request?->id && !$medication_dispense) {
+            return $this->sendError('Data pengiriman pengeluaran/dispense obat tidak ditemukan', [
+                'id' => $request?->id
+            ], 404);
+        }
+
+        // check company
+        $company = Company::find($request?->company_id);
+        if (!$request?->company_id || !$company) {
+            return $this->sendError('Data perusahaan tidak ditemukan', [
+                'company_id' => $request?->company_id
+            ], 404);
+        }
+
+        // check location
+        $location = Location::find($request?->location_id);
+        if (!$request?->location_id || !$location) {
+            return $this->sendError('Data lokasi perusahaan tidak ditemukan', [
+                'location_id' => $request?->location_id
+            ], 404);
+        }
+
+        // check practiont
+        $practitiont = Practitioner::find($request?->practitioner_id);
+        if (!$request?->practitioner_id || !$practitiont) {
+            return $this->sendError('Data praktisi tidak ditemukan', [
+                'practitiont_id' => $request?->practitioner_id
+            ], 404);
+        }
+
+        // check patient
+        $patient = Patient::find($request?->patient_id);
+        if (!$request?->patient_id || !$patient) {
+            return $this->sendError('Data pasien tidak ditemukan', [
+                'patient_id' => $request?->patient_id
+            ], 404);
+        }
+
+        // check encounter
+        $encounter = Encounter::find($request?->encounter_id);
+        if (!$request?->encounter_id || !$encounter) {
+            return $this->sendError('Data kunjungan pasien tidak ditemukan', [
+                'encounter_id' => $request?->encounter_id
+            ], 404);
+        }
+
+        // check medication
+        $medication = Medication::find($request?->medication_id);
+        if (!$request?->medication_id || !$medication) {
+            return $this->sendError('Data peresepan obat tidak ditemukan', [
+                'medication_id' => $request?->medication_id
+            ], 404);
+        }
+
+        // check medication request
+        $medication_request = MedicationRequest::find($request?->medication_request_id);
+        if (!$request?->medication_request_id || !$medication_request) {
+            return $this->sendError('Data permintaan peresepan obat tidak ditemukan', [
+                'medication_request_id' => $request?->medication_request_id
+            ], 404);
+        }
+
+        // check of Practitioner/Organization/Patient
+        $performer = Company::find($request?->performer_id) ?? Practitioner::find($request?->performer_id) ?? Patient::find($request?->performer_id);
+        if (!$request?->performer_id || !$performer) {
+            return $this->sendError('Pihak yang memberikan obat tidak ditemukan', [
+                'performer_id' => $request?->performer_id
+            ], 404);
+        }
+
+        try {
+            DB::beginTransaction();
+                $request->merge([
+                    'performerable_type' => get_class($performer),
+                    'performerable_id'   => $performer?->id
+                ]);
+
+                $medication_dispense = app(System_MedicationDispenseService::class)->updateOrCreateMedicationDispense($request);
+                if (!$medication_dispense) {
+                    throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateMedicationDispense", 500);
+                }
+
+                $OHMedicationDispense = app(System_MedicationDispenseService::class)->updateOrCreateOHMedicationDispense($medication_dispense);
+                if (!$OHMedicationDispense) {
+                    throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateOHMedicationDispense", 500);
+                }
+
+                $responseBody = app(OneHealth_MedicationDispenseService::class)->postPutOHMedicationDispense($OHMedicationDispense);
+
+
+            DB::commit();
+        } catch (Exception | Throwable $th) {
+            DB::rollBack();
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error('Ada Kesalahaan saat postPutMedicationDispense', $error);
+            return $this->sendError('Ada Kesalahaan saat postPutMedicationDispense', $error, 500);
+        }
+
+         return $this->sendResponse("Successfully postPutMedicationDispense", $responseBody);
     }
 }

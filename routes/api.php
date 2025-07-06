@@ -70,4 +70,8 @@ Route::prefix('/testing')->group(function () {
     Route::prefix('/medication-request')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutMedicationRequest']);
     });
+
+    Route::prefix('/medication-dispense')->group(function () {
+        Route::post('/post-put', [TestingController::class, 'postPutMedicationDispense']);
+    });
 });
