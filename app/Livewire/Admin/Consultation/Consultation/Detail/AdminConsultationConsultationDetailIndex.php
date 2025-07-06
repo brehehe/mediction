@@ -1948,7 +1948,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                         'validity_end' => $validity['validity_end'] ?? null,
                         'number_repeat' => 0,
                         'quantity_value' => $transactionDetail->quantity ?? 0,
-                        'quantity_code' => $transactionDetail->product->denominator_code ?? null,
+                        'quantity_code' => trim($transactionDetail->product->denominator_code ?? null),
                         'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
                         'expect_code' => 'd',
                     ]

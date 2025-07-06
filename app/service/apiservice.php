@@ -221,4 +221,69 @@ class apiservice
         Log::info('API Response Medication Request: ', $response->json());
         return $response->json();
     }
+
+    public function createMedicationDispense($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/medication-dispense/post-put', $data);
+        Log::info('API Response Medication Dispense: ', $response->json());
+        return $response->json();
+    }
+
+    public function createCompany($company): array
+    {
+
+        $data = [
+            "id" => "0197db07-894c-70be-89ae-72ed7cbb1feb",
+            "company_id" => $company->id,
+            "code" => "1Br0ck",
+            "name" => "Burningroom Mediction",
+            "email" => "burningroommediction@gmail.com",
+            "phone" => "08961280948",
+            "website" => "https://burningroom.co.id",
+            "is_active" => true,
+            "pic" => [
+                "name" => "Eleven",
+                "position" => "CEO",
+                "email" => "eleven@gmail.com",
+                "phone" => "0812321312"
+            ],
+            "company_detail" => [
+                "province" => [
+                    "code" => 35
+                ],
+                "city" => [
+                    "code" => 3578
+                ],
+                "district" => [
+                    "code" => 357803
+                ],
+                "sub_district" => [
+                    "code" => 3578031006
+                ],
+                "address" => "jl. raya utama medokan raya",
+                "postal_code" => 34345,
+                "country" => "ID",
+                "rt" => "1",
+                "rw" => "8",
+                "longitude" => 8.123,
+                "latitude" => -0.177,
+                "altitude" => 3.77
+            ],
+            "one_health" => [
+                "organization_id" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
+                "client_id" => "gAMGybjyc0atZ2R6gpRBYspiWv5aExDcKGqlV6uSalUPswLN",
+                "client_secret" => "5z2rqwLmSv7XdttW45Et6Vk8ez5NyHexLXMSAtInKz2NfhtcGSKhIVWPbKVXoca2"
+            ]
+        ];
+
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/company/post-put', $data);
+        Log::info('API Response Company: ', $response->json());
+        return $response->json();
+    }
 }

@@ -62,21 +62,12 @@ class UpdateCreateMedicationRequest extends FormRequest
             'dosage_instructions.*.dose_rate_type_coding_code' => 'required|exists:master_medication_request_dosage_dose_rates,code',
             'dosage_instructions.*.dose_rate_quantity_value'   => 'required|numeric',
             'dosage_instructions.*.dose_rate_quantity_code'   =>   [
-<<<<<<< Updated upstream
-                                                                        'required',
-                                                                        function ($attribute, $value, $fail) {
-                                                                            $existsInTable1 = DB::table('master_medication_request_value_quantities')
-                                                                                ->where('code', $value)->exists();
-                                                                            $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
-                                                                                ->where('code', $value)->exists();
-=======
                 'required',
                 function ($attribute, $value, $fail) {
                     $existsInTable1 = DB::table('master_medication_value_quantities')
                         ->where('code', $value)->exists();
                     $existsInTable2 = DB::table('master_medication_orderable_drug_forms')
                         ->where('code', $value)->exists();
->>>>>>> Stashed changes
 
                     if (!$existsInTable1 && !$existsInTable2) {
                         $fail('Jenis jumlah obat yang diberikan perdosis');
@@ -90,21 +81,12 @@ class UpdateCreateMedicationRequest extends FormRequest
             'dispense_request.number_repeat'  => 'required|numeric',
             'dispense_request.quantity_value' => 'required|numeric',
             'dispense_request.quantity_code' => [
-<<<<<<< Updated upstream
-                                                    'required',
-                                                    function ($attribute, $value, $fail) {
-                                                        $existsInTable1 = DB::table('master_medication_request_value_quantities')
-                                                            ->where('code', $value)->exists();
-                                                        $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
-                                                            ->where('code', $value)->exists();
-=======
                 'required',
                 function ($attribute, $value, $fail) {
                     $existsInTable1 = DB::table('master_medication_value_quantities')
                         ->where('code', $value)->exists();
                     $existsInTable2 = DB::table('master_medication_orderable_drug_forms')
                         ->where('code', $value)->exists();
->>>>>>> Stashed changes
 
                     if (!$existsInTable1 && !$existsInTable2) {
                         $fail('Jenis jumlah obat yang diberikan dalam 1 kali resep');
@@ -163,32 +145,6 @@ class UpdateCreateMedicationRequest extends FormRequest
         $dispense_expect_codes = implode(', ', $dispense_expect_codes);
 
         return [
-<<<<<<< Updated upstream
-            'id.uuid'                    => 'ID harus berupa UUID.',
-            'transaction_detail_id.uuid' => 'Data detail transaksi harus berupa UUID.',
-            'company_id.required'        => 'Data organisasi wajib diisi.',
-            'company_id.uuid'            => 'Data organisasi harus berupa UUID.',
-            'patient_id.required'        => 'Data pasien wajib diisi.',
-            'patient_id.uuid'            => 'Data pasien harus berupa UUID.',
-            'encounter_id.required'      => 'Data kunjungan pasien wajib diisi.',
-            'encounter_id.uuid'          => 'Data kunjungan pasien harus berupa UUID.',
-            'medication_id.required'     => 'Data peresepan obat wajib diisi.',
-            'medication_id.uuid'         => 'Data peresepan obat harus berupa UUID.',
-            'requester_id.required'      => 'Pihak yang melakukan peresepan obat wajib diisi.',
-            'requester_id.uuid'          => 'Pihak yang melakukan peresepan obat harus berupa UUID.',
-            'status.required'            => 'Status pengobatan wajib diisi',
-            'status.exists'              => 'Status pengobatan hanya bernilai : '. $statuses,
-            'intent.required'            => 'Tujuan pengobatan wajib diisi',
-            'intent.exists'              => 'Tujuan pengobatan hanya bernilai : '. $intents,
-            'category.required'          => 'Tipe permintaan pengobatan wajib diisi',
-            'category.exists'            => 'Tipe permintaan pengobatan hanya bernilai : '. $categories,
-            'priority.required'          => 'Seberapa cepat permintaan pengobatan wajib diisi',
-            'priority.exists'            => 'Seberapa cepat permintaan pengobatan hanya bernilai : '. $priorities,
-            'reason_code.required'       => 'Alasan atau indikasi untuk permintaan pengobatan wajib diisi',
-            'reason_code.exists'         => 'Alasan atau indikasi untuk permintaan pengobatan hanya bernilai : '. $reason_codes . ', .....',
-            'course_of_therapy.required' => 'Pola pemberian obat pada pasien wajib diisi',
-            'course_of_therapy.exists'   => 'Pola pemberian obat pada pasien hanya bernilai : '. $course_of_therapies,
-=======
             'id.uuid'                                                  => 'ID harus berupa UUID.',
             'company_id.required'                                      => 'Data organisasi wajib diisi.',
             'company_id.uuid'                                          => 'Data organisasi harus berupa UUID.',
@@ -212,7 +168,6 @@ class UpdateCreateMedicationRequest extends FormRequest
             'reason_code.exists'                                       => 'Alasan atau indikasi untuk permintaan pengobatan hanya bernilai : ' . $reason_codes . ', .....',
             'course_of_therapy.required'                               => 'Pola pemberian obat pada pasien wajib diisi',
             'course_of_therapy.exists'                                 => 'Pola pemberian obat pada pasien hanya bernilai : ' . $course_of_therapies,
->>>>>>> Stashed changes
 
             'dosage_instructions.*.sequence.required'                   => 'Aturan pakai dengan nilai sequence wajib diisi',
             'dosage_instructions.*.sequence.numeric'                    => 'Aturan pakai dengan nilai sequence hanya bernilai angka',

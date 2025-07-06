@@ -5,6 +5,7 @@ namespace App\Models\Finance;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
 use App\Models\StockOpname\StockOpnameItem;
+use App\Models\Transaction\TransactionDetail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -33,6 +34,11 @@ class FinanceItem extends Model
     public function stockOpnameItem()
     {
         return $this->belongsTo(StockOpnameItem::class, 'stock_opname_item_id');
+    }
+
+    public function transactionDetail()
+    {
+        return $this->belongsTo(TransactionDetail::class, 'transaction_detail_id');
     }
 
     protected static function boot()

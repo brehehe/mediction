@@ -42,7 +42,7 @@ class MedicationDispenseService
                 ]
             ],
             "medicationReference" => [
-                "reference" => $OHMedicationDispense?->medication_reference.$OHMedicationDispense?->OHMedication?->id_medication,
+                "reference" => $OHMedicationDispense?->medication_reference . $OHMedicationDispense?->OHMedication?->id_medication,
                 "display"   => $OHMedicationDispense?->medication_display
             ],
             "subject" => [
@@ -50,23 +50,23 @@ class MedicationDispenseService
                 "display"   => $OHMedicationDispense?->subject_display,
             ],
             "context" => [
-                "reference" => $OHMedicationDispense?->context_reference.$OHMedicationDispense?->OHEncounter?->id_encounter
+                "reference" => $OHMedicationDispense?->context_reference . $OHMedicationDispense?->OHEncounter?->id_encounter
             ],
             'performer' => [
                 [
                     "actor" => [
-                        "reference" => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference.$OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference_id,
+                        "reference" => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference . $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference_id,
                         "display"   => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_display
                     ]
                 ]
             ],
             "location" => [
-                "reference" => $OHMedicationDispense?->location_reference.$OHMedicationDispense?->OHLocation?->id_location,
+                "reference" => $OHMedicationDispense?->location_reference . $OHMedicationDispense?->OHLocation?->id_location,
                 "display"   => $OHMedicationDispense?->location_display
             ],
             "authorizingPrescription" => [
                 [
-                    "reference" => $OHMedicationDispense?->authorizing_reference.$OHMedicationDispense?->OHMedicationReq?->id_medication_request,
+                    "reference" => $OHMedicationDispense?->authorizing_reference . $OHMedicationDispense?->OHMedicationReq?->id_medication_request,
                 ]
             ],
             "quantity" => [
@@ -95,7 +95,7 @@ class MedicationDispenseService
         }
     }
 
-    private function getIdentifier ($OHMedicationDispense)
+    private function getIdentifier($OHMedicationDispense)
     {
         $identifiers = [];
 
@@ -229,5 +229,4 @@ class MedicationDispenseService
 
         return $responseBody;
     }
-
 }

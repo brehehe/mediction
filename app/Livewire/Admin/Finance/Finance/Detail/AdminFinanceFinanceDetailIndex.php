@@ -259,7 +259,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'date' => $this->date,
-                        'code' => 'Journal' . date('ymd') . str_pad(Journal::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'description' => 'Jurnal for Dead Stock Processing for company ID: ' . Auth::user()->company_id . ' - Finance Code: ' . $finance->code,
                     ]
                 );
@@ -274,7 +273,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'account_id' => $this->account_id,
-                        'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                     ]
                 );
 
@@ -303,7 +301,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                         ],
                         [
                             'account_id' => $detail['account_id'],
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         ]
                     );
 
@@ -344,7 +341,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'date' => $this->date,
-                        'code' => 'Journal' . date('ymd') . str_pad(Journal::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'description' => 'Jurnal for Dead Stock Processing for company ID: ' . Auth::user()->company_id . ' - Finance Code: ' . $finance->code,
                     ]
                 );
@@ -359,7 +355,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'account_id' => $this->account_id,
-                        'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                     ]
                 );
 
@@ -389,7 +384,6 @@ class AdminFinanceFinanceDetailIndex extends Component
                         ],
                         [
                             'account_id' => $detail['account_id'],
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         ]
                     );
 

@@ -16,7 +16,7 @@ class UpdateCreateMedicationDispense extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-    */
+     */
     public function authorize(): bool
     {
         return true;
@@ -26,7 +26,7 @@ class UpdateCreateMedicationDispense extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-    */
+     */
     public function rules(): array
     {
         return [
@@ -45,18 +45,18 @@ class UpdateCreateMedicationDispense extends FormRequest
             'category'              => 'required|exists:master_medication_dispense_categories,code',
             'quantity_value'        => 'required|numeric',
             'quantity_code'         => [
-                                            'required',
-                                            function ($attribute, $value, $fail) {
-                                                $existsInTable1 = DB::table('master_medication_dispense_value_quantities')
-                                                    ->where('code', $value)->exists();
-                                                $existsInTable2 = DB::table('master_medication_dispense_orderable_drug_forms')
-                                                    ->where('code', $value)->exists();
+                'required',
+                function ($attribute, $value, $fail) {
+                    $existsInTable1 = DB::table('master_medication_dispense_value_quantities')
+                        ->where('code', $value)->exists();
+                    $existsInTable2 = DB::table('master_medication_dispense_orderable_drug_forms')
+                        ->where('code', $value)->exists();
 
-                                                if (!$existsInTable1 && !$existsInTable2) {
-                                                    $fail('Jenis jumlah obat yang dikeluarkan tidak valid');
-                                                }
-                                            }
-                                        ],
+                    if (!$existsInTable1 && !$existsInTable2) {
+                        $fail('Jenis jumlah obat yang dikeluarkan tidak valid');
+                    }
+                }
+            ],
             'day_value'      => 'required|numeric',
             'day_code'       => 'required|exists:master_medication_dispense_days_supplies,code',
             'when_prepare'   => 'required|date',
@@ -73,18 +73,18 @@ class UpdateCreateMedicationDispense extends FormRequest
             'dosage_instructions.*.dose_rate_type_coding_code' => 'nullable|exists:master_medication_request_dosage_dose_rates,code',
             'dosage_instructions.*.dose_rate_quantity_value'   => 'nullable|numeric',
             'dosage_instructions.*.dose_rate_quantity_code'   =>   [
-                                                                        'nullable',
-                                                                        function ($attribute, $value, $fail) {
-                                                                            $existsInTable1 = DB::table('master_medication_request_value_quantities')
-                                                                                ->where('code', $value)->exists();
-                                                                            $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
-                                                                                ->where('code', $value)->exists();
+                'nullable',
+                function ($attribute, $value, $fail) {
+                    $existsInTable1 = DB::table('master_medication_request_value_quantities')
+                        ->where('code', $value)->exists();
+                    $existsInTable2 = DB::table('master_medication_request_orderable_drug_forms')
+                        ->where('code', $value)->exists();
 
-                                                                            if (!$existsInTable1 && !$existsInTable2) {
-                                                                                $fail('Jenis jumlah obat yang diberikan perdosis');
-                                                                            }
-                                                                        }
-                                                                    ],
+                    if (!$existsInTable1 && !$existsInTable2) {
+                        $fail('Jenis jumlah obat yang diberikan perdosis');
+                    }
+                }
+            ],
         ];
     }
 
@@ -131,16 +131,16 @@ class UpdateCreateMedicationDispense extends FormRequest
             'performer_id.required'          => 'Pihak yang memberikan obat wajib diisi.',
             'performer_id.uuid'              => 'Pihak yang memberikan obat harus berupa UUID.',
             'status.required'                => 'Status pengobatan wajib diisi.',
-            'status.exists'                  => 'Status pengobatan hanya bernilai : '. $statuses,
+            'status.exists'                  => 'Status pengobatan hanya bernilai : ' . $statuses,
             'category.required'              => 'Tipe permintaan pengobatan wajib diisi.',
-            'category.exists'                => 'Tipe permintaan pengobatan hanya bernilai : '. $categories,
+            'category.exists'                => 'Tipe permintaan pengobatan hanya bernilai : ' . $categories,
             'quantity_value.required'        => 'Jumlah obat yang dikeluarkan wajib diisi.',
             'quantity_value.numeric'         => 'Jumlah obat yang dikeluarkan hanya bernilai angka.',
             'quantity_code.required'         => 'Jenis jumlah obat yang dikeluarkan wajib diisi.',
             'day_value.required'             => 'Jumlah pengobatan dengan satuan harian wajib diisi.',
             'day_value.numeric'              => 'Jumlah pengobatan dengan satuan harian hanya bernilai angka.',
             'day_code.required'              => 'Jenis jumlah pengobatan dengan satuan harian wajib diisi.',
-            'day_code.exists'                => 'Jenis jumlah pengobatan dengan satuan harian hanya bernilai :'. $days_supplies,
+            'day_code.exists'                => 'Jenis jumlah pengobatan dengan satuan harian hanya bernilai :' . $days_supplies,
             'when_prepare.required'          => 'Kapan obat dikemas dan dicek wajib diisi.',
             'when_prepare.date'              => 'Kapan obat dikemas dan dicek hanya bernilai tanggal.',
             'when_hand_over.required'        => 'Waktu pemberian obat kepada pasien wajib diisi.',
@@ -156,11 +156,11 @@ class UpdateCreateMedicationDispense extends FormRequest
             'dosage_instructions.*.timing_repeat_period.required'       => 'Jangka waktu repetisi wajib diisi',
             'dosage_instructions.*.timing_repeat_period.numeric'        => 'Jangka waktu repetisi hanya bernilai angka',
             'dosage_instructions.*.timing_repeat_period_unit.required'  => 'Data unit dari period wajib diisi',
-            'dosage_instructions.*.timing_repeat_period_unit.exists'    => 'Data unit dari period hanya bernilai : '. $dosage_period_units,
+            'dosage_instructions.*.timing_repeat_period_unit.exists'    => 'Data unit dari period hanya bernilai : ' . $dosage_period_units,
             // 'dosage_instructions.*.route_coding_code.required'          => 'Cara untuk memasukkan obat ke dalam tubuh pasien wajib diisi',
             // 'dosage_instructions.*.route_coding_code.exists'            => 'Cara untuk memasukkan obat ke dalam tubuh pasien hanya bernilai : '. $route_coding_codes,
             'dosage_instructions.*.dose_rate_type_coding_code.required' => 'Jenis pengobatan yang diresepkan wajib diisi',
-            'dosage_instructions.*.dose_rate_type_coding_code.exists'   => 'Jenis pengobatan yang diresepkan hanya bernilai : '. $dose_rate_type_coding_codes,
+            'dosage_instructions.*.dose_rate_type_coding_code.exists'   => 'Jenis pengobatan yang diresepkan hanya bernilai : ' . $dose_rate_type_coding_codes,
             'dosage_instructions.*.dose_rate_quantity_value.required'   => 'Jumlah obat yang diberikan perdosis wajib diisi',
             'dosage_instructions.*.dose_rate_quantity_value.numeric'    => 'Jumlah obat yang diberikan perdosis hanya bernilai angka',
             'dosage_instructions.*.dose_rate_quantity_code.required'    => 'Jenis jumlah obat yang diberikan perdosis wajib diisi',

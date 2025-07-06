@@ -116,9 +116,9 @@ class MedicationDispenseService
             [
                 'performerable_type' => $medication_dispense?->performerable_type,
                 'performerable_id'   => $medication_dispense?->performerable_id,
-                'actor_reference'    => $this->getPerformer( $medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[0],
-                'actor_reference_id' => $this->getPerformer( $medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[1],
-                'actor_display'      => $this->getPerformer( $medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[2],
+                'actor_reference'    => $this->getPerformer($medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[0],
+                'actor_reference_id' => $this->getPerformer($medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[1],
+                'actor_display'      => $this->getPerformer($medication_dispense?->performerable_type,  $medication_dispense?->performerable_id)[2],
             ]
         );
 
@@ -153,8 +153,14 @@ class MedicationDispenseService
         ];
 
         $actor_reference    = $datas[$performerable_type] ?? null;
-        $actor_reference_id = app($performerable_type)->find($performerable_id)?->OHPractitioner?->id_practitiont ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->id_organization ??  app($performerable_type)->find($performerable_id)?->OHPatient?->id_patient;
-        $actor_display      = app($performerable_type)->find($performerable_id)?->OHPractitioner?->name_text ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->type_coding_actor_display ??  app($performerable_type)->find($performerable_id)?->OHPatient?->name_text;
+        $actor_reference_id = app($performerable_type)->find($performerable_id)?->OHPractitioner?->id_practitiont
+            ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->id_organization
+            ?? app($performerable_type)->find($performerable_id)?->OHPatient?->id_patient;
+
+        $actor_display = app($performerable_type)->find($performerable_id)?->OHPractitioner?->name_text
+            ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->type_coding_display
+            ?? app($performerable_type)->find($performerable_id)?->OHPatient?->name_text;
+
 
         return [$actor_reference, $actor_reference_id, $actor_display];
     }

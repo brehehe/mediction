@@ -24,7 +24,13 @@ return new class extends Migration
             $table->decimal('sub_total', 15, 2)->default(0);
             $table->decimal('discount', 15, 2)->default(0);
             $table->decimal('tax', 15, 2)->default(0);
+            $table->decimal('single_payment_admin_fee', 15, 2)->default(0);
+            $table->decimal('first_service_price', 15, 2)->default(0);
+            $table->decimal('second_service_price', 15, 2)->default(0);
+            $table->decimal('embalage', 15, 2)->default(0);
+            $table->decimal('rounding', 15, 2)->default(0);
             $table->decimal('grand_total', 15, 2)->default(0);
+            $table->decimal('payment_change', 15, 2)->default(0);
             $table->decimal('total_loss_value', 15, 2)->default(0);
             $table->decimal('total_excess_value', 15, 2)->default(0);
             $table->string('status')->default('confirmed'); // draft, confirmed, completed, cancelled

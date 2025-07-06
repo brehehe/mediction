@@ -88,7 +88,6 @@ class PurchaseCommand extends Command
                 }
 
                 $finance = Finance::create([
-                    'code' => 'PO' . date('ymd') . str_pad(Finance::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                     'type' => 'purchase',
                     'date' => Carbon::now(),
                     'description' => 'Purchase order processing for company name: ' . $company->name . ' and purchase order ID: ' . $purchaseOrder->id,
@@ -117,7 +116,6 @@ class PurchaseCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'code' => 'JOURNAL' . date('ymd') . str_pad(Journal::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'description' => 'Jurnal for Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $purchaseOrder->number . ' - Finance Code: ' . $finance->code,
                     ]
                 );
@@ -129,7 +127,6 @@ class PurchaseCommand extends Command
                         'journal_id' => $journal->id,
                         'finance_payment_id' => $financePayment->id,
                         'account_id' => $accountDebt->id,
-                        'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'type' => 'credit', // Assuming this is a credit transaction
                     ]
                 );
@@ -176,7 +173,6 @@ class PurchaseCommand extends Command
                             'journal_id' => $journal->id,
                             'finance_item_id' => $financeItem->id,
                             'account_id' => $accountPersediaan->id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                             'type' => 'debit', // Assuming this is a debit transaction
                         ]
                     );
@@ -201,7 +197,6 @@ class PurchaseCommand extends Command
                             'journal_id' => $journal->id,
                             'finance_item_id' => $financeItem->id,
                             'account_id' => $accountPPN->id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                             'type' => 'debit', // Assuming this is a debit transaction
                         ]
                     );

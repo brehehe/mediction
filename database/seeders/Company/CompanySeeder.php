@@ -311,7 +311,7 @@ class CompanySeeder extends Seeder
                 ]);
             }
 
-            app(OrganizationService::class)->updateOrCreateOHOrganization($company);
+            app(apiservice::class)->createCompany($company);
 
             foreach ($company_data['poly'] as $key => $poly) {
                 $location = Location::create([
