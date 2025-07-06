@@ -24,6 +24,7 @@ class MedicationDispenseService
                 'id' => $request?->id
             ],
             [
+                'transaction_detail_id' => $request?->transaction_detail_id,
                 'company_id'            => $request?->company_id,
                 'location_id'           => $request?->location_id,
                 'practitioner_id'       => $request?->practitioner_id,
