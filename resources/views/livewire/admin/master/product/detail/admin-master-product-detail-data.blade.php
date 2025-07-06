@@ -92,93 +92,93 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                @if ($getProductType)
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Produk Varian</label>
-                    <input type="text" wire:model="code_coding_code" placeholder="Masukan Produk Varian"
-                        class="mt-1 form-control" />
-                    @error('code_coding_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Bentuk Obat</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('form_coding_code', e ? e : '');
-                            }
-                        });"
-                            wire:model.live="form_coding_code" id="form_coding_code">
-                            <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
-                                <option value="{{ $key_master_medication_form }}">
-                                    {{ $master_medication_form }}</option>
-                            @endforeach
-                        </select>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Produk Varian</label>
+                        <input type="text" wire:model="code_coding_code" placeholder="Masukan Produk Varian"
+                            class="mt-1 form-control" />
+                        @error('code_coding_code')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
-                    @error('form_coding_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Kode</label>
-                    <input type="text" wire:model="item_code" placeholder="Masukan Bahan Baku Kode"
-                        class="mt-1 form-control" />
-                    @error('item_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Bahan Baku Nama</label>
-                    <input type="text" wire:model="item_display" placeholder="Masukan Bahan Baku Nama"
-                        class="mt-1 form-control" />
-                    @error('item_display')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Dosis Obat</label>
-                    <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
-                        class="mt-1 form-control" />
-                    @error('medicine_dosage')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Satuan Dosis -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Satuan Dosis</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('numerator_code', e ? e : '');
-                            }
-                        });"
-                            wire:model.live="numerator_code" id="numerator_code">
-                            <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
-                                <option value="{{ $key_master_medication_request_value_quantitie }}">
-                                    {{ $master_medication_request_value_quantitie }}</option>
-                            @endforeach
-                        </select>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Bentuk Obat</label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('form_coding_code', e ? e : '');
+                                }
+                            });"
+                                wire:model.live="form_coding_code" id="form_coding_code">
+                                <option value="">-- Pilih Bentuk Obat --</option>
+                                @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
+                                    <option value="{{ $key_master_medication_form }}">
+                                        {{ $master_medication_form }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('form_coding_code')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
-                    @error('numerator_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
 
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Bahan Baku Kode</label>
+                        <input type="text" wire:model="item_code" placeholder="Masukan Bahan Baku Kode"
+                            class="mt-1 form-control" />
+                        @error('item_code')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
 
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Bahan Baku Nama</label>
+                        <input type="text" wire:model="item_display" placeholder="Masukan Bahan Baku Nama"
+                            class="mt-1 form-control" />
+                        @error('item_display')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Dosis Obat</label>
+                        <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
+                            class="mt-1 form-control" />
+                        @error('medicine_dosage')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Satuan Dosis -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Satuan Dosis</label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('numerator_code', e ? e : '');
+                                }
+                            });"
+                                wire:model.live="numerator_code" id="numerator_code">
+                                <option value="">-- Pilih Bentuk Obat --</option>
+                                @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
+                                    <option value="{{ $key_master_medication_request_value_quantitie }}">
+                                        {{ $master_medication_request_value_quantitie }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('numerator_code')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span

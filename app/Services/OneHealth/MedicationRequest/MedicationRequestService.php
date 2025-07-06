@@ -68,14 +68,14 @@ class MedicationRequestService
             ],
             "reasonCode" => [
                 [
-                    "coding" => [
-                        [
-                            "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
-                            "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
-                            "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
-                        ]
-                    ]
-                    // "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['snomed', 'icd'])
+                    // "coding" => [
+                    //     [
+                    //         "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
+                    //         "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
+                    //         "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
+                    //     ]
+                    // ]
+                    "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['icd'])
                 ]
             ],
             "courseOfTherapyType" => [

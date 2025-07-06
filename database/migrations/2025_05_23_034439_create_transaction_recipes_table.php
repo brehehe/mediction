@@ -19,11 +19,13 @@ return new class extends Migration
             $table->decimal('price_service_one', 15, 2)->default(0);
             $table->foreignUuid('product_id')->nullable();
             $table->bigInteger('quantity')->default(0);
-            $table->decimal('price',15,2)->default(0);
+            $table->decimal('price', 15, 2)->default(0);
             $table->decimal('price_hpp', 15, 2)->default(0);
             $table->decimal('sub_total_price', 15, 2)->default(0);
             $table->decimal('sub_total_price_hpp', 15, 2)->default(0);
+            $table->foreignUuid('how_to_use_id')->nullable();
             $table->longText('description')->nullable();
+            $table->longText('route_coding_code')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

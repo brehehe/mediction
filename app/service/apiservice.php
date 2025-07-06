@@ -41,7 +41,7 @@ class apiservice
             'company_id' => $user->company_id,
             'nik' => $user->userDetail->identity_card,
             'name' => $user->name,
-            'user_id'=>$user->id,
+            'user_id' => $user->id,
         ]);
 
         // Jika pasien sudah ditemukan di Satu Sehat, hentikan proses
@@ -209,6 +209,16 @@ class apiservice
         ])
             ->post($this->url . '/testing/medication/post-put', $data);
         Log::info('API Response Medication: ', $response->json());
+        return $response->json();
+    }
+
+    public function createMedicationRequest($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/medication-request/post-put', $data);
+        Log::info('API Response Medication Request: ', $response->json());
         return $response->json();
     }
 }

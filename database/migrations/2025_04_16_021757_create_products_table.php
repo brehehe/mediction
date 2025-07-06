@@ -30,7 +30,7 @@ return new class extends Migration
             $table->boolean('is_narcotics')->nullable()->default(0);
             $table->boolean('is_non_stock')->nullable()->default(false);
             $table->integer('medicine_dosage')->default(0);
-            $table->string('dosage_unit')->default(0);
+            $table->string('dosage_unit')->nullable();
             $table->integer('numerator_value')->default(0);
             $table->string('numerator_code')->nullable();
             $table->integer('denominator_value')->default(0);

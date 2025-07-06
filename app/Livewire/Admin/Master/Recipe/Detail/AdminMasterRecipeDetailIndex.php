@@ -53,13 +53,19 @@ class AdminMasterRecipeDetailIndex extends Component
     public $sub_total_final;
     public $products = [];
     public $is_stock_ingredient = [];
+    public $denominator_code;
 
     public function mount()
     {
         $this->product_type_id = ProductType::select('id')->where('name', 'Resep')->first()->toArray()['id'];
 
         $this->productTypes = ProductType::whereIn('name', ['Resep'])->select('id', 'name')->orderBy('name', 'asc')->get()->toArray();
-        $this->units = $this->getUnits();
+        $this->units = Unit::select('id', 'name')
+            // ->where('company_id', auth()->user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
 
         $this->products = Product::select('id', 'name', 'sku_number') // tambahkan 'sku_number'
             ->where('company_id', auth()->user()->company_id)
@@ -105,6 +111,7 @@ class AdminMasterRecipeDetailIndex extends Component
                 $this->minimun_stock = $product->minimun_stock ?? 0;
                 $this->safety_stock = $product->safety_stock ?? 0;
                 $this->maximum_stock = $product->maximum_stock ?? 0;
+                $this->denominator_code = $product->denominator_code;
             }
         } else {
             $this->createProductPackage();
@@ -307,6 +314,7 @@ class AdminMasterRecipeDetailIndex extends Component
                 'minimun_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
                 'safety_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
                 'maximum_stock' => $this->is_stock_ingredient ? 'nullable|integer|min:0' : 'required|integer|min:0',
+                'denominator_code' => 'required',
                 'details' => 'required|array|min:1',
                 'details.*.product_id' => 'required|exists:products,id',
             ],
@@ -341,6 +349,7 @@ class AdminMasterRecipeDetailIndex extends Component
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
                     'maximum_stock' => $this->maximum_stock,
+                    'denominator_code' => $this->denominator_code,
                 ]
             );
 

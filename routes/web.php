@@ -146,6 +146,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/category-account', 'CategoryAccount\AdminMasterAccountCategoryAccountIndex')->name('user.master.account.category-account');
         });
         Route::get('/recipe', 'Recipe\AdminMasterRecipeIndex')->name('user.master.recipe');
+        Route::get('/how-to-use', 'HowToUse\AdminMasterHowToUseIndex')->name('user.master.how-to-use');
         Route::get('/recipe/detail', 'Recipe\Detail\AdminMasterRecipeDetailIndex')->name('user.master.recipe.detail');
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');
         Route::get('/role', 'Role\AdminMasterRoleIndex')->name('user.master.role');

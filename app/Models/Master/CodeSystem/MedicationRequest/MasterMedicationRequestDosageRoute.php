@@ -45,4 +45,9 @@ class MasterMedicationRequestDosageRoute extends Model
     {
         return $this->hasMany(OneHealthMedicationRequestDosageInstruction::class, 'route_coding_code', 'code');
     }
+
+    public function getCodeDisplayAttribute(): string
+    {
+        return $this->code . ' - ' . $this->display;
+    }
 }
