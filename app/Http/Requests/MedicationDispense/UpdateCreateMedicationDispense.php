@@ -32,6 +32,7 @@ class UpdateCreateMedicationDispense extends FormRequest
         return [
             //
             'id'                    => 'nullable|uuid',
+            'transaction_detail_id' => 'nullable|uuid',
             'company_id'            => 'required|uuid',
             'location_id'           => 'required|uuid',
             'practitioner_id'       => 'required|uuid',
@@ -112,6 +113,7 @@ class UpdateCreateMedicationDispense extends FormRequest
         return [
             //
             'id.uuid'                        => 'ID harus berupa UUID.',
+            'transaction_detail_id.uuid'     => 'Data detail transaksi harus berupa UUID.',
             'company_id.required'            => 'Data organisasi wajib diisi.',
             'company_id.uuid'                => 'Data organisasi harus berupa UUID.',
             'location_id.required'           => 'Data lokasi wajib diisi.',
