@@ -15,7 +15,8 @@ class CodeSeeder extends Seeder
     public function run(): void
     {
         //
-        $file = database_path('seeders/CodeSystem/Files/Observation/LoincTableCore.csv');
+        // $file = database_path('seeders/CodeSystem/Files/Observation/LoincTableCore.csv');
+        $file = database_path('seeders/csvs/tableConvert.com_ixsmxz.csv');
 
         if (!File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
@@ -25,16 +26,14 @@ class CodeSeeder extends Seeder
         $csv = array_map('str_getcsv', file($file));
         $header = array_map('trim', array_shift($csv)); // Ambil header pertama
 
-        dd($header);
 
         foreach ($csv as $row) {
             $data = array_combine($header, $row);
 
             MasterObservationCode::create([
                 'code' => $data['LOINC_NUM'],
-                'display' => $data['CLASSTYPE']
+                'display' => $data['LONG_COMMON_NAME']
             ]);
         }
-
     }
 }

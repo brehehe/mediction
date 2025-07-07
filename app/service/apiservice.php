@@ -21,7 +21,7 @@ class apiservice
     public function __construct()
     {
         // $this->url = 'https://mediction.test/api';
-        $this->url = config('app.url'). '/api';
+        $this->url = config('app.url') . '/api';
     }
 
     public function getPratition($request)
@@ -285,6 +285,16 @@ class apiservice
         ])
             ->post($this->url . '/testing/company/post-put', $data);
         Log::info('API Response Company: ', $response->json());
+        return $response->json();
+    }
+
+    public function createCondition($data)
+    {
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+            ->post($this->url . '/testing/condition/postput', $data);
+        Log::info('API Response Condition: ', $response->json());
         return $response->json();
     }
 }

@@ -12,7 +12,9 @@ use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Condition\MasterConditionBodySite;
 use App\Models\Master\CodeSystem\Condition\MasterConditionCategory;
 use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
+use App\Models\Master\CodeSystem\Condition\MasterConditionCodeChiefComplaint;
 use App\Models\Master\CodeSystem\Condition\MasterConditionSeverity;
+use App\Models\Master\CodeSystem\Condition\MasterConditionVerificationStatus;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationConditionVerStatus;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationSnomedCT;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationTerminology;
@@ -31,6 +33,7 @@ use App\Models\Product\ProductType;
 use App\Models\Transaction\SupportingTransactionIcd10;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionAction;
+use App\Models\Transaction\TransactionCondition;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionDetailPackage;
 use App\Models\Transaction\TransactionDiagnosis;
@@ -505,6 +508,20 @@ class AdminConsultationConsultationDetailIndex extends Component
                 ],
                 [
                     'description_primary' => empty($this->description_primary) ? null : $this->description_primary,
+                    'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
+                    'snomed_code' => empty($this->snomed_code) ? null : $this->snomed_code,
+                    'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
+                ],
+            );
+
+            TransactionCondition::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                    'type' => 'keluhan-utama'
+                ],
+                [
+                    'description' => empty($this->description_primary) ? null : $this->description_primary,
                     'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
                     'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
                     'snomed_code' => empty($this->snomed_code) ? null : $this->snomed_code,
@@ -1290,12 +1307,12 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function MasterConsultationVerificationStatus()
     {
-        return $this->tab == 'diagnosa' ? MasterConsultationConditionVerStatus::select('code', 'display')->get() : [];
+        return $this->tab == 'diagnosa' ? MasterConditionVerificationStatus::select('code', 'display')->get() : [];
     }
 
     private function MasterConsultationSnomedCT()
     {
-        return $this->tab == 'diagnosa' ? MasterConsultationSnomedCT::select('code', 'display')->get() : [];
+        return $this->tab == 'diagnosa' ? MasterConditionCodeChiefComplaint::select('code', 'display')->get() : [];
     }
 
     private function MasterConsultationTerminology()
@@ -1665,17 +1682,6 @@ class AdminConsultationConsultationDetailIndex extends Component
         $branch = Branch::where('company_id', $companyId)->firstOrFail();
 
         $encounter = Encounter::where('transaction_id', $this->transaction_id)->first();
-
-        $data = [
-            'encounter_id' => $encounter ? $encounter->id : null,
-            'transaction_id' => $this->transaction_id,
-            'company_id' => $companyId,
-        ];
-
-        app(apiservice::class)->createConditionPrimary($data);
-
-        $data = [];
-
         try {
             DB::beginTransaction();
 
@@ -1683,6 +1689,35 @@ class AdminConsultationConsultationDetailIndex extends Component
             if (!$transaction) {
                 return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
+
+            $data = [
+                'id' => null,
+                'company_id' => $companyId,
+                'transaction_id' => $this->transaction_id,
+                'encounter_id' => $encounter ? $encounter->id : null,
+            ];
+
+            $transactionCondition = TransactionCondition::where('transaction_id', $this->transaction_id)->where('type', 'keluhan-utama')->first();
+            $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+
+            $dataPrimary = [
+                "id" => "",
+                "transaction_condition_id" => $transactionCondition->id,
+                "company_id" => $companyId,
+                "patient_id" => $patient->id,
+                "encounter_id" => $encounter->id,
+                "clinical_status" => $transactionCondition->clinical_status,
+                "category" => "chief-complaint",
+                "code" => $transactionCondition->snomed_code,
+                "onset_date_time" => $transactionCondition->onset_date_time,
+                "notes" => [$transactionCondition->description]
+            ];
+
+            app(apiservice::class)->createConditionPrimary($data);
+
+            app(apiservice::class)->createCondition($dataPrimary);
+
+            $data = [];
 
             $transactionActions = TransactionDetail::where('transaction_id', $this->transaction_id)->where('type_transaction', 'action')->get();
 
@@ -1722,7 +1757,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
             $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
-            $data = [
+            $dataEncounter = [
                 'id' => $encounter->id ?? null,
                 'transaction_id' => $transaction->id,
                 'company_id' => $transaction->company_id,
@@ -1731,10 +1766,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
                 'status' => 'in-progress',
-                'class_code' => 'AMB'
+                'class_code' => 'AMB',
+                "hospital_discharge_text" => $this->return_recommendation,
             ];
 
-            app(apiservice::class)->createTransaction($data);
+            app(apiservice::class)->createTransaction($dataEncounter);
 
             if ($transaction->transactionRecipes()->count() <= 0) {
                 $transaction->update(['status' => 'process']);

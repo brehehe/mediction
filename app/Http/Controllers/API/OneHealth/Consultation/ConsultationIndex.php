@@ -68,7 +68,12 @@ class ConsultationIndex extends BaseController
                 new Exception("Ada kesalahaan saat EncounterConditionService => updateOrCreateOHEncounterCondition", 500);
             }
 
-            $reponseBody = app(EncounterConditionService::class)->postPutEncounterCondition($request, $encounter, $OHEncounter);
+            $responeBody = [];
+            $responeBody['encounter_id'] = $encounter?->id;
+            $responeBody['encounter_oh_id'] = $OHEncounter?->id;
+            $responeBody['encounter_oh_status'] = $OHEncounter?->status;
+
+            // $reponseBody = app(EncounterConditionService::class)->postPutEncounterCondition($request, $encounter, $OHEncounter);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
