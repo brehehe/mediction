@@ -24,6 +24,21 @@ class DeadStock extends Model
         return $this->belongsTo(Product::class, 'product_id');
     }
 
+    public function scopeSearch($query, $search)
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('name', 'ilike', "%{$search}%")
+                ->orWhere('quantity_old', 'ilike', "%{$search}%")
+                ->orWhere('quantity', 'ilike', "%{$search}%")
+                ->orWhere('price', 'ilike', "%{$search}%")
+                ->orWhere('total', 'ilike', "%{$search}%")
+                ->orWhereHas('product', function ($qd) use ($search) {
+                    $qd->where('name', 'ilike', "%{$search}%")
+                        ->orWhere('sku_number', 'ilike', "%{$search}%");
+                });
+        });
+    }
+
     protected static function boot()
     {
         parent::boot();

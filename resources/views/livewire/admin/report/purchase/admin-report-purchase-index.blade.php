@@ -16,6 +16,67 @@
         </div>
     </div>
 
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-1 gap-4">
+            <!-- Supplier Filter -->
+            <div x-data="{
+                startDate: @entangle('start_date').live,
+                endDate: @entangle('end_date').live,
+                init() {
+                    flatpickr(this.$refs.startInput, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: this.startDate,
+                        onChange: ([date], dateStr) => {
+                            this.startDate = dateStr;
+                            if (this.endDate && this.endDate < dateStr) {
+                                this.endDate = '';
+                                this.$refs.endInput._flatpickr.clear();
+                            }
+                            this.$refs.endInput._flatpickr.set('minDate', dateStr);
+                        }
+                    });
+
+                    flatpickr(this.$refs.endInput, {
+                        dateFormat: 'Y-m-d',
+                        defaultDate: this.endDate,
+                        onChange: ([date], dateStr) => {
+                            this.endDate = dateStr;
+                        }
+                    });
+                },
+                resetDates() {
+                    this.startDate = '';
+                    this.endDate = '';
+                    this.$refs.startInput._flatpickr.clear();
+                    this.$refs.endInput._flatpickr.clear();
+                }
+            }" x-init="init()" class="flex items-center space-x-2">
+
+                <!-- Tanggal Dari -->
+                <div class="relative flex-1">
+                    <input type="text" x-ref="startInput" x-model="startDate" placeholder="Tanggal Dari"
+                        class="mt-1 form-control">
+                </div>
+
+                <!-- Tanggal Sampai -->
+                <div class="relative flex-1">
+                    <input type="text" x-ref="endInput" x-model="endDate" placeholder="Tanggal Sampai"
+                        class="mt-1 form-control">
+                </div>
+
+                <!-- Tombol Reset -->
+                @if ($start_date || $end_date)
+                    <div>
+                        <button type="button" @click="resetDates()" wire:click='resetDates()'
+                            class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
+                            <i class="fa-regular fa-xmark text-white text-lg"></i>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
     <!-- Table Controls -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">

@@ -19,6 +19,18 @@ class AdminReportPurchaseProductIndex extends Component
     public $perPage = 5;
     public $start_date;
     public $end_date;
+    public $product_id;
+
+    public function mount()
+    {
+        $this->start_date = date('Y-m-d');
+        $this->end_date = date('Y-m-d');
+    }
+
+    public function resetDates()
+    {
+        $this->reset(['start_date', 'end_date']);
+    }
 
     public function render()
     {
