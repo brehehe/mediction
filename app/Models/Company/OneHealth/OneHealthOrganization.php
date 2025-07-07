@@ -197,4 +197,14 @@ class OneHealthOrganization extends Model
     {
         return $this->hasMany(OneHealthMedicationDispenseIdentifier::class, 'one_health_organization_id', 'id');
     }
+
+    /**
+     * Get all of the OHCondition for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHConditions(): HasMany
+    {
+        return $this->hasMany(OneHealthOrganization::class, 'one_health_organization_id', 'id');
+    }
 }

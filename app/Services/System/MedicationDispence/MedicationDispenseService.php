@@ -154,7 +154,7 @@ class MedicationDispenseService
 
         $actor_reference    = $datas[$performerable_type] ?? null;
         $actor_reference_id = app($performerable_type)->find($performerable_id)?->OHPractitioner?->id_practitiont ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->id_organization ??  app($performerable_type)->find($performerable_id)?->OHPatient?->id_patient;
-        $actor_display      = app($performerable_type)->find($performerable_id)?->OHPractitioner?->name_text ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->type_coding_actor_display ??  app($performerable_type)->find($performerable_id)?->OHPatient?->name_text;
+        $actor_display      = app($performerable_type)->find($performerable_id)?->OHPractitioner?->name_text ?? app($performerable_type)->find($performerable_id)?->OHOrganization?->type_coding_display ??  app($performerable_type)->find($performerable_id)?->OHPatient?->name_text;
 
         return [$actor_reference, $actor_reference_id, $actor_display];
     }

@@ -4,6 +4,7 @@ namespace App\Models\Encounter\OneHealth;
 
 use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Encounter\Encounter;
 use App\Models\Encounter\Onehealth\OneHealthEnconterParticipant;
 use App\Models\Location\OneHealth\OneHealthLocation;
@@ -153,5 +154,25 @@ class OneHealthEncounter extends Model
     public function OHMedicationDispenses(): HasMany
     {
         return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the OHConditions for the OneHealthEncounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHConditions(): HasMany
+    {
+        return $this->hasMany(OneHealthCondition::class, 'one_health_encounter_id', 'id');
+    }
+
+    /**
+     * Get the OHEncounterHospitalDischarge associated with the OneHealthEncounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function OHEncounterHospitalDischarge(): HasOne
+    {
+        return $this->hasOne(OneHealthEncounterHospitalDischarge::class, 'one_health_encounter_id', 'id');
     }
 }

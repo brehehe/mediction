@@ -3,6 +3,7 @@
 namespace App\Models\Icd;
 
 use App\Models\Company\Company;
+use App\Models\Condition\OneHealth\OneHealthConditionCode;
 use App\Models\Medication\Medication;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode;
@@ -60,5 +61,15 @@ class Icd10 extends Model
     public function OHMedicationReqReasonCode(): HasMany
     {
         return $this->hasMany(OneHealthMedicationRequestReasonCode::class, 'coding_code', 'code');
+    }
+
+    /**
+     * Get all of the OHConditionCode for the Icd10
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHConditionCode(): HasMany
+    {
+        return $this->hasMany(OneHealthConditionCode::class, 'coding_code', 'code');
     }
 }

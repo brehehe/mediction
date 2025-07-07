@@ -2,6 +2,7 @@
 
 namespace App\Models\Patient;
 
+use App\Models\Condition\Condition;
 use App\Models\Encounter\Encounter;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
@@ -202,5 +203,15 @@ class Patient extends Model
     public function medicationDispenses(): HasMany
     {
         return $this->hasMany(MedicationDispense::class, 'patient_id', 'id');
+    }
+
+    /**
+     * Get all of the conditions for the Patient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function conditions(): HasMany
+    {
+        return $this->hasMany(Condition::class, 'patient_id', 'id');
     }
 }

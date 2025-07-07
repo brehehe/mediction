@@ -58,23 +58,41 @@ class EncounterService
             "identifier" => [
                 [
                     "system" => $OHEncounter?->OHEncounterIdentifier?->system . $one_health_organization_id,
-                    "value" => $OHEncounter?->OHEncounterIdentifier?->value,
+                    "value"  => $OHEncounter?->OHEncounterIdentifier?->value,
                 ]
-            ]
+            ],
+            "hospitalization" => [
+                "dischargeDisposition" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHEncounter?->OHEncounterHospitalDischarge?->coding_system,
+                            "code"    => $OHEncounter?->OHEncounterHospitalDischarge?->coding_code,
+                            "display" => $OHEncounter?->OHEncounterHospitalDischarge?->coding_display,
+                        ]
+                    ],
+                    "text" => $OHEncounter?->OHEncounterHospitalDischarge?->text
+                ]
+            ],
+            "diagnosis" => $this->getDiagnosis($OHEncounter)
         ];
 
         if (!$OHEncounter?->period_end) {
             unset($request['period']['end']);
         }
 
+        if (!$OHEncounter?->encounter?->hospital_discharge_text) {
+            unset($request['hospitalization']);
+        }
+
+        if ($OHEncounter?->status != 'finished') {
+            unset($request['diagnosis']);
+        }
+
         if ($OHEncounter?->id_encounter) {
+
             $request['id'] = $OHEncounter?->id_encounter;
-
-            if (config('app.name') != 'production') Log::info('Request OneHealth_EncounterService->putPutEncounter', $request);
-
             return $this->putEncounter($OHEncounter, $request);
         } else {
-            if (config('app.name') != 'production') Log::info('Request OneHealth_EncounterService->postPutEncounter', $request);
 
             return $this->postEncounter($OHEncounter, $request);
         }
@@ -200,5 +218,21 @@ class EncounterService
         }
 
         return $participants;
+    }
+
+    private function getDiagnosis ($OHEncounter)
+    {
+        $diagnosis = [];
+
+        foreach ($OHEncounter?->OHConditions ?? [] as $key => $OHCondition) {
+            $diagnosis[] = [
+                "condition" => [
+                    "reference" => "Condition/". $OHCondition?->id_condition
+                ],
+                "rank" => $key + 1
+            ];
+        }
+
+        return $diagnosis;
     }
 }

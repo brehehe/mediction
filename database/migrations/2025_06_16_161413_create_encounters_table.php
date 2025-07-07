@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('class_code')->default('AMB')->comment('Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.');
             $table->dateTime('period_start')->nullable()->comment('Diisi dengan waktu mulai, sama dengan waktu kedatangan pasien dengan tipe data dateTime');
             $table->dateTime('period_end')->nullable()->comment('Diisi dengan waktu mulai, sama dengan waktu kepulangan pasien dengan tipe data dateTime');
+            $table->string('hospital_discharge_text')->nullable()->comment('Catatan setelah pasien dipulangkan');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Company\GetCompany;
 use App\Http\Requests\Company\UpdateCreateCompany;
+use App\Http\Requests\Condition\UpdateCreateCondition;
 use App\Http\Requests\Encounter\UpdateCreateEncounter;
 use App\Http\Requests\Location\UpdateCreateLocation;
 use App\Http\Requests\Medication\UpdateCreateMedication;
@@ -15,6 +16,7 @@ use App\Http\Requests\Patient\GetPatient;
 use App\Http\Requests\Patient\UpdateCreatePatient;
 use App\Http\Requests\Practitiont\GetPractitiont;
 use App\Models\Company\Company;
+use App\Models\Condition\Condition;
 use App\Models\Encounter\Encounter;
 use App\Models\Location\Location;
 use App\Models\Medication\Medication;
@@ -24,6 +26,7 @@ use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Practitiont\Practitiont;
 use App\Models\Transaction\Transaction;
+use App\Services\OneHealth\Condition\ConditionService;
 use App\Services\System\Organization\OrganizationService as System_OrganizationService;
 use App\Services\OneHealth\Organization\OrganizationService as OneHealth_OrganizationService;
 use App\Services\OneHealth\Encounter\EncounterService as OneHealth_EncounterService;
@@ -34,6 +37,7 @@ use App\Services\OneHealth\MedicationRequest\MedicationRequestService as OneHeal
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
 use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_PractitiontService;
+use App\Services\System\Condition\ConditionService as System_ConditionService;
 use App\Services\System\Encounter\EncounterService as System_EncounterService;
 use App\Services\System\Location\LocationService as System_LocationService;
 use App\Services\System\Medication\MedicationService as System_MedicationService;
@@ -774,6 +778,70 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat postPutMedicationDispense', $error, 500);
         }
 
-         return $this->sendResponse("Successfully postPutMedicationDispense", $responseBody);
+        return $this->sendResponse("Successfully postPutMedicationDispense", $responseBody);
+    }
+
+    //Condition
+    public function postPutCondition(UpdateCreateCondition $request)
+    {
+        // check condition
+        $condition = Condition::find($request?->id);
+        if ($request?->id && !$condition) {
+            return $this->sendError('Data diagnosis pasien tidak ditemukan', [
+                'id' => $request?->id
+            ], 404);
+        }
+
+        // check company
+        $company = Company::find($request?->company_id);
+        if (!$request?->company_id || !$company) {
+            return $this->sendError('Data perusahaan tidak ditemukan', [
+                'company_id' => $request?->company_id
+            ], 404);
+        }
+
+        // check patient
+        $patient = Patient::find($request?->patient_id);
+        if (!$request?->patient_id || !$patient) {
+            return $this->sendError('Data pasien tidak ditemukan', [
+                'patient_id' => $request?->patient_id
+            ], 404);
+        }
+
+        // check encounter
+        $encounter = Encounter::find($request?->encounter_id);
+        if (!$request?->encounter_id || !$encounter) {
+            return $this->sendError('Data kunjungan pasien tidak ditemukan', [
+                'encounter_id' => $request?->encounter_id
+            ], 404);
+        }
+
+        try {
+            DB::beginTransaction();
+                $condition = app(System_ConditionService::class)->updateOrCreateCondition($request);
+                if (!$condition) {
+                    throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateCondition", 500);
+                }
+
+                $OHCondition = app(System_ConditionService::class)->updateOrCreateOHCondition($condition);
+                if (!$OHCondition) {
+                    throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateOHCondition", 500);
+                }
+
+                $responseBody = app(ConditionService::class)->postPutCondition($OHCondition);
+
+            DB::commit();
+        } catch (Exception | Throwable $th) {
+            DB::rollBack();
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error('Ada Kesalahaan saat postPutCondition', $error);
+            return $this->sendError('Ada Kesalahaan saat postPutCondition', $error, 500);
+        }
+
+        return $this->sendResponse("Successfully postPutCondition", $responseBody);
     }
 }

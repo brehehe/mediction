@@ -3,6 +3,7 @@
 namespace App\Models\Encounter;
 
 use App\Models\Company\Company;
+use App\Models\Condition\Condition;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
@@ -189,5 +190,15 @@ class Encounter extends Model
     public function medicationDispenses(): HasMany
     {
         return $this->hasMany(MedicationDispense::class, 'encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the conditions for the Encounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function conditions(): HasMany
+    {
+        return $this->hasMany(Condition::class, 'encounter_id', 'id');
     }
 }

@@ -64,6 +64,16 @@
       "code" : "encounter-diagnosis",
       "display" : "Encounter Diagnosis",
       "definition" : "A point in time diagnosis (e.g. from a physician or nurse) in context of an encounter."
+    },
+    {
+      "code" : "chief-complaint",
+      "display" : "Chief Complaint",
+      "definition" : ""
+    },
+    {
+      "code" : "previous-condition",
+      "display" : "Previous Condition",
+      "definition" : ""
     }
   ]
 }

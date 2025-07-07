@@ -21,13 +21,14 @@ class EncounterService
                 'id' => $request?->id
             ],
             [
-                'company_id'     => $request?->company_id,
-                'location_id'    => $request?->location_id,
-                'patient_id'     => $request?->patient_id,
-                'transaction_id' => $request?->transaction_id,
-                'type'           => $request?->type,
-                'status'         => $request?->status ?? 'unknown',
-                'class_code'     => $request?->class_code ?? 'AMB',
+                'company_id'              => $request?->company_id,
+                'location_id'             => $request?->location_id,
+                'patient_id'              => $request?->patient_id,
+                'transaction_id'          => $request?->transaction_id,
+                'type'                    => $request?->type,
+                'status'                  => $request?->status ?? 'unknown',
+                'class_code'              => $request?->class_code ?? 'AMB',
+                'hospital_discharge_text' => $request?->hospital_discharge_text
             ]
         );
 
@@ -89,6 +90,17 @@ class EncounterService
                 'type_coding_code'          => $encounter?->encounterPractitiont?->type_coding_code,
             ]
         );
+
+        if ($encounter?->hospital_discharge_text) {
+            $OHEncounter->OHEncounterHospitalDischarge()->updateOrCreate(
+            [
+                'one_health_encounter_id'   => $OHEncounter?->id
+            ],
+            [
+                'text' => $encounter?->hospital_discharge_text
+            ]
+        );
+        }
 
         return $OHEncounter;
     }

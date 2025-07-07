@@ -60,7 +60,7 @@ Route::prefix('/testing')->group(function () {
 
     Route::prefix('/condition')->group(function () {
         Route::post('/post-put', [ConsultationIndex::class, 'postPutConsultation']);
-        // Route::get('/get', [TestingController::class, 'getConsultation']);
+        Route::post('/postput', [TestingController::class, 'postPutCondition']);
     });
 
     Route::prefix('/medication')->group(function () {

@@ -20,7 +20,8 @@ class apiservice
      */
     public function __construct()
     {
-        $this->url = 'https://mediction.test/api';
+        // $this->url = 'https://mediction.test/api';
+        $this->url = config('app.url'). '/api';
     }
 
     public function getPratition($request)

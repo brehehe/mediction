@@ -27,15 +27,16 @@ class UpdateCreateEncounter extends FormRequest
     {
         return [
             //
-            'id'              => 'nullable|uuid',
-            'company_id'      => 'required|uuid',
-            'location_id'     => 'required|uuid',
-            'practitioner_id' => 'required|uuid',
-            'patient_id'      => 'required|uuid',
-            'transaction_id'  => 'nullable|uuid',
-            'type'            => 'required|in:outpatient, inpatient',
-            'status'          => 'required|exists:master_encounter_statuses,code',
-            'class_code'      => 'required|exists:master_encounter_act_codes,code',
+            'id'                      => 'nullable|uuid',
+            'company_id'              => 'required|uuid',
+            'location_id'             => 'required|uuid',
+            'practitioner_id'         => 'required|uuid',
+            'patient_id'              => 'required|uuid',
+            'transaction_id'          => 'nullable|uuid',
+            'type'                    => 'required|in:outpatient, inpatient',
+            'status'                  => 'required|exists:master_encounter_statuses,code',
+            'class_code'              => 'required|exists:master_encounter_act_codes,code',
+            'hospital_discharge_text' => 'nullable'
         ];
     }
 

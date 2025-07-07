@@ -9,6 +9,7 @@ use Database\Seeders\Account\CategoryAccountSeeder;
 use Database\Seeders\Account\DetailCategoryAccountSeeder;
 use Database\Seeders\CodeSystem\Condition\CategorySeeder as Condition_CategorySeeder;
 use Database\Seeders\CodeSystem\Condition\ClinicalStatusSeeder as Condition_ClinicalStatusSeeder;
+use Database\Seeders\CodeSystem\Condition\CodeChiefComplaint as Condition_CodeChiefComplaint;
 use Database\Seeders\CodeSystem\Condition\SeveritySeeder as Condition_SeveritySeeder;
 use Database\Seeders\CodeSystem\Condition\VerificationStatusSeeder as Condition_VerificationStatusSeeder;
 use Database\Seeders\CodeSystem\Encounter\ActCodeSeeder as Encounter_ActCodeSeeder;
@@ -157,6 +158,7 @@ class DatabaseSeeder extends Seeder
             Condition_CategorySeeder::class,
             Condition_VerificationStatusSeeder::class,
             Condition_SeveritySeeder::class,
+            Condition_CodeChiefComplaint::class,
 
             //Medication
             Medication_StatusSeeder::class,

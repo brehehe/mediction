@@ -3,6 +3,7 @@
 namespace App\Models\Patient\OneHealth;
 
 use App\Models\Company\Company;
+use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
@@ -161,5 +162,15 @@ class OneHealthPatient extends Model
     public function OHMedicationDispenses(): HasMany
     {
         return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_patient_id', 'id');
+    }
+
+    /**
+     * Get all of the OHConditions for the OneHealthPatient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHConditions(): HasMany
+    {
+        return $this->hasMany(OneHealthCondition::class, 'one_health_patient_id', 'id');
     }
 }
