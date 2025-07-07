@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('conditions', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->foreignUuid('transaction_condition_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('condition_id')->nullable();
             $table->foreignUuid('patient_id')->nullable();

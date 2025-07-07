@@ -63,6 +63,7 @@ use Database\Seeders\CodeSystem\MedicationRequest\OrderableDrugFormSeeder as Med
 use Database\Seeders\CodeSystem\MedicationRequest\PrioritySeeder as MedicationRequest_PrioritySeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\StatusSeeder as MedicationRequest_StatusSeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\ValueQuantitySeeder as MedicationRequest_ValueQuantitySeeder;
+use Database\Seeders\CodeSystem\Observation\StatusSeeder as Observation_StatusSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder as Patient_AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder as Patient_ContactPointSystem;
@@ -193,6 +194,9 @@ class DatabaseSeeder extends Seeder
             MedicationDispense_DaysSupplySeeder::class,
             MedicationDispense_DosagePeriodUnitSeeder::class,
             MedicationDispense_DosageDoseRateSeeder::class,
+
+            //Observation
+            Observation_StatusSeeder::class,
 
             // Company
             CompanySeeder::class,

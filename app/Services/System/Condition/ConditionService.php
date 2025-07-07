@@ -21,14 +21,15 @@ class ConditionService
                 'id' => $request?->id
             ],
             [
-                'company_id'      => $request?->company_id,
-                'patient_id'      => $request?->patient_id,
-                'encounter_id'    => $request?->encounter_id,
-                'clinical_status' => $request?->clinical_status,
-                'category'        => $request?->category,
-                'code'            => $request?->code,
-                'onset_date_time' => $request?->onset_date_time,
-                'notes'           => $request?->notes,
+                'transaction_condition_id' => $request?->transaction_condition_id,
+                'company_id'               => $request?->company_id,
+                'patient_id'               => $request?->patient_id,
+                'encounter_id'             => $request?->encounter_id,
+                'clinical_status'          => $request?->clinical_status,
+                'category'                 => $request?->category,
+                'code'                     => $request?->code,
+                'onset_date_time'          => $request?->onset_date_time,
+                'notes'                    => $request?->notes,
             ]
         );
 
