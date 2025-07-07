@@ -93,7 +93,7 @@
                         <label class="block text-sm font-medium text-gray-700">Subjective <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="subjective" placeholder="Keluhan utama dan riwayat penyakit sekarang"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('subjective')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -103,7 +103,7 @@
                         <label class="block text-sm font-medium text-gray-700">Objective <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="objective" placeholder="Tanda vital, pemeriksaan fisik"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('objective')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -113,7 +113,7 @@
                         <label class="block text-sm font-medium text-gray-700">Assessment <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="assessment" placeholder="Diagnosis kerja dan diagnosis banding"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('assessment')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -123,22 +123,22 @@
                         <label class="block text-sm font-medium text-gray-700">Plan <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="plan" placeholder="Rencana terapi, edukasi, dan tindak lanjut"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('plan')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <!-- Anjuran Kembali -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Anjuran Kembali Obat</label>
+                        <label class="block text-sm font-medium text-gray-700">Anjuran Kembali Ke Klinik</label>
                         <textarea wire:model.lazy="return_recommendation" placeholder="Anjuran Kembali ke Klinik"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                     </div>
                     <!-- Alergi -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Alergi Obat</label>
                         <textarea wire:model.lazy="allergy_name" placeholder="Alergi terhadap obat tertentu (jika ada)"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-20 auto-resize"></textarea>
                     </div>
                     <div class="md:col-span-2">
                         <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
@@ -1203,6 +1203,22 @@
                 before: null,
                 after: null
             };
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('textarea.auto-resize').forEach(function(textarea) {
+                textarea.style.overflow = 'hidden';
+                textarea.style.resize = 'none';
+
+                const resize = () => {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = textarea.scrollHeight + 'px';
+                };
+
+                textarea.addEventListener('input', resize);
+                resize(); // Initial call
+            });
         });
     </script>
 @endpush
