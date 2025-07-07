@@ -51,6 +51,7 @@ class AdminMasterProductDetailData extends Component
     public $numerator_code;
     public $numerator_value;
     public $denominator_code;
+    public $getProductType;
 
     public $productCategorys = [];
     public $productFactorys = [];
@@ -89,6 +90,7 @@ class AdminMasterProductDetailData extends Component
             $this->item_code = $product->item_code;
             $this->item_display = $product->item_display;
             $this->numerator_code = $product->numerator_code;
+            $this->updatedProductTypeId();
         }
 
         $this->productCategorys = $this->getProductCategorys();
@@ -137,6 +139,15 @@ class AdminMasterProductDetailData extends Component
         return AlertHelper::confirmSave('save', 'Apakah Anda Yakin menyimpan Data Ini?');
     }
 
+    public function updatedProductTypeId()
+    {
+        $productType = ProductType::find($this->product_type_id);
+        $this->getProductType = null;
+        if ($productType?->name == 'Obat') {
+            $this->getProductType = $productType->name;
+        }
+    }
+
     public function save()
     {
         $this->denominator_code = $this->unit_id ? Unit::find($this->unit_id)->code : null;
@@ -165,7 +176,7 @@ class AdminMasterProductDetailData extends Component
             'minimun_stock' => 'required|integer',
             'safety_stock' => 'required|integer',
             'maximum_stock' => 'required|integer',
-            'normal' => 'required|integer|min:0|max:100',
+            'normal' => 'nullable|integer|min:0|max:100',
             // 'recipe' => 'nullable|integer|min:0|max:100',
         ]);
 
@@ -202,7 +213,7 @@ class AdminMasterProductDetailData extends Component
                     'registration_path' => $this->registration_path ?? 'manual',
                     'is_narcotics' => $this->is_narcotics,
                     'is_non_stock' => $this->is_non_stock,
-                    'medicine_dosage' => $this->medicine_dosage,
+                    'medicine_dosage' => $this->medicine_dosage ?? 0,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
@@ -216,6 +227,7 @@ class AdminMasterProductDetailData extends Component
                     'numerator_value' => $this->numerator_value,
                     'denominator_code' => $this->denominator_code,
                     'denominator_value' => 1,
+                    'normal' => $this->normal ?? 0,
                 ]
             );
 
@@ -242,7 +254,9 @@ class AdminMasterProductDetailData extends Component
                 "medication_type_code" => "NC"
             ];
 
-            app(apiservice::class)->createMedictation($datas);
+            if ($getProductType) {
+                app(apiservice::class)->createMedictation($datas);
+            }
 
             Session::put('product_id', $product->id);
 

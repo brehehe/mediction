@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignUuid('account_payment_id')->nullable();
             $table->foreignUuid('account_debt_id')->nullable();
             $table->decimal('amount', 15, 2)->default(0);
+            $table->decimal('payment_real', 15, 2)->default(0);
             $table->decimal('total_loss_value', 15, 2)->default(0);
             $table->decimal('total_excess_value', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();

@@ -100,7 +100,7 @@ class AdminMasterAccountAccountIndex extends Component
 
     public function delete($id)
     {
-        $account = Account::findOrFail($id);
+        $account = Account::findOrFail($id[0]);
         if ($account->delete()) {
             AlertHelper::success('Akun berhasil dihapus.');
         } else {

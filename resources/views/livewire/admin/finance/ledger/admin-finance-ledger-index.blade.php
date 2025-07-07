@@ -27,6 +27,42 @@
             </div>
         </div>
     </div>
+    <div class="space-y-6 mb-6">
+        <!-- SECTION 1: Informasi Umum Produk -->
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
+                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
+                        class="mt-1 form-control" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
+                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal"
+                        class="mt-1 form-control" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Akun Biaya</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('account_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.lazy="account_id" id="account_id">
+                            <option value="">-- Pilih Akun Biaya --</option>
+                            @foreach ($accounts as $key_account => $account)
+                                <option value="{{ $key_account }}">{{ $account }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
         <div class="table-container">
             <table class="table">

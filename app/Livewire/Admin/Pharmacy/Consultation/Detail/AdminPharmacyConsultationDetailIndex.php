@@ -5,7 +5,13 @@ namespace App\Livewire\Admin\Pharmacy\Consultation\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Encounter\Encounter;
+use App\Models\HowToUse\HowToUse;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
+use App\Models\Medication\Medication;
 use App\Models\MedicineType\MedicineType;
+use App\Models\Patient\Patient;
+use App\Models\Practitiont\Practitioner;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
@@ -16,6 +22,7 @@ use App\Models\Transaction\TransactionRecipe;
 use App\Models\Transaction\TransactionRecipeReal;
 use App\Models\Transaction\TransactionRecipeRealDetail;
 use App\Models\User;
+use App\service\apiservice;
 use Auth;
 use Cache;
 use DB;
@@ -36,10 +43,12 @@ class AdminPharmacyConsultationDetailIndex extends Component
     public $transaction;
 
     // Array
-    public $recipes = [], $actions = [], $medicine_types = [], $supporting_products = [], $product_types = [], $medicines = [];
+    public $recipes = [], $actions = [], $medicine_types = [], $supporting_products = [], $product_types = [], $medicines = [], $how_to_uses = [], $master_medication_request_dosage_routes = [];
 
     // Variables
     public $transaction_detail_id, $type, $is_narcotic = false, $user_asign_narcotic_id = null, $product_id, $product_name, $username_or_email, $password, $barcode = false, $discount, $discount_type = 'percentage', $discount_value = 0, $is_admin_fee = false, $admin_fee = 0, $admin_fee_type = 'percentage', $admin_fee_value = 0, $is_outside_pharmacy = false;
+
+    public $transaction_recipe_id, $name_how_to_use, $description_how_to_use, $day_how_to_use, $time_how_to_use;
 
     public function mount()
     {
@@ -65,23 +74,33 @@ class AdminPharmacyConsultationDetailIndex extends Component
             ->toArray();
 
         $this->supporting_products = Product::where('company_id', Auth::user()->company_id)
-        ->whereHas('productType', function ($query) {
-            $query->where('name', 'Produk Pendukung'); // atau 'Supporting Product' sesuai isi database
-        })
-        ->whereHas('productPrice', function ($query) {
-            $query->where('price', '>', 0)
-            ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
-        })
-        ->whereHas('productStock', function ($query) {
-            $query->where('quantity', '>', 0)
-            ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-        })
-        ->select('id', 'name')
-        ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
-        ->orderBy('name', 'asc')
-        ->get()
-        ->toArray();
+            ->whereHas('productType', function ($query) {
+                $query->where('name', 'Produk Pendukung'); // atau 'Supporting Product' sesuai isi database
+            })
+            ->whereHas('productPrice', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
+            })
+            ->whereHas('productStock', function ($query) {
+                $query->where('quantity', '>', 0)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+            })
+            ->select('id', 'name')
+            ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
+            ->orderBy('name', 'asc')
+            ->get()
+            ->toArray();
 
+        $this->how_to_uses = HowToUse::select('id', 'name', 'description')
+            ->where('company_id', Auth::user()->company_id)
+            ->get()
+            ->pluck('name_display', 'id')
+            ->toArray();
+
+        $this->master_medication_request_dosage_routes = MasterMedicationRequestDosageRoute::select('code', 'display')
+            ->get()
+            ->pluck('code_display', 'code')
+            ->toArray();
         $this->getActions();
         $this->getRecipes();
         $this->getMedicines();
@@ -101,15 +120,17 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 'id' => $transactionDetail->id,
                 'medicine_type_id' => $transactionDetail->medicine_type_id,
                 'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
-                'is_single'=> $medicine_type ? $medicine_type->is_single : false,
+                'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe ?? null,
-                'price_service_one'=> number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
+                'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
-                'quantity'=> $transactionDetail->quantity,
+                'quantity' => $transactionDetail->quantity,
                 'price' => number_format($transactionDetail->price, 0, ',', '.'),
                 'sub_total_price' => number_format($transactionDetail->sub_total_price, 0, ',', '.'),
                 'description' => $transactionDetail->description,
+                'how_to_use_id' => $transactionDetail->how_to_use_id,
+                'route_coding_code' => $transactionDetail->route_coding_code,
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
@@ -117,7 +138,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
-                    'type'=>$detail->type,
+                    'type' => $detail->type,
                     'dosage_doctor' => $detail->dosage_doctor,
                     'doctor_dosage_gram' => $detail->doctor_dosage_gram,
                     'dosage_drug' => $detail->dosage_drug ?? $detail->product->medicine_dosage,
@@ -179,7 +200,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->updateTotal();
     }
 
-    public function updatedMedicines() {
+    public function updatedMedicines()
+    {
         $companyId = auth()->user()->company_id;
         $branchId = Branch::where('company_id', $companyId)->first()->id;
         foreach ($this->medicines as $key => $value) {
@@ -227,7 +249,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->getMedicines();
     }
 
-    public function updatedRecipes() {
+    public function updatedRecipes()
+    {
         foreach ($this->recipes as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
@@ -244,6 +267,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
             $transactionRecipe->price = Str::replace('.', '', $value['price']);
             $transactionRecipe->sub_total_price = Str::replace('.', '', $value['sub_total_price']);
             $transactionRecipe->description = $value['description'] ?? null;
+            $transactionRecipe->how_to_use_id = $value['how_to_use_id'] ?? null;
+            $transactionRecipe->route_coding_code = $value['route_coding_code'] ?? null;
             $transactionRecipe->save();
 
             if (!empty($value['details'])) {
@@ -270,7 +295,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->getRecipes();
     }
 
-    public function updateTransactionRecipe() {
+    public function updateTransactionRecipe()
+    {
         try {
             DB::beginTransaction();
 
@@ -385,7 +411,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
                                 'price' => $priceRecipe,
                                 'sub_total_price' => $priceRecipe * $quantityRecipe
                             ])->save();
-
                         } else {
                             // Partial / Gramasi handling
                             if ($detail->type == 'partial') {
@@ -394,7 +419,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                                 $detail->quantity_real = ($detail->dosage_drug && $detail->doctor_dosage_gram)
                                     ? $detail->doctor_dosage_gram / $detail->dosage_drug : 0;
-
                             } elseif ($detail->type == 'gramasi') {
                                 $detail->doctor_dosage_gram = ($detail->dosage_doctor)
                                     ? ($detail->dosage_doctor != 0 ? $detail->dosage_drug / $detail->dosage_doctor * $numeroRecipe : 0)
@@ -444,7 +468,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->dispatch('open-modal', ['id' => 'modalProduct']);
     }
 
-    public function choiceProduct($id) {
+    public function choiceProduct($id)
+    {
         if (!$this->transaction_detail_id) {
             $product = Product::find($id);
 
@@ -524,9 +549,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
             // Check stock
             if ($product->is_non_stock == false) {
                 $productStock = $product->productStock()
-                ->where('company_id', $companyId)
-                ->where('branch_id', $branchId)
-                ->first();
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->first();
 
                 if (!$productStock || $productStock->quantity <= 0) {
                     return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
@@ -569,11 +594,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.pharmacy.consultation.detail.admin-pharmacy-consultation-detail-index',[
+        return view('livewire.admin.pharmacy.consultation.detail.admin-pharmacy-consultation-detail-index', [
             'products' => $this->getProductRenders(),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 
     private function getProductRenders()
@@ -598,11 +623,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
             'company:id,name',
             'productStock' => function ($q) use ($branchId) {
                 $q->select('id', 'product_id', 'quantity')
-                ->where('branch_id', $branchId);
+                    ->where('branch_id', $branchId);
             },
             'productPrice' => function ($q) use ($branchId) {
                 $q->select('id', 'product_id', 'price', 'recipe')
-                ->where('branch_id', $branchId);
+                    ->where('branch_id', $branchId);
             }
         ]);
 
@@ -617,7 +642,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
     public function closeModalNarcotic()
     {
-        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name','search_sku','username_or_email', 'password');
+        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'search_sku', 'username_or_email', 'password');
         $this->dispatch('close-modal', ['id' => 'modalNarcotic']);
         if ($this->barcode) {
             $this->changeProduct();
@@ -728,11 +753,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
     {
         // Cari user berdasarkan email, username, atau phone (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->where(function ($query) use ($identifier) {
-                        $query->where('username', $identifier)
-                            ->orWhere('email', $identifier)
-                            ->orWhere('phone', $identifier);
-                    })->get();
+            ->where(function ($query) use ($identifier) {
+                $query->where('username', $identifier)
+                    ->orWhere('email', $identifier)
+                    ->orWhere('phone', $identifier);
+            })->get();
 
         // Filter users yang punya akses ke company ini dan is_head
         foreach ($users as $user) {
@@ -740,7 +765,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 // Determine which field matched
                 $method = $this->determineMatchedField($user, $identifier);
@@ -762,16 +788,17 @@ class AdminPharmacyConsultationDetailIndex extends Component
     {
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->whereJsonContains('alternative_contacts', function($contact) use ($identifier, $companyId) {
-                        return ($contact['value'] === $identifier && $contact['context'] == $companyId);
-                    })->get();
+            ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
+                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+            })->get();
 
         foreach ($users as $user) {
             if ($user->companyRoles()
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 // Get contact type from alternative contacts
                 $contacts = $user->alternative_contacts ?? [];
@@ -806,8 +833,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         // Find users with same email but may not have access to this company (hanya employee)
         $usersWithSameEmail = User::where('type_user', 'employee')
-                                ->where('email', $identifier)
-                                ->get();
+            ->where('email', $identifier)
+            ->get();
 
         foreach ($usersWithSameEmail as $user) {
             // Check if user has head role in this company
@@ -815,7 +842,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 return [
                     'user' => $user,
@@ -851,11 +879,13 @@ class AdminPharmacyConsultationDetailIndex extends Component
         });
     }
 
-    public function confirmDeleteMedicine($id) {
+    public function confirmDeleteMedicine($id)
+    {
         return AlertHelper::confirmDelete('deleteMedicine', 'Apakah Anda yakin ingin menghapus obat ini?', $id);
     }
 
-    public function deleteMedicine($id) {
+    public function deleteMedicine($id)
+    {
         $transactionDetail = TransactionDetail::find($id[0]);
 
         if (!$transactionDetail) {
@@ -878,7 +908,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
         if ($transaction) {
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction',['action','other'])->where('transaction_id', $this->transaction_id)
+            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
@@ -975,7 +1005,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
         }
     }
 
-    public function updatedIsOutsidePharmacy() {
+    public function updatedIsOutsidePharmacy()
+    {
         $transaction = Transaction::find($this->transaction_id);
         if ($transaction) {
             $transaction->is_outside_pharmacy = $this->is_outside_pharmacy;
@@ -986,20 +1017,24 @@ class AdminPharmacyConsultationDetailIndex extends Component
         }
     }
 
-    public function confirmSave() {
+    public function confirmSave()
+    {
         return AlertHelper::confirm('save', 'Apakah Anda yakin ingin menyimpan transaksi ini?');
     }
 
-    public function save() {
+    public function save()
+    {
         $transaction = Transaction::find($this->transaction_id);
         if (!$transaction) {
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
+        // $this->updateServiceTransactionRecipe($transaction);
+
         // Lakukan penyimpanan data transaksi
         $transaction->update([
-            'status'=>'process',
-            'pharmacy_id'=> auth()->user()->id,
+            'status' => 'process',
+            'pharmacy_id' => auth()->user()->id,
             'pharmacy_name' => auth()->user()->name,
         ]);
 
@@ -1009,5 +1044,139 @@ class AdminPharmacyConsultationDetailIndex extends Component
         ]);
 
         return redirect()->route('user.pharmacy.consultation');
+    }
+
+    private function updateServiceTransactionRecipe($transaction)
+    {
+        $transactionRecipes = TransactionRecipe::where('transaction_id', $transaction->id)->get();
+
+        $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+        $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+        $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+
+        foreach ($transactionRecipes as $transactionRecipe) {
+            $transactionDetails = $transactionRecipe->transactionDetail;
+
+            foreach ($transactionDetails as $index => $transactionDetail) {
+                $validity = $this->getValidatyRequest($transactionDetail, $transactionRecipe);
+                $medication = Medication::where('product_id', $transactionDetail->product_id)->first();
+
+                if (!$medication) {
+                    continue;
+                }
+
+                $data = [
+                    'id' => null,
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'company_id' => $transaction->company_id,
+                    'patient_id' => $patient->id ?? null,
+                    'encounter_id' => $encounter->id ?? null,
+                    'medication_id' => $medication->id ?? null,
+                    'requester_id' => $doctor->id ?? null,
+                    'status' => 'active',
+                    'intent' => 'order',
+                    'category' => 'outpatient',
+                    'priority' => 'routine',
+                    'course_of_therapy' => 'continuous',
+                    'dosage_instructions' => [
+                        [
+                            'sequence' => $index + 1,
+                            'text' => $transactionRecipe->howToUse->name ?? '',
+                            'additional_text' => $transactionRecipe->howToUse->description ?? '',
+                            'patient_instruction' => $transactionRecipe->description ?? '',
+                            'timing_repeat_frequency' => $transactionRecipe->howToUse->time ?? 1,
+                            'timing_repeat_period' => $transactionRecipe->howToUse->day ?? 1,
+                            'timing_repeat_period_unit' => 'd',
+                            'route_coding_code' => $transactionRecipe->route_coding_code ?? null,
+                            'dose_rate_type_coding_code' => 'ordered',
+                            'dose_rate_quantity_value' => $transactionDetail->quantity ?? 0,
+                            'dose_rate_quantity_code' => $transactionDetail->product->denominator_code ?? null,
+                        ]
+                    ],
+                    'dispense_request' => [
+                        'interval_value' => 1,
+                        'interval_code' => 'd',
+                        'validity_start' => $validity['validity_start'] ?? null,
+                        'validity_end' => $validity['validity_end'] ?? null,
+                        'number_repeat' => 0,
+                        'quantity_value' => $transactionDetail->quantity ?? 0,
+                        'quantity_code' => $transactionDetail->product->denominator_code ?? null,
+                        'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
+                        'expect_code' => 'd',
+                    ]
+                ];
+
+                app(apiservice::class)->createMedicationRequest($data);
+            }
+        }
+    }
+
+
+    private function getValidatyRequest($transactionDetail, $transactionRecipe): array
+    {
+        $total_obat = $transactionDetail->quantity ?? 0;
+        $frekuensi_per_hari = $transactionRecipe->howToUse->time ?? 1;
+        $interval_hari = $transactionRecipe->howToUse->day ?? 1;
+        $tanggal_mulai = $transactionDetail->created_at?->format('Y-m-d') ?? now()->format('Y-m-d');
+
+        $tanggal_mulai_obj = new \DateTime($tanggal_mulai);
+
+        if ($interval_hari == 1) {
+            // Harian
+            $jumlah_hari = ceil($total_obat / $frekuensi_per_hari);
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify('+' . ($jumlah_hari - 1) . ' days');
+        } else {
+            // Interval hari
+            $jumlah_hari = ($total_obat - 1) * $interval_hari;
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify("+$jumlah_hari days");
+        }
+
+        return [
+            'validity_start' => $tanggal_mulai_obj->format('Y-m-d'),
+            'validity_end' => $tanggal_habis->format('Y-m-d'),
+            'expect_value' => $jumlah_hari,
+        ];
+    }
+
+    public function openModalHowToUse($transactionRecipeId)
+    {
+        $this->transaction_recipe_id = $transactionRecipeId;
+        $this->dispatch('open-modal', ['id' => 'modalHowToUse']);
+    }
+
+    public function closeModalHowToUse()
+    {
+        $this->reset(['transaction_recipe_id', 'name_how_to_use', 'description_how_to_use', 'day_how_to_use', 'time_how_to_use']);
+        $this->dispatch('close-modal', ['id' => 'modalHowToUse']);
+    }
+
+    public function saveHowToUse()
+    {
+        $this->validate([
+            'name_how_to_use' => 'required|string|max:255',
+            'description_how_to_use' => 'required|string|max:500',
+            'day_how_to_use' => 'required|integer|min:1|max:30',
+            'time_how_to_use' => 'required|integer|min:1|max:24',
+        ]);
+
+        $transactionRecipe = TransactionRecipe::find($this->transaction_recipe_id);
+        if (!$transactionRecipe) {
+            return AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+        }
+
+        $transactionRecipe->how_to_use_id = HowToUse::create([
+            'name' => $this->name_how_to_use,
+            'description' => $this->description_how_to_use,
+            'day' => $this->day_how_to_use,
+            'time' => $this->time_how_to_use,
+        ])->id;
+
+        $transactionRecipe->save();
+
+        $this->closeModalHowToUse();
+        $this->detailMedicine();
+        return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
     }
 }

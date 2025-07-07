@@ -97,6 +97,30 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Satuan Terkecil <span
+                            class="text-red-600">*</span></label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('denominator_code', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="denominator_code" id="denominator_code">
+                            <option value="">-- Pilih Satuan Terkecil --</option>
+                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
+                                <option value="{{ $key_master_medication_form }}">
+                                    {{ $master_medication_form }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('denominator_code')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span

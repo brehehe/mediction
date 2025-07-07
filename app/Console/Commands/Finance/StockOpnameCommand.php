@@ -80,7 +80,6 @@ class StockOpnameCommand extends Command
                     'stock_opname_id' => $stockOpname->id,
                     'company_id' => $company->id,
                     'type' => 'stock-opname',
-                    'code' => 'SOPNAME' . date('ymd') . str_pad(Finance::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                     'date' => Carbon::now(),
                     'description' => 'Stock opname processing for company name: ' . $company->name . ' and Stock Opname Code: ' . $stockOpname->code . ' with total loss value: ' . $stockOpname->total_loss_value . ' and total excess value: ' . $stockOpname->total_excess_value,
                     'total_loss_value' => $stockOpname->total_loss_value,
@@ -94,7 +93,6 @@ class StockOpnameCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'code' => 'JOURNAL' . date('ymd') . str_pad(Journal::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'description' => 'Jurnal for Stock Opname Processing for company name: ' . $company->name . ' - Stock Opname Code: ' . $stockOpname->code . ' - Finance Code: ' . $finance->code,
                     ]
                 );
@@ -122,7 +120,6 @@ class StockOpnameCommand extends Command
                             'journal_id' => $journal->id,
                             'finance_payment_id' => $financePaymentFirst->id,
                             'account_id' => $accountDebtFirst->id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                             'type' => 'debit', // Assuming this is a debit transaction
                         ]
                     );
@@ -163,7 +160,6 @@ class StockOpnameCommand extends Command
                             'journal_id' => $journal->id,
                             'finance_payment_id' => $financePaymentSecond->id,
                             'account_id' => $accountDebtSecond->id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                             'type' => 'credit', // Assuming this is a credit transaction
                         ]
                     );
@@ -210,7 +206,6 @@ class StockOpnameCommand extends Command
                                 'journal_id' => $journal->id,
                                 'finance_item_id' => $financeItem->id,
                                 'account_id' => $accountPersediaan->id,
-                                'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                                 'type' => 'credit', // Assuming this is a credit transaction
                             ]
                         );
@@ -241,7 +236,6 @@ class StockOpnameCommand extends Command
                                 'journal_id' => $journal->id,
                                 'finance_item_id' => $financeItem->id,
                                 'account_id' => $accountDebtSecond->id,
-                                'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                                 'type' => 'debit', // Assuming this is a debit transaction
                             ]
                         );

@@ -181,7 +181,6 @@ class MedicationRequestService
         );
 
         return $OHmedication_req;
-
     }
 
     private function getRequester($requestable_type, $requestable_id)

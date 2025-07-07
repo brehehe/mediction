@@ -31,6 +31,8 @@ return new class extends Migration
             $table->decimal('discount', 15, 2)->default(0);
             $table->decimal('sub_total', 15, 2)->default(0);
             $table->decimal('sub_total_hpp', 15, 2)->default(0);
+            $table->decimal('sub_total_ppn', 15, 2)->default(0);
+            $table->decimal('sub_total_dpp', 15, 2)->default(0);
             $table->decimal('loss_value', 15, 2)->default(0);
             $table->decimal('excess_value', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();

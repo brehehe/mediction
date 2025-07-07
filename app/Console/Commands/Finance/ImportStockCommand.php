@@ -59,7 +59,6 @@ class ImportStockCommand extends Command
                 }
 
                 $finance = Finance::create([
-                    'code' => 'ISTOCK' . date('ymd') . str_pad(Finance::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                     'company_id' => $company->id,
                     'type' => 'import-stock',
                     'grand_total' => $total,
@@ -86,7 +85,6 @@ class ImportStockCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'code' => 'Journal' . date('ymd') . str_pad(Journal::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'description' => 'Jurnal for Import Stok Produk Processing for company name: ' . $company->name . ' - Finance Code: ' . $finance->code,
                     ]
                 );
@@ -98,7 +96,6 @@ class ImportStockCommand extends Command
                         'journal_id' => $journal->id,
                         'finance_payment_id' => $financePayment->id,
                         'account_id' => $account_debt->id,
-                        'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         'type' => 'credit', // Assuming this is a credit transaction
                     ]
                 );
@@ -142,7 +139,6 @@ class ImportStockCommand extends Command
                             'journal_id' => $journal->id,
                             'finance_item_id' => $financeItem->id,
                             'account_id' => $account_debt->id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                             'type' => 'debit', // Assuming this is a debit transaction
                         ]
                     );

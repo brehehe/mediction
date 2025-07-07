@@ -19,6 +19,7 @@ return new class extends Migration
             $table->longText('objective')->nullable();
             $table->longText('assessment')->nullable();
             $table->longText('plan')->nullable();
+            $table->longText('return_recommendation')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

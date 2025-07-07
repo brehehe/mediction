@@ -4,6 +4,8 @@ namespace App\Models\Finance;
 
 use App\Models\Account\Account;
 use App\Models\Company\Company;
+use App\Models\PaymentMethod\PaymentMethod;
+use App\Models\Transaction\TransactionPayment;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -32,6 +34,16 @@ class FinancePayment extends Model
     public function accountDebt()
     {
         return $this->belongsTo(Account::class, 'account_debt_id');
+    }
+
+    public function transactionPayment()
+    {
+        return $this->belongsTo(TransactionPayment::class, 'transaction_payment_id');
+    }
+
+    public function paymentMethod()
+    {
+        return $this->belongsTo(PaymentMethod::class, 'payment_method_id');
     }
 
     protected static function boot()

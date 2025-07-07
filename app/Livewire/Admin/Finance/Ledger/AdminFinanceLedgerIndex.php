@@ -29,6 +29,9 @@ class AdminFinanceLedgerIndex extends Component
             ->get()
             ->pluck('name', 'id')
             ->toArray();
+
+        $this->start_date = now()->startOfMonth()->toDateString();
+        $this->end_date = now()->endOfMonth()->toDateString();
     }
 
     public function hydrate()

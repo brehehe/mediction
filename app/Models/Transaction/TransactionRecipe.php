@@ -3,6 +3,8 @@
 namespace App\Models\Transaction;
 
 use App\Models\Company\Company;
+use App\Models\HowToUse\HowToUse;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Product\Product;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -20,6 +22,11 @@ class TransactionRecipe extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
+    public function howToUse()
+    {
+        return $this->belongsTo(HowToUse::class, 'how_to_use_id');
+    }
+
     public function transactionDetail()
     {
         return $this->hasMany(TransactionDetail::class, 'transaction_recipe_id')->orderBy('order', 'asc');
@@ -35,8 +42,14 @@ class TransactionRecipe extends Model
         return $this->belongsTo(MedicineType::class, 'medicine_type_id');
     }
 
-    public function transaction() {
+    public function transaction()
+    {
         return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
+    public function routeCodingCode()
+    {
+        return $this->belongsTo(MasterMedicationRequestDosageRoute::class, 'route_coding_code', 'code');
     }
 
     protected static function boot()

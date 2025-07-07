@@ -66,6 +66,7 @@ return new class extends Migration
             $table->enum('pharmacy', ['yes', 'no'])->default('no');
             $table->enum('type', ['non-resep', 'resep', 'konsultasi'])->default('non-resep');
             $table->boolean('is_outside_pharmacy')->default(false);
+            $table->date('date_prepare')->nullable();
             $table->longText('note')->nullable();
             $table->boolean('is_process_finance')->default(false);
             $table->bigInteger('order')->default(0);

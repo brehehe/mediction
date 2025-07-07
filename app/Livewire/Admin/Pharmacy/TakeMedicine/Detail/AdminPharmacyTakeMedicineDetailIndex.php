@@ -5,6 +5,9 @@ namespace App\Livewire\Admin\Pharmacy\TakeMedicine\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Encounter\Encounter;
+use App\Models\Location\Location;
+use App\Models\Medication\Medication;
+use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
@@ -16,6 +19,7 @@ use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
+use App\service\apiservice;
 use App\Services\Product\ProductService;
 use Auth;
 use Cache;
@@ -185,25 +189,27 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             }
 
             if ($transaction->consultation == 'yes') {
-                $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+                // $encounter = Encounter::where('transaction_id', $transaction->id)->first();
 
-                $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
-                $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+                // $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+                // $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
-                $data = [
-                    'id' => $encounter->id ?? null,
-                    'transaction_id' => $transaction->id,
-                    'company_id' => $transaction->company_id,
-                    'location_id' => $transaction->location_id,
-                    'patient_id' => $patient->id ?? null,
-                    'practitioner_id' => $doctor->id ?? null,
-                    'type' => 'outpatient',
-                    'status' => 'completed',
-                    'class_code' => 'AMB'
-                ];
+                // $data = [
+                //     'id' => $encounter->id ?? null,
+                //     'transaction_id' => $transaction->id,
+                //     'company_id' => $transaction->company_id,
+                //     'location_id' => $transaction->location_id,
+                //     'patient_id' => $patient->id ?? null,
+                //     'practitioner_id' => $doctor->id ?? null,
+                //     'type' => 'outpatient',
+                //     'status' => 'finished',
+                //     'class_code' => 'AMB'
+                // ];
 
-                app(apiservice::class)->createTransaction($data);
+                // app(apiservice::class)->createTransaction($data);
+                $this->updateServiceTransactionRecipe($transaction);
             }
+
 
             $transaction->update([
                 'status' => 'completed',
@@ -216,12 +222,12 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             return AlertHelper::error('Error', 'Gagal menyimpan pengambilan obat. Silakan coba lagi.');
         }
 
-        session()->flash('saved', [
-            'title' => 'Berhasil',
-            'text' => 'Pengambilan obat berhasil disimpan.',
-        ]);
+        // session()->flash('saved', [
+        //     'title' => 'Berhasil',
+        //     'text' => 'Pengambilan obat berhasil disimpan.',
+        // ]);
 
-        return redirect()->route('user.pharmacy.take-medicine');
+        // return redirect()->route('user.pharmacy.take-medicine');
     }
 
     private function processRecipeLevel($transaction, $data, $productService, $companyId, $branchId)
@@ -319,7 +325,6 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         $margin = max(min($margin, 100), -100);
         $margin = round($margin);
 
-
         TransactionProduct::create([
             'transaction_id' => $transaction->id,
             'user_id' => $transaction->patient_id, // Menyimpan user_id dari transaksi
@@ -342,5 +347,96 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         return view('livewire.admin.pharmacy.take-medicine.detail.admin-pharmacy-take-medicine-detail-index')
             ->extends('layout.app')
             ->section('content');
+    }
+
+    private function updateServiceTransactionRecipe($transaction)
+    {
+        $transactionRecipes = TransactionRecipe::where('transaction_id', $transaction->id)->get();
+
+        $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+        $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+        $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+        $location = Location::where('name', 'Instalasi Farmasi')
+            ->where('company_id', $transaction->company_id)
+            ->first();
+
+        foreach ($transactionRecipes as $transactionRecipe) {
+            $transactionDetails = $transactionRecipe->transactionDetail;
+
+            foreach ($transactionDetails as $index => $transactionDetail) {
+                $validity = $this->getValidatyRequest($transactionDetail, $transactionRecipe);
+                $medication = Medication::where('product_id', $transactionDetail->product_id)->first();
+
+                $medicationRequest = MedicationRequest::where('transaction_detail_id', $transactionDetail->id)->first();
+
+                if (!$medication || !$medicationRequest) {
+                    continue;
+                }
+
+                $data = [
+                    'id' => null,
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'company_id' => $transaction->company_id,
+                    'location_id' => $location->id ?? null,
+                    'practitioner_id' => $doctor->id ?? null,
+                    'patient_id' => $patient->id ?? null,
+                    'encounter_id' => $encounter->id ?? null,
+                    'medication_id' => $medication->id ?? null,
+                    'medication_request_id' => $medicationRequest->id ?? null,
+                    'performer_id' => $transaction->company_id,
+                    'status' => 'completed',
+                    'category' => 'outpatient',
+                    'quantity_value' => $transactionDetail->quantity ?? 0,
+                    'quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
+                    'day_value' => (int) ($validity['expect_value'] ?? 0),
+                    'day_code' => 'd',
+                    'when_prepare' => $transaction->date_prepare ?? now()->format('Y-m-d'),
+                    'when_hand_over' => now()->format('Y-m-d'),
+                    'dosage_instructions' => [
+                        [
+                            'sequence' => $index + 1,
+                            'text' => $transactionRecipe->howToUse->name ?? '',
+                            'timing_repeat_frequency' => $transactionRecipe->howToUse->time ?? 1,
+                            'timing_repeat_period' => $transactionRecipe->howToUse->day ?? 1,
+                            'timing_repeat_period_unit' => 'd',
+                            'route_coding_code' => $transactionRecipe->route_coding_code ?? null,
+                            'dose_rate_type_coding_code' => 'ordered',
+                            'dose_rate_quantity_value' => $transactionDetail->quantity ?? 0,
+                            'dose_rate_quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
+                        ]
+                    ]
+                ];
+
+                app(apiservice::class)->createMedicationDispense($data);
+            }
+        }
+    }
+
+    private function getValidatyRequest($transactionDetail, $transactionRecipe): array
+    {
+        $total_obat = $transactionDetail->quantity ?? 0;
+        $frekuensi_per_hari = $transactionRecipe->howToUse->time ?? 1;
+        $interval_hari = $transactionRecipe->howToUse->day ?? 1;
+        $tanggal_mulai = $transactionDetail->created_at?->format('Y-m-d') ?? now()->format('Y-m-d');
+
+        $tanggal_mulai_obj = new \DateTime($tanggal_mulai);
+
+        if ($interval_hari == 1) {
+            // Harian
+            $jumlah_hari = ceil($total_obat / $frekuensi_per_hari);
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify('+' . ($jumlah_hari - 1) . ' days');
+        } else {
+            // Interval hari
+            $jumlah_hari = ($total_obat - 1) * $interval_hari;
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify("+$jumlah_hari days");
+        }
+
+        return [
+            'validity_start' => $tanggal_mulai_obj->format('Y-m-d'),
+            'validity_end' => $tanggal_habis->format('Y-m-d'),
+            'expect_value' => $jumlah_hari,
+        ];
     }
 }

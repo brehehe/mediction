@@ -97,17 +97,14 @@ class AdminFinancePurchaseDetailIndex extends Component
                         'account_payment_id' => $this->account_id,
                     ]);
 
-                    $journalItem = JournalItem::updateOrCreate(
+                    $journalItem = JournalItem::create(
                         [
                             'finance_id' => $finance->id,
                             'company_id' => $company->id,
                             'journal_id' => $journal->id,
                             'finance_payment_id' => $financePayment->id,
                             'type' => 'debit', // Assuming this is a debit transaction
-                        ],
-                        [
                             'account_id' => $financePayment->account_debt_id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         ]
                     );
 
@@ -124,17 +121,14 @@ class AdminFinancePurchaseDetailIndex extends Component
                         $journalItem
                     );
 
-                    $journalItemCredit = JournalItem::updateOrCreate(
+                    $journalItemCredit = JournalItem::create(
                         [
                             'finance_id' => $finance->id,
                             'company_id' => $company->id,
                             'journal_id' => $journal->id,
                             'finance_payment_id' => $financePayment->id,
                             'type' => 'credit', // Assuming this is a credit transaction
-                        ],
-                        [
                             'account_id' => $financePayment->account_payment_id,
-                            'code' => 'FIN' . date('ymd') . str_pad(JournalItem::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                         ]
                     );
 

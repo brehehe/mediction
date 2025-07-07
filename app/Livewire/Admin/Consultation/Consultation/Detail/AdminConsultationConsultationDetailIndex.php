@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Consultation\Consultation\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Encounter\Encounter;
+use App\Models\HowToUse\HowToUse;
 use App\Models\Icd\Icd10;
 use App\Models\Icd\Icd9;
 use App\Models\Location\Location;
@@ -16,6 +17,8 @@ use App\Models\Master\CodeSystem\Consultation\MasterConsultationConditionVerStat
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationSnomedCT;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationTerminology;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
+use App\Models\Medication\Medication;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\Patient;
 use App\Models\Poly\Poly;
@@ -47,6 +50,7 @@ use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
+use Database\Seeders\Consultation\MasterConsultationConditionVerStatusSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +83,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $plan,
         $allergy_name,
         $type,
+        $return_recommendation,
         $transaction_nurses = [],
         $transaction_icd9s = [];
 
@@ -126,6 +131,11 @@ class AdminConsultationConsultationDetailIndex extends Component
         $doctors = [],
         $product_types = [];
 
+    // Aturan Pakai
+    public $name_how_to_use,
+        $description_how_to_use,
+        $day_how_to_use,
+        $time_how_to_use;
 
     public function mount()
     {
@@ -263,7 +273,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             } elseif ($tab == 'rujukan') {
                 $this->detailReference();
             } else {
-                $this->reset(['transaction_actions', 'subjective', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s']);
+                $this->reset(['transaction_actions', 'subjective', 'return_recommendation', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s']);
             }
         } else {
             $this->tab = 'diagnosa';
@@ -407,7 +417,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function updated($propertyName)
     {
-        if ($propertyName === 'subjective' || $propertyName === 'objective' || $propertyName === 'assessment' || $propertyName === 'plan') {
+        if ($propertyName === 'subjective' || $propertyName === 'objective' || $propertyName === 'assessment' || $propertyName === 'plan' || $propertyName === 'return_recommendation') {
             TransactionDiagnosis::updateOrCreate(
                 [
                     'transaction_id' => $this->transaction_id,
@@ -418,6 +428,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'objective' => empty($this->objective) ? null : $this->objective,
                     'assessment' => empty($this->assessment) ? null : $this->assessment,
                     'plan' => empty($this->plan) ? null : $this->plan,
+                    'return_recommendation' => empty($this->return_recommendation) ? null : $this->return_recommendation,
                 ],
             );
         } elseif ($propertyName === 'date' || $propertyName === 'description_control' || $propertyName === 'doctor_id' || $propertyName === 'location_id') {
@@ -737,11 +748,13 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->objective = $transaction->objective;
             $this->assessment = $transaction->assessment;
             $this->plan = $transaction->plan;
+            $this->return_recommendation = $transaction->return_recommendation;
         } else {
             $this->subjective = '';
             $this->objective = '';
             $this->assessment = '';
             $this->plan = '';
+            $this->return_recommendation = '';
         }
 
         $allergyMedicine = AllergyMedicine::where('user_id', $this->transaction->patient_id)
@@ -945,6 +958,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'price' => number_format($transactionDetail->price, 0, ',', '.'),
                 'sub_total_price' => number_format($transactionDetail->sub_total_price, 0, ',', '.'),
                 'description' => $transactionDetail->description,
+                'how_to_use_id' => $transactionDetail->how_to_use_id,
+                'route_coding_code' => $transactionDetail->route_coding_code,
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
@@ -955,7 +970,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'type' => $detail->type,
                     'dosage_doctor' => $detail->dosage_doctor,
                     'doctor_dosage_gram' => $detail->doctor_dosage_gram,
-                    'dosage_drug' => $detail->dosage_drug ?? $detail->product->medicine_dosage,
+                    'dosage_drug' => $detail->product->medicine_dosage,
                     'quantity_real' => $detail->quantity_real,
                     'quantity' => $detail->quantity,
                     'price' => $detail->price,
@@ -1022,6 +1037,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             $transactionRecipe->price = Str::replace('.', '', $value['price']);
             $transactionRecipe->sub_total_price = Str::replace('.', '', $value['sub_total_price']);
             $transactionRecipe->description = $value['description'] ?? null;
+            $transactionRecipe->how_to_use_id = $value['how_to_use_id'] ?? null;
+            $transactionRecipe->route_coding_code = $value['route_coding_code'] ?? null;
             $transactionRecipe->save();
 
             if (!empty($value['details'])) {
@@ -1234,6 +1251,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             'master_consultation_terminologies' => $this->MasterConsultationTerminology(),
             'medicines' => $this->getMedicines(),
             'nurses' => $this->getNurses(),
+            'master_medication_request_dosage_routes' => $this->masterMedicationRequestDosageRoute(),
+            'how_to_uses' => $this->howToUses(),
         ])
             ->extends('layout.app')
             ->section('content');
@@ -1257,6 +1276,16 @@ class AdminConsultationConsultationDetailIndex extends Component
     private function MasterConsultationSeverity()
     {
         return $this->tab == 'diagnosa' ? MasterConditionSeverity::select('code', 'display')->get() : [];
+    }
+
+    private function masterMedicationRequestDosageRoute()
+    {
+        return $this->tab == 'resep' ? MasterMedicationRequestDosageRoute::select('code', 'display')->get()->pluck('code_display', 'code')->toArray() : [];
+    }
+
+    private function howToUses()
+    {
+        return $this->tab == 'resep' ? HowToUse::select('id', 'name', 'description', 'day', 'time')->get()->pluck('name_display', 'id')->toArray() : [];
     }
 
     private function MasterConsultationVerificationStatus()
@@ -1572,6 +1601,22 @@ class AdminConsultationConsultationDetailIndex extends Component
                 return AlertHelper::error('Gagal', "Produk pendukung /R {$index} belum dipilih.");
             }
 
+            if (!$recipe->how_to_use_id && !$recipe->route_coding_code && !$recipe->description) {
+                return AlertHelper::error('Gagal', "Cara penggunaan & rute pemberian & Deskripsi Aturan Pakai /R {$index} belum diisi.");
+            }
+
+            if ($recipe->how_to_use_id && !HowToUse::find($recipe->how_to_use_id)) {
+                return AlertHelper::error('Gagal', "Cara penggunaan /R {$index} tidak ditemukan.");
+            }
+
+            if ($recipe->route_coding_code && !MasterMedicationRequestDosageRoute::where('code', $recipe->route_coding_code)->exists()) {
+                return AlertHelper::error('Gagal', "Rute pemberian /R {$index} tidak ditemukan.");
+            }
+
+            if (!$recipe->description) {
+                return AlertHelper::error('Gagal', "Deskripsi resep /R {$index} belum diisi.");
+            }
+
             if ($recipe->transactionDetail->isEmpty()) {
                 return AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
             }
@@ -1629,11 +1674,6 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         app(apiservice::class)->createConditionPrimary($data);
 
-
-        sleep(2);
-
-        // return;
-
         $data = [];
 
         try {
@@ -1690,7 +1730,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
-                'status' => 'discharged',
+                'status' => 'in-progress',
                 'class_code' => 'AMB'
             ];
 
@@ -1706,6 +1746,9 @@ class AdminConsultationConsultationDetailIndex extends Component
                 //     'url' => route('user.sale.pos'),
                 // ]);
             } else {
+
+                $this->updateServiceTransactionRecipe($transaction);
+
                 $transaction->update(['status' => 'pharmacy']);
                 // Notification::create([
                 //     'user_id' => $transaction->patient_id,
@@ -1780,6 +1823,46 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
     }
 
+    public function openModalHowToUse($transactionRecipeId)
+    {
+        $this->transaction_recipe_id = $transactionRecipeId;
+        $this->dispatch('open-modal', ['id' => 'modalHowToUse']);
+    }
+
+    public function closeModalHowToUse()
+    {
+        $this->reset(['transaction_recipe_id', 'name_how_to_use', 'description_how_to_use', 'day_how_to_use', 'time_how_to_use']);
+        $this->dispatch('close-modal', ['id' => 'modalHowToUse']);
+    }
+
+    public function saveHowToUse()
+    {
+        $this->validate([
+            'name_how_to_use' => 'required|string|max:255',
+            'description_how_to_use' => 'required|string|max:500',
+            'day_how_to_use' => 'required|integer|min:1|max:30',
+            'time_how_to_use' => 'required|integer|min:1|max:24',
+        ]);
+
+        $transactionRecipe = TransactionRecipe::find($this->transaction_recipe_id);
+        if (!$transactionRecipe) {
+            return AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+        }
+
+        $transactionRecipe->how_to_use_id = HowToUse::create([
+            'name' => $this->name_how_to_use,
+            'description' => $this->description_how_to_use,
+            'day' => $this->day_how_to_use,
+            'time' => $this->time_how_to_use,
+        ])->id;
+
+        $transactionRecipe->save();
+
+        $this->closeModalHowToUse();
+        $this->detailMedicine();
+        return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+    }
+
     private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)
     {
         $profit = ($sellingPrice - $hppPrice) * $quantity;
@@ -1809,5 +1892,99 @@ class AdminConsultationConsultationDetailIndex extends Component
             'profit' => $profit,
             'margin' => $margin, // Sekarang integer
         ]);
+    }
+
+    private function updateServiceTransactionRecipe($transaction)
+    {
+        $transactionRecipes = TransactionRecipe::where('transaction_id', $transaction->id)->get();
+
+        $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+        $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+        $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+
+        foreach ($transactionRecipes as $transactionRecipe) {
+            $transactionDetails = $transactionRecipe->transactionDetail;
+
+            foreach ($transactionDetails as $index => $transactionDetail) {
+                $validity = $this->getValidatyRequest($transactionDetail, $transactionRecipe);
+                $medication = Medication::where('product_id', $transactionDetail->product_id)->first();
+
+                if (!$medication) {
+                    continue;
+                }
+
+                $data = [
+                    'id' => null,
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'company_id' => $transaction->company_id,
+                    'patient_id' => $patient->id ?? null,
+                    'encounter_id' => $encounter->id ?? null,
+                    'medication_id' => $medication->id ?? null,
+                    'requester_id' => $doctor->id ?? null,
+                    'status' => 'active',
+                    'intent' => 'order',
+                    'category' => 'outpatient',
+                    'priority' => 'routine',
+                    'course_of_therapy' => 'continuous',
+                    'dosage_instructions' => [
+                        [
+                            'sequence' => $index + 1,
+                            'text' => $transactionRecipe->howToUse->name ?? '',
+                            'additional_text' => $transactionRecipe->howToUse->description ?? '',
+                            'patient_instruction' => $transactionRecipe->description ?? '',
+                            'timing_repeat_frequency' => $transactionRecipe->howToUse->time ?? 1,
+                            'timing_repeat_period' => $transactionRecipe->howToUse->day ?? 1,
+                            'timing_repeat_period_unit' => 'd',
+                            'route_coding_code' => $transactionRecipe->route_coding_code ?? null,
+                            'dose_rate_type_coding_code' => 'ordered',
+                            'dose_rate_quantity_value' => $transactionDetail->quantity ?? 0,
+                            'dose_rate_quantity_code' => $transactionDetail->product->denominator_code ?? null,
+                        ]
+                    ],
+                    'dispense_request' => [
+                        'interval_value' => 1,
+                        'interval_code' => 'd',
+                        'validity_start' => $validity['validity_start'] ?? null,
+                        'validity_end' => $validity['validity_end'] ?? null,
+                        'number_repeat' => 0,
+                        'quantity_value' => $transactionDetail->quantity ?? 0,
+                        'quantity_code' => trim($transactionDetail->product->denominator_code ?? null),
+                        'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
+                        'expect_code' => 'd',
+                    ]
+                ];
+
+                app(apiservice::class)->createMedicationRequest($data);
+            }
+        }
+    }
+
+
+    private function getValidatyRequest($transactionDetail, $transactionRecipe): array
+    {
+        $total_obat = $transactionDetail->quantity ?? 0;
+        $frekuensi_per_hari = $transactionRecipe->howToUse->time ?? 1;
+        $interval_hari = $transactionRecipe->howToUse->day ?? 1;
+        $tanggal_mulai = $transactionDetail->created_at?->format('Y-m-d') ?? now()->format('Y-m-d');
+
+        $tanggal_mulai_obj = new \DateTime($tanggal_mulai);
+
+        if ($interval_hari == 1) {
+            // Harian
+            $jumlah_hari = ceil($total_obat / $frekuensi_per_hari);
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify('+' . ($jumlah_hari - 1) . ' days');
+        } else {
+            // Interval hari
+            $jumlah_hari = ($total_obat - 1) * $interval_hari;
+            $tanggal_habis = clone $tanggal_mulai_obj;
+            $tanggal_habis->modify("+$jumlah_hari days");
+        }
+
+        return [
+            'validity_start' => $tanggal_mulai_obj->format('Y-m-d'),
+            'validity_end' => $tanggal_habis->format('Y-m-d'),
+            'expect_value' => $jumlah_hari,
+        ];
     }
 }

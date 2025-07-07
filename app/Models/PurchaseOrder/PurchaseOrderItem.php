@@ -15,15 +15,18 @@ class PurchaseOrderItem extends Model
 
     protected $guarded = ['id'];
 
-    public function purchaseOrder() {
+    public function purchaseOrder()
+    {
         return $this->belongsTo(PurchaseOrder::class);
     }
 
-    public function product() {
+    public function product()
+    {
         return $this->belongsTo(Product::class);
     }
 
-    public function productUnit() {
+    public function productUnit()
+    {
         return $this->belongsTo(ProductUnit::class);
     }
 
@@ -35,5 +38,25 @@ class PurchaseOrderItem extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        if ($search) {
+            $query->where('purchase_order_id', 'ilike', '%' . $search . '%')
+                ->orWhere('product_id', 'ilike', '%' . $search . '%')
+                ->orWhere('quantity', 'ilike', '%' . $search . '%')
+                ->orWhere('price', 'ilike', '%' . $search . '%')
+                ->orWhere('hna', 'ilike', '%' . $search . '%')
+                ->orWhere('ppn', 'ilike', '%' . $search . '%')
+                ->orWhere('hna_ppn', 'ilike', '%' . $search . '%')
+                ->orWhere('sub_total', 'ilike', '%' . $search . '%')
+                ->orWhereHas('product', function ($query) use ($search) {
+                    $query->where('name', 'ilike', '%' . $search . '%');
+                })
+                ->orWhereHas('productUnit', function ($query) use ($search) {
+                    $query->where('name', 'ilike', '%' . $search . '%');
+                });
+        }
     }
 }

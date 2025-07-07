@@ -11,7 +11,7 @@ use Auth;
  */
 class FinanceAccountTransactionService
 {
-    public function AccountTransactionDebit($finance, $financeItemId, $financePaymentId, $companyId, $accountId, $description, $amount, $date, $journal, $journalItem)
+    public function AccountTransactionDebit($finance, $financeItemId, $financePaymentId, $companyId, $accountId, $description, $amount, $date, $journal, $journalItem, $financeOtherId = null, $financeRecipeId = null)
     {
         $amount = intval(Str::replace('.', '', $amount));
 
@@ -22,6 +22,8 @@ class FinanceAccountTransactionService
             'type' => 'debit',
             'journal_id' => $journal->id ?? null,
             'journal_item_id' => $journalItem->id ?? null,
+            'finance_other_id' => $financeOtherId,
+            'finance_recipe_id' => $financeRecipeId,
         ], [
             'account_id' => $accountId,
             'description' => $description,
@@ -31,7 +33,7 @@ class FinanceAccountTransactionService
         ]);
     }
 
-    public function AccountTransactionCredit($finance, $financeItemId, $financePaymentId, $companyId, $accountId, $description, $amount, $date, $journal, $journalItem)
+    public function AccountTransactionCredit($finance, $financeItemId, $financePaymentId, $companyId, $accountId, $description, $amount, $date, $journal, $journalItem, $financeOtherId = null, $financeRecipeId = null)
     {
         $amount = intval(Str::replace('.', '', $amount));
 
@@ -39,9 +41,11 @@ class FinanceAccountTransactionService
             'finance_id' => $finance->id,
             'finance_item_id' => $financeItemId,
             'finance_payment_id' => $financePaymentId,
+            'finance_other_id' => $financeOtherId,
             'type' => 'credit',
             'journal_id' => $journal->id ?? null,
             'journal_item_id' => $journalItem->id ?? null,
+            'finance_recipe_id' => $financeRecipeId,
         ], [
             'account_id' => $accountId,
             'description' => $description,

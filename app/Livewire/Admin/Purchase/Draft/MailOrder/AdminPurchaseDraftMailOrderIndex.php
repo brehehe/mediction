@@ -619,7 +619,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
         $productType = ProductType::find($this->product_type_id);
         $getProductType = null;
-        if (in_array($productType?->name, ['Vaksin', 'Obat'])) {
+        if (in_array($productType?->name, ['Obat'])) {
             $getProductType = $productType->name;
         }
 

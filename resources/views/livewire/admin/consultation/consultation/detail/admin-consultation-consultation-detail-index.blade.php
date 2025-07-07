@@ -128,7 +128,18 @@
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
-
+                    <!-- Anjuran Kembali -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Anjuran Kembali Obat</label>
+                        <textarea wire:model.lazy="return_recommendation" placeholder="Anjuran Kembali ke Klinik"
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
+                    </div>
+                    <!-- Alergi -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Alergi Obat</label>
+                        <textarea wire:model.lazy="allergy_name" placeholder="Alergi terhadap obat tertentu (jika ada)"
+                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
+                    </div>
                     <div class="md:col-span-2">
                         <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
                         <div wire:key="select-{{ rand() }}">
@@ -149,12 +160,6 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
-                    <!-- Alergi -->
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700">Alergi Obat</label>
-                        <textarea wire:model.lazy="allergy_name" placeholder="Alergi terhadap obat tertentu (jika ada)"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
                     </div>
                 </div>
             </div>
@@ -632,12 +637,61 @@
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
+                                    <div class="flex items-center gap-2">
+                                        <div wire:key="select-{{ rand() }}" class="flex-grow">
+                                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control w-full"
+                                                x-data x-ref="input" x-init="$($refs.input).selectize({
+                                                    dropdownParent: 'body',
+                                                    allowClear: true,
+                                                    plugins: ['clear_button'],
+                                                    onChange: function(e) {
+                                                        @this.set('recipes.{{ $key_recipe }}.how_to_use_id', e ? e : '');
+                                                    }
+                                                });"
+                                                wire:model.lazy="recipes.{{ $key_recipe }}.how_to_use_id"
+                                                id="recipes.{{ $key_recipe }}.how_to_use_id">
+                                                <option value="">-- Pilih Rute Pemberian Obat --</option>
+                                                @foreach ($how_to_uses as $key_how_to_use => $how_to_use)
+                                                    <option value="{{ $key_how_to_use }}">{{ $how_to_use }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <button type="button" class="btn btn-warning px-3 py-1 ml-auto"
+                                            wire:click="openModalHowToUse('{{ $recipe['id'] }}')">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
                                     <div class="mt-2 text-sm text-gray-600">
                                         <input type="text"
                                             wire:model.lazy='recipes.{{ $key_recipe }}.description'
-                                            placeholder="Aturan Pakai"
+                                            placeholder="Informasi Tambahan Aturan Pakai"
                                             {{ $transaction->status == 'consultation' ? null : 'disabled' }}
                                             class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                    </div>
+                                    <div class="mt-2 text-sm text-gray-600">
+                                        <div wire:key="select-{{ rand() }}">
+                                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
+                                                x-data x-ref="input" x-init="$($refs.input).selectize({
+                                                    dropdownParent: 'body',
+                                                    allowClear: true,
+                                                    plugins: ['clear_button'],
+                                                    onChange: function(e) {
+                                                        @this.set('recipes.{{ $key_recipe }}.route_coding_code', e ? e : '');
+                                                    }
+                                                });"
+                                                wire:model.lazy="recipes.{{ $key_recipe }}.route_coding_code"
+                                                id="recipes.{{ $key_recipe }}.route_coding_code">
+                                                <option value="">-- Pilih Rute Pemberian Obat --</option>
+                                                @foreach ($master_medication_request_dosage_routes as $key_master_medication_request_dosage_route => $master_medication_request_dosage_route)
+                                                    <option
+                                                        value="{{ $key_master_medication_request_dosage_route }}">
+                                                        {{ $master_medication_request_dosage_route }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>

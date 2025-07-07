@@ -1019,6 +1019,7 @@ class AdminSalePosRecipeIndex extends Component
                     $transaction->update([
                         'status' => 'take_medicine',
                         'is_take_medicine' => true,
+                        'date_prepare' => now()->format('Y-m-d'),
                         'cashier_id' => Auth::user()->id,
                         'cashier_name' => Auth::user()->name,
                     ]);
