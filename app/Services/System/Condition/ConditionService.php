@@ -76,7 +76,8 @@ class ConditionService
                 'one_health_condition_id' => $OHCondition?->id
             ],
             [
-                'coding_code' => $condition?->code
+                'coding_system' => $OHCondition->OHConditionCode?->icd10 ? 'http://hl7.org/fhir/sid/icd-10' : 'http://snomed.info/sct',
+                'coding_code'   => $condition?->code
             ]
         );
 

@@ -13,7 +13,10 @@ return new class extends Migration
     {
         Schema::create('master_observation_categories', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('company_id')->nullable();
+            $table->string('code');
+            $table->string('display');
+            $table->longText('definition')->nullable();
+            $table->longText('comments')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();
