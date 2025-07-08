@@ -12,6 +12,7 @@ use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispenseIdentifier;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestIdentifier;
+use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -206,5 +207,15 @@ class OneHealthOrganization extends Model
     public function OHConditions(): HasMany
     {
         return $this->hasMany(OneHealthOrganization::class, 'one_health_organization_id', 'id');
+    }
+
+    /**
+     * Get all of the OHObservation for the OneHealthOrganization
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHObservation(): HasMany
+    {
+        return $this->hasMany(OneHealthObservation::class, 'one_health_organization_id', 'id');
     }
 }

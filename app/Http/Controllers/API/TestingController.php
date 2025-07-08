@@ -12,6 +12,7 @@ use App\Http\Requests\Medication\UpdateCreateMedication;
 use App\Http\Requests\MedicationDispense\UpdateCreateMedicationDispense;
 use App\Http\Requests\MedicationDispense\ßUpdateCreateMedicationDispense;
 use App\Http\Requests\MedicationRequest\UpdateCreateMedicationRequest;
+use App\Http\Requests\Observation\UpdateCreateObservation;
 use App\Http\Requests\Patient\GetPatient;
 use App\Http\Requests\Patient\UpdateCreatePatient;
 use App\Http\Requests\Practitiont\GetPractitiont;
@@ -22,6 +23,7 @@ use App\Models\Location\Location;
 use App\Models\Medication\Medication;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
+use App\Models\Observation\Observation;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Practitiont\Practitiont;
@@ -43,6 +45,7 @@ use App\Services\System\Location\LocationService as System_LocationService;
 use App\Services\System\Medication\MedicationService as System_MedicationService;
 use App\Services\System\MedicationDispence\MedicationDispenseService as System_MedicationDispenseService;
 use App\Services\System\MedicationRequest\MedicationRequestService as System_MedicationRequestService;
+use App\Services\System\Observation\ObservationService as System_ObservationService;
 use App\Services\System\Patient\PatientService as System_PatientService;
 use App\Services\System\Practitiont\PractitiontService as System_PractitiontService;
 use App\Traits\Encryption;
@@ -843,5 +846,67 @@ class TestingController extends BaseController
         }
 
         return $this->sendResponse("Successfully postPutCondition", $responseBody);
+    }
+
+    public function postPutObservation(UpdateCreateObservation $request)
+    {
+         // check condition
+        $observation = Observation::find($request?->id);
+        if ($request?->id && !$observation) {
+            return $this->sendError('Data hasil pemeriksaan pasien tidak ditemukan', [
+                'id' => $request?->id
+            ], 404);
+        }
+
+        // check company
+        $company = Company::find($request?->company_id);
+        if (!$request?->company_id || !$company) {
+            return $this->sendError('Data perusahaan tidak ditemukan', [
+                'company_id' => $request?->company_id
+            ], 404);
+        }
+
+         // check practiont
+        $practitiont = Practitioner::find($request?->practitioner_id);
+        if (!$request?->practitioner_id || !$practitiont) {
+            return $this->sendError('Data praktisi tidak ditemukan', [
+                'practitiont_id' => $request?->practitioner_id
+            ], 404);
+        }
+
+        // check patient
+        $patient = Patient::find($request?->patient_id);
+        if (!$request?->patient_id || !$patient) {
+            return $this->sendError('Data pasien tidak ditemukan', [
+                'patient_id' => $request?->patient_id
+            ], 404);
+        }
+
+        // check encounter
+        $encounter = Encounter::find($request?->encounter_id);
+        if (!$request?->encounter_id || !$encounter) {
+            return $this->sendError('Data kunjungan pasien tidak ditemukan', [
+                'encounter_id' => $request?->encounter_id
+            ], 404);
+        }
+
+        try {
+            DB::beginTransaction();
+                $observation = app(System_ObservationService::class)->updateOrCreateObservation($request);
+                 if (!$observation) {
+                    throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateObservation", 500);
+                }
+
+            DB::commit();
+        } catch (Exception | Throwable $th) {
+            DB::rollBack();
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error('Ada Kesalahaan saat postPutObservation', $error);
+            return $this->sendError('Ada Kesalahaan saat postPutObservation', $error, 500);
+        }
     }
 }

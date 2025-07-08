@@ -9,6 +9,7 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
+use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Patient\Patient;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -172,5 +173,15 @@ class OneHealthPatient extends Model
     public function OHConditions(): HasMany
     {
         return $this->hasMany(OneHealthCondition::class, 'one_health_patient_id', 'id');
+    }
+
+    /**
+     * Get all of the OHObservation for the OneHealthPatient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHObservation(): HasMany
+    {
+        return $this->hasMany(OneHealthObservation::class, 'one_health_patient_id', 'id');
     }
 }
