@@ -3,6 +3,7 @@
 namespace App\Models\Observation\OneHealth;
 
 use App\Models\Company\Company;
+use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Observation\Observation;
 use App\Models\Patient\OneHealth\OneHealthPatient;
@@ -18,6 +19,11 @@ class OneHealthObservation extends Model
     //
     use SoftDeletes, HasUuids;
     protected $guarded = ['id'];
+
+    protected $casts = [
+        'effective_date_time' => 'date',
+        'issued'              => 'date'
+    ];
 
     protected static function boot()
     {
@@ -46,7 +52,7 @@ class OneHealthObservation extends Model
      */
     public function OHOrganization(): BelongsTo
     {
-        return $this->belongsTo(OneHealthObservation::class, 'one_health_organization_id', 'id');
+        return $this->belongsTo(OneHealthOrganization::class, 'one_health_organization_id', 'id');
     }
 
     /**
@@ -96,5 +102,15 @@ class OneHealthObservation extends Model
     public function OHObservationCode(): HasOne
     {
         return $this->hasOne(OneHealthObservationCode::class, 'one_health_observation_id', 'id');
+    }
+
+    /**
+     * Get the OHObservationValueQuantity associated with the OneHealthObservation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function OHObservationValueQuantity(): HasOne
+    {
+        return $this->hasOne(OneHealthObservationValueQuantity::class, 'one_health_observation_id', 'id');
     }
 }

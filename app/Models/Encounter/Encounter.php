@@ -10,6 +10,7 @@ use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
+use App\Models\Observation\Observation;
 use App\Models\Patient\Patient;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -200,5 +201,15 @@ class Encounter extends Model
     public function conditions(): HasMany
     {
         return $this->hasMany(Condition::class, 'encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the observation for the Patient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function observations(): HasMany
+    {
+        return $this->hasMany(Observation::class, 'encounter_id', 'id');
     }
 }

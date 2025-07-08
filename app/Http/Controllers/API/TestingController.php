@@ -36,6 +36,7 @@ use App\Services\OneHealth\Location\OneHealthLocationService as OneHealth_OneHea
 use App\Services\OneHealth\Medication\MedicationService as OneHealth_MedicationService;
 use App\Services\OneHealth\MedicationDispense\MedicationDispenseService as OneHealth_MedicationDispenseService;
 use App\Services\OneHealth\MedicationRequest\MedicationRequestService as OneHealth_MedicationRequestService;
+use App\Services\OneHealth\Observation\ObservationService as OneHealth_ObservationService;
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
 use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_PractitiontService;
@@ -893,9 +894,16 @@ class TestingController extends BaseController
         try {
             DB::beginTransaction();
                 $observation = app(System_ObservationService::class)->updateOrCreateObservation($request);
-                 if (!$observation) {
+                if (!$observation) {
                     throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateObservation", 500);
                 }
+
+                $OHObservation = app(System_ObservationService::class)->updateOrCreateOHObservation($observation);
+                if (!$OHObservation) {
+                    throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateOHObservation", 500);
+                }
+
+                $responseBody = app(OneHealth_ObservationService::class)->postPutObservation($OHObservation);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -908,5 +916,7 @@ class TestingController extends BaseController
             Log::error('Ada Kesalahaan saat postPutObservation', $error);
             return $this->sendError('Ada Kesalahaan saat postPutObservation', $error, 500);
         }
+
+        return $this->sendResponse("Successfully postPutObservation", $responseBody);
     }
 }

@@ -46,7 +46,13 @@ class ObservationService
                 'observation_id' => $observation?->id
             ],
             [
-                // 'subject_reference' => $observation?->category
+                'one_health_organization_id' => $observation?->company?->OHOrganization?->id,
+                'one_health_practitioner_id' => $observation?->practitioner?->OHPractitioner?->id,
+                'one_health_patient_id'      => $observation?->patient?->OHPatient?->id,
+                'one_health_encounter_id'    => $observation?->encounter?->OHEncounter?->id,
+                'status'                     => $observation?->status,
+                'effective_date_time'        => $observation?->effective_date_time,
+                'issued'                     => $observation?->issued,
             ]
         );
 
@@ -65,6 +71,16 @@ class ObservationService
             ],
             [
                 'coding_code' => $observation?->code
+            ]
+        );
+
+        $OHObservation->OHObservationValueQuantity()->updateOrCreate(
+            [
+                'one_health_observation_id' => $OHObservation?->id,
+            ],
+            [
+                'value' => $observation?->value_value,
+                'code'  => $observation?->value_code,
             ]
         );
 

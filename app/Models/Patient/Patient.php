@@ -8,6 +8,7 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
+use App\Models\Observation\Observation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -213,5 +214,15 @@ class Patient extends Model
     public function conditions(): HasMany
     {
         return $this->hasMany(Condition::class, 'patient_id', 'id');
+    }
+
+    /**
+     * Get all of the observation for the Patient
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function observations(): HasMany
+    {
+        return $this->hasMany(Observation::class, 'patient_id', 'id');
     }
 }

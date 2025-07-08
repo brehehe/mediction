@@ -27,7 +27,7 @@ class OneHealthObservationCategory extends Model
             $modelCreate->coding_display = $modelCreate?->category?->display;
         });
 
-         static::saved(function ($model) {
+        static::saved(function ($model) {
 
             // Force commit any pending transactions before proceeding
             $initialTransactionLevel = DB::transactionLevel();

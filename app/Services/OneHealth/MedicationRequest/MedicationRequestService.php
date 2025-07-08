@@ -2,14 +2,14 @@
 
 namespace App\Services\OneHealth\MedicationRequest;
 
+use Exception;
 use App\Traits\Encryption;
 use App\Models\Company\Company;
-use App\Models\Encounter\OneHealth\OneHealthEncounterCode;
+use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
 use App\Traits\OneHealth\AuthenticateTrait;
-use Exception;
-use Log;
+use App\Models\Encounter\OneHealth\OneHealthEncounterCode;
 
 class MedicationRequestService
 {
