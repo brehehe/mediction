@@ -12,7 +12,7 @@
                 &times;
             </button>
         </div>
-
+        
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
             <div class="grid grid-cols-2 gap-4 mb-4">

@@ -517,4 +517,9 @@ class Transaction extends Model
     {
         return $this->hasOne(TransactionPhysicalExamination::class);
     }
+
+    public function transactionCondition()
+    {
+        return $this->hasOne(TransactionCondition::class);
+    }
 }

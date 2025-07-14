@@ -24340,6 +24340,135 @@ namespace Opcodes\LogViewer\Facades {
             }
     }
 
+namespace Riskihajar\Terbilang\Facades {
+    /**
+     * 
+     *
+     * @see \Riskihajar\Terbilang\Terbilang
+     */
+    class Terbilang {
+        /**
+         * 
+         *
+         * @throws Exceptions\InvalidNumber
+         * @static 
+         */
+        public static function make($number, $suffix = null, $prefix = null)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->make($number, $suffix, $prefix);
+        }
+
+        /**
+         * 
+         *
+         * @throws BindingResolutionException
+         * @throws NotFoundExceptionInterface
+         * @throws ContainerExceptionInterface
+         * @throws Exceptions\InvalidNumber
+         * @static 
+         */
+        public static function distance($start, $end)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->distance($start, $end);
+        }
+
+        /**
+         * 
+         *
+         * @param mixed $template
+         * @deprecated 
+         * @static 
+         */
+        public static function period($start, $end = null, $template = null)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->period($start, $end, $template);
+        }
+
+        /**
+         * 
+         *
+         * @throws Exceptions\InvalidNumber
+         * @throws BindingResolutionException
+         * @throws NotFoundExceptionInterface
+         * @throws ContainerExceptionInterface
+         * @static 
+         */
+        public static function date($date, $format = 'Y-m-d')
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->date($date, $format);
+        }
+
+        /**
+         * 
+         *
+         * @throws Exceptions\InvalidNumber
+         * @throws BindingResolutionException
+         * @throws NotFoundExceptionInterface
+         * @throws ContainerExceptionInterface
+         * @static 
+         */
+        public static function time($time, $format = 'H:i:s')
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->time($time, $format);
+        }
+
+        /**
+         * 
+         *
+         * @throws Exceptions\InvalidNumber
+         * @throws BindingResolutionException
+         * @throws NotFoundExceptionInterface
+         * @throws ContainerExceptionInterface
+         * @static 
+         */
+        public static function datetime($datetime, $format = 'Y-m-d H:i:s')
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->datetime($datetime, $format);
+        }
+
+        /**
+         * 
+         *
+         * @static 
+         */
+        public static function largeNumber($number, $target = \Riskihajar\Terbilang\Enums\LargeNumber::Auto)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->largeNumber($number, $target);
+        }
+
+        /**
+         * 
+         *
+         * @deprecated 
+         * @static 
+         */
+        public static function short($number, $target = \Riskihajar\Terbilang\Enums\LargeNumber::Auto)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->short($number, $target);
+        }
+
+        /**
+         * 
+         *
+         * @static 
+         */
+        public static function roman($number)
+        {
+            /** @var \Riskihajar\Terbilang\Terbilang $instance */
+            return $instance->roman($number);
+        }
+
+            }
+    }
+
 namespace Spatie\SignalAwareCommand\Facades {
     /**
      * 
@@ -24980,6 +25109,48 @@ namespace App\Livewire\Admin\Consultation\History\Detail {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Consultation\History\Detail\AdminConsultationHistoryDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Receipt\Invoice {
+    /**
+     * 
+     *
+     */
+    class AdminReceiptInvoiceIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Receipt\Invoice\AdminReceiptInvoiceIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Receipt\Receipt {
+    /**
+     * 
+     *
+     */
+    class AdminReceiptReceiptIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Receipt\Receipt\AdminReceiptReceiptIndex::modal($name);
         }
 
             }
@@ -26633,6 +26804,27 @@ namespace App\Livewire\Admin\Master\Recipe {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Master\Recipe\AdminMasterRecipeIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Master\HowToUse {
+    /**
+     * 
+     *
+     */
+    class AdminMasterHowToUseIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\HowToUse\AdminMasterHowToUseIndex::modal($name);
         }
 
             }
@@ -31863,10 +32055,16 @@ namespace  {
     class DNS1D extends \Milon\Barcode\Facades\DNS1DFacade {}
     class DNS2D extends \Milon\Barcode\Facades\DNS2DFacade {}
     class LogViewer extends \Opcodes\LogViewer\Facades\LogViewer {}
+    class Terbilang extends \Riskihajar\Terbilang\Facades\Terbilang {}
     class Signal extends \Spatie\SignalAwareCommand\Facades\Signal {}
 }
 
 
+namespace Facades\Livewire\Features\SupportFileUploads {
+    /**
+     * @mixin \Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl     */
+    class GenerateSignedUploadUrl extends \Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl {}
+}
 
 
 

@@ -48,14 +48,7 @@ class AdminSalePosRecipeIndex extends Component
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
 
     public function mount()
-    {
-        if (session()->has('saved')) {
-            AlertHelper::success(session('saved.title'), session('saved.text'));
-            session()->forget('saved');
-
-            return;
-        }
-
+    {   
         $transaction_id = Session::get('transaction_id');
 
         if ($transaction_id) {
@@ -99,6 +92,7 @@ class AdminSalePosRecipeIndex extends Component
                 $this->details();
                 $this->getActions();
                 $this->getMedicines();
+                $this->updateTotal();
             } else {
                 return redirect()->route('user.sale.pos');
             }
@@ -975,7 +969,7 @@ class AdminSalePosRecipeIndex extends Component
                         'patient_id' => $patient->id ?? null,
                         'practitioner_id' => $doctor->id ?? null,
                         'type' => 'outpatient',
-                        'status' => 'completed',
+                        'status' => 'finished',
                         'class_code' => 'AMB'
                     ];
 
@@ -1003,7 +997,7 @@ class AdminSalePosRecipeIndex extends Component
                             'patient_id' => $patient->id ?? null,
                             'practitioner_id' => $doctor->id ?? null,
                             'type' => 'outpatient',
-                            'status' => 'completed',
+                            'status' => 'finished',
                             'class_code' => 'AMB'
                         ];
 

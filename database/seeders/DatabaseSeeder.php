@@ -198,9 +198,9 @@ class DatabaseSeeder extends Seeder
             MedicationDispense_DosageDoseRateSeeder::class,
 
             //Observation
-            Observation_StatusSeeder::class,
-            Observation_CategorySeeder::class,
-            Observation_CodeSeeder::class,
+            // Observation_StatusSeeder::class,
+            // Observation_CategorySeeder::class,
+            // Observation_CodeSeeder::class,
 
             // Company
             CompanySeeder::class,

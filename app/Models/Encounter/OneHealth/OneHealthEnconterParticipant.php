@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Encounter\Onehealth;
+namespace App\Models\Encounter\OneHealth;
 
 use App\Models\Company\Company;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;

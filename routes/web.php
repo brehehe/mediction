@@ -39,6 +39,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/history/detail', 'History\Detail\AdminConsultationHistoryDetailIndex')->name('user.consultation.history.detail');
     });
 
+    Route::group(['namespace' => 'Receipt', 'prefix' => 'receipt'], function () {
+        Route::get('/invoice/{transaction_id}', 'Invoice\AdminReceiptInvoiceIndex')->name('user.receipt.invoice');
+        Route::get('/receipt/{transaction_id}', 'Receipt\AdminReceiptReceiptIndex')->name('user.receipt.receipt');
+    });
+
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {
         Route::get('/defecta', 'Defecta\AdminPurchaseDefectaIndex')->name('user.purchase.defecta');
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.draft-mail-order');

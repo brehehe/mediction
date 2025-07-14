@@ -33,7 +33,6 @@ class ConsultationIndex extends BaseController
             'request' => $request->all()
         ]);
 
-
         $encounter = Encounter::find($request?->id);
         if ($request?->id && !$encounter) {
             return $this->sendError('Data kunjungan tidak ditemukan', [
@@ -60,33 +59,35 @@ class ConsultationIndex extends BaseController
 
             $encounter = app(EncounterConditionService::class)->updateOrCreateEncounterCondition($request);
             if (!$encounter) {
-                new Exception("Ada kesalahaan saat EncounterConditionService => updateOrCreateEncounterCondition", 500);
+                throw new \Exception("Ada kesalahan saat menjalankan EncounterConditionService::updateOrCreateEncounterCondition", 500);
             }
 
             $OHEncounter = app(EncounterConditionService::class)->updateOrCreateOHEncounterCondition($encounter);
             if (!$OHEncounter) {
-                new Exception("Ada kesalahaan saat EncounterConditionService => updateOrCreateOHEncounterCondition", 500);
+                throw new \Exception("Ada kesalahan saat menjalankan EncounterConditionService::updateOrCreateOHEncounterCondition", 500);
             }
 
-            $responeBody = [];
-            $responeBody['encounter_id'] = $encounter?->id;
-            $responeBody['encounter_oh_id'] = $OHEncounter?->id;
-            $responeBody['encounter_oh_status'] = $OHEncounter?->status;
+            $responseBody = [
+                'encounter_id' => $encounter?->id,
+                'encounter_oh_id' => $OHEncounter?->id,
+                'encounter_oh_status' => $OHEncounter?->status,
+            ];
 
-            // $reponseBody = app(EncounterConditionService::class)->postPutEncounterCondition($request, $encounter, $OHEncounter);
+            // Jika nanti ingin menggunakan service tambahan
+            // $responseBody = app(EncounterConditionService::class)->postPutEncounterCondition($request, $encounter, $OHEncounter);
 
             DB::commit();
-        } catch (Exception | Throwable $th) {
+        } catch (\Exception | \Throwable $th) {
             DB::rollBack();
             $error = [
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),
             ];
-            Log::error('Ada Kesalahaan saat postPutEncounterCondition', $error);
-            return $this->sendError('Ada Kesalahaan saat postPutEncounterCondition', $error, 500);
+            Log::error('Ada kesalahan saat postPutEncounterCondition', $error);
+            return $this->sendError('Ada kesalahan saat postPutEncounterCondition', $error, 500);
         }
 
-        return $this->sendResponse('Successfully postPutEncounterCondition', $reponseBody);
+        return $this->sendResponse('Successfully postPutEncounterCondition', $responseBody);
     }
 }
