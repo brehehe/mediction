@@ -74,4 +74,9 @@ Route::prefix('/testing')->group(function () {
     Route::prefix('/medication-dispense')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutMedicationDispense']);
     });
+
+    Route::prefix('/observation')->group(function () {
+        Route::post('/post-put', [TestingController::class, 'postPutObservation']);
+    });
+
 });

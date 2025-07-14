@@ -17,10 +17,13 @@ return new class extends Migration
             $table->foreignUuid('practitioner_id')->nullable();
             $table->foreignUuid('patient_id')->nullable();
             $table->foreignUuid('encounter_id')->nullable();
+            $table->string('status')->comment('Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.');
             $table->string('category')->comment('Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi Observation Category Codes.');
             $table->string('code')->comment('Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.');
             $table->dateTime('effective_date_time')->nullable()->comment('Berisi data mengenai kapan observasi dilakukan');
             $table->dateTime('issued')->nullable()->comment('Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi');
+            $table->bigInteger('value_value')->comment('Berisi data mengenai informasi hasil aktual dari pengamatan.');
+            $table->string('value_code')->comment('Berisi data mengenai informasi hasil aktual dari pengamatan.');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -26,7 +26,6 @@ class CodeSeeder extends Seeder
         $csv = array_map('str_getcsv', file($file));
         $header = array_map('trim', array_shift($csv)); // Ambil header pertama
 
-
         foreach ($csv as $row) {
             $data = array_combine($header, $row);
 

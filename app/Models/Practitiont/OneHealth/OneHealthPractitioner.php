@@ -5,6 +5,7 @@ namespace App\Models\Practitiont\OneHealth;
 use App\Models\Company\Company;
 use App\Models\Encounter\Onehealth\OneHealthEnconterParticipant;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
+use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Practitiont\Practitioner;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -101,5 +102,15 @@ class OneHealthPractitioner extends Model
     public function OHMedicationDispenses(): HasMany
     {
         return $this->hasMany(OneHealthMedicationDispense::class, 'one_health_practitioner_id', 'id');
+    }
+
+    /**
+     * Get all of the OHObservation for the OneHealthPractitioner
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHObservation(): HasMany
+    {
+        return $this->hasMany(OneHealthObservation::class, 'one_health_practitioner_id', 'id');
     }
 }

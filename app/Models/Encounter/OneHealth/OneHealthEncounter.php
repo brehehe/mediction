@@ -12,6 +12,7 @@ use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
+use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Practitiont\OneHealth\OneHealthPractitiont;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -174,5 +175,15 @@ class OneHealthEncounter extends Model
     public function OHEncounterHospitalDischarge(): HasOne
     {
         return $this->hasOne(OneHealthEncounterHospitalDischarge::class, 'one_health_encounter_id', 'id');
+    }
+
+    /**
+     * Get all of the OHObservation for the OneHealthEncounter
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function OHObservation(): HasMany
+    {
+        return $this->hasMany(OneHealthObservation::class, 'one_health_encounter_id', 'id');
     }
 }

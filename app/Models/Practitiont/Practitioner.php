@@ -6,6 +6,7 @@ use App\Models\Company\Company;
 use App\Models\Encounter\EncounterPractitiont;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
+use App\Models\Observation\Observation;
 use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -67,5 +68,15 @@ class Practitioner extends Model
     public function medicationDispenses(): HasMany
     {
         return $this->hasMany(MedicationDispense::class, 'practitioner_id', 'id');
+    }
+
+    /**
+     * Get all of the observations for the Practitioner
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function observations(): HasMany
+    {
+        return $this->hasMany(Observation::class, 'practitioner_id', 'id');
     }
 }
