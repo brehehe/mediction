@@ -633,29 +633,29 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'product_rack_id' => 'nullable',
             'product_type_id' => 'required',
             'is_narcotics' => 'nullable|boolean',
-            'medicine_dosage' => 'nullable|integer',
+            'medicine_dosage' => $getProductType ? 'required|integer|gt:1' : 'nullable|integer',
             'dosage_unit' => 'nullable|string|max:255',
-            'minimun_stock' => 'required|integer',
-            'safety_stock' => 'required|integer',
-            'maximum_stock' => 'required|integer',
+            'minimun_stock' => 'nullable|integer',
+            'safety_stock' => 'nullable|integer',
+            'maximum_stock' => 'nullable|integer',
             'normal' => 'required|integer|min:0|max:100',
             'stock' => 'required|integer|min:1',
             // 'recipe' => 'nullable|integer|min:0|max:100',
         ]);
 
-        if ($getProductType) {
-            $datas = [
-                'code_coding_code' => 'Produk Varian',
-                'form_coding_code' => 'Bentuk Obat',
-                'item_code' => 'Bahan Baku Kode',
-                'item_display' => 'Bahan Baku Nama',
-                'dosage_unit' => 'Satuan Dosis',
-                'medicine_dosage' => 'Dosis Obat',
-                'numerator_code' => 'Satuan Dosis'
-            ];
+        // if ($getProductType) {
+        //     $datas = [
+        //         'code_coding_code' => 'Produk Varian',
+        //         'form_coding_code' => 'Bentuk Obat',
+        //         'item_code' => 'Bahan Baku Kode',
+        //         'item_display' => 'Bahan Baku Nama',
+        //         'dosage_unit' => 'Satuan Dosis',
+        //         'medicine_dosage' => 'Dosis Obat',
+        //         'numerator_code' => 'Satuan Dosis'
+        //     ];
 
-            $this->validateOptional($datas);
-        }
+        //     $this->validateOptional($datas);
+        // }
 
         DB::beginTransaction();
 
@@ -675,7 +675,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'registration_path' => 'purchase',
                     'is_narcotics' => $this->is_narcotics,
                     'is_non_stock' => false,
-                    'medicine_dosage' => $this->medicine_dosage,
+                    'medicine_dosage' => $this->medicine_dosage ?? 0,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
@@ -692,33 +692,33 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 ]
             );
 
-            $medication = Medication::where('product_id', $product->id)
-                ->first();
+            // $medication = Medication::where('product_id', $product->id)
+            //     ->first();
 
-            $datas = [
-                "id" => $medication?->id ?? null,
-                "product_id" => $product->id,
-                "company_id" => Auth::user()->company_id,
-                "code_coding_code" => $this->code_coding_code,
-                "status" => "active",
-                "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
-                "form_coding_code" => $this->form_coding_code,
-                "ingredients" => [
-                    [
-                        "product_id" => null,
-                        "item_code" => $this->item_code,
-                        "item_display" => $this->item_display,
-                        "is_active" => true,
-                        "numerator_value" => $this->numerator_value,
-                        "numerator_code" => $this->numerator_code,
-                        "denominator_value" => 1,
-                        "denominator_code" => $this->denominator_code
-                    ]
-                ],
-                "medication_type_code" => "NC"
-            ];
+            // $datas = [
+            //     "id" => $medication?->id ?? null,
+            //     "product_id" => $product->id,
+            //     "company_id" => Auth::user()->company_id,
+            //     "code_coding_code" => $this->code_coding_code,
+            //     "status" => "active",
+            //     "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
+            //     "form_coding_code" => $this->form_coding_code,
+            //     "ingredients" => [
+            //         [
+            //             "product_id" => null,
+            //             "item_code" => $this->item_code,
+            //             "item_display" => $this->item_display,
+            //             "is_active" => true,
+            //             "numerator_value" => $this->numerator_value,
+            //             "numerator_code" => $this->numerator_code,
+            //             "denominator_value" => 1,
+            //             "denominator_code" => $this->denominator_code
+            //         ]
+            //     ],
+            //     "medication_type_code" => "NC"
+            // ];
 
-            app(apiservice::class)->createMedictation($datas);
+            // app(apiservice::class)->createMedictation($datas);
 
             PurchaseRequisitionItem::create([
                 'product_id' => $product->id,

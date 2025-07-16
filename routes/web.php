@@ -42,6 +42,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     Route::group(['namespace' => 'Receipt', 'prefix' => 'receipt'], function () {
         Route::get('/invoice/{transaction_id}', 'Invoice\AdminReceiptInvoiceIndex')->name('user.receipt.invoice');
         Route::get('/receipt/{transaction_id}', 'Receipt\AdminReceiptReceiptIndex')->name('user.receipt.receipt');
+        Route::get('/mail-order/{purchase_order_id}', 'MailOrder\AdminReceiptMailOrderIndex')->name('user.receipt.mail-order');
     });
 
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {

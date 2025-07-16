@@ -199,6 +199,12 @@
 
             /* Print styles */
             @media print {
+                @page {
+                    size: A6 landscape;
+                    margin: 2mm;
+                    /* Dikurangi dari 10mm menjadi 8mm */
+                }
+
                 body {
                     margin: 0;
                     padding: 0;
@@ -206,41 +212,9 @@
                 }
 
                 .kwitansi-container {
-                    width: 210mm;
-                    height: 148mm;
                     box-shadow: none;
                     border-radius: 0;
-                    page-break-inside: avoid;
-                }
-            }
-
-            /* Responsive */
-            @media (max-width: 768px) {
-                body {
-                    padding: 10px;
-                }
-
-                .kwitansi-container {
-                    width: 95%;
-                    height: auto;
-                    min-height: 148mm;
-                    padding: 15mm;
-                }
-
-                .header {
-                    grid-template-columns: 1fr;
-                    text-align: center;
-                    gap: 15px;
-                }
-
-                .invoice-info {
-                    text-align: center;
-                }
-
-                .bottom-section {
-                    grid-template-columns: 1fr;
-                    gap: 30px;
-                    text-align: center;
+                    /* page-break-inside: avoid; */
                 }
             }
         </style>

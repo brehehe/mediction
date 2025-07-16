@@ -176,6 +176,11 @@
                                         wire:click="detail('{{ $purchaseRequisition->id }}')" aria-label="Lihat Detail">
                                         <i class="fas fa-eye text-blue-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
                                     </button>
+                                    <a href="{{ route('user.receipt.mail-order', ['purchase_order_id' => $purchaseRequisition->purchaseOrder->id]) }}"
+                                        class="btn btn-icon text-green-600 hover:text-green-800 transition-colors">
+                                        <i class="fas fa-file-invoice text-green-600 text-lg"></i>
+                                        <!-- FontAwesome Invoice Icon -->
+                                    </a>
                                     @if (in_array($purchaseRequisition->status, ['draft']))
                                         <!-- Tombol Batalkan SP -->
                                         <button
