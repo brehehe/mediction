@@ -216,6 +216,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             ]);
 
             DB::commit();
+
+            AlertHelper::success('Berhasil', 'Pengambilan obat berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::info('Error saving take medicine: ' . $e->getMessage());

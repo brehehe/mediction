@@ -57,11 +57,11 @@ class CompanySeeder extends Seeder
 
         $company_datas = [
             [
-                'code'    => '1StrMC',                                                      // Str::random(6)
-                'name'    => 'Starkids Medical Center',
-                'email'   => 'starkidsmedicalcenter@gmail.com',
+                'code'    => '1Br0ck',                                                      // Str::random(6)
+                'name'    => 'Burningroom Mediction',
+                'email'   => 'burningroommediction@gmail.com',
                 'phone'   => '08' . Factory::create()->numberBetween(100000000, 999999999),
-                'website' => 'https://starkidsmedicalcenter.co.id',
+                'website' => 'https://burningroom.co.id',
                 'service_id' => $serviceMonth->id,
 
                 'address'      => Factory::create()->streetAddress(),
@@ -72,9 +72,9 @@ class CompanySeeder extends Seeder
                 'postal_code'  => Factory::create()->postcode(),
                 'country'      => 'Indonesia',
 
-                'pic_name'     => 'Starkids Technology',
+                'pic_name'     => 'Burningroom Technology',
                 'pic_position' => 'CEO',
-                'pic_email'    => 'starkidsofficial.co.id@gmail.com',
+                'pic_email'    => 'burningroomofficial.co.id@gmail.com',
                 'pic_phone'    => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active'   => true,
@@ -94,14 +94,14 @@ class CompanySeeder extends Seeder
                     'one_health_code'   => '1004946874',
                     'facility_code'     => '35780100662',
                     'organization_id'   => '100494687',
-                    'longitude'         => '112.7753341',
-                    'latitude'          => '-7.2717158',
+                    'longitude'         => '112.75353',
+                    'latitude'          => '-7.31622',
                     'province_code'     => 35,
                     'city_code'         => 3515,
                     'district_code'     => 351508,
                     'sub_district_code' => 3515081005,
                     'postal_code'       => 12345,
-                    'address'           => "Jl. Dharmahusada Indah I No.17( B-153, RT.002/RW.008, Mulyorejo, Kec. Mulyorejo, Surabaya, Jawa Timur 60115",
+                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
                     'country'           => 'ID',
                     'rt'                => 001,
                     'rw'                => 002,

@@ -12,6 +12,7 @@ use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use App\Models\PurchaseReturn\PurchaseReturn;
 use App\Models\PurchaseReturn\PurchaseReturnIndex;
 use App\Models\Supplier\Supplier;
+use App\Services\Product\ProductService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -54,7 +55,7 @@ class AdminLogisticReturnDetailIndex extends Component
             $this->return_number = 'PR' . date('ymd') . str_pad(PurchaseReturn::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
             $this->date = date('Y-m-d');
         }
-        $this->suppliers = Supplier::select('name','id')->where('company_id', auth()->user()->company_id)->orderBy('name', 'asc')->get()->toArray();
+        $this->suppliers = Supplier::select('name', 'id')->where('company_id', auth()->user()->company_id)->orderBy('name', 'asc')->get()->toArray();
     }
 
     public function updatedSupplierId()
@@ -64,7 +65,7 @@ class AdminLogisticReturnDetailIndex extends Component
         }
         $this->purchaseOrders = $this->supplier_id ?
             PurchaseOrder::select('id', 'number')
-            ->where('status','success')
+            ->where('status', 'success')
             ->where('supplier_id', $this->supplier_id)
             ->where('company_id', auth()->user()->company_id)
             ->orderBy('order', 'asc')
@@ -77,7 +78,7 @@ class AdminLogisticReturnDetailIndex extends Component
         $this->reset(['purchase_order_items']);
 
         $purchase_order_items = $this->purchase_order_id ?
-        PurchaseOrderItem::where('purchase_order_id', $this->purchase_order_id)
+            PurchaseOrderItem::where('purchase_order_id', $this->purchase_order_id)
             ->where('company_id', auth()->user()->company_id)
             ->orderBy('order', 'asc')
             ->get() : [];
@@ -93,7 +94,7 @@ class AdminLogisticReturnDetailIndex extends Component
                 'product_id' => $value->product_id,
                 'product_unit_id' => $value->product_unit_id,
                 'product_unit_name' => $value->productUnit->unit->name,
-                'quantity_real'=> $value->productUnit->quantity ?? 0,
+                'quantity_real' => $value->productUnit->quantity ?? 0,
                 'quantity' => $value->quantity,
                 'quantity_accepted' => $value->quantity_accepted,
                 'quantity_real_detail' => $value->productUnit->quantity * $value->quantity_accepted ?? 0,
@@ -101,13 +102,14 @@ class AdminLogisticReturnDetailIndex extends Component
                 'quantity_return' => $purchase_return_index->quantity ?? 0,
                 'product_name' => $value->product->name,
                 'product_sku_number' => $value->product->sku_number,
-                'price' =>$value->price,
-                'sub_total' =>$purchase_return_index->sub_total ?? 0,
+                'price' => $value->price,
+                'sub_total' => $purchase_return_index->sub_total ?? 0,
             ];
         }
     }
 
-    public function updatedPurchaseOrderItems() {
+    public function updatedPurchaseOrderItems()
+    {
         foreach ($this->purchase_order_items as $key => $value) {
             $quantity_accepted = $value['quantity_accepted'] ?? 0;
             $quantity_returned = $value['quantity_returned'] ?? 0;
@@ -122,11 +124,13 @@ class AdminLogisticReturnDetailIndex extends Component
         };
     }
 
-    public function confirmSave($status) {
-        return AlertHelper::confirmSave('save','Apakah Anda yakin ingin menyimpan data ini?', $status);
+    public function confirmSave($status)
+    {
+        return AlertHelper::confirmSave('save', 'Apakah Anda yakin ingin menyimpan data ini?', $status);
     }
 
-    public function save($status) {
+    public function save($status)
+    {
         $this->validate([
             'return_number' => 'required|string|max:255',
             'supplier_id' => 'required|exists:suppliers,id',
@@ -135,7 +139,7 @@ class AdminLogisticReturnDetailIndex extends Component
             'type' => 'required|string|in:return,exchange',
             'description' => 'required|string|max:1000',
             'purchase_order_items.*.quantity_return' => 'nullable|integer',
-        ],[
+        ], [
             'purchase_order_items.*.quantity_return.required' => 'Kolom Jumlah Retur tidak boleh kosong.',
             'purchase_order_items.*.quantity_return.min' => 'Kolom Jumlah Retur harus lebih besar dari 0.',
         ]);
@@ -143,11 +147,13 @@ class AdminLogisticReturnDetailIndex extends Component
         try {
             DB::beginTransaction();
 
+            $productService = new ProductService();
+
             $status = $status[0];
 
             $purchaseReturn = PurchaseReturn::updateOrCreate([
                 'id' => $this->purchase_return_id,
-            ],[
+            ], [
                 'return_number' => $this->return_number,
                 'supplier_id' => $this->supplier_id,
                 'branch_id' => Branch::where('company_id', auth()->user()->company_id)->first()->id,
@@ -159,7 +165,7 @@ class AdminLogisticReturnDetailIndex extends Component
                 'company_id' => auth()->user()->company_id,
             ]);
 
-            if($purchaseReturn->status == 'completed') {
+            if ($purchaseReturn->status == 'completed') {
                 if ($purchaseReturn->type == 'exchange') {
                     $purchaseRequisition = PurchaseRequisition::create([
                         'user_id' => auth()->user()->id,
@@ -184,7 +190,7 @@ class AdminLogisticReturnDetailIndex extends Component
                     PurchaseReturnIndex::updateOrCreate([
                         'purchase_return_id' => $purchaseReturn->id,
                         'purchase_order_item_id' => $item['id'],
-                    ],[
+                    ], [
                         'product_unit_id' => $purchase_order_items->product_unit_id,
                         'product_id' => $item['product_id'],
                         'quantity' => $item['quantity_return'],
@@ -198,7 +204,7 @@ class AdminLogisticReturnDetailIndex extends Component
 
                     $total += $item['sub_total'];
 
-                    if($purchaseReturn->status == 'completed') {
+                    if ($purchaseReturn->status == 'completed') {
                         if ($purchaseReturn->type == 'exchange') {
                             $productUnit = ProductUnit::find($purchase_order_items->product_unit_id);
 
@@ -207,12 +213,14 @@ class AdminLogisticReturnDetailIndex extends Component
                                 'branch_id' => Branch::where('company_id', auth()->user()->company_id)->first()->id,
                                 'company_id' => auth()->user()->company_id,
                                 'product_id' => $item['product_id'],
-                                'product_name'=> $item['product_name'],
+                                'product_name' => $item['product_name'],
                                 'product_unit_id' => $purchase_order_items->product_unit_id,
-                                'quantity'=>$productUnit->quantity * $item['quantity_return'],
+                                'quantity' => $productUnit->quantity * $item['quantity_return'],
                                 'quantity_detail' => $item['quantity_return'],
                                 'product_unit_quantity' => $productUnit->quantity * $item['quantity_return'],
                             ]);
+
+                            $productService->createProductDecrement($item['product_id'], $item['quantity_return'], null, null, $item['price'], null, $purchaseRequisition->id, null, null, null);
                         }
 
                         $purchase_order_items->quantity_return = ($purchase_order_items->quantity_return ?? 0) + $item['quantity_return'];
@@ -239,7 +247,6 @@ class AdminLogisticReturnDetailIndex extends Component
 
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
-
     }
 
     public function render()
