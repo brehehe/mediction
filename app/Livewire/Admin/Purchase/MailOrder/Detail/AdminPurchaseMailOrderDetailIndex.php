@@ -63,7 +63,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     {
         $this->validate([
             'name_supplier' => 'required',
-            'email_supplier' => 'required|email|unique:suppliers,email,NULL,id,company_id,'.Auth::user()->company_id,
+            'email_supplier' => 'required|email|unique:suppliers,email,NULL,id,company_id,' . Auth::user()->company_id,
             'phone_supplier' => 'required',
         ]);
 
@@ -125,6 +125,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     {
         return view('livewire.admin.purchase.mail-order.detail.admin-purchase-mail-order-detail-index', [
             'purchaseRequisitionItems' => $this->getPurchaseRequisitionItems($this->purchase_requisition_id),
+            'purchaseRequisition' => $this->getPurchaseRequisition($this->purchase_requisition_id),
         ])
             ->extends('layout.app')
             ->section('content');

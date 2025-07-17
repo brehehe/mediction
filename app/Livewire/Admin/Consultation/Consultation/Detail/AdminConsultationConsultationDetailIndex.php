@@ -1054,6 +1054,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'quantity' => 1,
             'price' => $productPrice->price,
             'sub_total_price' => $productPrice->price,
+            'dosage_drug' => $product->medicine_dosage ?? 0,
             'type_transaction' => 'recipe',
         ]);
 

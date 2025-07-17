@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Receipt\MailOrder;
 
 use App\Models\PurchaseOrder\PurchaseOrder;
+use App\Models\PurchaseRequisition\PurchaseRequisition;
 use Livewire\Component;
 
 class AdminReceiptMailOrderIndex extends Component
@@ -11,7 +12,7 @@ class AdminReceiptMailOrderIndex extends Component
 
     public function mount($purchase_order_id)
     {
-        $this->purchase_order = PurchaseOrder::find($purchase_order_id);
+        $this->purchase_order = PurchaseRequisition::find($purchase_order_id);
     }
 
     public function render()

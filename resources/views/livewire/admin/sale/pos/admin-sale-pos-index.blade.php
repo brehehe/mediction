@@ -152,11 +152,17 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            <a href="{{ route('user.receipt.invoice', $transaction->id) }}"
+                                            @if ($transaction->transactionRecipes->count() > 0)
+                                                <a target="_blank" href="{{ route('user.receipt.recipe', $transaction->id) }}"
+                                                    class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @endif
+                                            <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </a>
-                                            <a href="{{ route('user.receipt.receipt', $transaction->id) }}"
+                                            <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </a>

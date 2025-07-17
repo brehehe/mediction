@@ -183,8 +183,6 @@ class AdminLogisticGoodComeDetailIndex extends Component
 
     public function saveProduct()
     {
-        $this->reset(['batch_numbers']);
-
         $validation = $this->validateInputPurchaseOrder();
         if ($validation !== true) {
             // Jika validasi gagal, return error dan hentikan eksekusi berikutnya

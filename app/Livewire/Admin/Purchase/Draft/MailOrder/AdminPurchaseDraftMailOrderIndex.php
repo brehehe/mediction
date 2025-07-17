@@ -682,6 +682,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'maximum_stock' => $this->maximum_stock,
                     'company_id' => auth()->user()->company_id,
                     'code_coding_code' => $this->code_coding_code,
+                    'normal' => $this->normal,
                     'form_coding_code' => $this->form_coding_code,
                     'item_code' => $this->item_code,
                     'item_display' => $this->item_display,

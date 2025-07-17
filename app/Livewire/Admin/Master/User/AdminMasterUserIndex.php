@@ -92,6 +92,8 @@ class AdminMasterUserIndex extends Component
     public $type_incentive_pharmacy = 'rupiah';
     public $type_incentive_cashier = 'rupiah';
 
+    public $license_number;
+
     public function mount()
     {
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')
@@ -128,7 +130,6 @@ class AdminMasterUserIndex extends Component
             ->toArray();
 
         $this->provinces = $this->getProvinceTrait();
-
     }
 
     public function openModal()
@@ -143,7 +144,7 @@ class AdminMasterUserIndex extends Component
 
     public function closeModal()
     {
-        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active','sip_number','specialization','doctor_type','type','incentive_doctor','incentive_pharmacy','incentive_nurse','incentive_cashier','type_incentive_doctor','type_incentive_nurse','type_incentive_pharmacy','type_incentive_cashier','price_doctor','role_name','province_code','city_code','district_code','sub_district_code','provinces','cities','districts','subDistricts','rt_code','rw_code']);
+        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'role_name', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -210,14 +211,14 @@ class AdminMasterUserIndex extends Component
 
         $this->role_id =
             $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->role_company_id ?? null;
+            ->companyRoles()
+            ->where('company_id', Auth::user()->company_id)
+            ->first()->role_company_id ?? null;
         $this->role_name =
             $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->role->name ?? null;
+            ->companyRoles()
+            ->where('company_id', Auth::user()->company_id)
+            ->first()->role->name ?? null;
 
         if ($user->userDetail) {
             $this->address = $user->userDetail->address;
@@ -236,16 +237,17 @@ class AdminMasterUserIndex extends Component
             $this->sub_district_code = $user->userDetail->sub_district_code;
             $this->rt_code = $user->userDetail->rt;
             $this->rw_code = $user->userDetail->rw;
+            $this->license_number = $user->userDetail->license_number;
             $this->is_head =
                 $user
-                    ->companyRoles()
-                    ->where('company_id', Auth::user()->company_id)
-                    ->first()->is_head ?? false;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->is_head ?? false;
             $this->is_active =
                 $user
-                    ->companyRoles()
-                    ->where('company_id', Auth::user()->company_id)
-                    ->first()->is_active ?? false;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->is_active ?? false;
             if ($this->role_name == 'Dokter') {
                 $this->sip_number = $user->userDetail->sip_number;
                 $this->specialization = $user->userDetail->specialization;
@@ -300,7 +302,8 @@ class AdminMasterUserIndex extends Component
         $this->incentive_cashier = 0; // Reset to 0 if switching to percentage
     }
 
-    public function updatedIncentiveDoctor() {
+    public function updatedIncentiveDoctor()
+    {
         $incentive_doctor = intval(Str::replace('.', '', $this->incentive_doctor));
         // Jika tipe insentif adalah persen, pastikan nilainya tidak lebih dari 100
         if ($this->type_incentive_doctor == 'persen' && $incentive_doctor > 100) {
@@ -310,7 +313,8 @@ class AdminMasterUserIndex extends Component
         }
     }
 
-    public function updatedIncentiveNurse() {
+    public function updatedIncentiveNurse()
+    {
         $incentive_nurse = intval(Str::replace('.', '', $this->incentive_nurse));
         // Jika tipe insentif adalah persen, pastikan nilainya tidak lebih dari 100
         if ($this->type_incentive_nurse == 'persen' && $incentive_nurse > 100) {
@@ -320,7 +324,8 @@ class AdminMasterUserIndex extends Component
         }
     }
 
-    public function updatedIncentivePharmacy() {
+    public function updatedIncentivePharmacy()
+    {
         $incentive_pharmacy = intval(Str::replace('.', '', $this->incentive_pharmacy));
         // Jika tipe insentif adalah persen, pastikan nilainya tidak lebih dari 100
         if ($this->type_incentive_pharmacy == 'persen' && $incentive_pharmacy > 100) {
@@ -330,7 +335,8 @@ class AdminMasterUserIndex extends Component
         }
     }
 
-    public function updatedIncentiveCashier() {
+    public function updatedIncentiveCashier()
+    {
         $incentive_cashier = intval(Str::replace('.', '', $this->incentive_cashier));
         // Jika tipe insentif adalah persen, pastikan nilainya tidak lebih dari 100
         if ($this->type_incentive_cashier == 'persen' && $incentive_cashier > 100) {
@@ -384,6 +390,7 @@ class AdminMasterUserIndex extends Component
             'sub_district_code' => 'required',
             'deceased_date' => 'nullable|date',
             'marital_status' => 'nullable',
+            'license_number' => 'required|string|max:50',
             'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
             'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
             'doctor_type' => $this->role_name == 'Dokter' ? 'required|in:general,specialist' : 'nullable',
@@ -506,7 +513,8 @@ class AdminMasterUserIndex extends Component
         }
     }
 
-    public function updateUserDoctor($user){
+    public function updateUserDoctor($user)
+    {
         Doctor::updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -590,6 +598,7 @@ class AdminMasterUserIndex extends Component
                 'sub_district_code' => $this->sub_district_code,
                 'rt' => $this->rt_code,
                 'rw' => $this->rw_code,
+                'license_number' => $this->license_number,
             ],
         );
     }
@@ -648,7 +657,8 @@ class AdminMasterUserIndex extends Component
         AlertHelper::success('Pengguna Berhasil Dihapus');
     }
 
-    public function price($id) {
+    public function price($id)
+    {
         $user = User::findOrFail($id);
         $this->data_id = $user->id;
 
@@ -675,14 +685,16 @@ class AdminMasterUserIndex extends Component
         return $this->dispatch('open-modal', ['id' => 'modal-price']);
     }
 
-    public function closeModalPrice() {
+    public function closeModalPrice()
+    {
         $this->reset(['data_id', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal-price']);
     }
 
-    public function submitPrice() {
+    public function submitPrice()
+    {
         $user = User::findOrFail($this->data_id);
 
         $this->validate([

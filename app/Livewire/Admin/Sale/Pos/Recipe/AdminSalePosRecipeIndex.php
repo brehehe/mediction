@@ -48,7 +48,7 @@ class AdminSalePosRecipeIndex extends Component
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
 
     public function mount()
-    {   
+    {
         $transaction_id = Session::get('transaction_id');
 
         if ($transaction_id) {
@@ -237,6 +237,7 @@ class AdminSalePosRecipeIndex extends Component
             'quantity' => 1,
             'price' => $productPrice->price,
             'sub_total_price' => $productPrice->price,
+            'dosage_drug' => $product->medicine_dosage ?? 0,
             'type_transaction' => 'recipe',
         ]);
 

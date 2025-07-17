@@ -20,7 +20,7 @@
                 </div>
 
                 <div class="order-info">
-                    <div class="order-number">No. {{ $purchase_order->purchaseRequisition->number }}</div>
+                    <div class="order-number">No. {{ $purchase_order->number }}</div>
                     <div>Tanggal: 16/07/2025</div>
                 </div>
             </div>
@@ -62,7 +62,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($purchase_order->purchaseOrderItems as $item)
+                        @foreach ($purchase_order->purchaseRequisitionItems as $item)
                             <tr>
                                 <td class="no-col">{{ $loop->iteration }}</td>
                                 <td class="description-col">
