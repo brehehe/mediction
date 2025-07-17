@@ -73,6 +73,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/stock-product/detail', 'StockProduct\Detail\AdminLogisticStockProductDetailIndex')->name('user.logistic.stock-product.detail');
         Route::get('/return', 'Return\AdminLogisticReturnIndex')->name('user.purchase.return');
         Route::get('/dead-stock', 'DeadStock\AdminLogisticDeadStockIndex')->name('user.purchase.dead-stock');
+        Route::get('/expired-date', 'ExpiredDate\AdminLogisticExpiredDateIndex')->name('user.purchase.expired-date');
         Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
     });
 
