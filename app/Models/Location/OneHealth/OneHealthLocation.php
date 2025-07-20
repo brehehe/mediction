@@ -167,7 +167,7 @@ class OneHealthLocation extends Model
                 'one_health_location_id' => $model?->id
             ],
             [
-                'use'         => $address?->use,
+                'use'         => $address?->use ?? 'work',
                 'line'        => $address?->line,
                 'city'        => $address?->city,
                 'postal_code' => $address?->postal_code,
