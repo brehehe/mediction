@@ -57,14 +57,14 @@ class AdminPharmacySaleDetailIndex extends Component
 
 
             if ($transaction) {
-                if (in_array($transaction->type, ['resep','konsultasi'])) {
+                if (in_array($transaction->type, ['resep', 'konsultasi'])) {
                     return redirect()->route('user.pharmacy.sale.recipe');
                 }
 
                 $this->transaction = $transaction;
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
-                $this->discount =$this->discount_type == 'rupiah' ? number_format($transaction->discount,0,',','.') : Str::replace(',','.', $transaction->discount);
+                $this->discount = $this->discount_type == 'rupiah' ? number_format($transaction->discount, 0, ',', '.') : Str::replace(',', '.', $transaction->discount);
 
                 $this->details();
             } else {
@@ -75,14 +75,16 @@ class AdminPharmacySaleDetailIndex extends Component
         }
     }
 
-    public function updatedDiscountType() {
+    public function updatedDiscountType()
+    {
         $this->discount = 0;
         $this->updateTotal();
     }
 
-    public function updatedDiscount() {
+    public function updatedDiscount()
+    {
         if ($this->discount_type == 'percentage') {
-            $discount = Str::replace(',','.', $this->discount);
+            $discount = Str::replace(',', '.', $this->discount);
             $this->discount = $discount <= 0 ? 0 : ($discount > 100 ? 100 : $discount);
         } else {
             $this->discount = intval(str_replace('.', '', $this->discount));
@@ -159,7 +161,7 @@ class AdminPharmacySaleDetailIndex extends Component
 
             $this->details();
             $this->updateTotal();
-            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id','product_id', 'product_name','username_or_email', 'password');
+            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'username_or_email', 'password');
             $this->closeModal();
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
@@ -170,7 +172,7 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function closeModalNarcotic()
     {
-        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name','search_sku','username_or_email', 'password');
+        $this->reset('is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'search_sku', 'username_or_email', 'password');
         $this->dispatch('close-modal', ['id' => 'modalNarcotic']);
         if ($this->barcode) {
             $this->openModal();
@@ -218,7 +220,7 @@ class AdminPharmacySaleDetailIndex extends Component
         }
 
         // Success - user is authenticated and is head
-         $this->user_asign_narcotic_id = $user->id;
+        $this->user_asign_narcotic_id = $user->id;
         $this->choiceProductChange();
 
         $this->reset('barcode');
@@ -284,11 +286,11 @@ class AdminPharmacySaleDetailIndex extends Component
     {
         // Cari user berdasarkan email, username, atau phone (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->where(function ($query) use ($identifier) {
-                        $query->where('username', $identifier)
-                            ->orWhere('email', $identifier)
-                            ->orWhere('phone', $identifier);
-                    })->get();
+            ->where(function ($query) use ($identifier) {
+                $query->where('username', $identifier)
+                    ->orWhere('email', $identifier)
+                    ->orWhere('phone', $identifier);
+            })->get();
 
         // Filter users yang punya akses ke company ini dan is_head
         foreach ($users as $user) {
@@ -296,7 +298,8 @@ class AdminPharmacySaleDetailIndex extends Component
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 // Determine which field matched
                 $method = $this->determineMatchedField($user, $identifier);
@@ -318,16 +321,17 @@ class AdminPharmacySaleDetailIndex extends Component
     {
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
-                    ->whereJsonContains('alternative_contacts', function($contact) use ($identifier, $companyId) {
-                        return ($contact['value'] === $identifier && $contact['context'] == $companyId);
-                    })->get();
+            ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
+                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+            })->get();
 
         foreach ($users as $user) {
             if ($user->companyRoles()
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 // Get contact type from alternative contacts
                 $contacts = $user->alternative_contacts ?? [];
@@ -362,8 +366,8 @@ class AdminPharmacySaleDetailIndex extends Component
 
         // Find users with same email but may not have access to this company (hanya employee)
         $usersWithSameEmail = User::where('type_user', 'employee')
-                                ->where('email', $identifier)
-                                ->get();
+            ->where('email', $identifier)
+            ->get();
 
         foreach ($usersWithSameEmail as $user) {
             // Check if user has head role in this company
@@ -371,7 +375,8 @@ class AdminPharmacySaleDetailIndex extends Component
                 ->where('company_id', $companyId)
                 ->where('is_active', true)
                 ->where('is_head', true)
-                ->exists()) {
+                ->exists()
+            ) {
 
                 return [
                     'user' => $user,
@@ -400,36 +405,46 @@ class AdminPharmacySaleDetailIndex extends Component
         ]);
     }
 
-    public function updatedTransactionDetails() {
+    public function updatedTransactionDetails()
+    {
         foreach ($this->transaction_details as $key => $value) {
+            $branchId = Branch::where('company_id', auth()->user()->company_id)->first()->id;
 
             $productStock = ProductStock::where('product_id', $value['product_id'])
-            ->where('company_id', auth()->user()->company_id)
-            ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-            ->first();
+                ->where('company_id', auth()->user()->company_id)
+                ->where('branch_id', $branchId)
+                ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
-                $value['quantity'] = $productStock->quantity;
-                $this->transaction_details[$key]['quantity'] = $productStock->quantity;
-
-                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
-            } elseif ($productStock->quantity < $value['quantity']) {
-                $value['quantity'] = $productStock->quantity;
-                $this->transaction_details[$key]['quantity'] = $productStock->quantity;
-
-                AlertHelper::error('Gagal', 'Stok produk tidak mencukupi.');
-            } elseif ($value['quantity'] <= 0) {
-                $value['quantity'] = 1;
+            if (!$productStock) {
                 $this->transaction_details[$key]['quantity'] = 1;
+                AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
+                continue;
+            }
 
+            $totalLocked = TransactionDetail::where('product_id', $value['product_id'])
+                ->whereHas('transaction', function ($query) {
+                    $query->where('status', 'pending'); // ganti sesuai kebutuhan
+                })
+                ->sum('quantity');
+
+            $availableStock = $productStock->quantity - $totalLocked + ($value['old_quantity'] ?? 0);
+
+            if ($value['quantity'] > $availableStock) {
+                $this->transaction_details[$key]['quantity'] = $availableStock;
+                AlertHelper::error(
+                    'Gagal',
+                    "Stok produk '{$value['product_name']}' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$value['quantity']}."
+                );
+            } elseif ($value['quantity'] <= 0) {
+                $this->transaction_details[$key]['quantity'] = 1;
                 AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
             }
 
+            // Update ke database
             $transactionDetail = TransactionDetail::find($value['id']);
-
             if ($transactionDetail) {
-                $transactionDetail->quantity = $value['quantity'];
-                $transactionDetail->sub_total_price = $transactionDetail->price * $value['quantity'];
+                $transactionDetail->quantity = $this->transaction_details[$key]['quantity'];
+                $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
                 $transactionDetail->save();
             }
         }
@@ -437,26 +452,26 @@ class AdminPharmacySaleDetailIndex extends Component
         $this->details();
         $this->updateTotal();
         $this->closeModal();
-
     }
 
-    public function details() {
+    public function details()
+    {
         $this->transaction_details = [];
 
         $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
             ->orderBy('order', 'asc')
             ->get();
 
-            foreach ($transactionDetails as $key => $transactionDetail) {
-                $this->transaction_details[] = [
-                    'id' => $transactionDetail->id,
-                    'product_id' => $transactionDetail->product_id,
-                    'product_name' => $transactionDetail->product->name,
-                    'quantity' => $transactionDetail->quantity,
-                    'price' => $transactionDetail->price,
-                    'sub_total_price' => $transactionDetail->sub_total_price,
-                ];
-            }
+        foreach ($transactionDetails as $key => $transactionDetail) {
+            $this->transaction_details[] = [
+                'id' => $transactionDetail->id,
+                'product_id' => $transactionDetail->product_id,
+                'product_name' => $transactionDetail->product->name,
+                'quantity' => $transactionDetail->quantity,
+                'price' => $transactionDetail->price,
+                'sub_total_price' => $transactionDetail->sub_total_price,
+            ];
+        }
     }
 
     public function updateQuantity($transactionDetailId, $quantity)
@@ -507,13 +522,15 @@ class AdminPharmacySaleDetailIndex extends Component
         $this->updateTotal();
     }
 
-    public function confirmSaveTransaction($type) {
+    public function confirmSaveTransaction($type)
+    {
         $saveFunction = $type == 'draft' ? 'saveDraft' : ($type == 'process' ? 'saveTransaction' : 'saveSuccessTransaction');
 
-        return AlertHelper::confirmSave($saveFunction,"Apakah Anda yakin ingin menyimpan transaksi ".Str::title($type)." ini?");
+        return AlertHelper::confirmSave($saveFunction, "Apakah Anda yakin ingin menyimpan transaksi " . Str::title($type) . " ini?");
     }
 
-    public function saveDraft() {
+    public function saveDraft()
+    {
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
@@ -528,46 +545,50 @@ class AdminPharmacySaleDetailIndex extends Component
         }
     }
 
-    public function saveTransaction() {
+    public function saveTransaction()
+    {
         $transaction = Transaction::find($this->transaction_id);
+
+        if (!$transaction) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+        }
 
         if ($transaction->transactionDetails()->count() <= 0) {
             return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
         }
 
-        // if ((float) $transaction->remaining_bill > 0) {
-        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        // }
-
-        if ($transaction) {
-            $transaction->status = 'process';
-            $transaction->pharmacy_id = Auth::user()->user_id;
-            $transaction->pharmacy_name = Auth::user()->name;
-            $transaction->save();
-
-            AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
-            return redirect()->route('user.pharmacy.sale');
-        } else {
-            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
-            return redirect()->route('user.pharmacy.sale');
+        if ((float) $transaction->remaining_bill > 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
         }
-    }
 
-    public function processTransactionPayments($transaction)
-    {
-        $payments = $transaction->transactionPayments;
+        $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
-        $lastPayment = $payments->last();
+        // 🔒 VALIDASI stok terkunci
+        foreach ($transaction->transactionDetails as $detail) {
+            $productStock = ProductStock::where('product_id', $detail->product_id)
+                ->where('company_id', Auth::user()->company_id)
+                ->where('branch_id', $branchId)
+                ->first();
 
-        foreach ($payments as $payment) {
-            if ($payment->is($lastPayment)) {
-                $payment->payment_real = $payment->payment_amount - $transaction->payment_change;
-            } else {
-                $payment->payment_real = $payment->payment_amount;
+            if (!$productStock) {
+                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
             }
 
-            $payment->save();
+            $realQuantity = $productStock->quantity - $productStock->quantity_lock;
+
+            if ($realQuantity < 0) {
+                return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+            }
         }
+
+        // Simpan status process
+        $transaction->status = 'process';
+        $transaction->pharmacy_id = Auth::user()->id;
+        $transaction->pharmacy_name = Auth::user()->name;
+        $transaction->save();
+
+        AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+        return redirect()->route('user.pharmacy.pos');
     }
 
     public function saveSuccessTransaction()
@@ -591,77 +612,25 @@ class AdminPharmacySaleDetailIndex extends Component
             // Mulai database transaction
             DB::beginTransaction();
 
-            // $productService = new ProductService();
-            // $companyId = Auth::user()->company_id;
-            // $branchId = Branch::where('company_id', $companyId)->first()?->id;
+            // 🔒 Validasi stok tersedia untuk seluruh transaction_details
+            $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
-            // if (!$branchId) {
-            //     throw new \Exception('Branch tidak ditemukan untuk perusahaan ini.');
-            // }
+            foreach ($transaction->transactionDetails as $detail) {
+                $productStock = ProductStock::where('product_id', $detail->product_id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', $branchId)
+                    ->first();
 
-            // foreach ($this->transaction_details as $transactionDetailData) {
-            //     // Ambil transaction detail dengan relasi
-            //     $transactionDetail = TransactionDetail::with('product')
-            //         ->find($transactionDetailData['id']);
+                if (!$productStock) {
+                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
+                }
 
-            //     if (!$transactionDetail) {
-            //         throw new \Exception("Transaction detail dengan ID {$transactionDetailData['id']} tidak ditemukan.");
-            //     }
+                $realQuantity = $productStock->quantity - $productStock->quantity_lock;
 
-            //     $product = $transactionDetail->product;
-            //     if (!$product) {
-            //         throw new \Exception("Product dengan ID {$transactionDetail->product_id} tidak ditemukan.");
-            //     }
-
-            //     // Ambil product price recipe
-            //     $productPriceRecipe = ProductPrice::where('product_id', $product->id)
-            //         ->where('company_id', $companyId)
-            //         ->where('branch_id', $branchId)
-            //         ->first();
-
-            //     $hppPrice = $productPriceRecipe ? $productPriceRecipe->hpp_average : 0;
-            //     $quantity = $transactionDetailData['quantity'];
-            //     $sellingPrice = $transactionDetailData['price'];
-
-            //     // Update transaction detail
-            //     $transactionDetail->update([
-            //         'price_hpp' => $hppPrice,
-            //         'sub_total_price_hpp' => $hppPrice * $quantity
-            //     ]);
-
-            //     // Hitung profit dan margin
-            //     $profit = ($sellingPrice - $hppPrice) * $quantity;
-            //     $margin = $sellingPrice > 0 ? (($sellingPrice - $hppPrice) / $sellingPrice) * 100 : 0;
-
-            //     // Create transaction product
-            //     TransactionProduct::create([
-            //         'transaction_id' => $transaction->id,
-            //         'transaction_detail_id' => $transactionDetail->id,
-            //         'product_id' => $product->id,
-            //         'product_name' => $product->name,
-            //         'quantity' => $quantity,
-            //         'price' => $sellingPrice,
-            //         'total' => $transactionDetailData['sub_total_price'],
-            //         'hpp_average' => $hppPrice,
-            //         'hpp_total' => $hppPrice * $quantity,
-            //         'profit' => $profit,
-            //         'margin' => $margin,
-            //     ]);
-
-            //     // Create product decrement
-            //     $productService->createProductDecrement(
-            //         $product->id,
-            //         $quantity,
-            //         null,
-            //         null,
-            //         $sellingPrice,
-            //         null,
-            //         null,
-            //         $transactionDetail->id,
-            //         null,
-            //         null
-            //     );
-            // }
+                if ($realQuantity < 0) {
+                    return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+                }
+            }
 
             $this->processTransactionPayments($transaction);
 
@@ -670,11 +639,17 @@ class AdminPharmacySaleDetailIndex extends Component
                 ->count();
 
             if ($transactionDetails <= 0) {
-                $transaction->update(['status' => 'completed']);
+                $transaction->update([
+                    'status' => 'completed',
+                    'cashier_id' => Auth::user()->id,
+                    'cashier_name' => Auth::user()->name,
+                ]);
             } else {
                 $transaction->update([
                     'status' => 'take_medicine',
                     'is_take_medicine' => true,
+                    'cashier_id' => Auth::user()->id,
+                    'cashier_name' => Auth::user()->name,
                 ]);
             }
 
@@ -685,17 +660,15 @@ class AdminPharmacySaleDetailIndex extends Component
                 'text' => 'Anda berhasil menyimpan transaksi!',
             ]);
 
-            return redirect()->route('user.pharmacy.sale');
-
-        } catch (ModelNotFoundException $e) {
+            return redirect()->route('user.pharmacy.pos');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             Log::error('Model tidak ditemukan: ' . $e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
                 'user_id' => Auth::id()
             ]);
             return AlertHelper::error('Gagal', 'Data yang diperlukan tidak ditemukan.');
-
-        } catch (QueryException $e) {
+        } catch (\Illuminate\Database\QueryException $e) {
             DB::rollBack();
             Log::error('Database error: ' . $e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
@@ -703,7 +676,6 @@ class AdminPharmacySaleDetailIndex extends Component
                 'sql' => $e->getSql()
             ]);
             return AlertHelper::error('Gagal', 'Terjadi kesalahan database. Silakan coba lagi.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Transaction error: ' . $e->getMessage(), [
@@ -712,7 +684,6 @@ class AdminPharmacySaleDetailIndex extends Component
                 'trace' => $e->getTraceAsString()
             ]);
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
-
         } catch (\Throwable $e) {
             DB::rollBack();
             Log::critical('Critical error in saveSuccessTransaction: ' . $e->getMessage(), [
@@ -721,6 +692,23 @@ class AdminPharmacySaleDetailIndex extends Component
                 'trace' => $e->getTraceAsString()
             ]);
             return AlertHelper::error('Gagal', 'Terjadi kesalahan sistem. Silakan hubungi administrator.');
+        }
+    }
+
+    public function processTransactionPayments($transaction)
+    {
+        $payments = $transaction->transactionPayments;
+
+        $lastPayment = $payments->last();
+
+        foreach ($payments as $payment) {
+            if ($payment->is($lastPayment)) {
+                $payment->payment_real = $payment->payment_amount - $transaction->payment_change;
+            } else {
+                $payment->payment_real = $payment->payment_amount;
+            }
+
+            $payment->save();
         }
     }
 
@@ -803,7 +791,7 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function confirmDeleteTransactionDetail($transactionDetailId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionDetail','Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
+        return AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
     }
 
     public function deleteTransactionDetail($transactionDetailId)
@@ -822,7 +810,7 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function confirmResetTransaction()
     {
-        return AlertHelper::confirmDelete('resetTransaction','Apakah Anda yakin ingin mereset transaksi ini?', $this->transaction_id);
+        return AlertHelper::confirmDelete('resetTransaction', 'Apakah Anda yakin ingin mereset transaksi ini?', $this->transaction_id);
     }
 
     public function resetTransaction()
@@ -853,17 +841,18 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function openModal()
     {
-        $this->dispatch('open-modal',['id'=>'modalProduct']);
+        $this->dispatch('open-modal', ['id' => 'modalProduct']);
     }
 
     public function closeModal()
     {
         $this->reset('searchProduct');
         $this->resetPage('pageProduct');
-        $this->dispatch('close-modal',['id'=>'modalProduct']);
+        $this->dispatch('close-modal', ['id' => 'modalProduct']);
     }
 
-    public function getProduct($product_id) {
+    public function getProduct($product_id)
+    {
         $product = Product::find($product_id);
         $this->search_sku = $product->sku_number;
         $this->barcode = true;
@@ -882,13 +871,13 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function openModalPayment()
     {
-        $this->dispatch('open-modal',['id'=>'modalPayment']);
+        $this->dispatch('open-modal', ['id' => 'modalPayment']);
     }
 
     public function closeModalPayment()
     {
-        $this->reset('payment_method_id', 'payment_amount', 'description','admin_fee','is_single_payment');
-        $this->dispatch('close-modal',['id'=>'modalPayment']);
+        $this->reset('payment_method_id', 'payment_amount', 'description', 'admin_fee', 'is_single_payment');
+        $this->dispatch('close-modal', ['id' => 'modalPayment']);
     }
 
     public function submitPayment()
@@ -913,7 +902,7 @@ class AdminPharmacySaleDetailIndex extends Component
             'description' => $this->description,
             'payment_amount' => $payment_amount,
             'admin_fee' => $admin_fee,
-            'payment_real'=> $payment_amount + $admin_fee,
+            'payment_real' => $payment_amount + $admin_fee,
             'company_id' => Auth::user()->company_id,
         ]);
 
@@ -940,7 +929,7 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function confirmDeleteTransactionPayment($transactionPaymentId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionPayment','Apakah Anda yakin ingin menghapus pembayaran ini?', $transactionPaymentId);
+        return AlertHelper::confirmDelete('deleteTransactionPayment', 'Apakah Anda yakin ingin menghapus pembayaran ini?', $transactionPaymentId);
     }
 
     public function updatedPaymentMethodId()
@@ -948,7 +937,7 @@ class AdminPharmacySaleDetailIndex extends Component
         $paymentMethod = PaymentMethod::find($this->payment_method_id);
         if ($paymentMethod->is_single_payment) {
             $this->is_single_payment = true;
-            $this->payment_amount = number_format($this->transaction->remaining_bill,0,',','.');
+            $this->payment_amount = number_format($this->transaction->remaining_bill, 0, ',', '.');
             $this->updatePaymentSinglePayment();
         } else {
             $this->payment_amount = 0;
@@ -979,20 +968,21 @@ class AdminPharmacySaleDetailIndex extends Component
         }
     }
 
-    public function updatedPaymentAmount() {
-       $this->updatePaymentSinglePayment();
+    public function updatedPaymentAmount()
+    {
+        $this->updatePaymentSinglePayment();
     }
 
     public function updatePaymentSinglePayment()
     {
         $payment_amount = intval(Str::replace('.', '', $this->payment_amount));
-        $this->payment_amount = number_format($payment_amount,0,',','.');
+        $this->payment_amount = number_format($payment_amount, 0, ',', '.');
         if ($this->is_single_payment) {
             $paymentMethod = PaymentMethod::find($this->payment_method_id);
             if ($paymentMethod->type_admin_fee == 'percentage') {
-                $this->admin_fee = number_format($payment_amount? $payment_amount * ($paymentMethod->percentage / 100) : 0,0,',','.');
+                $this->admin_fee = number_format($payment_amount ? $payment_amount * ($paymentMethod->percentage / 100) : 0, 0, ',', '.');
             } else {
-                $this->admin_fee = number_format($payment_amount ? $paymentMethod->value_admin_fee : 0,0,',','.');
+                $this->admin_fee = number_format($payment_amount ? $paymentMethod->value_admin_fee : 0, 0, ',', '.');
             }
         } else {
             $this->admin_fee = 0;
@@ -1003,7 +993,7 @@ class AdminPharmacySaleDetailIndex extends Component
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name','productStock:id,product_id,quantity','productPrice:id,product_id,price,recipe')
+            ->with('company:id,name', 'productStock:id,product_id,quantity,quantity_lock,quantity_real', 'productPrice:id,product_id,price,recipe')
             ->where('company_id', Auth::user()->company_id);
 
         $paymentMethod = PaymentMethod::where('company_id', Auth::user()->company_id);
@@ -1013,13 +1003,13 @@ class AdminPharmacySaleDetailIndex extends Component
         }
 
         return view('livewire.admin.pharmacy.sale.detail.admin-pharmacy-sale-detail-index', [
-            'products'=>$products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct'),
-            'paymentMethods'=> $paymentMethod->orderBy('name', 'asc')->get(),
-            'transactionPayments'=> TransactionPayment::where('transaction_id', $this->transaction_id)
+            'products' => $products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct'),
+            'paymentMethods' => $paymentMethod->orderBy('name', 'asc')->get(),
+            'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)
                 ->orderBy('created_at', 'desc')
                 ->get(),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

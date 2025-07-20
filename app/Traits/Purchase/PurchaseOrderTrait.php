@@ -51,7 +51,7 @@ trait PurchaseOrderTrait
         $purchaseOrderItem->sub_total = $this->sub_total ? intval(Str::replace('.', '', $this->sub_total)) : 0;
         $purchaseOrderItem->quantity_less = $purchaseOrderItem->quantity_less - $quantity_arrival;
         $purchaseOrderItem->quantity_accepted = $purchaseOrderItem->quantity_accepted + $quantity_arrival;
-        $purchaseOrderItem->total = $purchaseOrderItem;
+        $purchaseOrderItem->total = $this->total ? intval(Str::replace('.', '', $this->total)) : 0;
         $purchaseOrderItem->save();
 
         $this->fixPurchaseOrder();

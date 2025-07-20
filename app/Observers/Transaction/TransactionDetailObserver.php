@@ -101,7 +101,8 @@ class TransactionDetailObserver
             'call_pharmacy',
             'sale_pharmacy',
             'draft',
-            'process'
+            'process',
+            'take_medicine',
         ];
 
         return TransactionDetail::whereHas('transaction', function ($query) use ($validStatuses, $detail) {

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->decimal('service_price', 15, 2)->default(0);
+            $table->decimal('price_other', 15, 2)->default(0);
             $table->boolean('is_single')->default(false);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

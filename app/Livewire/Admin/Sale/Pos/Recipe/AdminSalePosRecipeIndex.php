@@ -502,6 +502,7 @@ class AdminSalePosRecipeIndex extends Component
                 'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe,
                 'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
+                'price_service_other' => number_format($medicine_type ? $medicine_type->price_other : 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
                 'quantity' => $transactionDetail->quantity,
@@ -540,6 +541,7 @@ class AdminSalePosRecipeIndex extends Component
 
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'];
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
+            $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
             $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
             $transactionRecipe->quantity = $value['quantity'];
@@ -629,6 +631,7 @@ class AdminSalePosRecipeIndex extends Component
                     $transactionRecipe->fill([
                         'medicine_type_id' => $transactionRecipe->medicine_type_id,
                         'price_service_one' => $medicineType->service_price ?? 0,
+                        'price_service_other' => $medicineType->price_other ?? 0,
                         'numero_recipe' => $numeroRecipe,
                         'quantity' => $quantity,
                         'price' => $price,
@@ -1173,34 +1176,37 @@ class AdminSalePosRecipeIndex extends Component
 
         if ($transaction) {
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
             $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
+            $transaction->second_service_price = 0;
 
-            if ($transaction->sub_total_price_embalage < 25000) {
+            // if ($transaction->sub_total_price_embalage < 25000) {
 
-                $transaction->second_service_price = 0;
-            } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
+            //     $transaction->second_service_price = 0;
+            // } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
 
-                $transaction->second_service_price = 500;
-            } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
+            //     $transaction->second_service_price = 500;
+            // } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
 
-                $transaction->second_service_price = 1000;
-            } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
+            //     $transaction->second_service_price = 1000;
+            // } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
 
-                $transaction->second_service_price = 1500;
-            } elseif ($transaction->sub_total_price_embalage >= 1000001) {
+            //     $transaction->second_service_price = 1500;
+            // } elseif ($transaction->sub_total_price_embalage >= 1000001) {
 
-                $transaction->second_service_price = 2000;
-            }
+            //     $transaction->second_service_price = 2000;
+            // }
 
             $transaction->first_service_price = $first_service_price;
+            $transaction->service_other_price = $service_other_price;
             $transaction->price_product_price = $price_product_price;
             $transaction->product_price = $product_price;
-            $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price;
+            $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
             $total = $transaction->embalage + $product_price;
 
             $transaction->sub_total_price = $total;

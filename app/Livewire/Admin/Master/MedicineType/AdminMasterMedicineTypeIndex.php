@@ -19,44 +19,55 @@ class AdminMasterMedicineTypeIndex extends Component
     public $data_id;
     public $name;
     public $service_price;
+    public $price_other;
     public $is_single = false;
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
-        $this->reset(['data_id', 'name', 'service_price', 'is_single']);
+        $this->reset(['data_id', 'name', 'service_price', 'is_single', 'price_other']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $medicineType = MedicineType::findOrFail($id);
         $this->data_id = $medicineType->id;
         $this->name = $medicineType->name;
         $this->service_price = number_format($medicineType->service_price, 0, ',', '.');
+        $this->price_other = number_format($medicineType->price_other, 0, ',', '.');
         $this->is_single = $medicineType->is_single;
 
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
-    public function delete($id) {
+    public function delete($id)
+    {
         $medicineType = MedicineType::findOrFail($id[0]);
         $medicineType->delete();
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required|string|max:255',
             'service_price' => 'required',
+            'is_single' => 'boolean',
+            'price_other' => 'required|numeric|min:0',
         ]);
 
         $service_price = intval(str_replace('.', '', $this->service_price));
+        $price_other = intval(str_replace('.', '', $this->price_other));
 
         MedicineType::updateOrCreate(
             ['id' => $this->data_id],
@@ -64,6 +75,7 @@ class AdminMasterMedicineTypeIndex extends Component
                 'name' => $this->name,
                 'service_price' => $service_price,
                 'is_single' => $this->is_single,
+                'price_other' => $price_other,
             ]
         );
 
@@ -84,7 +96,7 @@ class AdminMasterMedicineTypeIndex extends Component
         return view('livewire.admin.master.medicine-type.admin-master-medicine-type-index', [
             'medicineTypes' => $medicineTypes,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

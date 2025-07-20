@@ -35,6 +35,7 @@ return new class extends Migration
             $table->enum('type_doctor', ['new', 'old'])->default('new');
             $table->string('patient_name')->nullable();
             $table->decimal('first_service_price', 15, 2)->default(0);
+            $table->decimal('service_other_price', 15, 2)->default(0);
             $table->decimal('price_product_price', 15, 2)->default(0);
             $table->decimal('product_price', 15, 2)->default(0);
             $table->decimal('second_service_price', 15, 2)->default(0);
@@ -68,6 +69,8 @@ return new class extends Migration
             $table->boolean('is_outside_pharmacy')->default(false);
             $table->date('date_prepare')->nullable();
             $table->longText('note')->nullable();
+            $table->longText('diagnosas')->nullable();
+            $table->longText('immunization')->nullable();
             $table->boolean('is_process_finance')->default(false);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

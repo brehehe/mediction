@@ -293,29 +293,37 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         if ($transaction) {
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
             $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
+            $transaction->second_service_price = 0;
 
-            if ($transaction->sub_total_price_embalage < 25000) {
-                $transaction->second_service_price = 0;
-            } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
-                $transaction->second_service_price = 500;
-            } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
-                $transaction->second_service_price = 1000;
-            } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
-                $transaction->second_service_price = 1500;
-            } elseif ($transaction->sub_total_price_embalage >= 1000001) {
-                $transaction->second_service_price = 2000;
-            }
+            // if ($transaction->sub_total_price_embalage < 25000) {
+
+            //     $transaction->second_service_price = 0;
+            // } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
+
+            //     $transaction->second_service_price = 500;
+            // } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
+
+            //     $transaction->second_service_price = 1000;
+            // } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
+
+            //     $transaction->second_service_price = 1500;
+            // } elseif ($transaction->sub_total_price_embalage >= 1000001) {
+
+            //     $transaction->second_service_price = 2000;
+            // }
 
             $transaction->first_service_price = $first_service_price;
+            $transaction->service_other_price = $service_other_price;
             $transaction->price_product_price = $price_product_price;
             $transaction->product_price = $product_price;
-            $transaction->embalage = $this->is_outside_pharmacy ? 0 : $transaction->second_service_price + $first_service_price + $price_product_price;
+            $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
             $total = $transaction->embalage + $product_price;
 
             $transaction->sub_total_price = $total;
@@ -323,10 +331,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Hitung diskon
             if ($total >= 1) {
                 if ($this->discount_type == 'percentage') {
-                    // ✅ Konversi ke float sebelum disimpan dan digunakan dalam perhitungan
-                    $discountValue = (float) str_replace(',', '.', $this->discount);
-                    $transaction->discount = $discountValue;
-                    $transaction->discount_value = ($total * $discountValue) / 100;
+                    $transaction->discount = Str::replace(',', '.', $this->discount);
+                    $transaction->discount_value = ($total * $transaction->discount) / 100;
                 } else {
                     $discount = intval(str_replace('.', '', $this->discount));
                     $discount = $total < $discount ? $total : $discount;
@@ -339,10 +345,9 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $transaction->discount_value = 0;
             }
 
-            // ✅ Update format display untuk discount
             $this->discount = $this->discount_type == 'rupiah'
                 ? number_format($transaction->discount, 0, ',', '.')
-                : number_format($transaction->discount, 2, ',', '.');
+                : Str::replace(',', '.', $this->discount);
 
             $transaction->discount_type = $this->discount_type;
 
@@ -378,16 +383,15 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $transaction->rounding = $rounding;
             $transaction->grand_total_price = $roundedTotal;
-            $transaction->rounding_remainder = $remainder;
+            $transaction->rounding_remainder = $remainder; // ✅ disimpan di field baru
             $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
             $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
             $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
             $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
             $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + $transaction->single_payment_admin_fee;
             $transaction->save();
-
             $this->reset('transaction');
-            $this->transaction = Transaction::find($this->transaction_id);
+            $this->transaction = $transaction;
         }
     }
 
@@ -1078,6 +1082,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe ?? null,
                 'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
+                'price_service_other' => number_format($medicine_type ? $medicine_type->price_other : 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
                 'quantity' => $transactionDetail->quantity,
@@ -1157,6 +1162,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'];
 
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
+            $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
             $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
             $transactionRecipe->quantity = $value['quantity'];
@@ -1252,6 +1258,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                         ->fill([
                             'medicine_type_id' => $transactionRecipe->medicine_type_id,
                             'price_service_one' => $medicineType->service_price ?? 0,
+                            'price_service_other' => $medicineType->price_other ?? 0,
                             'numero_recipe' => $numeroRecipe,
                             'quantity' => $quantity,
                             'price' => $price,

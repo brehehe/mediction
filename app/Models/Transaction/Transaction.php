@@ -133,6 +133,11 @@ class Transaction extends Model
             $modelCreate->date = $modelCreate->date ?? date('Y-m-d');
         });
 
+        static::saved(function ($modelUpdate) {
+            TransactionDetail::observe(TransactionDetailObserver::class);
+            TransactionRecipe::observe(TransactionRecipeObserver::class);
+        });
+
         static::updating(function ($modelUpdate) {
             try {
                 // Force commit any pending transactions before proceeding
@@ -153,11 +158,6 @@ class Transaction extends Model
                     'company_id' => $modelUpdate->company_id,
                     'grand_total_price' => $modelUpdate->grand_total_price,
                 ]);
-
-                if (in_array($modelUpdate->status, ['take_medicine', 'completed', 'canceled'])) {
-                    TransactionDetail::observe(TransactionDetailObserver::class);
-                    TransactionRecipe::observe(TransactionRecipeObserver::class);
-                }
 
                 if ($modelUpdate->status === 'completed') {
                     \Log::info('Status is completed, processing incentives...');

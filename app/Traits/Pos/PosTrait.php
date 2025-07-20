@@ -68,26 +68,27 @@ trait PosTrait
         }
     }
 
-    public function details() {
+    public function details()
+    {
         $this->transaction_details = [];
 
         $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
             ->orderBy('order', 'asc')
             ->get();
 
-            foreach ($transactionDetails as $key => $transactionDetail) {
-                $this->transaction_details[] = [
-                    'id' => $transactionDetail->id,
-                    'product_id' => $transactionDetail->product_id,
-                    'product_name' => $transactionDetail->product->name,
-                    'quantity' => $transactionDetail->quantity,
-                    'price' => $transactionDetail->price,
-                    'sub_total_price' => $transactionDetail->sub_total_price,
-                ];
-            }
+        foreach ($transactionDetails as $key => $transactionDetail) {
+            $this->transaction_details[] = [
+                'id' => $transactionDetail->id,
+                'product_id' => $transactionDetail->product_id,
+                'product_name' => $transactionDetail->product->name,
+                'quantity' => $transactionDetail->quantity,
+                'price' => $transactionDetail->price,
+                'sub_total_price' => $transactionDetail->sub_total_price,
+            ];
+        }
     }
 
-       public function updateTotal()
+    public function updateTotal()
     {
         $transaction = Transaction::find($this->transaction_id);
 
@@ -163,5 +164,4 @@ trait PosTrait
             $this->transaction = $transaction;
         }
     }
-
 }

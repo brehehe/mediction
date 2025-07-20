@@ -5,7 +5,8 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b flex-none">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -50,26 +51,27 @@
                     </thead>
                     <tbody>
                         @forelse ($products as $index => $product)
-                            <tr class="border-b hover:bg-gray-50">
-                                <td class="py-3 px-4 text-center">{{ $products->firstItem() + $index }}</td>
-                                <td class="py-3 px-4">{{ $product->sku_number }}</td>
-                                <td class="py-3 px-4">{{ $product->name }}</td>
-                                <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
-                                <td class="py-3 px-4">{{ $product->productStock?->quantity ?? 0 }}</td>
-                                <td class="py-3 px-4">Rp
-                                    {{ number_format($product->productPrice?->price ?? 0, 0, ',', '.') }}</td>
-                                <td class="py-3 px-4 text-center">
-                                    <button class="text-blue-600 hover:text-blue-800 mx-1"
-                                        wire:click="getProduct('{{ $product->id }}')" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                </td>
-                            </tr>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="py-3 px-4 text-center">{{ $products->firstItem() + $index }}</td>
+                            <td class="py-3 px-4">{{ $product->sku_number }}</td>
+                            <td class="py-3 px-4">{{ $product->name }}</td>
+                            <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
+                            <td class="py-3 px-4">{{ $product->productStock?->quantity -
+                                $product->productStock?->quantity_lock ?? 0 }}</td>
+                            <td class="py-3 px-4">Rp
+                                {{ number_format($product->productPrice?->price ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-3 px-4 text-center">
+                                <button class="text-blue-600 hover:text-blue-800 mx-1"
+                                    wire:click="getProduct('{{ $product->id }}')" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
                         @empty
-                            <tr>
-                                <td colspan="10" class="py-3 px-4 text-center text-gray-500">Tidak ada data produk
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="10" class="py-3 px-4 text-center text-gray-500">Tidak ada data produk
+                            </td>
+                        </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -114,7 +116,7 @@
                 <input type="text" wire:model="product_name" placeholder="Masukan Produk"
                     class="block w-full rounded-r-md border border-gray-300 bg-gray-100 text-gray-500 px-4 py-2 cursor-not-allowed focus:outline-none" />
                 @error('product_name')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -124,7 +126,7 @@
                 <input type="text" wire:model="username_or_email" placeholder="Masukan Username Or Email"
                     class="block w-full rounded-r-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500" />
                 @error('username_or_email')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -140,7 +142,7 @@
                     </button>
                 </div>
                 @error('password')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
         </div>

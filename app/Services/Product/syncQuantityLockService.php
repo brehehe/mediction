@@ -24,7 +24,8 @@ class syncQuantityLockService
             'call_pharmacy',
             'sale_pharmacy',
             'draft',
-            'process'
+            'process',
+            'take_medicine',
         ];
 
         // Ambil ID transaksi yang valid
