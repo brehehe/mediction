@@ -905,6 +905,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit.unit:id,name',
             'company:id,name'
         ])->where('status', 'draft')
+            ->where('type', 'draft')
             ->where('company_id', Auth::user()->company_id);
 
         return $query->orderBy('order', 'desc')->paginate($this->perPage);

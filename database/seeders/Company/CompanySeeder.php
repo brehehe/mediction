@@ -24,6 +24,7 @@ use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
 use App\service\apiservice;
 use App\Services\System\Organization\OrganizationService;
+use Illuminate\Support\Facades\Storage;
 use Str;
 
 class CompanySeeder extends Seeder
@@ -163,6 +164,22 @@ class CompanySeeder extends Seeder
         ];
 
         foreach ($company_datas as $key => $company_data) {
+            // Ambil path file asli dari public
+            $sourcePath = public_path('asset/img/logo.png');
+
+            if (!file_exists($sourcePath)) {
+                dd("File logo tidak ditemukan di: $sourcePath");
+            }
+
+            // Buat nama file baru supaya unik (opsional)
+            $filename = 'logo_' . Str::random(10) . '.png';
+
+            // Path tujuan di storage (disk public)
+            $destinationPath = 'logos/' . $filename;
+
+            // Salin file ke storage (folder: storage/app/public/logos)
+            Storage::disk('public')->put($destinationPath, file_get_contents($sourcePath));
+
             $company = Company::create([
                 'code'    => $company_data['code'],
                 'name'    => $company_data['name'],
@@ -183,6 +200,8 @@ class CompanySeeder extends Seeder
                 'service_id' => $company_data['service_id'],
                 'start_date' => now(),
                 'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+
+                'logo'         => $destinationPath, // disimpan tanpa 'storage/' prefix
             ]);
 
             $roles = Role::get();
