@@ -26,22 +26,26 @@ class AdminLogisticImportStockProductIndex extends Component
     public $importStockProducts = [], $import;
     public $productCategories = [], $productFactories = [], $productTypes = [], $productRacks = [];
 
-    public function mount() {
+    public function mount()
+    {
         Session::forget('importStockProducts');
         $this->productTypes = $this->getProductTypes();
         $this->detailImport();
     }
 
-    public function openModal($modal) {
-    $this->dispatch('open-modal', ['id' => $modal]);
+    public function openModal($modal)
+    {
+        $this->dispatch('open-modal', ['id' => $modal]);
     }
 
-    public function closeModal($modal) {
-        $this->reset('importStockProducts','import');
+    public function closeModal($modal)
+    {
+        $this->reset('importStockProducts', 'import');
         $this->dispatch('close-modal', ['id' => $modal]);
     }
 
-    public function saveImport() {
+    public function saveImport()
+    {
         $this->validate([
             'import' => 'required|mimes:xlsx,csv',
         ]);
@@ -50,29 +54,30 @@ class AdminLogisticImportStockProductIndex extends Component
         $this->closeModal('modal');
 
         if (Session::has('importStockProducts')) {
-                $this->reset('import','importStockProducts');
+            $this->reset('import', 'importStockProducts');
 
-                $this->detailImport();
-                $this->reset('import');
-                $this->dispatch('close-modal', ['id' => 'modal']);
+            $this->detailImport();
+            $this->reset('import');
+            $this->dispatch('close-modal', ['id' => 'modal']);
         } else {
             return AlertHelper::error('Gagal', 'Gagal mengimpor data produk');
         }
     }
 
-    public function detailImport() {
+    public function detailImport()
+    {
         $importStockProducts = Session::get('importStockProducts');
 
-            if (!empty($importStockProducts)) {
-                foreach ($importStockProducts as $key => $value) {
+        if (!empty($importStockProducts)) {
+            foreach ($importStockProducts as $key => $value) {
                 $productType = ProductType::where('name', $value['tipe_produk'] ?? 'Obat')->first();
 
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
                 $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
                 $selling_price_recipe = isset($value['selling_price_recipe'])
-                ? intval(Str::replace('.', '', $value['selling_price_recipe']))
-                : 0;
+                    ? intval(Str::replace('.', '', $value['selling_price_recipe']))
+                    : 0;
 
                 $this->importStockProducts[] = [
                     // 'product_id' => $product->id,
@@ -82,7 +87,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     'batch_number' => $value['batch_number'] ?? null,
                     'expired_date' => $value['expired_date'] ?? null,
                     'quantity' => number_format($quantity, 0, ',', '.'),
-                    'hpp_average'=> number_format($hpp_average, 0, ',', '.'),
+                    'hpp_average' => number_format($hpp_average, 0, ',', '.'),
                     'selling_price' => number_format($selling_price, 0, ',', '.'),
                     'selling_price_recipe' => $selling_price_recipe ? number_format($selling_price_recipe, 0, ',', '.') : 0,
                 ];
@@ -93,11 +98,13 @@ class AdminLogisticImportStockProductIndex extends Component
         Session::put('importStockProducts', $this->importStockProducts);
     }
 
-    public function confirmDelete($index) {
+    public function confirmDelete($index)
+    {
         return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin Untuk Menghapus Data Ini?', $index);
     }
 
-    public function delete($index) {
+    public function delete($index)
+    {
         unset($this->importStockProducts[$index[0]]);
         $this->importStockProducts = array_values($this->importStockProducts); // reindex biar rapi
         Session::forget('importStockProducts');
@@ -105,12 +112,14 @@ class AdminLogisticImportStockProductIndex extends Component
         return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
     }
 
-    public function confirmSave() {
-        return AlertHelper::confirmSave('save','Apakah Anda Yakin Untuk Menyimpan Data Ini?');
+    public function confirmSave()
+    {
+        return AlertHelper::confirmSave('save', 'Apakah Anda Yakin Untuk Menyimpan Data Ini?');
     }
 
 
-    public function updatedImportStockProducts() {
+    public function updatedImportStockProducts()
+    {
         foreach ($this->importStockProducts as $key => $value) {
 
             $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
@@ -118,7 +127,7 @@ class AdminLogisticImportStockProductIndex extends Component
             $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
             $selling_price_recipe = $value['selling_price_recipe'] ? intval(Str::replace('.', '', $value['selling_price_recipe'])) : 0;
 
-            $this->importStockProducts[$key]= [
+            $this->importStockProducts[$key] = [
                 // 'product_id' => $product->id,
                 'product_type_id' => $value['product_type_id'],
                 'sku_number' => $value['sku_number'] ?? null,
@@ -126,7 +135,7 @@ class AdminLogisticImportStockProductIndex extends Component
                 'batch_number' => $value['batch_number'] ?? null,
                 'expired_date' => $value['expired_date'] ?? null,
                 'quantity' => number_format($quantity, 0, ',', '.'),
-                'hpp_average'=> number_format($hpp_average, 0, ',', '.'),
+                'hpp_average' => number_format($hpp_average, 0, ',', '.'),
                 'selling_price' => number_format($selling_price, 0, ',', '.'),
                 'selling_price_recipe' => number_format($selling_price_recipe, 0, ',', '.'),
             ];
@@ -137,15 +146,16 @@ class AdminLogisticImportStockProductIndex extends Component
     }
 
 
-    public function save() {
+    public function save()
+    {
         try {
             DB::beginTransaction();
 
             foreach ($this->importStockProducts as $key => $value) {
 
                 $product = Product::where('sku_number', $value['sku_number'])
-                ->orWhere('name', $value['name'])
-                ->first();
+                    ->orWhere('name', $value['name'])
+                    ->first();
 
                 if (!$product) {
                     $product = Product::create([
@@ -154,7 +164,7 @@ class AdminLogisticImportStockProductIndex extends Component
                         'name' => $value['name'],
                         'company_id' => auth()->user()->company_id,
                         'registration_path' => 'import',
-                        'unit_id'=>Unit::where('name', 'Pcs')->first()->id,
+                        'unit_id' => Unit::where('name', 'Pcs')->first()->id,
                         'is_narcotic' => rand(0, 1), // Simulate random narcotic status
                     ]);
                 }
@@ -174,20 +184,20 @@ class AdminLogisticImportStockProductIndex extends Component
                 //     return AlertHelper::error('Gagal', 'Tanggal expired tidak boleh kosong');
                 // }
 
-                if ($quantity <= 0) {
-                    DB::rollBack();
-                    return AlertHelper::error('Gagal', 'Quantitas tidak boleh kurang dari 1');
-                }
+                // if ($quantity <= 0) {
+                //     DB::rollBack();
+                //     return AlertHelper::error('Gagal', 'Quantitas tidak boleh kurang dari 1');
+                // }
 
-                if ($hpp_average <= 0) {
-                    DB::rollBack();
-                    return AlertHelper::error('Gagal', 'HPP rata-rata tidak boleh kurang dari 1');
-                }
+                // if ($hpp_average <= 0) {
+                //     DB::rollBack();
+                //     return AlertHelper::error('Gagal', 'HPP rata-rata tidak boleh kurang dari 1');
+                // }
 
-                if ($selling_price <= 0) {
-                    DB::rollBack();
-                    return AlertHelper::error('Gagal', 'harga jual tidak boleh kurang dari 1');
-                }
+                // if ($selling_price <= 0) {
+                //     DB::rollBack();
+                //     return AlertHelper::error('Gagal', 'harga jual tidak boleh kurang dari 1');
+                // }
 
                 // if ($selling_price_recipe <= 0) {
                 //     DB::rollBack();
@@ -197,13 +207,13 @@ class AdminLogisticImportStockProductIndex extends Component
                 $productImportStock = ProductImportStock::create([
                     'product_id' => $product->id,
                     'product_type_id' => $value['product_type_id'] ?? ProductType::where('name', 'Obat')->first()->id,
-                    'batch_number' => $value['batch_number']?? null,
-                    'expired_date' => $value['expired_date']?? null,
+                    'batch_number' => $value['batch_number'] ?? null,
+                    'expired_date' => $value['expired_date'] ?? null,
                     'quantity' => $quantity,
                     'hpp_average' => $hpp_average,
                     'selling_price' => $selling_price,
                     'selling_price_recipe' => $selling_price_recipe ?? 0,
-                    'branch_id'=> Branch::where('company_id', auth()->user()->company_id)->first()->id,
+                    'branch_id' => Branch::where('company_id', auth()->user()->company_id)->first()->id,
                     'company_id' => auth()->user()->company_id,
                 ]);
 
@@ -234,7 +244,7 @@ class AdminLogisticImportStockProductIndex extends Component
             DB::commit();
 
             Session::forget('importStockProducts');
-            $this->reset('importStockProducts','import');
+            $this->reset('importStockProducts', 'import');
             return AlertHelper::success('Berhasil', 'Data berhasil diimport');
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -251,7 +261,7 @@ class AdminLogisticImportStockProductIndex extends Component
     public function render()
     {
         return view('livewire.admin.logistic.import-stock-product.admin-logistic-import-stock-product-index')
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

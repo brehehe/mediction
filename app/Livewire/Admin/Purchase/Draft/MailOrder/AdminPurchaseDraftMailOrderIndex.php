@@ -142,7 +142,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $this->productCategorys = $this->getProductCategorys();
         $this->productFactorys = $this->getProductFactorys();
         $this->productRacks = $this->getProductRacks();
-        $this->productTypes = $this->getProductTypeWithoutTindakans();
+        $this->productTypes = $this->getProductTypes();
         $this->units = $this->getUnits();
 
         $this->master_medication_forms = MasterMedicationForm::orderBy('code')
@@ -224,6 +224,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'numerator_value',
             'denominator_code',
             'stock',
+            'normal',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -256,6 +257,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'numerator_value',
             'denominator_code',
             'stock',
+            'normal',
         ]);
 
         if ($modalId == 'modalProductOld') {
@@ -293,6 +295,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'numerator_value',
             'denominator_code',
             'stock',
+            'normal',
         ]);
 
         $this->dispatch('close-modal', ['id' => $modalId]);
@@ -381,6 +384,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'numerator_value',
             'denominator_code',
             'stock',
+            'normal',
         ]);
 
         $this->productOld = true;
@@ -416,6 +420,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'numerator_value',
             'denominator_code',
             'stock',
+            'normal',
         ]);
 
         $this->dispatch('close-modal', ['id' => 'modalProductChoice']);
@@ -641,6 +646,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'normal' => 'required|integer|min:0|max:100',
             'stock' => 'required|integer|min:1',
             // 'recipe' => 'nullable|integer|min:0|max:100',
+        ], [
+            'normal.required' => 'Margin wajib diisi',
         ]);
 
         // if ($getProductType) {
@@ -661,6 +668,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
         try {
 
+            $medicine_dosage = is_numeric($this->medicine_dosage) ? (int) $this->medicine_dosage : 0;
+            $numerator_value = $medicine_dosage > 0 ? $medicine_dosage : 0;
+
             $product = Product::updateOrCreate(
                 ['id' => $this->product_id],
                 [
@@ -675,7 +685,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'registration_path' => 'purchase',
                     'is_narcotics' => $this->is_narcotics,
                     'is_non_stock' => false,
-                    'medicine_dosage' => $this->medicine_dosage ?? 0,
+                    'medicine_dosage' => $medicine_dosage,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => $this->minimun_stock,
                     'safety_stock' => $this->safety_stock,
@@ -687,7 +697,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                     'item_code' => $this->item_code,
                     'item_display' => $this->item_display,
                     'numerator_code' => $this->numerator_code,
-                    'numerator_value' => $this->numerator_value,
+                    'numerator_value' => $numerator_value,
                     'denominator_code' => $this->denominator_code,
                     'denominator_value' => 1,
                 ]

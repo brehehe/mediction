@@ -60,6 +60,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.draft-mail-order');
         Route::get('/mail-order', 'MailOrder\AdminPurchaseMailOrderIndex')->name('user.purchase.mail-order');
         Route::get('/mail-order/detail', 'MailOrder\Detail\AdminPurchaseMailOrderDetailIndex')->name('user.purchase.mail-order.detail');
+        Route::get('/mail-order/create', 'MailOrder\Create\AdminPurchaseMailOrderCreateIndex')->name('user.purchase.mail-order.create');
     });
 
     Route::group(['namespace' => 'Logistic', 'prefix' => 'logistic'], function () {

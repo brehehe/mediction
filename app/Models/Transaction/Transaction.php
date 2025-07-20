@@ -14,6 +14,8 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserIncentive;
 use App\Models\User\UserPrice;
+use App\Observers\Transaction\TransactionDetailObserver;
+use App\Observers\Transaction\TransactionRecipeObserver;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -151,6 +153,11 @@ class Transaction extends Model
                     'company_id' => $modelUpdate->company_id,
                     'grand_total_price' => $modelUpdate->grand_total_price,
                 ]);
+
+                if (in_array($modelUpdate->status, ['take_medicine', 'completed', 'canceled'])) {
+                    TransactionDetail::observe(TransactionDetailObserver::class);
+                    TransactionRecipe::observe(TransactionRecipeObserver::class);
+                }
 
                 if ($modelUpdate->status === 'completed') {
                     \Log::info('Status is completed, processing incentives...');

@@ -4,7 +4,8 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -51,9 +52,10 @@
                             <div class="mt-1 flex rounded-md shadow-sm">
                                 <span
                                     class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
-                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.live='hna'
-                                    {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }}
-                                    class="form-control rounded-l-none" placeholder="0" />
+                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.live='hna' {{
+                                    $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null
+                                }}
+                                class="form-control rounded-l-none" placeholder="0" />
                             </div>
                         </div>
                         <div>
@@ -61,19 +63,54 @@
                             <div class="mt-1 flex rounded-md shadow-sm">
                                 <span
                                     class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
-                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.live='hna_ppn'
-                                    {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }}
-                                    class="form-control rounded-l-none" placeholder="0" />
+                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.live='hna_ppn' {{
+                                    $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null
+                                }}
+                                class="form-control rounded-l-none" placeholder="0" />
+                            </div>
+                        </div>
+                        <div wire:key='detail-{{ $purchase_order_item_id }}'>
+                            <label class="block text-sm font-medium text-gray-700">Diskon</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <select wire:model.lazy='discount_type'
+                                    class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                                    <option value="rupiah">RP</option>
+                                    <option value="percentage">%</option>
+                                </select>
+                                @if ($discount_type == 'percentage')
+                                <input type="number" wire:model.lazy='discount_value' placeholder="0"
+                                    class="form-control rounded-l-none" {{ $purchase_order_item &&
+                                    $purchase_order_item->quantity_accepted ? 'disabled' : null
+                                }} />
+                                @else
+                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.lazy='discount_value' {{
+                                    $purchase_order_item && $purchase_order_item->quantity_accepted ? ' disabled' :
+                                null }} class="form-control rounded-l-none" placeholder="0" />
+                                @endif
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Sub Total</label>
+                            <label class="block text-sm font-medium text-gray-700">Total Diskon</label>
                             <div class="mt-1 flex rounded-md shadow-sm">
                                 <span
                                     class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
-                                <input type="text" onkeyup="convertToRupiah(this);" wire:model.live='sub_total'
-                                    {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' : null }}
-                                    class="form-control rounded-l-none" placeholder="0" />
+                                <input disabled type="text" onkeyup="convertToRupiah(this);" wire:model.live='discount'
+                                    {{ $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' :
+                                null
+                                }}
+                                class="form-control rounded-l-none" placeholder="0" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Total</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span
+                                    class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                                <input disabled type="text" onkeyup="convertToRupiah(this);" wire:model.live='total' {{
+                                    $purchase_order_item && $purchase_order_item->quantity_accepted ? 'disabled' :
+                                null
+                                }}
+                                class="form-control rounded-l-none" placeholder="0" />
                             </div>
                         </div>
                     </div>
@@ -130,40 +167,39 @@
                         </div>
                         <div>
                             @foreach ($batch_numbers as $key_batch_number => $batch_number)
-                                <div class="grid grid-cols-3 md:grid-cols-3 gap-4 mb-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Expired Date</label>
-                                        <input type="date"
-                                            wire:model.live="batch_numbers.{{ $key_batch_number }}.expired_date"
-                                            class="mt-1 form-control" />
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Jumlah</label>
-                                        <div class="mt-1 flex rounded-md shadow-sm">
-                                            <input type="text"
-                                                wire:model.live="batch_numbers.{{ $key_batch_number }}.stok"
-                                                placeholder="Masukan Jumlah"
-                                                oninput="this.value = this.value.replace(/[^0-9]/g, '');"
-                                                class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                                            <span
-                                                class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
-                                                {{ $purchase_order_item?->productUnit?->unit?->name }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Batch Number</label>
-                                        <div class="mt-1 flex rounded-md shadow-sm">
-                                            <input type="text"
-                                                wire:model.live="batch_numbers.{{ $key_batch_number }}.batch_number"
-                                                placeholder="Masukan Batch Number"
-                                                class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                                            <button wire:click="deleteBatchNumber('{{ $key_batch_number }}')"
-                                                class="inline-flex items-center rounded-r-md border border-l-0 px-3 bg-red-500 hover:bg-red-500 text-white"><i
-                                                    class="fa-regular fa-trash"></i></button>
-                                        </div>
+                            <div class="grid grid-cols-3 md:grid-cols-3 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Expired Date</label>
+                                    <input type="date"
+                                        wire:model.live="batch_numbers.{{ $key_batch_number }}.expired_date"
+                                        class="mt-1 form-control" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Jumlah</label>
+                                    <div class="mt-1 flex rounded-md shadow-sm">
+                                        <input type="text" wire:model.live="batch_numbers.{{ $key_batch_number }}.stok"
+                                            placeholder="Masukan Jumlah"
+                                            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                                            class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                        <span
+                                            class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                            {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                        </span>
                                     </div>
                                 </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Batch Number</label>
+                                    <div class="mt-1 flex rounded-md shadow-sm">
+                                        <input type="text"
+                                            wire:model.live="batch_numbers.{{ $key_batch_number }}.batch_number"
+                                            placeholder="Masukan Batch Number"
+                                            class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                        <button wire:click="deleteBatchNumber('{{ $key_batch_number }}')"
+                                            class="inline-flex items-center rounded-r-md border border-l-0 px-3 bg-red-500 hover:bg-red-500 text-white"><i
+                                                class="fa-regular fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
                             @endforeach
                         </div>
                     </div>

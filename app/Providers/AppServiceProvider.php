@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionRecipe;
+use App\Observers\Transaction\TransactionDetailObserver;
+use App\Observers\Transaction\TransactionRecipeObserver;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -30,5 +34,8 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('number', function ($expression) {
             return "<?php echo number_format($expression, 0, ',', '.'); ?>";
         });
+
+        TransactionDetail::observe(TransactionDetailObserver::class);
+        TransactionRecipe::observe(TransactionRecipeObserver::class);
     }
 }

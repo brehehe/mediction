@@ -26,15 +26,16 @@ class ProductService
         $this->branch = Branch::where('company_id', auth()->user()->company_id)->first();
     }
 
-    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null,$transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null) {
+    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null, $transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null)
+    {
         $product = Product::find($product_id);
 
         $quantity = $quantity ? intval(str_replace('.', '', $quantity)) : 0;
 
         $productStock = ProductStock::where('product_id', $product_id)
-        ->where('company_id', Auth::user()->company_id)
-        ->where('branch_id', $this->branch->id)
-        ->first();
+            ->where('company_id', Auth::user()->company_id)
+            ->where('branch_id', $this->branch->id)
+            ->first();
 
         if ($productStock) {
             if ($product->is_non_stock === false) {
@@ -52,7 +53,7 @@ class ProductService
         }
 
         if ($batch_number && $expired_date) {
-                // Validasi format tanggal expired_date
+            // Validasi format tanggal expired_date
             try {
                 $formattedExpiredDate = Carbon::parse($expired_date)->format('Y-m-d');
             } catch (Exception $e) {
@@ -82,12 +83,12 @@ class ProductService
                     'expired_date' => $formattedExpiredDate,
                     'batch_number' => $batch_number,
                     'quantity' => $quantity,
-                    'user_id'=>Auth::user()->id,
+                    'user_id' => Auth::user()->id,
                 ]);
             }
         }
 
-         // Generate code: IN/YYYYMMDD/00001
+        // Generate code: IN/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
         $prefix = 'IN/' . $today . '/';
 
@@ -126,7 +127,7 @@ class ProductService
             'price' => $price,
             'sub_total_price' => $price * $quantity,
             'type' => 'in',
-            'user_id'=>Auth::user()->id,
+            'user_id' => Auth::user()->id,
         ]);
     }
 
@@ -152,7 +153,7 @@ class ProductService
             ->where('branch_id', $this->branch->id)
             ->first();
 
-        if (!$productStock || $productStock->quantity < $quantity) {
+        if (!$productStock) {
             throw new \Exception('Stok tidak mencukupi untuk barang keluar.');
         }
 
@@ -228,7 +229,8 @@ class ProductService
         ]);
     }
 
-    public function createProductPrice($product_id, $product_unit_id = null, $quantity, $hpp_average, $price, $price_recipe) {
+    public function createProductPrice($product_id, $product_unit_id = null, $quantity, $hpp_average, $price, $price_recipe)
+    {
 
         $productPrice = ProductPrice::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->branch->id)->first();
 
@@ -260,7 +262,7 @@ class ProductService
             'sub_total_price' => $hpp_average * $quantity,
             'hpp_average' => $hpp_average,
             'is_updated' => false,
-            'user_id'=>Auth::user()->id,
+            'user_id' => Auth::user()->id,
         ]);
     }
 }

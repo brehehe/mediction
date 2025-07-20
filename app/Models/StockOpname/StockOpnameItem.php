@@ -29,6 +29,11 @@ class StockOpnameItem extends Model
         return $this->hasOne(StockOpname::class, 'id', 'stock_opname_id');
     }
 
+    public function stockOpnameItemDetails()
+    {
+        return $this->hasMany(StockOpnameItemDetail::class, 'stock_opname_item_id');
+    }
+
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($query) use ($search) {

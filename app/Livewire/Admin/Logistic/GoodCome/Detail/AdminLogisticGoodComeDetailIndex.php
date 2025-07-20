@@ -17,8 +17,8 @@ class AdminLogisticGoodComeDetailIndex extends Component
 {
     use PurchaseOrderTrait;
 
-    public $purchase_order_id, $purchase_order_item_id, $purchase_order_item, $quantity_arrival, $hna, $hna_ppn, $price, $sub_total, $getQuantityAccepted, $ppn;
-    public $hna_old, $hna_ppn_old, $price_old, $quantity_detail, $ppn_old;
+    public $purchase_order_id, $purchase_order_item_id, $purchase_order_item, $quantity_arrival, $hna, $hna_ppn, $price, $sub_total, $getQuantityAccepted, $ppn, $total;
+    public $hna_old, $hna_ppn_old, $price_old, $quantity_detail, $ppn_old, $discount, $discount_type, $discount_value;
 
     public $batch_numbers = [];
 
@@ -40,6 +40,10 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $this->price = number_format($this->purchase_order_item->price, 0, '', '.');
         $this->price_old = number_format($this->purchase_order_item->price, 0, '', '.');
         $this->sub_total = number_format($this->purchase_order_item->sub_total, 0, '', '.');
+        $this->discount = number_format($this->purchase_order_item->discount, 0, '', '.');
+        $this->discount_type = $this->purchase_order_item->discount_type ?? 'percentage';
+        $this->discount_value = $this->purchase_order_item->discount_value ?? 0;
+        $this->total = number_format($this->purchase_order_item->total, 0, '', '.');
         $this->quantity_detail = $this->purchase_order_item->quantity;
         $this->dispatch('open-modal', ['id' => 'modalAccepted']);
     }
@@ -61,6 +65,16 @@ class AdminLogisticGoodComeDetailIndex extends Component
         } else {
             $this->reset(['batch_numbers']);
         }
+    }
+
+    public function updatedDiscountType()
+    {
+        $this->reset(['discount_value', 'discount']);
+        $this->changePrice();
+    }
+    public function updatedDiscountValue()
+    {
+        $this->changePrice();
     }
 
     public function deleteBatchNumber($key)
@@ -167,7 +181,10 @@ class AdminLogisticGoodComeDetailIndex extends Component
                 $hna = $hna_ppn / (1 + $ppn_percentage / 100); // Calculate HNA from HNA including PPN
                 $ppn = $hna * ($ppn_percentage / 100);         // Calculate PPN
                 $price = $hna_ppn;                             // Use HNA including PPN as the price
+            } else {
+                $price = $hna_ppn;                             // Use HNA including PPN as the price
             }
+            $price = $hna_ppn; // Use HNA including PPN as the price
         }
 
         $this->hna = number_format($hna, 0, ',', '.');
@@ -178,7 +195,32 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $this->ppn_old = number_format($ppn, 0, ',', '.');
         $this->price = number_format($price, 0, ',', '.');
         $this->price_old = number_format($price, 0, ',', '.');
+        $this->discount = number_format($this->discount, 0, ',', '.');
+        $this->discount_type = $this->discount_type ?? 'percentage';
+        $this->discount_value = $this->discount_value ?? 0;
         $this->sub_total = number_format($price * $quantity_detail, 0, ',', '.');
+        $sub_total = $price * $quantity_detail;
+        $discount = 0;
+        if ($this->discount_value) {
+            $discount_value = $this->discount_value ? intval(Str::replace('.', '', $this->discount_value)) : 0;
+            if ($this->discount_type == 'percentage') {
+                if ($discount_value > 100) {
+                    $this->discount_value = 100;
+                    $this->discount = number_format(($sub_total * 100) / 100, 0, ',', '.');
+                } elseif ($discount_value < 0) {
+                    $this->discount_value = 0;
+                    $this->discount = 0;
+                } else {
+                    $this->discount_value = $discount_value;
+                    $this->discount = number_format(($sub_total * $discount_value) / 100, 0, ',', '.');
+                }
+            } else {
+                $this->discount = $discount_value;
+            }
+
+            $discount = $this->discount ? intval(Str::replace('.', '', $this->discount)) : 0;
+        }
+        $this->total = $discount ? number_format($sub_total - $discount, 0, ',', '.') : number_format($sub_total, 0, ',', '.');
     }
 
     public function saveProduct()
@@ -193,6 +235,10 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $this->hna_ppn = $this->hna_ppn ? intval(Str::replace('.', '', $this->hna_ppn)) : 0;
         $this->price = $this->price ? intval(Str::replace('.', '', $this->price)) : 0;
         $this->sub_total = $this->sub_total ? intval(Str::replace('.', '', $this->sub_total)) : 0;
+        $this->total = $this->total ? intval(Str::replace('.', '', $this->total)) : 0;
+        $this->discount = $this->discount ? intval(Str::replace('.', '', $this->discount)) : 0;
+        $this->discount_type = $this->discount_type ?? 'percentage';
+        $this->discount_value = $this->discount_value ?? 0;
         $this->quantity_arrival = $this->quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
 
         DB::beginTransaction();

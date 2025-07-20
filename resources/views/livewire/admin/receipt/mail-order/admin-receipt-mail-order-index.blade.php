@@ -33,8 +33,8 @@
                         <div class="detail-colon">:</div>
                         <div class="detail-value">
                             <div class="supplier-info">
-                                <div class="supplier-name">{{ $purchase_order->supplier->name }}</div>
-                                <div>{{ $purchase_order->supplier->address ?? '-' }}</div>
+                                <div class="supplier-name">{{ $purchase_order?->supplier?->name }}</div>
+                                <div>{{ $purchase_order?->supplier?->address ?? '-' }}</div>
                             </div>
                         </div>
                     </div>
@@ -63,15 +63,15 @@
                     </thead>
                     <tbody>
                         @foreach ($purchase_order->purchaseRequisitionItems as $item)
-                            <tr>
-                                <td class="no-col">{{ $loop->iteration }}</td>
-                                <td class="description-col">
-                                    <div class="product-name">{{ $item->product->name }}</div>
-                                    <div class="product-details">{{ $item->product->description }}</div>
-                                </td>
-                                <td class="qty-col">{{ $item->quantity }}</td>
-                                <td class="qty-col">{{ $item->productUnit->unit->name }}</td>
-                            </tr>
+                        <tr>
+                            <td class="no-col">{{ $loop->iteration }}</td>
+                            <td class="description-col">
+                                <div class="product-name">{{ $item->product->name }}</div>
+                                <div class="product-details">{{ $item->product->description }}</div>
+                            </td>
+                            <td class="qty-col">{{ $item->quantity }}</td>
+                            <td class="qty-col">{{ $item->productUnit->unit->name }}</td>
+                        </tr>
                         @endforeach
                     </tbody>
                 </table>

@@ -55,112 +55,223 @@ class CompanySeeder extends Seeder
 
         $serviceMonth = ServiceMonth::where('name', 'Lifetime')->first();
 
-        $company_datas = [
-            [
-                'code'    => '1Br0ck',                                                      // Str::random(6)
-                'name'    => 'Burningroom Mediction',
-                'email'   => 'burningroommediction@gmail.com',
-                'phone'   => '08' . Factory::create()->numberBetween(100000000, 999999999),
-                'website' => 'https://burningroom.co.id',
-                'service_id' => $serviceMonth->id,
+        if (config('app.slug') === 'starkids') {
+            $company_datas = [
+                [
+                    'code' => '1Br0ck',                                                      // Str::random(6)
+                    'name' => 'Burningroom Mediction',
+                    'email' => 'burningroommediction@gmail.com',
+                    'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
+                    'website' => 'https://burningroom.co.id',
+                    'service_id' => $serviceMonth->id,
 
-                'address'      => Factory::create()->streetAddress(),
-                'province'     => 35,
-                'city'         => 3578,
-                'district'     => 357809,
-                'sub_district' => 3578091005,
-                'postal_code'  => Factory::create()->postcode(),
-                'country'      => 'Indonesia',
+                    'address' => Factory::create()->streetAddress(),
+                    'province' => 35,
+                    'city' => 3578,
+                    'district' => 357809,
+                    'sub_district' => 3578091005,
+                    'postal_code' => Factory::create()->postcode(),
+                    'country' => 'Indonesia',
 
-                'pic_name'     => 'Burningroom Technology',
-                'pic_position' => 'CEO',
-                'pic_email'    => 'burningroomofficial.co.id@gmail.com',
-                'pic_phone'    => '08' . Factory::create()->numberBetween(100000000, 999999999),
+                    'pic_name' => 'Burningroom Technology',
+                    'pic_position' => 'CEO',
+                    'pic_email' => 'burningroomofficial.co.id@gmail.com',
+                    'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
-                'is_active'   => true,
-                'is_central'  => true,
-                'is_main'     => true,
-                'is_lifetime' => true,
-                'expires_at'  => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                    'is_active' => true,
+                    'is_central' => true,
+                    'is_main' => true,
+                    'is_lifetime' => true,
+                    'expires_at' => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
 
-                'roles'      => ['Super Admin', 'Pasien'],
-                'one_health' => [
-                    'organization_id' => config('app.one_health.organization_id'),
-                    'client_id'       => config('app.one_health.client_id'),
-                    'client_secret'   => config('app.one_health.client_secret'),
+                    'roles' => ['Super Admin', 'Pasien'],
+                    'one_health' => [
+                        'organization_id' => config('app.one_health.organization_id'),
+                        'client_id' => config('app.one_health.client_id'),
+                        'client_secret' => config('app.one_health.client_secret'),
+                    ],
+                    'branch' => 'Pusat',
+                    'logo' => asset('asset/images/logo-starkids.png'),
+                    'company_detail' => [
+                        'one_health_code' => '1004946874',
+                        'facility_code' => '35780100662',
+                        'organization_id' => '100494687',
+                        'longitude' => '112.75353',
+                        'latitude' => '-7.31622',
+                        'province_code' => 35,
+                        'city_code' => 3515,
+                        'district_code' => 351508,
+                        'sub_district_code' => 3515081005,
+                        'postal_code' => 12345,
+                        'address' => "Jl. Raya Jemursari No.240A, Surabaya",
+                        'country' => 'ID',
+                        'rt' => 001,
+                        'rw' => 002,
+                    ],
+                    'medicine_types' => [
+                        [
+                            'name' => 'Paten',
+                            'service_price' => 1000,
+                            'is_single' => true,
+                        ],
+                        [
+                            'name' => 'Puyer',
+                            'service_price' => 1000,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Capsule',
+                            'service_price' => 500,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Syrup',
+                            'service_price' => 2000,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Cream',
+                            'service_price' => 1500,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Mix',
+                            'service_price' => 1000,
+                            'is_single' => false,
+                        ],
+                    ],
+                    'payment_methods' => [
+                        'Tunai',
+                    ],
+                    'poly' => [
+                        [
+                            'name' => 'Poli Umum',
+                            'slug' => Str::slug('Poli Umum'),
+                            'description' => 'Pelayanan umum untuk semua pasien',
+                            'mode' => 'instance',
+                            'physical_type' => 'si',
+                            'status' => 'active',
+                        ],
+                        [
+                            'name' => 'Instalasi Farmasi',
+                            'slug' => Str::slug('Instalasi Farmasi'),
+                            'description' => 'Pelayanan farmasi untuk semua pasien',
+                            'mode' => 'instance',
+                            'physical_type' => 'si',
+                            'status' => 'active',
+                        ]
+                    ],
                 ],
-                'branch' => 'Pusat',
-                'company_detail' => [
-                    'one_health_code'   => '1004946874',
-                    'facility_code'     => '35780100662',
-                    'organization_id'   => '100494687',
-                    'longitude'         => '112.75353',
-                    'latitude'          => '-7.31622',
-                    'province_code'     => 35,
-                    'city_code'         => 3515,
-                    'district_code'     => 351508,
-                    'sub_district_code' => 3515081005,
-                    'postal_code'       => 12345,
-                    'address'           => "Jl. Raya Jemursari No.240A, Surabaya",
-                    'country'           => 'ID',
-                    'rt'                => 001,
-                    'rw'                => 002,
+            ];
+        } else {
+            $company_datas = [
+                [
+                    'code' => '1Br0ck',                                                      // Str::random(6)
+                    'name' => 'Burningroom Mediction',
+                    'email' => 'burningroommediction@gmail.com',
+                    'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
+                    'website' => 'https://burningroom.co.id',
+                    'service_id' => $serviceMonth->id,
+
+                    'address' => Factory::create()->streetAddress(),
+                    'province' => 35,
+                    'city' => 3578,
+                    'district' => 357809,
+                    'sub_district' => 3578091005,
+                    'postal_code' => Factory::create()->postcode(),
+                    'country' => 'Indonesia',
+
+                    'pic_name' => 'Burningroom Technology',
+                    'pic_position' => 'CEO',
+                    'pic_email' => 'burningroomofficial.co.id@gmail.com',
+                    'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
+
+                    'is_active' => true,
+                    'is_central' => true,
+                    'is_main' => true,
+                    'is_lifetime' => true,
+                    'expires_at' => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+
+                    'roles' => ['Super Admin', 'Pasien'],
+                    'one_health' => [
+                        'organization_id' => config('app.one_health.organization_id'),
+                        'client_id' => config('app.one_health.client_id'),
+                        'client_secret' => config('app.one_health.client_secret'),
+                    ],
+                    'branch' => 'Pusat',
+                    'logo' => asset('asset/images/logo.png'),
+                    'company_detail' => [
+                        'one_health_code' => '1004946874',
+                        'facility_code' => '35780100662',
+                        'organization_id' => '100494687',
+                        'longitude' => '112.75353',
+                        'latitude' => '-7.31622',
+                        'province_code' => 35,
+                        'city_code' => 3515,
+                        'district_code' => 351508,
+                        'sub_district_code' => 3515081005,
+                        'postal_code' => 12345,
+                        'address' => "Jl. Raya Jemursari No.240A, Surabaya",
+                        'country' => 'ID',
+                        'rt' => 001,
+                        'rw' => 002,
+                    ],
+                    'medicine_types' => [
+                        [
+                            'name' => 'Paten',
+                            'service_price' => 1000,
+                            'is_single' => true,
+                        ],
+                        [
+                            'name' => 'Puyer',
+                            'service_price' => 1000,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Capsule',
+                            'service_price' => 500,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Syrup',
+                            'service_price' => 2000,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Cream',
+                            'service_price' => 1500,
+                            'is_single' => false,
+                        ],
+                        [
+                            'name' => 'Mix',
+                            'service_price' => 1000,
+                            'is_single' => false,
+                        ],
+                    ],
+                    'payment_methods' => [
+                        'Tunai',
+                    ],
+                    'poly' => [
+                        [
+                            'name' => 'Poli Umum',
+                            'slug' => Str::slug('Poli Umum'),
+                            'description' => 'Pelayanan umum untuk semua pasien',
+                            'mode' => 'instance',
+                            'physical_type' => 'si',
+                            'status' => 'active',
+                        ],
+                        [
+                            'name' => 'Instalasi Farmasi',
+                            'slug' => Str::slug('Instalasi Farmasi'),
+                            'description' => 'Pelayanan farmasi untuk semua pasien',
+                            'mode' => 'instance',
+                            'physical_type' => 'si',
+                            'status' => 'active',
+                        ]
+                    ],
                 ],
-                'medicine_types' => [
-                    [
-                        'name' => 'Paten',
-                        'service_price' => 1000,
-                        'is_single' => true,
-                    ],
-                    [
-                        'name' => 'Puyer',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Capsule',
-                        'service_price' => 500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Syrup',
-                        'service_price' => 2000,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Cream',
-                        'service_price' => 1500,
-                        'is_single' => false,
-                    ],
-                    [
-                        'name' => 'Mix',
-                        'service_price' => 1000,
-                        'is_single' => false,
-                    ],
-                ],
-                'payment_methods' => [
-                    'Tunai',
-                ],
-                'poly' => [
-                    [
-                        'name' => 'Poli Umum',
-                        'slug' => Str::slug('Poli Umum'),
-                        'description' => 'Pelayanan umum untuk semua pasien',
-                        'mode' => 'instance',
-                        'physical_type' => 'si',
-                        'status' => 'active',
-                    ],
-                    [
-                        'name' => 'Instalasi Farmasi',
-                        'slug' => Str::slug('Instalasi Farmasi'),
-                        'description' => 'Pelayanan farmasi untuk semua pasien',
-                        'mode' => 'instance',
-                        'physical_type' => 'si',
-                        'status' => 'active',
-                    ]
-                ],
-            ],
-        ];
+            ];
+        }
 
         foreach ($company_datas as $key => $company_data) {
             $company = Company::create([

@@ -45,10 +45,13 @@ trait PurchaseOrderTrait
         $purchaseOrderItem->hna = $this->hna ? intval(Str::replace('.', '', $this->hna)) : 0;
         $purchaseOrderItem->hna_ppn = $this->hna_ppn ? intval(Str::replace('.', '', $this->hna_ppn)) : 0;
         $purchaseOrderItem->ppn = $this->ppn ? intval(Str::replace('.', '', $this->ppn)) : 0;
+        $purchaseOrderItem->discount = $this->discount ? intval(Str::replace('.', '', $this->discount)) : 0;
+        $purchaseOrderItem->discount_type = $this->discount_type ?? 'percentage';
+        $purchaseOrderItem->discount_value = $this->discount_value ?? 0;
         $purchaseOrderItem->sub_total = $this->sub_total ? intval(Str::replace('.', '', $this->sub_total)) : 0;
         $purchaseOrderItem->quantity_less = $purchaseOrderItem->quantity_less - $quantity_arrival;
         $purchaseOrderItem->quantity_accepted = $purchaseOrderItem->quantity_accepted + $quantity_arrival;
-        $purchaseOrderItem->total = $purchaseOrderItem->price * $purchaseOrderItem->quantity_accepted;
+        $purchaseOrderItem->total = $purchaseOrderItem;
         $purchaseOrderItem->save();
 
         $this->fixPurchaseOrder();

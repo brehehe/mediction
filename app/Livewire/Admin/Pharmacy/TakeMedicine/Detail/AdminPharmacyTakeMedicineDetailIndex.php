@@ -33,6 +33,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
 {
     public $transaction_id;
     public $transaction;
+    public $status; // Default status
     public $recipes = [];
     public $medicines = [];
     public $is_outside_pharmacy = false;
@@ -52,6 +53,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         if (!$this->transaction) {
             return redirect()->route('user.pharmacy.take-medicine.index');
         }
+
+        $this->status = $this->transaction->status;
 
         $this->is_outside_pharmacy = $this->transaction->is_outside_pharmacy;
 
@@ -214,6 +217,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             $transaction->update([
                 'status' => 'completed',
             ]);
+            $this->status = $transaction->status;
 
             DB::commit();
 

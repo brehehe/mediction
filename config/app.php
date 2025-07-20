@@ -128,6 +128,8 @@ return [
         'organization_id' => env('ORGANIZATION_ID'),
         'client_id'       => env('CLIENT_ID'),
         'client_secret'   => env('CLIENT_SECRET'),
-    ]
+    ],
+
+    'slug' => env('APP_SLUG', 'mediction'),
 
 ];
