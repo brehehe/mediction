@@ -91,7 +91,7 @@ class CompanySeeder extends Seeder
                     'client_secret' => config('app.one_health.client_secret'),
                 ],
                 'branch' => 'Pusat',
-                'logo' => public_path('asset/images/logo-starkids.png'),
+                'logo' => public_path('asset/img/logo-starkids.png'),
                 'company_detail' => [
                     'one_health_code' => '1004946874',
                     'facility_code' => '35780100662',

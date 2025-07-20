@@ -618,6 +618,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public function saveProduct()
     {
+        dd(Unit::find($this->unit_id));
+
         $this->denominator_code = $this->unit_id ? Unit::find($this->unit_id)->code : null;
         $this->numerator_value = $this->medicine_dosage;
         $this->dosage_unit = $this->numerator_code ? MasterMedicationRequestValueQuantity::where('code', $this->numerator_code)->first()?->code : null;
@@ -915,6 +917,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'productUnit.unit:id,name',
             'company:id,name'
         ])->where('status', 'draft')
+            ->where('type', 'draft')
             ->where('company_id', Auth::user()->company_id);
 
         return $query->orderBy('order', 'desc')->paginate($this->perPage);
@@ -928,7 +931,8 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $query = PurchaseRequisitionItem::query()
                 ->where('company_id', Auth::user()->company_id)
                 ->select('id')
-                ->where('status', 'draft');
+                ->where('status', 'draft')
+                ->where('type', 'draft');
 
             $this->selected = $query->pluck('id')->toArray();
         } else {

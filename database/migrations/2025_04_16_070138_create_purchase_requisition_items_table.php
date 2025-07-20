@@ -24,6 +24,7 @@ return new class extends Migration
             $table->bigInteger('quantity_detail')->default(0);
             $table->bigInteger('quantity_real')->default(0);
             $table->string('status')->default('draft');
+            $table->enum('type', ['draft', 'purchase', 'return'])->default('draft');
             $table->timestamps();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

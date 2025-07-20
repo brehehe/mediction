@@ -35,6 +35,13 @@ class AdminPurchaseMailOrderIndex extends Component
         Session::forget('purchase_requisition_id');
 
         $this->suppliers = $this->getSuppliers();
+
+        if (session()->has('saved')) {
+            AlertHelper::success(session('saved.title'), session('saved.text'));
+            session()->forget('saved');
+
+            return;
+        }
     }
 
     public function detail($id)

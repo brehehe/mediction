@@ -165,6 +165,7 @@
                     max-width: none;
                 }
             }
+
         </style>
     </head>
 
@@ -173,7 +174,7 @@
             <!-- Logo Section -->
             <div class="logo-section">
                 <!-- Ganti dengan logo Anda -->
-                <img src="{{ asset('asset/img/logo.png') }}"
+                <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
                     style="width: 60mm; height: 20mm;margin: 0 auto; display: flex; align-items: center; justify-content: center;">
                 <div class="store-name">Starkids</div>
                 <div class="store-info">

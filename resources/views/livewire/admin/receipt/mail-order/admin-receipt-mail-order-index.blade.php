@@ -7,7 +7,8 @@
             <div class="header">
                 <div class="logo-section">
                     <div class="logo-placeholder">
-                        <img src="{{ asset('asset/img/logo.png') }}" style="width: 20mm; height: 10mm;">
+                        <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                            style="width: 20mm; height: 10mm;">
                     </div>
                     <div class="company-info">
                         Starkids Medical Center
