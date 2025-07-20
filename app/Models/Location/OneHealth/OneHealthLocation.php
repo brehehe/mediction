@@ -200,9 +200,9 @@ class OneHealthLocation extends Model
     {
         $this->updateQuietly(
             [
-                'position_longitude' => $this?->OHOrganization?->company?->companyDetail?->longitude,
-                'position_latitude'  => $this?->OHOrganization?->company?->companyDetail?->latitude,
-                'position_altitude'  => $this?->OHOrganization?->company?->companyDetail?->altitude,
+                'position_longitude' => $this?->OHOrganization?->company?->companyDetail?->longitude ?? 0,
+                'position_latitude'  => $this?->OHOrganization?->company?->companyDetail?->latitude ?? 0,
+                'position_altitude'  => $this?->OHOrganization?->company?->companyDetail?->altitude ?? 0,
             ]
         );
     }
