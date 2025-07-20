@@ -2,10 +2,10 @@
 <div>
     <div class="mb-4">
         <h1 class="text-2xl font-bold text-[#1E3A8A]">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
-        <p class="text-gray-600">Here's what's happening in your clinic today.</p>
+        {{-- <p class="text-gray-600">Here's what's happening in your clinic today.</p> --}}
     </div>
 
-    <!-- Stats Overview -->
+    {{-- <!-- Stats Overview -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Total Patients -->
         <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100">
@@ -271,5 +271,5 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
 </div>

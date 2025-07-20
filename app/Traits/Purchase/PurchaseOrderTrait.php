@@ -102,23 +102,32 @@ trait PurchaseOrderTrait
             return AlertHelper::error('Gagal', 'Jumlah tidak boleh kosong');
         }
 
-        // if (count($batch_numbers) == 0) {
-        //     return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
-        // }
+        if (count($batch_numbers) == 0) {
+            return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
+        }
 
-        // foreach ($batch_numbers as $key => $batch) {
-        //     if (!$batch['expired_date']) {
-        //         return AlertHelper::error('Gagal', 'Tanggal Expired tidak boleh kosong');
-        //     }
+        $quantity_arrival = $quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
+        $stok = 0;
 
-        //     if (!$batch['batch_number']) {
-        //         return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
-        //     }
+        foreach ($batch_numbers as $key => $batch) {
+            if (!$batch['expired_date']) {
+                return AlertHelper::error('Gagal', 'Tanggal Expired tidak boleh kosong');
+            }
 
-        //     if (!$batch['stok']) {
-        //         return AlertHelper::error('Gagal', 'Stok tidak boleh kosong');
-        //     }
-        // }
+            if (!$batch['batch_number']) {
+                return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
+            }
+
+            if (!$batch['stok']) {
+                return AlertHelper::error('Gagal', 'Stok tidak boleh kosong');
+            }
+
+            $stok += $batch['stok'] ? intval(Str::replace('.', '', $batch['stok'])) : 0;
+        }
+
+        if ($stok < $quantity_arrival) {
+            return AlertHelper::error('Gagal', 'Stok tidak mencukupi');
+        }
 
         return true;
     }

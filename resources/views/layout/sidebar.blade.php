@@ -119,7 +119,7 @@
                     </a>
                 </div>
 
-                {{-- <div>
+                <div>
                     <a href="/user/logistic/return"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/return*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
@@ -128,7 +128,7 @@
                             <span class="sidebar-text">Retur Pembelian</span>
                         </div>
                     </a>
-                </div> --}}
+                </div>
 
                 <div>
                     <a href="/user/logistic/product-stock"
@@ -191,6 +191,17 @@
                             <i
                                 class="fa-solid fa-skull-crossbones mr-2 text-lg {{ Request::is('user/logistic/dead-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">Dead Stock</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div>
+                    <a href="/user/logistic/expired-date"
+                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/expired-date*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <i
+                                class="fa-solid fa-calendar mr-2 text-lg {{ Request::is('user/logistic/expired-date*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">Expired Date</span>
                         </div>
                     </a>
                 </div>

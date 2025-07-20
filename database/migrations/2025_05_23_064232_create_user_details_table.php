@@ -47,8 +47,9 @@ return new class extends Migration
             // Tambahan khusus untuk dokter
             $table->string('sip_number')->nullable()->comment('Nomor Surat Izin Praktik (hanya untuk dokter)');
             $table->string('specialization')->nullable()->comment('Spesialisasi dokter');
+            $table->string('license_number')->nullable()->comment('Nomor Surat Izin Praktik (hanya untuk dokter)');
             $table->enum('doctor_type', ['general', 'specialist'])->default('general')->comment('Tipe dokter (umum atau spesialis)');
-            $table->enum('type',['in','out'])->default('in')->comment('Tipe dokter (in house atau out house)');
+            $table->enum('type', ['in', 'out'])->default('in')->comment('Tipe dokter (in house atau out house)');
 
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

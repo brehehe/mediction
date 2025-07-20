@@ -93,8 +93,7 @@
                     @enderror
                 </div>
                 @if ($getProductType)
-
-                    <div>
+                    {{-- <div>
                         <label class="block text-sm font-medium text-gray-700">Produk Varian</label>
                         <input type="text" wire:model="code_coding_code" placeholder="Masukan Produk Varian"
                             class="mt-1 form-control" />
@@ -143,9 +142,9 @@
                         @error('item_display')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
-                    </div>
+                    </div> --}}
 
-                    <div>
+                    <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700">Dosis Obat</label>
                         <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
                             class="mt-1 form-control" />
@@ -154,7 +153,7 @@
                         @enderror
                     </div>
 
-                    <!-- Satuan Dosis -->
+                    {{-- <!-- Satuan Dosis -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Satuan Dosis</label>
                         <div wire:key="select-{{ rand() }}">
@@ -177,7 +176,7 @@
                         @error('numerator_code')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
-                    </div>
+                    </div> --}}
                 @endif
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">

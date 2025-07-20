@@ -49,13 +49,6 @@ class AdminSalePosRecipeIndex extends Component
 
     public function mount()
     {
-        if (session()->has('saved')) {
-            AlertHelper::success(session('saved.title'), session('saved.text'));
-            session()->forget('saved');
-
-            return;
-        }
-
         $transaction_id = Session::get('transaction_id');
 
         if ($transaction_id) {
@@ -99,6 +92,7 @@ class AdminSalePosRecipeIndex extends Component
                 $this->details();
                 $this->getActions();
                 $this->getMedicines();
+                $this->updateTotal();
             } else {
                 return redirect()->route('user.sale.pos');
             }
@@ -243,6 +237,7 @@ class AdminSalePosRecipeIndex extends Component
             'quantity' => 1,
             'price' => $productPrice->price,
             'sub_total_price' => $productPrice->price,
+            'dosage_drug' => $product->medicine_dosage ?? 0,
             'type_transaction' => 'recipe',
         ]);
 
@@ -975,7 +970,7 @@ class AdminSalePosRecipeIndex extends Component
                         'patient_id' => $patient->id ?? null,
                         'practitioner_id' => $doctor->id ?? null,
                         'type' => 'outpatient',
-                        'status' => 'completed',
+                        'status' => 'finished',
                         'class_code' => 'AMB'
                     ];
 
@@ -1003,7 +998,7 @@ class AdminSalePosRecipeIndex extends Component
                             'patient_id' => $patient->id ?? null,
                             'practitioner_id' => $doctor->id ?? null,
                             'type' => 'outpatient',
-                            'status' => 'completed',
+                            'status' => 'finished',
                             'class_code' => 'AMB'
                         ];
 

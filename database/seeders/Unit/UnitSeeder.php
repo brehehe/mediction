@@ -65,17 +65,17 @@ class UnitSeeder extends Seeder
             Unit::create($unit);
         }
 
-        $master_medication_request_orderable_drug_forms = MasterMedicationRequestOrderableDrugForm::orderBy('code')
-            ->select('code', 'display')
-            ->get()
-            ->pluck('display', 'code')->toArray();
+        // $master_medication_request_orderable_drug_forms = MasterMedicationRequestOrderableDrugForm::orderBy('code')
+        //     ->select('code', 'display')
+        //     ->get()
+        //     ->pluck('display', 'code')->toArray();
 
-        foreach ($master_medication_request_orderable_drug_forms as $code => $display) {
-            Unit::create([
-                'name' => $code,
-                'code' => $code,
-                'description' => "Unit for {$display}",
-            ]);
-        }
+        // foreach ($master_medication_request_orderable_drug_forms as $code => $display) {
+        //     Unit::create([
+        //         'name' => $code,
+        //         'code' => $code,
+        //         'description' => "Unit for {$display}",
+        //     ]);
+        // }
     }
 }

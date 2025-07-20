@@ -5,6 +5,12 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Surat Pesanan</h1>
             </div>
+            @if ($purchaseRequisition?->id)
+                <a href="{{ route('user.receipt.mail-order', ['purchase_order_id' => $purchaseRequisition->id]) }}"
+                    class="btn btn-primary">
+                    Cetak Surat Pesanan
+                </a>
+            @endif
         </div>
     </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">

@@ -102,6 +102,7 @@ class AdminMasterDoctorIndex extends Component
 
     // Other
     public $practitioner_id;
+    public $license_number;
 
     public function mount()
     {
@@ -188,6 +189,7 @@ class AdminMasterDoctorIndex extends Component
 
         // Default
         $this->practitioner_id = '';
+        $this->license_number = '';
     }
 
     public function searchNik()
@@ -207,7 +209,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country']);
+        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country', 'license_number']);
 
         try {
             DB::beginTransaction();
@@ -277,6 +279,7 @@ class AdminMasterDoctorIndex extends Component
 
             // Default
             $this->practitioner_id = '';
+            $this->license_number = '';
             $this->edit($this->data_id);
         }
 
@@ -401,6 +404,7 @@ class AdminMasterDoctorIndex extends Component
                 },
             ],
             'address' => 'required|string|max:500',
+            'license_number' => 'required|string|max:30',
             'identity_card' => 'nullable|string|max:20',
             'blood_group' => 'nullable|string|max:10',
             'administrative_gender' => 'required',
@@ -627,6 +631,7 @@ class AdminMasterDoctorIndex extends Component
                 'longitude' => $this->longitude,
                 'latitude' => $this->latitude,
                 'altitude' => $this->altitude,
+                'license_number' => $this->license_number,
             ],
         );
     }

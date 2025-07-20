@@ -173,6 +173,7 @@ trait ProductTrait
                     ->where('expired_date', $formattedExpiredDate)
                     ->first();
 
+
                 if ($productExpiredDate) {
                     // Update jumlah stok jika data ditemukan
                     $productExpiredDate->quantity += $batch_number['stok'];

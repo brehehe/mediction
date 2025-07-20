@@ -171,7 +171,7 @@ class AdminMasterProductDetailData extends Component
             'product_type_id' => 'required',
             'is_narcotics' => 'nullable|boolean',
             'is_non_stock' => 'nullable|boolean',
-            'medicine_dosage' => 'nullable|integer',
+            'medicine_dosage' => $getProductType ? 'required|integer|gt:1' : 'nullable|integer',
             'dosage_unit' => 'nullable|string|max:255',
             'minimun_stock' => 'required|integer',
             'safety_stock' => 'required|integer',
@@ -182,13 +182,13 @@ class AdminMasterProductDetailData extends Component
 
         if ($getProductType) {
             $datas = [
-                'code_coding_code' => 'Produk Varian',
-                'form_coding_code' => 'Bentuk Obat',
-                'item_code' => 'Bahan Baku Kode',
-                'item_display' => 'Bahan Baku Nama',
-                'dosage_unit' => 'Satuan Dosis',
                 'medicine_dosage' => 'Dosis Obat',
-                'numerator_code' => 'Satuan Dosis'
+                // 'code_coding_code' => 'Produk Varian',
+                // 'form_coding_code' => 'Bentuk Obat',
+                // 'item_code' => 'Bahan Baku Kode',
+                // 'item_display' => 'Bahan Baku Nama',
+                // 'dosage_unit' => 'Satuan Dosis',
+                // 'numerator_code' => 'Satuan Dosis'
             ];
 
             $this->validateOptional($datas);
@@ -231,32 +231,32 @@ class AdminMasterProductDetailData extends Component
                 ]
             );
 
-            $datas = [
-                "id" => $medication?->id ?? null,
-                "product_id" => $product->id,
-                "company_id" => Auth::user()->company_id,
-                "code_coding_code" => $this->code_coding_code,
-                "status" => "active",
-                "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
-                "form_coding_code" => $this->form_coding_code,
-                "ingredients" => [
-                    [
-                        "product_id" => null,
-                        "item_code" => $this->item_code,
-                        "item_display" => $this->item_display,
-                        "is_active" => true,
-                        "numerator_value" => $this->numerator_value,
-                        "numerator_code" => $this->numerator_code,
-                        "denominator_value" => 1,
-                        "denominator_code" => $this->denominator_code
-                    ]
-                ],
-                "medication_type_code" => "NC"
-            ];
+            // $datas = [
+            //     "id" => $medication?->id ?? null,
+            //     "product_id" => $product->id,
+            //     "company_id" => Auth::user()->company_id,
+            //     "code_coding_code" => $this->code_coding_code,
+            //     "status" => "active",
+            //     "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
+            //     "form_coding_code" => $this->form_coding_code,
+            //     "ingredients" => [
+            //         [
+            //             "product_id" => null,
+            //             "item_code" => $this->item_code,
+            //             "item_display" => $this->item_display,
+            //             "is_active" => true,
+            //             "numerator_value" => $this->numerator_value,
+            //             "numerator_code" => $this->numerator_code,
+            //             "denominator_value" => 1,
+            //             "denominator_code" => $this->denominator_code
+            //         ]
+            //     ],
+            //     "medication_type_code" => "NC"
+            // ];
 
-            if ($getProductType) {
-                app(apiservice::class)->createMedictation($datas);
-            }
+            // if ($getProductType) {
+            //     app(apiservice::class)->createMedictation($datas);
+            // }
 
             Session::put('product_id', $product->id);
 

@@ -39,6 +39,22 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/history/detail', 'History\Detail\AdminConsultationHistoryDetailIndex')->name('user.consultation.history.detail');
     });
 
+    Route::group(['namespace' => 'Receipt', 'prefix' => 'receipt'], function () {
+        Route::get('/invoice/{transaction_id}', 'Invoice\AdminReceiptInvoiceIndex')->name('user.receipt.invoice');
+        Route::get('/receipt/{transaction_id}', 'Receipt\AdminReceiptReceiptIndex')->name('user.receipt.receipt');
+        Route::get('/mail-order/{purchase_order_id}', 'MailOrder\AdminReceiptMailOrderIndex')->name('user.receipt.mail-order');
+        Route::get('/recipe/{transaction_id}', 'Recipe\AdminReceiptRecipeIndex')->name('user.receipt.recipe');
+    });
+
+    // Prescription routes
+    Route::group(['prefix' => 'prescription'], function () {
+        Route::get('/', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@index')->name('user.prescription.index');
+        Route::get('/view/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@show')->name('user.prescription.show');
+        Route::get('/copy/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@showCopy')->name('user.prescription.copy');
+        Route::get('/print/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@print')->name('user.prescription.print');
+        Route::get('/print-copy/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@printCopy')->name('user.prescription.print-copy');
+    });
+
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {
         Route::get('/defecta', 'Defecta\AdminPurchaseDefectaIndex')->name('user.purchase.defecta');
         Route::get('/draft-mail-order', 'Draft\MailOrder\AdminPurchaseDraftMailOrderIndex')->name('user.purchase.draft-mail-order');
@@ -57,6 +73,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/stock-product/detail', 'StockProduct\Detail\AdminLogisticStockProductDetailIndex')->name('user.logistic.stock-product.detail');
         Route::get('/return', 'Return\AdminLogisticReturnIndex')->name('user.purchase.return');
         Route::get('/dead-stock', 'DeadStock\AdminLogisticDeadStockIndex')->name('user.purchase.dead-stock');
+        Route::get('/expired-date', 'ExpiredDate\AdminLogisticExpiredDateIndex')->name('user.purchase.expired-date');
         Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
     });
 
