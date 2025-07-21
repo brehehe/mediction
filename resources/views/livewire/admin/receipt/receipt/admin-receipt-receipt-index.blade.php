@@ -1,6 +1,6 @@
 <div>
     @php
-        Config::set('terbilang.locale', 'id');
+    Config::set('terbilang.locale', 'id');
     @endphp
     <div class="kwitansi-container">
         <div class="content">
@@ -9,7 +9,7 @@
                 <div class="logo-section">
                     <div class="logo-placeholder">
                         <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                            style="width: 40mm; height: 20mm;">
+                            style="width: 60mm; height: 20mm;">
                     </div>
                 </div>
 

@@ -51,6 +51,7 @@
             }
 
             .logo-section {
+                margin-left: 100px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -64,6 +65,7 @@
             }
 
             .title-section {
+                margin-left: 50px;
                 text-align: center;
                 padding-top: 10px;
             }
@@ -126,18 +128,18 @@
 
             .info-label {
                 width: 140px;
-                font-size: 12px;
+                font-size: 16px;
                 color: #333;
             }
 
             .info-colon {
                 width: 10px;
-                font-size: 12px;
+                font-size: 16px;
             }
 
             .info-value {
                 flex: 1;
-                font-size: 12px;
+                font-size: 16px;
                 line-height: 1.4;
             }
 
@@ -219,6 +221,7 @@
                     /* page-break-inside: avoid; */
                 }
             }
+
         </style>
     </head>
 

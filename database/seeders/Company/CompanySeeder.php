@@ -103,7 +103,7 @@ class CompanySeeder extends Seeder
                     'district_code' => 351508,
                     'sub_district_code' => 3515081005,
                     'postal_code' => 60115,
-                    'address' => "Jl. Dharmahusada Indah I No.17( B-153, RT.002/RW.008, Mulyorejo, Kec. Mulyorejo, Surabaya, Jawa Timur 60115",
+                    'address' => "Jl. Dharmahusada Indah I No.17",
                     'country' => 'ID',
                     'rt' => 001,
                     'rw' => 002,
