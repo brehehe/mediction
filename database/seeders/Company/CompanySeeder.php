@@ -58,11 +58,11 @@ class CompanySeeder extends Seeder
 
         $company_datas = [
             [
-                'code' => '1Br0ck',                                                      // Str::random(6)
-                'name' => 'Burningroom Mediction',
-                'email' => 'burningroommediction@gmail.com',
+                'code' => 'Strkds',                                                      // Str::random(6)
+                'name' => 'Starkids Medical Center',
+                'email' => 'starkidsmedicalcenter@gmail.com',
                 'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
-                'website' => 'https://burningroom.co.id',
+                'website' => 'https://starkidsmedicalcenter.com',
                 'service_id' => $serviceMonth->id,
 
                 'address' => Factory::create()->streetAddress(),
@@ -73,9 +73,9 @@ class CompanySeeder extends Seeder
                 'postal_code' => Factory::create()->postcode(),
                 'country' => 'Indonesia',
 
-                'pic_name' => 'Burningroom Technology',
+                'pic_name' => 'Starkids Medical Center',
                 'pic_position' => 'CEO',
-                'pic_email' => 'burningroomofficial.co.id@gmail.com',
+                'pic_email' => 'starkidsmedicalcenter@gmail.com',
                 'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active' => true,
@@ -96,8 +96,8 @@ class CompanySeeder extends Seeder
                     'one_health_code' => '1004946874',
                     'facility_code' => '35780100662',
                     'organization_id' => '100494687',
-                    'longitude' => '112.75353',
-                    'latitude' => '-7.31622',
+                    'longitude' => '112.6929322',
+                    'latitude' => '-7.2717084',
                     'province_code' => 35,
                     'city_code' => 3515,
                     'district_code' => 351508,
