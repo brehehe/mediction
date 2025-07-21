@@ -141,6 +141,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         $time_how_to_use;
 
     public $is_outside_pharmacy;
+    public $discount_type = 'rupiah';
+    public $discount = 0;
 
     public function mount()
     {

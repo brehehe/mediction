@@ -102,9 +102,8 @@
                     <tr>
                         <th class="no-col">No</th>
                         <th>Aturan Pakai</th>
+                        <th class="quantity-col">Jumlah</th>
                         <th class="medicine-col">Nama Obat & Sediaan</th>
-                        <th>Dosis</th>
-                        <th>Quantity</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -114,12 +113,13 @@
                                 /R{{ $loop->iteration }}</td>
                             <td rowspan="{{ $recipe->transactionDetail->count() + 1 }}">
                                 {{ $recipe->description ?? '-' }}</td>
+                            <td rowspan="{{ $recipe->transactionDetail->count() + 1 }}">
+                                {{ $recipe->numero_recipe ?? 0 }}</td>
                         </tr>
                         @foreach ($recipe->transactionDetail as $detail)
                             <tr>
                                 <td class="medicine-col">{{ $detail->product->name ?? '-' }}</td>
-                                <td class="dosage-col">{{ $detail->dosage_drug ?? '-' }}</td>
-                                <td class="quantity-col">{{ $detail->quantity ?? '-' }}</td>
+                                {{-- <td class="quantity-col">{{ $detail->quantity ?? '-' }}</td> --}}
                             </tr>
                         @endforeach
                     @endforeach

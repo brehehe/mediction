@@ -57,9 +57,9 @@
             }
 
             .company-subtitle {
-                font-size: 9px;
+                font-size: 10px;
                 text-align: center;
-                color: #666;
+                color: black;
                 line-height: 1.2;
             }
 
@@ -172,6 +172,8 @@
                 font-size: 14px;
                 font-weight: bold;
                 color: #000;
+                border: #000 1px solid;
+                padding: 5px;
             }
 
             .signature-section {

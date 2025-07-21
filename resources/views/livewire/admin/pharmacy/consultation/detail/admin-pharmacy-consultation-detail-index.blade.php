@@ -161,7 +161,7 @@
                                         <i class="fas fa-trash"></i>
                                     </button> --}}
                                 </div>
-                                <div class="flex items-center gap-2">
+                                {{-- <div class="flex items-center gap-2">
                                     <div wire:key="select-{{ rand() }}" class="flex-grow">
                                         <select
                                             {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
@@ -189,14 +189,14 @@
                                             <i class="fas fa-plus"></i>
                                         </button>
                                     @endif
-                                </div>
+                                </div> --}}
                                 <div class="mt-2 text-sm text-gray-600">
                                     <input type="text" wire:model.lazy='recipes.{{ $key_recipe }}.description'
                                         placeholder="Informasi Tambahan Aturan Pakai"
                                         {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
                                         class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                 </div>
-                                <div class="mt-2 text-sm text-gray-600">
+                                {{-- <div class="mt-2 text-sm text-gray-600">
                                     <div wire:key="select-{{ rand() }}">
                                         <select
                                             {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
@@ -218,7 +218,7 @@
                                             @endforeach
                                         </select>
                                     </div>
-                                </div>
+                                </div> --}}
                             </td>
                         </tr>
                         @if (!empty($recipe['details']))

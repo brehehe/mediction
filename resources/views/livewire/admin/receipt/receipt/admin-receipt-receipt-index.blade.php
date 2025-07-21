@@ -1,6 +1,6 @@
 <div>
     @php
-    Config::set('terbilang.locale', 'id');
+        Config::set('terbilang.locale', 'id');
     @endphp
     <div class="kwitansi-container">
         <div class="content">
@@ -8,16 +8,22 @@
             <div class="header">
                 <div class="logo-section">
                     <div class="logo-placeholder">
-                        <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                        <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
                             style="width: 40mm; height: 20mm;">
-                    </div>
-                    <div class="company-subtitle">
-                        Starkids Medical Center
                     </div>
                 </div>
 
                 <div class="title-section">
                     <div class="kwitansi-title">KWITANSI PEMBAYARAN</div>
+                    <div class="company-subtitle">
+                        Starkids Medical Center
+                    </div>
+                    <div class="company-subtitle">
+                        {{ Auth::user()->company->companyDetail->address ?? '-' }}
+                    </div>
+                    <div class="company-subtitle">
+                        No Telepon: {{ Auth::user()->company->phone ?? '-' }}
+                    </div>
                 </div>
 
                 <div class="invoice-info">
@@ -51,6 +57,18 @@
                         <div class="info-label">Untuk Pembayaran</div>
                         <div class="info-colon">:</div>
                         <div class="info-value">Pembayaran Untuk {{ $transaction->code }}</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Diagnosa</div>
+                        <div class="info-colon">:</div>
+                        <div class="info-value">{{ $transaction->diagnosis ?? '-' }}</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">Imunisasi</div>
+                        <div class="info-colon">:</div>
+                        <div class="info-value">{{ $transaction->immunization ?? '-' }}</div>
                     </div>
                 </div>
 

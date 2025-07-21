@@ -37,7 +37,9 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') .
+                        ' - ' .
+                        \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
                     WIB
                 </p>
             </div>
@@ -291,132 +293,133 @@
                 </div>
             </div>
             {{-- <div class="p-6 bg-white shadow rounded-lg">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                    <!-- SATUSEHAT Condition Fields -->
-                    <div class="md:col-span-2">
-                        <h3 class="text-lg font-medium text-gray-900">Riwayat Penyakit</h3>
-                    </div>
-
-                    <!-- Riwayat Penyakit  untuk SATUSEHAT -->
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700">Riwayat Penyakit <span
-                                class="text-red-600">*</span></label>
-                        <textarea wire:model.lazy="description_secondary" placeholder="Contoh: Demam menggigil sejak 2 hari yang lalu"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control h-16"></textarea>
-                        <p class="text-xs text-gray-500 mt-1">Ringkasan Riwayat penyakit yang akan dikirim ke SATUSEHAT
-                        </p>
-                        @error('description_secondary')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Verification Status <span
-                                class="text-red-600">*</span></label>
-                        <select wire:model.lazy="supporting_verification_status"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control">
-                            <option value="">-- Pilih Status --</option>
-                            @foreach ($master_consultation_verification_statuses as $master_consultation_verification_statuse)
-                                <option value="{{ $master_consultation_verification_statuse['code'] }}">
-                                    {{ $master_consultation_verification_statuse['display'] }}
-                                    ({{ $master_consultation_verification_statuse['code'] }})
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('supporting_verification_status')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Status Klinis -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Clinical Status <span
-                                class="text-red-600">*</span></label>
-                        <select wire:model.lazy="supporting_clinical_status"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control">
-                            <option value="">-- Pilih Clinical Status --</option>
-                            @foreach ($master_consultation_clinic_statuses as $master_consultation_clinic_statuse)
-                                <option value="{{ $master_consultation_clinic_statuse['code'] }}">
-                                    {{ $master_consultation_clinic_statuse['display'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- SNOMED CT Code untuk Keluhan -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
-                                class="text-red-600">*</span></label>
-                        <div wire:key="supporting_snomed-{{ rand() }}">
-                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
-                                x-data x-ref="input" x-init="$($refs.input).selectize({
-                                    dropdownParent: 'body',
-                                    allowClear: true,
-                                    plugins: ['clear_button'],
-                                    onChange: function(e) {
-                                        @this.set('supporting_snomed_code', e ? e : '');
-                                    }
-                                });"
-                                wire:model.lazy="supporting_snomed_code" id="supporting_snomed_code">
-                                <option value="">-- Pilih Snomed CD --</option>
-                                @foreach ($master_consultation_snomed_cts as $master_consultation_snomed_ct)
-                                    <option value="{{ $master_consultation_snomed_ct['code'] }}">
-                                        {{ $master_consultation_snomed_ct['display'] }}
-                                        ({{ $master_consultation_snomed_ct['code'] }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        @error('supporting_snomed_code')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Tanggal Mulai Keluhan -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Onset Date Time <span
-                                class="text-red-600">*</span></label>
-                        <input type="datetime-local" wire:model.lazy="supporting_onset_datetime"
-                            {{ $status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control" />
-                        @error('supporting_onset_datetime')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- ICD-10 untuk Assessment -->
-                    <div class="md:col-span-2 mt-4">
-                        <h4 class="text-md font-medium text-gray-800 mb-2">ICD-10 Diagnosis (Optional)</h4>
-                        @if ($status == 'consultation')
-                            <button wire:click="createSupportingTransactionIcd10()"
-                                class="mb-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md">
-                                <i class="fa-solid fa-plus"></i> Tambahkan ICD 10
-                            </button>
-                        @endif
-
-                        @forelse ($supporting_transaction_icd10s as $key => $supporting_transaction_icd10)
-                            <div class="flex items-center justify-between bg-gray-100 p-3 rounded-lg mb-2">
-                                <div>
-                                    <p class="text-sm font-medium text-gray-900">
-                                        {{ $supporting_transaction_icd10['icd10_code'] ?? '-' }} |
-                                        {{ $supporting_transaction_icd10['icd10_display'] ?? '-' }}
-                                    </p>
-                                </div>
-                                @if ($status == 'consultation')
-                                    <button
-                                        wire:click="confirmDeleteTransactionIcd10('{{ $supporting_transaction_icd10['id'] }}')"
-                                        class="text-red-600 hover:text-red-800">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                @endif
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-500">Tidak ada ICD-10 ditambahkan</p>
-                        @endforelse
-                    </div>
+                <!-- SATUSEHAT Condition Fields -->
+                <div class="md:col-span-2">
+                    <h3 class="text-lg font-medium text-gray-900">Riwayat Penyakit</h3>
                 </div>
-            </div> --}}
+
+                <!-- Riwayat Penyakit  untuk SATUSEHAT -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Riwayat Penyakit <span
+                            class="text-red-600">*</span></label>
+                    <textarea wire:model.lazy="description_secondary"
+                        placeholder="Contoh: Demam menggigil sejak 2 hari yang lalu" {{ $status=='consultation' ? null
+                        : 'disabled' }} class="mt-1 form-control h-16"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Ringkasan Riwayat penyakit yang akan dikirim ke SATUSEHAT
+                    </p>
+                    @error('description_secondary')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Verification Status <span
+                            class="text-red-600">*</span></label>
+                    <select wire:model.lazy="supporting_verification_status" {{ $status=='consultation' ? null
+                        : 'disabled' }} class="mt-1 form-control">
+                        <option value="">-- Pilih Status --</option>
+                        @foreach ($master_consultation_verification_statuses as $master_consultation_verification_statuse)
+                        <option value="{{ $master_consultation_verification_statuse['code'] }}">
+                            {{ $master_consultation_verification_statuse['display'] }}
+                            ({{ $master_consultation_verification_statuse['code'] }})
+                        </option>
+                        @endforeach
+                    </select>
+                    @error('supporting_verification_status')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Status Klinis -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Clinical Status <span
+                            class="text-red-600">*</span></label>
+                    <select wire:model.lazy="supporting_clinical_status" {{ $status=='consultation' ? null : 'disabled'
+                        }} class="mt-1 form-control">
+                        <option value="">-- Pilih Clinical Status --</option>
+                        @foreach ($master_consultation_clinic_statuses as $master_consultation_clinic_statuse)
+                        <option value="{{ $master_consultation_clinic_statuse['code'] }}">
+                            {{ $master_consultation_clinic_statuse['display'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- SNOMED CT Code untuk Keluhan -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
+                            class="text-red-600">*</span></label>
+                    <div wire:key="supporting_snomed-{{ rand() }}">
+                        <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed'
+                            }} mt-1 form-control"
+                            x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                            @this.set('supporting_snomed_code', e ? e : '');
+                            }
+                            });"
+                            wire:model.lazy="supporting_snomed_code" id="supporting_snomed_code">
+                            <option value="">-- Pilih Snomed CD --</option>
+                            @foreach ($master_consultation_snomed_cts as $master_consultation_snomed_ct)
+                            <option value="{{ $master_consultation_snomed_ct['code'] }}">
+                                {{ $master_consultation_snomed_ct['display'] }}
+                                ({{ $master_consultation_snomed_ct['code'] }})
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('supporting_snomed_code')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Tanggal Mulai Keluhan -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Onset Date Time <span
+                            class="text-red-600">*</span></label>
+                    <input type="datetime-local" wire:model.lazy="supporting_onset_datetime" {{ $status=='consultation'
+                        ? null : 'disabled' }} class="mt-1 form-control" />
+                    @error('supporting_onset_datetime')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- ICD-10 untuk Assessment -->
+                <div class="md:col-span-2 mt-4">
+                    <h4 class="text-md font-medium text-gray-800 mb-2">ICD-10 Diagnosis (Optional)</h4>
+                    @if ($status == 'consultation')
+                    <button wire:click="createSupportingTransactionIcd10()"
+                        class="mb-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md">
+                        <i class="fa-solid fa-plus"></i> Tambahkan ICD 10
+                    </button>
+                    @endif
+
+                    @forelse ($supporting_transaction_icd10s as $key => $supporting_transaction_icd10)
+                    <div class="flex items-center justify-between bg-gray-100 p-3 rounded-lg mb-2">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">
+                                {{ $supporting_transaction_icd10['icd10_code'] ?? '-' }} |
+                                {{ $supporting_transaction_icd10['icd10_display'] ?? '-' }}
+                            </p>
+                        </div>
+                        @if ($status == 'consultation')
+                        <button wire:click="confirmDeleteTransactionIcd10('{{ $supporting_transaction_icd10['id'] }}')"
+                            class="text-red-600 hover:text-red-800">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        @endif
+                    </div>
+                    @empty
+                    <p class="text-sm text-gray-500">Tidak ada ICD-10 ditambahkan</p>
+                    @endforelse
+                </div>
+            </div>
+        </div> --}}
         </div>
     @elseif ($tab == 'tindakan')
         @if ($status == 'consultation')
@@ -569,7 +572,7 @@
                             <th>Subtotal</th>
                             <th class="py-2 w-8"></th>
                             {{-- @if ($transaction->status == 'draft')
-                            @endif --}}
+                        @endif --}}
                         </tr>
                     </thead>
                     <tbody>
@@ -602,11 +605,17 @@
                                             wire:model.lazy='recipes.{{ $key_recipe }}.numero_recipe'
                                             placeholder="Numero Resep"
                                             {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                            class="{{ $transaction->status == 'consultation'
+                                                ? null
+                                                : 'bg-gray-100
+                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                             style="width: 50%;">
                                         @if (!$recipe['is_single'])
-                                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                            {{-- <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                                                class="{{ $transaction->status == 'consultation'
+                                                    ? null
+                                                    : 'bg-gray-100
+                                                                                    cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                                 wire:model.lazy='recipes.{{ $key_recipe }}.product_id'
                                                 style="width: 100%;">
                                                 <option value="">Jenis Produk Pendukung</option>
@@ -625,7 +634,7 @@
                                                     wire:model='recipes.{{ $key_recipe }}.sub_total_price'
                                                     placeholder="Jasa 1"
                                                     class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
-                                            </div>
+                                            </div> --}}
                                             <button class="text-blue-500 hover:text-blue-700"
                                                 wire:click="addDetail('{{ $recipe['id'] }}')">
                                                 <i class="fas fa-plus"></i>
@@ -637,10 +646,13 @@
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
-                                    <div class="flex items-center gap-2">
+                                    {{-- <div class="flex items-center gap-2">
                                         <div wire:key="select-{{ rand() }}" class="flex-grow">
                                             <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control w-full"
+                                                class="{{ $transaction->status == 'consultation'
+                                                    ? null
+                                                    : 'bg-gray-100
+                                                                                                                                        cursor-not-allowed' }} mt-1 form-control w-full"
                                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                                     dropdownParent: 'body',
                                                     allowClear: true,
@@ -662,18 +674,24 @@
                                             wire:click="openModalHowToUse('{{ $recipe['id'] }}')">
                                             <i class="fas fa-plus"></i>
                                         </button>
-                                    </div>
+                                    </div> --}}
                                     <div class="mt-2 text-sm text-gray-600">
                                         <input type="text"
                                             wire:model.lazy='recipes.{{ $key_recipe }}.description'
                                             placeholder="Informasi Tambahan Aturan Pakai"
                                             {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                            class="{{ $transaction->status == 'consultation'
+                                                ? null
+                                                : 'bg-gray-100
+                                                                                                                                                                                                                                                            cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
-                                    <div class="mt-2 text-sm text-gray-600">
+                                    {{-- <div class="mt-2 text-sm text-gray-600">
                                         <div wire:key="select-{{ rand() }}">
                                             <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
+                                                class="{{ $transaction->status == 'consultation'
+                                                    ? null
+                                                    : 'bg-gray-100
+                                                                                                                                                                                        cursor-not-allowed' }} mt-1 form-control"
                                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                                     dropdownParent: 'body',
                                                     allowClear: true,
@@ -686,13 +704,12 @@
                                                 id="recipes.{{ $key_recipe }}.route_coding_code">
                                                 <option value="">-- Pilih Rute Pemberian Obat --</option>
                                                 @foreach ($master_medication_request_dosage_routes as $key_master_medication_request_dosage_route => $master_medication_request_dosage_route)
-                                                    <option
-                                                        value="{{ $key_master_medication_request_dosage_route }}">
+                                                    <option value="{{ $key_master_medication_request_dosage_route }}">
                                                         {{ $master_medication_request_dosage_route }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                 </td>
                             </tr>
                             @if (!empty($recipe['details']))
@@ -709,7 +726,10 @@
                                                     <select
                                                         wire:model.lazy='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.type'
                                                         {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                        class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                                        class="{{ $transaction->status == 'consultation'
+                                                            ? null
+                                                            : 'bg-gray-100
+                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                                         style="width: 100%;">
                                                         <option value="single">Opsi Dosis</option>
                                                         <option value="partial">Partial</option>
@@ -747,8 +767,7 @@
                                         <td class="py-2 text-right">
                                             Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
                                         <td class="py-2 text-center">
-                                            <button
-                                                wire:click="confirmDeleteTransactionDetail('{{ $item['id'] }}')"
+                                            <button wire:click="confirmDeleteTransactionDetail('{{ $item['id'] }}')"
                                                 class="text-red-500 hover:text-red-700"><i
                                                     class="fas fa-trash"></i></button>
                                         </td>

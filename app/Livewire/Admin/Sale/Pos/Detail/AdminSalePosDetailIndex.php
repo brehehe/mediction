@@ -39,6 +39,7 @@ class AdminSalePosDetailIndex extends Component
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type;
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description, $is_narcotic, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password;
+    public $diagnosas, $immunization;
 
     public function mount()
     {
@@ -561,6 +562,8 @@ class AdminSalePosDetailIndex extends Component
 
         if ($transaction) {
             $transaction->status = 'draft';
+            $transaction->diagnoses = $this->diagnosas;
+            $transaction->immunization = $this->immunization;
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
@@ -609,6 +612,8 @@ class AdminSalePosDetailIndex extends Component
 
         // Simpan status process
         $transaction->status = 'process';
+        $transaction->diagnoses = $this->diagnosas;
+        $transaction->immunization = $this->immunization;
         $transaction->pharmacy_id = Auth::user()->id;
         $transaction->pharmacy_name = Auth::user()->name;
         $transaction->save();
@@ -669,6 +674,8 @@ class AdminSalePosDetailIndex extends Component
                     'status' => 'completed',
                     'cashier_id' => Auth::user()->id,
                     'cashier_name' => Auth::user()->name,
+                    'diagnoses' => $this->diagnosas,
+                    'immunization' => $this->immunization,
                 ]);
             } else {
                 $transaction->update([
@@ -676,6 +683,8 @@ class AdminSalePosDetailIndex extends Component
                     'is_take_medicine' => true,
                     'cashier_id' => Auth::user()->id,
                     'cashier_name' => Auth::user()->name,
+                    'diagnoses' => $this->diagnosas,
+                    'immunization' => $this->immunization,
                 ]);
             }
 

@@ -70,7 +70,7 @@
                 font-weight: bold;
             }
 
-            /* Transaction Details */
+            /* Transaction Details Table */
             .transaction-section {
                 margin-bottom: 10px;
                 padding-bottom: 10px;
@@ -84,33 +84,43 @@
                 font-size: 12px;
             }
 
-            .transaction-header {
-                display: grid;
-                grid-template-columns: 3fr 1fr 1fr 1fr;
+            .transaction-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 9px;
+            }
+
+            .transaction-table th {
                 font-weight: bold;
                 border-bottom: 1px solid #000;
-                padding-bottom: 2px;
-                margin-bottom: 3px;
-                font-size: 9px;
+                padding: 2px;
+                text-align: left;
             }
 
-            .transaction-item {
-                display: grid;
-                grid-template-columns: 3fr 1fr 1fr 1fr;
-                margin-bottom: 2px;
-                font-size: 9px;
+            .transaction-table th:nth-child(2) {
+                text-align: center;
             }
 
-            .item-name {
-                font-weight: bold;
-            }
-
-            .text-right {
+            .transaction-table th:nth-child(3),
+            .transaction-table th:nth-child(4) {
                 text-align: right;
             }
 
-            .text-center {
+            .transaction-table td {
+                padding: 2px;
+                vertical-align: top;
+            }
+
+            .transaction-table .item-name {
+                font-weight: bold;
+            }
+
+            .transaction-table .text-center {
                 text-align: center;
+            }
+
+            .transaction-table .text-right {
+                text-align: right;
             }
 
             /* Summary Section */
@@ -164,8 +174,11 @@
                 .invoice-container {
                     max-width: none;
                 }
-            }
 
+                .transaction-table {
+                    page-break-inside: avoid;
+                }
+            }
         </style>
     </head>
 
@@ -174,7 +187,7 @@
             <!-- Logo Section -->
             <div class="logo-section">
                 <!-- Ganti dengan logo Anda -->
-                <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
                     style="width: 60mm; height: 20mm;margin: 0 auto; display: flex; align-items: center; justify-content: center;">
                 <div class="store-name">Starkids</div>
                 <div class="store-info">

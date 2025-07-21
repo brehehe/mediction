@@ -52,6 +52,7 @@
                                     <th class="py-3 px-4 text-left font-medium">Nama Tindakan</th>
                                     <th class="py-3 px-4 text-left font-medium">Deskripsi</th>
                                     <th class="py-3 px-4 text-left font-medium">Harga</th>
+                                    <th class="py-3 px-4 text-left font-medium">Stok</th>
                                     <th class="w-1 center">Aksi</th>
                                 </tr>
                             </thead>
@@ -63,6 +64,9 @@
                                         <td class="py-3 px-4">{{ $action->description ?? '-' }}</td>
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($action->productPrice?->price ?? 0, 0, ',', '.') }}</td>
+                                        <td class="py-3 px-4">
+                                            {{ $action->productStock->quantity - $action->productStock->quantity_lock ?? '-' }}
+                                        </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="choiceAction('{{ $action->id }}')" title="Edit">
@@ -89,7 +93,8 @@
                             <div>
                                 <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                                     aria-label="Pagination">
-                                    {{ $actions->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                                    {{ $actions->links('vendor.livewire.custom') }}
+                                    <!-- Menampilkan pagination -->
                                 </nav>
                             </div>
                         </div>
@@ -155,6 +160,7 @@
                                     <th class="py-3 px-4 text-left font-medium">Nama Tindakan</th>
                                     <th class="py-3 px-4 text-left font-medium">Deskripsi</th>
                                     <th class="py-3 px-4 text-left font-medium">Harga</th>
+                                    <th class="py-3 px-4 text-left font-medium">Stok</th>
                                     <th style="width: 10%" class="py-3 px-4 text-center font-medium">Aksi</th>
                                 </tr>
                             </thead>
@@ -166,6 +172,7 @@
                                         <td class="py-3 px-4">{{ $medicine->description ?? '-' }}</td>
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($medicine->productPrice?->price ?? 0, 0, ',', '.') }}</td>
+                                        {{ $medicine->productStock->quantity - $medicine->productStock->quantity_lock ?? '-' }}
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="choiceProduct('{{ $medicine->id }}')" title="Edit">
@@ -192,7 +199,8 @@
                             <div>
                                 <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                                     aria-label="Pagination">
-                                    {{ $medicines->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                                    {{ $medicines->links('vendor.livewire.custom') }}
+                                    <!-- Menampilkan pagination -->
                                 </nav>
                             </div>
                         </div>
@@ -295,7 +303,8 @@
                             <div>
                                 <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                                     aria-label="Pagination">
-                                    {{ $icds->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                                    {{ $icds->links('vendor.livewire.custom') }}
+                                    <!-- Menampilkan pagination -->
                                 </nav>
                             </div>
                         </div>
@@ -349,7 +358,8 @@
                             <div>
                                 <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                                     aria-label="Pagination">
-                                    {{ $icds->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                                    {{ $icds->links('vendor.livewire.custom') }}
+                                    <!-- Menampilkan pagination -->
                                 </nav>
                             </div>
                         </div>

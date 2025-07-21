@@ -29,26 +29,41 @@
         @endif
     </div>
 
+
     <!-- Transaction Details -->
     <div class="transaction-section">
         <div class="section-title">DETAIL TRANSAKSI</div>
 
-        <div class="transaction-header">
-            <div>Item</div>
-            <div class="text-center">Qty</div>
-            <div class="text-right">Harga</div>
-            <div class="text-right">Total</div>
-        </div>
+        <table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Harga</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($transaction->transactionDetails->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
+                    <tr>
+                        <td class="item-name">{{ $item->product->name ?? $item->name }}</td>
+                        <td class="text-center">{{ $item->quantity }}</td>
+                        <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->sub_total_price, 0, ',', '.') }}</td>
+                    </tr>
+                @endforeach
 
-        @foreach ($transaction->transactionDetails->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
-            <div class="transaction-item">
-                <div class="item-name">{{ $item->product->name ?? $item->name }}</div>
-                <div class="text-center">{{ $item->quantity }}</div>
-                <div class="text-right">{{ number_format($item->price, 0, ',', '.') }}</div>
-                <div class="text-right">{{ number_format($item->sub_total_price, 0, ',', '.') }}</div>
-            </div>
-        @endforeach
-
+                @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
+                    <tr>
+                        <td class="item-name" colspan="3">/R{{ $key_recipe + 1 }}</td>
+                        {{-- <td class="text-center">{{ $recipe->numero_recipe }}</td> --}}
+                        <td class="text-right">
+                            {{ number_format($recipe->price_service_one + $recipe->price_service_other + $recipe->sub_total_price + $recipe->transactionDetail->sum('sub_total_price'), 0, ',', '.') }}
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 
     <!-- Summary Section -->
