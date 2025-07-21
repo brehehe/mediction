@@ -1,10 +1,14 @@
+@php
+    use App\Models\Company\Company;
+$company = Company::where('code','Strkds')->first();
+@endphp
 <div class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-lg p-6 relative overflow-hidden">
         <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1E3A8A] to-[#C3D4EC]"></div>
 
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
-            <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+            <img src="{{ $company ? ($company->logo ? asset('storage/'.$company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo.png') }}"
                 alt="Logo Mediction" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
@@ -14,25 +18,6 @@
         <!-- Form Login -->
         <form wire:submit.prevent="login" id="loginForm" class="space-y-4">
             @csrf
-
-            <!-- Login Key -->
-            <div class="group">
-                <div class="relative">
-                    <input autocomplete="off" type="text" name="code"
-                        class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
-                        placeholder="Login Key" wire:model='code'>
-                    <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-                @error('code')
-                <span class="text-sm text-red-500">{{ $message }}</span>
-                @enderror
-            </div>
 
             <!-- Email -->
             <div>

@@ -11,54 +11,6 @@
                 </button>
             </div>
 
-            <!-- Center Section: Company Info (Desktop Only) -->
-            <div class="hidden xl:flex items-center gap-4 flex-1 justify-center">
-                <div
-                    class="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-building text-blue-600"></i>
-                        <div class="text-left">
-                            <p class="text-sm font-semibold text-gray-800">
-                                {{ auth()->user()->company->name ?? 'Nama Perusahaan' }}
-                            </p>
-                        </div>
-                    </div>
-                    <div class="h-6 w-px bg-gray-300"></div>
-                    <div class="flex items-center gap-2">
-                        @php
-                        $expiredDate = auth()->user()->company->expired_at ?? now()->addDays(30);
-                        $daysLeft = now()->diffInDays($expiredDate, false);
-                        $isExpired = $daysLeft < 0; $isExpiringSoon=$daysLeft <=7 && $daysLeft>= 0;
-                            @endphp
-
-                            @if (Auth::user()->company->is_lifetime)
-                            <i class="fas fa-infinity text-green-500"></i>
-                            <p class="text-xs text-green-600 font-medium">Seumur Hidup</p>
-                            @else
-                            @if ($isExpired)
-                            <i class="fas fa-exclamation-triangle text-red-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-red-600 font-medium">EXPIRED {{ abs($daysLeft) }} hari yang lalu
-                                </p>
-                            </div>
-                            @elseif($isExpiringSoon)
-                            <i class="fas fa-clock text-orange-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam {{ $daysLeft }} hari lagi
-                                </p>
-                            </div>
-                            @else
-                            <i class="fas fa-calendar-check text-green-500"></i>
-                            <div class="text-left">
-                                <p class="text-xs text-green-600 font-medium">Aktif Hingga {{
-                                    \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
-                            </div>
-                            @endif
-                            @endif
-                    </div>
-                </div>
-            </div>
-
             <!-- Right Section: Actions -->
             <div class="flex items-center gap-2 sm:gap-4">
                 <!-- Mobile Company Info Button -->

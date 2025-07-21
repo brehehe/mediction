@@ -175,6 +175,46 @@ namespace App\Models\Account{
 	class DetailCategoryAccount extends \Eloquent {}
 }
 
+namespace App\Models\Api{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $model_class Untuk menyimpan class model
+ * @property string $model_id Untuk menyimpan id model
+ * @property string $service_class Untuk menyimpan class service
+ * @property string $service_method Untuk menyimpan function service
+ * @property string $response_body menyimpan data response
+ * @property string $status status antrian api
+ * @property int $loop jumlah perulangan model dengan service yang sama
+ * @property string|null $execute_at waktu eksekusi data api
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereExecuteAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereLoop($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereModelClass($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereModelId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereResponseBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereServiceClass($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereServiceMethod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask withoutTrashed()
+ */
+	class ApiOutboxTask extends \Eloquent {}
+}
+
 namespace App\Models\Branch{
 /**
  * 
@@ -521,6 +561,8 @@ namespace App\Models\Company\OneHealth{
  * @property-read int|null $o_h_medication_req_identifiers_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, OneHealthOrganization> $OHMedicationReqs
  * @property-read int|null $o_h_medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservation> $OHObservation
+ * @property-read int|null $o_h_observation_count
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganizationAddress|null $OHOrganizationAddress
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganizationIdentifier|null $OHOrganizationIdentifier
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Company\OneHealth\OneHealthOrganizationTelecom> $OHOrganizationTelecoms
@@ -1189,6 +1231,8 @@ namespace App\Models\Encounter{
  * @property-read int|null $medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
  * @property-read int|null $medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\Observation> $observations
+ * @property-read int|null $observations_count
  * @property-read \App\Models\Patient\Patient|null $patient
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\EncounterStatusHistory> $statusHistories
  * @property-read int|null $status_histories_count
@@ -1478,6 +1522,47 @@ namespace App\Models\Encounter\OneHealth{
  * 
  *
  * @property string $id
+ * @property string|null $one_health_encounter_id
+ * @property string|null $one_health_practitioner_id id lokal untuk data practitiont
+ * @property string $type_coding_system
+ * @property string|null $type_coding_code
+ * @property string|null $type_coding_display
+ * @property string $individual_reference
+ * @property string|null $individual_display
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Encounter\OneHealth\OneHealthEncounter|null $OHEncounter
+ * @property-read \App\Models\Practitiont\OneHealth\OneHealthPractitioner|null $OHPractitioner
+ * @property-read \App\Models\Master\CodeSystem\Encounter\MasterEncounterParticipationType|null $typeCodingCode
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereIndividualDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereIndividualReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOneHealthEncounterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOneHealthPractitionerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withoutTrashed()
+ */
+	class OneHealthEnconterParticipant extends \Eloquent {}
+}
+
+namespace App\Models\Encounter\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
  * @property string|null $encounter_id
  * @property string|null $id_encounter id yang di peroleh dari satu sehat
  * @property string|null $one_health_organization_id id lokal untuk data organization
@@ -1501,12 +1586,14 @@ namespace App\Models\Encounter\OneHealth{
  * @property-read \App\Models\Encounter\OneHealth\OneHealthEncounterIdentifier|null $OHEncounterIdentifier
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\OneHealth\OneHealthEncounterLocation> $OHEncounterLocations
  * @property-read int|null $o_h_encounter_locations_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\Onehealth\OneHealthEnconterParticipant> $OHEncounterParticipants
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\OneHealth\OneHealthEnconterParticipant> $OHEncounterParticipants
  * @property-read int|null $o_h_encounter_participants_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense> $OHMedicationDispenses
  * @property-read int|null $o_h_medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
  * @property-read int|null $o_h_medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservation> $OHObservation
+ * @property-read int|null $o_h_observation_count
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
  * @property-read \App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode|null $classCode
@@ -1781,47 +1868,6 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote withoutTrashed()
  */
 	class OneHealthEncounterNote extends \Eloquent {}
-}
-
-namespace App\Models\Encounter\Onehealth{
-/**
- * 
- *
- * @property string $id
- * @property string|null $one_health_encounter_id
- * @property string|null $one_health_practitioner_id id lokal untuk data practitiont
- * @property string $type_coding_system
- * @property string|null $type_coding_code
- * @property string|null $type_coding_display
- * @property string $individual_reference
- * @property string|null $individual_display
- * @property int $order
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Encounter\OneHealth\OneHealthEncounter|null $OHEncounter
- * @property-read \App\Models\Practitiont\OneHealth\OneHealthPractitioner|null $OHPractitioner
- * @property-read \App\Models\Master\CodeSystem\Encounter\MasterEncounterParticipationType|null $typeCodingCode
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereIndividualDisplay($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereIndividualReference($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOneHealthEncounterId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOneHealthPractitionerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereOrder($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingDisplay($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingSystem($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withoutTrashed()
- */
-	class OneHealthEnconterParticipant extends \Eloquent {}
 }
 
 namespace App\Models\Finance{
@@ -3243,7 +3289,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\Onehealth\OneHealthEnconterParticipant> $OHEncounterParticipants
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\OneHealth\OneHealthEnconterParticipant> $OHEncounterParticipants
  * @property-read int|null $o_h_encounter_participants_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType newQuery()
@@ -4628,6 +4674,8 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservationCategory> $OHObservationCategories
+ * @property-read int|null $o_h_observation_categories_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory onlyTrashed()
@@ -4660,6 +4708,8 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservationCode> $OHObservationCodes
+ * @property-read int|null $o_h_observation_codes_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode onlyTrashed()
@@ -4709,6 +4759,40 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus withoutTrashed()
  */
 	class MasterObservationStatus extends \Eloquent {}
+}
+
+namespace App\Models\Master\CodeSystem\Observation{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string $code
+ * @property string $display
+ * @property string|null $definition
+ * @property string|null $comments
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservationValueQuantity> $OHObservationValueQuantities
+ * @property-read int|null $o_h_observation_value_quantities_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereDefinition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity withoutTrashed()
+ */
+	class MasterObservationValueQuantity extends \Eloquent {}
 }
 
 namespace App\Models\Master\CodeSystem\Organization{
@@ -6588,15 +6672,22 @@ namespace App\Models\Observation{
  * @property string|null $practitioner_id
  * @property string|null $patient_id
  * @property string|null $encounter_id
+ * @property string $status Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
  * @property string $category Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi Observation Category Codes.
  * @property string $code Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
  * @property string|null $effective_date_time Berisi data mengenai kapan observasi dilakukan
- * @property string|null $issued Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi
+ * @property \Illuminate\Support\Carbon|null $issued Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi
+ * @property int $value_value Berisi data mengenai informasi hasil aktual dari pengamatan.
+ * @property string $value_code Berisi data mengenai informasi hasil aktual dari pengamatan.
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservation|null $OHObservation
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Encounter\Encounter|null $encounter
+ * @property-read \App\Models\Patient\Patient|null $patient
+ * @property-read \App\Models\Practitiont\Practitioner|null $practitioner
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation onlyTrashed()
@@ -6613,11 +6704,174 @@ namespace App\Models\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation wherePatientId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation wherePractitionerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereValueCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereValueValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation withoutTrashed()
  */
 	class Observation extends \Eloquent {}
+}
+
+namespace App\Models\Observation\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $observation_id
+ * @property string|null $id_observation
+ * @property string|null $one_health_organization_id
+ * @property string|null $one_health_practitioner_id
+ * @property string|null $one_health_patient_id
+ * @property string|null $one_health_encounter_id
+ * @property string $status Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
+ * @property string $subject_reference Berisi data pasien yang memiliki hasil observasi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group | Device | Location
+ * @property string $performer_reference Berisi data siapa yang bertanggung jawab untuk menyatakan nilai observasi sebagai "benar" dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Practitioner | PractitionerRole | Organization | CareTeam | Patient | RelatedPerson
+ * @property string $encounter_reference Berisi data kunjungan di mana hasil observasi didapatkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Encounter
+ * @property \Illuminate\Support\Carbon|null $effective_date_time Berisi data mengenai kapan observasi dilakukan
+ * @property \Illuminate\Support\Carbon|null $issued Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Encounter\OneHealth\OneHealthEncounter|null $OHEncounter
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservationCategory|null $OHObservationCategory
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservationCode|null $OHObservationCode
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservationValueQuantity|null $OHObservationValueQuantity
+ * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
+ * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
+ * @property-read \App\Models\Practitiont\OneHealth\OneHealthPractitioner|null $OHPractitioner
+ * @property-read \App\Models\Observation\Observation|null $observation
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereEffectiveDateTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereEncounterReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereIdObservation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereIssued($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereObservationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereOneHealthEncounterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereOneHealthOrganizationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereOneHealthPatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereOneHealthPractitionerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation wherePerformerReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereSubjectReference($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation withoutTrashed()
+ */
+	class OneHealthObservation extends \Eloquent {}
+}
+
+namespace App\Models\Observation\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_observation_id
+ * @property string $coding_system Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
+ * @property string $coding_code Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
+ * @property string $coding_display Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservation|null $OHObservation
+ * @property-read \App\Models\Master\CodeSystem\Observation\MasterObservationCategory|null $category
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereOneHealthObservationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory withoutTrashed()
+ */
+	class OneHealthObservationCategory extends \Eloquent {}
+}
+
+namespace App\Models\Observation\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_observation_id
+ * @property string $coding_system Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
+ * @property string $coding_code Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
+ * @property string $coding_display Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservation|null $OHObservation
+ * @property-read \App\Models\Master\CodeSystem\Observation\MasterObservationCode|null $code
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereCodingDisplay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereCodingSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereOneHealthObservationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode withoutTrashed()
+ */
+	class OneHealthObservationCode extends \Eloquent {}
+}
+
+namespace App\Models\Observation\OneHealth{
+/**
+ * 
+ *
+ * @property string $id
+ * @property string|null $one_health_observation_id Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property string $system Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property int $value Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property string $code Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property string $unit Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Observation\OneHealth\OneHealthObservation|null $OHObservation
+ * @property-read \App\Models\Master\CodeSystem\Observation\MasterObservationValueQuantity|null $codeValue
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereOneHealthObservationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity withoutTrashed()
+ */
+	class OneHealthObservationValueQuantity extends \Eloquent {}
 }
 
 namespace App\Models\Patient\OneHealth{
@@ -6650,6 +6904,8 @@ namespace App\Models\Patient\OneHealth{
  * @property-read int|null $o_h_medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest> $OHMedicationReqs
  * @property-read int|null $o_h_medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservation> $OHObservation
+ * @property-read int|null $o_h_observation_count
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatientAddress|null $OHPatientAddress
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatientContactRelationship|null $OHPatientContactRelationship
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Patient\OneHealth\OneHealthPatientIdentifier> $OHPatientIdentifiers
@@ -6892,6 +7148,8 @@ namespace App\Models\Patient{
  * @property-read int|null $medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
  * @property-read int|null $medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\Observation> $observations
+ * @property-read int|null $observations_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Patient\PatientCompany> $patientCompany
  * @property-read int|null $patient_company_count
  * @property-read \App\Models\Patient\PatientContactRelationship|null $patientContactRelationship
@@ -7278,10 +7536,12 @@ namespace App\Models\Practitiont\OneHealth{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\Onehealth\OneHealthEnconterParticipant> $OHEncounterParticipants
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Encounter\OneHealth\OneHealthEnconterParticipant> $OHEncounterParticipants
  * @property-read int|null $o_h_encounter_participants_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense> $OHMedicationDispenses
  * @property-read int|null $o_h_medication_dispenses_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\OneHealth\OneHealthObservation> $OHObservation
+ * @property-read int|null $o_h_observation_count
  * @property-read \App\Models\Practitiont\OneHealth\OneHealthPractitiontAddress|null $OHPractitiontAddress
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Practitiont\OneHealth\OneHealthPractitiontIdentifier> $OHPractitiontIdentifiers
  * @property-read int|null $o_h_practitiont_identifiers_count
@@ -7496,6 +7756,8 @@ namespace App\Models\Practitiont{
  * @property-read int|null $encounter_practitionts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationDispense\MedicationDispense> $medicationDispenses
  * @property-read int|null $medication_dispenses_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Observation\Observation> $observations
+ * @property-read int|null $observations_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationDispense\MedicationDispense> $performerMedicationDispenses
  * @property-read int|null $performer_medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $requestMedicationReqs
@@ -7678,6 +7940,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate search($search)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereBatchNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereBranchId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereCompanyId($value)
@@ -8909,6 +9172,8 @@ namespace App\Models\StockOpname{
  * @property-read \App\Models\Product\Product|null $product
  * @property-read \App\Models\Product\ProductExpiredDate|null $productExpiredDate
  * @property-read \App\Models\StockOpname\StockOpname|null $stockOpname
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StockOpname\StockOpnameItemDetail> $stockOpnameItemDetails
+ * @property-read int|null $stock_opname_item_details_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem onlyTrashed()
@@ -8935,6 +9200,21 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem withoutTrashed()
  */
 	class StockOpnameItem extends \Eloquent {}
+}
+
+namespace App\Models\StockOpname{
+/**
+ * 
+ *
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail withoutTrashed()
+ */
+	class StockOpnameItemDetail extends \Eloquent {}
 }
 
 namespace App\Models\Supplier{
@@ -10319,6 +10599,7 @@ namespace App\Models\User{
  * @property string $status Status akun pengguna
  * @property string|null $sip_number Nomor Surat Izin Praktik (hanya untuk dokter)
  * @property string|null $specialization Spesialisasi dokter
+ * @property string|null $license_number Nomor Surat Izin Praktik (hanya untuk dokter)
  * @property string $doctor_type Tipe dokter (umum atau spesialis)
  * @property string $type Tipe dokter (in house atau out house)
  * @property int $order
@@ -10348,6 +10629,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereIdentityCard($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereIhsNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLatitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLicenseNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLongitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereMaritalStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereOrder($value)

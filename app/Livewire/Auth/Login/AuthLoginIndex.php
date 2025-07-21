@@ -29,11 +29,13 @@ class AuthLoginIndex extends Component
 
         if (config('app.env') === 'local' || config('app.env') === 'development') {
             $this->captchaInput = $this->captchaCode;
-            $this->code = '1Br0ck';
-            $this->username_or_email = 'burningroomtechnology';
+            $this->code = 'Strkds';
+            $this->username_or_email = 'starkidsmedicalcenter';
             $this->password = 12345678;
 
             $this->login();
+        } else {
+            $this->code = 'Strkds';
         }
     }
 
