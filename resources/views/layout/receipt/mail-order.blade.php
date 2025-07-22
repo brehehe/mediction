@@ -44,7 +44,7 @@
             /* Header Section */
             .header {
                 display: grid;
-                grid-template-columns: 80px 1fr 150px;
+                grid-template-columns: 150px 1fr 150px;
                 align-items: center;
                 gap: 12px;
                 padding-bottom: 10px;
@@ -183,7 +183,7 @@
             .items-table {
                 width: 100%;
                 border-collapse: collapse;
-                font-size: 7px;
+                font-size: 8px;
                 margin: 6px 0;
                 box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
                 border-radius: 4px;
@@ -202,7 +202,7 @@
                 color: white;
                 font-weight: bold;
                 text-align: center;
-                font-size: 7px;
+                font-size: 8px;
                 text-transform: uppercase;
                 letter-spacing: 0.3px;
             }
@@ -249,7 +249,7 @@
                 font-weight: bold;
                 color: #333;
                 margin-bottom: 1px;
-                font-size: 7px;
+                font-size: 8px;
             }
 
             .product-details {
@@ -301,31 +301,28 @@
 
             /* Bottom Section - FIXED: Mengurangi margin-top */
             .bottom-section {
-                margin-top: 10px;
-                /* Dikurangi dari 'auto' menjadi 10px */
-                display: grid;
-                grid-template-columns: 1fr 1fr 1fr;
-                gap: 8px;
-                /* Dikurangi dari 12px menjadi 8px */
-                align-items: end;
-                padding-top: 4px;
-                /* Dikurangi dari 6px menjadi 4px */
-                border-top: 1px solid #e0e0e0;
+                display: flex;
+                justify-content: flex-end;
+                /* ⬅️ Ini akan menaruh isi ke akhir secara horizontal */
+                align-items: flex-end;
+                /* ⬅️ Ini akan menaruh isi ke bawah secara vertikal */
+                /* ⬅️ Pastikan punya tinggi agar efek terlihat */
             }
 
             .signature-section {
+                width: 250px;
                 text-align: center;
                 background: #f8f9fa;
                 padding: 4px;
                 /* Dikurangi dari 5px menjadi 4px */
                 border-radius: 4px;
                 border: 1px solid #dee2e6;
-                min-height: 60px;
+                min-height: 100px;
                 /* Dikurangi dari default */
             }
 
             .signature-location {
-                font-size: 7px;
+                font-size: 12px;
                 /* Dikurangi dari 8px menjadi 7px */
                 color: #666;
                 font-style: italic;
@@ -334,7 +331,7 @@
             }
 
             .signature-title {
-                font-size: 7px;
+                font-size: 10px;
                 /* Dikurangi dari 8px menjadi 7px */
                 font-weight: bold;
                 color: #333;
@@ -360,14 +357,14 @@
             }
 
             .signature-name {
-                font-size: 8px;
+                font-size: 10px;
                 /* Dikurangi dari 9px menjadi 8px */
                 font-weight: bold;
                 color: #1976D2;
             }
 
             .signature-position {
-                font-size: 6px;
+                font-size: 12px;
                 /* Dikurangi dari 7px menjadi 6px */
                 color: #666;
                 margin-top: 1px;
@@ -420,15 +417,7 @@
                 /* PENTING: Pastikan header tetap horizontal saat print */
                 .header {
                     display: grid !important;
-                    grid-template-columns: 70px 1fr 90px !important;
                     align-items: center !important;
-                    gap: 8px !important;
-                    /* Dikurangi dari 10px menjadi 8px */
-                    padding-bottom: 6px !important;
-                    /* Dikurangi dari 8px menjadi 6px */
-                    border-bottom: 2px solid #2196F3 !important;
-                    margin-bottom: 8px !important;
-                    /* Dikurangi dari 10px menjadi 8px */
                 }
 
                 .logo-placeholder {
@@ -542,9 +531,25 @@
                     font-size: 8px !important;
                 }
 
-                .watermark {
+                .bottom-section {
+                    margin-top: auto;
+                    /* ⬅️ Kunci utama agar posisi di akhir halaman */
+                }
+
+                .watermark-text {
                     display: none;
                 }
+            }
+
+            .watermark {
+                position: fixed;
+                top: 40%;
+                left: 42%;
+                transform: translate(-50%, -50%);
+                opacity: 0.06;
+                z-index: 0;
+                width: 450px;
+                height: auto;
             }
         </style>
     </head>

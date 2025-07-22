@@ -18,7 +18,6 @@
                 line-height: 1.4;
                 color: #000;
                 background: #f0f0f0;
-                padding: 5px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
@@ -27,7 +26,7 @@
 
             .kwitansi-container {
                 width: 210mm;
-                height: 148mm;
+                height: 146mm;
                 background: #fff;
                 padding: 10mm;
                 box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -127,28 +126,22 @@
             }
 
             .info-label {
-                width: 140px;
-                font-size: 16px;
+                width: 200px;
+                font-size: 18px;
                 color: #333;
             }
 
             .info-colon {
                 width: 10px;
-                font-size: 16px;
+                font-size: 18px;
             }
 
             .info-value {
                 flex: 1;
-                font-size: 16px;
+                font-size: 18px;
                 line-height: 1.4;
             }
 
-            .service-description {
-                margin-top: 20px;
-                padding-left: 155px;
-                font-size: 12px;
-                line-height: 1.4;
-            }
 
             /* Bottom section */
             .bottom-section {
@@ -166,16 +159,16 @@
             }
 
             .amount-label {
-                font-size: 12px;
+                font-size: 15px;
                 color: #333;
             }
 
             .amount-value {
-                font-size: 14px;
+                font-size: 25px;
                 font-weight: bold;
                 color: #000;
                 border: #000 1px solid;
-                padding: 5px;
+                padding: 10px;
             }
 
             .signature-section {
@@ -201,11 +194,22 @@
                 margin: 40px auto 10px;
             }
 
+            .watermark {
+                position: fixed;
+                top: 50%;
+                left: 42%;
+                transform: translate(-50%, -50%);
+                opacity: 0.06;
+                z-index: 0;
+                width: 450px;
+                height: auto;
+            }
+
             /* Print styles */
             @media print {
                 @page {
-                    size: A6 landscape;
-                    margin: 2mm;
+                    size: A5 landscape;
+                    margin: 1mm;
                     /* Dikurangi dari 10mm menjadi 8mm */
                 }
 
@@ -221,7 +225,6 @@
                     /* page-break-inside: avoid; */
                 }
             }
-
         </style>
     </head>
 

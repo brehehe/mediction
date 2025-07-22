@@ -1,23 +1,21 @@
 <div>
     <div class="surat-container">
-        <div class="watermark">PURCHASE ORDER</div>
+        <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+            class="watermark">
 
         <div class="content">
             <!-- Header -->
             <div class="header">
                 <div class="logo-section">
                     <div class="logo-placeholder">
-                        <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                            style="width: 20mm; height: 10mm;">
-                    </div>
-                    <div class="company-info">
-                        Starkids Medical Center
+                        <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                            style="width: 40mm; height: 15mm;">
                     </div>
                 </div>
 
                 <div class="title-section">
                     <div class="surat-title">SURAT PESANAN</div>
-                    <div class="document-type">Purchase Order Document</div>
+                    <div class="document-type">Starkids Medical Center</div>
                 </div>
 
                 <div class="order-info">
@@ -64,15 +62,15 @@
                     </thead>
                     <tbody>
                         @foreach ($purchase_order->purchaseRequisitionItems as $item)
-                        <tr>
-                            <td class="no-col">{{ $loop->iteration }}</td>
-                            <td class="description-col">
-                                <div class="product-name">{{ $item->product->name }}</div>
-                                <div class="product-details">{{ $item->product->description }}</div>
-                            </td>
-                            <td class="qty-col">{{ $item->quantity }}</td>
-                            <td class="qty-col">{{ $item->productUnit->unit->name }}</td>
-                        </tr>
+                            <tr>
+                                <td class="no-col">{{ $loop->iteration }}</td>
+                                <td class="description-col">
+                                    <div class="product-name">{{ $item->product->name }}</div>
+                                    <div class="product-details">{{ $item->product->description }}</div>
+                                </td>
+                                <td class="qty-col">{{ $item->quantity }}</td>
+                                <td class="qty-col">{{ $item->productUnit->unit->name }}</td>
+                            </tr>
                         @endforeach
                     </tbody>
                 </table>
@@ -97,31 +95,15 @@
             <!-- Bottom Section -->
             <div class="bottom-section">
                 <div class="signature-section">
-                    <div class="signature-location"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line-bottom"></div>
-                    <div class="signature-name">----------------------</div>
-                    <div class="signature-position">Manager</div>
-                </div>
-                <div class="signature-section">
-                    <div class="signature-location"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line-bottom"></div>
-                    <div class="signature-name">----------------------</div>
-                    <div class="signature-position">Supervisor</div>
-                </div>
-                <div class="signature-section">
                     <div class="signature-location">Surabaya, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
                     </div>
                     {{-- <div class="signature-title">Hormat Kami,</div> --}}
                     <div class="signature-line"></div>
                     <div class="signature-line"></div>
-                    <div class="signature-line-bottom"></div>
-                    <div class="signature-name">----------------------</div>
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-name">----------------------------------------------------</div>
                     <div class="signature-position">Manager Pembelian</div>
                 </div>
             </div>

@@ -562,7 +562,7 @@ class AdminSalePosDetailIndex extends Component
 
         if ($transaction) {
             $transaction->status = 'draft';
-            $transaction->diagnoses = $this->diagnosas;
+            $transaction->diagnosas = $this->diagnosas;
             $transaction->immunization = $this->immunization;
             $transaction->save();
 
@@ -612,7 +612,7 @@ class AdminSalePosDetailIndex extends Component
 
         // Simpan status process
         $transaction->status = 'process';
-        $transaction->diagnoses = $this->diagnosas;
+        $transaction->diagnosas = $this->diagnosas;
         $transaction->immunization = $this->immunization;
         $transaction->pharmacy_id = Auth::user()->id;
         $transaction->pharmacy_name = Auth::user()->name;
@@ -674,7 +674,7 @@ class AdminSalePosDetailIndex extends Component
                     'status' => 'completed',
                     'cashier_id' => Auth::user()->id,
                     'cashier_name' => Auth::user()->name,
-                    'diagnoses' => $this->diagnosas,
+                    'diagnosas' => $this->diagnosas,
                     'immunization' => $this->immunization,
                 ]);
             } else {
@@ -683,7 +683,7 @@ class AdminSalePosDetailIndex extends Component
                     'is_take_medicine' => true,
                     'cashier_id' => Auth::user()->id,
                     'cashier_name' => Auth::user()->name,
-                    'diagnoses' => $this->diagnosas,
+                    'diagnosas' => $this->diagnosas,
                     'immunization' => $this->immunization,
                 ]);
             }
@@ -798,10 +798,7 @@ class AdminSalePosDetailIndex extends Component
             } else {
                 $remainder = $grandTotal % 1000;
 
-                if ($remainder < 250) {
-                    $roundedTotal = $grandTotal - $remainder;
-                    $rounding = -$remainder;
-                } elseif ($remainder < 750) {
+                if ($remainder < 500) {
                     $roundedTotal = $grandTotal - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {

@@ -45,7 +45,8 @@ class AdminLogisticStockProductDetailIndex extends Component
             $this->date = Carbon::parse($stockOpname->date)->format('Y-m-d');
         } else {
             $this->date = now()->format('Y-m-d');
-            $this->code = 'SO' . date('ymd') . str_pad(StockOpname::where('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $todayCount = StockOpname::whereDate('created_at', Carbon::today())->count();
+            $this->code = 'SO' . date('ymd') . str_pad($todayCount + 1, 4, '0', STR_PAD_LEFT);
         }
 
         $this->details();
@@ -405,7 +406,7 @@ class AdminLogisticStockProductDetailIndex extends Component
             'approved_by' => Auth::user()->id,
         ]);
 
-        if ($data['type'] == 'approved') {
+        if ($data['type'] == 'approve') {
             foreach ($this->detailOpnames as $item) {
                 ProductStock::where('product_id', $item['product_id'])
                     ->where('company_id', Auth::user()->company_id)
@@ -413,6 +414,7 @@ class AdminLogisticStockProductDetailIndex extends Component
                     ->increment('quantity', intval(Str::replace('.', '', $item['quantity_difference'])));
 
                 StockOpnameItemDetail::create([
+                    'stock_opname_id' => $this->stock_opname_id,
                     'stock_opname_item_id' => $item['id'],
                     'product_id' => $item['product_id'],
                     'quantity' => intval(Str::replace('.', '', $item['quantity'])),

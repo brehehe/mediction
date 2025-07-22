@@ -1,8 +1,10 @@
 <div>
     @php
-    Config::set('terbilang.locale', 'id');
+        Config::set('terbilang.locale', 'id');
     @endphp
     <div class="kwitansi-container">
+        <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+            class="watermark">
         <div class="content">
             <!-- Header -->
             <div class="header">

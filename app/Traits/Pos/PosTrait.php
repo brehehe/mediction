@@ -139,10 +139,7 @@ trait PosTrait
             } else {
                 $remainder = $grandTotal % 1000;
 
-                if ($remainder < 250) {
-                    $roundedTotal = $grandTotal - $remainder;
-                    $rounding = -$remainder;
-                } elseif ($remainder < 750) {
+                if ($remainder < 500) {
                     $roundedTotal = $grandTotal - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {
