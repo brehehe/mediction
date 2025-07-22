@@ -1,5 +1,5 @@
 @php
-    use App\Models\Company\Company;
+use App\Models\Company\Company;
 $company = Company::where('code','Strkds')->first();
 @endphp
 <div class="min-h-screen flex items-center justify-center p-4">
@@ -107,13 +107,13 @@ $company = Company::where('code','Strkds')->first();
             </button>
 
             <!-- Tombol ke Register -->
-            <div class="mt-4 text-center">
+            {{-- <div class="mt-4 text-center">
                 <p class="text-sm text-gray-600">
                     Belum punya akun?
                     <a href="{{ route('register') }}" class="text-[#1E3A8A] hover:underline font-semibold">Daftar di
                         sini</a>
                 </p>
-            </div>
+            </div> --}}
         </form>
 
 
