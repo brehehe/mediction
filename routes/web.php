@@ -76,6 +76,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/dead-stock', 'DeadStock\AdminLogisticDeadStockIndex')->name('user.purchase.dead-stock');
         Route::get('/expired-date', 'ExpiredDate\AdminLogisticExpiredDateIndex')->name('user.purchase.expired-date');
         Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
+        Route::get('/stock-mutation', 'StockMutation\AdminLogisticStockMutationIndex')->name('user.logistic.stock-mutation');
+        Route::get('/stock-mutation/detail', 'StockMutation\Detail\AdminLogisticStockMutationDetailIndex')->name('user.logistic.stock-mutation.detail');
     });
 
     Route::group(['namespace' => 'Pharmacy', 'prefix' => 'pharmacy'], function () {
@@ -180,6 +182,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/action', 'Action\AdminMasterActionIndex')->name('user.master.action');
         Route::get('/discount', 'Discount\AdminMasterDiscountIndex')->name('user.master.discount');
         Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('user.master.promotion');
+        Route::get('/company', 'Company\AdminMasterCompanyIndex')->name('user.master.company');
+        Route::get('/company/detail', 'Company\Detail\AdminMasterCompanyDetailIndex')->name('user.master.company.detail');
         Route::get('/promotion/detail', 'Promotion\Detail\AdminMasterPromotionDetailIndex')->name('user.master.promotion.detail');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });

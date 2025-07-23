@@ -115,7 +115,7 @@ class apiservice
             "email" => $company->email,
             "phone" => $company->phone,
             "website" => $company->website,
-            "is_active" => $company->is_active,
+            "is_active" => $company->is_active ?? true,
             "pic" => [
                 "name" => $company->pic_name,
                 "position" => $company->pic_position,

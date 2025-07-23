@@ -34,16 +34,18 @@
         <div class="mt-4">
             @if ($currentTab === 'perusahaan')
                 <div class="space-y-6 mb-2">
-                    {{-- Informasi Perusahaan --}}
                     <div class="p-6 bg-white shadow rounded-lg">
                         <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Perusahaan</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">
-                                    Kode Perusahaan
+                                    Kode Perusahaan <span class="text-red-600">*</span>
                                 </label>
-                                <input type="text" wire:model="code" placeholder="Contoh: ABC123" disabled
-                                    class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm input-disabled focus:border-blue-500 focus:ring-blue-500" />
+                                <input type="text" wire:model="code" placeholder="Contoh: ABC123"
+                                    class="mt-1 form-control" {{ $company_id ? 'disabled' : '' }} />
+                                @error('code')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Nama Perusahaan <span
@@ -55,7 +57,8 @@
                                 @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Email Resmi</label>
+                                <label class="block text-sm font-medium text-gray-700">Email Resmi <span
+                                        class="text-red-600">*</span></label>
                                 <input type="email" wire:model="email_company"
                                     placeholder="Contoh: info@perusahaan.com" class="mt-1 form-control" />
                                 @error('email_company')
@@ -217,17 +220,20 @@
                                 @enderror
                             </div>
                             <div class="md:col-span-2">
-                                <label class="block text-sm font-medium text-gray-700">Alamat</label>
+                                <label class="block text-sm font-medium text-gray-700">Alamat <span
+                                        class="text-danger">*</span></label>
                                 <input type="text" wire:model="address"
                                     placeholder="Contoh: Jl. Gatot Subroto No. 45" class="mt-1 form-control" />
+                                @error('address')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                     </div>
 
                     {{-- Informasi Tambahan --}}
                     <div class="p-6 bg-white shadow rounded-lg">
-                        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Tambahan <span
-                                class="text-red-600">*</span></h2>
+                        <h2 class="text-lg font-semibold text-gray-800 mb-4">Informasi Tambahan</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="{{ $logo || $logo_old ? null : 'md:col-span-2' }}">
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Logo Perusahaan</label>
@@ -288,24 +294,36 @@
                                         class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_name" placeholder="Contoh: Budi Santoso"
                                     class="mt-1 form-control" />
+                                @error('pic_name')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Jabatan PIC <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_position"
                                     placeholder="Contoh: Manajer Operasional" class="mt-1 form-control" />
+                                @error('pic_position')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Telepon PIC <span
                                         class="text-red-600">*</span></label>
                                 <input type="text" wire:model="pic_phone" placeholder="Contoh: 081234567890"
                                     class="mt-1 form-control" />
+                                @error('pic_phone')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Telepon Email <span
+                                <label class="block text-sm font-medium text-gray-700">PIC Email <span
                                         class="text-red-600">*</span></label>
-                                <input type="text" wire:model="pic_email" placeholder="Contoh: 081234567890"
+                                <input type="text" wire:model="pic_email" placeholder="Contoh: email@domain.com"
                                     class="mt-1 form-control" />
+                                @error('pic_email')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -339,39 +357,40 @@
                             @enderror
                         </div>
                     </div>
-                @elseif ($currentTab === 'layanan')
-                    <div
-                        class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-                        <div class="table-container">
-                            <table class="table">
-                                <thead>
+                </div>
+            @elseif ($currentTab === 'layanan')
+                <div
+                    class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th>Fitur</th>
+                                    {{-- <th>Fitur Bulanan</th> --}}
+                                    <th>Durasi</th>
+                                    <th class="text-center">Lifetime</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($companyServices as $index => $companyService)
                                     <tr>
-                                        <th class="w-1 center">No</th>
-                                        <th>Fitur</th>
-                                        {{-- <th>Fitur Bulanan</th> --}}
-                                        <th>Durasi</th>
-                                        <th class="text-center">Lifetime</th>
+                                        <td class="center">{{ $index + 1 }}</td>
+                                        {{-- <td>{{ $companyService->service->name }}</td> --}}
+                                        <td>{{ $companyService->serviceMonth->name }}</td>
+                                        <td>{{ $companyService->duration_days }}</td>
+                                        <td>{{ $companyService->is_lifetime ? 'Ya' : 'Tidak' }}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($companyServices as $index => $companyService)
-                                        <tr>
-                                            <td class="center">{{ $index + 1 }}</td>
-                                            {{-- <td>{{ $companyService->service->name }}</td> --}}
-                                            <td>{{ $companyService->serviceMonth->name }}</td>
-                                            <td>{{ $companyService->duration_days }}</td>
-                                            <td>{{ $companyService->is_lifetime ? 'Ya' : 'Tidak' }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="10" class="no-data">
-                                                Tidak ada data</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                                @empty
+                                    <tr>
+                                        <td colspan="10" class="no-data">
+                                            Tidak ada data</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
+                </div>
             @endif
         </div>
     </div>
