@@ -180,6 +180,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/service-month', 'ServiceMonth\AdminMasterServiceMonthIndex')->name('user.master.service-month');
         Route::get('/doctor-control', 'DoctorControl\AdminMasterDoctorControlIndex')->name('user.master.doctor-control');
         Route::get('/action', 'Action\AdminMasterActionIndex')->name('user.master.action');
+        Route::get('/service', 'Service\AdminMasterServiceIndex')->name('user.master.service');
         Route::get('/discount', 'Discount\AdminMasterDiscountIndex')->name('user.master.discount');
         Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('user.master.promotion');
         Route::get('/company', 'Company\AdminMasterCompanyIndex')->name('user.master.company');
