@@ -47,6 +47,7 @@
                 <thead>
                     <tr>
                         <th class="w-1 center">No</th>
+                        <th>Cabang</th>
                         <th>Nama</th>
                         <th>Role</th>
                         {{-- <th>Username</th> --}}
@@ -59,6 +60,7 @@
                     @forelse ($users as $index => $user)
                         <tr>
                             <td class="center">{{ $users->firstItem() + $index }}</td>
+                            <td>{{ $user->company->name ?? '-' }}</td>
                             <td>{{ $user->name ?? '-' }}</td>
                             <td>
                                 @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)

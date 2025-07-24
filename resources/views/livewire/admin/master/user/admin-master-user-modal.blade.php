@@ -70,6 +70,19 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="company_id" class="block text-sm font-medium text-gray-700">Cabang <span
+                            class="text-red-600">*</span></label>
+                    <select id="company_id" wire:model.lazy="company_id" class="mt-1 form-control">
+                        <option value="">Pilih Cabang</option>
+                        @foreach ($companys as $key_company => $company)
+                            <option value="{{ $key_company }}">{{ $company }}</option>
+                        @endforeach
+                    </select>
+                    @error('company_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="mb-4">
                     <label for="is_active" class="block text-sm font-medium text-gray-700">Aktif</label>
                     <input wire:model='is_active' type="checkbox" id="is_active"

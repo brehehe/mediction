@@ -202,4 +202,10 @@ class Company extends Model
                 });
         });
     }
+
+    public function getNameMainAttribute(): string
+    {
+        $is_main = $this->is_main ? ' (Utama)' : ' (Cabang)';
+        return $this->name . $is_main;
+    }
 }
