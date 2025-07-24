@@ -4,6 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <title>Invoice 80mm</title>
         <style>
             * {
@@ -178,6 +179,10 @@
                 .transaction-table {
                     page-break-inside: avoid;
                 }
+
+                .print {
+                    display: none;
+                }
             }
         </style>
     </head>
@@ -217,6 +222,10 @@
                 </div>
                 <div style="margin-top: 5px; font-size: 8px;">
                     Dicetak: {{ now()->format('d/m/Y H:i:s') }}
+                </div>
+
+                <div class="print">
+                    <button onclick="window.print()" class=" p-5 bg-blue-500 text-lg text-white" style="margin-top: 10px;">Print</button>
                 </div>
             </div>
         </div>

@@ -325,6 +325,7 @@ namespace App\Models\Company{
  * @property-read \App\Models\Company\CompanyDetail|null $companyDetail
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Condition\Condition> $conditions
  * @property-read int|null $conditions_count
+ * @property-read string $name_main
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequestDispenseRequest> $medicationReqDispanse
  * @property-read int|null $medication_req_dispanse_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $medicationReqs
@@ -345,6 +346,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company search($search)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCreatedAt($value)
@@ -9042,6 +9044,39 @@ namespace App\Models\Spatie{
 	class Role extends \Eloquent {}
 }
 
+namespace App\Models\StockMutation{
+/**
+ * 
+ *
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Company\Company|null $companyBranch
+ * @property-read \App\Models\Company\Company|null $companyMain
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation withoutTrashed()
+ */
+	class StockMutation extends \Eloquent {}
+}
+
+namespace App\Models\StockMutation{
+/**
+ * 
+ *
+ * @property-read \App\Models\Company\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail withoutTrashed()
+ */
+	class StockMutationDetail extends \Eloquent {}
+}
+
 namespace App\Models\StockOpname{
 /**
  * 
@@ -10370,7 +10405,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User active()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User companyChoice($companyId, $is_head = false)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User companyRole($roleName, $companyId)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|User companyWithoutRolePasienAndDokter($companyId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User companyWithoutRolePasienAndDokter($companyIds)
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newQuery()
@@ -10599,7 +10634,6 @@ namespace App\Models\User{
  * @property string $status Status akun pengguna
  * @property string|null $sip_number Nomor Surat Izin Praktik (hanya untuk dokter)
  * @property string|null $specialization Spesialisasi dokter
- * @property string|null $license_number Nomor Surat Izin Praktik (hanya untuk dokter)
  * @property string $doctor_type Tipe dokter (umum atau spesialis)
  * @property string $type Tipe dokter (in house atau out house)
  * @property int $order
@@ -10629,7 +10663,6 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereIdentityCard($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereIhsNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLatitude($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLicenseNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereLongitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereMaritalStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereOrder($value)
