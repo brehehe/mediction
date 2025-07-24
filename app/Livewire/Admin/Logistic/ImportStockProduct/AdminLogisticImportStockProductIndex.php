@@ -74,7 +74,11 @@ class AdminLogisticImportStockProductIndex extends Component
 
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
-                $selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
+
+                $cek_selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
+                $normal = $value['margin'];
+
+                $selling_price = $cek_selling_price > 0 ? $cek_selling_price : ($hpp_average + ($hpp_average * $normal / 100));
                 $selling_price_recipe = isset($value['selling_price_recipe'])
                     ? intval(Str::replace('.', '', $value['selling_price_recipe']))
                     : 0;
@@ -89,6 +93,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     'quantity' => number_format($quantity, 0, ',', '.'),
                     'hpp_average' => number_format($hpp_average, 0, ',', '.'),
                     'selling_price' => number_format($selling_price, 0, ',', '.'),
+                    'margin'=>$value['margin'],
                     'selling_price_recipe' => $selling_price_recipe ? number_format($selling_price_recipe, 0, ',', '.') : 0,
                 ];
             }
@@ -134,6 +139,7 @@ class AdminLogisticImportStockProductIndex extends Component
                 'name' => $value['name'] ?? null,
                 'batch_number' => $value['batch_number'] ?? null,
                 'expired_date' => $value['expired_date'] ?? null,
+                'margin' => $value['margin'] ?? 0,
                 'quantity' => number_format($quantity, 0, ',', '.'),
                 'hpp_average' => number_format($hpp_average, 0, ',', '.'),
                 'selling_price' => number_format($selling_price, 0, ',', '.'),
@@ -165,6 +171,7 @@ class AdminLogisticImportStockProductIndex extends Component
                         'company_id' => auth()->user()->company_id,
                         'registration_path' => 'import',
                         'unit_id' => Unit::where('name', 'Pcs')->first()->id,
+                        'normal'=>$value['margin'],
                         'is_narcotic' => rand(0, 1), // Simulate random narcotic status
                     ]);
                 }

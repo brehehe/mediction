@@ -166,11 +166,11 @@ class CompanySeeder extends Seeder
 
         foreach ($company_datas as $key => $company_data) {
             // Ambil path file asli dari public
-            $sourcePath = public_path('asset/img/logo.png');
+            $sourcePath = public_path('asset/img/logo-starkids.png');
 
-            if (!file_exists($sourcePath)) {
-                dd("File logo tidak ditemukan di: $sourcePath");
-            }
+            // if (!file_exists($sourcePath)) {
+            //     dd("File logo tidak ditemukan di: $sourcePath");
+            // }
 
             // Buat nama file baru supaya unik (opsional)
             $filename = 'logo_' . Str::random(10) . '.png';
