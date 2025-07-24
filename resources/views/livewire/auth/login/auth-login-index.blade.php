@@ -19,7 +19,7 @@
         <form wire:submit.prevent="login" id="loginForm" class="space-y-4">
             @csrf
 
-            <div>
+            {{-- <div>
                 <div class="relative">
                     <input autocomplete="off" type="text" name="code" wire:model='code'
                         class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
@@ -34,7 +34,7 @@
                 @error('code')
                     <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
-            </div>
+            </div> --}}
 
             <!-- Email -->
             <div>
