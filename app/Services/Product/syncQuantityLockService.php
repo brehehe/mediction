@@ -45,7 +45,6 @@ class syncQuantityLockService
 
         // Update ke product_stocks
         $productStock = ProductStock::where('product_id', $productId)
-            ->where('branch_id', $branchId)
             ->first();
 
         if ($productStock) {

@@ -15,7 +15,7 @@ trait ProductPriceTrait
     {
         return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id', 'branch:id,name', 'company:id,name', 'product.productType:id,name')
             ->where('company_id', Auth::user()->company_id)
-            ->where('branch_id', $this->getBranchOne()->id)
+            // ->where('branch_id', $this->getBranchOne()->id)
             ->orderBy('order', 'desc')
             ->where('is_updated', false);
     }
@@ -24,7 +24,7 @@ trait ProductPriceTrait
     {
         return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id', 'branch:id,name', 'company:id,name', 'product.productType:id,name')
             ->where('company_id', Auth::user()->company_id)
-            ->where('branch_id', $this->getBranchOne()->id)
+            // ->where('branch_id', $this->getBranchOne()->id)
             ->orderBy('order', 'desc')
             ->where('is_updated', true);
     }

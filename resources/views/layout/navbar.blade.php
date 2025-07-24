@@ -3,7 +3,7 @@
         <div class="flex justify-between h-16">
             <!-- Left Section: Logo & Sidebar Toggle -->
             <div class="flex items-center">
-                <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
                     alt="Mediction Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
@@ -37,31 +37,31 @@
                                 <hr class="mb-3 border-gray-100">
                                 <div class="flex items-center gap-2">
                                     @if (Auth::user()->company->is_lifetime)
-                                    <i class="fas fa-infinity text-green-500"></i>
-                                    <div>
-                                        <p class="text-xs text-green-600 font-medium">Status: Seumur Hidup</p>
-                                    </div>
+                                        <i class="fas fa-infinity text-green-500"></i>
+                                        <div>
+                                            <p class="text-xs text-green-600 font-medium">Status: Seumur Hidup</p>
+                                        </div>
                                     @else
-                                    @if ($isExpired)
-                                    <i class="fas fa-exclamation-triangle text-red-500"></i>
-                                    <div>
-                                        <p class="text-xs text-red-600 font-medium">Status: EXPIRED</p>
-                                        <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
-                                    </div>
-                                    @elseif($isExpiringSoon)
-                                    <i class="fas fa-clock text-orange-500"></i>
-                                    <div>
-                                        <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
-                                        <p class="text-xs text-orange-500">{{ $daysLeft }} hari lagi</p>
-                                    </div>
-                                    @else
-                                    <i class="fas fa-calendar-check text-green-500"></i>
-                                    <div>
-                                        <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
-                                        <p class="text-xs text-green-500">{{
-                                            \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
-                                    </div>
-                                    @endif
+                                        @if ($isExpired)
+                                            <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                            <div>
+                                                <p class="text-xs text-red-600 font-medium">Status: EXPIRED</p>
+                                                <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
+                                            </div>
+                                        @elseif($isExpiringSoon)
+                                            <i class="fas fa-clock text-orange-500"></i>
+                                            <div>
+                                                <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
+                                                <p class="text-xs text-orange-500">{{ $daysLeft }} hari lagi</p>
+                                            </div>
+                                        @else
+                                            <i class="fas fa-calendar-check text-green-500"></i>
+                                            <div>
+                                                <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
+                                                <p class="text-xs text-green-500">
+                                                    {{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                            </div>
+                                        @endif
                                     @endif
                                 </div>
                             </div>
@@ -119,8 +119,7 @@
                                 {{ auth()->user()->name ?? 'Admin User' }}
                             </p>
                             <p class="text-xs text-gray-500 truncate max-w-24 lg:max-w-none">
-                                {{ Auth::user()->companyRoles()->where('company_id',
-                                Auth::user()->company_id)->first()->role->name ?? 'No Role' }}
+                                {{ Auth::user()->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name ?? 'No Role' }}
                             </p>
                         </div>
                         <i class="fas fa-chevron-down text-gray-400 hidden sm:block"></i>
@@ -131,8 +130,9 @@
                         <!-- Mobile Profile Info (Shown only on small screens) -->
                         <div class="sm:hidden p-3 border-b border-gray-100">
                             <p class="text-sm font-medium text-gray-900">{{ auth()->user()->name ?? 'Admin User' }}</p>
-                            <p class="text-xs text-gray-500">{{ Auth::user()->companyRoles()->where('company_id',
-                                Auth::user()->company_id)->first()->role->name ?? 'No Role' }}</p>
+                            <p class="text-xs text-gray-500">
+                                {{ Auth::user()->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name ?? 'No Role' }}
+                            </p>
                         </div>
                         <div class="p-2">
                             <a href="#"

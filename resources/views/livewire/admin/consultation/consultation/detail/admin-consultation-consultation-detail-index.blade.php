@@ -608,7 +608,7 @@
                                             class="{{ $transaction->status == 'consultation'
                                                 ? null
                                                 : 'bg-gray-100
-                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                             style="width: 50%;">
                                         @if (!$recipe['is_single'])
                                             {{-- <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
@@ -635,16 +635,22 @@
                                                     placeholder="Jasa 1"
                                                     class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                             </div> --}}
-                                            <button class="text-blue-500 hover:text-blue-700"
-                                                wire:click="addDetail('{{ $recipe['id'] }}')">
-                                                <i class="fas fa-plus"></i>
+                                            @if (in_array($transaction->status, ['consultation']))
+                                                @if (count($recipe['details']) > 0)
+                                                    <button class="text-blue-500 hover:text-blue-700"
+                                                        wire:click="addDetail('{{ $recipe['id'] }}')">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                @endif
+                                            @endif
+                                        @endif
+                                        @if (in_array($transaction->status, ['consultation']))
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash"></i>
                                             </button>
                                         @endif
-                                        <button class="text-red-600 hover:text-red-800 mx-1"
-                                            wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
-                                            title="Hapus">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
                                     </div>
                                     {{-- <div class="flex items-center gap-2">
                                         <div wire:key="select-{{ rand() }}" class="flex-grow">
@@ -683,7 +689,7 @@
                                             class="{{ $transaction->status == 'consultation'
                                                 ? null
                                                 : 'bg-gray-100
-                                                                                                                                                                                                                                                            cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
                                     {{-- <div class="mt-2 text-sm text-gray-600">
                                         <div wire:key="select-{{ rand() }}">
@@ -729,7 +735,7 @@
                                                         class="{{ $transaction->status == 'consultation'
                                                             ? null
                                                             : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                                         style="width: 100%;">
                                                         <option value="single">Opsi Dosis</option>
                                                         <option value="partial">Partial</option>
@@ -767,9 +773,12 @@
                                         <td class="py-2 text-right">
                                             Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
                                         <td class="py-2 text-center">
-                                            <button wire:click="confirmDeleteTransactionDetail('{{ $item['id'] }}')"
-                                                class="text-red-500 hover:text-red-700"><i
-                                                    class="fas fa-trash"></i></button>
+                                            @if (in_array($transaction->status, ['consultation']))
+                                                <button
+                                                    wire:click="confirmDeleteTransactionDetail('{{ $item['id'] }}')"
+                                                    class="text-red-500 hover:text-red-700"><i
+                                                        class="fas fa-trash"></i></button>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty

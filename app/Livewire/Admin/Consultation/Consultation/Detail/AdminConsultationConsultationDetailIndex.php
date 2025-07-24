@@ -1100,7 +1100,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'type' => $detail->type,
                     'dosage_doctor' => $detail->dosage_doctor,
                     'doctor_dosage_gram' => $detail->doctor_dosage_gram,
-                    'dosage_drug' => $detail->product->medicine_dosage,
+                    'dosage_drug' => $detail->dosage_drug,
                     'quantity_real' => $detail->quantity_real,
                     'quantity' => $detail->quantity,
                     'price' => $detail->price,
@@ -1344,6 +1344,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                             $detail
                                 ->fill([
+                                    'dosage_doctor' => $detail->dosage_doctor ?? 0,
+                                    'dosage_drug' => $detail->dosage_drug ?? 0,
                                     'type' => $detail->type ?? 'single',
                                     'price' => $priceRecipe,
                                     'sub_total_price' => $priceRecipe * $detail->quantity,
@@ -1708,9 +1710,6 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function validateRecipes()
     {
-        // if ($this->transaction->transactionRecipes()->count() <= 0) {
-        //     return AlertHelper::error('Gagal', 'Tidak ada item resep yang ditambahkan.');
-        // }
 
         $recipes = $this->transaction
             ->transactionRecipes()
@@ -1727,6 +1726,10 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             if ($recipe->numero_recipe <= 0) {
                 return AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
+            }
+
+            if (!$recipe->medicineType) {
+                return AlertHelper::error('Gagal', "Tipe resep /R {$index} tidak ditemukan di database.");
             }
 
             if (!$recipe->medicineType->is_single && !$recipe->product_id) {
@@ -1794,9 +1797,14 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $productService = new ProductService();
         $companyId = Auth::user()->company_id;
-        $branch = Branch::where('company_id', $companyId)->firstOrFail();
+        $branch = Branch::where('company_id', $companyId)->first();
+
+        if (!$branch) {
+            return AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
+        }
 
         $encounter = Encounter::where('transaction_id', $this->transaction_id)->first();
+
         try {
             DB::beginTransaction();
 
@@ -1805,46 +1813,67 @@ class AdminConsultationConsultationDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
 
-            $data = [
-                'id' => null,
-                'company_id' => $companyId,
-                'transaction_id' => $this->transaction_id,
-                'encounter_id' => $encounter ? $encounter->id : null,
-            ];
+            // Cek dan ambil data yang diperlukan dengan validasi null
+            $transactionCondition = TransactionCondition::where('transaction_id', $this->transaction_id)
+                ->where('type', 'keluhan-utama')
+                ->first();
 
-            $transactionCondition = TransactionCondition::where('transaction_id', $this->transaction_id)->where('type', 'keluhan-utama')->first();
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
+            $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
-            $dataPrimary = [
-                "id" => "",
-                "transaction_condition_id" => $transactionCondition->id,
-                "company_id" => $companyId,
-                "patient_id" => $patient->id,
-                "encounter_id" => $encounter->id,
-                "clinical_status" => $transactionCondition->clinical_status,
-                "category" => "chief-complaint",
-                "code" => $transactionCondition->snomed_code,
-                "onset_date_time" => $transactionCondition->onset_date_time,
-                "notes" => [$transactionCondition->description]
-            ];
+            // Validasi data yang diperlukan
+            if (!$patient) {
+                return AlertHelper::error('Gagal', 'Data pasien tidak ditemukan.');
+            }
 
-            app(apiservice::class)->createConditionPrimary($data);
+            if (!$doctor) {
+                return AlertHelper::error('Gagal', 'Data dokter tidak ditemukan.');
+            }
 
-            app(apiservice::class)->createCondition($dataPrimary);
+            // Hanya jalankan API service jika transactionCondition ada
+            if ($transactionCondition && $encounter) {
+                $data = [
+                    'id' => null,
+                    'company_id' => $companyId,
+                    'transaction_id' => $this->transaction_id,
+                    'encounter_id' => $encounter->id,
+                ];
 
-            $data = [];
+                $dataPrimary = [
+                    "id" => "",
+                    "transaction_condition_id" => $transactionCondition->id,
+                    "company_id" => $companyId,
+                    "patient_id" => $patient->id,
+                    "encounter_id" => $encounter->id,
+                    "clinical_status" => $transactionCondition->clinical_status,
+                    "category" => "chief-complaint",
+                    "code" => $transactionCondition->snomed_code,
+                    "onset_date_time" => $transactionCondition->onset_date_time,
+                    "notes" => [$transactionCondition->description]
+                ];
 
-            $transactionActions = TransactionDetail::where('transaction_id', $this->transaction_id)->where('type_transaction', 'action')->get();
+                app(apiservice::class)->createConditionPrimary($data);
+                app(apiservice::class)->createCondition($dataPrimary);
+            }
+
+            // Process transaction actions
+            $transactionActions = TransactionDetail::where('transaction_id', $this->transaction_id)
+                ->where('type_transaction', 'action')
+                ->get();
 
             foreach ($transactionActions as $action) {
                 $this->processDetailLevel($transaction, $action, $productService, $companyId, $branch->id);
             }
 
-            $transactionDetails = TransactionRecipe::where('transaction_id', $this->transaction_id)->orderBy('order', 'asc')->get();
+            // Process transaction recipes
+            $transactionDetails = TransactionRecipe::where('transaction_id', $this->transaction_id)
+                ->orderBy('order', 'asc')
+                ->get();
 
             if ($transactionDetails->count() > 0) {
                 foreach ($transactionDetails as $transactionDetail) {
                     $medicine_type = MedicineType::find($transactionDetail->medicine_type_id);
+
                     $transaction_recipe_real = TransactionRecipeReal::create([
                         'transaction_id' => $this->transaction_id,
                         'transaction_recipe_id' => $transactionDetail->id,
@@ -1867,46 +1896,30 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
             }
 
-            $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+            // Update encounter jika ada
+            if ($encounter) {
+                $dataEncounter = [
+                    'id' => $encounter->id,
+                    'transaction_id' => $transaction->id,
+                    'company_id' => $transaction->company_id,
+                    'location_id' => $transaction->location_id,
+                    'patient_id' => $patient->id,
+                    'practitioner_id' => $doctor->id,
+                    'type' => 'outpatient',
+                    'status' => 'in-progress',
+                    'class_code' => 'AMB',
+                    "hospital_discharge_text" => $this->return_recommendation,
+                ];
 
-            $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
-            $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
+                app(apiservice::class)->createTransaction($dataEncounter);
+            }
 
-            $dataEncounter = [
-                'id' => $encounter->id ?? null,
-                'transaction_id' => $transaction->id,
-                'company_id' => $transaction->company_id,
-                'location_id' => $transaction->location_id,
-                'patient_id' => $patient->id ?? null,
-                'practitioner_id' => $doctor->id ?? null,
-                'type' => 'outpatient',
-                'status' => 'in-progress',
-                'class_code' => 'AMB',
-                "hospital_discharge_text" => $this->return_recommendation,
-            ];
-
-            app(apiservice::class)->createTransaction($dataEncounter);
-
+            // Update transaction status
             if ($transaction->transactionRecipes()->count() <= 0) {
                 $transaction->update(['status' => 'process']);
-
-                // Notification::create([
-                //     'user_id' => $transaction->patient_id,
-                //     'title' => 'Transaksi Baru',
-                //     'description' => 'Anda memiliki transaksi baru.',
-                //     'url' => route('user.sale.pos'),
-                // ]);
             } else {
-
                 $this->updateServiceTransactionRecipe($transaction);
-
                 $transaction->update(['status' => 'pharmacy']);
-                // Notification::create([
-                //     'user_id' => $transaction->patient_id,
-                //     'title' => 'Resep Baru',
-                //     'description' => 'Anda memiliki resep baru.',
-                //     'url' => route('user.sale.pos'),
-                // ]);
             }
 
             DB::commit();
@@ -1919,7 +1932,14 @@ class AdminConsultationConsultationDetailIndex extends Component
             return redirect()->route('user.consultation.consultation');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving transaction: ' . $e->getMessage());
+            Log::error('Error saving transaction: ', [
+                'transaction_id' => $this->transaction_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => Auth::id(),
+                'company_id' => $companyId,
+                'branch_id' => $branch->id,
+            ]);
             return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
@@ -2053,6 +2073,17 @@ class AdminConsultationConsultationDetailIndex extends Component
         $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
         $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
+        // Validasi data yang diperlukan
+        if (!$encounter || !$patient || !$doctor) {
+            Log::warning('Missing required data for updateServiceTransactionRecipe', [
+                'transaction_id' => $transaction->id,
+                'encounter_exists' => !is_null($encounter),
+                'patient_exists' => !is_null($patient),
+                'doctor_exists' => !is_null($doctor),
+            ]);
+            return;
+        }
+
         foreach ($transactionRecipes as $transactionRecipe) {
             $transactionDetails = $transactionRecipe->transactionDetail;
 
@@ -2068,10 +2099,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'id' => null,
                     'transaction_detail_id' => $transactionDetail->id,
                     'company_id' => $transaction->company_id,
-                    'patient_id' => $patient->id ?? null,
-                    'encounter_id' => $encounter->id ?? null,
-                    'medication_id' => $medication->id ?? null,
-                    'requester_id' => $doctor->id ?? null,
+                    'patient_id' => $patient->id,
+                    'encounter_id' => $encounter->id,
+                    'medication_id' => $medication->id,
+                    'requester_id' => $doctor->id,
                     'status' => 'active',
                     'intent' => 'order',
                     'category' => 'outpatient',
@@ -2099,13 +2130,20 @@ class AdminConsultationConsultationDetailIndex extends Component
                         'validity_end' => $validity['validity_end'] ?? null,
                         'number_repeat' => 0,
                         'quantity_value' => $transactionDetail->quantity ?? 0,
-                        'quantity_code' => trim($transactionDetail->product->denominator_code ?? null),
+                        'quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
                         'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
                         'expect_code' => 'd',
                     ]
                 ];
 
-                app(apiservice::class)->createMedicationRequest($data);
+                try {
+                    app(apiservice::class)->createMedicationRequest($data);
+                } catch (\Exception $e) {
+                    Log::error('Error creating medication request', [
+                        'transaction_detail_id' => $transactionDetail->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
         }
     }

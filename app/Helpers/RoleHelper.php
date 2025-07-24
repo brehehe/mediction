@@ -17,12 +17,12 @@ class RoleHelper
         $is_active = $is_active ?? true;
 
         // Cari role global dulu
-        $role = Role::where('name', $roleName)->firstOrFail();
+        $role = Role::where('name', $roleName)->first();
 
         // Cari mapping role_company sesuai role_id dan company_id
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
             ->where('company_id', $companyId)
-            ->firstOrFail();
+            ->first();
 
         if (!$roleCompany) {
             $roleCompany = RoleCompany::create([

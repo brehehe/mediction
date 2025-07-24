@@ -45,13 +45,13 @@ class TransactionRecipeObserver
     public function saving(TransactionRecipe $detail)
     {
         $stock = ProductStock::where('product_id', $detail->product_id)
-            ->where('branch_id', $detail->transaction->branch_id)
             ->lockForUpdate()
             ->first();
 
         if (!$stock) {
-            return AlertHelper::error('Gagal', 'Stok tidak ditemukan.');
-            // throw new \Exception('Stok tidak ditemukan.');
+            // return AlertHelper::error('Gagal', 'Stok tidak ditemukan.');
+            // returnthrow new \Exception('Stok tidak ditemukan.');
+            return;
         }
 
         // Hitung total yang sudah lock (kecuali current detail)
@@ -98,8 +98,7 @@ class TransactionRecipeObserver
         ];
 
         return TransactionRecipe::whereHas('transaction', function ($query) use ($validStatuses, $detail) {
-            $query->whereIn('status', $validStatuses)
-                ->where('branch_id', $detail->transaction->branch_id);
+            $query->whereIn('status', $validStatuses);
         })
             ->where('product_id', $detail->product_id)
             ->sum('quantity');

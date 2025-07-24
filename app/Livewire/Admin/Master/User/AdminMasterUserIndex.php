@@ -651,9 +651,6 @@ class AdminMasterUserIndex extends Component
     protected function assignUserRole($user, $companyId)
     {
         $getRole = RoleCompany::find($this->role_id);
-        if (!$getRole) {
-            throw new \Exception('Role tidak ditemukan.');
-        }
 
         $role = $getRole->role->name;
         RoleHelper::assignRoleToUserInCompany($user, $role, $companyId, null, $this->is_head, $this->is_active);

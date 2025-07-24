@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Master\Company\Detail;
 
 use App\Helpers\AlertHelper;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use App\Models\Branch\Branch;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Company\Company;
@@ -227,6 +228,16 @@ class AdminMasterCompanyDetailIndex extends Component
                 'pic_position' => $this->pic_position,
                 'pic_phone' => $this->pic_phone,
                 'pic_email' => $this->pic_email,
+                'start_date' => now(),
+                'service_id' => Auth::user()->company->service_id,
+                'is_lifetime' => Auth::user()->company->is_lifetime,
+                'is_active' => Auth::user()->company->is_active,
+            ]);
+
+            Branch::updateOrCreate([
+                'company_id' => $company->id,
+            ], [
+                'name'       => 'Pusat',
             ]);
 
             CompanyDetail::updateOrCreate([

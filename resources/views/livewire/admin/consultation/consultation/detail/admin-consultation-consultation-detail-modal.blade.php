@@ -172,7 +172,9 @@
                                         <td class="py-3 px-4">{{ $medicine->description ?? '-' }}</td>
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($medicine->productPrice?->price ?? 0, 0, ',', '.') }}</td>
-                                        {{ $medicine->productStock->quantity - $medicine->productStock->quantity_lock ?? '-' }}
+                                        <td class="py-3 px-3">
+                                            {{ $medicine->productStock->quantity - $medicine->productStock->quantity_lock ?? '-' }}
+                                        </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="choiceProduct('{{ $medicine->id }}')" title="Edit">
