@@ -64,6 +64,8 @@ class AdminSalePosRecipeIndex extends Component
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount = $this->discount_type == 'rupiah' ? number_format($transaction->discount, 0, ',', '.') : Str::replace(',', '.', $transaction->discount);
+                $this->diagnosas = $transaction->diagnosas ?? '';
+                $this->immunization = $transaction->immunization ?? '';
 
                 $this->medicine_types = MedicineType::where('company_id', Auth::user()->company_id)
                     ->select('id', 'name')
