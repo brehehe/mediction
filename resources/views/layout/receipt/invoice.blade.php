@@ -168,22 +168,26 @@
             @media print {
                 @page {
                     size: 80mm;
-                    padding: 2mm;
-                    margin: 0;
+                    margin: 1mm;
                 }
 
                 body {
+                    width: 80mm;
                     margin: 0;
                     padding: 0;
-                    width: 80mm;
+                    page-break-inside: avoid;
+                    page-break-after: auto;
                 }
 
                 .invoice-container {
                     max-width: none;
+                    page-break-inside: avoid;
+                    break-inside: avoid;
                 }
 
                 .transaction-table {
                     page-break-inside: avoid;
+                    break-inside: avoid;
                 }
 
                 .print {
@@ -194,7 +198,7 @@
     </head>
 
     <body>
-        <div class="invoice-container">
+        <div class="invoice-container no-break">
             <!-- Logo Section -->
             <div class="logo-section">
                 <!-- Ganti dengan logo Anda -->
