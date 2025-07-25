@@ -167,16 +167,13 @@
             /* Print Styles */
             @media print {
                 @page {
-                    size: 80mm;
-                    margin: 1mm;
+                    size: 80mm auto;
+                    margin: 0;
                 }
 
                 body {
                     width: 80mm;
                     margin: 0;
-                    padding: 0;
-                    page-break-inside: avoid;
-                    page-break-after: auto;
                 }
 
                 .invoice-container {
