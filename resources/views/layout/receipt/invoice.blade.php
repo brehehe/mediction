@@ -167,7 +167,8 @@
             /* Print Styles */
             @media print {
                 @page {
-                    size: 80mm auto;
+                    size: 80mm;
+                    padding: 2mm;
                     margin: 0;
                 }
 
