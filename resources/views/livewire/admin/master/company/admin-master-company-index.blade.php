@@ -96,7 +96,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-gray-500">Tidak ada data ditemukan</td>
+                            <td colspan="10" class="text-center text-gray-500">Tidak ada data ditemukan</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -7,6 +7,7 @@ use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
 use App\Http\Controllers\API\Onehealth\Organization\OrganizationController;
 use App\Http\Controllers\API\OneHealth\OutPatient\EncounterController;
 use App\Http\Controllers\API\TestingController;
+use App\Http\Controllers\Api\Promotion\PromotionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,27 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::post('/access-token', [AuthController::class, 'accessToken']);
+
+// Promotion Routes
+Route::middleware('auth:sanctum')->group(function () {
+    // Customer promotion routes
+    Route::prefix('promotions')->group(function () {
+        Route::get('/', [PromotionController::class, 'getAvailablePromotions']);
+        Route::post('/apply', [PromotionController::class, 'applyPromotion']);
+        Route::post('/auto-apply', [PromotionController::class, 'getAutoPromotions']);
+    });
+
+    // Admin promotion management routes
+    Route::middleware('role:Super Admin|Admin')->prefix('admin/promotions')->group(function () {
+        Route::get('/', [PromotionController::class, 'index']);
+        Route::post('/', [PromotionController::class, 'store']);
+        Route::get('/analytics', [PromotionController::class, 'analytics']);
+        Route::get('/{id}', [PromotionController::class, 'show']);
+        Route::put('/{id}', [PromotionController::class, 'update']);
+        Route::delete('/{id}', [PromotionController::class, 'destroy']);
+        Route::post('/{id}/clone', [PromotionController::class, 'clone']);
+    });
+});
 
 Route::prefix('/master-data')->group(function () {
     Route::get('/province', [RegionController::class, 'getProvince']);
@@ -78,5 +100,4 @@ Route::prefix('/testing')->group(function () {
     Route::prefix('/observation')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutObservation']);
     });
-
 });

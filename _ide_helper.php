@@ -24904,6 +24904,27 @@ namespace App\Livewire\Auth\Register {
             }
     }
 
+namespace App\Livewire\User\Home {
+    /**
+     * 
+     *
+     */
+    class UserHomeIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\User\Home\UserHomeIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Dashboard {
     /**
      * 
@@ -24967,27 +24988,6 @@ namespace App\Livewire\Admin\Registration\Appointments {
             }
     }
 
-namespace App\Livewire\Admin\Registration\Queue {
-    /**
-     * 
-     *
-     */
-    class AdminRegistrationQueueIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Registration\Queue\AdminRegistrationQueueIndex::modal($name);
-        }
-
-            }
-    }
-
 namespace App\Livewire\Admin\Consultation\Patient {
     /**
      * 
@@ -25025,6 +25025,27 @@ namespace App\Livewire\Admin\Consultation\Patient\Detail {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Consultation\Patient\Detail\AdminConsultationPatientDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Queue {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationQueueIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Queue\AdminConsultationQueueIndex::modal($name);
         }
 
             }

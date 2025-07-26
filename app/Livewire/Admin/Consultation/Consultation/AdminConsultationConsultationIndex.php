@@ -316,7 +316,7 @@ class AdminConsultationConsultationIndex extends Component
     {
         $transactions = Transaction::search($this->search)
             ->where('consultation', 'yes')
-            ->whereIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'])
+            ->whereIn('status', ['draft_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id)
             ->paginate($this->perPage);

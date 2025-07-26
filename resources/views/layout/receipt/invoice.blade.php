@@ -170,6 +170,7 @@
                     size: 80mm auto;
                     /* Lebar tetap, tinggi otomatis */
                     margin: 2mm;
+                    padding-right: 10mm;
                 }
 
                 html,

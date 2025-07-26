@@ -8,6 +8,8 @@ class AdminMasterPromotionIndex extends Component
 {
     public function render()
     {
-        return view('livewire.admin.master.promotion.admin-master-promotion-index');
+        return view('livewire.admin.master.promotion.admin-master-promotion-index')
+            ->extends('layout.app')
+            ->section('content');
     }
 }

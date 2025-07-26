@@ -21,18 +21,25 @@ Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     Route::get('register', 'Register\AuthRegisterIndex')->name('register');
 });
 
+// Public routes
+Route::group(['namespace' => 'App\Livewire\User'], function () {
+    Route::get('/', 'Home\UserHomeIndex')->name('home');
+    Route::get('/home', 'Home\UserHomeIndex')->name('user.home');
+});
+
 Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middleware' => ['auth', 'verified']], function () {
     Route::get('/', 'Dashboard\AdminDashboardIndex')->name('user.dashboard');
 
     Route::group(['namespace' => 'Registration', 'prefix' => 'registration'], function () {
         Route::get('/new', 'New\AdminRegistrationNewIndex')->name('user.registration.new');
         Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('user.registration.appointments');
-        Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('user.registration.queue');
+        // Route::get('/queue', 'Queue\AdminRegistrationQueueIndex')->name('user.registration.queue');
     });
 
     Route::group(['namespace' => 'Consultation', 'prefix' => 'consultation'], function () {
         Route::get('/patient', 'Patient\AdminConsultationPatientIndex')->name('user.consultation.patient');
         Route::get('/patient/detail', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail');
+        Route::get('/queue', 'Queue\AdminConsultationQueueIndex')->name('user.consultation.queue');
         Route::get('/consultation', 'Consultation\AdminConsultationConsultationIndex')->name('user.consultation.consultation');
         Route::get('/consultation/detail', 'Consultation\Detail\AdminConsultationConsultationDetailIndex')->name('user.consultation.consultation.detail');
         Route::get('/history', 'History\AdminConsultationHistoryIndex')->name('user.consultation.history');
@@ -48,11 +55,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     // Prescription routes
     Route::group(['prefix' => 'prescription'], function () {
-        Route::get('/', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@index')->name('user.prescription.index');
-        Route::get('/view/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@show')->name('user.prescription.show');
-        Route::get('/copy/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@showCopy')->name('user.prescription.copy');
-        Route::get('/print/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@print')->name('user.prescription.print');
-        Route::get('/print-copy/{transaction_id}', 'App\Http\Controllers\Admin\Prescription\PrescriptionController@printCopy')->name('user.prescription.print-copy');
+        Route::get('/', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'index'])->name('user.prescription.index');
+        Route::get('/view/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'show'])->name('user.prescription.show');
+        Route::get('/copy/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'showCopy'])->name('user.prescription.copy');
+        Route::get('/print/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'print'])->name('user.prescription.print');
+        Route::get('/print-copy/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'printCopy'])->name('user.prescription.print-copy');
     });
 
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {
@@ -182,17 +189,52 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/action', 'Action\AdminMasterActionIndex')->name('user.master.action');
         Route::get('/service', 'Service\AdminMasterServiceIndex')->name('user.master.service');
         Route::get('/discount', 'Discount\AdminMasterDiscountIndex')->name('user.master.discount');
-        Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('user.master.promotion');
         Route::get('/company', 'Company\AdminMasterCompanyIndex')->name('user.master.company');
         Route::get('/company/detail', 'Company\Detail\AdminMasterCompanyDetailIndex')->name('user.master.company.detail');
-        Route::get('/promotion/detail', 'Promotion\Detail\AdminMasterPromotionDetailIndex')->name('user.master.promotion.detail');
+        Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('promotions.index');
+        Route::get('/promotion/detail', 'Promotion\Detail\AdminMasterPromotionDetailIndex')->name('promotions.detail');
+        Route::get('/promotion/create', 'Promotion\Create\AdminMasterPromotionCreateIndex')->name('promotions.create');
+        Route::get('/promotion/edit/{id}', 'Promotion\Edit\AdminMasterPromotionEditIndex')->name('promotions.edit');
+        Route::get('/promotion/analytics', 'Promotion\Analytics\AdminMasterPromotionAnalyticsIndex')->name('promotions.analytics');
+        Route::get('/promotion/usage', 'Promotion\Usage\AdminMasterPromotionUsageIndex')->name('promotions.usage');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
+    });
+
+    // Promotion Management Routes
+    Route::group(['namespace' => 'Promotion', 'prefix' => 'promotion'], function () {
+        // Dashboard & Analytics
+        Route::get('/dashboard', 'Dashboard\AdminPromotionDashboardIndex')->name('user.promotion.dashboard');
+        // Route::get('/analytics', 'Analytics\AdminPromotionAnalyticsIndex')->name('user.promotion.analytics');
+        // Route::get('/analytics/export', 'Analytics\AdminPromotionAnalyticsExport')->name('user.promotion.analytics.export');
+
+        // Promotion CRUD
+        Route::get('/', 'Index\AdminPromotionIndex')->name('user.promotion.index');
+        Route::get('/create', 'Create\AdminPromotionCreateIndex')->name('user.promotion.create');
+        // Route::get('/edit/{id}', 'Edit\AdminPromotionEditIndex')->name('user.promotion.edit');
+        // Route::get('/show/{id}', 'Show\AdminPromotionShowIndex')->name('user.promotion.show');
+        // Route::get('/duplicate/{id}', 'Duplicate\AdminPromotionDuplicateIndex')->name('user.promotion.duplicate');
+
+        // // Promotion Usage & History
+        // Route::get('/usage', 'Usage\AdminPromotionUsageIndex')->name('user.promotion.usage');
+        // Route::get('/usage/detail/{id}', 'Usage\Detail\AdminPromotionUsageDetailIndex')->name('user.promotion.usage.detail');
+        // Route::get('/usage/export', 'Usage\Export\AdminPromotionUsageExportIndex')->name('user.promotion.usage.export');
+
+        // // Promotion Reports
+        // Route::get('/reports', 'Reports\AdminPromotionReportsIndex')->name('user.promotion.reports');
+        // Route::get('/reports/summary', 'Reports\Summary\AdminPromotionReportsSummaryIndex')->name('user.promotion.reports.summary');
+        // Route::get('/reports/performance', 'Reports\Performance\AdminPromotionReportsPerformanceIndex')->name('user.promotion.reports.performance');
+        // Route::get('/reports/customer', 'Reports\Customer\AdminPromotionReportsCustomerIndex')->name('user.promotion.reports.customer');
+
+        // // Settings & Configuration
+        // Route::get('/settings', 'Settings\AdminPromotionSettingsIndex')->name('user.promotion.settings');
+        // Route::get('/templates', 'Templates\AdminPromotionTemplatesIndex')->name('user.promotion.templates');
+        // Route::get('/templates/create', 'Templates\Create\AdminPromotionTemplatesCreateIndex')->name('user.promotion.templates.create');
     });
 });
 
-// if (config('app.env') === 'local' || config('app.env') === 'development') {
-// }
-Route::redirect('', '/user');
+if (config('app.env') === 'local' || config('app.env') === 'development') {
+    Route::redirect('', '/user');
+}
 
 Route::get('logout', function () {
     if (Auth::check()) {
@@ -205,3 +247,20 @@ Route::get('logout', function () {
 
     return redirect()->route('login');
 })->name('logout');
+
+Route::prefix('admin')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::post('/panggil-berikutnya', [\App\Http\Controllers\AdminController::class, 'callNext'])->name('admin.call-next');
+    Route::patch('/antrian/{id}/status', [\App\Http\Controllers\AdminController::class, 'updateStatus'])->name('admin.update-status');
+});
+
+
+
+
+// RAHMIE
+Route::prefix('antrian')->group(function () {
+    Route::get('/', [\App\Http\Controllers\QueueController::class, 'index'])->name('queue.index');
+    Route::get('/daftar', [\App\Http\Controllers\QueueController::class, 'create'])->name('queue.create');
+    Route::post('/', [\App\Http\Controllers\QueueController::class, 'store'])->name('queue.store');
+    Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
+});

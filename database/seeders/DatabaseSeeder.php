@@ -64,7 +64,7 @@ use Database\Seeders\CodeSystem\MedicationRequest\PrioritySeeder as MedicationRe
 use Database\Seeders\CodeSystem\MedicationRequest\StatusSeeder as MedicationRequest_StatusSeeder;
 use Database\Seeders\CodeSystem\MedicationRequest\ValueQuantitySeeder as MedicationRequest_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\Observation\CategorySeeder as Observation_CategorySeeder;
-use Database\Seeders\CodeSystem\Observation\CodeSeeder as Observation_CodeSeeder;
+use Database\Seeders\CodeSystem\Observation\OptimizedCodeSeeder as Observation_OptimizedCodeSeeder;
 use Database\Seeders\CodeSystem\Observation\StatusSeeder as Observation_StatusSeeder;
 use Database\Seeders\CodeSystem\Observation\ValueQuantitySeeder as Observation_ValueQuantitySeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
@@ -201,7 +201,7 @@ class DatabaseSeeder extends Seeder
             //Observation
             Observation_StatusSeeder::class,
             Observation_CategorySeeder::class,
-            // Observation_CodeSeeder::class,
+            Observation_OptimizedCodeSeeder::class,
             Observation_ValueQuantitySeeder::class,
 
             // Company

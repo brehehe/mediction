@@ -61,7 +61,7 @@ return new class extends Migration
             $table->string('cashier_name')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('created_by')->nullable();
-            $table->enum('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation', 'pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed', 'canceled'])->default('draft');
+            $table->enum('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call', 'consultation', 'pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed', 'canceled'])->default('draft');
             $table->boolean('is_take_medicine')->default(false);
             $table->enum('consultation', ['yes', 'no'])->default('no');
             $table->enum('pharmacy', ['yes', 'no'])->default('no');
