@@ -251,7 +251,7 @@ class TransactionSeeder extends Seeder
                         'hpp_average' => $hpp_average,
                         'hpp_total' => $sub_total_price_hpp,
                         'profit' => ($detail['price'] - $hpp_average) * $detail['Qty'],
-                        'margin' => ($detail['price'] - $hpp_average) / $detail['price'] * 100,
+                        'margin' => $detail['price'] > 0 ? (($detail['price'] - $hpp_average) / $detail['price'] * 100) : 0,
                         'company_id' => $company->id,
                         'order' => TransactionProduct::max('order') ? TransactionProduct::max('order') + 1 : 1,
                         'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
