@@ -11,6 +11,7 @@ use App\Models\Product\ProductType;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
+use App\Models\Transaction\TransactionProduct;
 use App\Models\Unit\Unit;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
@@ -18,6 +19,7 @@ use App\Models\User\UserDetail;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use DB;
 
 class TransactionSeeder extends Seeder
 {
@@ -39,6 +41,11 @@ class TransactionSeeder extends Seeder
         $transactionDetailCsvPath = __DIR__ . '/csvs/transaction_detail.csv';
         $transactionDetailData = array_map('str_getcsv', file($transactionDetailCsvPath));
         $transactionDetailHeader = array_shift($transactionDetailData);
+
+        // Hapus data lama
+        Transaction::truncate();
+        TransactionDetail::truncate();
+        TransactionPayment::truncate();
 
         // Kelompokkan detail berdasarkan code_kwintasi
         $groupedDetails = [];
@@ -135,6 +142,8 @@ class TransactionSeeder extends Seeder
                 'status' => 'completed',
                 'type' => 'non-resep',
                 'order' => Transaction::max('order') ? Transaction::max('order') + 1 : 1,
+                'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
             ]);
 
             // Simpan tanpa trigger event creating
@@ -194,6 +203,8 @@ class TransactionSeeder extends Seeder
                             'type_transaction' => 'medicine',
                             'company_id' => $company->id,
                             'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
+                            'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                            'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                         ]);
                         $transactionDetail->saveQuietly();
                     } else {
@@ -223,9 +234,25 @@ class TransactionSeeder extends Seeder
                             'type_transaction' => 'medicine',
                             'company_id' => $company->id,
                             'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
+                            'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                            'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                         ]);
                         $transactionDetail->saveQuietly();
                     }
+
+                    TransactionProduct::create([
+                        'transaction_id' => $transaction->id,
+                        'transaction_detail_id' => $transactionDetail->id,
+                        'product_id' => $product->id,
+                        'product_name' => $detail['keterangan'],
+                        'quantity' => $detail['Qty'],
+                        'price' => $detail['price'],
+                        'total' => $detail['sub_total'],
+                        'hpp_average' => $hpp_average,
+                        'hpp_total' => $sub_total_price_hpp,
+                        'profit' => ($detail['price'] - $hpp_average) * $detail['Qty'],
+                        'margin' => ($detail['price'] - $hpp_average) / $detail['price'] * 100,
+                    ]);
                 }
             }
         }

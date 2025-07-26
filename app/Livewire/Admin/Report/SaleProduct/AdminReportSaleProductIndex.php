@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Report\SaleProduct;
 
 use App\Models\Product\Product;
+use App\Models\Product\ProductFactory;
 use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
 use App\Traits\Product\ProductTrait;
@@ -18,6 +19,7 @@ class AdminReportSaleProductIndex extends Component
     ];
     public $search = '';
     public $perPage = 5;
+    public $factorys = [], $factory_id;
     public $start_date, $end_date, $type, $products = [], $product_id;
 
     public function mount()
@@ -28,6 +30,11 @@ class AdminReportSaleProductIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
+            ->toArray();
+        $this->factorys = ProductFactory::select('id', 'name')->where('company_id', auth()->user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->pluck('name', 'id')
             ->toArray();
     }
 
@@ -59,6 +66,14 @@ class AdminReportSaleProductIndex extends Component
                 $this->start_date . ' 00:00:00',
                 $this->end_date . ' 23:59:59'
             ]);
+        }
+
+        if ($this->factory_id) {
+            $product = Product::where('company_id', auth()->user()->company_id)
+                ->where('product_factory_id', $this->factory_id)
+                ->get()->pluck('id')->toArray();
+
+            $transactionProduct->whereIn('product_id', $product);
         }
 
         if ($this->product_id) {
