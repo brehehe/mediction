@@ -248,15 +248,11 @@ Route::get('logout', function () {
     return redirect()->route('login');
 })->name('logout');
 
-<<<<<<< HEAD
 Route::prefix('admin')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::post('/panggil-berikutnya', [\App\Http\Controllers\AdminController::class, 'callNext'])->name('admin.call-next');
     Route::patch('/antrian/{id}/status', [\App\Http\Controllers\AdminController::class, 'updateStatus'])->name('admin.update-status');
 });
-
-
-
 
 // RAHMIE
 Route::prefix('antrian')->group(function () {
@@ -264,7 +260,8 @@ Route::prefix('antrian')->group(function () {
     Route::get('/daftar', [\App\Http\Controllers\QueueController::class, 'create'])->name('queue.create');
     Route::post('/', [\App\Http\Controllers\QueueController::class, 'store'])->name('queue.store');
     Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
-=======
+});
+
 Route::middleware('auth')->get('/notifications/unread', function () {
     $user = auth()->user();
 
@@ -286,5 +283,4 @@ Route::middleware('auth')->get('/notifications/unread', function () {
         });
 
     return response()->json($notifications);
->>>>>>> starkids
 });
