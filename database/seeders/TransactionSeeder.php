@@ -199,7 +199,6 @@ class TransactionSeeder extends Seeder
                     } else {
                         // Buat produk baru jika tidak ditemukan
                         $productType = ProductType::where('name', 'Jasa')->first();
-                        dd($productType);
                         $productUnit = Unit::where('name', 'Pcs')->first();
 
                         $product = Product::create([

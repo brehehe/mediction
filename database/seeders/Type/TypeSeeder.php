@@ -19,6 +19,7 @@ class TypeSeeder extends Seeder
             ['name' => 'Tindakan', 'type' => 'non-take'],
             ['name' => 'Produk Pendukung', 'type' => 'non-take'],
             ['name' => 'Jasa', 'type' => 'non-take'],
+            ['name' => 'Lainnya', 'type' => 'non-take'],
         ];
 
         foreach ($types as $type) {
