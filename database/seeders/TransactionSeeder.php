@@ -184,6 +184,8 @@ class TransactionSeeder extends Seeder
             if (isset($groupedDetails[$codeKwintasi])) {
                 foreach ($groupedDetails[$codeKwintasi] as $detail) {
                     $product = Product::where('name', $detail['keterangan'])->first();
+                    $hpp_average = 0;
+                    $sub_total_price_hpp = 0;
 
                     if ($product) {
                         $productPrice = ProductPrice::where('product_id', $product->id)
@@ -191,23 +193,6 @@ class TransactionSeeder extends Seeder
                             ->first();
                         $hpp_average = $productPrice ? $productPrice->hpp_average : 0;
                         $sub_total_price_hpp = $hpp_average * $detail['Qty'];
-
-                        $transactionDetail = new TransactionDetail([
-                            'transaction_id' => $transaction->id,
-                            'product_id' => $product->id,
-                            'name' => $detail['keterangan'],
-                            'quantity' => $detail['Qty'],
-                            'price' => $detail['price'],
-                            'sub_total_price' => $detail['sub_total'],
-                            'price_hpp' => $hpp_average,
-                            'sub_total_price_hpp' => $sub_total_price_hpp,
-                            'type_transaction' => 'medicine',
-                            'company_id' => $company->id,
-                            'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
-                            'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                            'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                        ]);
-                        $transactionDetail->saveQuietly();
                     } else {
                         // Buat produk baru jika tidak ditemukan
                         $productType = ProductType::where('name', 'Jasa')->first();
@@ -223,24 +208,29 @@ class TransactionSeeder extends Seeder
                             'normal' => 0,
                         ]);
 
-                        $transactionDetail = new TransactionDetail([
-                            'transaction_id' => $transaction->id,
-                            'product_id' => $product->id,
-                            'name' => $detail['keterangan'],
-                            'quantity' => $detail['Qty'],
-                            'price' => $detail['price'],
-                            'sub_total_price' => $detail['sub_total'],
-                            'price_hpp' => 0,
-                            'sub_total_price_hpp' => 0,
-                            'type_transaction' => 'medicine',
-                            'company_id' => $company->id,
-                            'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
-                            'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                            'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                        ]);
-                        $transactionDetail->saveQuietly();
+                        $hpp_average = 0;
+                        $sub_total_price_hpp = 0;
                     }
 
+                    // Buat TransactionDetail (hanya sekali per detail)
+                    $transactionDetail = new TransactionDetail([
+                        'transaction_id' => $transaction->id,
+                        'product_id' => $product->id,
+                        'name' => $detail['keterangan'],
+                        'quantity' => $detail['Qty'],
+                        'price' => $detail['price'],
+                        'sub_total_price' => $detail['sub_total'],
+                        'price_hpp' => $hpp_average,
+                        'sub_total_price_hpp' => $sub_total_price_hpp,
+                        'type_transaction' => 'medicine',
+                        'company_id' => $company->id,
+                        'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
+                        'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                        'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                    ]);
+                    $transactionDetail->saveQuietly();
+
+                    // Buat TransactionProduct
                     TransactionProduct::create([
                         'transaction_id' => $transaction->id,
                         'transaction_detail_id' => $transactionDetail->id,
