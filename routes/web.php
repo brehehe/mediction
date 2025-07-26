@@ -205,3 +205,26 @@ Route::get('logout', function () {
 
     return redirect()->route('login');
 })->name('logout');
+
+Route::middleware('auth')->get('/notifications/unread', function () {
+    $user = auth()->user();
+
+    $notifications = Notification::query()
+        ->where(function ($query) use ($user) {
+            $query->where('user_id', $user->id)
+                ->orWhereJsonContains('users', $user->id);
+        })
+        ->where('is_read', false)
+        ->orderByDesc('created_at')
+        ->take(10)
+        ->get()
+        ->map(function ($notif) {
+            return [
+                'title' => $notif->name,
+                'time' => $notif->created_at->diffForHumans(),
+                'url' => $notif->url,
+            ];
+        });
+
+    return response()->json($notifications);
+});
