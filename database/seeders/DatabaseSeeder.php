@@ -201,7 +201,7 @@ class DatabaseSeeder extends Seeder
             //Observation
             Observation_StatusSeeder::class,
             Observation_CategorySeeder::class,
-            // Observation_CodeSeeder::class,
+            Observation_CodeSeeder::class,
             Observation_ValueQuantitySeeder::class,
 
             // Company
