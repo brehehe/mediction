@@ -21,12 +21,12 @@ return new class extends Migration
             $table->foreignUuid('product_id');
             $table->string('product_name');
             $table->bigInteger('quantity');
-            $table->decimal('price', 10, 2)->default(0);
-            $table->decimal('total', 10, 2)->default(0);
-            $table->decimal('hpp_average', 10, 2)->default(0);
-            $table->decimal('hpp_total', 10, 2)->default(0);
-            $table->decimal('profit', 10, 2)->default(0);
-            $table->tinyInteger('margin')->default(0);
+            $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('total', 15, 2)->default(0);
+            $table->decimal('hpp_average', 15, 2)->default(0);
+            $table->decimal('hpp_total', 15, 2)->default(0);
+            $table->decimal('profit', 15, 2)->default(0);
+            $table->decimal('margin', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

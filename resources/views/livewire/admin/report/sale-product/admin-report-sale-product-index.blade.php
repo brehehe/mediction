@@ -9,7 +9,7 @@
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-5 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
                     <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
@@ -27,6 +27,26 @@
                         <option value="non-resep">Non Resep</option>
                         <option value="resep">Resep</option>
                     </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Pabrik</label>
+                    <div wire:key="select-{{ rand() }}">
+
+                        <select class="mt-1" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('product_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.live="factory_id" id="factory_id">
+                            <option value="">-- Pilih Pabrik --</option>
+                            @foreach ($factorys as $id => $name)
+                                <option value="{{ $id }}">{{ $name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Produk</label>

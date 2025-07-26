@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use League\Csv\Reader;
 use Carbon\Carbon;
+<<<<<<< HEAD
+=======
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+>>>>>>> starkids
 
 class CodeSeeder extends Seeder
 {

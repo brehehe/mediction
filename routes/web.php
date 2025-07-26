@@ -248,6 +248,7 @@ Route::get('logout', function () {
     return redirect()->route('login');
 })->name('logout');
 
+<<<<<<< HEAD
 Route::prefix('admin')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::post('/panggil-berikutnya', [\App\Http\Controllers\AdminController::class, 'callNext'])->name('admin.call-next');
@@ -263,4 +264,27 @@ Route::prefix('antrian')->group(function () {
     Route::get('/daftar', [\App\Http\Controllers\QueueController::class, 'create'])->name('queue.create');
     Route::post('/', [\App\Http\Controllers\QueueController::class, 'store'])->name('queue.store');
     Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
+=======
+Route::middleware('auth')->get('/notifications/unread', function () {
+    $user = auth()->user();
+
+    $notifications = Notification::query()
+        ->where(function ($query) use ($user) {
+            $query->where('user_id', $user->id)
+                ->orWhereJsonContains('users', $user->id);
+        })
+        ->where('is_read', false)
+        ->orderByDesc('created_at')
+        ->take(10)
+        ->get()
+        ->map(function ($notif) {
+            return [
+                'title' => $notif->name,
+                'time' => $notif->created_at->diffForHumans(),
+                'url' => $notif->url,
+            ];
+        });
+
+    return response()->json($notifications);
+>>>>>>> starkids
 });

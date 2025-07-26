@@ -309,3 +309,39 @@ document.addEventListener('callPasienAlert', event => {
 
     playAudioAndSpeak();
 });
+document.addEventListener('DOMContentLoaded', () => {
+    // hanya jalankan polling jika elemen notif ada
+    const notifCountEl = document.getElementById('notif-count');
+    const notifListEl = document.getElementById('notif-list');
+
+    if (notifCountEl && notifListEl) {
+        async function fetchNotifications() {
+            try {
+                const res = await fetch('/notifications/unread');
+                const data = await res.json();
+
+                notifCountEl.innerText = data.length;
+                notifListEl.innerHTML = '';
+
+                if (data.length === 0) {
+                    notifListEl.innerHTML = '<li class="p-4 text-gray-500 text-sm">Tidak ada notifikasi baru</li>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    notifListEl.innerHTML += `
+                        <li class="p-4 hover:bg-gray-50 cursor-pointer">
+                            <p class="text-sm font-medium text-gray-800">${item.title}</p>
+                            <span class="text-xs text-gray-500">${item.time}</span>
+                        </li>
+                    `;
+                });
+            } catch (err) {
+                console.error('Gagal memuat notifikasi:', err);
+            }
+        }
+
+        fetchNotifications();
+        setInterval(fetchNotifications, 5000);
+    }
+});
