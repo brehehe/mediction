@@ -28,6 +28,12 @@ class TransactionSeeder extends Seeder
      */
     public function run(): void
     {
+        // Hapus data lama
+        Transaction::truncate();
+        TransactionDetail::truncate();
+        TransactionPayment::truncate();
+        TransactionProduct::truncate();
+
         $company = \App\Models\Company\Company::first();
         $branch = Branch::where('company_id', $company->id)->first();
         $adminUser = User::where('company_id', $company->id)->first();
@@ -41,11 +47,6 @@ class TransactionSeeder extends Seeder
         $transactionDetailCsvPath = __DIR__ . '/csvs/transaction_detail.csv';
         $transactionDetailData = array_map('str_getcsv', file($transactionDetailCsvPath));
         $transactionDetailHeader = array_shift($transactionDetailData);
-
-        // Hapus data lama
-        Transaction::truncate();
-        TransactionDetail::truncate();
-        TransactionPayment::truncate();
 
         // Kelompokkan detail berdasarkan code_kwintasi
         $groupedDetails = [];
@@ -131,9 +132,9 @@ class TransactionSeeder extends Seeder
                 'discount_id' => null,
                 'discount_real' => 0,
                 'discount' => 0,
-                'grand_total_price' => $row['cash'] + $row['debit'],
+                'grand_total_price' => $totalProductPrice,
                 'payment_amount' => $row['cash'] + $row['debit'],
-                'payment_change' => 0,
+                'payment_change' => ($row['cash'] + $row['debit']) - $totalProductPrice,
                 'remaining_bill' => 0,
                 'pharmacy_id' => null,
                 'pharmacy_name' => null,
