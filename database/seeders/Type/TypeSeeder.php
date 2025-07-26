@@ -14,11 +14,11 @@ class TypeSeeder extends Seeder
     {
         //
         $types = [
-            ['name' => 'Obat'],
-            ['name' => 'Vaksin'],
-            ['name' => 'Tindakan'],
-            ['name' => 'Produk Pendukung'],
-            ['name' => 'Jasa'],
+            ['name' => 'Obat', 'type' => 'take'],
+            ['name' => 'Vaksin', 'type' => 'non-take'],
+            ['name' => 'Tindakan', 'type' => 'non-take'],
+            ['name' => 'Produk Pendukung', 'type' => 'non-take'],
+            ['name' => 'Jasa', 'type' => 'non-take'],
         ];
 
         foreach ($types as $type) {

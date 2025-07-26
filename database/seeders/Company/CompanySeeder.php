@@ -142,6 +142,8 @@ class CompanySeeder extends Seeder
                 ],
                 'payment_methods' => [
                     'Tunai',
+                    'Kartu Debit',
+                    'Kartu Kredit'
                 ],
                 'poly' => [
                     [

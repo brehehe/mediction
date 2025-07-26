@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('product_types', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
+            $table->enum('type', ['take', 'non-take'])->default('take');
             $table->text('description')->nullable();
             $table->softDeletes();
             $table->bigInteger('order')->default(0);
