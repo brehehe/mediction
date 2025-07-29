@@ -309,39 +309,34 @@ document.addEventListener('callPasienAlert', event => {
 
     playAudioAndSpeak();
 });
-document.addEventListener('DOMContentLoaded', () => {
-    // hanya jalankan polling jika elemen notif ada
-    const notifCountEl = document.getElementById('notif-count');
-    const notifListEl = document.getElementById('notif-list');
 
-    if (notifCountEl && notifListEl) {
-        async function fetchNotifications() {
-            try {
-                const res = await fetch('/notifications/unread');
-                const data = await res.json();
+window.fetchNotifications = function () {
+    fetch('/notifications')
+        .then(response => response.json())
+        .then(data => {
+            const notifList = document.getElementById('notif-list');
+            notifList.innerHTML = '';
 
-                notifCountEl.innerText = data.length;
-                notifListEl.innerHTML = '';
+            data.notifications.forEach(notif => {
+                const li = document.createElement('li');
+                li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
+                li.innerHTML = `
+                    <div class="font-medium text-gray-800">${notif.name}</div>
+                    <div class="text-gray-500 text-xs">${notif.description}</div>
+                `;
+                notifList.appendChild(li);
+            });
 
-                if (data.length === 0) {
-                    notifListEl.innerHTML = '<li class="p-4 text-gray-500 text-sm">Tidak ada notifikasi baru</li>';
-                    return;
-                }
-
-                data.forEach(item => {
-                    notifListEl.innerHTML += `
-                        <li class="p-4 hover:bg-gray-50 cursor-pointer">
-                            <p class="text-sm font-medium text-gray-800">${item.title}</p>
-                            <span class="text-xs text-gray-500">${item.time}</span>
-                        </li>
-                    `;
-                });
-            } catch (err) {
-                console.error('Gagal memuat notifikasi:', err);
+            // Update badge jumlah notifikasi
+            const badge = document.getElementById('notif-badge');
+            if (data.unread_count > 0) {
+                badge.textContent = data.unread_count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
-        }
-
-        fetchNotifications();
-        setInterval(fetchNotifications, 5000);
-    }
-});
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+        });
+};

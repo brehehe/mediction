@@ -15,6 +15,16 @@ class ProductPrice extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'hpp_average' => 'decimal:2',
+        'hpp_average_generate' => 'decimal:2',
+        'price_generate' => 'decimal:2',
+        'price' => 'decimal:2',
+        'recipe_generate' => 'decimal:2',
+        'recipe' => 'decimal:2',
+        'is_updated' => 'boolean',
+    ];
+
     protected static function boot()
     {
         parent::boot();
@@ -60,5 +70,85 @@ class ProductPrice extends Model
                 $query->where('name', 'ilike', "%{$search}%");
             });
         });
+    }
+
+    // Additional Scopes
+    public function scopeByProduct($query, $productId)
+    {
+        return $query->where('product_id', $productId);
+    }
+
+    public function scopeByBranch($query, $branchId)
+    {
+        return $query->where('branch_id', $branchId);
+    }
+
+    public function scopeByCompany($query, $companyId)
+    {
+        return $query->where('company_id', $companyId);
+    }
+
+    // Methods for Promotion Integration
+    public function getDiscountedPrice($promotionDiscount = 0, $discountType = 'percentage')
+    {
+        $originalPrice = $this->price;
+
+        if ($discountType === 'percentage') {
+            $discountAmount = ($originalPrice * $promotionDiscount) / 100;
+            return max(0, $originalPrice - $discountAmount);
+        } elseif ($discountType === 'fixed_amount') {
+            return max(0, $originalPrice - $promotionDiscount);
+        } elseif ($discountType === 'fixed_price') {
+            return max(0, $promotionDiscount);
+        }
+
+        return $originalPrice;
+    }
+
+    public function calculateProfit($sellingPrice = null)
+    {
+        $sellingPrice = $sellingPrice ?? $this->price;
+        return $sellingPrice - $this->hpp_average;
+    }
+
+    public function getProfitMargin($sellingPrice = null)
+    {
+        $sellingPrice = $sellingPrice ?? $this->price;
+        if ($sellingPrice <= 0) return 0;
+
+        $profit = $this->calculateProfit($sellingPrice);
+        return ($profit / $sellingPrice) * 100;
+    }
+
+    // Static methods for promotion system
+    public static function getProductPrice($productId, $branchId = null, $companyId = null)
+    {
+        $query = static::where('product_id', $productId);
+
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
+        }
+
+        if ($companyId) {
+            $query->where('company_id', $companyId);
+        }
+
+        return $query->first();
+    }
+
+    public static function updatePrice($productId, $branchId, $price, $companyId = null)
+    {
+        $productPrice = static::firstOrCreate([
+            'product_id' => $productId,
+            'branch_id' => $branchId,
+            'company_id' => $companyId ?? auth()->user()->company_id
+        ]);
+
+        $productPrice->update([
+            'price' => $price,
+            'is_updated' => true
+        ]);
+
+        return $productPrice;
     }
 }

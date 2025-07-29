@@ -11,6 +11,7 @@ use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -150,6 +151,7 @@ class User extends Authenticatable
         static::creating(function ($modelCreate) {
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+            $modelCreate->user_type_id = $modelCreate->user_type_id ?? UserType::where('name', 'Umum')->first()->id; // Default to 'member' if not set
         });
     }
 

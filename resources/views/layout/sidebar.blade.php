@@ -247,12 +247,12 @@
                 </div>
 
                 <div>
-                    <a href="/user/pharmacy/sale"
-                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                    <a href="/user/sale/pos" target="_blank"
+                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
-                                class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/pharmacy/sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Penjualan</span>
+                                class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/sale/pos*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span class="sidebar-text">POS</span>
                         </div>
                     </a>
                 </div>
@@ -796,11 +796,11 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/master/promotion"
-                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/promotion') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                    <a href="/user/promotion"
+                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/promotion*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
-                                class="fa-solid fa-bullhorn mr-2 text-lg {{ Request::is('user/master/promotion*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                class="fa-solid fa-bullhorn mr-2 text-lg {{ Request::is('user/promotion*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                             <span class="sidebar-text">Promo</span>
                         </div>
                     </a>
@@ -847,6 +847,38 @@
                         </div>
                     </a>
                 </div>
+                <div>
+                    <button type="button"
+                        class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/master/user-type*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                        onclick="togglemenu('user-type')">
+                        <div class="flex items-center gap-3">
+                            <i
+                                class="fa-solid fa-user-tag mr-2 text-lg {{ Request::is('user/master/user-type*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                            <span>Tipe Pasien</span>
+                        </div>
+                        <svg class="w-4 h-4 menu-arrow {{ request()->is('user/master/user-type*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                            id="user-type-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+
+                    <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/master/user-type*') ? 'open' : '' }}"
+                        id="user-type">
+                        <a href="/user/master/user-type/user-type"
+                            class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/user-type') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <span
+                                class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/user-type') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                            Tipe Pasien
+                        </a>
+                        <a href="/user/master/user-type/incentive"
+                            class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/incentive') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <span
+                                class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/incentive') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                            Insentif
+                        </a>
+                    </div>
+                </div>
+
                 <div>
                     <a href="/user/master/doctor"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/doctor') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">

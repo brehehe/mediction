@@ -2,6 +2,7 @@
 
 namespace App\Models\Transaction;
 
+use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\HowToUse\HowToUse;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
@@ -60,6 +61,8 @@ class TransactionRecipe extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
+            $modelCreate->branch_id = Branch::where('company_id', $modelCreate->company_id)
+                ->value('id');
         });
     }
 }

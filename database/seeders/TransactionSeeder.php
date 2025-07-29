@@ -16,10 +16,12 @@ use App\Models\Unit\Unit;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Models\User\UserType;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use DB;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class TransactionSeeder extends Seeder
 {
@@ -28,103 +30,99 @@ class TransactionSeeder extends Seeder
      */
     public function run(): void
     {
-        // Hapus data lama
-        Transaction::truncate();
-        TransactionDetail::truncate();
-        TransactionPayment::truncate();
-        TransactionProduct::truncate();
+        // Disable foreign key constraints (PostgreSQL)
+        DB::statement('SET session_replication_role = replica');
 
+        // Clear existing data
+        DB::statement('TRUNCATE TABLE transactions CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_details CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_payments CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_products CASCADE');
+
+        // Cache data yang sering dipakai
         $company = \App\Models\Company\Company::first();
         $branch = Branch::where('company_id', $company->id)->first();
         $adminUser = User::where('company_id', $company->id)->first();
 
-        // Baca file transaction.csv
+        // Cache payment methods
+        $paymentMethods = PaymentMethod::where('company_id', $company->id)
+            ->whereIn('name', ['Tunai', 'Kartu Debit'])
+            ->pluck('id', 'name')
+            ->toArray();
+
+        // Cache product type dan unit
+        $productType = ProductType::where('name', 'Jasa')->first();
+        $productUnit = Unit::where('name', 'Pcs')->first();
+
+        // Cache existing products
+        $existingProducts = Product::where('company_id', $company->id)
+            ->pluck('id', 'name')
+            ->toArray();
+
+        // Baca dan parse CSV files
         $transactionCsvPath = __DIR__ . '/csvs/transaction.csv';
-        $transactionData = array_map('str_getcsv', file($transactionCsvPath));
-        $transactionHeader = array_shift($transactionData);
-
-        // Baca file transaction_detail.csv
         $transactionDetailCsvPath = __DIR__ . '/csvs/transaction_detail.csv';
-        $transactionDetailData = array_map('str_getcsv', file($transactionDetailCsvPath));
-        $transactionDetailHeader = array_shift($transactionDetailData);
 
-        // Kelompokkan detail berdasarkan code_kwintasi
-        $groupedDetails = [];
-        foreach ($transactionDetailData as $detailRow) {
-            $detail = array_combine($transactionDetailHeader, $detailRow);
-            $codeKwintasi = $detail['code_kwintasi'];
-
-            if (!isset($groupedDetails[$codeKwintasi])) {
-                $groupedDetails[$codeKwintasi] = [];
-            }
-            $groupedDetails[$codeKwintasi][] = $detail;
+        if (!file_exists($transactionCsvPath) || !file_exists($transactionDetailCsvPath)) {
+            $this->command->error('CSV files not found!');
+            return;
         }
 
-        // Proses setiap transaksi
-        foreach ($transactionData as $transactionRow) {
-            $row = array_combine($transactionHeader, $transactionRow);
+        $transactionData = $this->parseCSV($transactionCsvPath);
+        $transactionDetailData = $this->parseCSV($transactionDetailCsvPath);
 
-            // Skip jika transaksi sudah ada
+        // Group details by code_kwintasi for faster lookup
+        $groupedDetails = [];
+        foreach ($transactionDetailData as $detail) {
+            $groupedDetails[$detail['code_kwintasi']][] = $detail;
+        }
+
+        // Prepare batch data arrays
+        $transactionsBatch = [];
+        $detailsBatch = [];
+        $paymentsBatch = [];
+        $productsBatch = [];
+        $usersBatch = [];
+        $newProductsBatch = [];
+
+        $batchSize = 100;
+        $currentOrder = Transaction::max('order') ?? 0;
+
+        // Cache untuk mencegah duplikasi user
+        $processedUsers = [];
+
+        foreach ($transactionData as $index => $row) {
+            // Skip jika sudah ada
             if (Transaction::where('code', $row['code'])->exists()) {
                 continue;
             }
 
-            // Buat atau temukan user/patient
-            $name = strtolower(str_replace(' ', '', $row['patient_name']));
-            $username = $name;
-            $counter = 1;
+            // Process user dengan caching
+            $userId = $this->processUser($row, $company, $processedUsers, $usersBatch);
 
-            while (User::where('username', $username)->exists()) {
-                $username = $name . $counter;
-                $counter++;
-            }
-
-            $patient_email = $username . '@example.com';
-            $user = User::where('name', $row['patient_name'])->first();
-
-            if (!$user) {
-                $user = User::create([
-                    'name' => $row['patient_name'],
-                    'username' => $username,
-                    'email' => $patient_email,
-                    'password' => Hash::make('12345678'),
-                ]);
-            }
-
-            $patient = UserDetail::where('user_id', $user->id)->first();
-            $administrative_gender = 'Other';
-
-            if (!$patient) {
-                $patient = UserDetail::create([
-                    'user_id' => $user->id,
-                    'administrative_gender' => $administrative_gender,
-                ]);
-            }
-
-            RoleHelper::assignRoleToUserInCompany($user, 'Pasien', $company->id, 'PMR' . date('ymd') . str_pad(User::where('company_id', $company->id)->whereDate('created_at', date('Y-m-d'))->count() + 1, 5, '0', STR_PAD_LEFT));
-
-            $patient_company = UserCompanyRole::companyRole('Pasien', $company->id)->where('user_id', $user->id)->where('company_id', $company->id)->first();
-
-            // Hitung total harga dari detail transaksi
-            $codeKwintasi = $row['code'];
+            // Calculate totals
             $totalProductPrice = 0;
-            if (isset($groupedDetails[$codeKwintasi])) {
-                foreach ($groupedDetails[$codeKwintasi] as $detail) {
+            if (isset($groupedDetails[$row['code']])) {
+                foreach ($groupedDetails[$row['code']] as $detail) {
                     $totalProductPrice += (float)$detail['sub_total'];
                 }
             }
 
-            // Buat transaksi
-            $transaction = new Transaction([
+            $currentOrder++;
+
+            // Prepare transaction data
+            $transactionId = Str::uuid();
+            $transactionsBatch[] = [
+                'id' => $transactionId,
                 'code' => $row['code'],
                 'doctor_id' => null,
                 'doctor_name' => null,
                 'location_id' => null,
                 'location_name' => null,
                 'date' => $row['date'],
-                'patient_id' => $user->id,
+                'patient_id' => $userId,
                 'patient_name' => $row['patient_name'],
-                'patient_company_role_id' => $patient_company ? $patient_company->id : null,
+                'patient_company_role_id' => null,
                 'type_customer' => 'new',
                 'branch_id' => $branch->id,
                 'product_price' => $totalProductPrice,
@@ -138,118 +136,244 @@ class TransactionSeeder extends Seeder
                 'remaining_bill' => 0,
                 'pharmacy_id' => null,
                 'pharmacy_name' => null,
+                'cashier_id' => $adminUser->id,
+                'cashier_name' => $adminUser->name,
                 'company_id' => $company->id,
-                'created_by' => $adminUser->id, // admin user ID
+                'created_by' => $adminUser->id,
                 'status' => 'completed',
                 'type' => 'non-resep',
-                'order' => Transaction::max('order') ? Transaction::max('order') + 1 : 1,
+                'order' => $currentOrder,
                 'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                 'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-            ]);
+            ];
 
-            // Simpan tanpa trigger event creating
-            $transaction->saveQuietly();
-
-            // Buat payment methods
-            if ($row['cash'] > 0) {
-                $paymentMethodTunai = PaymentMethod::where('name', 'Tunai')->where('company_id', $company->id)->first();
-                if ($paymentMethodTunai) {
-                    $transactionPayment = new TransactionPayment([
-                        'transaction_id' => $transaction->id,
-                        'payment_method_id' => $paymentMethodTunai->id,
-                        'payment_amount' => $row['cash'],
-                        'company_id' => $company->id,
-                        'order' => TransactionPayment::max('order') ? TransactionPayment::max('order') + 1 : 1,
-                    ]);
-                    $transactionPayment->saveQuietly();
-                }
+            // Prepare payment data
+            if ($row['cash'] > 0 && isset($paymentMethods['Tunai'])) {
+                $paymentsBatch[] = [
+                    'id' => Str::uuid(),
+                    'transaction_id' => $transactionId,
+                    'payment_method_id' => $paymentMethods['Tunai'],
+                    'payment_amount' => $row['cash'],
+                    'company_id' => $company->id,
+                    'order' => count($paymentsBatch) + 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
             }
 
-            if ($row['debit'] > 0) {
-                $paymentMethodDebit = PaymentMethod::where('name', 'Kartu Debit')->where('company_id', $company->id)->first();
-                if ($paymentMethodDebit) {
-                    $transactionPayment = new TransactionPayment([
-                        'transaction_id' => $transaction->id,
-                        'payment_method_id' => $paymentMethodDebit->id,
-                        'payment_amount' => $row['debit'],
-                        'company_id' => $company->id,
-                        'order' => TransactionPayment::max('order') ? TransactionPayment::max('order') + 1 : 1,
-                    ]);
-                    $transactionPayment->saveQuietly();
-                }
+            if ($row['debit'] > 0 && isset($paymentMethods['Kartu Debit'])) {
+                $paymentsBatch[] = [
+                    'id' => Str::uuid(),
+                    'transaction_id' => $transactionId,
+                    'payment_method_id' => $paymentMethods['Kartu Debit'],
+                    'payment_amount' => $row['debit'],
+                    'company_id' => $company->id,
+                    'order' => count($paymentsBatch) + 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
             }
 
-            // Proses detail transaksi berdasarkan code_kwintasi
-            $codeKwintasi = $row['code'];
-            if (isset($groupedDetails[$codeKwintasi])) {
-                foreach ($groupedDetails[$codeKwintasi] as $detail) {
-                    $product = Product::where('name', $detail['keterangan'])->first();
-                    $hpp_average = 0;
-                    $sub_total_price_hpp = 0;
+            // Process transaction details
+            if (isset($groupedDetails[$row['code']])) {
+                foreach ($groupedDetails[$row['code']] as $detail) {
+                    $productId = $this->getOrCreateProduct($detail, $existingProducts, $newProductsBatch, $company, $productType, $productUnit);
 
-                    if ($product) {
-                        $productPrice = ProductPrice::where('product_id', $product->id)
-                            ->where('company_id', $company->id)
-                            ->first();
-                        $hpp_average = $productPrice ? $productPrice->hpp_average : 0;
-                        $sub_total_price_hpp = $hpp_average * $detail['Qty'];
-                    } else {
-                        // Buat produk baru jika tidak ditemukan
-                        $productType = ProductType::where('name', 'Jasa')->first();
-                        $productUnit = Unit::where('name', 'Pcs')->first();
-
-                        $product = Product::create([
-                            'name' => $detail['keterangan'],
-                            'company_id' => $company->id,
-                            'numerator_value' => 0,
-                            'medicine_dosage' => 0,
-                            'product_type_id' => $productType ? $productType->id : null,
-                            'unit_id' => $productUnit ? $productUnit->id : null,
-                            'normal' => 0,
-                        ]);
-
-                        $hpp_average = 0;
-                        $sub_total_price_hpp = 0;
-                    }
-
-                    // Buat TransactionDetail (hanya sekali per detail)
-                    $transactionDetail = new TransactionDetail([
-                        'transaction_id' => $transaction->id,
-                        'product_id' => $product->id,
+                    $detailId = Str::uuid();
+                    $detailsBatch[] = [
+                        'id' => $detailId,
+                        'transaction_id' => $transactionId,
+                        'product_id' => $productId,
                         'name' => $detail['keterangan'],
                         'quantity' => $detail['Qty'],
                         'price' => $detail['price'],
                         'sub_total_price' => $detail['sub_total'],
-                        'price_hpp' => $hpp_average,
-                        'sub_total_price_hpp' => $sub_total_price_hpp,
+                        'price_hpp' => 0,
+                        'sub_total_price_hpp' => 0,
                         'type_transaction' => 'medicine',
                         'company_id' => $company->id,
-                        'order' => TransactionDetail::max('order') ? TransactionDetail::max('order') + 1 : 1,
+                        'order' => count($detailsBatch) + 1,
                         'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                         'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                    ]);
-                    $transactionDetail->saveQuietly();
+                    ];
 
-                    // Buat TransactionProduct
-                    TransactionProduct::create([
-                        'transaction_id' => $transaction->id,
-                        'transaction_detail_id' => $transactionDetail->id,
-                        'product_id' => $product->id,
+                    $productsBatch[] = [
+                        'id' => Str::uuid(),
+                        'transaction_id' => $transactionId,
+                        'transaction_detail_id' => $detailId,
+                        'product_id' => $productId,
                         'product_name' => $detail['keterangan'],
                         'quantity' => $detail['Qty'],
                         'price' => $detail['price'],
                         'total' => $detail['sub_total'],
-                        'hpp_average' => $hpp_average,
-                        'hpp_total' => $sub_total_price_hpp,
-                        'profit' => ($detail['price'] - $hpp_average) * $detail['Qty'],
-                        'margin' => $detail['price'] > 0 ? (($detail['price'] - $hpp_average) / $detail['price'] * 100) : 0,
+                        'hpp_average' => 0,
+                        'hpp_total' => 0,
+                        'profit' => $detail['price'] * $detail['Qty'],
+                        'margin' => 100,
                         'company_id' => $company->id,
-                        'order' => TransactionProduct::max('order') ? TransactionProduct::max('order') + 1 : 1,
+                        'order' => count($productsBatch) + 1,
                         'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                         'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                    ]);
+                    ];
                 }
             }
+
+            // Insert in batches untuk performance
+            if (count($transactionsBatch) >= $batchSize) {
+                $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch);
+                $transactionsBatch = $detailsBatch = $paymentsBatch = $productsBatch = $newProductsBatch = [];
+            }
+        }
+
+        // Insert remaining data
+        if (!empty($transactionsBatch)) {
+            $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch);
+        }
+
+        // Re-enable foreign key constraints
+        DB::statement('SET session_replication_role = DEFAULT');
+
+
+        $this->command->info('Transaction seeding completed successfully!');
+    }
+
+    /**
+     * Parse CSV file efficiently
+     */
+    private function parseCSV($filePath)
+    {
+        $data = array_map('str_getcsv', file($filePath));
+        $header = array_shift($data);
+
+        $result = [];
+        foreach ($data as $row) {
+            $result[] = array_combine($header, $row);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Process user with caching to avoid duplicates
+     */
+    private function processUser($row, $company, &$processedUsers, &$usersBatch)
+    {
+        $patientName = $row['patient_name'];
+
+        // Check cache first
+        if (isset($processedUsers[$patientName])) {
+            return $processedUsers[$patientName];
+        }
+
+        // Check if user already exists in database
+        $existingUser = User::where('name', $patientName)->first();
+        if ($existingUser) {
+            $processedUsers[$patientName] = $existingUser->id;
+            return $existingUser->id;
+        }
+
+        // Create new user
+        $name = strtolower(str_replace(' ', '', $patientName));
+        $username = $name . uniqid();
+        $userId = Str::uuid();
+
+        $userData = [
+            'id' => $userId,
+            'name' => $patientName,
+            'username' => $username,
+            'email' => $username . '@example.com',
+            'password' => Hash::make('12345678'),
+            'company_id' => $company->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'user_type_id' => UserType::where('name', 'Umum')->first()->id,
+        ];
+
+        // Insert immediately for single user to get ID
+        User::create($userData);
+
+        $processedUsers[$patientName] = $userId;
+        return $userId;
+    }
+
+    /**
+     * Get or create product with caching
+     */
+    private function getOrCreateProduct($detail, &$existingProducts, &$newProductsBatch, $company, $productType, $productUnit)
+    {
+        $productName = $detail['keterangan'];
+
+        // Check existing products cache
+        if (isset($existingProducts[$productName])) {
+            return $existingProducts[$productName];
+        }
+
+        // Check if product is in new products batch
+        foreach ($newProductsBatch as $newProduct) {
+            if ($newProduct['name'] === $productName) {
+                return $newProduct['id'];
+            }
+        }
+
+        // Create new product
+        $productId = Str::uuid();
+        $newProductsBatch[] = [
+            'id' => $productId,
+            'name' => $productName,
+            'company_id' => $company->id,
+            'numerator_value' => 0,
+            'medicine_dosage' => 0,
+            'product_type_id' => $productType ? $productType->id : null,
+            'unit_id' => $productUnit ? $productUnit->id : null,
+            'normal' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        $existingProducts[$productName] = $productId;
+        return $productId;
+    }
+
+    /**
+     * Insert data in batches for better performance
+     */
+    private function insertBatches($transactions, $details, $payments, $products, $newProducts)
+    {
+        DB::beginTransaction();
+
+        try {
+            // Insert new products first
+            if (!empty($newProducts)) {
+                DB::table('products')->insert($newProducts);
+            }
+
+            // Insert transactions
+            if (!empty($transactions)) {
+                DB::table('transactions')->insert($transactions);
+            }
+
+            // Insert transaction details
+            if (!empty($details)) {
+                DB::table('transaction_details')->insert($details);
+            }
+
+            // Insert payments
+            if (!empty($payments)) {
+                DB::table('transaction_payments')->insert($payments);
+            }
+
+            // Insert transaction products
+            if (!empty($products)) {
+                DB::table('transaction_products')->insert($products);
+            }
+
+            DB::commit();
+
+            $this->command->info('Inserted batch: ' . count($transactions) . ' transactions');
+        } catch (\Exception $e) {
+            DB::rollback();
+            $this->command->error('Batch insert failed: ' . $e->getMessage());
+            throw $e;
         }
     }
 }

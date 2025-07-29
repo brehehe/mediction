@@ -1,12 +1,12 @@
 <?php
 
+use App\Models\Notification\Notification;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', 'settings/profile');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
@@ -180,6 +180,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/user', 'User\AdminMasterUserIndex')->name('user.master.user');
         Route::get('/doctor', 'Doctor\AdminMasterDoctorIndex')->name('user.master.doctor');
         Route::get('/patient', 'Patient\AdminMasterPatientIndex')->name('user.master.patient');
+        Route::get('/user-type/user-type', 'UserType\AdminMasterUserTypeIndex')->name('user.master.user-type');
+        Route::get('/user-type/incentive', 'UserType\Incentive\AdminMasterUserTypeIncentiveIndex')->name('user.master.user-type.incentive');
         Route::get('/poly', 'Poly\AdminMasterPolyIndex')->name('user.master.poly');
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
@@ -191,12 +193,6 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/discount', 'Discount\AdminMasterDiscountIndex')->name('user.master.discount');
         Route::get('/company', 'Company\AdminMasterCompanyIndex')->name('user.master.company');
         Route::get('/company/detail', 'Company\Detail\AdminMasterCompanyDetailIndex')->name('user.master.company.detail');
-        Route::get('/promotion', 'Promotion\AdminMasterPromotionIndex')->name('promotions.index');
-        Route::get('/promotion/detail', 'Promotion\Detail\AdminMasterPromotionDetailIndex')->name('promotions.detail');
-        Route::get('/promotion/create', 'Promotion\Create\AdminMasterPromotionCreateIndex')->name('promotions.create');
-        Route::get('/promotion/edit/{id}', 'Promotion\Edit\AdminMasterPromotionEditIndex')->name('promotions.edit');
-        Route::get('/promotion/analytics', 'Promotion\Analytics\AdminMasterPromotionAnalyticsIndex')->name('promotions.analytics');
-        Route::get('/promotion/usage', 'Promotion\Usage\AdminMasterPromotionUsageIndex')->name('promotions.usage');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
     });
 
@@ -204,31 +200,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     Route::group(['namespace' => 'Promotion', 'prefix' => 'promotion'], function () {
         // Dashboard & Analytics
         Route::get('/dashboard', 'Dashboard\AdminPromotionDashboardIndex')->name('user.promotion.dashboard');
-        // Route::get('/analytics', 'Analytics\AdminPromotionAnalyticsIndex')->name('user.promotion.analytics');
-        // Route::get('/analytics/export', 'Analytics\AdminPromotionAnalyticsExport')->name('user.promotion.analytics.export');
 
         // Promotion CRUD
-        Route::get('/', 'Index\AdminPromotionIndex')->name('user.promotion.index');
+        Route::get('/', 'AdminPromotionIndex')->name('admin.promotion.index');
         Route::get('/create', 'Create\AdminPromotionCreateIndex')->name('user.promotion.create');
-        // Route::get('/edit/{id}', 'Edit\AdminPromotionEditIndex')->name('user.promotion.edit');
-        // Route::get('/show/{id}', 'Show\AdminPromotionShowIndex')->name('user.promotion.show');
-        // Route::get('/duplicate/{id}', 'Duplicate\AdminPromotionDuplicateIndex')->name('user.promotion.duplicate');
-
-        // // Promotion Usage & History
-        // Route::get('/usage', 'Usage\AdminPromotionUsageIndex')->name('user.promotion.usage');
-        // Route::get('/usage/detail/{id}', 'Usage\Detail\AdminPromotionUsageDetailIndex')->name('user.promotion.usage.detail');
-        // Route::get('/usage/export', 'Usage\Export\AdminPromotionUsageExportIndex')->name('user.promotion.usage.export');
-
-        // // Promotion Reports
-        // Route::get('/reports', 'Reports\AdminPromotionReportsIndex')->name('user.promotion.reports');
-        // Route::get('/reports/summary', 'Reports\Summary\AdminPromotionReportsSummaryIndex')->name('user.promotion.reports.summary');
-        // Route::get('/reports/performance', 'Reports\Performance\AdminPromotionReportsPerformanceIndex')->name('user.promotion.reports.performance');
-        // Route::get('/reports/customer', 'Reports\Customer\AdminPromotionReportsCustomerIndex')->name('user.promotion.reports.customer');
-
-        // // Settings & Configuration
-        // Route::get('/settings', 'Settings\AdminPromotionSettingsIndex')->name('user.promotion.settings');
-        // Route::get('/templates', 'Templates\AdminPromotionTemplatesIndex')->name('user.promotion.templates');
-        // Route::get('/templates/create', 'Templates\Create\AdminPromotionTemplatesCreateIndex')->name('user.promotion.templates.create');
+        Route::get('/edit/{id}', 'Create\AdminPromotionCreateIndex')->name('user.promotion.edit');
     });
 });
 
@@ -262,25 +238,16 @@ Route::prefix('antrian')->group(function () {
     Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
 });
 
-Route::middleware('auth')->get('/notifications/unread', function () {
+Route::middleware('auth')->get('/notifications', function () {
     $user = auth()->user();
 
-    $notifications = Notification::query()
-        ->where(function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->orWhereJsonContains('users', $user->id);
-        })
-        ->where('is_read', false)
-        ->orderByDesc('created_at')
+    $notifications = Notification::where('user_id', $user->id)
+        ->latest()
         ->take(10)
-        ->get()
-        ->map(function ($notif) {
-            return [
-                'title' => $notif->name,
-                'time' => $notif->created_at->diffForHumans(),
-                'url' => $notif->url,
-            ];
-        });
+        ->get(['id', 'name', 'description', 'is_read']);
 
-    return response()->json($notifications);
+    return response()->json([
+        'notifications' => $notifications,
+        'unread_count' => $notifications->where('is_read', false)->count(),
+    ]);
 });

@@ -14,8 +14,10 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserIncentive;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use App\Observers\Transaction\TransactionDetailObserver;
 use App\Observers\Transaction\TransactionRecipeObserver;
+use App\Observers\TransactionObserver;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -56,6 +58,11 @@ class Transaction extends Model
     public function transactionRecipes()
     {
         return $this->hasMany(TransactionRecipe::class);
+    }
+
+    public function transactionDetailPackages()
+    {
+        return $this->hasMany(TransactionDetailPackage::class);
     }
 
     public function transactionPayments()
@@ -131,6 +138,7 @@ class Transaction extends Model
             $modelCreate->date = $modelCreate->date ?? now();
             $modelCreate->created_by = auth()->user()->id;
             $modelCreate->date = $modelCreate->date ?? date('Y-m-d');
+            $modelCreate->user_type_id = $modelCreate->patient_id ? $modelCreate->patient_id->user_type_id : UserType::where('name', 'Umum')->first()->id; // Default to 'member' if not set
         });
 
         static::saved(function ($modelUpdate) {

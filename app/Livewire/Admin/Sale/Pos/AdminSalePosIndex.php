@@ -19,28 +19,32 @@ use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
+use App\Services\Promotion\PromotionQuantityService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Illuminate\Support\Str;
+use Livewire\WithPagination;
 
 class AdminSalePosIndex extends Component
 {
     use WithPagination;
     protected $queryString = [
-        // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
     public $search, $perPage = 5, $status, $date, $type_transaction, $patient_company_role_transaction_id;
     public $type;
-    public $type_customer, $patient_id, $patient_company_role_id,$patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
+    public $type_customer, $patient_id, $patient_company_role_id, $patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
     public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
 
-    public function mount() {
+    public function mount()
+    {
+        app(PromotionQuantityService::class)->recalculateAllDiscounts();
+
         $cashBank = Cash::where('company_id', Auth::user()->company_id)
             ->where('user_id', Auth::user()->id)
             ->where('is_active', true);
@@ -54,10 +58,10 @@ class AdminSalePosIndex extends Component
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = MasterPatientAdministrativeGender::select('code','display')->get()->toArray();
-        $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id', 'name', 'type', 'specialization')->get()->toArray();
         Session::forget('transaction_id');
-        $this->date = Carbon::now()->format('Y-m-d');
+        // $this->date = Carbon::now()->format('Y-m-d'); // Comment out default date filter
 
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
@@ -66,7 +70,8 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function submitCashBank() {
+    public function submitCashBank()
+    {
         $this->validate([
             'amount' => 'required',
             'description' => 'required',
@@ -82,8 +87,8 @@ class AdminSalePosIndex extends Component
                     'is_active' => true,
                 ],
                 [
-                    'amount' => intval(Str::replace('.','', $this->amount)),
-                    'amount_real' => intval(Str::replace('.','', $this->amount)),
+                    'amount' => intval(Str::replace('.', '', $this->amount)),
+                    'amount_real' => intval(Str::replace('.', '', $this->amount)),
                     'description' => $this->description,
                     'start_date' => Carbon::now(),
                     'end_date' => null,
@@ -101,7 +106,7 @@ class AdminSalePosIndex extends Component
             return redirect()->route('user.sale.pos');
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal membuat Cashbank: '.$e->getMessage(), [
+            Log::error('Gagal membuat Cashbank: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -109,22 +114,26 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function hydrate() {
+    public function hydrate()
+    {
         $this->resetPage();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->type = 'non-resep';
 
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function changeType($type) {
+    public function changeType($type)
+    {
         $this->type = $type;
-        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital');
+        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender', 'type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital');
     }
 
-    public function updatedTypeCustomer() {
+    public function updatedTypeCustomer()
+    {
         $type = $this->type_customer;
         if ($type == 'umum') {
             $this->patient_name = 'Umum';
@@ -138,7 +147,8 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function updatedPatientCompanyRoleId() {
+    public function updatedPatientCompanyRoleId()
+    {
         $patientCompany = UserCompanyRole::find($this->patient_company_role_id);
         if ($patientCompany) {
             $this->patient_id = $patientCompany->user->id;
@@ -155,24 +165,28 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function updatedTypeDoctor() {
+    public function updatedTypeDoctor()
+    {
         $this->reset(['doctor_id', 'name_doctor', 'specialization', 'hospital']);
     }
 
-    public function updatedDoctorId() {
+    public function updatedDoctorId()
+    {
         $doctor = Doctor::find($this->doctor_id);
         $this->name_doctor = $doctor ? $doctor->name : null;
         $this->specialization = $doctor ? $doctor->specialization : null;
         $this->hospital = $doctor ? $doctor->hospital : null;
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
-        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital']);
+        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender', 'type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function saveTransaction() {
+    public function saveTransaction()
+    {
         $this->validate([
             'type_customer' => 'required',
             'patient_company_role_id' => $this->type_customer == 'member' ? 'required' : 'nullable',
@@ -180,7 +194,7 @@ class AdminSalePosIndex extends Component
             'patient_address' => $this->type_customer == 'umum' ? 'nullable' : 'required',
             'patient_phone' => $this->type_customer == 'umum' ? 'nullable' : 'required',
             'number_recipe' => $this->type == 'resep' ? 'required' : 'nullable',
-            'doctor_id'=> $this->type == 'resep' ? ($this->type_doctor == 'old' ? 'required' : 'nullable') : 'nullable',
+            'doctor_id' => $this->type == 'resep' ? ($this->type_doctor == 'old' ? 'required' : 'nullable') : 'nullable',
             'name_doctor' => $this->type == 'resep' ? 'required' : 'nullable',
         ]);
 
@@ -193,6 +207,7 @@ class AdminSalePosIndex extends Component
                 'patient_name' => $this->patient_name,
                 'type' => $this->type,
                 'catatan' => $this->catatan,
+                'status' => 'draft',
             ]);
 
             if ($this->type_customer == 'new') {
@@ -232,7 +247,6 @@ class AdminSalePosIndex extends Component
                 RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR' . date('ymd') . str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
 
                 $patient_company = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)->where('user_id', $user->id)->where('company_id', Auth::user()->company_id)->first();
-
             } else {
                 $patient_company = UserCompanyRole::find($this->patient_company_role_id);
                 $user = User::find($this->patient_id);
@@ -263,12 +277,12 @@ class AdminSalePosIndex extends Component
 
             Session::put('transaction_id', $transaction->id);
 
-            $location = Location::where('name','Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
+            $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
 
             $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $location->id)
-                    ->whereDate('date', Carbon::now())
-                    ->count() + 1;
+                ->whereDate('date', Carbon::now())
+                ->count() + 1;
 
             $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
 
@@ -289,12 +303,15 @@ class AdminSalePosIndex extends Component
 
             $this->closeModal();
 
-            // return redirect()->route('user.sale.pos.detail');
-
+            if ($transaction->type == 'resep') {
+                return redirect()->route('user.sale.pos.recipe');
+            } else {
+                return redirect()->route('user.sale.pos.detail');
+            }
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            Log::error('Gagal membuat transaksi: '.$e->getMessage(), [
+            Log::error('Gagal membuat transaksi: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -303,7 +320,8 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function openDetail($id) {
+    public function openDetail($id)
+    {
         Session::put('transaction_id', $id);
         $transaction = Transaction::find($id);
 
@@ -314,11 +332,13 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function confirmDelete($id) {
-        return AlertHelper::confirmDelete('delete','Apakah Anda yakin ingin menghapus transaksi ini?',$id);
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
     }
 
-    public function delete($data) {
+    public function delete($data)
+    {
         try {
             DB::beginTransaction();
 
@@ -333,7 +353,7 @@ class AdminSalePosIndex extends Component
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menghapus transaksi: '.$e->getMessage(), [
+            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -393,10 +413,9 @@ class AdminSalePosIndex extends Component
             ]);
 
             return redirect()->route('user.sale.pos');
-
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menutup kasir: '.$e->getMessage(), [
+            Log::error('Gagal menutup kasir: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -409,24 +428,26 @@ class AdminSalePosIndex extends Component
         // dd($this->search, $this->status, $this->date, $this->type_transaction, $this->patient_company_role_transaction_id);
 
         $transactions = Transaction::query()
-            ->whereIn('status',['draft', 'process','take_medicine','completed', 'canceled'])
+            ->select('id', 'code', 'created_at', 'status', 'type', 'patient_name', 'patient_company_role_id', 'location_name', 'doctor_name', 'grand_total_price')
+            ->whereIn('status', ['draft', 'process', 'take_medicine', 'completed', 'canceled'])
             ->where('company_id', Auth::user()->company_id)
             ->when($this->search, fn($q) => $q->where('code', 'ilike', '%' . $this->search . '%'))
             ->when($this->status, fn($q) => $q->where('status', $this->status))
             ->when($this->date, fn($q) => $q->whereDate('created_at', Carbon::parse($this->date)))
             ->when($this->type_transaction, fn($q) => $q->where('type', $this->type_transaction))
-            ->when($this->patient_company_role_transaction_id, fn($q) =>
+            ->when(
+                $this->patient_company_role_transaction_id,
+                fn($q) =>
                 $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
             );
 
-        \Log::info('Query SQL: ' . $transactions->toSql());
-        \Log::info('Total items: ' . $transactions->count());
+        // \Log::info('Query SQL: ' . $transactions->toSql());
+        // \Log::info('Total items: ' . $transactions->count());
 
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
             'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
         ])
-        ->extends('layout.pos.app')
-        ->section('content');
+            ->extends('layout.pos.app')
+            ->section('content');
     }
-
 }

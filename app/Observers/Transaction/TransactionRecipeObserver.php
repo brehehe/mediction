@@ -2,89 +2,95 @@
 
 namespace App\Observers\Transaction;
 
-use App\Helpers\AlertHelper;
-use App\Models\Branch\Branch;
+use App\Models\Product\Product;
 use App\Models\Product\ProductStock;
 use App\Models\Transaction\TransactionRecipe;
-use App\Services\Product\syncQuantityLockService;
+use App\Services\Product\SyncQuantityLockService;
+use Illuminate\Validation\ValidationException;
+use App\Helpers\StockHelper;
+use App\Observers\TransactionObserver;
 
 class TransactionRecipeObserver
 {
-    /**
-     * Handle the TransactionRecipe "created" event.
-     */
-    public function created(TransactionRecipe $transactionRecipe): void
-    {
-        //
-    }
-
-    /**
-     * Handle the TransactionRecipe "updated" event.
-     */
-    public function updated(TransactionRecipe $transactionRecipe): void
-    {
-        //
-    }
-
-    /**
-     * Handle the TransactionRecipe "restored" event.
-     */
-    public function restored(TransactionRecipe $transactionRecipe): void
-    {
-        //
-    }
-
-    /**
-     * Handle the TransactionRecipe "force deleted" event.
-     */
-    public function forceDeleted(TransactionRecipe $transactionRecipe): void
-    {
-        //
-    }
+    private $validStatuses = [
+        'draft_consultation',
+        'call_consultation',
+        'confirmation_call',
+        'consultation',
+        'pharmacy',
+        'call_pharmacy',
+        'sale_pharmacy',
+        'draft',
+        'process',
+        'take_medicine',
+    ];
 
     public function saving(TransactionRecipe $detail)
     {
+        if (!$detail->product_id || !$detail->transaction || !$detail->transaction->branch_id) {
+            return;
+        }
+
+        $product = Product::find($detail->product_id);
+        if (!$product || $product->is_non_stock) return;
+
         $stock = ProductStock::where('product_id', $detail->product_id)
+            ->where('branch_id', $detail->transaction->branch_id)
+            ->where('company_id', $detail->transaction->company_id)
             ->lockForUpdate()
             ->first();
 
         if (!$stock) {
-            // return AlertHelper::error('Gagal', 'Stok tidak ditemukan.');
-            // returnthrow new \Exception('Stok tidak ditemukan.');
-            return;
+            throw ValidationException::withMessages([
+                'quantity' => ['Stok produk tidak ditemukan.'],
+            ]);
         }
 
-        // Hitung total yang sudah lock (kecuali current detail)
-        $lockedQty = $this->getCurrentLockedQty($detail) - ($detail->exists ? $detail->getOriginal('quantity') : 0);
+        $lockedQty = $this->getCurrentLockedQty($detail);
+
+        if ($detail->exists) {
+            $lockedQty -= $detail->getOriginal('quantity') ?? 0;
+        }
 
         $availableQty = $stock->quantity - $lockedQty;
 
+        // 🟡 Opsi: Auto-adjust jika quantity melebihi stok
         if ($availableQty < $detail->quantity) {
-            return AlertHelper::error('Gagal', "Stok tidak mencukupi. Sisa hanya $availableQty");
-            // throw new \Exception("Stok tidak mencukupi. Sisa hanya $availableQty");
+            $detail->quantity = max(0, $availableQty); // Jika tidak cukup, atur sesuai yang tersedia
         }
     }
 
-    /**
-     * Setelah disimpan
-     */
     public function saved(TransactionRecipe $detail)
     {
-        // Panggil service untuk update quantity_lock dan quantity_real
-        app(SyncQuantityLockService::class)->syncQuantityLock($detail->product_id, $detail->transaction->branch_id);
+        if ($detail->product_id && $detail->transaction) {
+            StockHelper::syncTransactionStock($detail->transaction);
+        }
+        $this->syncIfStockable($detail);
     }
 
-    /**
-     * Setelah dihapus
-     */
     public function deleted(TransactionRecipe $detail)
     {
-        app(SyncQuantityLockService::class)->syncQuantityLock($detail->product_id, $detail->transaction->branch_id);
+        if ($detail->product_id && $detail->transaction) {
+            StockHelper::syncTransactionStock($detail->transaction);
+        }
+        $this->syncIfStockable($detail);
     }
 
-    private function getCurrentLockedQty(TransactionRecipe $detail)
+    private function syncIfStockable(TransactionRecipe $detail): void
+    {
+        if (!$detail->product_id || !$detail->transaction || !$detail->transaction->branch_id) return;
+
+        $product = Product::find($detail->product_id);
+        if ($product && !$product->is_non_stock) {
+            app(SyncQuantityLockService::class)
+                ->syncQuantityLock($detail->product_id, $detail->transaction->branch_id);
+        }
+    }
+
+    private function getCurrentLockedQty(TransactionRecipe $detail): int
     {
         $validStatuses = [
+            'waiting_consultation',
             'draft_consultation',
             'call_consultation',
             'confirmation_call',
@@ -99,8 +105,30 @@ class TransactionRecipeObserver
 
         return TransactionRecipe::whereHas('transaction', function ($query) use ($validStatuses, $detail) {
             $query->whereIn('status', $validStatuses);
+            $query->where('id', '!=', $detail->transaction_id); // Hindari double counting
         })
             ->where('product_id', $detail->product_id)
             ->sum('quantity');
+    }
+
+    public function updating(TransactionRecipe $detail)
+    {
+        $oldQty = $detail->getOriginal('quantity');
+        $oldPrice = $detail->getOriginal('price');
+
+        if ($detail->isDirty('quantity') || $detail->isDirty('price')) {
+            $detail->sub_total_price = $detail->quantity * $detail->price;
+        }
+    }
+
+    public function updated(TransactionRecipe $detail)
+    {
+        $transaction = $detail->transaction;
+
+        if ($transaction && $transaction->status && in_array($transaction->status, $this->validStatuses)) {
+            if ($detail->product && !$detail->product->is_non_stock) {
+                StockHelper::syncStockFromTransaction($transaction);
+            }
+        }
     }
 }

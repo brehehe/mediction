@@ -211,6 +211,16 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="user_type_id" class="block text-sm font-medium text-gray-700">Tipe Pasien <span
+                            class="text-red-600">*</span></label>
+                    <select class="mt-1 form-control" wire:model='user_type_id'>
+                        <option value="">Pilih Tipe Pasien</option>
+                        @foreach ($user_types as $key_user_type => $user_type)
+                            <option value="{{ $key_user_type }}">{{ $user_type }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="mb-4">
                     <label for="blood_group" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
                     <select class="mt-1 form-control" wire:model='blood_group'>

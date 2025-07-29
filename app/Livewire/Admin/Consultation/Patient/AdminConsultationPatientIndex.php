@@ -21,6 +21,7 @@ use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -51,6 +52,7 @@ class AdminConsultationPatientIndex extends Component
     // User
     public $data_id;
     public $name;
+    public $user_type_id;
     public $username;
     public $email;
     public $phone;
@@ -90,6 +92,7 @@ class AdminConsultationPatientIndex extends Component
     public $cities = [];
     public $districts = [];
     public $subDistricts = [];
+    public $user_types = [];
 
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -111,6 +114,10 @@ class AdminConsultationPatientIndex extends Component
         $this->doctors = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
         $this->date = now()->format('Y-m-d');
+        $this->user_types = UserType::where('company_id', Auth::user()->company_id)
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
 
         $this->provinces = [];
         $this->provinces = $this->getProvinceTrait();
@@ -181,6 +188,7 @@ class AdminConsultationPatientIndex extends Component
             'user_detail',
             'rt_code',
             'rw_code',
+            'user_type_id',
             'postal_code',
         ]);
         $this->resetValidation();
@@ -269,6 +277,7 @@ class AdminConsultationPatientIndex extends Component
         $this->name = $user->name;
         $this->user_id = $user->user_id;
         $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
+        $this->user_type_id = $user->user_type_id;
         // $this->username = $user->username;
         $this->email = $user->email;
         $this->phone = trim($user->phone);
@@ -348,6 +357,7 @@ class AdminConsultationPatientIndex extends Component
             'location_id' => 'required|exists:locations,id',
             'doctor_id' => 'required|exists:users,id',
             'control_doctor_id' => 'required|exists:control_doctors,id',
+            'user_type_id' => 'required|exists:user_types,id',
         ];
     }
 
@@ -379,6 +389,7 @@ class AdminConsultationPatientIndex extends Component
             'control_doctor_id.required' => 'Control doctor wajib dipilih',
             'rt_code' => 'RT wajib diisi',
             'rw_code' => 'RW wajib diisi',
+            'user_type_id.required' => 'Tipe pasien wajib dipilih',
         ];
     }
 
@@ -591,6 +602,7 @@ class AdminConsultationPatientIndex extends Component
             'email' => $this->email,
             'phone' => $this->phone,
             'company_id' => $companyId,
+            'user_type_id' => $this->user_type_id,
             'type_user' => 'patient',
             'updated_at' => now()
         ]);
@@ -617,6 +629,7 @@ class AdminConsultationPatientIndex extends Component
             'email' => $this->email,
             'password' => Hash::make('12345678'), // Default password
             'phone' => $this->phone,
+            'user_type_id' => $this->user_type_id,
             'company_id' => $companyId,
             'type_user' => 'patient',
             'profile' => null,
