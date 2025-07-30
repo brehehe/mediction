@@ -8,7 +8,7 @@
 
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
-            <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo.png') }}"
+            <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
                 alt="Logo Mediction" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>

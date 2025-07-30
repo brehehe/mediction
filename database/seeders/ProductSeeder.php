@@ -43,11 +43,8 @@ class ProductSeeder extends Seeder
         // Initialize cache
         $this->initializeCache();
 
-<<<<<<< HEAD
-=======
         // Disable foreign key constraints for PostgreSQL
 
->>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
         // Parse CSV file
         $productCsvPath = __DIR__ . '/csvs/product.csv';
         if (!file_exists($productCsvPath)) {
@@ -66,11 +63,8 @@ class ProductSeeder extends Seeder
             $this->processBatch($batch, $batchIndex + 1, count($batches));
         }
 
-<<<<<<< HEAD
-=======
         // Re-enable foreign key constraints
 
->>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
         $this->command->info('Product seeding completed successfully!');
     }
 

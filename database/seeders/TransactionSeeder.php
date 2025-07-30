@@ -229,9 +229,6 @@ class TransactionSeeder extends Seeder
             $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch);
         }
 
-        // Re-enable foreign key constraints
-        DB::statement('SET session_replication_role = DEFAULT');
-
         $this->command->info('Transaction seeding completed successfully!');
     }
 
@@ -322,11 +319,8 @@ class TransactionSeeder extends Seeder
             'numerator_value' => 0,
             'medicine_dosage' => 0,
             'product_type_id' => $productType ? $productType->id : null,
-<<<<<<< HEAD
-            'is_non_stock' => 1,
-=======
->>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
             'unit_id' => $productUnit ? $productUnit->id : null,
+            'is_non_stock' => 1,
             'normal' => 0,
             'created_at' => now(),
             'updated_at' => now(),
