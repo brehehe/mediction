@@ -34,18 +34,18 @@
                         Konsultasi
                     </div>
                 </div>
-
-                <div>
-                    <a href="/user/consultation/patient"
-                        class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                        <div class="flex items-center gap-3">
-                            <i
-                                class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/consultation/patient*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                            <span class="sidebar-text">Pasien</span>
-                        </div>
-                    </a>
-                </div>
-
+                @if (auth()->user()->hasCompanyRole(['Super Admin', 'Resepsionis', 'Kasir'], Auth::user()->company_id))
+                    <div>
+                        <a href="/user/consultation/patient"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/consultation/patient*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Pasien</span>
+                            </div>
+                        </a>
+                    </div>
+                @endif
                 <div>
                     <a href="/user/consultation/queue"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/queue*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
