@@ -24904,6 +24904,27 @@ namespace App\Livewire\Auth\Register {
             }
     }
 
+namespace App\Livewire\User\Home {
+    /**
+     * 
+     *
+     */
+    class UserHomeIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\User\Home\UserHomeIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Dashboard {
     /**
      * 
@@ -24967,27 +24988,6 @@ namespace App\Livewire\Admin\Registration\Appointments {
             }
     }
 
-namespace App\Livewire\Admin\Registration\Queue {
-    /**
-     * 
-     *
-     */
-    class AdminRegistrationQueueIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Registration\Queue\AdminRegistrationQueueIndex::modal($name);
-        }
-
-            }
-    }
-
 namespace App\Livewire\Admin\Consultation\Patient {
     /**
      * 
@@ -25025,6 +25025,27 @@ namespace App\Livewire\Admin\Consultation\Patient\Detail {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Consultation\Patient\Detail\AdminConsultationPatientDetailIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\Queue {
+    /**
+     * 
+     *
+     */
+    class AdminConsultationQueueIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Consultation\Queue\AdminConsultationQueueIndex::modal($name);
         }
 
             }
@@ -27082,6 +27103,48 @@ namespace App\Livewire\Admin\Master\Patient {
             }
     }
 
+namespace App\Livewire\Admin\Master\UserType {
+    /**
+     * 
+     *
+     */
+    class AdminMasterUserTypeIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\UserType\AdminMasterUserTypeIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Master\UserType\Incentive {
+    /**
+     * 
+     *
+     */
+    class AdminMasterUserTypeIncentiveIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\UserType\Incentive\AdminMasterUserTypeIncentiveIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Master\Poly {
     /**
      * 
@@ -27271,27 +27334,6 @@ namespace App\Livewire\Admin\Master\Discount {
             }
     }
 
-namespace App\Livewire\Admin\Master\Promotion {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\AdminMasterPromotionIndex::modal($name);
-        }
-
-            }
-    }
-
 namespace App\Livewire\Admin\Master\Company {
     /**
      * 
@@ -27334,6 +27376,27 @@ namespace App\Livewire\Admin\Master\Company\Detail {
             }
     }
 
+namespace App\Livewire\Admin\Master\Promotion {
+    /**
+     * 
+     *
+     */
+    class AdminMasterPromotionIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\Promotion\AdminMasterPromotionIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Master\Promotion\Detail {
     /**
      * 
@@ -27355,6 +27418,90 @@ namespace App\Livewire\Admin\Master\Promotion\Detail {
             }
     }
 
+namespace App\Livewire\Admin\Master\Promotion\Create {
+    /**
+     * 
+     *
+     */
+    class AdminMasterPromotionCreateIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\Promotion\Create\AdminMasterPromotionCreateIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Promotion\Edit {
+    /**
+     * 
+     *
+     */
+    class AdminMasterPromotionEditIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\Promotion\Edit\AdminMasterPromotionEditIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Promotion\Analytics {
+    /**
+     * 
+     *
+     */
+    class AdminMasterPromotionAnalyticsIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\Promotion\Analytics\AdminMasterPromotionAnalyticsIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Promotion\Usage {
+    /**
+     * 
+     *
+     */
+    class AdminMasterPromotionUsageIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Master\Promotion\Usage\AdminMasterPromotionUsageIndex::modal($name);
+        }
+
+            }
+    }
+
 namespace App\Livewire\Admin\Master\Setting {
     /**
      * 
@@ -27371,6 +27518,69 @@ namespace App\Livewire\Admin\Master\Setting {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Master\Setting\AdminMasterSettingIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Promotion\Dashboard {
+    /**
+     * 
+     *
+     */
+    class AdminPromotionDashboardIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Promotion\Dashboard\AdminPromotionDashboardIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Promotion {
+    /**
+     * 
+     *
+     */
+    class AdminPromotionIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Promotion\AdminPromotionIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Admin\Promotion\Create {
+    /**
+     * 
+     *
+     */
+    class AdminPromotionCreateIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Admin\Promotion\Create\AdminPromotionCreateIndex::modal($name);
         }
 
             }

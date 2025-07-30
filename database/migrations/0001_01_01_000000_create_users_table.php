@@ -21,10 +21,11 @@ return new class extends Migration
             $table->string('password');
             $table->longText('profile')->nullable();
             $table->foreignUuid('user_id')->nullable()->comment('User Referensi untuk relasi diri sendiri');
+            $table->foreignUuid('user_type_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->jsonb('alternative_contacts')->nullable()->after('phone')->comment('Alternative emails/phones for different contexts');
-            $table->enum('type_user',['employee','patient'])->default('employee')->comment('Type of user: employee, or patient');
+            $table->enum('type_user', ['employee', 'patient'])->default('employee')->comment('Type of user: employee, or patient');
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

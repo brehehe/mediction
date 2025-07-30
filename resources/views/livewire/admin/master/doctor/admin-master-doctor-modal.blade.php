@@ -275,7 +275,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="price_doctor" class="block text-sm font-medium text-gray-700">Harga Dokter <span
+                    <label for="price_doctor" class="block text-sm font-medium text-gray-700">Biaya Konsultasi <span
                             class="text-red-600">*</span></label>
                     <input wire:model='price_doctor' onkeyup="convertToRupiah(this)" type="text"
                         id="price_doctor" class="mt-1 form-control" placeholder="Contoh : 100000">

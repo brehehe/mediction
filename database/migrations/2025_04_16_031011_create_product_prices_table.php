@@ -21,6 +21,7 @@ return new class extends Migration
             $table->decimal('price', 15, 2)->default(0);
             $table->decimal('recipe_generate', 15, 2)->default(0);
             $table->decimal('recipe', 15, 2)->default(0);
+            $table->decimal('price_discount', 15, 2)->default(0);
             $table->boolean('is_updated')->default(false);
             $table->foreignUuid('company_id');
             $table->softDeletes();

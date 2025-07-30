@@ -138,7 +138,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2024 Mediction. All rights reserved.</p>
+            <p>© 2025 Mediction. All rights reserved.</p>
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>

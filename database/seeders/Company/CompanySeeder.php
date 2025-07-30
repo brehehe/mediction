@@ -22,6 +22,7 @@ use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Services\System\Organization\OrganizationService;
 use Illuminate\Support\Facades\Storage;
@@ -163,6 +164,7 @@ class CompanySeeder extends Seeder
                         'status' => 'active',
                     ]
                 ],
+                'user_type' => ['Umum', 'Anggota', 'Karyawan']
             ],
         ];
 
@@ -205,6 +207,13 @@ class CompanySeeder extends Seeder
                 'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
                 'logo'         => $destinationPath, // disimpan tanpa 'storage/' prefix
             ]);
+
+            foreach ($company_data['user_type'] as $user_type) {
+                UserType::create([
+                    'company_id' => $company->id,
+                    'name' => $user_type,
+                ]);
+            }
 
             $roles = Role::get();
 

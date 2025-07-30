@@ -2,9 +2,11 @@
 
 namespace App\Services\Product;
 
+use App\Models\Product\Product;
 use App\Models\Product\ProductStock;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionDetailPackage;
 use App\Models\Transaction\TransactionRecipe;
 
 /**
@@ -12,11 +14,16 @@ use App\Models\Transaction\TransactionRecipe;
  */
 class syncQuantityLockService
 {
-    function syncQuantityLock($productId, $branchId)
+    public function syncQuantityLock($productId, $branchId)
     {
-        // Ambil status yang akan dihitung
+        $product = Product::find($productId);
+        if (!$product || $product->is_non_stock) {
+            return;
+        }
+
         $validStatuses = [
             'draft_consultation',
+            'waiting_consultation',
             'call_consultation',
             'confirmation_call',
             'consultation',
@@ -28,23 +35,32 @@ class syncQuantityLockService
             'take_medicine',
         ];
 
-        // Ambil ID transaksi yang valid
-        $transactionIds = Transaction::whereIn('status', $validStatuses)->pluck('id');
+        $transactionIds = Transaction::whereIn('status', $validStatuses)
+            ->where('branch_id', $branchId)
+            ->pluck('id');
 
-        // Akumulasi quantity dari transaction_detail
         $detailQty = TransactionDetail::whereIn('transaction_id', $transactionIds)
+            ->where('branch_id', $branchId)
+            ->whereNotNull('product_id')
             ->where('product_id', $productId)
             ->sum('quantity');
 
-        // Akumulasi quantity dari transaction_recipe
         $recipeQty = TransactionRecipe::whereIn('transaction_id', $transactionIds)
+            ->where('branch_id', $branchId)
+            ->whereNotNull('product_id')
             ->where('product_id', $productId)
             ->sum('quantity');
 
-        $totalLocked = $detailQty + $recipeQty;
+        $detailPackage = TransactionDetailPackage::whereIn('transaction_id', $transactionIds)
+            ->where('branch_id', $branchId)
+            ->whereNotNull('product_id')
+            ->where('product_id', $productId)
+            ->sum('quantity');
 
-        // Update ke product_stocks
+        $totalLocked = $detailQty + $recipeQty + $detailPackage;
+
         $productStock = ProductStock::where('product_id', $productId)
+            ->where('branch_id', $branchId)
             ->first();
 
         if ($productStock) {

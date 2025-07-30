@@ -18,6 +18,11 @@ class TransactionDetailPackage extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
+    public function transaction()
+    {
+        return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

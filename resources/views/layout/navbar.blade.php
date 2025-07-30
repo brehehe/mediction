@@ -70,31 +70,45 @@
                 </div>
 
                 <!-- Notifications -->
-                <div x-data="{ open: false }" class="relative" @mouseenter="if(window.innerWidth>=1280){ open = true }"
-                    @mouseleave="if(window.innerWidth>=1280){ open = false }">
+                <div x-data="{
+                    open: false,
+                    notifications: [],
+                    unreadCount: 0,
+                    fetchNotifications() {
+                        fetch('/notifications')
+                            .then(response => response.json())
+                            .then(data => {
+                                this.notifications = data.notifications;
+                                this.unreadCount = data.unreadCount;
+                            });
+                    }
+                }" x-init="fetchNotifications();
+                setInterval(fetchNotifications, 5000)" class="relative"
+                    @mouseenter="if(window.innerWidth >= 1280){ open = true }"
+                    @mouseleave="if(window.innerWidth >= 1280){ open = false }">
                     <button @click="open = !open"
                         class="p-2 rounded-xl text-gray-500 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] transition-all duration-200 relative">
                         <i class="fas fa-bell text-lg"></i>
-                        <span
-                            class="absolute top-1 right-1 h-4 w-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
+                        <template x-if="unreadCount > 0">
+                            <span
+                                class="absolute top-1 right-1 h-4 w-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center"
+                                x-text="unreadCount"></span>
+                        </template>
                     </button>
-                    <!-- Notifications Dropdown -->
+
                     <div x-show="open" x-transition @click.away="open = false"
                         class="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
                         <div class="p-4 font-semibold text-gray-700 border-b">Notifikasi</div>
-                        <ul class="max-h-60 overflow-y-auto divide-y divide-gray-100">
-                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
-                                <p class="text-sm font-medium text-gray-800">Pengguna baru mendaftar</p>
-                                <span class="text-xs text-gray-500">2 menit yang lalu</span>
-                            </li>
-                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
-                                <p class="text-sm font-medium text-gray-800">Pesanan #1234 telah dikirim</p>
-                                <span class="text-xs text-gray-500">10 menit yang lalu</span>
-                            </li>
-                            <li class="p-4 hover:bg-gray-50 cursor-pointer">
-                                <p class="text-sm font-medium text-gray-800">Server sedang melakukan maintenance</p>
-                                <span class="text-xs text-gray-500">1 jam yang lalu</span>
-                            </li>
+                        <ul id="notif-list" class="max-h-60 overflow-y-auto divide-y divide-gray-100">
+                            <template x-for="notif in notifications" :key="notif.id">
+                                <li class="p-3 hover:bg-gray-100 cursor-pointer">
+                                    <div class="font-semibold text-sm" x-text="notif.name"></div>
+                                    <div class="text-xs text-gray-500" x-text="notif.description"></div>
+                                </li>
+                            </template>
+                            <template x-if="notifications.length === 0">
+                                <li class="p-3 text-gray-500 text-sm text-center">Tidak ada notifikasi</li>
+                            </template>
                         </ul>
                         <div class="text-center p-2 text-sm text-blue-600 hover:underline cursor-pointer">
                             Lihat semua notifikasi
