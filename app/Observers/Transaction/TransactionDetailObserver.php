@@ -80,11 +80,11 @@ class TransactionDetailObserver
     {
         if (!$detail->product_id || !$detail->transaction || !$detail->transaction->branch_id) return;
 
-        $product = Product::find($detail->product_id);
-        if ($product && !$product->is_non_stock) {
-            app(SyncQuantityLockService::class)
-                ->syncQuantityLock($detail->product_id, $detail->transaction->branch_id);
-        }
+        // $product = Product::find($detail->product_id);
+        // if ($product && !$product->is_non_stock) {
+        //     app(SyncQuantityLockService::class)
+        //         ->syncQuantityLock($detail->product_id, $detail->transaction->branch_id);
+        // }
     }
 
     private function getCurrentLockedQty(TransactionDetail $detail): int
