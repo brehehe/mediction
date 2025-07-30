@@ -46,7 +46,6 @@ class ProductSeeder extends Seeder
 <<<<<<< HEAD
 =======
         // Disable foreign key constraints for PostgreSQL
-        DB::statement('SET session_replication_role = replica');
 
 >>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
         // Parse CSV file
@@ -70,7 +69,6 @@ class ProductSeeder extends Seeder
 <<<<<<< HEAD
 =======
         // Re-enable foreign key constraints
-        DB::statement('SET session_replication_role = DEFAULT');
 
 >>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
         $this->command->info('Product seeding completed successfully!');
