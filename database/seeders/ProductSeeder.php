@@ -44,7 +44,6 @@ class ProductSeeder extends Seeder
         $this->initializeCache();
 
         // Disable foreign key constraints for PostgreSQL
-        DB::statement('SET session_replication_role = replica');
 
         // Parse CSV file
         $productCsvPath = __DIR__ . '/csvs/product.csv';
@@ -65,7 +64,6 @@ class ProductSeeder extends Seeder
         }
 
         // Re-enable foreign key constraints
-        DB::statement('SET session_replication_role = DEFAULT');
 
         $this->command->info('Product seeding completed successfully!');
     }

@@ -31,7 +31,6 @@ class TransactionSeeder extends Seeder
     public function run(): void
     {
         // Disable foreign key constraints (PostgreSQL)
-        DB::statement('SET session_replication_role = replica');
 
         // Clear existing data
         DB::statement('TRUNCATE TABLE transactions CASCADE');
@@ -231,7 +230,6 @@ class TransactionSeeder extends Seeder
         }
 
         // Re-enable foreign key constraints
-        DB::statement('SET session_replication_role = DEFAULT');
 
 
         $this->command->info('Transaction seeding completed successfully!');
