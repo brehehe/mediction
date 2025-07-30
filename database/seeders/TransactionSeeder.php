@@ -30,12 +30,24 @@ class TransactionSeeder extends Seeder
      */
     public function run(): void
     {
+<<<<<<< HEAD
         // Clear existing data
         DB::statement('TRUNCATE TABLE transactions CASCADE');
         DB::statement('TRUNCATE TABLE transaction_details CASCADE');
         DB::statement('TRUNCATE TABLE transaction_payments CASCADE');
         DB::statement('TRUNCATE TABLE transaction_products CASCADE');
 
+=======
+        // Disable foreign key constraints (PostgreSQL)
+        DB::statement('SET session_replication_role = replica');
+
+        // Clear existing data
+        DB::statement('TRUNCATE TABLE transactions CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_details CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_payments CASCADE');
+        DB::statement('TRUNCATE TABLE transaction_products CASCADE');
+
+>>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
         // Cache data yang sering dipakai
         $company = \App\Models\Company\Company::first();
         $branch = Branch::where('company_id', $company->id)->first();
@@ -228,6 +240,11 @@ class TransactionSeeder extends Seeder
         }
 
         // Re-enable foreign key constraints
+<<<<<<< HEAD
+=======
+        DB::statement('SET session_replication_role = DEFAULT');
+
+>>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
 
         $this->command->info('Transaction seeding completed successfully!');
     }
@@ -319,7 +336,10 @@ class TransactionSeeder extends Seeder
             'numerator_value' => 0,
             'medicine_dosage' => 0,
             'product_type_id' => $productType ? $productType->id : null,
+<<<<<<< HEAD
             'is_non_stock' => 1,
+=======
+>>>>>>> 367cd5f62cc79931dc4006800f7a141a55b6284f
             'unit_id' => $productUnit ? $productUnit->id : null,
             'normal' => 0,
             'created_at' => now(),

@@ -35,7 +35,11 @@
         <!-- Basic Information -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Informasi Dasar</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Nama Promosi *</label>
@@ -83,7 +87,11 @@
         <!-- Promotion Type & Discount -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Jenis & Nilai Promosi</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Promosi *</label>
@@ -165,7 +173,11 @@
         <!-- Date Range -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Periode Promosi</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai *</label>
@@ -184,7 +196,11 @@
         <!-- Usage Limits -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Batasan Penggunaan</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Minimal Pembelian (Rp)</label>
@@ -215,7 +231,11 @@
         <!-- Target Customers -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Target Customer</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Customer *</label>
                 <select wire:model="customer_type" class="w-full md:w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
@@ -240,7 +260,11 @@
         <!-- Applicable Products -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Produk/Layanan yang Berlaku</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Berlaku untuk *</label>
                 <select wire:model="applicable_to" class="w-full md:w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
@@ -282,7 +306,11 @@
         <!-- Terms & Conditions -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Syarat & Ketentuan</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="space-y-3">
                 @foreach($terms_conditions as $index => $term)
                     <div class="flex items-center space-x-3">
@@ -303,7 +331,11 @@
         <!-- Settings -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Pengaturan</h3>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="space-y-4">
                 <div class="flex items-center">
                     <input type="checkbox" wire:model="auto_apply" id="auto_apply" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
@@ -333,7 +365,11 @@
             <button type="button" wire:click="delete" wire:confirm="Apakah Anda yakin ingin menghapus promosi ini?" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
                 Hapus Promosi
             </button>
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> starkids
             <div class="flex space-x-3">
                 <button type="button" wire:click="cancel" class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
                     Batal
