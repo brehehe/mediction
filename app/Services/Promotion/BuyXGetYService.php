@@ -181,6 +181,7 @@ class BuyXGetYService
 
         // Get eligible transaction details for buy products
         $buyItems = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $buyProductId)
             ->whereNull('transaction_detail_id') // Only main items, not free items
             ->get();
@@ -214,6 +215,7 @@ class BuyXGetYService
 
         // Check if free items already exist and update/consolidate them
         $existingFreeItem = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $getProductId)
             ->whereNotNull('transaction_detail_id')
             ->where('is_free_item', true)
@@ -289,6 +291,7 @@ class BuyXGetYService
 
         // Cek apakah sudah ada
         $existingFreeItem = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('transaction_detail_id', $parentItem->id)
             ->where('product_id', $productId)
             ->where('price', 0)
@@ -384,6 +387,7 @@ class BuyXGetYService
 
         // Get eligible buy items
         $buyItems = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $buyProductId)
             ->whereNull('transaction_detail_id')
             ->get();
@@ -403,6 +407,7 @@ class BuyXGetYService
 
         // Check existing free items for this specific rule
         $existingFreeItems = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $getProductId)
             ->whereNotNull('transaction_detail_id')
             ->whereHas('parentDetail', function ($query) use ($buyProductId) {
@@ -458,13 +463,14 @@ class BuyXGetYService
 
         // Create free item
         $existingFreeItem = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('transaction_detail_id', $parentItem->id)
             ->where('product_id', $productId)
             ->where('price', 0)
             ->first();
 
         if ($existingFreeItem) {
-            
+
 
             // AKUMULASI quantity - jangan duplikat
             $existingFreeItem->quantity += $quantity;
@@ -529,6 +535,7 @@ class BuyXGetYService
 
             // Get all free items (items with parent)
             $freeItems = TransactionDetail::where('transaction_id', $transactionId)
+                ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
                 ->with(['parentDetail', 'product'])
                 ->get();
@@ -655,6 +662,7 @@ class BuyXGetYService
     {
         // Get current buy quantity (excluding free items)
         $buyQuantity = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $buyProductId)
             ->whereNull('transaction_detail_id')
             ->sum('quantity');
@@ -693,6 +701,7 @@ class BuyXGetYService
     public function getPromotionInfo($transactionId)
     {
         $freeItems = TransactionDetail::where('transaction_id', $transactionId)
+            ->whereIn('type_transaction', ['medicine'])
             ->whereNotNull('transaction_detail_id')
             ->with(['product', 'parentDetail.product'])
             ->get();
@@ -725,6 +734,7 @@ class BuyXGetYService
         try {
             $freeItems = TransactionDetail::where('transaction_id', $transactionId)
                 ->where('price', 0)
+                ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
                 ->with(['parentDetail', 'product'])
                 ->get();
@@ -813,6 +823,7 @@ class BuyXGetYService
         try {
             $existingFreeItems = TransactionDetail::where('transaction_id', $transactionId)
                 ->where('price', 0)
+                ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
                 ->with(['parentDetail', 'product'])
                 ->get();

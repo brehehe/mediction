@@ -18,11 +18,14 @@ use App\Models\Encounter\Encounter;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
 use App\Models\User;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
+use App\Services\Promotion\BuyXGetYService;
+use App\Services\Promotion\PromotionSimplifiedService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +50,7 @@ class AdminSalePosRecipeIndex extends Component
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
     public $diagnosas, $immunization;
+    public $promotion_simplified_id;
     private $validStatuses = [
         'draft_consultation',
         'call_consultation',
@@ -170,24 +174,63 @@ class AdminSalePosRecipeIndex extends Component
 
     public function getMedicines()
     {
-        $this->reset(['medicines']);
+        $this->medicines = [];
 
-        $medicines = $this->is_outside_pharmacy ? [] : TransactionDetail::where('transaction_id', $this->transaction_id)
-            ->where('type_transaction', 'medicine')
-            ->with('product:id,sku_number,name,description,company_id')
+        $this->applyBuyXGetYPromotions();
+
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+            ->with(['product', 'parentDetail'])
+            ->whereIn('type_transaction', ['medicine'])
             ->orderBy('order', 'asc')
             ->get();
 
-        foreach ($medicines as $medicine) {
+        // Group items by parent-child relationship
+        $parentItems = $transactionDetails->where('transaction_detail_id', null);
+        $childItems = $transactionDetails->where('transaction_detail_id', '!=', null);
+
+        foreach ($parentItems as $key => $parentDetail) {
+            // Add parent item
             $this->medicines[] = [
-                'id' => $medicine->id,
-                'product_id' => $medicine->product_id,
-                'product_name' => $medicine->product?->name,
-                'quantity' => $medicine->quantity,
-                'price' => $medicine->price,
-                'sub_total_price' => $medicine->sub_total_price,
+                'id' => $parentDetail->id,
+                'product_id' => $parentDetail->product_id,
+                'product_name' => $parentDetail->product->name,
+                'quantity' => $parentDetail->quantity,
+                'price' => $parentDetail->price,
+                'price_discount' => $parentDetail->price_discount ?? 0,
+                'sub_total_price' => $parentDetail->sub_total_price,
+                'is_parent' => true,
+                'is_free_item' => false,
+                'parent_id' => null,
+                'promotion_text' => null,
             ];
+
+            // Add child items (free items) for this parent
+            $children = $childItems->where('transaction_detail_id', $parentDetail->id);
+            foreach ($children as $childDetail) {
+                $this->medicines[] = [
+                    'id' => $childDetail->id,
+                    'product_id' => $childDetail->product_id,
+                    'product_name' => $childDetail->product->name,
+                    'quantity' => $childDetail->quantity,
+                    'price' => $childDetail->price,
+                    'price_discount' => $childDetail->price_discount ?? 0,
+                    'sub_total_price' => $childDetail->sub_total_price,
+                    'is_parent' => false,
+                    'is_free_item' => true,
+                    'parent_id' => $parentDetail->id,
+                    'promotion_text' => $this->extractPromotionFromName($childDetail->name),
+                ];
+            }
         }
+    }
+
+    private function extractPromotionFromName($itemName)
+    {
+        // Extract promotion name from patterns like "PRODUCT NAME (GRATIS - Promotion Name)"
+        if (preg_match('/\(GRATIS - (.+)\)/', $itemName, $matches)) {
+            return $matches[1];
+        }
+        return 'Promosi Buy X Get Y';
     }
 
     public function choiceProductChange()
@@ -1296,6 +1339,7 @@ class AdminSalePosRecipeIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
+            // 1. Hitung komponen dasar subtotal
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
@@ -1303,93 +1347,133 @@ class AdminSalePosRecipeIndex extends Component
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
+            // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
             $transaction->second_service_price = 0;
-
-            // if ($transaction->sub_total_price_embalage < 25000) {
-
-            //     $transaction->second_service_price = 0;
-            // } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
-
-            //     $transaction->second_service_price = 500;
-            // } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
-
-            //     $transaction->second_service_price = 1000;
-            // } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
-
-            //     $transaction->second_service_price = 1500;
-            // } elseif ($transaction->sub_total_price_embalage >= 1000001) {
-
-            //     $transaction->second_service_price = 2000;
-            // }
-
             $transaction->first_service_price = $first_service_price;
             $transaction->service_other_price = $service_other_price;
             $transaction->price_product_price = $price_product_price;
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
-            $total = $transaction->embalage + $product_price;
 
-            $transaction->sub_total_price = $total;
+            // 2. Hitung subtotal awal sebelum promosi dan diskon
+            $subtotal = $transaction->embalage + $product_price;
 
-            // Hitung diskon
-            if ($total >= 1) {
-                if ($this->discount_type == 'percentage') {
-                    $transaction->discount = Str::replace(',', '.', $this->discount);
-                    $transaction->discount_value = ($total * $transaction->discount) / 100;
-                } else {
-                    $discount = intval(str_replace('.', '', $this->discount));
-                    $discount = $total < $discount ? $total : $discount;
-                    $transaction->discount = $discount;
-                    $transaction->discount_value = $discount;
-                }
-            } else {
-                $transaction->discount = 0;
-                $transaction->discount_type = 'rupiah';
-                $transaction->discount_value = 0;
+            // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
+            if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
+                $subtotal = $transaction->sub_total_price_before_rounding;
             }
 
-            $this->discount = $this->discount_type == 'rupiah'
-                ? number_format($transaction->discount, 0, ',', '.')
-                : Str::replace(',', '.', $this->discount);
+            // 3. Validasi dan terapkan promotion simplified
+            if ($this->promotion_simplified_id) {
+                $promotionService = new PromotionSimplifiedService();
+                $promotionResult = $promotionService->calculatePromotionDiscount($this->promotion_simplified_id, $subtotal);
 
-            $transaction->discount_type = $this->discount_type;
+                // Jika promotion tidak eligible, hapus promotion
+                if (!$promotionResult['eligible']) {
+                    $promotionName = '';
+                    try {
+                        $promotion = PromotionSimplified::find($this->promotion_simplified_id);
+                        $promotionName = $promotion ? $promotion->name : 'Promosi';
+                    } catch (\Exception $e) {
+                        $promotionName = 'Promosi';
+                    }
 
-            // Set sub_total_price_before_rounding
-            $total = $transaction->sub_total_price_before_rounding = $total;
+                    $this->promotion_simplified_id = null;
+                    $transaction->promotion_simplified_id = null;
+                    $transaction->promotion_real = 0;
+                    $transaction->promotion = 0;
+                    $transaction->promotion_type = 'rupiah';
+                    $transaction->promotion_value = 0;
 
-            // Hitung grand total sebelum pembulatan
-            $grandTotal = $total - $transaction->discount_value;
+                    AlertHelper::warning(
+                        'Peringatan',
+                        "Promosi '{$promotionName}' tidak memenuhi syarat. Total transaksi kurang dari minimum pembelian atau diskon melebihi batas maksimum."
+                    );
+                }
+            }
 
-            // Pembulatan
+            // 4. Hitung total setelah promosi
+            $totalAfterPromotion = $subtotal;
+            $totalPromotionDiscount = $transaction->promotion_real ?? 0;
+            $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
+
+            // 5. Aplikasikan pembulatan SEBELUM manual discount
             $rounding = 0;
             $roundedTotal = 0;
             $remainder = 0;
 
-            if ($grandTotal <= 0) {
+            if ($totalAfterPromotion <= 0) {
                 $roundedTotal = 0;
-                $rounding = -$grandTotal;
+                $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
-                $remainder = $grandTotal % 1000;
+                $remainder = $totalAfterPromotion % 1000;
 
                 if ($remainder < 500) {
-                    $roundedTotal = $grandTotal - $remainder + 500;
+                    $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {
-                    $roundedTotal = $grandTotal - $remainder + 1000;
+                    $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
                 }
             }
 
+            // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
+            $totalManualDiscount = 0;
+
+            if ($roundedTotal >= 1) {
+                if ($this->discount_type == 'percentage') {
+                    $discountPercentage = floatval(str_replace(',', '.', $this->discount ?? '0'));
+                    $totalManualDiscount = ($roundedTotal * $discountPercentage) / 100;
+                    $transaction->discount = $discountPercentage;
+                } else {
+                    $discountAmount = intval(str_replace('.', '', $this->discount ?? '0'));
+                    // Pastikan diskon tidak melebihi total setelah rounding
+                    $totalManualDiscount = min($discountAmount, $roundedTotal);
+                    $transaction->discount = $totalManualDiscount;
+                }
+
+                $transaction->discount_value = $totalManualDiscount;
+                $transaction->discount_type = $this->discount_type ?? 'rupiah';
+            } else {
+                $transaction->discount = 0;
+                $transaction->discount_type = 'rupiah';
+                $transaction->discount_value = 0;
+                $totalManualDiscount = 0;
+            }
+
+            // Update format display discount
+            $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
+                ? number_format($transaction->discount, 0, ',', '.')
+                : number_format($transaction->discount, 2, ',', '.');
+
+            // 7. Hitung grand total final setelah manual discount
+            $grandTotal = $roundedTotal - $totalManualDiscount;
+
+            // Pastikan grand total tidak negatif
+            if ($grandTotal < 0) {
+                $grandTotal = 0;
+                // Adjust discount jika menyebabkan total negatif
+                $totalManualDiscount = $roundedTotal;
+                $transaction->discount_value = $totalManualDiscount;
+            }
+
+            $transaction->sub_total_price = $roundedTotal;
+
+            // 8. Set nilai final ke transaksi
             $transaction->rounding = $rounding;
-            $transaction->grand_total_price = $roundedTotal;
-            $transaction->rounding_remainder = $remainder; // ✅ disimpan di field baru
+            $transaction->grand_total_price = $grandTotal;
+            $transaction->rounding_remainder = $remainder;
+
+            // 9. Hitung pembayaran dan kembalian
             $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
             $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
             $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
             $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
-            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + $transaction->single_payment_admin_fee;
+            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+
+            // 10. Simpan transaksi dan refresh data
             $transaction->save();
             $this->reset('transaction');
             $this->transaction = $transaction;
@@ -1646,8 +1730,74 @@ class AdminSalePosRecipeIndex extends Component
             'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)
                 ->orderBy('created_at', 'desc')
                 ->get(),
+            'availablePromotions' => $this->getAvailablePromotions(),
+            'promotionSummary' => $this->getPromotionSummary(),
         ])
             ->extends('layout.pos.app')
             ->section('content');
+    }
+
+    /**
+     * Get available discount promotions for dropdown
+     */
+    public function getAvailablePromotions()
+    {
+        $promotionService = new PromotionSimplifiedService();
+        return $promotionService->getAvailableDiscountPromotions(
+            Auth::user()->company_id,
+            $this->transaction->user_type_id,
+        );
+    }
+
+    /**
+     * Get promotion summary for display
+     */
+    public function getPromotionSummary()
+    {
+        if (!$this->promotion_simplified_id || !$this->transaction) {
+            return null;
+        }
+
+        $promotionService = new PromotionSimplifiedService();
+        return $promotionService->getPromotionSummary(
+            $this->promotion_simplified_id,
+            $this->transaction->sub_total_price,
+            Auth::user()->company_id,
+            $this->transaction->user_type_id,
+        );
+    }
+
+    public function applyBuyXGetYPromotions()
+    {
+        try {
+            $buyXGetYService = new BuyXGetYService();
+            $result = $buyXGetYService->applyBuyXGetYPromotions($this->transaction_id, Auth::user()->company_id);
+
+            if ($result['success'] && !empty($result['applied_promotions'])) {
+                $promotionMessages = [];
+                foreach ($result['applied_promotions'] as $promotion) {
+                    $promotionMessages[] = $promotion['message'];
+                }
+
+                if (!empty($promotionMessages)) {
+                    AlertHelper::success('Promosi Diterapkan!', implode('. ', $promotionMessages));
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error applying Buy X Get Y promotions: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
+    }
+    public function updatedPromotionSimplifiedId()
+    {
+        // Apply promotion to transaction
+        $transaction = Transaction::find($this->transaction_id);
+        if ($transaction) {
+            $promotionService = new PromotionSimplifiedService();
+            $promotionService->applyPromotionToTransaction($transaction, $this->promotion_simplified_id);
+        }
+        $this->updateTotal();
     }
 }

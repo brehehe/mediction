@@ -24,6 +24,7 @@ return new class extends Migration
             $table->bigInteger('dosage_drug')->default(0);
             $table->string('name')->nullable();
             $table->foreignUuid('product_id')->nullable();
+            $table->foreignUuid('product_package_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->decimal('quantity_real', 20, 2)->default(0);
             $table->decimal('price', 20, 2)->default(0);

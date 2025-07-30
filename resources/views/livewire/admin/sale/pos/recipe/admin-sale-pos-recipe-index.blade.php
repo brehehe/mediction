@@ -195,18 +195,106 @@
                                 @endforeach
                             @endif
                         @endforeach
-                        @foreach ($medicines as $key_medicine => $medicine)
-                            <tr class="border-b border-t-4">
+                        @forelse ($medicines as $key_medicine => $medicine)
+                            <tr
+                                class="border-b {{ isset($medicine['is_free_item']) && $medicine['is_free_item'] ? 'bg-green-50' : 'border-t-4' }}">
                                 <td class="py-2" colspan="5">
-                                    <p class="font-medium">{{ $medicine['product_name'] }}</p>
-                                    <p class="text-xs text-gray-500">
-                                        @Rp{{ number_format($medicine['price'], 0, ',', '.') }}</p>
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            {{-- Add indentation for child items --}}
+                                            <div
+                                                class="{{ isset($medicine['is_parent']) && !$medicine['is_parent'] ? 'ml-6' : '' }}">
+                                                {{-- Parent/Child indicator --}}
+                                                @if (isset($medicine['is_parent']) && !$medicine['is_parent'])
+                                                    <span class="text-gray-400 mr-2">└─</span>
+                                                @endif
+
+                                                <p
+                                                    class="font-medium {{ isset($medicine['is_free_item']) && $medicine['is_free_item'] ? 'text-green-700' : '' }}">
+                                                    {{ $medicine['product_name'] }}
+                                                    @if (isset($medicine['is_free_item']) && $medicine['is_free_item'])
+                                                        <span
+                                                            class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 ml-2">
+                                                            <i class="fas fa-gift mr-1"></i>GRATIS
+                                                        </span>
+                                                    @endif
+                                                </p>
+                                                <p class="text-xs text-gray-500 flex ">
+                                                    @if ($medicine['price_discount'] != $medicine['price'])
+                                                        <span class="line-through text-red-500 mr-2">
+                                                            Rp{{ number_format($medicine['price_discount'], 0, ',', '.') }}
+                                                        </span>
+                                                    @endif
+                                                    <span
+                                                        class="{{ isset($medicine['is_free_item']) && $medicine['is_free_item'] ? 'text-green-600 font-medium' : '' }}">
+                                                        @if (isset($medicine['is_free_item']) && $medicine['is_free_item'])
+                                                            GRATIS
+                                                            (Rp{{ number_format($medicine['price_discount'] ?? 0, 0, ',', '.') }})
+                                                        @else
+                                                            Rp{{ number_format($medicine['price'], 0, ',', '.') }}
+                                                        @endif
+                                                    </span>
+                                                </p>
+                                                @if (isset($medicine['promotion_text']) && $medicine['promotion_text'])
+                                                    <p class="text-xs text-green-600 mt-1">
+                                                        <i
+                                                            class="fas fa-tag mr-1"></i>{{ $medicine['promotion_text'] }}
+                                                    </p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-2 text-center">
-                                    {{ $medicine['quantity'] }}
+                                    @if ($transaction->status == 'draft')
+                                        @if (isset($medicine['is_free_item']) && $medicine['is_free_item'])
+                                            {{-- Free items cannot be manually adjusted --}}
+                                            <span
+                                                class="text-green-600 font-medium">{{ number_format($medicine['quantity'], 0, ',', '.') }}</span>
+                                            <div class="text-xs text-green-500 mt-1">Auto</div>
+                                        @else
+                                            <div class="flex justify-center items-center gap-2">
+                                                <button
+                                                    wire:click="updateQuantity('{{ $medicine['id'] }}','decrement')"
+                                                    class="w-6 h-6 bg-gray-100 rounded-full hover:bg-gray-200"><i
+                                                        class="fas fa-minus text-xs"></i></button>
+                                                <input type="number"
+                                                    wire:model.lazy='medicines.{{ $key_medicine }}.quantity'
+                                                    class="w-20 h-6 text-center border rounded" />
+                                                <button
+                                                    wire:click="updateQuantity('{{ $medicine['id'] }}','increment')"
+                                                    class="w-6 h-6 bg-gray-100 rounded-full hover:bg-gray-200"><i
+                                                        class="fas fa-plus text-xs"></i></button>
+                                            </div>
+                                        @endif
+                                    @else
+                                        {{ number_format($medicine['quantity'], 0, ',', '.') }}
+                                    @endif
                                 </td>
                                 <td class="py-2 text-right">
-                                    Rp{{ number_format($medicine['sub_total_price'], 0, ',', '.') }}</td>
+                                    <span
+                                        class="{{ isset($medicine['is_free_item']) && $medicine['is_free_item'] ? 'text-green-600 font-medium' : '' }}">
+                                        @if (isset($medicine['is_free_item']) && $medicine['is_free_item'])
+                                            GRATIS
+                                        @else
+                                            Rp{{ number_format($medicine['sub_total_price'], 0, ',', '.') }}
+                                        @endif
+                                    </span>
+                                </td>
+                                @if ($transaction->status == 'draft')
+                                    <td class="py-2 text-center">
+                                        @if (isset($medicine['is_free_item']) && $medicine['is_free_item'])
+                                            {{-- Free items show info icon instead of delete --}}
+                                            <i class="fas fa-info-circle text-green-500"
+                                                title="Item gratis dari promosi"></i>
+                                        @else
+                                            <button
+                                                wire:click="confirmDeleteTransactionDetail('{{ $medicine['id'] }}')"
+                                                class="text-red-500 hover:text-red-700"><i
+                                                    class="fas fa-trash"></i></button>
+                                        @endif
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>
@@ -271,11 +359,83 @@
                             Rp {{ number_format($transaction->sub_total_price, 0, ',', '.') }}
                         </div>
                     </div>
+                    <!-- Promotion Selection -->
+                    @if (in_array($transaction->status, ['draft', 'process']))
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Promosi Diskon</label>
+                            <select wire:model.live='promotion_simplified_id'
+                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
+                                <option value="">Pilih Promosi (Opsional)</option>
+                                @foreach ($availablePromotions as $promotion)
+                                    <option value="{{ $promotion['id'] }}">
+                                        {{ $promotion['name'] }} - {{ $promotion['discount_text'] }}
+                                        @if ($promotion['minimum_purchase'] > 0)
+                                            (Min. Rp {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            @if ($promotionSummary)
+                                <div class="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                                    <div class="flex items-center text-green-700">
+                                        <i class="fas fa-tag mr-2"></i>
+                                        <span class="font-medium">{{ $promotionSummary['name'] }}</span>
+                                    </div>
+                                    <div class="text-green-600 mt-1">
+                                        Hemat: Rp
+                                        {{ number_format($promotionSummary['discount_amount'], 0, ',', '.') }}
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @elseif($transaction->promotion_simplified_id)
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Promosi Diterapkan</label>
+                            <div class="px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
+                                <div class="flex items-center text-green-700">
+                                    <i class="fas fa-tag mr-2"></i>
+                                    <span
+                                        class="font-medium">{{ $promotionSummary['name'] ?? 'Promosi Aktif' }}</span>
+                                </div>
+                                <div class="text-green-600 text-sm mt-1">
+                                    Hemat: Rp {{ number_format($transaction->promotion_real ?? 0, 0, ',', '.') }}
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Promosi Diskon</label>
+                            <select wire:model.live='promotion_simplified_id' disabled
+                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
+                                <option value="">Pilih Promosi (Opsional)</option>
+                                @foreach ($availablePromotions as $promotion)
+                                    <option value="{{ $promotion['id'] }}">
+                                        {{ $promotion['name'] }} - {{ $promotion['discount_text'] }}
+                                        @if ($promotion['minimum_purchase'] > 0)
+                                            (Min. Rp {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            @if ($promotionSummary)
+                                <div class="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                                    <div class="flex items-center text-green-700">
+                                        <i class="fas fa-tag mr-2"></i>
+                                        <span class="font-medium">{{ $promotionSummary['name'] }}</span>
+                                    </div>
+                                    <div class="text-green-600 mt-1">
+                                        Hemat: Rp
+                                        {{ number_format($promotionSummary['discount_amount'], 0, ',', '.') }}
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                     <div>
                         @if (in_array($transaction->status, ['draft', 'process']))
                             <label class="block text-sm font-medium mb-1">Diskon</label>
                             <div class="relative">
-                                <select wire:model.lazy='discount_type' disabled
+                                <select wire:model.lazy='discount_type'
                                     class="absolute left-0 top-0 h-full w-16 border-r border-gray-200 rounded-l-lg text-sm text-center appearance-none bg-gray-50 hover:bg-gray-100 focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
                                     <option value="rupiah">Rp</option>
                                     <option value="percentage">%</option>
@@ -340,6 +500,26 @@
                         <span class="text-sm text-gray-600">Embalage</span>
                         <span class="text-sm font-semibold text-[#1E3A8A]">Rp
                             {{ number_format($transaction->embalage, 0, ',', '.') }}</span>
+                    </div>
+                    {{-- Promotion Simplified Summary --}}
+                    @if ($transaction->promotion_simplified_id && $transaction->promotion_real > 0)
+                        <div class="mb-2 p-2 bg-blue-50 rounded border border-blue-200">
+                            <div class="flex items-center mb-1">
+                                <i class="fas fa-percentage text-blue-600 mr-2"></i>
+                                <span class="text-sm font-medium text-blue-800">Promosi Diskon</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-blue-700">{{ $promotionSummary['name'] ?? 'Promosi Aktif' }}</span>
+                                <span class="font-medium text-blue-800">Hemat
+                                    Rp{{ number_format($transaction->promotion_real, 0, ',', '.') }}</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Promosi</span>
+                        <span class="text-sm font-semibold text-[#1E3A8A]">Rp
+                            {{ number_format($transaction->promotion_real ?? 0, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-sm text-gray-600">Diskon</span>

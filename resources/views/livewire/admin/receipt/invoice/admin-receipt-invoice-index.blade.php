@@ -44,13 +44,30 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($transaction->transactionDetails->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
+                @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
                     <tr>
                         <td class="item-name">{{ $item->product->name ?? $item->name }}</td>
                         <td class="text-center">{{ $item->quantity }}</td>
                         <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td>
                         <td class="text-right">{{ number_format($item->sub_total_price, 0, ',', '.') }}</td>
                     </tr>
+                    @php
+                        $transactionDetails = App\Models\Transaction\TransactionDetail::where(
+                            'transaction_id',
+                            $transaction->id,
+                        )
+                            ->where('transaction_detail_id', $item->id)
+                            ->get();
+                    @endphp
+                    @foreach ($transactionDetails as $detail)
+                        <tr style="background-color: #f9f9f9;">
+                            <td class="item-name indent" style="padding-left: 15px;">
+                                {{ $detail->product->name ?? $detail->name }}</td>
+                            <td class="text-center">{{ $detail->quantity }}</td>
+                            <td class="text-right" colspan=2>{{ number_format($detail->sub_total_price, 0, ',', '.') }}
+                            </td>
+                        </tr>
+                    @endforeach
                 @endforeach
 
                 @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
@@ -69,8 +86,22 @@
     <!-- Summary Section -->
     <div class="summary-section">
         <div class="summary-row">
-            <span>Subtotal:</span>
-            <span>Rp {{ number_format($transaction->sub_total_price, 0, ',', '.') }}</span>
+            <span>Sub Total:</span>
+            <span>Rp
+                {{ number_format($transaction->sub_total_price - $transaction->rounding + $transaction->discount_value + $transaction->promotion_value, 0, ',', '.') }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Pembulatan:</span>
+            <span>Rp {{ number_format($transaction->rounding, 0, ',', '.') }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Grand Total:</span>
+            <span>Rp
+                {{ number_format($transaction->sub_total_price + $transaction->discount_value + $transaction->promotion_value, 0, ',', '.') }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Promo:</span>
+            <span>Rp {{ number_format($transaction->promotion_value, 0, ',', '.') }}</span>
         </div>
         <div class="summary-row">
             <span>Diskon:</span>

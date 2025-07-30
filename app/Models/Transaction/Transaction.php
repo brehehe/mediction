@@ -138,7 +138,7 @@ class Transaction extends Model
             $modelCreate->date = $modelCreate->date ?? now();
             $modelCreate->created_by = auth()->user()->id;
             $modelCreate->date = $modelCreate->date ?? date('Y-m-d');
-            $modelCreate->user_type_id = $modelCreate->patient_id ? $modelCreate->patient_id->user_type_id : UserType::where('name', 'Umum')->first()->id; // Default to 'member' if not set
+            $modelCreate->user_type_id = $modelCreate->user_type_id ? $modelCreate->user_type_id : ($modelCreate->patient ? $modelCreate->patient->user_type_id : UserType::where('name', 'Umum')->first()->id); // Default to 'member' if not set
         });
 
         static::saved(function ($modelUpdate) {

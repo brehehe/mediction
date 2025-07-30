@@ -211,7 +211,7 @@
                     <div>
                         <label class="block text-sm font-medium mb-1">Total Tagihan</label>
                         <div class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-lg font-semibold">
-                            Rp {{ number_format($transaction->sub_total_price, 0, ',', '.') }}
+                            Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
                         </div>
                     </div>
 
@@ -384,7 +384,7 @@
                             {{ number_format($transaction->promotion_real ?? 0, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-sm text-gray-600">Diskon Manual</span>
+                        <span class="text-sm text-gray-600">Diskon</span>
                         <span class="text-sm font-semibold text-[#1E3A8A]">Rp
                             {{ number_format($transaction->discount_value, 0, ',', '.') }}</span>
                     </div>
