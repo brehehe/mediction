@@ -1035,7 +1035,7 @@ class AdminSalePosRecipeIndex extends Component
             'text' => 'Anda berhasil login ke sistem!',
         ]);
 
-        return AlertHelper::success('Berhasil', 'Transaksi berhasil diproses.');
+        return redirect()->route('user.sale.pos');
     }
 
     public function confirmDeleteTransaction()
