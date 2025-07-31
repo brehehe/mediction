@@ -112,8 +112,10 @@ class AdminSalePosDetailIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
-                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            if (!$product->is_non_stock) {
+                if (!$productStock || $productStock->quantity <= 0) {
+                    return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+                }
             }
 
             $productPrice = ProductPrice::where('product_id', $product->id)
@@ -412,16 +414,21 @@ class AdminSalePosDetailIndex extends Component
         foreach ($this->transaction_details as $key => $value) {
             $branchId = Branch::where('company_id', auth()->user()->company_id)->first()->id;
 
+            $product = Product::find($value['product_id']);
+
             $productStock = ProductStock::where('product_id', $value['product_id'])
                 ->where('company_id', auth()->user()->company_id)
                 ->where('branch_id', $branchId)
                 ->first();
 
-            if (!$productStock) {
-                $this->transaction_details[$key]['quantity'] = 1;
-                AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
-                continue;
+            if (!$product->is_non_stock) {
+                if (!$productStock) {
+                    $this->transaction_details[$key]['quantity'] = 1;
+                    AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
+                    continue;
+                }
             }
+
 
             $totalLocked = TransactionDetail::where('product_id', $value['product_id'])
                 ->whereHas('transaction', function ($query) {
@@ -429,17 +436,24 @@ class AdminSalePosDetailIndex extends Component
                 })
                 ->sum('quantity');
 
-            $availableStock = $productStock->quantity - $totalLocked + ($value['old_quantity'] ?? 0);
+            if (!$product->is_non_stock) {
+                $availableStock = $productStock->quantity - $totalLocked + ($value['old_quantity'] ?? 0);
 
-            if ($value['quantity'] > $availableStock) {
-                $this->transaction_details[$key]['quantity'] = $availableStock;
-                AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$value['product_name']}' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$value['quantity']}."
-                );
-            } elseif ($value['quantity'] <= 0) {
-                $this->transaction_details[$key]['quantity'] = 1;
-                AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
+                if ($value['quantity'] > $availableStock) {
+                    $this->transaction_details[$key]['quantity'] = $availableStock;
+                    AlertHelper::error(
+                        'Gagal',
+                        "Stok produk '{$value['product_name']}' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$value['quantity']}."
+                    );
+                } elseif ($value['quantity'] <= 0) {
+                    $this->transaction_details[$key]['quantity'] = 1;
+                    AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
+                }
+            } else {
+                if ($value['quantity'] <= 0) {
+                    $this->transaction_details[$key]['quantity'] = 1;
+                    AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
+                }
             }
 
             // Update ke database
@@ -484,6 +498,7 @@ class AdminSalePosDetailIndex extends Component
             return AlertHelper::error('Gagal', 'Detail transaksi tidak ditemukan.');
         }
 
+        $product = Product::find($transactionDetail->product_id);
         $branchId = $transactionDetail->transaction->branch_id ?? Branch::where('company_id', auth()->user()->company_id)->first()->id;
 
         $productStock = ProductStock::where('product_id', $transactionDetail->product_id)
@@ -491,8 +506,11 @@ class AdminSalePosDetailIndex extends Component
             ->where('branch_id', $branchId)
             ->first();
 
-        if (!$productStock) {
-            return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
+
+        if (!$product->is_non_stock) {
+            if (!$productStock) {
+                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
+            }
         }
 
         if ($quantity === 'decrement') {
@@ -505,7 +523,9 @@ class AdminSalePosDetailIndex extends Component
 
         if ($quantity === 'increment') {
             $usedQty = $this->getLockedQtyExcept($transactionDetail);
-            $availableQty = $productStock->quantity - $usedQty;
+            $availableQty = !$product->is_non_stock
+                ? $productStock->quantity - $usedQty
+                : PHP_INT_MAX; // Non-stock products can always be incremented
 
             if ($transactionDetail->quantity < $availableQty) {
                 $transactionDetail->increment('quantity');
@@ -601,14 +621,18 @@ class AdminSalePosDetailIndex extends Component
                 ->where('branch_id', $branchId)
                 ->first();
 
-            if (!$productStock) {
-                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
-            }
+            $product = Product::find($detail->product_id);
 
-            $realQuantity = $productStock->quantity - $productStock->quantity_lock;
+            if (!$product->is_non_stock) {
+                if (!$productStock) {
+                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
+                }
 
-            if ($realQuantity < 0) {
-                return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+                $realQuantity = $productStock->quantity - $productStock->quantity_lock;
+
+                if ($realQuantity < 0) {
+                    return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+                }
             }
         }
 
@@ -654,14 +678,18 @@ class AdminSalePosDetailIndex extends Component
                     ->where('branch_id', $branchId)
                     ->first();
 
-                if (!$productStock) {
-                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
-                }
+                $product = Product::find($detail->product_id);
 
-                $realQuantity = $productStock->quantity - $productStock->quantity_lock;
+                if (!$product->is_non_stock) {
+                    if (!$productStock) {
+                        return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
+                    }
 
-                if ($realQuantity < 0) {
-                    return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+                    $realQuantity = $productStock->quantity - $productStock->quantity_lock;
+
+                    if ($realQuantity < 0) {
+                        return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
+                    }
                 }
             }
 

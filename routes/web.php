@@ -256,7 +256,6 @@ Route::prefix('admin')->group(function () {
     Route::patch('/antrian/{id}/status', [\App\Http\Controllers\AdminController::class, 'updateStatus'])->name('admin.update-status');
 });
 
-
 // RAHMIE
 Route::prefix('/prototype/antrian')->group(function () {
     Route::get('/', [\App\Http\Controllers\QueueController::class, 'index'])->name('queue.index');

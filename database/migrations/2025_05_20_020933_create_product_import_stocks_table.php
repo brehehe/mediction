@@ -18,9 +18,9 @@ return new class extends Migration
             $table->string('batch_number')->nullable();
             $table->date('expired_date')->nullable();
             $table->bigInteger('quantity')->default(0);
-            $table->bigInteger('hpp_average')->default(0);
-            $table->bigInteger('selling_price')->default(0);
-            $table->bigInteger('selling_price_recipe')->default(0);
+            $table->decimal('hpp_average', 15, 2)->default(0);
+            $table->decimal('selling_price', 15, 2)->default(0);
+            $table->decimal('selling_price_recipe', 15, 2)->default(0);
             $table->foreignUuid('branch_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->boolean('is_process_finance')->default(false);

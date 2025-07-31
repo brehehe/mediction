@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use League\Csv\Reader;
 use Carbon\Carbon;
+<<<<<<< HEAD
+=======
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+>>>>>>> starkids
 
 class CodeSeeder extends Seeder
 {
@@ -24,223 +30,392 @@ class CodeSeeder extends Seeder
             return;
         }
 
-        $this->command->info("Memulai seeding data observation codes...");
+        $this->command->info("🚀 Memulai optimized seeding...");
         $startTime = microtime(true);
 
-        // Method 1: Menggunakan bulk insert dengan chunking (TERCEPAT)
-        $this->bulkInsertWithChunking($file);
-
-        // Method 2: Alternative menggunakan League CSV (untuk file besar)
-        // $this->bulkInsertWithLeagueCsv($file);
-
-        // Method 3: Alternative menggunakan raw SQL LOAD DATA (MySQL only)
-        // $this->loadDataInfile($file);
+        // Gunakan method tercepat yang tersedia
+        if ($this->canUseLoadDataInfile()) {
+            $this->loadDataInfile($file);
+        } else {
+            $this->bulkInsertOptimized($file);
+        }
 
         $endTime = microtime(true);
         $executionTime = round($endTime - $startTime, 2);
-        $this->command->info("Seeding selesai dalam {$executionTime} detik.");
+        $totalRecords = MasterObservationCode::count();
+
+        $this->command->info("✅ Seeding selesai!");
+        $this->command->info("⏱️  Waktu eksekusi: {$executionTime} detik");
+        $this->command->info("📊 Total records: {$totalRecords}");
+        $this->command->info("🏃 Speed: " . round($totalRecords / max($executionTime, 0.1), 2) . " records/detik");
     }
 
     /**
-     * Method 1: Bulk insert dengan chunking
-     * Performa: Sangat cepat untuk 1 juta data (2-5 menit)
+     * Check if LOAD DATA INFILE can be used
      */
-    private function bulkInsertWithChunking($file)
+    private function canUseLoadDataInfile(): bool
     {
-        $this->command->info("Menggunakan bulk insert dengan chunking...");
-
-        // Disable model events dan timestamps untuk performa maksimal
-        MasterObservationCode::unguard();
-
-        // Nonaktifkan foreign key checks sementara
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        // Truncate table untuk fresh data
-        MasterObservationCode::truncate();
-
-        $chunkSize = 1000; // Sesuaikan dengan memory server
-        $totalRows = 0;
-        $dataChunk = [];
-
-        // Baca file line by line untuk efisiensi memory
-        $handle = fopen($file, 'r');
-        $header = array_map('trim', str_getcsv(fgets($handle))); // Read header
-
-        while (($row = fgets($handle)) !== false) {
-            $data = array_combine($header, str_getcsv($row));
-
-            $dataChunk[] = [
-                'code' => $data['LOINC_NUM'] ?? '',
-                'display' => $data['LONG_COMMON_NAME'] ?? '',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now(),
-            ];
-
-            if (count($dataChunk) >= $chunkSize) {
-                DB::table('master_observation_codes')->insert($dataChunk);
-                $totalRows += count($dataChunk);
-                $this->command->info("Processed {$totalRows} rows...");
-                $dataChunk = [];
-            }
+        if (DB::getDriverName() !== 'mysql') {
+            return false;
         }
 
-        // Insert remaining data
-        if (!empty($dataChunk)) {
-            DB::table('master_observation_codes')->insert($dataChunk);
-            $totalRows += count($dataChunk);
+        try {
+            $result = DB::select("SHOW VARIABLES LIKE 'local_infile'");
+            return !empty($result) && $result[0]->Value === 'ON';
+        } catch (\Exception $e) {
+            return false;
         }
-
-        fclose($handle);
-
-        // Re-enable foreign key checks
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        MasterObservationCode::reguard();
-
-        $this->command->info("Total {$totalRows} rows berhasil diimport.");
     }
 
     /**
-     * Method 2: Menggunakan League CSV untuk file yang sangat besar
-     * Performa: Baik untuk file besar dengan kontrol memory yang lebih baik
+     * Fastest method for MySQL - LOAD DATA INFILE
      */
-    private function bulkInsertWithLeagueCsv($file)
+    private function loadDataInfile($file): void
     {
-        $this->command->info("Menggunakan League CSV reader...");
+        $this->command->info("⚡ Menggunakan LOAD DATA INFILE (tercepat)...");
 
-        // Install dulu: composer require league/csv
-        $csv = Reader::createFromPath($file, 'r');
-        $csv->setHeaderOffset(0);
-
-        MasterObservationCode::unguard();
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        MasterObservationCode::truncate();
-
-        $chunkSize = 1000;
-        $dataChunk = [];
-        $totalRows = 0;
-
-        foreach ($csv as $record) {
-            $dataChunk[] = [
-                'code' => $record['LOINC_NUM'] ?? '',
-                'display' => $record['LONG_COMMON_NAME'] ?? '',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now(),
-            ];
-
-            if (count($dataChunk) >= $chunkSize) {
-                DB::table('master_observation_codes')->insert($dataChunk);
-                $totalRows += count($dataChunk);
-                $this->command->info("Processed {$totalRows} rows...");
-                $dataChunk = [];
-            }
-        }
-
-        // Insert remaining data
-        if (!empty($dataChunk)) {
-            DB::table('master_observation_codes')->insert($dataChunk);
-            $totalRows += count($dataChunk);
-        }
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        MasterObservationCode::reguard();
-
-        $this->command->info("Total {$totalRows} rows berhasil diimport.");
-    }
-
-    /**
-     * Method 3: LOAD DATA INFILE (MySQL only - TERCEPAT)
-     * Performa: Sangat sangat cepat (< 1 menit untuk 1 juta data)
-     * Catatan: Memerlukan privilege LOAD DATA dan file harus accessible oleh MySQL server
-     */
-    private function loadDataInfile($file)
-    {
-        $this->command->info("Menggunakan LOAD DATA INFILE...");
-
-        // Pastikan file dapat diakses oleh MySQL server
         $tableName = (new MasterObservationCode())->getTable();
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        // Optimasi MySQL untuk import
+        $this->optimizeDatabaseForImport();
+
+        // Truncate table
         MasterObservationCode::truncate();
 
-        // Perhatikan: path harus accessible oleh MySQL server
+        $absolutePath = realpath($file);
+
         $sql = "
-            LOAD DATA INFILE '{$file}'
+            LOAD DATA LOCAL INFILE ?
             INTO TABLE {$tableName}
             FIELDS TERMINATED BY ','
             OPTIONALLY ENCLOSED BY '\"'
             LINES TERMINATED BY '\n'
             IGNORE 1 LINES
-            (code, display)
-            SET created_at = NOW(), updated_at = NOW()
+            (@code, @display)
+            SET
+                code = @code,
+                display = @display,
+                created_at = NOW(),
+                updated_at = NOW()
         ";
 
         try {
-            DB::statement($sql);
-            $count = DB::table($tableName)->count();
-            $this->command->info("Berhasil import {$count} rows dengan LOAD DATA INFILE.");
+            DB::statement($sql, [$absolutePath]);
+            $this->command->info("✅ LOAD DATA INFILE berhasil!");
         } catch (\Exception $e) {
-            $this->command->error("LOAD DATA INFILE gagal: " . $e->getMessage());
-            $this->command->info("Fallback ke bulk insert...");
-            $this->bulkInsertWithChunking($file);
+            $this->command->error("❌ LOAD DATA INFILE gagal: " . $e->getMessage());
+            $this->command->info("🔄 Fallback ke bulk insert...");
+            $this->bulkInsertOptimized($file);
+            return;
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        // Restore MySQL settings
+        $this->restoreDatabaseSettings();
     }
 
     /**
-     * Method 4: Parallel processing dengan Queue Jobs
-     * Untuk data yang sangat besar, bisa dipecah menjadi jobs
+     * Optimized bulk insert method
      */
-    private function processWithJobs($file)
+    private function bulkInsertOptimized($file): void
     {
-        $this->command->info("Processing dengan queue jobs...");
+        $this->command->info("📋 Menggunakan optimized bulk insert...");
 
-        // Bagi file menjadi beberapa chunk
-        $chunkSize = 10000;
-        $fileChunks = $this->splitFileIntoChunks($file, $chunkSize);
+        // Optimasi database berdasarkan driver
+        $this->optimizeDatabaseForImport();
 
-        foreach ($fileChunks as $chunk) {
-            // Dispatch job untuk setiap chunk
-            // ProcessObservationCodeChunk::dispatch($chunk);
-        }
-    }
+        // Disable Eloquent features untuk performa
+        MasterObservationCode::unguard();
 
-    /**
-     * Split file besar menjadi chunks yang lebih kecil
-     */
-    private function splitFileIntoChunks($file, $chunkSize)
-    {
-        $chunks = [];
+        // Truncate table
+        MasterObservationCode::truncate();
+
+        $chunkSize = $this->getOptimalChunkSize();
+        $totalRows = 0;
+        $dataChunk = [];
+
+        // Hitung total baris untuk progress bar
+        $totalLines = $this->countFileLines($file) - 1; // Exclude header
+        $progressBar = $this->command->getOutput()->createProgressBar($totalLines);
+        $progressBar->setFormat(' %current%/%max% [%bar%] %percent:3s%% %elapsed:6s%/%estimated:-6s% %memory:6s%');
+        $progressBar->start();
+
+        // Start transaction
+        DB::beginTransaction();
+
+        // Baca file dengan stream untuk efisiensi memory
         $handle = fopen($file, 'r');
-        $header = fgets($handle); // Skip header
+        if (!$handle) {
+            $this->command->error("Tidak bisa membuka file: {$file}");
+            return;
+        }
 
-        $chunkData = [$header]; // Include header in each chunk
-        $lineCount = 0;
-        $chunkIndex = 0;
+        // Skip header
+        $header = array_map('trim', str_getcsv(fgets($handle)));
+
+        $now = Carbon::now();
+        $batchCount = 0;
+        $orderCounter = 1; // Start order counter
 
         while (($line = fgets($handle)) !== false) {
-            $chunkData[] = $line;
-            $lineCount++;
+            $row = str_getcsv($line);
 
-            if ($lineCount >= $chunkSize) {
-                $chunkFile = storage_path("app/chunks/chunk_{$chunkIndex}.csv");
-                file_put_contents($chunkFile, implode('', $chunkData));
-                $chunks[] = $chunkFile;
+            // Skip baris kosong atau tidak valid
+            if (count($row) < 2) {
+                $progressBar->advance();
+                continue;
+            }
 
-                $chunkData = [$header]; // Reset with header
-                $lineCount = 0;
-                $chunkIndex++;
+            $data = array_combine($header, $row);
+
+            $dataChunk[] = [
+                'id' => Str::uuid()->toString(),
+                'code'  => $data['LOINC_NUM'] ?? '',
+                'display' => $data['LONG_COMMON_NAME'] ?? '',
+                'order' => $orderCounter++, // Increment order for each record
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            if (count($dataChunk) >= $chunkSize) {
+                $this->insertChunk($dataChunk, $batchCount);
+                $totalRows += count($dataChunk);
+                $progressBar->advance(count($dataChunk));
+
+                $dataChunk = [];
+                $batchCount++;
+
+                // Commit setiap 10 batch untuk memory management
+                if ($batchCount % 10 === 0) {
+                    DB::commit();
+                    DB::beginTransaction();
+                }
             }
         }
 
-        // Save remaining data
-        if ($lineCount > 0) {
-            $chunkFile = storage_path("app/chunks/chunk_{$chunkIndex}.csv");
-            file_put_contents($chunkFile, implode('', $chunkData));
-            $chunks[] = $chunkFile;
+        // Insert data terakhir
+        if (!empty($dataChunk)) {
+            $this->insertChunk($dataChunk, $batchCount);
+            $totalRows += count($dataChunk);
+            $progressBar->advance(count($dataChunk));
+        }
+
+        $progressBar->finish();
+        $this->command->line('');
+
+        fclose($handle);
+
+        // Commit final transaction
+        DB::commit();
+
+        // Restore database settings
+        $this->restoreDatabaseSettings();
+
+        MasterObservationCode::reguard();
+
+        $this->command->info("📊 Total {$totalRows} rows berhasil diimport dalam {$batchCount} batches.");
+    }
+
+    /**
+     * Optimize database settings based on driver
+     */
+    private function optimizeDatabaseForImport(): void
+    {
+        $driver = DB::getDriverName();
+
+        try {
+            switch ($driver) {
+                case 'mysql':
+                    DB::statement('SET autocommit=0');
+                    DB::statement('SET unique_checks=0');
+                    DB::statement('SET foreign_key_checks=0');
+                    DB::statement('SET sql_log_bin=0');
+                    break;
+
+                case 'pgsql':
+                    // PostgreSQL optimizations (only session-level parameters)
+                    $this->optimizePostgreSQL();
+                    break;
+
+                case 'sqlite':
+                    // SQLite optimizations
+                    DB::statement('PRAGMA synchronous = OFF');
+                    DB::statement('PRAGMA journal_mode = MEMORY');
+                    DB::statement('PRAGMA cache_size = 10000');
+                    break;
+
+                default:
+                    // No specific optimization for other drivers
+                    break;
+            }
+        } catch (\Exception $e) {
+            // Silent fallback - don't show warnings for failed optimizations
+        }
+    }
+
+    /**
+     * PostgreSQL-specific optimizations with error handling
+     */
+    private function optimizePostgreSQL(): void
+    {
+        $optimizations = [
+            'SET synchronous_commit TO OFF',
+            'SET maintenance_work_mem TO "256MB"',
+            'SET log_statement TO "none"',
+            'SET log_min_duration_statement TO -1',
+            'SET log_min_messages TO warning',
+        ];
+
+        foreach ($optimizations as $statement) {
+            try {
+                DB::statement($statement);
+            } catch (\Exception $e) {
+                // Silent ignore - some parameters might require server restart
+                continue;
+            }
+        }
+    }
+
+    /**
+     * Restore database settings
+     */
+    private function restoreDatabaseSettings(): void
+    {
+        $driver = DB::getDriverName();
+
+        try {
+            switch ($driver) {
+                case 'mysql':
+                    DB::statement('SET foreign_key_checks=1');
+                    DB::statement('SET unique_checks=1');
+                    DB::statement('SET autocommit=1');
+                    DB::statement('SET sql_log_bin=1');
+                    break;
+
+                case 'pgsql':
+                    // Restore PostgreSQL settings silently
+                    $this->restorePostgreSQL();
+                    break;
+
+                case 'sqlite':
+                    // Restore SQLite settings
+                    DB::statement('PRAGMA synchronous = NORMAL');
+                    DB::statement('PRAGMA journal_mode = DELETE');
+                    break;
+
+                default:
+                    // No specific restoration needed
+                    break;
+            }
+        } catch (\Exception $e) {
+            // Silent restore - don't show warnings
+        }
+    }
+
+    /**
+     * PostgreSQL-specific restore with silent error handling
+     */
+    private function restorePostgreSQL(): void
+    {
+        $restoreStatements = [
+            'SET synchronous_commit TO ON',
+            'RESET maintenance_work_mem',
+            'RESET log_statement',
+            'RESET log_min_duration_statement',
+            'RESET log_min_messages',
+        ];
+
+        foreach ($restoreStatements as $statement) {
+            try {
+                DB::statement($statement);
+            } catch (\Exception $e) {
+                // Silent ignore - some parameters might require server restart
+                continue;
+            }
+        }
+    }
+
+    /**
+     * Insert chunk dengan error handling
+     */
+    private function insertChunk(array $dataChunk, int $batchNumber): void
+    {
+        try {
+            DB::table('master_observation_codes')->insert($dataChunk);
+        } catch (\Exception $e) {
+            $this->command->error("❌ Error pada batch {$batchNumber}: " . $e->getMessage());
+
+            // Coba insert satu per satu untuk identify masalah
+            foreach ($dataChunk as $index => $row) {
+                try {
+                    DB::table('master_observation_codes')->insert($row);
+                } catch (\Exception $rowError) {
+                    $this->command->warn("⚠️  Skipping row " . ($index + 1) . " in batch {$batchNumber}: " . $rowError->getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * Determine optimal chunk size based on available memory
+     */
+    private function getOptimalChunkSize(): int
+    {
+        $memoryLimit = $this->getMemoryLimitInBytes();
+        $availableMemory = $memoryLimit - memory_get_usage(true);
+
+        // Estimasi: setiap row menggunakan sekitar 200 bytes
+        $estimatedRowSize = 200;
+        $optimalSize = (int) ($availableMemory * 0.1) / $estimatedRowSize; // Gunakan 10% memory
+
+        // Batasi antara 500 - 10000
+        return max(500, min(10000, $optimalSize));
+    }
+
+    /**
+     * Get memory limit in bytes
+     */
+    private function getMemoryLimitInBytes(): int
+    {
+        $memoryLimit = ini_get('memory_limit');
+
+        if ($memoryLimit === '-1') {
+            return PHP_INT_MAX; // Unlimited
+        }
+
+        $unit = strtolower(substr($memoryLimit, -1));
+        $value = (int) substr($memoryLimit, 0, -1);
+
+        switch ($unit) {
+            case 'g':
+                return $value * 1024 * 1024 * 1024;
+            case 'm':
+                return $value * 1024 * 1024;
+            case 'k':
+                return $value * 1024;
+            default:
+                return (int) $memoryLimit;
+        }
+    }
+
+    /**
+     * Count total lines in file efficiently
+     */
+    private function countFileLines($file): int
+    {
+        $lines = 0;
+        $handle = fopen($file, 'r');
+
+        if (!$handle) {
+            return 0;
+        }
+
+        while (!feof($handle)) {
+            if (fgets($handle) !== false) {
+                $lines++;
+            }
         }
 
         fclose($handle);
-        return $chunks;
+        return $lines;
     }
 }
