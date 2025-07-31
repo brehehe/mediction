@@ -39,7 +39,7 @@ class QueueRegister extends Component
         // ];
     }
 
-    public function updated ()
+    public function updated()
     {
         if ($this->company) {
             $this->poli_items = Location::where('company_id', $this->company)->select('id', 'name', 'description')->get();
@@ -98,9 +98,9 @@ class QueueRegister extends Component
     {
         // Simulasi data
         $this->time_slots = [
-            [ 'id' => 1, 'time' => '08:00', 'label' => '08:00 - 09:00', 'quota' => 3, 'booked' => 1 ],
-            [ 'id' => 2, 'time' => '09:00', 'label' => '09:00 - 10:00', 'quota' => 3, 'booked' => 3 ],
-            [ 'id' => 3, 'time' => '10:00', 'label' => '10:00 - 11:00', 'quota' => 3, 'booked' => 0 ],
+            ['id' => 1, 'time' => '08:00', 'label' => '08:00 - 09:00', 'quota' => 3, 'booked' => 1],
+            ['id' => 2, 'time' => '09:00', 'label' => '09:00 - 10:00', 'quota' => 3, 'booked' => 3],
+            ['id' => 3, 'time' => '10:00', 'label' => '10:00 - 11:00', 'quota' => 3, 'booked' => 0],
             // ...dan seterusnya
         ];
     }
