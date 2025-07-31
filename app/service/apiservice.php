@@ -8,7 +8,7 @@ use App\Models\Practitiont\Practitioner;
 use Auth;
 use Crypt;
 use Http;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class apiservice
 {

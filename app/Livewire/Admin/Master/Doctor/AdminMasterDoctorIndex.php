@@ -15,15 +15,15 @@ use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\service\apiservice;
 use App\Traits\Region\RegionTrait;
-use Auth;
-use DB;
-use Hash;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Log;
-use Str;
+use Illuminate\Support\Str;
 
 class AdminMasterDoctorIndex extends Component
 {

@@ -11,35 +11,35 @@ class QueueController extends Controller
     {
         return session('queues', []);
     }
-    
+
     private function saveQueues($queues)
     {
         session(['queues' => $queues]);
     }
-    
+
     private function generateQueueNumber()
     {
         $queues = $this->getQueues();
         $today = now()->format('Y-m-d');
-        
+
         $todayQueues = array_filter($queues, function($queue) use ($today) {
             return substr($queue['queue_time'], 0, 10) === $today;
         });
-        
+
         $lastNumber = count($todayQueues);
         return str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
     }
-    
+
     private function getTodayQueues()
     {
         $queues = $this->getQueues();
         $today = now()->format('Y-m-d');
-        
+
         return array_filter($queues, function($queue) use ($today) {
             return substr($queue['queue_time'], 0, 10) === $today;
         });
     }
-    
+
     public function index()
     {
         // Initialize dummy data if no queues exist
@@ -48,21 +48,21 @@ class QueueController extends Controller
         }
 
         $queues = session('queues', []);
-        
+
         // Get today's queues
         $todayQueues = collect($queues)->filter(function ($queue) {
             return \Carbon\Carbon::parse($queue['queue_time'])->isToday();
         })->values()->all();
-        
+
         // Get current queue (the one being served)
         $currentQueue = collect($queues)->where('status', 'Sedang Dilayani')->first();
-        
+
         // Count waiting queues
         $waitingCount = collect($queues)->where('status', 'Menunggu')->count();
-        
+
         return view('queue.index', compact('queues', 'todayQueues', 'currentQueue', 'waitingCount'));
     }
-    
+
     private function initializeDummyData()
     {
         $dummyQueues = [
@@ -127,15 +127,15 @@ class QueueController extends Controller
                 'status' => 'waiting'
             ]
         ];
-        
+
         session(['queues' => $dummyQueues]);
     }
-    
+
     public function create()
     {
         return view('queue.register');
     }
-    
+
     public function store(Request $request)
     {
         $request->validate([
@@ -151,10 +151,10 @@ class QueueController extends Controller
 
         // Get existing queues from session
         $queues = session('queues', []);
-        
+
         // Generate queue number
         $queueNumber = 'A' . str_pad(count($queues) + 1, 3, '0', STR_PAD_LEFT);
-        
+
         // Create new queue entry
         $newQueue = [
             'id' => count($queues) + 1,
@@ -168,13 +168,13 @@ class QueueController extends Controller
             'queue_time' => $request->date . ' ' . $request->time,
             'status' => 'Menunggu'
         ];
-        
+
         // Add to queues array
         $queues[] = $newQueue;
-        
+
         // Save back to session
         session(['queues' => $queues]);
-        
+
         return response()->json([
             'success' => true,
             'message' => 'Pendaftaran berhasil!',
@@ -182,18 +182,18 @@ class QueueController extends Controller
             'data' => $newQueue
         ]);
     }
-    
 
-    
+
+
     public function getQueueData()
     {
         $todayQueues = $this->getTodayQueues();
-        
+
         $currentQueue = null;
         $waitingCount = 0;
         $completedToday = 0;
         $totalToday = count($todayQueues);
-        
+
         foreach ($todayQueues as $queue) {
             if ($queue['status'] === 'in_progress') {
                 $currentQueue = $queue;
@@ -203,12 +203,12 @@ class QueueController extends Controller
                 $completedToday++;
             }
         }
-        
+
         // Sort by queue number
         usort($todayQueues, function($a, $b) {
             return $a['queue_number'] <=> $b['queue_number'];
         });
-        
+
         return response()->json([
             'current_queue' => $currentQueue,
             'waiting_count' => $waitingCount,
