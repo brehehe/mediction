@@ -1,11 +1,8 @@
 <?php
 
-<<<<<<< HEAD
 use App\Livewire\Queue\QueueIndex;
 use App\Livewire\Queue\QueueRegister;
-=======
 use App\Models\Notification\Notification;
->>>>>>> starkids
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -243,22 +240,7 @@ Route::prefix('/prototype/antrian')->group(function () {
     Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
 });
 
-<<<<<<< HEAD
 Route::prefix('/antrian')->group(function () {
     Route::get('/', QueueIndex::class)->name('queue');
     Route::get('/daftar', QueueRegister::class)->name('queue.register');
-=======
-Route::middleware('auth')->get('/notifications', function () {
-    $user = auth()->user();
-
-    $notifications = Notification::where('user_id', $user->id)
-        ->latest()
-        ->take(10)
-        ->get(['id', 'name', 'description', 'is_read']);
-
-    return response()->json([
-        'notifications' => $notifications,
-        'unread_count' => $notifications->where('is_read', false)->count(),
-    ]);
->>>>>>> starkids
 });

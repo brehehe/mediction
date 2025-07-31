@@ -147,13 +147,8 @@ class AdminMasterPolyIndex extends Component
         // dd($this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray());
         $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
         $locations = Location::search($this->search)
-<<<<<<< HEAD
-        ->whereIn('company_id', $company_branches)
-        ->orderBy('name', 'asc');
-=======
-            ->where('company_id', auth()->user()->company_id)
+            ->whereIn('company_id', $company_branches)
             ->orderBy('name', 'asc');
->>>>>>> starkids
 
         return view('livewire.admin.master.poly.admin-master-poly-index', [
             'locations' => $locations->paginate($this->perPage),
