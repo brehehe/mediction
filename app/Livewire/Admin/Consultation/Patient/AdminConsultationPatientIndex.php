@@ -218,7 +218,6 @@ class AdminConsultationPatientIndex extends Component
 
     public function getControlDoctors()
     {
-
         if ($this->location_id && $this->doctor_id && $this->date) {
             $days = [
                 'Sunday'    => 'Minggu',
@@ -233,15 +232,23 @@ class AdminConsultationPatientIndex extends Component
             $englishDay = date('l', strtotime($this->date));
             $this->day = $days[$englishDay];
 
-
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
-                ->where('day', $this->day)
+                ->where(function ($query) {
+                    // Check if days JSONB contains the current day
+                    $query->whereJsonContains('days', $this->day)
+                        ->orWhere('is_unlimited', true);
+                })
                 ->get()
                 ->filter(function ($item) {
+                    // Skip quota check for unlimited doctors
+                    if ($item->is_unlimited) {
+                        return true;
+                    }
+
                     $count = Transaction::where('control_doctor_id', $item->id)
-                        ->where('location_id', $this->location_id) // pastikan transaksi sesuai dengan poli yang dipilih
-                        ->where('doctor_id', $this->doctor_id) // pastikan transaksi sesuai dengan dokter yang dipilih
+                        ->where('location_id', $this->location_id)
+                        ->where('doctor_id', $this->doctor_id)
                         ->whereDate('date', $this->date)
                         ->count();
                     return $count < $item->max_patients;
@@ -249,20 +256,27 @@ class AdminConsultationPatientIndex extends Component
                 ->map(function ($item) {
                     // Hitung jumlah pasien terdaftar pada tanggal yang dipilih untuk dokter kontrol ini
                     $countTransactions = Transaction::where('control_doctor_id', $item->id)
-                        ->where('location_id', $this->location_id) // pastikan transaksi sesuai dengan poli yang dipilih
-                        ->where('doctor_id', $this->doctor_id) // pastikan transaksi sesuai dengan dokter yang dipilih
-                        ->whereDate('date', $this->date) // gunakan tanggal yang sedang dipilih user
+                        ->where('location_id', $this->location_id)
+                        ->where('doctor_id', $this->doctor_id)
+                        ->whereDate('date', $this->date)
                         ->count();
+
+                    // Handle unlimited doctors
+                    $maxPatients = $item->is_unlimited ? null : $item->max_patients;
+                    $remainingQuota = $item->is_unlimited ? null : ($item->max_patients - $countTransactions);
+                    $isFull = $item->is_unlimited ? false : ($countTransactions >= $item->max_patients);
 
                     return [
                         'id' => $item->id,
-                        'day' => $item->day,
+                        'days' => $item->days, // Return JSONB days
+                        'day' => $this->day, // Current selected day
                         'start_time' => $item->start_time,
                         'end_time' => $item->end_time,
-                        'max_patients' => $item->max_patients,
+                        'max_patients' => $maxPatients,
                         'current_patients' => $countTransactions,
-                        'remaining_quota' => $item->max_patients - $countTransactions,
-                        'is_full' => $countTransactions >= $item->max_patients,
+                        'remaining_quota' => $remainingQuota,
+                        'is_full' => $isFull,
+                        'is_unlimited' => $item->is_unlimited,
                     ];
                 })
                 ->toArray();
@@ -352,13 +366,12 @@ class AdminConsultationPatientIndex extends Component
             //     },
             // ],
             'email' => [
-                'required',
+                'nullable', // Allow null for email
                 'email',
                 'max:255',
-                // Temporarily disabled to debug
-                // function ($attribute, $value, $fail) use ($currentCompanyId) {
-                //     $this->validateUniquePatientInCompany('email', $value, $currentCompanyId, $fail);
-                // },
+                function ($attribute, $value, $fail) use ($currentCompanyId) {
+                    $this->validateUniquePatientInCompany('email', $value, $currentCompanyId, $fail);
+                },
             ],
             'phone' => [
                 'required',
@@ -366,9 +379,9 @@ class AdminConsultationPatientIndex extends Component
                 'max:20',
                 'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
                 // Temporarily disabled to debug
-                // function ($attribute, $value, $fail) use ($currentCompanyId) {
-                //     $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
-                // },
+                function ($attribute, $value, $fail) use ($currentCompanyId) {
+                    $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
+                },
             ],
             'address' => 'required|string|max:500',
             'postal_code' => 'required|string|max:20',

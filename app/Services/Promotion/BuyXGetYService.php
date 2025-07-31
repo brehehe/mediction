@@ -2,17 +2,34 @@
 
 namespace App\Services\Promotion;
 
+use App\Helpers\AlertHelper;
 use App\Models\Promotion\PromotionSimplified;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Branch\Branch;
+use App\Models\Product\ProductStock;
+use App\Models\Transaction\TransactionRecipe;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class BuyXGetYService
 {
+    private $validStatuses = [
+        'draft_consultation',
+        'waiting_consultation',
+        'call_consultation',
+        'confirmation_call',
+        'consultation',
+        'pharmacy',
+        'call_pharmacy',
+        'sale_pharmacy',
+        'draft',
+        'process',
+        'take_medicine',
+    ];
+
     /**
      * Apply Buy X Get Y promotions to cart items
      */
@@ -218,6 +235,7 @@ class BuyXGetYService
             ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $getProductId)
             ->whereNotNull('transaction_detail_id')
+            ->whereNull('product_package_id')
             ->where('is_free_item', true)
             ->whereHas('parentDetail', function ($query) use ($buyProductId) {
                 $query->where('product_id', $buyProductId);
@@ -410,6 +428,7 @@ class BuyXGetYService
             ->whereIn('type_transaction', ['medicine'])
             ->where('product_id', $getProductId)
             ->whereNotNull('transaction_detail_id')
+            ->whereNull('product_package_id')
             ->whereHas('parentDetail', function ($query) use ($buyProductId) {
                 $query->where('product_id', $buyProductId);
             })
@@ -470,10 +489,43 @@ class BuyXGetYService
             ->first();
 
         if ($existingFreeItem) {
+            $existingFreeItem->quantity += $quantity;
+            $inputQuantity = intval($existingFreeItem->quantity ?? 1); // Ambil dari Livewire input
 
+            $productStock = ProductStock::where('product_id', $productId)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
+
+            $productId = $transactionItem->product_id ?? $product->id;
+
+            // Hitung locked stock dari transaksi aktif lainnya
+            $lockedStock = TransactionDetail::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->when(
+                    $existingFreeItem,
+                    fn($query) =>
+                    $query->where('id', '!=', $existingFreeItem->id)
+                )
+                ->sum('quantity');
+
+            // Hitung locked stock dari resep aktif
+            $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->sum('quantity');
+
+            // Hitung stok tersedia
+            $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+            // Validasi stok
+            if ($inputQuantity > $available) {
+                return AlertHelper::error(
+                    'Gagal',
+                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                );
+            }
 
             // AKUMULASI quantity - jangan duplikat
-            $existingFreeItem->quantity += $quantity;
             $existingFreeItem->save();
         } else {
             // Buat baru
@@ -537,6 +589,7 @@ class BuyXGetYService
             $freeItems = TransactionDetail::where('transaction_id', $transactionId)
                 ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
+                ->whereNull('product_package_id')
                 ->with(['parentDetail', 'product'])
                 ->get();
 
@@ -703,6 +756,7 @@ class BuyXGetYService
         $freeItems = TransactionDetail::where('transaction_id', $transactionId)
             ->whereIn('type_transaction', ['medicine'])
             ->whereNotNull('transaction_detail_id')
+            ->whereNull('product_package_id')
             ->with(['product', 'parentDetail.product'])
             ->get();
 
@@ -736,8 +790,10 @@ class BuyXGetYService
                 ->where('price', 0)
                 ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
+                ->whereNull('product_package_id')
                 ->with(['parentDetail', 'product'])
                 ->get();
+
 
             $removedCount = 0;
 
@@ -825,6 +881,7 @@ class BuyXGetYService
                 ->where('price', 0)
                 ->whereIn('type_transaction', ['medicine'])
                 ->whereNotNull('transaction_detail_id')
+                ->whereNull('product_package_id')
                 ->with(['parentDetail', 'product'])
                 ->get();
 

@@ -45,15 +45,15 @@ class AdminSalePosIndex extends Component
     {
         app(PromotionQuantityService::class)->recalculateAllDiscounts();
 
-        $cashBank = Cash::where('company_id', Auth::user()->company_id)
-            ->where('user_id', Auth::user()->id)
-            ->where('is_active', true);
+        // $cashBank = Cash::where('company_id', Auth::user()->company_id)
+        //     ->where('user_id', Auth::user()->id)
+        //     ->where('is_active', true);
 
-        if ($cashBank->exists() === false) {
-            return $this->dispatch('open-modal', ['id' => 'modalCash']);
-        }
+        // if ($cashBank->exists() === false) {
+        //     return $this->dispatch('open-modal', ['id' => 'modalCash']);
+        // }
 
-        $this->cashBank = $cashBank->first();
+        // $this->cashBank = $cashBank->first();
 
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();

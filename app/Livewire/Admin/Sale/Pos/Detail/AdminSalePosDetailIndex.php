@@ -7,6 +7,7 @@ use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
+use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
@@ -604,6 +605,7 @@ class AdminSalePosDetailIndex extends Component
             }
         }
 
+        $this->getDetailPackages();
         $this->applyBuyXGetYPromotions();
         $this->details();
         $this->updateTotal();
@@ -653,7 +655,7 @@ class AdminSalePosDetailIndex extends Component
                     'is_parent' => false,
                     'is_free_item' => true,
                     'parent_id' => $parentDetail->id,
-                    'promotion_text' => $this->extractPromotionFromName($childDetail->name),
+                    'promotion_text' => $childDetail->product_package_id ? 'Paket' : $this->extractPromotionFromName($childDetail->name),
                 ];
             }
         }
@@ -758,6 +760,7 @@ class AdminSalePosDetailIndex extends Component
 
         // Apply Buy X Get Y promotions with automatic consolidation after quantity change
         $this->applyBuyXGetYPromotions();
+        $this->getDetailPackages();
 
         // Update ulang tampilan Livewire
         $this->details();
@@ -1350,8 +1353,7 @@ class AdminSalePosDetailIndex extends Component
             } else {
                 // Check stock availability for new item
                 if (!$product->is_non_stock) {
-                    $inputQuantity = 1; // Ambil dari Livewire input
-
+                    $inputQuantity = intval(1); // Ambil dari Livewire input
                     $productId = $product_id ?? $product->id;
 
                     // Hitung locked stock dari transaksi aktif lainnya
@@ -1404,9 +1406,8 @@ class AdminSalePosDetailIndex extends Component
                     'type_transaction' => 'medicine',
                 ]);
             }
-
-            // Apply Buy X Get Y promotions after adding product
             $this->applyBuyXGetYPromotions();
+            $this->getDetailPackages();
 
             $this->details();
             $this->updateTotal();
@@ -1675,6 +1676,86 @@ class AdminSalePosDetailIndex extends Component
             Auth::user()->company_id,
             $this->transaction->user_type_id,
         );
+    }
+
+    public function getDetailPackages()
+    {
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+            ->whereNull('transaction_detail_id')
+            ->get();
+
+        foreach ($transactionDetails as $detail) {
+            $productPackages = ProductPackage::where('product_id', $detail->product_id)
+                ->where('company_id', Auth::user()->company_id)
+                ->get();
+
+            foreach ($productPackages as $package) {
+                $product = Product::find($package->product_child_id);
+                $inputQuantity = $detail->quantity * $package->quantity ?? 1;
+
+                $productId = $package->product_package_id ?? $detail->product_id;
+
+                $productStockPackage = ProductStock::where('product_id', $package->product_child_id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
+                $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
+                    ->where('product_package_id', $package->id)
+                    ->where('product_id', $package->product_child_id)
+                    ->where('transaction_detail_id', $detail->id)
+                    ->first();
+
+                // Hitung locked stock dari transaksi aktif lainnya
+                $lockedStock = TransactionDetail::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->when(
+                        $transactionItem,
+                        fn($query) =>
+                        $query->where('id', '!=', $transactionItem->id)
+                    )
+                    ->sum('quantity');
+
+                // Hitung locked stock dari resep aktif
+                $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->sum('quantity');
+
+                // Hitung stok tersedia
+                $available = $productStockPackage->quantity - $lockedStock - $lockedStockRecipe;
+
+                // Validasi stok
+                if ($inputQuantity > $available) {
+                    return AlertHelper::error(
+                        'Gagal',
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                    );
+                }
+
+                TransactionDetail::updateOrCreate(
+                    [
+                        'id' => $transactionItem->id ?? null,
+                        'transaction_id' => $this->transaction_id,
+                        'product_package_id' => $package->id,
+                        'transaction_detail_id' => $detail->id,
+                        'company_id' => $detail->company_id,
+                        'branch_id' => $detail->branch_id,
+                    ],
+                    [
+                        'product_id' => $package->product_child_id,
+                        'quantity' => $detail->quantity * $package->quantity,
+                        'price' => 0,
+                        'sub_total_price' => 0,
+                        'name' => $package->productChild->name,
+                        'type' => 'single',
+                        'type_transaction' => $transactionDetail->type_transaction ?? 'medicine',
+                        'is_free_item' => true,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]
+                );
+            }
+        }
     }
 
     public function render()

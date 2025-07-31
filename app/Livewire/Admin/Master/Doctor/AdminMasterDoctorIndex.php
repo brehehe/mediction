@@ -284,25 +284,42 @@ class AdminMasterDoctorIndex extends Component
         }
 
         $data = $response['data'] ?? null;
+
+        // Check if data exists before accessing any properties
+        if (!$data || !is_array($data)) {
+            AlertHelper::warning('Peringatan', 'Data praktisi tidak ditemukan atau tidak valid');
+            return;
+        }
+
         $this->practitioner_id = $data['practitioner_id'] ?? '';
 
-        $this->address = $data['address']['address'] ?? '';
+        // Address fields with safe access
+        $address = $data['address'] ?? [];
+        $this->address = is_array($address) ? ($address['address'] ?? '') : '';
         $this->doctor_id = $data['id_practitioner'] ?? '';
-        $this->province_code = $data['address']['province_code'] ?? '';
+        $this->province_code = is_array($address) ? ($address['province_code'] ?? '') : '';
         $this->updatedProvinceCode();
-        $this->city_code = $data['address']['city_code'] ?? '';
+        $this->city_code = is_array($address) ? ($address['city_code'] ?? '') : '';
         $this->updatedCityCode();
-        $this->district_code = $data['address']['district_code'] ?? '';
+        $this->district_code = is_array($address) ? ($address['district_code'] ?? '') : '';
         $this->updatedDistrictCode();
-        $this->sub_district_code = $data['address']['village_code'] ?? '';
+        $this->sub_district_code = is_array($address) ? ($address['village_code'] ?? '') : '';
+
+        // Basic fields with safe access
         $this->birth_date = $data['birth_date'] ?? '';
-        $this->administrative_gender = $data['gender'] ? MasterPatientAdministrativeGender::where('code', $data['gender'])->first()->code : null;
-        $this->country = $data['address']['country'] ?? 'ID';
-        $this->rt_code = $data['address']['rt_code'] ?? '';
-        $this->rw_code = $data['address']['rw_code'] ?? '';
-        $this->longitude = $data['address']['longitude'] ?? '0';
-        $this->latitude = $data['address']['latitude'] ?? '0';
-        $this->altitude = $data['address']['altitude'] ?? '0';
+
+        // Gender field with comprehensive checking
+        $this->administrative_gender = (isset($data['gender']) && !empty($data['gender']))
+            ? optional(MasterPatientAdministrativeGender::where('code', $data['gender'])->first())->code
+            : null;
+
+        // More address fields with safe access
+        $this->country = is_array($address) ? ($address['country'] ?? 'ID') : 'ID';
+        $this->rt_code = is_array($address) ? ($address['rt_code'] ?? '') : '';
+        $this->rw_code = is_array($address) ? ($address['rw_code'] ?? '') : '';
+        $this->longitude = is_array($address) ? ($address['longitude'] ?? '0') : '0';
+        $this->latitude = is_array($address) ? ($address['latitude'] ?? '0') : '0';
+        $this->altitude = is_array($address) ? ($address['altitude'] ?? '0') : '0';
     }
 
     public function updatedProvinceCode()
@@ -377,7 +394,7 @@ class AdminMasterDoctorIndex extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'username' => [
-                'required',
+                'nullable',
                 'string',
                 'min:4',
                 'regex:/^\S*$/u', // tidak boleh ada spasi
@@ -505,7 +522,7 @@ class AdminMasterDoctorIndex extends Component
     protected function getFieldLabel($field)
     {
         $labels = [
-            'username' => 'Username',
+            // 'username' => 'Username',
             'email' => 'Email',
             'phone' => 'No. Telepon',
         ];

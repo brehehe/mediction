@@ -47,15 +47,6 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="username" class="block text-sm font-medium text-gray-700">Username <span
-                            class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="username" type="text" wire:model.defer="username"
-                        placeholder="Contoh : johndoe" class="mt-1 form-control">
-                    @error('username')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span
                             class="text-red-600">*</span></label>
                     <input autocomplete="false" id="phone" type="number" wire:model.defer="phone"
@@ -64,7 +55,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
+                <div class="mb-4 md:col-span-2">
                     <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
                             <span class="text-red-600">*</span>
                         @else

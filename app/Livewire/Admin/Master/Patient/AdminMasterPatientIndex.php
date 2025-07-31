@@ -225,7 +225,7 @@ class AdminMasterPatientIndex extends Component
             //     },
             // ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {

@@ -129,8 +129,9 @@ class ProductSeeder extends Seeder
             $productId = Str::uuid();
             $quantity = $row['quantity'] ? intval(str_replace(['.', ','], '', $row['quantity'])) : 0;
             $hpp_average = $row['hpp_average'] ? intval((float)str_replace(',', '.', $row['hpp_average'])) : 0;
+            $selling_price = $row['selling_price'] ? intval((float)str_replace(',', '.', $row['selling_price'])) : 0;
             $normal = (float)($row['margin'] ?? 0);
-            $selling_price = intval($hpp_average + ($hpp_average * $normal / 100));
+            $selling_price = $selling_price ? $selling_price : ($hpp_average + ($hpp_average * $normal / 100));
 
             $productTypeId = isset($row['tipe_produk']) && isset($this->productTypes[$row['tipe_produk']])
                 ? $this->productTypes[$row['tipe_produk']]->id
