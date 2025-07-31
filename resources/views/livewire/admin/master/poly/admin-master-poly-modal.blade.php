@@ -15,7 +15,7 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600">
-             <div class="mb-4">
+            <div class="mb-4">
                 <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span class="text-red-600">*</span></label>
                 <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
                     <option value="">Pilih Perusahaan</option>

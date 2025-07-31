@@ -62,7 +62,7 @@ class AdminMasterPolyIndex extends Component
     public function closeModal()
     {
         $this->resetValidation();
-        $this->reset(['data_id', 'name', 'description', 'image', 'image_old', 'mode', 'physical_type', 'status']);
+        $this->reset(['data_id', 'name', 'description', 'image', 'image_old', 'mode', 'physical_type', 'status', 'company_id']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 

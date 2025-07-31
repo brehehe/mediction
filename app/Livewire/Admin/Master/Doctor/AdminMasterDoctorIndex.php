@@ -103,6 +103,7 @@ class AdminMasterDoctorIndex extends Component
     // Other
     public $practitioner_id;
     public $license_number;
+    public $company_id;
 
     public function mount()
     {
