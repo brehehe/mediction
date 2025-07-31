@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignUuid('control_doctor_id')->nullable();
             $table->string('number_recipe')->nullable();
             $table->foreignUuid('patient_id')->nullable();
+            $table->foreignUuid('user_type_id')->nullable();
             $table->foreignUuid('patient_company_role_id')->nullable();
             $table->foreignUuid('payment_method_single_payment_id')->nullable();
             $table->decimal('single_payment_admin_fee', 15, 2)->default(0);

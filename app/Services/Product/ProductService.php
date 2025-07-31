@@ -154,7 +154,7 @@ class ProductService
             ->first();
 
         if (!$productStock) {
-            throw new \Exception('Stok tidak mencukupi untuk barang keluar.');
+            return null;
         }
 
         if ($product->is_non_stock === false) {

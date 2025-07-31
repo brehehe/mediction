@@ -2,53 +2,77 @@
 
 namespace App\Services\Promotion;
 
-use App\Models\Promotion\PromotionEvent;
-use App\Models\Promotion\PromotionUsageHistory;
+use App\Models\Promotion\PromotionSimplified;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PromotionService
 {
     /**
-     * Get available promotions for a customer
+     * Apply promotions to a product price
      */
-    public function getAvailablePromotions($customerId, $companyId): Collection
+    public function applyPromotionsToProduct($productId, $quantity = 1, $userId = null, $companyId = null)
     {
-        $customer = User::find($customerId);
-        $customerType = $this->determineCustomerType($customer);
+        try {
+            $product = Product::with('productPrice')->find($productId);
+            if (!$product || !$product->productPrice) {
+                return [
+                    'original_price' => 0,
+                    'final_price' => 0,
+                    'discount_amount' => 0,
+                    'discount_percentage' => 0,
+                    'applied_promotions' => []
+                ];
+            }
 
-        return PromotionEvent::where('company_id', $companyId)
-            ->available()
-            ->forCustomer($customerId, $customerType)
-            ->orderBy('is_featured', 'desc')
-            ->orderBy('discount_value', 'desc')
-            ->get();
+            $originalPrice = $product->productPrice->price * $quantity;
+            $bestPromotion = $this->findBestPromotion($productId, $originalPrice, $userId, $companyId);
+
+            if (!$bestPromotion) {
+                return [
+                    'original_price' => $originalPrice,
+                    'final_price' => $originalPrice,
+                    'discount_amount' => 0,
+                    'discount_percentage' => 0,
+                    'applied_promotions' => []
+                ];
+            }
+
+            $discountAmount = $this->calculateDiscount($bestPromotion, $originalPrice, $quantity);
+            $finalPrice = max(0, $originalPrice - $discountAmount);
+            $discountPercentage = $originalPrice > 0 ? ($discountAmount / $originalPrice) * 100 : 0;
+
+            return [
+                'original_price' => $originalPrice,
+                'final_price' => $finalPrice,
+                'discount_amount' => $discountAmount,
+                'discount_percentage' => $discountPercentage,
+                'applied_promotions' => [$bestPromotion],
+                'promotion_details' => [
+                    'id' => $bestPromotion->id,
+                    'name' => $bestPromotion->name,
+                    'code' => $bestPromotion->code,
+                    'type' => $bestPromotion->type,
+                    'discount_type' => $bestPromotion->discount_type,
+                    'discount_value' => $bestPromotion->discount_value
+                ]
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error applying promotion to product: ' . $e->getMessage());
+            return [
+                'original_price' => 0,
+                'final_price' => 0,
+                'discount_amount' => 0,
+                'discount_percentage' => 0,
+                'applied_promotions' => []
+            ];
+        }
     }
-
-    /**
-     * Apply promotion to order
-     */
-    public function applyPromotion($promotionCode, $customerId, $orderAmount, $products = []): array
-    {
-        $promotion = PromotionEvent::where('code', $promotionCode)
-            ->active()
-            ->first();
-
-        if (!$promotion) {
-            return [
-                'success' => false,
-                'message' => 'Kode promosi tidak ditemukan'
-            ];
-        }
-
-        if (!$promotion->canBeUsedByCustomer($customerId)) {
-            return [
-                'success' => false,
-                'message' => 'Promosi tidak dapat digunakan oleh customer ini'
-            ];
-        }
 
         // Check product eligibility
         if (!$this->isProductEligible($promotion, $products)) {

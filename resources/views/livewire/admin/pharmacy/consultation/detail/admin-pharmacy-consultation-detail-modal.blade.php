@@ -49,24 +49,35 @@
                             <thead>
                                 <tr class="bg-gray-50">
                                     <th class="py-3 px-4 text-center font-medium">No</th>
-                                    <th class="py-3 px-4 text-left font-medium">Nama Tindakan</th>
+                                    <th class="py-3 px-4 text-left font-medium">Sku Number</th>
+                                    <th class="py-3 px-4 text-left font-medium">Nama Produk</th>
                                     <th class="py-3 px-4 text-left font-medium">Deskripsi</th>
+                                    <th class="py-3 px-4 text-left font-medium">Stok</th>
                                     <th class="py-3 px-4 text-left font-medium">Harga</th>
-                                    <th class="py-3 px-4 text-center font-medium">Aksi</th>
+                                    <th class="py-3 px-4 text-left font-medium">Diskon</th>
+                                    <th class="py-3 px-4 text-center font-medium w-1">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($products as $index => $product)
                                     <tr class="border-b hover:bg-gray-50">
-                                        <td class="py-3 px-4">{{ $products->firstItem() + $index }}</td>
+                                        <td class="py-3 px-4 text-center">{{ $products->firstItem() + $index }}</td>
+                                        <td class="py-3 px-4">{{ $product->sku_number }}</td>
                                         <td class="py-3 px-4">{{ $product->name }}</td>
                                         <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
-                                        <td class="py-3 px-4">Rp
-                                            {{ number_format($product->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-4">
+                                            {{ $product->productStock?->quantity_now ?? 0 }}
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <x-product-price :product="$product" variant="table" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <x-product-discount :product="$product" variant="detailed" />
+                                        </td>
+                                        <td class="py-3 px-4 text-center w-1">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="choiceProduct('{{ $product->id }}')" title="Edit">
-                                                <i class="fas fa-edit"></i>
+                                                <i class="fas fa-eye"></i>
                                             </button>
                                         </td>
                                     </tr>

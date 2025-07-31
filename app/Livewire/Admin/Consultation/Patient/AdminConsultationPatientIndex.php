@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Consultation\Patient;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
+use App\Models\Encounter\Encounter;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
@@ -21,6 +22,7 @@ use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -30,6 +32,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
@@ -51,6 +54,7 @@ class AdminConsultationPatientIndex extends Component
     // User
     public $data_id;
     public $name;
+    public $user_type_id;
     public $username;
     public $email;
     public $phone;
@@ -90,6 +94,7 @@ class AdminConsultationPatientIndex extends Component
     public $cities = [];
     public $districts = [];
     public $subDistricts = [];
+    public $user_types = [];
 
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -111,6 +116,10 @@ class AdminConsultationPatientIndex extends Component
         $this->doctors = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
         $this->date = now()->format('Y-m-d');
+        $this->user_types = UserType::where('company_id', Auth::user()->company_id)
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
 
         $this->provinces = [];
         $this->provinces = $this->getProvinceTrait();
@@ -181,6 +190,7 @@ class AdminConsultationPatientIndex extends Component
             'user_detail',
             'rt_code',
             'rw_code',
+            'user_type_id',
             'postal_code',
         ]);
         $this->resetValidation();
@@ -208,7 +218,6 @@ class AdminConsultationPatientIndex extends Component
 
     public function getControlDoctors()
     {
-
         if ($this->location_id && $this->doctor_id && $this->date) {
             $days = [
                 'Sunday'    => 'Minggu',
@@ -223,15 +232,23 @@ class AdminConsultationPatientIndex extends Component
             $englishDay = date('l', strtotime($this->date));
             $this->day = $days[$englishDay];
 
-
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
-                ->where('day', $this->day)
+                ->where(function ($query) {
+                    // Check if days JSONB contains the current day
+                    $query->whereJsonContains('days', $this->day)
+                        ->orWhere('is_unlimited', true);
+                })
                 ->get()
                 ->filter(function ($item) {
+                    // Skip quota check for unlimited doctors
+                    if ($item->is_unlimited) {
+                        return true;
+                    }
+
                     $count = Transaction::where('control_doctor_id', $item->id)
-                        ->where('location_id', $this->location_id) // pastikan transaksi sesuai dengan poli yang dipilih
-                        ->where('doctor_id', $this->doctor_id) // pastikan transaksi sesuai dengan dokter yang dipilih
+                        ->where('location_id', $this->location_id)
+                        ->where('doctor_id', $this->doctor_id)
                         ->whereDate('date', $this->date)
                         ->count();
                     return $count < $item->max_patients;
@@ -239,20 +256,27 @@ class AdminConsultationPatientIndex extends Component
                 ->map(function ($item) {
                     // Hitung jumlah pasien terdaftar pada tanggal yang dipilih untuk dokter kontrol ini
                     $countTransactions = Transaction::where('control_doctor_id', $item->id)
-                        ->where('location_id', $this->location_id) // pastikan transaksi sesuai dengan poli yang dipilih
-                        ->where('doctor_id', $this->doctor_id) // pastikan transaksi sesuai dengan dokter yang dipilih
-                        ->whereDate('date', $this->date) // gunakan tanggal yang sedang dipilih user
+                        ->where('location_id', $this->location_id)
+                        ->where('doctor_id', $this->doctor_id)
+                        ->whereDate('date', $this->date)
                         ->count();
+
+                    // Handle unlimited doctors
+                    $maxPatients = $item->is_unlimited ? null : $item->max_patients;
+                    $remainingQuota = $item->is_unlimited ? null : ($item->max_patients - $countTransactions);
+                    $isFull = $item->is_unlimited ? false : ($countTransactions >= $item->max_patients);
 
                     return [
                         'id' => $item->id,
-                        'day' => $item->day,
+                        'days' => $item->days, // Return JSONB days
+                        'day' => $this->day, // Current selected day
                         'start_time' => $item->start_time,
                         'end_time' => $item->end_time,
-                        'max_patients' => $item->max_patients,
+                        'max_patients' => $maxPatients,
                         'current_patients' => $countTransactions,
-                        'remaining_quota' => $item->max_patients - $countTransactions,
-                        'is_full' => $countTransactions >= $item->max_patients,
+                        'remaining_quota' => $remainingQuota,
+                        'is_full' => $isFull,
+                        'is_unlimited' => $item->is_unlimited,
                     ];
                 })
                 ->toArray();
@@ -263,36 +287,56 @@ class AdminConsultationPatientIndex extends Component
 
     public function edit($id)
     {
-        $this->provinces = $this->getProvinceTrait();
-        $user = User::findOrFail($id);
-        $this->data_id = $user->id;
-        $this->name = $user->name;
-        $this->user_id = $user->user_id;
-        $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
-        // $this->username = $user->username;
-        $this->email = $user->email;
-        $this->phone = trim($user->phone);
+        try {
+            Log::info('Edit method called with ID: ' . $id, ['id_type' => gettype($id)]);
 
-        if ($user->userDetail) {
+            $this->provinces = $this->getProvinceTrait();
+            $user = User::findOrFail($id);
 
-            $this->address = $user->userDetail->address;
-            $this->identity_card = $user->userDetail->identity_card;
-            $this->blood_group = $user->userDetail->blood_group;
-            $this->administrative_gender = $user->userDetail->administrative_gender;
-            $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
-            $this->marital_status = $user->userDetail->marital_status;
-            $this->province_code = $user->userDetail->province_code;
-            $this->city_code = $user->userDetail->city_code;
-            $this->district_code = $user->userDetail->district_code;
-            $this->sub_district_code = $user->userDetail->sub_district_code;
-            $this->postal_code = $user->userDetail->postal_code;
-            $this->rt_code = $user->userDetail->rt;
-            $this->rw_code = $user->userDetail->rw;
-            $this->cities = $this->getCityTrait($this->province_code);
-            $this->districts = $this->getDistrictTrait($this->city_code);
-            $this->subDistricts = $this->getSubDistrictTrait($this->district_code);
+            Log::info('User found successfully', [
+                'user_id' => $user->id,
+                'user_type_id' => $user->user_type_id,
+                'user_type_id_type' => gettype($user->user_type_id)
+            ]);
+
+            $this->data_id = $user->id;
+            $this->name = $user->name;
+            $this->user_id = $user->user_id;
+            $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
+            $this->user_type_id = $user->user_type_id ?? null;
+            // $this->username = $user->username;
+            $this->email = $user->email;
+            $this->phone = trim($user->phone);
+
+            if ($user->userDetail) {
+
+                $this->address = $user->userDetail->address;
+                $this->identity_card = $user->userDetail->identity_card;
+                $this->blood_group = $user->userDetail->blood_group;
+                $this->administrative_gender = $user->userDetail->administrative_gender;
+                $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
+                $this->marital_status = $user->userDetail->marital_status;
+                $this->province_code = $user->userDetail->province_code;
+                $this->city_code = $user->userDetail->city_code;
+                $this->district_code = $user->userDetail->district_code;
+                $this->sub_district_code = $user->userDetail->sub_district_code;
+                $this->postal_code = $user->userDetail->postal_code;
+                $this->rt_code = $user->userDetail->rt;
+                $this->rw_code = $user->userDetail->rw;
+                $this->cities = $this->getCityTrait($this->province_code);
+                $this->districts = $this->getDistrictTrait($this->city_code);
+                $this->subDistricts = $this->getSubDistrictTrait($this->district_code);
+            }
+
+            Log::info('Edit method completed successfully');
+            $this->openModal();
+        } catch (\Exception $e) {
+            Log::error('Error in edit method: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'id' => $id
+            ]);
+            AlertHelper::error('Error', 'Gagal membuka form edit: ' . $e->getMessage());
         }
-        $this->openModal();
     }
 
     protected function rules()
@@ -306,6 +350,7 @@ class AdminConsultationPatientIndex extends Component
                 'string',
                 'digits:16',
                 'regex:/^[0-9]{16}$/',
+                // Temporarily disabled to debug
                 // function ($attribute, $value, $fail) use ($currentCompanyId) {
                 //     $this->validateUniquePatientInCompany('identity_card', $value, $currentCompanyId, $fail);
                 // },
@@ -321,7 +366,7 @@ class AdminConsultationPatientIndex extends Component
             //     },
             // ],
             'email' => [
-                'required',
+                'nullable', // Allow null for email
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -333,6 +378,7 @@ class AdminConsultationPatientIndex extends Component
                 'string',
                 'max:20',
                 'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
+                // Temporarily disabled to debug
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
                     $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
                 },
@@ -348,6 +394,7 @@ class AdminConsultationPatientIndex extends Component
             'location_id' => 'required|exists:locations,id',
             'doctor_id' => 'required|exists:users,id',
             'control_doctor_id' => 'required|exists:control_doctors,id',
+            'user_type_id' => 'required|exists:user_types,id',
         ];
     }
 
@@ -377,8 +424,9 @@ class AdminConsultationPatientIndex extends Component
             'location_id.required' => 'Poli wajib dipilih',
             'doctor_id.required' => 'Dokter wajib dipilih',
             'control_doctor_id.required' => 'Control doctor wajib dipilih',
-            'rt_code' => 'RT wajib diisi',
-            'rw_code' => 'RW wajib diisi',
+            'rt_code.required' => 'RT wajib diisi',
+            'rw_code.required' => 'RW wajib diisi',
+            'user_type_id.required' => 'Tipe pasien wajib dipilih',
         ];
     }
 
@@ -391,6 +439,8 @@ class AdminConsultationPatientIndex extends Component
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'user_type_id' => $this->user_type_id,
+            'user_type_id_type' => gettype($this->user_type_id),
             // 'username' => $this->username,
             'data_id' => $this->data_id,
             'user_id' => Auth::id()
@@ -403,14 +453,17 @@ class AdminConsultationPatientIndex extends Component
             DB::beginTransaction();
 
             // Validate input
+            Log::info('Starting validation...');
             $this->validate();
             Log::info('Validation passed successfully');
 
             // Get required models
+            Log::info('Getting required models...');
             $location = Location::findOrFail($this->location_id);
             $doctor = User::findOrFail($this->doctor_id);
 
             // Handle user creation/update
+            Log::info('Handling patient identity resolution...');
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
             if (!$userResult['success']) {
@@ -422,23 +475,28 @@ class AdminConsultationPatientIndex extends Component
             $user = $userResult['user'];
             Log::info('Patient handled successfully', ['user_id' => $user->id]);
 
-
             // Update user detail
+            Log::info('Updating user detail...');
             $this->updateUserDetail($user);
 
             $patient = Patient::where('user_id', $user->id)->first();
+
             $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
             if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+                Log::info('Creating user via API service...');
                 app(apiservice::class)->createUser($user);
             }
 
             // Assign patient role
+            Log::info('Assigning patient role...');
             $this->assignPatientRole($user, $currentCompanyId);
 
             // $auth = $this->accessToken($user->company);
             // dd($auth);
             // Create transaction if required
             if ($this->shouldCreateTransaction()) {
+                Log::info('Creating patient transaction...');
+
                 $this->createPatientTransaction($location, $doctor, $user, $currentCompanyId);
             }
 
@@ -480,45 +538,59 @@ class AdminConsultationPatientIndex extends Component
      */
     protected function validateUniquePatientInCompany($field, $value, $companyId, $fail)
     {
-        if (empty($value)) {
-            return;
-        }
+        try {
+            if (empty($value)) {
+                return;
+            }
 
-        Log::info("Validating patient uniqueness", [
-            'field' => $field,
-            'value' => $value,
-            'company_id' => $companyId,
-            'exclude_user_id' => $this->data_id
-        ]);
-
-        // Cek duplikasi untuk patient dalam company yang sama
-        $query = User::where($field, $value)
-            ->where('type_user', 'patient')
-            ->where('company_id', $companyId);
-
-        // Exclude current user jika sedang update
-        if ($this->data_id) {
-            $query->where('id', '!=', $this->data_id);
-        }
-
-        $existingPatient = $query->first();
-
-        if ($existingPatient) {
-            $fieldName = $this->getFieldDisplayName($field);
-            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
-
-            Log::warning("Patient validation failed", [
+            Log::info("Validating patient uniqueness", [
                 'field' => $field,
                 'value' => $value,
-                'existing_patient_id' => $existingPatient->id,
-                'existing_patient_name' => $existingPatient->name
+                'company_id' => $companyId,
+                'exclude_user_id' => $this->data_id,
+                'current_user_type_id' => $this->user_type_id,
+                'current_user_type_id_type' => gettype($this->user_type_id)
             ]);
 
-            $fail($errorMessage);
-            return;
-        }
+            // Cek duplikasi untuk patient dalam company yang sama
+            $query = User::where($field, $value)
+                ->where('type_user', 'patient')
+                ->where('company_id', $companyId);
 
-        Log::info("Patient validation passed for field: {$field}");
+            // Exclude current user jika sedang update
+            if ($this->data_id) {
+                $query->where('id', '!=', $this->data_id);
+            }
+
+            Log::info("About to execute query for existing patient...");
+            $existingPatient = $query->first();
+            Log::info("Query executed successfully", ['found_patient' => $existingPatient ? $existingPatient->id : 'none']);
+
+            if ($existingPatient) {
+                $fieldName = $this->getFieldDisplayName($field);
+                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+
+                Log::warning("Patient validation failed", [
+                    'field' => $field,
+                    'value' => $value,
+                    'existing_patient_id' => $existingPatient->id,
+                    'existing_patient_name' => $existingPatient->name
+                ]);
+
+                $fail($errorMessage);
+                return;
+            }
+
+            Log::info("Patient validation passed for field: {$field}");
+        } catch (\Exception $e) {
+            Log::error("Error in validateUniquePatientInCompany", [
+                'field' => $field,
+                'value' => $value,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
     }
 
     /**
@@ -591,6 +663,7 @@ class AdminConsultationPatientIndex extends Component
             'email' => $this->email,
             'phone' => $this->phone,
             'company_id' => $companyId,
+            'user_type_id' => $this->user_type_id,
             'type_user' => 'patient',
             'updated_at' => now()
         ]);
@@ -617,6 +690,7 @@ class AdminConsultationPatientIndex extends Component
             'email' => $this->email,
             'password' => Hash::make('12345678'), // Default password
             'phone' => $this->phone,
+            'user_type_id' => $this->user_type_id,
             'company_id' => $companyId,
             'type_user' => 'patient',
             'profile' => null,
@@ -624,7 +698,6 @@ class AdminConsultationPatientIndex extends Component
             'created_at' => now(),
             'updated_at' => now()
         ];
-
 
         $user = User::create($userData);
 
@@ -758,7 +831,6 @@ class AdminConsultationPatientIndex extends Component
                 ->count() + 1;
 
             $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
-
             // Create transaction
             $transactionData = [
                 'code' => $transactionCode,
@@ -771,6 +843,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_id' => $user->id,
                 'patient_name' => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
+                'user_type_id' => $user->user_type_id,
                 'date' => $this->date,
                 'day' => $this->day ?? date('l', strtotime($this->date)),
                 'branch_id' => $branch?->id,
@@ -782,6 +855,7 @@ class AdminConsultationPatientIndex extends Component
                 'created_at' => now(),
                 'updated_at' => now()
             ];
+
 
             $transaction = Transaction::create($transactionData);
 
@@ -815,6 +889,22 @@ class AdminConsultationPatientIndex extends Component
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
                 'status' => 'planned',
+                'class_code' => 'AMB'
+            ];
+
+            app(apiservice::class)->createTransaction($data);
+
+            $encounter = Encounter::where('transaction_id', $transaction->id)->first();
+
+            $data = [
+                'id' => $encounter->id ?? null,
+                'transaction_id' => $transaction->id,
+                'company_id' => $transaction->company_id,
+                'location_id' => $transaction->location_id,
+                'patient_id' => $patient->id ?? null,
+                'practitioner_id' => $doctor->id ?? null,
+                'type' => 'outpatient',
+                'status' => 'Arrived',
                 'class_code' => 'AMB'
             ];
 

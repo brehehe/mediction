@@ -15,12 +15,14 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
             $table->foreignUuid('medicine_type_id')->nullable();
+            $table->foreignUuid('branch_id')->nullable();
             $table->bigInteger('numero_recipe')->default(0);
             $table->decimal('price_service_one', 15, 2)->default(0);
             $table->decimal('price_service_other', 15, 2)->default(0);
             $table->foreignUuid('product_id')->nullable();
             $table->bigInteger('quantity')->default(0);
             $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('price_discount', 15, 2)->default(0);
             $table->decimal('price_hpp', 15, 2)->default(0);
             $table->decimal('sub_total_price', 15, 2)->default(0);
             $table->decimal('sub_total_price_hpp', 15, 2)->default(0);

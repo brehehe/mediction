@@ -23,7 +23,7 @@
                 @enderror
             </div>
             <div class="mb-4">
-                <label for="email_supplier" class="block text-sm font-medium text-gray-700">Email <span class="text-red-600">*</span></label>
+                <label for="email_supplier" class="block text-sm font-medium text-gray-700">Email</label>
                 <input id="email_supplier" type="email" wire:model.defer="email_supplier" placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                 @error('email_supplier')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

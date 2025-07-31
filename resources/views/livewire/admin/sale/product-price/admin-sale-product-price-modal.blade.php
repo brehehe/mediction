@@ -23,12 +23,12 @@
                 @enderror
             </div>
             <div class="mb-4">
-                <label for="hpp_average" class="block text-sm font-medium text-gray-700">Hpp Average <span class="text-red-600">*</span></label>
+                <label for="hpp_average" class="block text-sm font-medium text-gray-700">HNA <span class="text-red-600">*</span></label>
                 <div class="mt-1 flex rounded-md shadow-sm">
                     <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="hpp_average" wire:model.defer="hpp_average" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
+                    <input disabled type="text" onkeyup="convertToRupiah(this);" id="hpp_average" wire:model.defer="hpp_average" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
                 </div>
                 @error('hpp_average')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

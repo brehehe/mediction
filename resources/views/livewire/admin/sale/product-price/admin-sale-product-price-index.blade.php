@@ -36,7 +36,7 @@
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
                         <th>Tipe Produk</th>
-                        <th>Hpp Average</th>
+                        <th>HNA</th>
                         <th>Harga</th>
                         {{-- <th>Harga Resep</th> --}}
                         <th>Aksi</th>

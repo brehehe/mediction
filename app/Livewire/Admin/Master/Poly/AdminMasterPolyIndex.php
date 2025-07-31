@@ -9,6 +9,7 @@ use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
 use App\Models\Poly\Poly;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Traits\Company\CompanyTrait;
 use Auth;
@@ -45,24 +46,28 @@ class AdminMasterPolyIndex extends Component
     public $getModes = [];
     public $getPhysicalTypes = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->getStatuss = MasterLocationStatus::select('code', 'display')->get()->toArray();
         $this->getModes = MasterLocationMode::select('code', 'display')->get()->toArray();
         $this->getPhysicalTypes = MasterLocationType::select('code', 'display')->get()->toArray();
         $this->getCompanies = $this->getCompanyBranches(Auth::user()?->company_id, ['id', 'name'])->toArray();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
         $this->reset(['data_id', 'name', 'description', 'image', 'image_old', 'mode', 'physical_type', 'status']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $poly = Location::findOrFail($id);
         $this->data_id = $poly->id;
         $this->name = $poly->name;
@@ -75,25 +80,28 @@ class AdminMasterPolyIndex extends Component
         $this->openModal();
     }
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
 
-    public function delete($id) {
-        $poly = Poly::findOrFail($id[0]);
+    public function delete($id)
+    {
+        $poly = Location::findOrFail($id[0]);
         $poly->delete();
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'company_id' => 'required',
             'name' => 'required|string|max:255',
             'description' => 'required|string|max:1000',
             'image' => 'nullable|image|max:2048', // Maksimal 2MB
-            'status'=> 'required',
-            'mode'=> 'required',
-            'physical_type'=> 'required',
+            'status' => 'required',
+            'mode' => 'required',
+            'physical_type' => 'required',
         ]);
 
         try {
@@ -104,13 +112,13 @@ class AdminMasterPolyIndex extends Component
                 [
                     'company_id' => $this->company_id,
                     'name' => $this->name,
-                    'slug'=> Str::slug($this->name),
+                    'slug' => Str::slug($this->name),
                     'description' => $this->description,
                     'image' => $this->image ? $this->image->store('polies', 'public') : $this->image_old,
                     'mode' => $this->mode,
                     'physical_type' => $this->physical_type,
                     'status' => $this->status,
-                    'slug'=> Str::slug($this->name). '-' . Str::random(5),
+                    'slug' => Str::slug($this->name) . '-' . Str::random(5),
                 ]
             );
 
@@ -139,13 +147,18 @@ class AdminMasterPolyIndex extends Component
         // dd($this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray());
         $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
         $locations = Location::search($this->search)
+<<<<<<< HEAD
         ->whereIn('company_id', $company_branches)
         ->orderBy('name', 'asc');
+=======
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('name', 'asc');
+>>>>>>> starkids
 
-        return view('livewire.admin.master.poly.admin-master-poly-index',[
-            'locations'=> $locations->paginate($this->perPage),
+        return view('livewire.admin.master.poly.admin-master-poly-index', [
+            'locations' => $locations->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

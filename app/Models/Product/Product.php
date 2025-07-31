@@ -130,6 +130,7 @@ class Product extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id();
+            $modelCreate->is_non_stock = $modelCreate->is_non_stock ?? 1;
         });
     }
 }

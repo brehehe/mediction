@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_detail_id');
             $table->foreignUuid('transaction_id');
+            $table->foreignUuid('branch_id')->nullable();
             $table->foreignUuid('product_package_id')->nullable();
             $table->foreignUuid('product_id')->nullable();
             $table->bigInteger('quantity_real')->default(0);

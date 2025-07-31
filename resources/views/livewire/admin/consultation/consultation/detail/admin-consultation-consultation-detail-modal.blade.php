@@ -65,7 +65,7 @@
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($action->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-4">
-                                            {{ $action->productStock->quantity - $action->productStock->quantity_lock ?? '-' }}
+                                            {{ $action->productStock->quantity_now ?? 0 }}
                                         </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"

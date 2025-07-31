@@ -7,23 +7,29 @@ use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
+use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
+use App\Models\Product\ProductType;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
+use App\Models\Transaction\TransactionRecipe;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\User;
 use App\Services\Product\ProductService;
 use App\Services\Product\syncQuantityLockService;
+use App\Services\Promotion\BuyXGetYService;
+use App\Services\Promotion\PromotionSimplifiedService;
 use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminSalePosDetailIndex extends Component
@@ -40,14 +46,26 @@ class AdminSalePosDetailIndex extends Component
     public $transaction_details = [], $discount, $discount_type;
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description, $is_narcotic, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password;
     public $diagnosas, $immunization;
+    public $promotion_simplified_id, $is_outside_pharmacy = false;
+    private $validStatuses = [
+        'draft_consultation',
+        'waiting_consultation',
+        'call_consultation',
+        'confirmation_call',
+        'consultation',
+        'pharmacy',
+        'call_pharmacy',
+        'sale_pharmacy',
+        'draft',
+        'process',
+        'take_medicine',
+    ];
 
     public function mount()
     {
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
             session()->forget('saved');
-
-            return;
         }
 
         $transaction_id = Session::get('transaction_id');
@@ -65,6 +83,7 @@ class AdminSalePosDetailIndex extends Component
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount = $this->discount_type == 'rupiah' ? number_format($transaction->discount, 0, ',', '.') : Str::replace(',', '.', $transaction->discount);
+                $this->promotion_simplified_id = $transaction->promotion_simplified_id;
                 $this->diagnosas = $transaction->diagnosas ?? '';
                 $this->immunization = $transaction->immunization ?? '';
 
@@ -75,6 +94,17 @@ class AdminSalePosDetailIndex extends Component
         } else {
             return redirect()->route('user.sale.pos');
         }
+    }
+
+    public function updatedPromotionSimplifiedId()
+    {
+        // Apply promotion to transaction
+        $transaction = Transaction::find($this->transaction_id);
+        if ($transaction) {
+            $promotionService = new PromotionSimplifiedService();
+            $promotionService->applyPromotionToTransaction($transaction, $this->promotion_simplified_id);
+        }
+        $this->updateTotal();
     }
 
     public function updatedDiscountType()
@@ -130,15 +160,92 @@ class AdminSalePosDetailIndex extends Component
 
             $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->where('product_id', $product->id)
+                ->whereNull('transaction_detail_id') // Only main items, not free items
                 ->first();
 
             if ($transactionItem) {
+                // Check stock availability before incrementing
+                if (!$product->is_non_stock) {
+                    $inputQuantity = intval($transactionItem->quantity ?? 1); // Ambil dari Livewire input
+
+                    $productId = $transactionItem->product_id ?? $product->id;
+
+                    // Hitung locked stock dari transaksi aktif lainnya
+                    $lockedStock = TransactionDetail::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->when(
+                            $transactionItem,
+                            fn($query) =>
+                            $query->where('id', '!=', $transactionItem->id)
+                        )
+                        ->sum('quantity');
+
+                    // Hitung locked stock dari resep aktif
+                    $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->sum('quantity');
+
+                    // Hitung stok tersedia
+                    $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                    // Validasi stok
+                    if ($inputQuantity > $available) {
+                        if ($transactionItem) {
+                            $transactionItem->quantity = $available;
+                            $transactionItem->save();
+                        }
+
+                        return AlertHelper::error(
+                            'Gagal',
+                            "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        );
+                    }
+                }
+
                 $transactionItem->increment('quantity', 1);
                 $transactionItem->price = $productPrice->price;
-                $transactionItem->sub_total_price = $productPrice->price * $transactionItem->quantity;
+                $transactionItem->price_discount = $productPrice->price_discount ?? 0;
+                $transactionItem->sub_total_price = $transactionItem->price * $transactionItem->quantity;
 
                 $transactionItem->save();
             } else {
+                // Check stock availability for new item
+                if (!$product->is_non_stock) {
+                    $inputQuantity = intval($transactionItem->quantity ?? 1); // Ambil dari Livewire input
+
+                    $productId = $transactionItem->product_id ?? $product->id;
+
+                    // Hitung locked stock dari transaksi aktif lainnya
+                    $lockedStock = TransactionDetail::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->when(
+                            $transactionItem,
+                            fn($query) =>
+                            $query->where('id', '!=', $transactionItem->id)
+                        )
+                        ->sum('quantity');
+
+                    // Hitung locked stock dari resep aktif
+                    $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->sum('quantity');
+
+                    // Hitung stok tersedia
+                    $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                    // Validasi stok
+                    if ($inputQuantity > $available) {
+                        if ($transactionItem) {
+                            $transactionItem->quantity = $available;
+                            $transactionItem->save();
+                        }
+
+                        return AlertHelper::error(
+                            'Gagal',
+                            "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        );
+                    }
+                }
 
                 if ($product->is_narcotic) {
                     if (!$this->user_asign_narcotic_id) {
@@ -156,12 +263,16 @@ class AdminSalePosDetailIndex extends Component
                     'product_id' => $product->id,
                     'quantity' => 1,
                     'price' => $productPrice->price,
+                    'price_discount' => $productPrice->price_discount ?? 0,
                     'sub_total_price' => $productPrice->price,
                     'is_narcotic' => $this->is_narcotic ?? false,
                     'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
                     'type_transaction' => 'medicine',
                 ]);
             }
+
+            // Apply Buy X Get Y promotions after adding/updating product
+            $this->applyBuyXGetYPromotions();
 
             $this->details();
             $this->updateTotal();
@@ -411,60 +522,91 @@ class AdminSalePosDetailIndex extends Component
 
     public function updatedTransactionDetails()
     {
+        $branchId = Branch::where('company_id', auth()->user()->company_id)->first()?->id;
+
         foreach ($this->transaction_details as $key => $value) {
-            $branchId = Branch::where('company_id', auth()->user()->company_id)->first()->id;
+            if (empty($value['product_id'])) {
+                continue;
+            }
 
             $product = Product::find($value['product_id']);
 
-            $productStock = ProductStock::where('product_id', $value['product_id'])
-                ->where('company_id', auth()->user()->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
+            // Validasi quantity minimal
+            if ($value['quantity'] <= 0) {
+                $this->transaction_details[$key]['quantity'] = 1;
+                AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
+                continue;
+            }
+
+            if (!$product) {
+                AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+                continue;
+            }
 
             if (!$product->is_non_stock) {
+                $productStock = ProductStock::where('product_id', $product->id)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->where('branch_id', $branchId)
+                    ->first();
+
                 if (!$productStock) {
                     $this->transaction_details[$key]['quantity'] = 1;
-                    AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
+                    AlertHelper::error('Gagal', "Stok untuk produk {$product->name} tidak ditemukan.");
                     continue;
                 }
-            }
 
 
-            $totalLocked = TransactionDetail::where('product_id', $value['product_id'])
-                ->whereHas('transaction', function ($query) {
-                    $query->where('status', 'pending'); // ganti sesuai kebutuhan
-                })
-                ->sum('quantity');
+                $currentTransactionDetail = TransactionDetail::find($value['id']);
+                $inputQuantity = intval($value['quantity'] ?? 1); // Ambil dari Livewire input
+                $productId = $currentTransactionDetail->product_id ?? $product->id;
 
-            if (!$product->is_non_stock) {
-                $availableStock = $productStock->quantity - $totalLocked + ($value['old_quantity'] ?? 0);
+                // Hitung locked stock dari transaksi aktif lainnya
+                $lockedStock = TransactionDetail::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->when(
+                        $currentTransactionDetail,
+                        fn($query) =>
+                        $query->where('id', '!=', $currentTransactionDetail->id)
+                    )
+                    ->sum('quantity');
 
-                if ($value['quantity'] > $availableStock) {
-                    $this->transaction_details[$key]['quantity'] = $availableStock;
-                    AlertHelper::error(
+                // Hitung locked stock dari resep aktif
+                $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->sum('quantity');
+
+                // Hitung stok tersedia
+                $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                // Validasi stok
+                if ($inputQuantity > $available) {
+                    $this->transaction_details[$key]['quantity'] = $available;
+
+                    if ($currentTransactionDetail) {
+                        $currentTransactionDetail->quantity = $available;
+                        $currentTransactionDetail->save();
+                    }
+
+                    return AlertHelper::error(
                         'Gagal',
-                        "Stok produk '{$value['product_name']}' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$value['quantity']}."
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                     );
-                } elseif ($value['quantity'] <= 0) {
-                    $this->transaction_details[$key]['quantity'] = 1;
-                    AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
-                }
-            } else {
-                if ($value['quantity'] <= 0) {
-                    $this->transaction_details[$key]['quantity'] = 1;
-                    AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
                 }
             }
 
-            // Update ke database
+            // Proses update ke DB (biarkan Observer handle stok dan sub_total_price)
             $transactionDetail = TransactionDetail::find($value['id']);
+
             if ($transactionDetail) {
                 $transactionDetail->quantity = $this->transaction_details[$key]['quantity'];
-                $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
-                $transactionDetail->save();
+                $transactionDetail->price = $value['price'];
+                $transactionDetail->price_discount = $value['price_discount'] ?? 0;
+                $transactionDetail->save(); // Observer akan hitung ulang sub_total dan update stock
             }
         }
 
+        $this->getDetailPackages();
+        $this->applyBuyXGetYPromotions();
         $this->details();
         $this->updateTotal();
         $this->closeModal();
@@ -475,42 +617,96 @@ class AdminSalePosDetailIndex extends Component
         $this->transaction_details = [];
 
         $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+            ->with(['product', 'parentDetail'])
             ->orderBy('order', 'asc')
             ->get();
 
-        foreach ($transactionDetails as $key => $transactionDetail) {
+        // Group items by parent-child relationship
+        $parentItems = $transactionDetails->where('transaction_detail_id', null);
+        $childItems = $transactionDetails->where('transaction_detail_id', '!=', null);
+
+        foreach ($parentItems as $key => $parentDetail) {
+            // Add parent item
             $this->transaction_details[] = [
-                'id' => $transactionDetail->id,
-                'product_id' => $transactionDetail->product_id,
-                'product_name' => $transactionDetail->product->name,
-                'quantity' => $transactionDetail->quantity,
-                'price' => $transactionDetail->price,
-                'sub_total_price' => $transactionDetail->sub_total_price,
+                'id' => $parentDetail->id,
+                'product_id' => $parentDetail->product_id,
+                'product_name' => $parentDetail->product->name,
+                'quantity' => $parentDetail->quantity,
+                'price' => $parentDetail->price,
+                'price_discount' => $parentDetail->price_discount ?? 0,
+                'sub_total_price' => $parentDetail->sub_total_price,
+                'is_parent' => true,
+                'is_free_item' => false,
+                'parent_id' => null,
+                'promotion_text' => null,
             ];
+
+            // Add child items (free items) for this parent
+            $children = $childItems->where('transaction_detail_id', $parentDetail->id);
+            foreach ($children as $childDetail) {
+                $this->transaction_details[] = [
+                    'id' => $childDetail->id,
+                    'product_id' => $childDetail->product_id,
+                    'product_name' => $childDetail->product->name,
+                    'quantity' => $childDetail->quantity,
+                    'price' => $childDetail->price,
+                    'price_discount' => $childDetail->price_discount ?? 0,
+                    'sub_total_price' => $childDetail->sub_total_price,
+                    'is_parent' => false,
+                    'is_free_item' => true,
+                    'parent_id' => $parentDetail->id,
+                    'promotion_text' => $childDetail->product_package_id ? 'Paket' : $this->extractPromotionFromName($childDetail->name),
+                ];
+            }
         }
+    }
+
+    /**
+     * Extract promotion name from item name
+     */
+    private function extractPromotionFromName($itemName)
+    {
+        // Extract promotion name from patterns like "PRODUCT NAME (GRATIS - Promotion Name)"
+        if (preg_match('/\(GRATIS - (.+)\)/', $itemName, $matches)) {
+            return $matches[1];
+        }
+        return 'Promosi Buy X Get Y';
     }
 
     public function updateQuantity($transactionDetailId, $quantity)
     {
+        // Ambil detail transaksi
         $transactionDetail = TransactionDetail::find($transactionDetailId);
 
         if (!$transactionDetail) {
             return AlertHelper::error('Gagal', 'Detail transaksi tidak ditemukan.');
         }
 
-        $product = Product::find($transactionDetail->product_id);
-        $branchId = $transactionDetail->transaction->branch_id ?? Branch::where('company_id', auth()->user()->company_id)->first()->id;
+        // Check if this is a free item from Buy X Get Y promotion
+        if ($transactionDetail->isFreeItem()) {
+            return AlertHelper::error('Gagal', 'Item gratis dari promosi tidak dapat diubah secara manual.');
+        }
 
-        $productStock = ProductStock::where('product_id', $transactionDetail->product_id)
+        // Ambil produk terkait
+        $product = Product::find($transactionDetail->product_id);
+        if (!$product) {
+            return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+        }
+
+        // Ambil branch_id
+        $branchId = $transactionDetail->transaction->branch_id
+            ?? Branch::where('company_id', auth()->user()->company_id)->first()->id;
+
+        // Ambil stok produk (jika produk adalah stockable)
+        $productStock = !$product->is_non_stock
+            ? ProductStock::where('product_id', $product->id)
             ->where('company_id', auth()->user()->company_id)
             ->where('branch_id', $branchId)
-            ->first();
+            ->first()
+            : null;
 
-
-        if (!$product->is_non_stock) {
-            if (!$productStock) {
-                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
-            }
+        if (!$product->is_non_stock && !$productStock) {
+            return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
         }
 
         if ($quantity === 'decrement') {
@@ -522,28 +718,51 @@ class AdminSalePosDetailIndex extends Component
         }
 
         if ($quantity === 'increment') {
-            $usedQty = $this->getLockedQtyExcept($transactionDetail);
-            $availableQty = !$product->is_non_stock
-                ? $productStock->quantity - $usedQty
-                : PHP_INT_MAX; // Non-stock products can always be incremented
+            $productId = $currentTransactionDetail->product_id ?? $product->id;
 
-            if ($transactionDetail->quantity < $availableQty) {
+            // Hitung locked stock dari transaksi aktif lainnya
+            $lockedStock = TransactionDetail::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->when(
+                    $transactionDetail,
+                    fn($query) =>
+                    $query->where('id', '!=', $transactionDetail->id)
+                )
+                ->sum('quantity');
+
+            // Hitung locked stock dari resep aktif
+            $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->sum('quantity');
+
+            // Hitung stok tersedia
+            $available = !$product->is_non_stock
+                ? $productStock->quantity - $lockedStock - $lockedStockRecipe
+                : PHP_INT_MAX;
+
+            $requestedQty = $transactionDetail->quantity + 1; // Quantity after increment
+
+            if ($available >= $requestedQty) {
                 $transactionDetail->increment('quantity');
             } else {
-                return AlertHelper::error('Gagal', 'Stok tidak mencukupi. Sisa stok tersedia: ' . max($availableQty, 0));
+                $transactionDetail->quantity = $available; // Set to max available
+                AlertHelper::error(
+                    'Gagal',
+                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Diminta: {$requestedQty}."
+                );
+                return;
             }
         }
 
-        // Update sub total
+        // Hitung ulang subtotal
         $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
         $transactionDetail->save();
 
-        // Sinkronisasi quantity_lock dan quantity_real
-        app(syncQuantityLockService::class)->syncQuantityLock(
-            $transactionDetail->product_id,
-            $branchId
-        );
+        // Apply Buy X Get Y promotions with automatic consolidation after quantity change
+        $this->applyBuyXGetYPromotions();
+        $this->getDetailPackages();
 
+        // Update ulang tampilan Livewire
         $this->details();
         $this->updateTotal();
     }
@@ -599,59 +818,80 @@ class AdminSalePosDetailIndex extends Component
     public function saveTransaction()
     {
         $transaction = Transaction::find($this->transaction_id);
+        $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         if (!$transaction) {
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
-        if ($transaction->transactionDetails()->count() <= 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-        }
-
-        if ((float) $transaction->remaining_bill > 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        }
-
-        $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
-
-        // 🔒 VALIDASI stok terkunci
         foreach ($transaction->transactionDetails as $detail) {
+            if (!$detail->product_id) {
+                continue;
+            }
+
+            $product = Product::find($detail->product_id);
+            if (!$product || $product->is_non_stock) {
+                continue;
+            }
+
             $productStock = ProductStock::where('product_id', $detail->product_id)
                 ->where('company_id', Auth::user()->company_id)
                 ->where('branch_id', $branchId)
                 ->first();
 
-            $product = Product::find($detail->product_id);
+            if (!$productStock) {
+                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}'.");
+            }
 
-            if (!$product->is_non_stock) {
-                if (!$productStock) {
-                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
+            $inputQuantity = intval($detail->quantity ?? 1); // Ambil dari Livewire input
+
+            $productId = $detail->product_id ?? $product->id;
+
+            // Hitung locked stock dari transaksi aktif lainnya
+            $lockedStock = TransactionDetail::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->when(
+                    $detail,
+                    fn($query) =>
+                    $query->where('id', '!=', $detail->id)
+                )
+                ->sum('quantity');
+
+            // Hitung locked stock dari resep aktif
+            $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->sum('quantity');
+
+            // Hitung stok tersedia
+            $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+            // Validasi stok
+            if ($inputQuantity > $available) {
+                if ($detail) {
+                    $detail->quantity = $available;
+                    $detail->save();
                 }
 
-                $realQuantity = $productStock->quantity - $productStock->quantity_lock;
-
-                if ($realQuantity < 0) {
-                    return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
-                }
+                return AlertHelper::error(
+                    'Gagal',
+                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                );
             }
         }
 
-        // Simpan status process
         $transaction->status = 'process';
-        $transaction->diagnosas = $this->diagnosas;
-        $transaction->immunization = $this->immunization;
-        $transaction->pharmacy_id = Auth::user()->id;
-        $transaction->pharmacy_name = Auth::user()->name;
         $transaction->save();
 
-        AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai proses.');
+        session()->flash('saved', [
+            'title' => 'Transaksi Berhasil!',
+            'text' => 'Anda berhasil menyimpan transaksi sebagai proses.',
+        ]);
         return redirect()->route('user.sale.pos');
     }
 
     public function saveSuccessTransaction()
     {
         try {
-            // Validasi awal di luar transaksi
             $transaction = Transaction::find($this->transaction_id);
 
             if (!$transaction) {
@@ -666,57 +906,84 @@ class AdminSalePosDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
             }
 
-            // Mulai database transaction
             DB::beginTransaction();
 
-            // 🔒 Validasi stok tersedia untuk seluruh transaction_details
             $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
             foreach ($transaction->transactionDetails as $detail) {
+                $product = Product::find($detail->product_id);
+
+                if (!$product || $product->is_non_stock) {
+                    continue; // Tidak perlu validasi stok
+                }
+
                 $productStock = ProductStock::where('product_id', $detail->product_id)
                     ->where('company_id', Auth::user()->company_id)
                     ->where('branch_id', $branchId)
                     ->first();
 
-                $product = Product::find($detail->product_id);
+                if (!$productStock) {
+                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}'.");
+                }
 
-                if (!$product->is_non_stock) {
-                    if (!$productStock) {
-                        return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk ID {$detail->product_id}.");
+                $inputQuantity = intval($detail->quantity ?? 1); // Ambil dari Livewire input
+
+                $productId = $detail->product_id ?? $product->id;
+
+                // Hitung locked stock dari transaksi aktif lainnya
+                $lockedStock = TransactionDetail::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->when(
+                        $detail,
+                        fn($query) =>
+                        $query->where('id', '!=', $detail->id)
+                    )
+                    ->sum('quantity');
+
+                // Hitung locked stock dari resep aktif
+                $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->sum('quantity');
+
+                // Hitung stok tersedia
+                $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                // Validasi stok
+                if ($inputQuantity > $available) {
+                    if ($detail) {
+                        $detail->quantity = $available;
+                        $detail->save();
                     }
 
-                    $realQuantity = $productStock->quantity - $productStock->quantity_lock;
-
-                    if ($realQuantity < 0) {
-                        return AlertHelper::error('Gagal', "Stok produk '{$detail->product->name}' tidak mencukupi. Tersedia: {$realQuantity}, Diminta: {$detail->quantity}.");
-                    }
+                    return AlertHelper::error(
+                        'Gagal',
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                    );
                 }
             }
 
+            // Proses pembayaran
             $this->processTransactionPayments($transaction);
 
-            $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
-                ->whereIn('type_transaction', ['medicine', 'recipe'])
-                ->count();
+            $productType = ProductType::where('type', 'take')->get()->pluck('id')->toArray();
 
-            if ($transactionDetails <= 0) {
-                $transaction->update([
-                    'status' => 'completed',
-                    'cashier_id' => Auth::user()->id,
-                    'cashier_name' => Auth::user()->name,
-                    'diagnosas' => $this->diagnosas,
-                    'immunization' => $this->immunization,
-                ]);
-            } else {
-                $transaction->update([
-                    'status' => 'take_medicine',
-                    'is_take_medicine' => true,
-                    'cashier_id' => Auth::user()->id,
-                    'cashier_name' => Auth::user()->name,
-                    'diagnosas' => $this->diagnosas,
-                    'immunization' => $this->immunization,
-                ]);
-            }
+            $product = Product::where('product_type_id', $productType)
+                ->where('company_id', Auth::user()->company_id)
+                ->get()
+                ->pluck('id')
+                ->toArray();
+
+            $hasMedicine = TransactionDetail::whereIn('product_id', $product)->where('transaction_id', $this->transaction_id)
+                ->exists();
+
+            $transaction->update([
+                'status' => $hasMedicine ? 'take_medicine' : 'completed',
+                'is_take_medicine' => $hasMedicine,
+                'cashier_id' => Auth::user()->id,
+                'cashier_name' => Auth::user()->name,
+                'diagnosas' => $this->diagnosas,
+                'immunization' => $this->immunization,
+            ]);
 
             DB::commit();
 
@@ -782,69 +1049,141 @@ class AdminSalePosDetailIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
-            $total = TransactionDetail::where('transaction_id', $this->transaction_id)
+            // 1. Hitung komponen dasar subtotal
+            $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
+            $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
+                ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
-            $transaction->sub_total_price = $total;
+            // Set komponen dasar transaksi
+            $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
+            $transaction->second_service_price = 0;
+            $transaction->first_service_price = $first_service_price;
+            $transaction->service_other_price = $service_other_price;
+            $transaction->price_product_price = $price_product_price;
+            $transaction->product_price = $product_price;
+            $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
 
-            // Hitung diskon
-            if ($total >= 1) {
-                if ($this->discount_type == 'percentage') {
-                    $transaction->discount = Str::replace(',', '.', $this->discount);
-                    $transaction->discount_value = ($total * $transaction->discount) / 100;
-                } else {
-                    $discount = intval(str_replace('.', '', $this->discount));
-                    $discount = $total < $discount ? $total : $discount;
-                    $transaction->discount = $discount;
-                    $transaction->discount_value = $discount;
-                }
-            } else {
-                $transaction->discount = 0;
-                $transaction->discount_type = 'rupiah';
-                $transaction->discount_value = 0;
+            // 2. Hitung subtotal awal sebelum promosi dan diskon
+            $subtotal = $transaction->embalage + $product_price;
+
+            // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
+            if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
+                $subtotal = $transaction->sub_total_price_before_rounding;
             }
 
-            $this->discount = $this->discount_type == 'rupiah'
-                ? number_format($transaction->discount, 0, ',', '.')
-                : Str::replace(',', '.', $this->discount);
+            // 3. Validasi dan terapkan promotion simplified
+            if ($this->promotion_simplified_id) {
+                $promotionService = new PromotionSimplifiedService();
+                $promotionResult = $promotionService->calculatePromotionDiscount($this->promotion_simplified_id, $subtotal);
 
-            $transaction->discount_type = $this->discount_type;
+                // Jika promotion tidak eligible, hapus promotion
+                if (!$promotionResult['eligible']) {
+                    $promotionName = '';
+                    try {
+                        $promotion = PromotionSimplified::find($this->promotion_simplified_id);
+                        $promotionName = $promotion ? $promotion->name : 'Promosi';
+                    } catch (\Exception $e) {
+                        $promotionName = 'Promosi';
+                    }
 
-            // Set sub_total_price_before_rounding
-            $total = $transaction->sub_total_price_before_rounding = $total;
+                    $this->promotion_simplified_id = null;
+                    $transaction->promotion_simplified_id = null;
+                    $transaction->promotion_real = 0;
+                    $transaction->promotion = 0;
+                    $transaction->promotion_type = 'rupiah';
+                    $transaction->promotion_value = 0;
 
-            // Hitung grand total sebelum pembulatan
-            $grandTotal = $total - $transaction->discount_value;
+                    AlertHelper::warning(
+                        'Peringatan',
+                        "Promosi '{$promotionName}' tidak memenuhi syarat. Total transaksi kurang dari minimum pembelian atau diskon melebihi batas maksimum."
+                    );
+                }
+            }
 
-            // Pembulatan
+            // 4. Hitung total setelah promosi
+            $totalAfterPromotion = $subtotal;
+            $totalPromotionDiscount = $transaction->promotion_real ?? 0;
+            $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
+
+            // 5. Aplikasikan pembulatan SEBELUM manual discount
             $rounding = 0;
             $roundedTotal = 0;
             $remainder = 0;
 
-            if ($grandTotal <= 0) {
+            if ($totalAfterPromotion <= 0) {
                 $roundedTotal = 0;
-                $rounding = -$grandTotal;
+                $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
-                $remainder = $grandTotal % 1000;
+                $remainder = $totalAfterPromotion % 1000;
 
                 if ($remainder < 500) {
-                    $roundedTotal = $grandTotal - $remainder + 500;
+                    $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {
-                    $roundedTotal = $grandTotal - $remainder + 1000;
+                    $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
                 }
             }
 
+            // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
+            $totalManualDiscount = 0;
+
+            if ($roundedTotal >= 1) {
+                if ($this->discount_type == 'percentage') {
+                    $discountPercentage = floatval(str_replace(',', '.', $this->discount ?? '0'));
+                    $totalManualDiscount = ($roundedTotal * $discountPercentage) / 100;
+                    $transaction->discount = $discountPercentage;
+                } else {
+                    $discountAmount = intval(str_replace('.', '', $this->discount ?? '0'));
+                    // Pastikan diskon tidak melebihi total setelah rounding
+                    $totalManualDiscount = min($discountAmount, $roundedTotal);
+                    $transaction->discount = $totalManualDiscount;
+                }
+
+                $transaction->discount_value = $totalManualDiscount;
+                $transaction->discount_type = $this->discount_type ?? 'rupiah';
+            } else {
+                $transaction->discount = 0;
+                $transaction->discount_type = 'rupiah';
+                $transaction->discount_value = 0;
+                $totalManualDiscount = 0;
+            }
+
+            // Update format display discount
+            $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
+                ? number_format($transaction->discount, 0, ',', '.')
+                : number_format($transaction->discount, 2, ',', '.');
+
+            // 7. Hitung grand total final setelah manual discount
+            $grandTotal = $roundedTotal - $totalManualDiscount;
+
+            // Pastikan grand total tidak negatif
+            if ($grandTotal < 0) {
+                $grandTotal = 0;
+                // Adjust discount jika menyebabkan total negatif
+                $totalManualDiscount = $roundedTotal;
+                $transaction->discount_value = $totalManualDiscount;
+            }
+
+            $transaction->sub_total_price = $roundedTotal;
+
+            // 8. Set nilai final ke transaksi
             $transaction->rounding = $rounding;
-            $transaction->grand_total_price = $roundedTotal;
-            $transaction->rounding_remainder = $remainder; // ✅ disimpan di field baru
+            $transaction->grand_total_price = $grandTotal;
+            $transaction->rounding_remainder = $remainder;
+
+            // 9. Hitung pembayaran dan kembalian
             $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
             $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
             $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
             $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
-            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + $transaction->single_payment_admin_fee;
+            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+
+            // 10. Simpan transaksi dan refresh data
             $transaction->save();
             $this->reset('transaction');
             $this->transaction = $transaction;
@@ -861,7 +1200,28 @@ class AdminSalePosDetailIndex extends Component
         $transactionDetail = TransactionDetail::find($transactionDetailId[0]);
 
         if ($transactionDetail) {
+            // Check if this is a free item from Buy X Get Y promotion
+            if ($transactionDetail->price == 0 && $transactionDetail->transaction_detail_id) {
+                AlertHelper::warning('Peringatan', 'Item gratis dari promosi akan dihapus otomatis jika item utama dihapus.');
+            }
+
+            // If this is a main item, also delete its child items (free items)
+            if (!$transactionDetail->transaction_detail_id) {
+                $childItems = TransactionDetail::where('transaction_detail_id', $transactionDetail->id)->get();
+                foreach ($childItems as $childItem) {
+                    $childItem->delete();
+                }
+
+                if ($childItems->count() > 0) {
+                    AlertHelper::info('Info', "Item gratis terkait ({$childItems->count()} item) telah dihapus otomatis.");
+                }
+            }
+
             $transactionDetail->delete();
+
+            // Re-apply Buy X Get Y promotions to adjust remaining free items
+            $this->applyBuyXGetYPromotions();
+
             $this->details();
             $this->updateTotal();
             AlertHelper::success('Berhasil', 'Item berhasil dihapus dari keranjang.');
@@ -908,7 +1268,7 @@ class AdminSalePosDetailIndex extends Component
 
     public function closeModal()
     {
-        $this->reset('searchProduct');
+        $this->reset(['searchProduct']);
         $this->resetPage('pageProduct');
         $this->dispatch('close-modal', ['id' => 'modalProduct']);
     }
@@ -916,9 +1276,246 @@ class AdminSalePosDetailIndex extends Component
     public function getProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number;
-        $this->barcode = true;
-        $this->choiceProductChange();
+        if ($product) {
+
+            $productStock = ProductStock::where('product_id', $product->id)
+                ->where('company_id', auth()->user()->company_id)
+                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
+                ->first();
+
+
+            if (!$product->is_non_stock) {
+                if (!$productStock || $productStock->quantity <= 0) {
+                    return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+                }
+            }
+
+            $productPrice = ProductPrice::where('product_id', $product->id)
+                ->where('company_id', auth()->user()->company_id)
+                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
+                ->where('is_updated', true)
+                ->first();
+
+            if (!$productPrice) {
+                return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+            }
+
+            $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
+                ->where('product_id', $product->id)
+                ->whereNull('transaction_detail_id') // Only main items, not free items
+                ->first();
+
+            if ($transactionItem) {
+                // Check stock availability before incrementing
+                if (!$product->is_non_stock) {
+                    $inputQuantity = intval($transactionItem->quantity ?? 1); // Ambil dari Livewire input
+
+                    $productId = $transactionItem->product_id ?? $product->id;
+
+                    // Hitung locked stock dari transaksi aktif lainnya
+                    $lockedStock = TransactionDetail::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->when(
+                            $transactionItem,
+                            fn($query) =>
+                            $query->where('id', '!=', $transactionItem->id)
+                        )
+                        ->sum('quantity');
+
+                    // Hitung locked stock dari resep aktif
+                    $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->sum('quantity');
+
+                    // Hitung stok tersedia
+                    $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                    // Validasi stok
+                    if ($inputQuantity > $available) {
+                        if ($transactionItem) {
+                            $transactionItem->quantity = $available;
+                            $transactionItem->save();
+                        }
+
+                        return AlertHelper::error(
+                            'Gagal',
+                            "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        );
+                    }
+                }
+
+                $transactionItem->increment('quantity', 1);
+                $transactionItem->price = $productPrice->price;
+                $transactionItem->price_discount = $productPrice->price_discount ?? 0;
+                $transactionItem->sub_total_price = $transactionItem->price * $transactionItem->quantity;
+
+                $transactionItem->save();
+            } else {
+                // Check stock availability for new item
+                if (!$product->is_non_stock) {
+                    $inputQuantity = intval(1); // Ambil dari Livewire input
+                    $productId = $product_id ?? $product->id;
+
+                    // Hitung locked stock dari transaksi aktif lainnya
+                    $lockedStock = TransactionDetail::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->sum('quantity');
+
+                    // Hitung locked stock dari resep aktif
+                    $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                        ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                        ->sum('quantity');
+
+                    // Hitung stok tersedia
+                    $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+
+                    // Validasi stok
+                    if ($inputQuantity > $available) {
+                        if ($transactionItem) {
+                            $transactionItem->quantity = $available;
+                            $transactionItem->save();
+                        }
+
+                        return AlertHelper::error(
+                            'Gagal',
+                            "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        );
+                    }
+                }
+
+                if ($product->is_narcotic) {
+                    if (!$this->user_asign_narcotic_id) {
+                        $this->is_narcotic = true;
+                        $this->product_id = $product->id;
+                        $this->product_name = $product->name;
+
+                        $this->dispatch('close-modal', ['id' => 'modalProduct']);
+                        return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
+                    }
+                }
+
+                TransactionDetail::create([
+                    'transaction_id' => $this->transaction_id,
+                    'product_id' => $product->id,
+                    'quantity' => 1,
+                    'price' => $productPrice->price,
+                    'price_discount' => $productPrice->price_discount ?? 0,
+                    'sub_total_price' => $productPrice->price,
+                    'is_narcotic' => $this->is_narcotic ?? false,
+                    'user_asign_narcotic_id' => $this->user_asign_narcotic_id,
+                    'type_transaction' => 'medicine',
+                ]);
+            }
+            $this->applyBuyXGetYPromotions();
+            $this->getDetailPackages();
+
+            $this->details();
+            $this->updateTotal();
+            $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'username_or_email', 'password');
+            $this->closeModal();
+            return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
+        } else {
+            $this->reset('search_sku');
+            return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+        }
+    }
+
+    /**
+     * Get Buy X Get Y promotion summary
+     */
+    public function getBuyXGetYPromotionSummary()
+    {
+        if (!$this->transaction || !$this->transaction_details) {
+            return null;
+        }
+
+        $totalSavings = 0;
+        $savings = [];
+        $promotionGroups = [];
+
+        foreach ($this->transaction_details as $detail) {
+            if (isset($detail['is_free_item']) && $detail['is_free_item'] && isset($detail['promotion_text'])) {
+                $promotionText = $detail['promotion_text'];
+                $savedAmount = ($detail['price_discount'] ?? 0) * $detail['quantity'];
+
+                if (!isset($promotionGroups[$promotionText])) {
+                    $promotionGroups[$promotionText] = [
+                        'description' => $promotionText,
+                        'amount' => 0,
+                        'items' => []
+                    ];
+                }
+
+                $promotionGroups[$promotionText]['amount'] += $savedAmount;
+                $promotionGroups[$promotionText]['items'][] = $detail['product_name'] . ' x' . $detail['quantity'];
+                $totalSavings += $savedAmount;
+            }
+        }
+
+        // Convert to indexed array for easier iteration in view
+        foreach ($promotionGroups as $group) {
+            $savings[] = $group;
+        }
+
+        return [
+            'total_savings' => $totalSavings,
+            'savings' => $savings,
+            'has_promotions' => count($savings) > 0
+        ];
+    }
+
+    /**
+     * Apply Buy X Get Y promotions to current transaction
+     */
+    public function applyBuyXGetYPromotions()
+    {
+        try {
+            $buyXGetYService = new BuyXGetYService();
+            $result = $buyXGetYService->applyBuyXGetYPromotions($this->transaction_id, Auth::user()->company_id);
+
+            if ($result['success'] && !empty($result['applied_promotions'])) {
+                $promotionMessages = [];
+                foreach ($result['applied_promotions'] as $promotion) {
+                    $promotionMessages[] = $promotion['message'];
+                }
+
+                if (!empty($promotionMessages)) {
+                    AlertHelper::success('Promosi Diterapkan!', implode('. ', $promotionMessages));
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error applying Buy X Get Y promotions: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
+    }
+
+    /**
+     * Validate and cleanup Buy X Get Y promotions
+     */
+    public function validateBuyXGetYPromotions()
+    {
+        try {
+            $buyXGetYService = new BuyXGetYService();
+            $result = $buyXGetYService->validateAndCleanupBuyXGetY($this->transaction_id, Auth::user()->company_id);
+
+            if ($result['success'] && !empty($result['removed_items'])) {
+                $removedMessages = [];
+                foreach ($result['removed_items'] as $item) {
+                    $removedMessages[] = "{$item['product_name']} (qty: {$item['quantity']}) - {$item['reason']}";
+                }
+
+                if (!empty($removedMessages)) {
+                    AlertHelper::warning('Item Gratis Disesuaikan', implode('. ', $removedMessages));
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error validating Buy X Get Y promotions: ' . $e->getMessage(), [
+                'transaction_id' => $this->transaction_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
     }
 
     public function updatedSearchProduct()
@@ -1051,11 +1648,121 @@ class AdminSalePosDetailIndex extends Component
         }
     }
 
+    /**
+     * Get available discount promotions for dropdown
+     */
+    public function getAvailablePromotions()
+    {
+        $promotionService = new PromotionSimplifiedService();
+        return $promotionService->getAvailableDiscountPromotions(
+            Auth::user()->company_id,
+            $this->transaction->user_type_id,
+        );
+    }
+
+    /**
+     * Get promotion summary for display
+     */
+    public function getPromotionSummary()
+    {
+        if (!$this->promotion_simplified_id || !$this->transaction) {
+            return null;
+        }
+
+        $promotionService = new PromotionSimplifiedService();
+        return $promotionService->getPromotionSummary(
+            $this->promotion_simplified_id,
+            $this->transaction->sub_total_price,
+            Auth::user()->company_id,
+            $this->transaction->user_type_id,
+        );
+    }
+
+    public function getDetailPackages()
+    {
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+            ->whereNull('transaction_detail_id')
+            ->get();
+
+        foreach ($transactionDetails as $detail) {
+            $productPackages = ProductPackage::where('product_id', $detail->product_id)
+                ->where('company_id', Auth::user()->company_id)
+                ->get();
+
+            foreach ($productPackages as $package) {
+                $product = Product::find($package->product_child_id);
+                $inputQuantity = $detail->quantity * $package->quantity ?? 1;
+
+                $productId = $package->product_package_id ?? $detail->product_id;
+
+                $productStockPackage = ProductStock::where('product_id', $package->product_child_id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
+                $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
+                    ->where('product_package_id', $package->id)
+                    ->where('product_id', $package->product_child_id)
+                    ->where('transaction_detail_id', $detail->id)
+                    ->first();
+
+                // Hitung locked stock dari transaksi aktif lainnya
+                $lockedStock = TransactionDetail::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->when(
+                        $transactionItem,
+                        fn($query) =>
+                        $query->where('id', '!=', $transactionItem->id)
+                    )
+                    ->sum('quantity');
+
+                // Hitung locked stock dari resep aktif
+                $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
+                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->sum('quantity');
+
+                // Hitung stok tersedia
+                $available = $productStockPackage->quantity - $lockedStock - $lockedStockRecipe;
+
+                // Validasi stok
+                if ($inputQuantity > $available) {
+                    return AlertHelper::error(
+                        'Gagal',
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                    );
+                }
+
+                TransactionDetail::updateOrCreate(
+                    [
+                        'id' => $transactionItem->id ?? null,
+                        'transaction_id' => $this->transaction_id,
+                        'product_package_id' => $package->id,
+                        'transaction_detail_id' => $detail->id,
+                        'company_id' => $detail->company_id,
+                        'branch_id' => $detail->branch_id,
+                    ],
+                    [
+                        'product_id' => $package->product_child_id,
+                        'quantity' => $detail->quantity * $package->quantity,
+                        'price' => 0,
+                        'sub_total_price' => 0,
+                        'name' => $package->productChild->name,
+                        'type' => 'single',
+                        'type_transaction' => $transactionDetail->type_transaction ?? 'medicine',
+                        'is_free_item' => true,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]
+                );
+            }
+        }
+    }
+
     public function render()
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->with('company:id,name', 'productStock:id,product_id,quantity,quantity_lock,quantity_real', 'productPrice:id,product_id,price,recipe')
+            ->with('company:id,name', 'productStock:id,product_id,quantity,quantity_lock,quantity_real', 'productPrice:id,product_id,price,recipe,price_discount')
             ->where('company_id', Auth::user()->company_id);
 
         $paymentMethod = PaymentMethod::where('company_id', Auth::user()->company_id);
@@ -1070,6 +1777,8 @@ class AdminSalePosDetailIndex extends Component
             'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)
                 ->orderBy('created_at', 'desc')
                 ->get(),
+            'availablePromotions' => $this->getAvailablePromotions(),
+            'promotionSummary' => $this->getPromotionSummary(),
         ])
             ->extends('layout.pos.app')
             ->section('content');

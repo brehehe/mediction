@@ -243,7 +243,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                     <div class="flex items-center justify-end space-x-2">
                                         <!-- View Button -->
-                                        <a href="{{ route('promotions.show', $promotion->id) }}"
+                                        {{-- <a href="{{ route('promotions.show', $promotion->id) }}"
                                             class="text-indigo-600 hover:text-indigo-900">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -253,10 +253,10 @@
                                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
                                                 </path>
                                             </svg>
-                                        </a>
+                                        </a> --}}
 
                                         <!-- Edit Button -->
-                                        <a href="{{ route('promotions.edit', $promotion->id) }}"
+                                        <a href="{{ route('user.promotion.edit', $promotion->id) }}"
                                             class="text-gray-600 hover:text-gray-900">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
