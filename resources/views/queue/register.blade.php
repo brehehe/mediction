@@ -31,7 +31,7 @@
                 transform: translateY(0);
             }
         }
-        
+
         .animate-fade-in {
             animation: fadeIn 0.5s ease-out;
         }
@@ -55,7 +55,7 @@
                         <div class="absolute top-1/2 left-0 w-full h-2 bg-gray-200 dark:bg-slate-600 rounded-full transform -translate-y-1/2"></div>
                         <div id="overall-progress" class="absolute top-1/2 left-0 h-2 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-full transform -translate-y-1/2 transition-all duration-700 ease-out shadow-lg" style="width: 25%"></div>
                     </div>
-                    
+
                     <!-- Step Indicators -->
                     <div class="flex items-center justify-between relative px-1 sm:px-2">
                         <div class="flex flex-col items-center group cursor-pointer min-w-0 flex-1">
@@ -66,7 +66,7 @@
                             </div>
                             <span id="step1-text" class="mt-2 sm:mt-3 text-xs sm:text-sm font-bold text-blue-600 text-center leading-tight px-1">Pilih Poli</span>
                         </div>
-                        
+
                         <div class="flex flex-col items-center group cursor-pointer min-w-0 flex-1">
                             <div id="step2-indicator" class="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-gray-300 dark:bg-slate-600 text-gray-500 dark:text-gray-400 rounded-full text-sm font-bold shadow-lg transform transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl border-2 sm:border-4 border-white dark:border-slate-800">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,7 +75,7 @@
                             </div>
                             <span id="step2-text" class="mt-2 sm:mt-3 text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 text-center leading-tight px-1">Pilih Dokter</span>
                         </div>
-                        
+
                         <div class="flex flex-col items-center group cursor-pointer min-w-0 flex-1">
                             <div id="step3-indicator" class="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-gray-300 dark:bg-slate-600 text-gray-500 dark:text-gray-400 rounded-full text-sm font-bold shadow-lg transform transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl border-2 sm:border-4 border-white dark:border-slate-800">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,7 +84,7 @@
                             </div>
                             <span id="step3-text" class="mt-2 sm:mt-3 text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 text-center leading-tight px-1">Jadwal</span>
                         </div>
-                        
+
                         <div class="flex flex-col items-center group cursor-pointer min-w-0 flex-1">
                             <div id="step4-indicator" class="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-gray-300 dark:bg-slate-600 text-gray-500 dark:text-gray-400 rounded-full text-sm font-bold shadow-lg transform transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl border-2 sm:border-4 border-white dark:border-slate-800">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@
                     @csrf
                     <input type="hidden" name="doctor_id" id="selected_doctor_id">
                     <input type="hidden" name="visit_time" id="selected_visit_time">
-                    
+
                     <!-- Step 1: Pilih Poli -->
                     <div id="step1" class="step animate-fade-in">
                         <div class="text-center mb-6">
@@ -229,7 +229,7 @@
                             <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Pilih Jadwal Kunjungan</h3>
                             <p class="text-gray-600 dark:text-gray-400">Tentukan tanggal dan waktu kunjungan Anda</p>
                         </div>
-                        
+
                         <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 mb-6">
                             <div class="mb-6">
                                 <label for="visit_date" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
@@ -240,7 +240,7 @@
                                 </label>
                                 <input type="date" id="visit_date" name="visit_date" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-blue-300" min="{{ date('Y-m-d') }}">
                             </div>
-                            
+
                             <div class="mb-6">
                                 <label for="visit_time" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
                                     <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -261,7 +261,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="flex space-x-4">
                             <button type="button" id="prev-step3" class="flex-1 bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-300 py-3 px-6 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg">
                                 <span class="flex items-center justify-center">
@@ -288,7 +288,7 @@
                             <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Data Pasien</h3>
                             <p class="text-gray-600 dark:text-gray-400">Lengkapi data diri untuk menyelesaikan pendaftaran</p>
                         </div>
-                        
+
                         <!-- NIK Search Section -->
                         <div id="nik-search-section" class="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 space-y-6">
                             <div>
@@ -316,7 +316,7 @@
                                     Masukkan NIK untuk mencari data pasien yang sudah terdaftar
                                 </p>
                             </div>
-                            
+
                             <div class="text-center">
                                 <div class="relative">
                                     <div class="absolute inset-0 flex items-center">
@@ -327,7 +327,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="text-center">
                                 <button type="button" id="new-patient-btn" class="px-8 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                     <span class="flex items-center justify-center">
@@ -339,7 +339,7 @@
                                 </button>
                             </div>
                         </div>
-                        
+
                         <!-- Patient Data Form (Hidden initially) -->
                         <div id="patient-form-section" class="space-y-6 hidden animate-fade-in">
                             <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-6">
@@ -354,7 +354,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-6 space-y-6">
                                 <div>
                                     <label for="patient_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
@@ -365,7 +365,7 @@
                                     </label>
                                     <input type="text" id="patient_name" name="patient_name" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="Masukkan nama lengkap">
                                 </div>
-                                
+
                                 <div>
                                     <label for="phone_number" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
                                         <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -375,7 +375,7 @@
                                     </label>
                                     <input type="tel" id="phone_number" name="phone_number" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="08xxxxxxxxxx">
                                 </div>
-                                
+
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <label for="gender" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
@@ -400,7 +400,7 @@
                                         <input type="number" id="age" name="age" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="Masukkan umur" min="1" max="120">
                                     </div>
                                 </div>
-                                
+
                                 <div>
                                     <label for="complaint" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
                                         <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -410,7 +410,7 @@
                                     </label>
                                     <textarea id="complaint" name="complaint" rows="4" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300 resize-none" placeholder="Jelaskan keluhan Anda dengan detail..."></textarea>
                                 </div>
-                                
+
                                 <div class="text-center pt-4">
                                     <button type="button" id="back-to-search" onclick="backToNIKSearch()" class="px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                         <span class="flex items-center justify-center">
@@ -423,7 +423,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="flex space-x-4 mt-8">
                             <button type="button" id="prev-step4" class="flex-1 bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white py-4 px-6 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                 <span class="flex items-center justify-center">
@@ -458,27 +458,27 @@
         document.addEventListener('DOMContentLoaded', function() {
             let currentStep = 1;
             const totalSteps = 4;
-            
+
             // Step navigation functions
             function showStep(step) {
                 // Hide all steps
                 document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
-                
+
                 // Show current step
                 document.getElementById(`step${step}`).classList.remove('hidden');
-                
+
                 // Update step indicators
                 updateStepIndicators(step);
-                
+
                 currentStep = step;
             }
-            
+
             function updateStepIndicators(step) {
                 for (let i = 1; i <= totalSteps; i++) {
                     const indicator = document.getElementById(`step${i}-indicator`);
                     const text = document.getElementById(`step${i}-text`);
                     const progress = document.getElementById(`progress${i}`);
-                    
+
                     if (i < step) {
                         // Completed step
                         indicator.className = 'flex items-center justify-center w-8 h-8 bg-green-600 text-white rounded-full text-sm font-medium';
@@ -499,7 +499,7 @@
                     }
                 }
             }
-            
+
             // Poli selection
             document.querySelectorAll('.poli-option').forEach(option => {
                 option.addEventListener('click', function() {
@@ -508,20 +508,20 @@
                         div.classList.remove('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
                         div.classList.add('border-gray-200', 'dark:border-slate-600');
                     });
-                    
+
                     // Add selection to clicked option
                     const div = this.querySelector('div');
                     div.classList.remove('border-gray-200', 'dark:border-slate-600');
                     div.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
-                    
+
                     // Check the radio button
                     this.querySelector('input[type="radio"]').checked = true;
-                    
+
                     // Enable next button
                     document.getElementById('next-step1').disabled = false;
                 });
             });
-            
+
             // Step 1 next button
             document.getElementById('next-step1').addEventListener('click', function() {
                 const selectedPoli = document.querySelector('input[name="poli"]:checked');
@@ -531,32 +531,32 @@
                 showStep(2);
                 document.getElementById('progress1').style.width = '100%';
             });
-            
+
             // Step 2 validation
             function validateStep2() {
                 const date = document.getElementById('visit_date').value;
                 const time = document.getElementById('visit_time').value;
                 const nextBtn = document.getElementById('next-step2');
-                
+
                 nextBtn.disabled = !(date && time);
             }
-            
+
             // Step 2 navigation
               const prevStep2 = document.getElementById('prev-step2');
               const nextStep2 = document.getElementById('next-step2');
-              
+
               if (prevStep2) {
                   prevStep2.addEventListener('click', function() {
                       showStep(1);
                       document.getElementById('progress1').style.width = '0%';
                   });
               }
-              
+
               if (nextStep2) {
                   nextStep2.addEventListener('click', function() {
                       showStep(3);
                       document.getElementById('progress2').style.width = '100%';
-                      
+
                       // Load time slots if date is already selected
                       const selectedDate = document.getElementById('visit_date').value;
                       const selectedDoctor = document.querySelector('input[name="doctor_id"]:checked');
@@ -565,12 +565,12 @@
                       }
                   });
               }
-              
+
               // Load doctors when poli is selected - this is handled in step 1 next button
-             
+
              function loadDoctors(poliId) {
                  const doctorList = document.getElementById('doctor-list');
-                 
+
                  // Sample doctors data with quota
                  const doctors = {
                      'umum': [
@@ -595,33 +595,33 @@
                          { id: 11, name: 'Dr. Hendra Kusuma, Sp.OG', quota: 10, booked: 10 } // Full quota
                      ]
                  };
-                 
+
                  const poliDoctors = doctors[poliId] || [];
-                 
+
                  doctorList.innerHTML = '';
-                 
+
                  poliDoctors.forEach(doctor => {
                      const isFullyBooked = doctor.booked >= doctor.quota;
                      const availableSlots = doctor.quota - doctor.booked;
-                     
+
                      const doctorCard = document.createElement('div');
                      doctorCard.className = `border rounded-lg p-4 cursor-pointer transition-all duration-200 ${
-                         isFullyBooked 
-                             ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed' 
+                         isFullyBooked
+                             ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
                              : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                      }`;
-                     
+
                      doctorCard.innerHTML = `
                          <div class="flex items-center justify-between">
                              <div class="flex items-center space-x-3">
-                                 <input type="radio" name="doctor_id" value="${doctor.id}" 
-                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" 
+                                 <input type="radio" name="doctor_id" value="${doctor.id}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                                         ${isFullyBooked ? 'disabled' : ''}>
                                  <div>
                                      <h4 class="font-medium text-gray-900 dark:text-white">${doctor.name}</h4>
                                      <p class="text-sm ${
-                                         isFullyBooked 
-                                             ? 'text-red-600 dark:text-red-400' 
+                                         isFullyBooked
+                                             ? 'text-red-600 dark:text-red-400'
                                              : 'text-green-600 dark:text-green-400'
                                      }">
                                          ${isFullyBooked ? 'Kuota Penuh' : `${availableSlots} slot tersedia`}
@@ -640,7 +640,7 @@
                              </div>
                          </div>
                      `;
-                     
+
                      if (!isFullyBooked) {
                          doctorCard.addEventListener('click', function() {
                              const radio = doctorCard.querySelector('input[type="radio"]');
@@ -648,16 +648,16 @@
                              validateStep2();
                          });
                      }
-                     
+
                      doctorList.appendChild(doctorCard);
                  });
              }
-             
+
              // Step 2 validation
               function validateStep2() {
                   const selectedDoctor = document.querySelector('input[name="doctor_id"]:checked');
                   const nextBtn = document.getElementById('next-step2');
-                  
+
                   if (selectedDoctor) {
                       nextBtn.disabled = false;
                       // Update hidden input
@@ -667,12 +667,12 @@
                       document.getElementById('selected_doctor_id').value = '';
                   }
               }
-              
+
               // Listen for doctor selection changes
               document.addEventListener('change', function(e) {
                   if (e.target.name === 'doctor_id') {
                       validateStep2();
-                      
+
                       // Load time slots if date is already selected
                       const selectedDate = document.getElementById('visit_date').value;
                       if (selectedDate) {
@@ -680,41 +680,41 @@
                       }
                   }
               });
-            
+
             // Step 3 navigation
               const prevStep3 = document.getElementById('prev-step3');
               const nextStep3 = document.getElementById('next-step3');
               const visitDateInput = document.getElementById('visit_date');
-              
+
               if (prevStep3) {
                   prevStep3.addEventListener('click', function() {
                       showStep(2);
                       document.getElementById('progress2').style.width = '0%';
                   });
               }
-              
+
               if (nextStep3) {
                   nextStep3.addEventListener('click', function() {
                       showStep(4);
                       document.getElementById('progress3').style.width = '100%';
                   });
               }
-              
+
               // Load time slots when date is selected
               if (visitDateInput) {
                   visitDateInput.addEventListener('change', function() {
                       const selectedDate = this.value;
                       const selectedDoctor = document.querySelector('input[name="doctor_id"]:checked');
-                      
+
                       if (selectedDate && selectedDoctor) {
                           loadTimeSlots(selectedDoctor.value, selectedDate);
                       }
                   });
               }
-             
+
              function loadTimeSlots(doctorId, date) {
                  const timeSlotsContainer = document.getElementById('time-slots');
-                 
+
                  // Sample time slots with quota
                  const timeSlots = [
                      { time: '08:00', label: '08:00 - 09:00', quota: 3, booked: 1 },
@@ -726,33 +726,33 @@
                      { time: '15:00', label: '15:00 - 16:00', quota: 3, booked: 0 },
                      { time: '16:00', label: '16:00 - 17:00', quota: 3, booked: 1 }
                  ];
-                 
+
                  timeSlotsContainer.innerHTML = '';
-                 
+
                  timeSlots.forEach(slot => {
                      const isFullyBooked = slot.booked >= slot.quota;
                      const availableSlots = slot.quota - slot.booked;
-                     
+
                      const slotCard = document.createElement('div');
                      slotCard.className = `border rounded-lg p-3 cursor-pointer transition-all duration-200 ${
-                         isFullyBooked 
-                             ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed' 
+                         isFullyBooked
+                             ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
                              : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                      }`;
-                     
+
                      slotCard.innerHTML = `
                          <div class="flex items-center justify-between mb-2">
                              <div class="flex items-center space-x-2">
-                                 <input type="radio" name="visit_time" value="${slot.time}" 
-                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" 
+                                 <input type="radio" name="visit_time" value="${slot.time}"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                                         ${isFullyBooked ? 'disabled' : ''}>
                                  <span class="font-medium text-gray-900 dark:text-white">${slot.label}</span>
                              </div>
                          </div>
                          <div class="flex items-center justify-between">
                              <span class="text-xs ${
-                                 isFullyBooked 
-                                     ? 'text-red-600 dark:text-red-400' 
+                                 isFullyBooked
+                                     ? 'text-red-600 dark:text-red-400'
                                      : 'text-green-600 dark:text-green-400'
                              }">
                                  ${isFullyBooked ? 'Penuh' : `${availableSlots} tersisa`}
@@ -767,7 +767,7 @@
                              </div>
                          </div>
                      `;
-                     
+
                      if (!isFullyBooked) {
                          slotCard.addEventListener('click', function() {
                              const radio = slotCard.querySelector('input[type="radio"]');
@@ -775,17 +775,17 @@
                              validateStep3();
                          });
                      }
-                     
+
                      timeSlotsContainer.appendChild(slotCard);
                  });
              }
-             
+
              // Step 3 validation
               function validateStep3() {
                   const selectedDate = document.getElementById('visit_date').value;
                   const selectedTime = document.querySelector('input[name="visit_time"]:checked');
                   const nextBtn = document.getElementById('next-step3');
-                  
+
                   if (selectedDate && selectedTime) {
                       nextBtn.disabled = false;
                       // Update hidden input
@@ -795,19 +795,19 @@
                       document.getElementById('selected_visit_time').value = '';
                   }
               }
-              
+
               // Listen for time slot selection changes
               document.addEventListener('change', function(e) {
                   if (e.target.name === 'visit_time') {
                       validateStep3();
                   }
               });
-            
+
             // NIK search functionality
              function searchPatientByNIK() {
                  const nikInput = document.getElementById('nik');
                  const nik = nikInput.value.trim();
-                
+
                 if (!nik) {
                     Swal.fire({
                         icon: 'warning',
@@ -816,7 +816,7 @@
                     });
                     return;
                 }
-                
+
                 if (nik.length !== 16) {
                     Swal.fire({
                         icon: 'warning',
@@ -825,7 +825,7 @@
                     });
                     return;
                 }
-                
+
                 // Show loading
                 Swal.fire({
                     title: 'Mencari data pasien...',
@@ -834,7 +834,7 @@
                         Swal.showLoading();
                     }
                 });
-                
+
                 // Simulate API call - replace with actual API endpoint
                 setTimeout(() => {
                     // Sample patient data - replace with actual API response
@@ -888,19 +888,19 @@
                              age: '26'
                          }
                      };
-                    
+
                     const patientData = samplePatients[nik];
-                    
+
                     if (patientData) {
                         // Patient found - populate hidden form fields for submission
                         document.getElementById('patient_name').value = patientData.name;
                         document.getElementById('phone_number').value = patientData.phone;
                         document.getElementById('gender').value = patientData.gender;
                         document.getElementById('age').value = patientData.age;
-                        
+
                         // Hide NIK search section
                         document.getElementById('nik-search-section').style.display = 'none';
-                        
+
                         // Show patient summary instead of editable form
                         const patientSummaryHtml = `
                             <div class="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-800 rounded-xl p-6 mb-6">
@@ -915,7 +915,7 @@
                                         <p class="text-sm text-green-600 dark:text-green-300">Data siap untuk pendaftaran antrian</p>
                                     </div>
                                 </div>
-                                
+
                                 <div class="bg-white dark:bg-slate-800 rounded-lg p-4 space-y-3">
                                     <div class="flex justify-between items-center border-b border-gray-200 dark:border-slate-600 pb-2">
                                         <span class="text-sm font-medium text-gray-600 dark:text-gray-400">NIK:</span>
@@ -938,7 +938,7 @@
                                         <span class="text-sm font-semibold text-gray-900 dark:text-white">${patientData.age} tahun</span>
                                     </div>
                                 </div>
-                                
+
                                 <div class="mt-4 text-center">
                                     <button type="button" onclick="backToNIKSearch()" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-all duration-300">
                                         <span class="flex items-center justify-center">
@@ -951,14 +951,14 @@
                                 </div>
                             </div>
                         `;
-                        
+
                         // Replace patient form section with summary
                         document.getElementById('patient-form-section').innerHTML = patientSummaryHtml;
                         document.getElementById('patient-form-section').classList.remove('hidden');
-                        
+
                         // Enable submit button since data is complete
                         document.getElementById('submit-form').disabled = false;
-                        
+
                         Swal.fire({
                             icon: 'success',
                             title: 'Data Ditemukan!',
@@ -983,14 +983,14 @@
                     }
                 }, 1500);
             }
-            
+
             function showNewPatientForm() {
                  // Clear form
                  document.getElementById('patient_name').value = '';
                  document.getElementById('phone_number').value = '';
                  document.getElementById('gender').value = '';
                  document.getElementById('age').value = '';
-                 
+
                  // Reset readonly states and styling for new patient
                  const formFields = ['patient_name', 'phone_number', 'age'];
                  formFields.forEach(fieldId => {
@@ -999,33 +999,33 @@
                      field.classList.remove('bg-gray-100', 'dark:bg-slate-600', 'cursor-not-allowed');
                      field.classList.add('hover:border-purple-300');
                  });
-                 
+
                  const genderField = document.getElementById('gender');
                  genderField.disabled = false;
                  genderField.classList.remove('bg-gray-100', 'dark:bg-slate-600', 'cursor-not-allowed');
-                 
+
                  // Show patient data form
                  document.getElementById('nik-search-section').style.display = 'none';
                  document.getElementById('patient-form-section').classList.remove('hidden');
                  document.getElementById('patient-status-text').textContent = 'Silakan lengkapi data diri Anda';
-                 
+
                  // Focus on first input
                  document.getElementById('patient_name').focus();
-                 
+
                  validateStep4();
              }
-             
+
              function backToNIKSearch() {
                  document.getElementById('nik-search-section').style.display = 'block';
                  document.getElementById('patient-form-section').classList.add('hidden');
                  document.getElementById('nik').value = '';
-                 
+
                  // Clear form
                  document.getElementById('patient_name').value = '';
                  document.getElementById('phone_number').value = '';
                  document.getElementById('gender').value = '';
                  document.getElementById('age').value = '';
-                 
+
                  // Reset patient form section to original form HTML
                  const originalFormHtml = `
                      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-6">
@@ -1040,7 +1040,7 @@
                              </div>
                          </div>
                      </div>
-                     
+
                      <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-6 space-y-6">
                          <div>
                              <label for="patient_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
@@ -1051,7 +1051,7 @@
                              </label>
                              <input type="text" id="patient_name" name="patient_name" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="Masukkan nama lengkap">
                          </div>
-                         
+
                          <div>
                              <label for="phone_number" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
                                  <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1061,7 +1061,7 @@
                              </label>
                              <input type="tel" id="phone_number" name="phone_number" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="08xxxxxxxxxx">
                          </div>
-                         
+
                          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                              <div>
                                  <label for="gender" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
@@ -1086,7 +1086,7 @@
                                  <input type="number" id="age" name="age" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300" placeholder="Masukkan umur" min="1" max="120">
                              </div>
                          </div>
-                         
+
                          <div>
                              <label for="complaint" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
                                  <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1096,7 +1096,7 @@
                              </label>
                              <textarea id="complaint" name="complaint" rows="4" class="w-full px-4 py-3 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:bg-slate-700 dark:text-white transition-all duration-300 hover:border-purple-300 resize-none" placeholder="Jelaskan keluhan Anda dengan detail..."></textarea>
                          </div>
-                         
+
                          <div class="text-center pt-4">
                              <button type="button" id="back-to-search" onclick="backToNIKSearch()" class="px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                  <span class="flex items-center justify-center">
@@ -1109,18 +1109,18 @@
                          </div>
                      </div>
                  `;
-                 
+
                  document.getElementById('patient-form-section').innerHTML = originalFormHtml;
-                 
+
                  // Disable submit button
                  document.getElementById('submit-form').disabled = true;
-                 
+
                  // Re-attach event listeners for form validation
                  const patientName = document.getElementById('patient_name');
                  const phoneNumber = document.getElementById('phone_number');
                  const genderSelect = document.getElementById('gender');
                  const ageInput = document.getElementById('age');
-                 
+
                  if (patientName) patientName.addEventListener('input', validateStep4);
                  if (phoneNumber) phoneNumber.addEventListener('input', validateStep4);
                  if (genderSelect) genderSelect.addEventListener('change', validateStep4);
@@ -1134,33 +1134,33 @@
                 const gender = document.getElementById('gender');
                 const age = document.getElementById('age');
                 const submitBtn = document.getElementById('submit-form');
-                
+
                 if (name && phone && gender && age && submitBtn) {
                     const isValid = name.value.trim() && phone.value.trim() && gender.value && age.value;
                     submitBtn.disabled = !isValid;
                 }
             }
-            
+
             // NIK search event listeners
              const nikSearchBtn = document.getElementById('search-nik');
              const newPatientBtn = document.getElementById('new-patient-btn');
              const nikInput = document.getElementById('nik');
-            
+
             if (nikSearchBtn) {
                 nikSearchBtn.addEventListener('click', searchPatientByNIK);
             }
-            
+
             if (newPatientBtn) {
                 newPatientBtn.addEventListener('click', showNewPatientForm);
             }
-            
+
             if (nikInput) {
                 nikInput.addEventListener('keypress', function(e) {
                     if (e.key === 'Enter') {
                         searchPatientByNIK();
                     }
                 });
-                
+
                 // Only allow numbers
                 nikInput.addEventListener('input', function(e) {
                     this.value = this.value.replace(/[^0-9]/g, '');
@@ -1169,18 +1169,18 @@
                     }
                 });
             }
-            
+
             const patientName = document.getElementById('patient_name');
             const phoneNumber = document.getElementById('phone_number');
             const genderSelect = document.getElementById('gender');
             const ageInput = document.getElementById('age');
             const prevStep4 = document.getElementById('prev-step4');
-            
+
             if (patientName) patientName.addEventListener('input', validateStep4);
             if (phoneNumber) phoneNumber.addEventListener('input', validateStep4);
             if (genderSelect) genderSelect.addEventListener('change', validateStep4);
             if (ageInput) ageInput.addEventListener('input', validateStep4);
-            
+
             // Step 4 navigation
             if (prevStep4) {
                 prevStep4.addEventListener('click', function() {
@@ -1188,19 +1188,19 @@
                     document.getElementById('progress3').style.width = '0%';
                 });
             }
-            
+
             // Form submission - Show dummy ticket immediately
             document.getElementById('registration-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
-                
+
                 // Generate dummy queue number
                 const queueNumber = 'A' + String(Math.floor(Math.random() * 999) + 1).padStart(3, '0');
-                
+
                 // Get selected session time
                 const selectedTimeSlot = document.querySelector('input[name="visit_time"]:checked');
                 const selectedDate = document.getElementById('visit_date').value;
                 const selectedPoli = document.querySelector('input[name="poli"]:checked');
-                
+
                 // Format session time for display
                 let sessionTimeDisplay = 'Tidak dipilih';
                 if (selectedTimeSlot) {
@@ -1208,10 +1208,10 @@
                     const nextHour = String(parseInt(timeValue.split(':')[0]) + 1).padStart(2, '0');
                     sessionTimeDisplay = `${timeValue} - ${nextHour}:00`;
                 }
-                
+
                 // Format date for display
                 const dateDisplay = selectedDate ? new Date(selectedDate).toLocaleDateString('id-ID') : new Date().toLocaleDateString('id-ID');
-                
+
                 // Get poli name
                 const poliNames = {
                     'umum': 'Poli Umum',
@@ -1221,7 +1221,7 @@
                     'kandungan': 'Poli Kandungan'
                 };
                 const poliDisplay = selectedPoli ? poliNames[selectedPoli.value] || 'Poli Umum' : 'Poli Umum';
-                
+
                 // Show dummy ticket immediately
                  Swal.fire({
                      icon: 'success',
@@ -1272,7 +1272,7 @@
                      }
                  });
             });
-            
+
             // Set minimum date to today
             document.getElementById('visit_date').min = new Date().toISOString().split('T')[0];
         });

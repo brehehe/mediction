@@ -15,6 +15,12 @@ class ControlDoctor extends Model
     use SoftDeletes, HasUuids;
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'day' => 'json',
+        'start_time' => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
+    ];
+
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');

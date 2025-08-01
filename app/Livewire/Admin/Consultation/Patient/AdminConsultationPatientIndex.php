@@ -268,8 +268,7 @@ class AdminConsultationPatientIndex extends Component
 
                     return [
                         'id' => $item->id,
-                        'day' => $item->day, // Return JSONB days
-                        'day' => $this->day, // Current selected day
+                        'day' => $item->day, // Current selected day
                         'start_time' => $item->start_time,
                         'end_time' => $item->end_time,
                         'max_patients' => $maxPatients,

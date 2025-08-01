@@ -7,13 +7,14 @@ use App\Models\Location\Location;
 use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
+use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterDoctorControlIndex extends Component
 {
-    use WithPagination;
+    use WithPagination, CompanyTrait;
     protected $queryString = [
         'search' => ['except' => ''],
     ];
@@ -44,8 +45,10 @@ class AdminMasterDoctorControlIndex extends Component
             'Sabtu',
             'Minggu'
         ];
+
+        $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
         $this->locations = Location::select('id', 'name')
-            ->where('company_id', Auth::user()->company_id)
+            ->whereIn('company_id', $company_branches)
             ->get()
             ->toArray();
         $this->users = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();

@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Queue\QueueIndex;
+use App\Livewire\Queue\QueueRegister;
 use App\Models\Notification\Notification;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -237,23 +239,14 @@ Route::prefix('admin')->group(function () {
 });
 
 // RAHMIE
-Route::prefix('antrian')->group(function () {
+Route::prefix('/prototype/antrian')->group(function () {
     Route::get('/', [\App\Http\Controllers\QueueController::class, 'index'])->name('queue.index');
     Route::get('/daftar', [\App\Http\Controllers\QueueController::class, 'create'])->name('queue.create');
     Route::post('/', [\App\Http\Controllers\QueueController::class, 'store'])->name('queue.store');
     Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
 });
 
-Route::middleware('auth')->get('/notifications', function () {
-    $user = auth()->user();
-
-    $notifications = Notification::where('user_id', $user->id)
-        ->latest()
-        ->take(10)
-        ->get(['id', 'name', 'description', 'is_read']);
-
-    return response()->json([
-        'notifications' => $notifications,
-        'unread_count' => $notifications->where('is_read', false)->count(),
-    ]);
+Route::prefix('/antrian')->group(function () {
+    Route::get('/', QueueIndex::class)->name('queue');
+    Route::get('/daftar', QueueRegister::class)->name('queue.register');
 });

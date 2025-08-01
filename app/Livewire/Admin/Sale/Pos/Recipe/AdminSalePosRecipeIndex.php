@@ -1185,14 +1185,14 @@ class AdminSalePosRecipeIndex extends Component
                     continue;
                 }
 
-                $productStock = ProductStock::where('product_id', $product->id)
-                    ->where('company_id', $transaction->company_id)
-                    ->where('branch_id', $branchId)
-                    ->first();
+                // $productStock = ProductStock::where('product_id', $product->id)
+                //     ->where('company_id', $transaction->company_id)
+                //     ->where('branch_id', $branchId)
+                //     ->first();
 
-                if (!$productStock) {
-                    return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada /R{$no}.");
-                }
+                // if (!$productStock) {
+                //     return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada /R{$no}.");
+                // }
 
                 $detailQuantity = intval(Str::replace('.', '', $detail->quantity ?? 0));
 
@@ -1221,6 +1221,9 @@ class AdminSalePosRecipeIndex extends Component
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$detailQuantity}."
                     );
                 }
+                // if ($productStock->quantity_real < $detail->quantity) {
+                //     return AlertHelper::error('Gagal', "Stok produk '{$product->name}' tidak mencukupi pada /R{$no}. Sisa tersedia: {$productStock->quantity_real}, dibutuhkan: {$detail->quantity}.");
+                // }
             }
         }
 
