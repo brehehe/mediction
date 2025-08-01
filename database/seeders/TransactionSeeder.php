@@ -83,6 +83,7 @@ class TransactionSeeder extends Seeder
         $productsBatch = [];
         $usersBatch = [];
         $newProductsBatch = [];
+        $productsPrices = [];
 
         $batchSize = 100;
         $currentOrder = Transaction::max('order') ?? 0;
@@ -214,19 +215,34 @@ class TransactionSeeder extends Seeder
                         'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                         'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
                     ];
+
+                    $productsPrices = [
+                        [
+                            'branch_id' => $branch->id,
+                            'product_id' => $productId,
+                            'company_id' => $company->id,
+                        ],
+                        [
+                            'hpp_average' => 0,
+                            'price' => $detail['price'],
+                            'is_updated' => true,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]
+                    ];
                 }
             }
 
             // Insert in batches untuk performance
             if (count($transactionsBatch) >= $batchSize) {
-                $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch);
-                $transactionsBatch = $detailsBatch = $paymentsBatch = $productsBatch = $newProductsBatch = [];
+                $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch, $productsPrices);
+                $transactionsBatch = $detailsBatch = $paymentsBatch = $productsBatch = $newProductsBatch = $productsPrices = [];
             }
         }
 
         // Insert remaining data
         if (!empty($transactionsBatch)) {
-            $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch);
+            $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch, $productsPrices);
         }
 
         $this->command->info('Transaction seeding completed successfully!');
@@ -279,6 +295,7 @@ class TransactionSeeder extends Seeder
             'email' => $username . '@example.com',
             'password' => Hash::make('12345678'),
             'company_id' => $company->id,
+            'type_user' => 'patient',
             'created_at' => now(),
             'updated_at' => now(),
             'user_type_id' => UserType::where('name', 'Umum')->first()->id,
@@ -333,7 +350,7 @@ class TransactionSeeder extends Seeder
     /**
      * Insert data in batches for better performance
      */
-    private function insertBatches($transactions, $details, $payments, $products, $newProducts)
+    private function insertBatches($transactions, $details, $payments, $products, $newProducts, $productsPrices)
     {
         DB::beginTransaction();
 
@@ -361,6 +378,11 @@ class TransactionSeeder extends Seeder
             // Insert transaction products
             if (!empty($products)) {
                 DB::table('transaction_products')->insert($products);
+            }
+
+            // Insert product prices
+            if (!empty($productsPrices)) {
+                ProductPrice::updateOrCreate($productsPrices[0], $productsPrices[1]);
             }
 
             DB::commit();
