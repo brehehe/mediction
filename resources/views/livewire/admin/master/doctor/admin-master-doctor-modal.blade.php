@@ -38,13 +38,12 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email <span
-                            class="text-red-600">*</span></label>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input autocomplete="false" id="email" type="email" wire:model.defer="email"
                         placeholder="Contoh : johndoe@gmail.com" class="mt-1 form-control">
-                    @error('email')
+                    {{-- @error('email')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                    @enderror --}}
                 </div>
                 <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span
@@ -75,7 +74,8 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span class="text-red-600">*</span></label>
+                    <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
+                            class="text-red-600">*</span></label>
                     <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
                         <option value="">Pilih Perusahaan</option>
                         @foreach ($companies as $getCompany)

@@ -235,7 +235,7 @@ class TestingController extends BaseController
         try {
             DB::beginTransaction();
 
-            $response = app(OneHealth_PractitiontService::class)->getPrwactitiont($request);
+            $response = app(OneHealth_PractitiontService::class)->getPractitiont($request);
 
             if ($response['success'] != true) throw new Exception($response['message'], 500);
 
@@ -749,22 +749,22 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $request->merge([
-                    'performerable_type' => get_class($performer),
-                    'performerable_id'   => $performer?->id
-                ]);
+            $request->merge([
+                'performerable_type' => get_class($performer),
+                'performerable_id'   => $performer?->id
+            ]);
 
-                $medication_dispense = app(System_MedicationDispenseService::class)->updateOrCreateMedicationDispense($request);
-                if (!$medication_dispense) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateMedicationDispense", 500);
-                }
+            $medication_dispense = app(System_MedicationDispenseService::class)->updateOrCreateMedicationDispense($request);
+            if (!$medication_dispense) {
+                throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateMedicationDispense", 500);
+            }
 
-                $OHMedicationDispense = app(System_MedicationDispenseService::class)->updateOrCreateOHMedicationDispense($medication_dispense);
-                if (!$OHMedicationDispense) {
-                    throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateOHMedicationDispense", 500);
-                }
+            $OHMedicationDispense = app(System_MedicationDispenseService::class)->updateOrCreateOHMedicationDispense($medication_dispense);
+            if (!$OHMedicationDispense) {
+                throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateOHMedicationDispense", 500);
+            }
 
-                $responseBody = app(OneHealth_MedicationDispenseService::class)->postPutOHMedicationDispense($OHMedicationDispense);
+            $responseBody = app(OneHealth_MedicationDispenseService::class)->postPutOHMedicationDispense($OHMedicationDispense);
 
 
             DB::commit();
@@ -819,17 +819,17 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $condition = app(System_ConditionService::class)->updateOrCreateCondition($request);
-                if (!$condition) {
-                    throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateCondition", 500);
-                }
+            $condition = app(System_ConditionService::class)->updateOrCreateCondition($request);
+            if (!$condition) {
+                throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateCondition", 500);
+            }
 
-                $OHCondition = app(System_ConditionService::class)->updateOrCreateOHCondition($condition);
-                if (!$OHCondition) {
-                    throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateOHCondition", 500);
-                }
+            $OHCondition = app(System_ConditionService::class)->updateOrCreateOHCondition($condition);
+            if (!$OHCondition) {
+                throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateOHCondition", 500);
+            }
 
-                $responseBody = app(ConditionService::class)->postPutCondition($OHCondition);
+            $responseBody = app(ConditionService::class)->postPutCondition($OHCondition);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -848,7 +848,7 @@ class TestingController extends BaseController
 
     public function postPutObservation(UpdateCreateObservation $request)
     {
-         // check condition
+        // check condition
         $observation = Observation::find($request?->id);
         if ($request?->id && !$observation) {
             return $this->sendError('Data hasil pemeriksaan pasien tidak ditemukan', [
@@ -864,7 +864,7 @@ class TestingController extends BaseController
             ], 404);
         }
 
-         // check practiont
+        // check practiont
         $practitiont = Practitioner::find($request?->practitioner_id);
         if (!$request?->practitioner_id || !$practitiont) {
             return $this->sendError('Data praktisi tidak ditemukan', [
@@ -890,17 +890,17 @@ class TestingController extends BaseController
 
         try {
             DB::beginTransaction();
-                $observation = app(System_ObservationService::class)->updateOrCreateObservation($request);
-                if (!$observation) {
-                    throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateObservation", 500);
-                }
+            $observation = app(System_ObservationService::class)->updateOrCreateObservation($request);
+            if (!$observation) {
+                throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateObservation", 500);
+            }
 
-                $OHObservation = app(System_ObservationService::class)->updateOrCreateOHObservation($observation);
-                if (!$OHObservation) {
-                    throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateOHObservation", 500);
-                }
+            $OHObservation = app(System_ObservationService::class)->updateOrCreateOHObservation($observation);
+            if (!$OHObservation) {
+                throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateOHObservation", 500);
+            }
 
-                $responseBody = app(OneHealth_ObservationService::class)->postPutObservation($OHObservation);
+            $responseBody = app(OneHealth_ObservationService::class)->postPutObservation($OHObservation);
 
             DB::commit();
         } catch (Exception | Throwable $th) {

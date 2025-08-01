@@ -37,9 +37,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') .
-                        ' - ' .
-                        \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                    {{ $transaction->controlDoctor->start_time_get }} - {{ $transaction->controlDoctor->end_time_get }}
                     WIB
                 </p>
             </div>
@@ -608,7 +606,7 @@
                                             class="{{ $transaction->status == 'consultation'
                                                 ? null
                                                 : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                             style="width: 50%;">
                                         @if (!$recipe['is_single'])
                                             {{-- <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
@@ -636,12 +634,12 @@
                                                     class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                             </div> --}}
                                             @if (in_array($transaction->status, ['consultation']))
-                                                @if (count($recipe['details']) > 0)
-                                                    <button class="text-blue-500 hover:text-blue-700"
-                                                        wire:click="addDetail('{{ $recipe['id'] }}')">
-                                                        <i class="fas fa-plus"></i>
-                                                    </button>
-                                                @endif
+                                                {{-- @if (count($recipe['details']) > 0) --}}
+                                                <button class="text-blue-500 hover:text-blue-700"
+                                                    wire:click="addDetail('{{ $recipe['id'] }}')">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                                {{-- @endif --}}
                                             @endif
                                         @endif
                                         @if (in_array($transaction->status, ['consultation']))
@@ -689,7 +687,7 @@
                                             class="{{ $transaction->status == 'consultation'
                                                 ? null
                                                 : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
                                     {{-- <div class="mt-2 text-sm text-gray-600">
                                         <div wire:key="select-{{ rand() }}">
@@ -735,7 +733,7 @@
                                                         class="{{ $transaction->status == 'consultation'
                                                             ? null
                                                             : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                                         style="width: 100%;">
                                                         <option value="single">Opsi Dosis</option>
                                                         <option value="partial">Partial</option>

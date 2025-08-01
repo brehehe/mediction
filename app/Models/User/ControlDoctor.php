@@ -54,14 +54,24 @@ class ControlDoctor extends Model
                 $q->whereHas('user', function ($q) use ($search) {
                     $q->where('name', 'like', '%' . $search . '%');
                 })->orWhere('day', 'like', '%' . $search . '%')
-                  ->orWhere('start_time', 'like', '%' . $search . '%')
-                  ->orWhere('end_time', 'like', '%' . $search . '%')
-                  ->orWhere('max_patients', 'like', '%' . $search . '%')
-                  ->orWhereHas('company', function ($q) use ($search) {
-                      $q->where('name', 'like', '%' . $search . '%');
-                  });
+                    ->orWhere('start_time', 'like', '%' . $search . '%')
+                    ->orWhere('end_time', 'like', '%' . $search . '%')
+                    ->orWhere('max_patients', 'like', '%' . $search . '%')
+                    ->orWhereHas('company', function ($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search . '%');
+                    });
             });
         }
         return $query;
+    }
+
+    public function getStartTimeGetAttribute()
+    {
+        return $this->start_time ? $this->start_time->format('H:i') : null;
+    }
+
+    public function getEndTimeGetAttribute()
+    {
+        return $this->end_time ? $this->end_time->format('H:i') : null;
     }
 }

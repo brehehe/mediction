@@ -381,7 +381,7 @@ class AdminMasterUserIndex extends Component
                 },
             ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -772,7 +772,7 @@ class AdminMasterUserIndex extends Component
             ->toArray() // <--- tambahkan ini
             : [$company->id]; // hanya cabang
 
-        $user = User::companyWithoutRolePasienAndDokter($companyIds)
+        $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir'])
             ->search($this->search)
             ->where('type_user', 'employee')
             ->with('company:id,name,is_main')

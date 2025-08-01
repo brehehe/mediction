@@ -680,11 +680,11 @@ class AdminMasterPatientIndex extends Component
 
     public function render()
     {
-        $patients = User::query()->search($this->search)->companyRole('Pasien', Auth::user()->company_id);
+        $patients = User::query()->search($this->search)->role('Pasien');
 
         return view('livewire.admin.master.patient.admin-master-patient-index', [
             'patients' => $patients->paginate($this->perPage),
-            'users' => User::query()->where('id', '!=', $this->data_id)->search($this->searchUser)->companyRole('Pasien', Auth::user()->company_id)->paginate($this->perPagePatient, ['*'], 'pagePatient')
+            'users' => User::query()->where('id', '!=', $this->data_id)->search($this->searchUser)->role('Pasien')->paginate($this->perPagePatient, ['*'], 'pagePatient')
         ])
             ->extends('layout.app')
             ->section('content');

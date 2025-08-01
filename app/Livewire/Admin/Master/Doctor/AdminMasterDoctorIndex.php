@@ -408,7 +408,7 @@ class AdminMasterDoctorIndex extends Component
                 },
             ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -441,7 +441,12 @@ class AdminMasterDoctorIndex extends Component
 
         if (!$this->practitioner_id) {
             $this->getPratitionerId();
-            return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
+
+            if (!$this->practitioner_id) {
+                return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
+            } else {
+                $this->practitioner_id = $this->practitioner_id;
+            }
         }
 
         try {
@@ -802,7 +807,7 @@ class AdminMasterDoctorIndex extends Component
 
     public function render()
     {
-        $user = User::CompanyRole('Dokter', Auth::user()->company_id)
+        $user = User::role('Dokter')
             ->search($this->search)
             ->where('type_user', 'employee')
             ->orderBy('name', 'asc');

@@ -279,6 +279,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $this->detail();
                 $this->detailPrimary();
                 $this->detailSecondary();
+                $this->detailTransactionNurses();
                 $this->detailTransactionIcd10();
                 $this->detailSupportingTransactionIcd10();
             } elseif ($tab == 'bukti-tindakan') {
@@ -610,7 +611,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         } elseif ($propertyName === 'transaction_nurses') {
             foreach ($this->transaction_nurses as $nurseId) {
                 $user = User::find($nurseId);
-                TransactionNurse::updateOrCreate(
+                $test = TransactionNurse::updateOrCreate(
                     [
                         'nurse_id' => $nurseId,
                         'transaction_id' => $this->transaction_id,
@@ -621,11 +622,6 @@ class AdminConsultationConsultationDetailIndex extends Component
                     ]
                 );
             }
-
-            // Hapus yang tidak diinginkan
-            TransactionNurse::where('transaction_id', $this->transaction_id)
-                ->whereNotIn('nurse_id', $this->transaction_nurses)
-                ->delete();
         } elseif ($propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
             TransactionPrimary::updateOrCreate(
                 [
@@ -1585,7 +1581,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             return [];
         }
 
-        return User::role(['Terapis','Perawat'])->where('company_id', Auth::user()->company_id)
+        return User::role(['Terapis', 'Perawat', 'Super Admin'])
             ->select('id', 'name')
             ->where('type_user', 'employee')
             ->get()
@@ -2349,7 +2345,6 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
     }
 
-
     private function getValidatyRequest($transactionDetail, $transactionRecipe): array
     {
         $total_obat = $transactionDetail->quantity ?? 0;
@@ -2376,5 +2371,23 @@ class AdminConsultationConsultationDetailIndex extends Component
             'validity_end' => $tanggal_habis->format('Y-m-d'),
             'expect_value' => $jumlah_hari,
         ];
+    }
+
+    public function detailTransactionNurses()
+    {
+        $transactionNurses = TransactionNurse::where('transaction_id', $this->transaction_id)
+            ->with(['nurse:id,name'])
+            ->get();
+
+        if ($transactionNurses->isEmpty()) {
+            return [];
+        }
+
+        foreach ($transactionNurses as $transactionNurse) {
+            $nurse = $transactionNurse->nurse;
+            if ($nurse) {
+                $this->transaction_nurses[] = $nurse->id;
+            }
+        }
     }
 }

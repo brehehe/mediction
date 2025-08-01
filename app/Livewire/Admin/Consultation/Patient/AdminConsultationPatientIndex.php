@@ -81,7 +81,7 @@ class AdminConsultationPatientIndex extends Component
     public $doctor_id;
     public $location_id;
     public $control_doctor_id;
-    public $day;
+    public $days;
     public $date;
 
     // Array
@@ -145,7 +145,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function updatedLocationId()
     {
-        $this->reset('day', 'control_doctor_id');
+        $this->reset('days', 'control_doctor_id');
         $this->getControlDoctors();
     }
 
@@ -175,7 +175,7 @@ class AdminConsultationPatientIndex extends Component
             'doctor_id',
             'location_id',
             'control_doctor_id',
-            'day',
+            'days',
             'date',
             'provinces',
             'cities',
@@ -205,14 +205,14 @@ class AdminConsultationPatientIndex extends Component
 
     public function updatedDoctorId()
     {
-        $this->reset('day', 'control_doctor_id');
+        $this->reset('days', 'control_doctor_id');
         $this->getControlDoctors();
     }
 
     public function updatedDate()
     {
         // $this->mount();
-        $this->reset('day', 'control_doctor_id');
+        $this->reset('days', 'control_doctor_id');
         $this->getControlDoctors();
     }
 
@@ -230,13 +230,13 @@ class AdminConsultationPatientIndex extends Component
             ];
 
             $englishDay = date('l', strtotime($this->date));
-            $this->day = $days[$englishDay];
+            $this->days = $days[$englishDay];
 
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
                 ->where(function ($query) {
                     // Check if days JSONB contains the current day
-                    $query->whereJsonContains('day', $this->day)
+                    $query->whereJsonContains('days', $this->days)
                         ->orWhere('is_unlimited', true);
                 })
                 ->get()
@@ -268,7 +268,7 @@ class AdminConsultationPatientIndex extends Component
 
                     return [
                         'id' => $item->id,
-                        'day' => $item->day, // Current selected day
+                        'days' => $this->days, // Current selected day
                         'start_time' => $item->start_time,
                         'end_time' => $item->end_time,
                         'max_patients' => $maxPatients,
@@ -844,7 +844,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_company_role_id' => $patientCompanyRole?->id,
                 'user_type_id' => $user->user_type_id,
                 'date' => $this->date,
-                'day' => $this->day ?? date('l', strtotime($this->date)),
+                'days' => $this->days ?? date('l', strtotime($this->date)),
                 'branch_id' => $branch?->id,
                 'type_customer' => $this->data_id ? 'member' : 'new',
                 'type_doctor' => $this->data_id ? 'old' : 'new',

@@ -36,8 +36,7 @@
                         placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email <span
-                            class="text-red-600">*</span></label>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com"
                         class="mt-1 form-control">
                     @error('email')

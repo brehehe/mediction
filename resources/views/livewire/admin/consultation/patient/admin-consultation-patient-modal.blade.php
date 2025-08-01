@@ -341,7 +341,7 @@
                             wire:model.lazy="control_doctor_id" id="control_doctor_id">
                             <option value="">-- Pilih Jadwal Dokter --</option>
                             @foreach ($controlDoctors as $controlDoctor)
-                                <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['day'] }}:
+                                <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['days'] }}:
                                     {{ $controlDoctor['start_time'] }} - {{ $controlDoctor['end_time'] }} - Sisa
                                     Kuota: {{ $controlDoctor['remaining_quota'] }}
                                 </option>

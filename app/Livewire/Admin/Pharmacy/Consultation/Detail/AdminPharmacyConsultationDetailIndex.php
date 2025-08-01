@@ -1240,13 +1240,16 @@ class AdminPharmacyConsultationDetailIndex extends Component
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
 
+
             // 2. Hitung subtotal awal sebelum promosi dan diskon
             $subtotal = $transaction->embalage + $product_price;
 
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
             if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
-                $subtotal = $transaction->sub_total_price_before_rounding;
+                // dd($transaction->sub_total_price_before_rounding);
+                $subtotal = $subtotal;
             }
+            // dd($subtotal);
 
             // 3. Validasi dan terapkan promotion simplified
             if ($this->promotion_simplified_id) {
@@ -1279,6 +1282,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
             // 4. Hitung total setelah promosi
             $totalAfterPromotion = $subtotal;
+            // dd($totalAfterPromotion);
             $totalPromotionDiscount = $transaction->promotion_real ?? 0;
             $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
 
@@ -1294,12 +1298,16 @@ class AdminPharmacyConsultationDetailIndex extends Component
             } else {
                 $remainder = $totalAfterPromotion % 1000;
 
-                if ($remainder < 500) {
+
+                if ($remainder > 1 && $remainder <= 499) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
-                } else {
+                } elseif ($remainder >= 500 && $remainder < 1000) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
+                } else {
+                    $roundedTotal = $totalAfterPromotion;
+                    $rounding = 0;
                 }
             }
 
