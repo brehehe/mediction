@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\service\apiservice;
+use App\Traits\Company\CompanyTrait;
 use App\Traits\Region\RegionTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
 
 class AdminMasterDoctorIndex extends Component
 {
-    use WithPagination, WithFileUploads, RegionTrait;
+    use WithPagination, WithFileUploads, RegionTrait, CompanyTrait;
 
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
@@ -73,6 +74,7 @@ class AdminMasterDoctorIndex extends Component
     public $latitude;
     public $altitude;
 
+    public $companies = [];
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
     public $roles = [];
@@ -116,6 +118,7 @@ class AdminMasterDoctorIndex extends Component
             ];
         });
         $this->provinces = $this->getProvinceTrait();
+        $this->companies = $this->getCompanyBranches(Auth::user()?->company_id, ['id', 'name'])->toArray();
     }
 
     public function openModal()
@@ -150,6 +153,7 @@ class AdminMasterDoctorIndex extends Component
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';
+        $this->company_id = '';
 
         // User Detail
         $this->address = '';
@@ -432,6 +436,7 @@ class AdminMasterDoctorIndex extends Component
             'sip_number' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
             'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
             'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
+            'company_id' => 'required|exists:companies,id'
         ]);
 
         if (!$this->practitioner_id) {
@@ -443,7 +448,7 @@ class AdminMasterDoctorIndex extends Component
             DB::beginTransaction();
 
             // Handle user creation/update with smart identity resolution
-            $userResult = $this->handleUserIdentityResolution($currentCompanyId);
+            $userResult = $this->handleUserIdentityResolution($this->company_id ?? $currentCompanyId);
 
             if (!$userResult['success']) {
                 DB::rollBack();

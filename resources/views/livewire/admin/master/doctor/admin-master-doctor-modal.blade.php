@@ -78,9 +78,9 @@
                     <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span class="text-red-600">*</span></label>
                     <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
                         <option value="">Pilih Perusahaan</option>
-                        {{-- @foreach ($getCompanies as $getCompany)
+                        @foreach ($companies as $getCompany)
                             <option value="{{ $getCompany['id'] }}">{{ $getCompany['name'] }}</option>
-                        @endforeach --}}
+                        @endforeach
                     </select>
                     @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
