@@ -121,7 +121,7 @@ class TransactionSeeder extends Seeder
                 'location_name' => null,
                 'date' => $row['date'],
                 'patient_id' => $userId,
-                'patient_name' => $row['patient_name'],
+                'patient_name' => $row['patient_name'], 
                 'patient_company_role_id' => null,
                 'type_customer' => 'new',
                 'branch_id' => $branch->id,
