@@ -111,8 +111,8 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label for="is_unlimited" class="block text-sm font-medium text-gray-700">Status Kuota <span
-                            class="text-red-600">*</span></label>
+                    <label for="is_unlimited" class="block text-sm font-medium text-gray-700">Kuota <i
+                            class="fas fa-infinity text-green-600"></i> <span class="text-red-600">*</span></label>
                     <input type="checkbox" name="is_unlimited" id="is_unlimited" wire:model.live='is_unlimited'
                         class="mt-1 form-checkbox h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
                 </div>

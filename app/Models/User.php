@@ -97,7 +97,6 @@ class User extends Authenticatable
     {
         // Biar fleksibel, bisa string atau array
         $roles = is_array($roles) ? $roles : [$roles];
-
         foreach ($roles as $role) {
             if (RoleHelper::hasCompanyRole($this, $role, $companyId)) {
                 return true;

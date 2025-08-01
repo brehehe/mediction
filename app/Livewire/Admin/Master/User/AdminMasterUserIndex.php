@@ -367,7 +367,7 @@ class AdminMasterUserIndex extends Component
 
     public function submit()
     {
-        $currentCompanyId = $this->company_id;
+        $currentCompanyId = Auth::user()->company_id;
 
         $this->validate([
             'name' => 'required|string|max:255',
@@ -381,7 +381,7 @@ class AdminMasterUserIndex extends Component
                 },
             ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -398,7 +398,7 @@ class AdminMasterUserIndex extends Component
                     $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
                 },
             ],
-            'company_id' => 'required|exists:companies,id',
+            // 'company_id' => 'required|exists:companies,id',
             'role_id' => 'required|exists:role_companies,id',
             'address' => 'required|string|max:500',
             'identity_card' => 'nullable|string|max:20',
@@ -772,7 +772,7 @@ class AdminMasterUserIndex extends Component
             ->toArray() // <--- tambahkan ini
             : [$company->id]; // hanya cabang
 
-        $user = User::companyWithoutRolePasienAndDokter($companyIds)
+        $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir'])
             ->search($this->search)
             ->where('type_user', 'employee')
             ->with('company:id,name,is_main')

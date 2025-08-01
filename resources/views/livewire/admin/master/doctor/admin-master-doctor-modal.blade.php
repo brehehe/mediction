@@ -38,13 +38,12 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email <span
-                            class="text-red-600">*</span></label>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input autocomplete="false" id="email" type="email" wire:model.defer="email"
                         placeholder="Contoh : johndoe@gmail.com" class="mt-1 form-control">
-                    @error('email')
+                    {{-- @error('email')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                    @enderror --}}
                 </div>
                 <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span
@@ -55,7 +54,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 md:col-span-2">
+                <div class="mb-4">
                     <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
                             <span class="text-red-600">*</span>
                         @else
@@ -70,8 +69,20 @@
                             <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                         </button>
                     </div>
-
                     @error('password')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
+                            class="text-red-600">*</span></label>
+                    <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
+                        <option value="">Pilih Perusahaan</option>
+                        @foreach ($companies as $getCompany)
+                            <option value="{{ $getCompany['id'] }}">{{ $getCompany['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

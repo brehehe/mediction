@@ -87,6 +87,10 @@ class Company extends Model
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
+    public function companies ()
+    {
+        return $this->hasMany(Company::class, 'company_id', 'id');
+    }
     /**
      * Get the user associated with the Company
      *

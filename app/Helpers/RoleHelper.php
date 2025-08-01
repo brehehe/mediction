@@ -7,6 +7,7 @@ use App\Models\Spatie\Role;
 use App\Models\User\UserCompanyRole;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RoleHelper
 {
@@ -75,8 +76,10 @@ class RoleHelper
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
             ->where('company_id', $companyId)
             ->first();
+        Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
 
         if (!$roleCompany) {
+            Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
             return false;
         }
 

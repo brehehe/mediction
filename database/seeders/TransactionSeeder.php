@@ -8,6 +8,7 @@ use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductType;
+use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
@@ -302,10 +303,12 @@ class TransactionSeeder extends Seeder
         ];
 
         // Insert immediately for single user to get ID
-        User::create($userData);
+        $user = User::create($userData);
+        $user->syncRoles('Pasien');
+        RoleHelper::assignRoleToUserInCompany($user, 'Pasien', $company->id, null, false, true);
 
-        $processedUsers[$patientName] = $userId;
-        return $userId;
+        $processedUsers[$patientName] = $user->id;
+        return $user->id;
     }
 
     /**

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
             $table->foreignUuid('location_id')->nullable();
-            $table->jsonb('day');
+            $table->jsonb('days');
             $table->time('start_time');
             $table->time('end_time');
             $table->bigInteger('max_patients')->default(0);

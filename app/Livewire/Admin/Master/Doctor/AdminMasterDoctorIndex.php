@@ -14,20 +14,21 @@ use App\Models\User;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\service\apiservice;
+use App\Traits\Company\CompanyTrait;
 use App\Traits\Region\RegionTrait;
-use Auth;
-use DB;
-use Hash;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Log;
-use Str;
+use Illuminate\Support\Str;
 
 class AdminMasterDoctorIndex extends Component
 {
-    use WithPagination, WithFileUploads, RegionTrait;
+    use WithPagination, WithFileUploads, RegionTrait, CompanyTrait;
 
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
@@ -73,6 +74,7 @@ class AdminMasterDoctorIndex extends Component
     public $latitude;
     public $altitude;
 
+    public $companies = [];
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
     public $roles = [];
@@ -103,6 +105,7 @@ class AdminMasterDoctorIndex extends Component
     // Other
     public $practitioner_id;
     public $license_number;
+    public $company_id;
 
     public function mount()
     {
@@ -115,6 +118,7 @@ class AdminMasterDoctorIndex extends Component
             ];
         });
         $this->provinces = $this->getProvinceTrait();
+        $this->companies = $this->getCompanyBranches(Auth::user()?->company_id, ['id', 'name'])->toArray();
     }
 
     public function openModal()
@@ -149,6 +153,7 @@ class AdminMasterDoctorIndex extends Component
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';
+        $this->company_id = '';
 
         // User Detail
         $this->address = '';
@@ -403,7 +408,7 @@ class AdminMasterDoctorIndex extends Component
                 },
             ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -431,18 +436,24 @@ class AdminMasterDoctorIndex extends Component
             'sip_number' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
             'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
             'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
+            'company_id' => 'required|exists:companies,id'
         ]);
 
         if (!$this->practitioner_id) {
             $this->getPratitionerId();
-            return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
+
+            if (!$this->practitioner_id) {
+                return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
+            } else {
+                $this->practitioner_id = $this->practitioner_id;
+            }
         }
 
         try {
             DB::beginTransaction();
 
             // Handle user creation/update with smart identity resolution
-            $userResult = $this->handleUserIdentityResolution($currentCompanyId);
+            $userResult = $this->handleUserIdentityResolution($this->company_id ?? $currentCompanyId);
 
             if (!$userResult['success']) {
                 DB::rollBack();
@@ -796,7 +807,7 @@ class AdminMasterDoctorIndex extends Component
 
     public function render()
     {
-        $user = User::CompanyRole('Dokter', Auth::user()->company_id)
+        $user = User::role('Dokter')
             ->search($this->search)
             ->where('type_user', 'employee')
             ->orderBy('name', 'asc');

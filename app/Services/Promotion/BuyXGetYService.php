@@ -461,6 +461,10 @@ class BuyXGetYService
             throw new \Exception("Produk gratis tidak ditemukan: {$productId}");
         }
 
+        if ($product->is_non_stock) {
+            throw new \Exception("Produk gratis tidak boleh non-stock: {$product->name}");
+        }
+
         // Get company_id from parent item
         $companyId = $parentItem->company_id;
 

@@ -207,7 +207,7 @@
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-gray-700">Alamat <span
-                                class="text-danger">*</span></label>
+                                class="text-red-600">*</span></label>
                         <input type="text" wire:model="address" placeholder="Contoh: Jl. Gatot Subroto No. 45"
                             class="mt-1 form-control" />
                         @error('address')

@@ -7,13 +7,14 @@ use App\Models\Location\Location;
 use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
+use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterDoctorControlIndex extends Component
 {
-    use WithPagination;
+    use WithPagination, CompanyTrait;
     protected $queryString = [
         'search' => ['except' => ''],
     ];
@@ -44,8 +45,10 @@ class AdminMasterDoctorControlIndex extends Component
             'Sabtu',
             'Minggu'
         ];
+
+        $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
         $this->locations = Location::select('id', 'name')
-            ->where('company_id', Auth::user()->company_id)
+            ->whereIn('company_id', $company_branches)
             ->get()
             ->toArray();
         $this->users = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
@@ -93,7 +96,7 @@ class AdminMasterDoctorControlIndex extends Component
         $controlDoctor = ControlDoctor::findOrFail($id);
         $this->data_id = $controlDoctor->id;
         $this->user_id = $controlDoctor->user_id;
-        $this->days = json_decode($controlDoctor->day, true);
+        $this->days = json_decode($controlDoctor->days, true);
         $this->start_time = $controlDoctor->start_time;
         $this->end_time = $controlDoctor->end_time;
         $this->max_patients = $controlDoctor->max_patients;
@@ -124,7 +127,7 @@ class AdminMasterDoctorControlIndex extends Component
             [
                 'location_id' => $this->location_id,
                 'user_id' => $this->user_id,
-                'day' => json_encode($this->days),
+                'days' => json_encode($this->days),
                 'start_time' => $this->start_time,
                 'end_time' => $this->end_time,
                 'max_patients' => $this->max_patients,

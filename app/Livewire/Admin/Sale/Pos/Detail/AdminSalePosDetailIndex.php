@@ -867,11 +867,6 @@ class AdminSalePosDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantity > $available) {
-                if ($detail) {
-                    $detail->quantity = $available;
-                    $detail->save();
-                }
-
                 return AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
@@ -950,11 +945,6 @@ class AdminSalePosDetailIndex extends Component
 
                 // Validasi stok
                 if ($inputQuantity > $available) {
-                    if ($detail) {
-                        $detail->quantity = $available;
-                        $detail->save();
-                    }
-
                     return AlertHelper::error(
                         'Gagal',
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."

@@ -43,7 +43,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                    {{ $transaction->controlDoctor->start_time_now . ' - ' . $transaction->controlDoctor->end_time_now }}
                     WIB</p>
             </div>
             <div>
