@@ -251,7 +251,7 @@
                                 </div>
 
                                 {{-- Debug Info --}}
-                                @if (config('app.debug'))
+                                {{-- @if (config('app.debug'))
                                     <div class="mb-4 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs">
                                         <strong>Debug Info:</strong><br>
                                         Jumlah Rules: {{ count($buy_x_get_y_rules) }}<br>
@@ -264,7 +264,7 @@
                                             </button>
                                         @endif
                                     </div>
-                                @endif
+                                @endif --}}
 
                                 <div class="space-y-4">
                                     @php
@@ -324,7 +324,7 @@
                                                             <select
                                                                 wire:model="buy_x_get_y_rules.{{ $index }}.buy_product_id"
                                                                 wire:change="$refresh" class="form-control">
-                                                                <option value="">Semua Produk</option>
+                                                                <option value="">Pilih Produk</option>
                                                                 @foreach ($products as $product)
                                                                     <option value="{{ $product->id }}"
                                                                         @if (isset($rule['buy_product_id']) && $rule['buy_product_id'] == $product->id) selected @endif>
@@ -344,7 +344,7 @@
                                                             <select
                                                                 wire:model="buy_x_get_y_rules.{{ $index }}.get_product_id"
                                                                 wire:change="$refresh" class="form-control">
-                                                                <option value="">Sama dengan produk yang dibeli
+                                                                <option value="">Pilih Produks
                                                                 </option>
                                                                 @foreach ($products as $product)
                                                                     <option value="{{ $product->id }}"
@@ -529,23 +529,31 @@
                                 <label class="block text-sm font-medium text-gray-700 mb-2">
                                     Pilih Produk
                                 </label>
+                                <div>
+                                    <input type="search" wire:model.live='search' class="form-control mt-1" placeholder="Cari Produk ...">
+                                </div>
                                 <div
                                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-60 overflow-y-auto border rounded-lg p-3">
-                                    @foreach ($products as $product)
-                                        <div
-                                            class="border rounded p-2 {{ in_array($product->id, $selected_discount_products ?? []) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}">
-                                            <label class="flex items-center cursor-pointer">
-                                                <input type="checkbox" wire:model.lazy="selected_discount_products"
-                                                    value="{{ $product->id }}" class="mr-2">
-                                                <div class="flex-1">
-                                                    <div class="font-medium text-sm">{{ $product->name }}
-                                                    </div>
-                                                    <div class="text-xs text-gray-500">Rp
-                                                        {{ number_format($this->getProductPrice($product->id)) }}</div>
-                                                </div>
-                                            </label>
-                                        </div>
-                                    @endforeach
+                                   @forelse ($products as $product)
+    <div
+        class="border rounded p-2 {{ in_array($product->id, $selected_discount_products ?? []) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}"
+        wire:key='{{ $product->id }}'>
+        <label class="flex items-center cursor-pointer">
+            <input type="checkbox" wire:model.lazy="selected_discount_products"
+                value="{{ $product->id }}" class="mr-2">
+            <div class="flex-1">
+                <div class="font-medium text-sm">{{ $product->name }}</div>
+                <div class="text-xs text-gray-500">
+                    Rp {{ number_format($this->getProductPrice($product->id)) }}
+                </div>
+            </div>
+        </label>
+    </div>
+@empty
+    <div class="text-center text-gray-500 text-sm py-4">
+        Tidak ada produk yang tersedia.
+    </div>
+@endforelse
                                 </div>
                                 @if (!empty($selected_discount_products))
                                     <div class="mt-2">

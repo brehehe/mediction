@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('model_id')->comment('Untuk menyimpan id model');
             $table->string('service_class')->comment('Untuk menyimpan class service');
             $table->string('service_method')->comment('Untuk menyimpan function service');
-            $table->jsonb('response_body')->comment('menyimpan data response');
+            $table->jsonb('response_body')->nullable()->comment('menyimpan data response');
             $table->enum('status', ['pending','processing','success','failed'])->default('pending')->comment('status antrian api');
             $table->bigInteger('loop')->comment('jumlah perulangan model dengan service yang sama');
             $table->dateTime('execute_at')->nullable()->comment('waktu eksekusi data api');

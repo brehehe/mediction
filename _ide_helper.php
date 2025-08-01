@@ -27376,132 +27376,6 @@ namespace App\Livewire\Admin\Master\Company\Detail {
             }
     }
 
-namespace App\Livewire\Admin\Master\Promotion {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\AdminMasterPromotionIndex::modal($name);
-        }
-
-            }
-    }
-
-namespace App\Livewire\Admin\Master\Promotion\Detail {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionDetailIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\Detail\AdminMasterPromotionDetailIndex::modal($name);
-        }
-
-            }
-    }
-
-namespace App\Livewire\Admin\Master\Promotion\Create {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionCreateIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\Create\AdminMasterPromotionCreateIndex::modal($name);
-        }
-
-            }
-    }
-
-namespace App\Livewire\Admin\Master\Promotion\Edit {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionEditIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\Edit\AdminMasterPromotionEditIndex::modal($name);
-        }
-
-            }
-    }
-
-namespace App\Livewire\Admin\Master\Promotion\Analytics {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionAnalyticsIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\Analytics\AdminMasterPromotionAnalyticsIndex::modal($name);
-        }
-
-            }
-    }
-
-namespace App\Livewire\Admin\Master\Promotion\Usage {
-    /**
-     * 
-     *
-     */
-    class AdminMasterPromotionUsageIndex {
-        /**
-         * 
-         *
-         * @see \Flux\FluxManager::bootModal()
-         * @param mixed $name
-         * @static 
-         */
-        public static function modal($name)
-        {
-            return \App\Livewire\Admin\Master\Promotion\Usage\AdminMasterPromotionUsageIndex::modal($name);
-        }
-
-            }
-    }
-
 namespace App\Livewire\Admin\Master\Setting {
     /**
      * 
@@ -27581,6 +27455,45 @@ namespace App\Livewire\Admin\Promotion\Create {
         public static function modal($name)
         {
             return \App\Livewire\Admin\Promotion\Create\AdminPromotionCreateIndex::modal($name);
+        }
+
+            }
+    }
+
+namespace App\Livewire\Queue {
+    /**
+     * 
+     *
+     */
+    class QueueIndex {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Queue\QueueIndex::modal($name);
+        }
+
+            }
+    /**
+     * 
+     *
+     */
+    class QueueRegister {
+        /**
+         * 
+         *
+         * @see \Flux\FluxManager::bootModal()
+         * @param mixed $name
+         * @static 
+         */
+        public static function modal($name)
+        {
+            return \App\Livewire\Queue\QueueRegister::modal($name);
         }
 
             }

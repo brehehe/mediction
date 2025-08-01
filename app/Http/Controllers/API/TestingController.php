@@ -65,7 +65,7 @@ class TestingController extends BaseController
     use Encryption;
 
     // Company
-    public function postPutCompany(UpdateCreateCompany $request)
+    public function postPutCompany(UpdateCreateCompany $request, $realtime = false)
     {
         $validatedData = $request->validated();
 
@@ -111,9 +111,6 @@ class TestingController extends BaseController
             }
 
             $reponseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization);
-            // if (!isset($responseBody['id'])) {
-            //     throw new Exception("Ada kesalahaan saat OneHealth_OrganizationService => postPutOrganization", 500);
-            // }
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -238,7 +235,7 @@ class TestingController extends BaseController
         try {
             DB::beginTransaction();
 
-            $response = app(OneHealth_PractitiontService::class)->getPractitiont($request);
+            $response = app(OneHealth_PractitiontService::class)->getPrwactitiont($request);
 
             if ($response['success'] != true) throw new Exception($response['message'], 500);
 

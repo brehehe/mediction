@@ -12,328 +12,330 @@ use Illuminate\Support\Facades\Log;
 
 class PromotionService
 {
-    /**
-     * Apply promotions to a product price
-     */
-    public function applyPromotionsToProduct($productId, $quantity = 1, $userId = null, $companyId = null)
-    {
-        try {
-            $product = Product::with('productPrice')->find($productId);
-            if (!$product || !$product->productPrice) {
-                return [
-                    'original_price' => 0,
-                    'final_price' => 0,
-                    'discount_amount' => 0,
-                    'discount_percentage' => 0,
-                    'applied_promotions' => []
-                ];
-            }
+    // /**
+    //  * Apply promotions to a product price
+    //  */
+    // public function applyPromotionsToProduct($productId, $quantity = 1, $userId = null, $companyId = null)
+    // {
+    //     try {
+    //         $product = Product::with('productPrice')->find($productId);
+    //         if (!$product || !$product->productPrice) {
+    //             return [
+    //                 'original_price' => 0,
+    //                 'final_price' => 0,
+    //                 'discount_amount' => 0,
+    //                 'discount_percentage' => 0,
+    //                 'applied_promotions' => []
+    //             ];
+    //         }
 
-            $originalPrice = $product->productPrice->price * $quantity;
-            $bestPromotion = $this->findBestPromotion($productId, $originalPrice, $userId, $companyId);
+    //         $originalPrice = $product->productPrice->price * $quantity;
+    //         $bestPromotion = $this->findBestPromotion($productId, $originalPrice, $userId, $companyId);
 
-            if (!$bestPromotion) {
-                return [
-                    'original_price' => $originalPrice,
-                    'final_price' => $originalPrice,
-                    'discount_amount' => 0,
-                    'discount_percentage' => 0,
-                    'applied_promotions' => []
-                ];
-            }
+    //         if (!$bestPromotion) {
+    //             return [
+    //                 'original_price' => $originalPrice,
+    //                 'final_price' => $originalPrice,
+    //                 'discount_amount' => 0,
+    //                 'discount_percentage' => 0,
+    //                 'applied_promotions' => []
+    //             ];
+    //         }
 
-            $discountAmount = $this->calculateDiscount($bestPromotion, $originalPrice, $quantity);
-            $finalPrice = max(0, $originalPrice - $discountAmount);
-            $discountPercentage = $originalPrice > 0 ? ($discountAmount / $originalPrice) * 100 : 0;
+    //         $discountAmount = $this->calculateDiscount($bestPromotion, $originalPrice, $quantity);
+    //         $finalPrice = max(0, $originalPrice - $discountAmount);
+    //         $discountPercentage = $originalPrice > 0 ? ($discountAmount / $originalPrice) * 100 : 0;
 
-            return [
-                'original_price' => $originalPrice,
-                'final_price' => $finalPrice,
-                'discount_amount' => $discountAmount,
-                'discount_percentage' => $discountPercentage,
-                'applied_promotions' => [$bestPromotion],
-                'promotion_details' => [
-                    'id' => $bestPromotion->id,
-                    'name' => $bestPromotion->name,
-                    'code' => $bestPromotion->code,
-                    'type' => $bestPromotion->type,
-                    'discount_type' => $bestPromotion->discount_type,
-                    'discount_value' => $bestPromotion->discount_value
-                ]
-            ];
+    //         return [
+    //             'original_price' => $originalPrice,
+    //             'final_price' => $finalPrice,
+    //             'discount_amount' => $discountAmount,
+    //             'discount_percentage' => $discountPercentage,
+    //             'applied_promotions' => [$bestPromotion],
+    //             'promotion_details' => [
+    //                 'id' => $bestPromotion->id,
+    //                 'name' => $bestPromotion->name,
+    //                 'code' => $bestPromotion->code,
+    //                 'type' => $bestPromotion->type,
+    //                 'discount_type' => $bestPromotion->discount_type,
+    //                 'discount_value' => $bestPromotion->discount_value
+    //             ]
+    //         ];
 
-        } catch (\Exception $e) {
-            Log::error('Error applying promotion to product: ' . $e->getMessage());
-            return [
-                'original_price' => 0,
-                'final_price' => 0,
-                'discount_amount' => 0,
-                'discount_percentage' => 0,
-                'applied_promotions' => []
-            ];
-        }
-    }
+    //     } catch (\Exception $e) {
+    //         Log::error('Error applying promotion to product: ' . $e->getMessage());
+    //         return [
+    //             'original_price' => 0,
+    //             'final_price' => 0,
+    //             'discount_amount' => 0,
+    //             'discount_percentage' => 0,
+    //             'applied_promotions' => []
+    //         ];
+    //     }
+    // }
 
-        // Check product eligibility
-        if (!$this->isProductEligible($promotion, $products)) {
-            return [
-                'success' => false,
-                'message' => 'Produk tidak memenuhi syarat promosi'
-            ];
-        }
+    // public
 
-        $discountResult = $promotion->calculateDiscount($orderAmount, $products);
+    //     // Check product eligibility
+    //     if (!$this->isProductEligible($promotion, $products)) {
+    //         return [
+    //             'success' => false,
+    //             'message' => 'Produk tidak memenuhi syarat promosi'
+    //         ];
+    //     }
 
-        if (!$discountResult['eligible']) {
-            return [
-                'success' => false,
-                'message' => $discountResult['message']
-            ];
-        }
+    //     $discountResult = $promotion->calculateDiscount($orderAmount, $products);
 
-        return [
-            'success' => true,
-            'promotion' => $promotion,
-            'discount_amount' => $discountResult['discount_amount'],
-            'final_amount' => $discountResult['final_amount'],
-            'message' => $discountResult['message']
-        ];
-    }
+    //     if (!$discountResult['eligible']) {
+    //         return [
+    //             'success' => false,
+    //             'message' => $discountResult['message']
+    //         ];
+    //     }
 
-    /**
-     * Record promotion usage
-     */
-    public function recordPromotionUsage($promotionId, $customerId, $orderAmount, $discountAmount, $appliedProducts = [], $orderId = null): PromotionUsageHistory
-    {
-        $promotion = PromotionEvent::findOrFail($promotionId);
+    //     return [
+    //         'success' => true,
+    //         'promotion' => $promotion,
+    //         'discount_amount' => $discountResult['discount_amount'],
+    //         'final_amount' => $discountResult['final_amount'],
+    //         'message' => $discountResult['message']
+    //     ];
+    // }
 
-        return $promotion->recordUsage(
-            $customerId,
-            $orderAmount,
-            $discountAmount,
-            $appliedProducts,
-            $orderId
-        );
-    }
+    // /**
+    //  * Record promotion usage
+    //  */
+    // public function recordPromotionUsage($promotionId, $customerId, $orderAmount, $discountAmount, $appliedProducts = [], $orderId = null): PromotionUsageHistory
+    // {
+    //     $promotion = PromotionEvent::findOrFail($promotionId);
 
-    /**
-     * Get auto-applicable promotions
-     */
-    public function getAutoApplicablePromotions($customerId, $companyId, $orderAmount, $products = []): Collection
-    {
-        $availablePromotions = $this->getAvailablePromotions($customerId, $companyId);
+    //     return $promotion->recordUsage(
+    //         $customerId,
+    //         $orderAmount,
+    //         $discountAmount,
+    //         $appliedProducts,
+    //         $orderId
+    //     );
+    // }
 
-        return $availablePromotions->filter(function ($promotion) use ($orderAmount, $products) {
-            if (!$promotion->auto_apply) {
-                return false;
-            }
+    // /**
+    //  * Get auto-applicable promotions
+    //  */
+    // public function getAutoApplicablePromotions($customerId, $companyId, $orderAmount, $products = []): Collection
+    // {
+    //     $availablePromotions = $this->getAvailablePromotions($customerId, $companyId);
 
-            if (!$this->isProductEligible($promotion, $products)) {
-                return false;
-            }
+    //     return $availablePromotions->filter(function ($promotion) use ($orderAmount, $products) {
+    //         if (!$promotion->auto_apply) {
+    //             return false;
+    //         }
 
-            $discountResult = $promotion->calculateDiscount($orderAmount, $products);
-            return $discountResult['eligible'];
-        })->sortByDesc('discount_amount');
-    }
+    //         if (!$this->isProductEligible($promotion, $products)) {
+    //             return false;
+    //         }
 
-    /**
-     * Create new promotion
-     */
-    public function createPromotion(array $data): PromotionEvent
-    {
-        $data['code'] = $data['code'] ?? $this->generatePromotionCode();
-        $data['created_by'] = auth()->id();
-        $data['company_id'] = $data['company_id'] ?? auth()->user()->company_id;
+    //         $discountResult = $promotion->calculateDiscount($orderAmount, $products);
+    //         return $discountResult['eligible'];
+    //     })->sortByDesc('discount_amount');
+    // }
 
-        return PromotionEvent::create($data);
-    }
+    // /**
+    //  * Create new promotion
+    //  */
+    // public function createPromotion(array $data): PromotionEvent
+    // {
+    //     $data['code'] = $data['code'] ?? $this->generatePromotionCode();
+    //     $data['created_by'] = auth()->id();
+    //     $data['company_id'] = $data['company_id'] ?? auth()->user()->company_id;
 
-    /**
-     * Update promotion
-     */
-    public function updatePromotion($promotionId, array $data): PromotionEvent
-    {
-        $promotion = PromotionEvent::findOrFail($promotionId);
-        $data['updated_by'] = auth()->id();
+    //     return PromotionEvent::create($data);
+    // }
 
-        $promotion->update($data);
-        return $promotion;
-    }
+    // /**
+    //  * Update promotion
+    //  */
+    // public function updatePromotion($promotionId, array $data): PromotionEvent
+    // {
+    //     $promotion = PromotionEvent::findOrFail($promotionId);
+    //     $data['updated_by'] = auth()->id();
 
-    /**
-     * Get promotion analytics
-     */
-    public function getPromotionAnalytics($promotionId): array
-    {
-        $promotion = PromotionEvent::with('usageHistories')->findOrFail($promotionId);
+    //     $promotion->update($data);
+    //     return $promotion;
+    // }
 
-        $totalUsage = $promotion->used_count;
-        $totalDiscountGiven = $promotion->usageHistories->sum('discount_amount');
-        $totalOrderValue = $promotion->usageHistories->sum('order_amount');
-        $uniqueCustomers = $promotion->usageHistories->pluck('customer_id')->unique()->count();
+    // /**
+    //  * Get promotion analytics
+    //  */
+    // public function getPromotionAnalytics($promotionId): array
+    // {
+    //     $promotion = PromotionEvent::with('usageHistories')->findOrFail($promotionId);
 
-        $usageByDate = $promotion->usageHistories
-            ->groupBy(function ($item) {
-                return Carbon::parse($item->used_at)->format('Y-m-d');
-            })
-            ->map(function ($group) {
-                return [
-                    'usage_count' => $group->count(),
-                    'total_discount' => $group->sum('discount_amount'),
-                    'total_order_value' => $group->sum('order_amount')
-                ];
-            });
+    //     $totalUsage = $promotion->used_count;
+    //     $totalDiscountGiven = $promotion->usageHistories->sum('discount_amount');
+    //     $totalOrderValue = $promotion->usageHistories->sum('order_amount');
+    //     $uniqueCustomers = $promotion->usageHistories->pluck('customer_id')->unique()->count();
 
-        return [
-            'promotion' => $promotion,
-            'total_usage' => $totalUsage,
-            'total_discount_given' => $totalDiscountGiven,
-            'total_order_value' => $totalOrderValue,
-            'unique_customers' => $uniqueCustomers,
-            'average_order_value' => $totalUsage > 0 ? $totalOrderValue / $totalUsage : 0,
-            'average_discount' => $totalUsage > 0 ? $totalDiscountGiven / $totalUsage : 0,
-            'usage_by_date' => $usageByDate,
-            'remaining_usage' => $promotion->remaining_usage,
-            'usage_percentage' => $promotion->usage_percentage
-        ];
-    }
+    //     $usageByDate = $promotion->usageHistories
+    //         ->groupBy(function ($item) {
+    //             return Carbon::parse($item->used_at)->format('Y-m-d');
+    //         })
+    //         ->map(function ($group) {
+    //             return [
+    //                 'usage_count' => $group->count(),
+    //                 'total_discount' => $group->sum('discount_amount'),
+    //                 'total_order_value' => $group->sum('order_amount')
+    //             ];
+    //         });
 
-    /**
-     * Get company promotion summary
-     */
-    public function getCompanyPromotionSummary($companyId, $startDate = null, $endDate = null): array
-    {
-        $query = PromotionEvent::where('company_id', $companyId);
+    //     return [
+    //         'promotion' => $promotion,
+    //         'total_usage' => $totalUsage,
+    //         'total_discount_given' => $totalDiscountGiven,
+    //         'total_order_value' => $totalOrderValue,
+    //         'unique_customers' => $uniqueCustomers,
+    //         'average_order_value' => $totalUsage > 0 ? $totalOrderValue / $totalUsage : 0,
+    //         'average_discount' => $totalUsage > 0 ? $totalDiscountGiven / $totalUsage : 0,
+    //         'usage_by_date' => $usageByDate,
+    //         'remaining_usage' => $promotion->remaining_usage,
+    //         'usage_percentage' => $promotion->usage_percentage
+    //     ];
+    // }
 
-        if ($startDate && $endDate) {
-            $query->whereBetween('start_date', [$startDate, $endDate]);
-        }
+    // /**
+    //  * Get company promotion summary
+    //  */
+    // public function getCompanyPromotionSummary($companyId, $startDate = null, $endDate = null): array
+    // {
+    //     $query = PromotionEvent::where('company_id', $companyId);
 
-        $promotions = $query->with(['usageHistories' => function ($q) use ($startDate, $endDate) {
-            if ($startDate && $endDate) {
-                $q->whereBetween('used_at', [$startDate, $endDate]);
-            }
-        }])->get();
+    //     if ($startDate && $endDate) {
+    //         $query->whereBetween('start_date', [$startDate, $endDate]);
+    //     }
 
-        $totalPromotions = $promotions->count();
-        $activePromotions = $promotions->where('is_active', true)->count();
-        $currentPromotions = $promotions->filter(function ($promo) {
-            return $promo->is_current;
-        })->count();
+    //     $promotions = $query->with(['usageHistories' => function ($q) use ($startDate, $endDate) {
+    //         if ($startDate && $endDate) {
+    //             $q->whereBetween('used_at', [$startDate, $endDate]);
+    //         }
+    //     }])->get();
 
-        $totalUsage = $promotions->sum('used_count');
-        $totalDiscountGiven = $promotions->sum(function ($promo) {
-            return $promo->usageHistories->sum('discount_amount');
-        });
+    //     $totalPromotions = $promotions->count();
+    //     $activePromotions = $promotions->where('is_active', true)->count();
+    //     $currentPromotions = $promotions->filter(function ($promo) {
+    //         return $promo->is_current;
+    //     })->count();
 
-        $promotionsByType = $promotions->groupBy('type')->map->count();
+    //     $totalUsage = $promotions->sum('used_count');
+    //     $totalDiscountGiven = $promotions->sum(function ($promo) {
+    //         return $promo->usageHistories->sum('discount_amount');
+    //     });
 
-        return [
-            'total_promotions' => $totalPromotions,
-            'active_promotions' => $activePromotions,
-            'current_promotions' => $currentPromotions,
-            'total_usage' => $totalUsage,
-            'total_discount_given' => $totalDiscountGiven,
-            'promotions_by_type' => $promotionsByType,
-            'top_promotions' => $promotions->sortByDesc('used_count')->take(5)->values()
-        ];
-    }
+    //     $promotionsByType = $promotions->groupBy('type')->map->count();
 
-    /**
-     * Check if products are eligible for promotion
-     */
-    private function isProductEligible(PromotionEvent $promotion, array $products): bool
-    {
-        if ($promotion->applicable_to === 'all_products') {
-            return true;
-        }
+    //     return [
+    //         'total_promotions' => $totalPromotions,
+    //         'active_promotions' => $activePromotions,
+    //         'current_promotions' => $currentPromotions,
+    //         'total_usage' => $totalUsage,
+    //         'total_discount_given' => $totalDiscountGiven,
+    //         'promotions_by_type' => $promotionsByType,
+    //         'top_promotions' => $promotions->sortByDesc('used_count')->take(5)->values()
+    //     ];
+    // }
 
-        if ($promotion->applicable_to === 'specific_products') {
-            $productIds = collect($products)->pluck('id')->toArray();
-            $requiredProducts = $promotion->product_ids ?? [];
+    // /**
+    //  * Check if products are eligible for promotion
+    //  */
+    // private function isProductEligible(PromotionEvent $promotion, array $products): bool
+    // {
+    //     if ($promotion->applicable_to === 'all_products') {
+    //         return true;
+    //     }
 
-            return count(array_intersect($productIds, $requiredProducts)) > 0;
-        }
+    //     if ($promotion->applicable_to === 'specific_products') {
+    //         $productIds = collect($products)->pluck('id')->toArray();
+    //         $requiredProducts = $promotion->product_ids ?? [];
 
-        if ($promotion->applicable_to === 'categories') {
-            $categoryIds = collect($products)->pluck('category_id')->toArray();
-            $requiredCategories = $promotion->category_ids ?? [];
+    //         return count(array_intersect($productIds, $requiredProducts)) > 0;
+    //     }
 
-            return count(array_intersect($categoryIds, $requiredCategories)) > 0;
-        }
+    //     if ($promotion->applicable_to === 'categories') {
+    //         $categoryIds = collect($products)->pluck('category_id')->toArray();
+    //         $requiredCategories = $promotion->category_ids ?? [];
 
-        return false;
-    }
+    //         return count(array_intersect($categoryIds, $requiredCategories)) > 0;
+    //     }
 
-    /**
-     * Determine customer type
-     */
-    private function determineCustomerType(User $customer): string
-    {
-        // Logic to determine if customer is new, existing, VIP, etc.
-        $orderCount = 0; // Get from orders table
+    //     return false;
+    // }
 
-        if ($orderCount === 0) {
-            return 'new';
-        } elseif ($orderCount >= 10) {
-            return 'vip';
-        } else {
-            return 'existing';
-        }
-    }
+    // /**
+    //  * Determine customer type
+    //  */
+    // private function determineCustomerType(User $customer): string
+    // {
+    //     // Logic to determine if customer is new, existing, VIP, etc.
+    //     $orderCount = 0; // Get from orders table
 
-    /**
-     * Generate unique promotion code
-     */
-    private function generatePromotionCode(): string
-    {
-        do {
-            $code = 'PROMO' . strtoupper(Str::random(6));
-        } while (PromotionEvent::where('code', $code)->exists());
+    //     if ($orderCount === 0) {
+    //         return 'new';
+    //     } elseif ($orderCount >= 10) {
+    //         return 'vip';
+    //     } else {
+    //         return 'existing';
+    //     }
+    // }
 
-        return $code;
-    }
+    // /**
+    //  * Generate unique promotion code
+    //  */
+    // private function generatePromotionCode(): string
+    // {
+    //     do {
+    //         $code = 'PROMO' . strtoupper(Str::random(6));
+    //     } while (PromotionEvent::where('code', $code)->exists());
 
-    /**
-     * Validate promotion dates
-     */
-    public function validatePromotionDates($startDate, $endDate): array
-    {
-        $errors = [];
+    //     return $code;
+    // }
 
-        $start = Carbon::parse($startDate);
-        $end = Carbon::parse($endDate);
+    // /**
+    //  * Validate promotion dates
+    //  */
+    // public function validatePromotionDates($startDate, $endDate): array
+    // {
+    //     $errors = [];
 
-        if ($start->gte($end)) {
-            $errors[] = 'Tanggal berakhir harus setelah tanggal mulai';
-        }
+    //     $start = Carbon::parse($startDate);
+    //     $end = Carbon::parse($endDate);
 
-        if ($start->lt(Carbon::now()->startOfDay())) {
-            $errors[] = 'Tanggal mulai tidak boleh di masa lalu';
-        }
+    //     if ($start->gte($end)) {
+    //         $errors[] = 'Tanggal berakhir harus setelah tanggal mulai';
+    //     }
 
-        return $errors;
-    }
+    //     if ($start->lt(Carbon::now()->startOfDay())) {
+    //         $errors[] = 'Tanggal mulai tidak boleh di masa lalu';
+    //     }
 
-    /**
-     * Clone promotion
-     */
-    public function clonePromotion($promotionId, array $overrides = []): PromotionEvent
-    {
-        $originalPromotion = PromotionEvent::findOrFail($promotionId);
+    //     return $errors;
+    // }
 
-        $clonedData = $originalPromotion->toArray();
-        unset($clonedData['id'], $clonedData['created_at'], $clonedData['updated_at'], $clonedData['used_count']);
+    // /**
+    //  * Clone promotion
+    //  */
+    // public function clonePromotion($promotionId, array $overrides = []): PromotionEvent
+    // {
+    //     $originalPromotion = PromotionEvent::findOrFail($promotionId);
 
-        $clonedData['code'] = $this->generatePromotionCode();
-        $clonedData['name'] = $clonedData['name'] . ' (Copy)';
-        $clonedData['used_count'] = 0;
-        $clonedData['created_by'] = auth()->id();
+    //     $clonedData = $originalPromotion->toArray();
+    //     unset($clonedData['id'], $clonedData['created_at'], $clonedData['updated_at'], $clonedData['used_count']);
 
-        // Apply overrides
-        $clonedData = array_merge($clonedData, $overrides);
+    //     $clonedData['code'] = $this->generatePromotionCode();
+    //     $clonedData['name'] = $clonedData['name'] . ' (Copy)';
+    //     $clonedData['used_count'] = 0;
+    //     $clonedData['created_by'] = auth()->id();
 
-        return PromotionEvent::create($clonedData);
-    }
+    //     // Apply overrides
+    //     $clonedData = array_merge($clonedData, $overrides);
+
+    //     return PromotionEvent::create($clonedData);
+    // }
 }

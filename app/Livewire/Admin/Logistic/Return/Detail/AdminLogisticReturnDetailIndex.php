@@ -220,7 +220,9 @@ class AdminLogisticReturnDetailIndex extends Component
                                 'product_unit_quantity' => $productUnit->quantity * $item['quantity_return'],
                             ]);
 
-                            $productService->createProductDecrement($item['product_id'], $item['quantity_return'], null, null, $item['price'], null, $purchaseRequisition->id, null, null, null);
+                            $quantity = $productUnit->quantity * $item['quantity_return'];
+
+                            $productService->createProductDecrement($item['product_id'], $quantity, null, null, $item['price'], null, $purchaseRequisition->id, null, null, null);
                         }
 
                         $purchase_order_items->quantity_return = ($purchase_order_items->quantity_return ?? 0) + $item['quantity_return'];

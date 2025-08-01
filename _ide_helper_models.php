@@ -321,6 +321,8 @@ namespace App\Models\Company{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
+ * @property-read int|null $companies_count
  * @property-read Company|null $company
  * @property-read \App\Models\Company\CompanyDetail|null $companyDetail
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Condition\Condition> $conditions
@@ -8096,6 +8098,7 @@ namespace App\Models\Product{
  * @property numeric $price
  * @property numeric $recipe_generate
  * @property numeric $recipe
+ * @property string $price_discount
  * @property bool $is_updated
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8123,6 +8126,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereIsUpdated($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice wherePriceDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice wherePriceGenerate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereRecipe($value)
@@ -8235,6 +8239,7 @@ namespace App\Models\Product{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read mixed $quantity_now
  * @property-read \App\Models\Product\Product|null $product
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product\ProductStockHistory> $productStockHistories
  * @property-read int|null $product_stock_histories_count
@@ -8428,7 +8433,6 @@ namespace App\Models{
  * @property string|null $user_types
  * @property string|null $user_ids
  * @property string|null $product_ids
- * @property string|null $category_ids
  * @property string|null $company_ids
  * @property string|null $exclude_product_ids
  * @property string|null $terms_conditions
@@ -8442,9 +8446,9 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $buy_get_mode
  * @property array<array-key, mixed>|null $buy_products
  * @property array<array-key, mixed>|null $get_products
+ * @property string|null $buy_get_mode
  * @property array<array-key, mixed>|null $bundle_products
  * @property numeric|null $bundle_price
  * @property numeric|null $bundle_discount
@@ -8452,10 +8456,10 @@ namespace App\Models{
  * @property array<array-key, mixed>|null $product_discounts
  * @property numeric|null $cashback_percentage
  * @property numeric|null $max_cashback
- * @property string $cashback_type
+ * @property string|null $cashback_type
  * @property numeric|null $free_shipping_threshold
- * @property numeric $points_multiplier
- * @property int $bonus_points
+ * @property numeric|null $points_multiplier
+ * @property int|null $bonus_points
  * @property int|null $max_usage
  * @property int $current_usage
  * @property int|null $max_usage_per_user
@@ -8496,7 +8500,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereBuyQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCashbackPercentage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCashbackType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCategoryIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCombinationRules($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCompanyId($value)
@@ -8600,7 +8603,6 @@ namespace App\Models\Promotion{
  * @property array<array-key, mixed>|null $user_types
  * @property array<array-key, mixed>|null $user_ids
  * @property array<array-key, mixed>|null $product_ids
- * @property array<array-key, mixed>|null $category_ids
  * @property string|null $company_ids
  * @property array<array-key, mixed>|null $exclude_product_ids
  * @property array<array-key, mixed>|null $terms_conditions
@@ -8614,9 +8616,9 @@ namespace App\Models\Promotion{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $buy_get_mode
  * @property array<array-key, mixed>|null $buy_products
  * @property array<array-key, mixed>|null $get_products
+ * @property string|null $buy_get_mode
  * @property array<array-key, mixed>|null $bundle_products
  * @property numeric|null $bundle_price
  * @property numeric|null $bundle_discount
@@ -8624,10 +8626,10 @@ namespace App\Models\Promotion{
  * @property array<array-key, mixed>|null $product_discounts
  * @property numeric|null $cashback_percentage
  * @property numeric|null $max_cashback
- * @property string $cashback_type
+ * @property string|null $cashback_type
  * @property numeric|null $free_shipping_threshold
- * @property numeric $points_multiplier
- * @property int $bonus_points
+ * @property numeric|null $points_multiplier
+ * @property int|null $bonus_points
  * @property int|null $max_usage
  * @property int $current_usage
  * @property int|null $max_usage_per_user
@@ -8675,7 +8677,6 @@ namespace App\Models\Promotion{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereBuyQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCashbackPercentage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCashbackType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCategoryIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCombinationRules($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereCompanyId($value)
@@ -8794,7 +8795,6 @@ namespace App\Models\Promotion{
  * @property string|null $user_types
  * @property string|null $user_ids
  * @property array<array-key, mixed>|null $product_ids
- * @property array<array-key, mixed>|null $category_ids
  * @property string|null $company_ids
  * @property string|null $exclude_product_ids
  * @property array<array-key, mixed>|null $terms_conditions
@@ -8808,9 +8808,9 @@ namespace App\Models\Promotion{
  * @property string|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $buy_get_mode
  * @property string|null $buy_products
  * @property string|null $get_products
+ * @property string|null $buy_get_mode
  * @property array<array-key, mixed>|null $bundle_products
  * @property numeric|null $bundle_price
  * @property string|null $bundle_discount
@@ -8818,10 +8818,10 @@ namespace App\Models\Promotion{
  * @property string|null $product_discounts
  * @property string|null $cashback_percentage
  * @property string|null $max_cashback
- * @property string $cashback_type
+ * @property string|null $cashback_type
  * @property string|null $free_shipping_threshold
- * @property string $points_multiplier
- * @property int $bonus_points
+ * @property string|null $points_multiplier
+ * @property int|null $bonus_points
  * @property int|null $max_usage
  * @property int $current_usage
  * @property int|null $max_usage_per_user
@@ -8875,7 +8875,6 @@ namespace App\Models\Promotion{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereBuyQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCashbackPercentage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCashbackType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCategoryIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCombinationRules($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionEvent whereCompanyId($value)
@@ -8950,6 +8949,123 @@ namespace App\Models\Promotion{
  * 
  *
  * @property string $id
+ * @property string|null $company_id
+ * @property string $name
+ * @property string|null $description
+ * @property string $code
+ * @property string $type
+ * @property string|null $discount_type
+ * @property numeric|null $discount_value
+ * @property numeric|null $max_discount
+ * @property int|null $buy_quantity
+ * @property int|null $get_quantity
+ * @property numeric|null $bundle_price
+ * @property array<array-key, mixed>|null $bundle_products
+ * @property string|null $special_type
+ * @property numeric|null $cashback_percentage
+ * @property numeric|null $points_multiplier
+ * @property numeric $minimum_purchase
+ * @property bool $is_active
+ * @property bool $is_unlimited
+ * @property int|null $total_quota
+ * @property int $quota_per_user
+ * @property int $used_count
+ * @property \Illuminate\Support\Carbon|null $start_date
+ * @property \Illuminate\Support\Carbon|null $end_date
+ * @property \Illuminate\Support\Carbon|null $start_time
+ * @property \Illuminate\Support\Carbon|null $end_time
+ * @property array<array-key, mixed>|null $applicable_days
+ * @property string|null $applicable_products
+ * @property string|null $applicable_users
+ * @property string|null $applicable_user_types
+ * @property string|null $applicable_companies
+ * @property array<array-key, mixed>|null $terms_conditions
+ * @property bool $is_featured
+ * @property bool $can_combine_with_other
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string $schedule_type
+ * @property string|null $specific_days
+ * @property string|null $specific_start_time
+ * @property string|null $specific_end_time
+ * @property bool $apply_time_to_days
+ * @property array<array-key, mixed>|null $discount_products Array of discount products configuration
+ * @property array<array-key, mixed>|null $buy_x_get_y_rules
+ * @property-read \App\Models\Product\Product|null $buyProduct
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product\Product> $products
+ * @property-read int|null $products_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @property-read int|null $users_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified active()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified byCompany($companyId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified byType($type)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified forToday()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified hasQuota()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified inDateRange()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified inTimeRange()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplicableCompanies($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplicableDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplicableProducts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplicableUserTypes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplicableUsers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereApplyTimeToDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereBundlePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereBundleProducts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereBuyQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereBuyXGetYRules($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereCanCombineWithOther($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereCashbackPercentage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereDiscountProducts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereDiscountType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereDiscountValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereEndDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereEndTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereGetQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereIsFeatured($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereIsUnlimited($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereMaxDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereMinimumPurchase($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified wherePointsMultiplier($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereQuotaPerUser($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereScheduleType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereSpecialType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereSpecificDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereSpecificEndTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereSpecificStartTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereStartTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereTermsConditions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereTotalQuota($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereUsedCount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified withoutTrashed()
+ */
+	class PromotionSimplified extends \Eloquent {}
+}
+
+namespace App\Models\Promotion{
+/**
+ * 
+ *
+ * @property string $id
  * @property string $promotion_id
  * @property string|null $user_id
  * @property string|null $transaction_id
@@ -8965,7 +9081,7 @@ namespace App\Models\Promotion{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
- * @property-read \App\Models\Promotion\Promotion $promotion
+ * @property-read \App\Models\Promotion\PromotionSimplified $promotion
  * @property-read \App\Models\Transaction\Transaction|null $transaction
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionUsage active()
@@ -9883,7 +9999,7 @@ namespace App\Models\Supplier{
  *
  * @property string $id
  * @property string $name
- * @property string $email
+ * @property string|null $email
  * @property string $phone
  * @property string|null $address
  * @property string|null $province
@@ -10000,6 +10116,7 @@ namespace App\Models\Transaction{
  * @property string|null $control_doctor_id
  * @property string|null $number_recipe
  * @property string|null $patient_id
+ * @property string|null $user_type_id
  * @property string|null $patient_company_role_id
  * @property string|null $payment_method_single_payment_id
  * @property string $single_payment_admin_fee
@@ -10052,6 +10169,11 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $promotion_simplified_id
+ * @property string $promotion_real
+ * @property string $promotion
+ * @property string $promotion_type
+ * @property string $promotion_value
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -10126,6 +10248,11 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePharmacyName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePriceProductPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereProductPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePromotion($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePromotionReal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePromotionSimplifiedId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePromotionType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction wherePromotionValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereRemainingBill($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereRounding($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereRoundingRemainder($value)
@@ -10142,6 +10269,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereTypeCustomer($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereTypeDoctor($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereUserTypeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction withoutTrashed()
  */
@@ -10277,6 +10405,7 @@ namespace App\Models\Transaction{
  *
  * @property string $id
  * @property string|null $transaction_id
+ * @property string|null $transaction_detail_id
  * @property string|null $transaction_recipe_id
  * @property string|null $branch_id
  * @property string|null $user_id
@@ -10286,15 +10415,18 @@ namespace App\Models\Transaction{
  * @property int $dosage_drug
  * @property string|null $name
  * @property string|null $product_id
+ * @property string|null $product_package_id
  * @property string|null $company_id
  * @property string $quantity_real
  * @property string $price
+ * @property string $price_discount
  * @property string $price_hpp
  * @property int $quantity
  * @property string $discount
  * @property string $sub_total_price
  * @property string $sub_total_price_hpp
  * @property bool $is_narcotic
+ * @property bool $is_free_item
  * @property string|null $user_asign_narcotic_id
  * @property string $type_transaction
  * @property bool $is_outside_pharmacy
@@ -10302,7 +10434,10 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, TransactionDetail> $childDetails
+ * @property-read int|null $child_details_count
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read TransactionDetail|null $parentDetail
  * @property-read \App\Models\Product\Product|null $product
  * @property-read \App\Models\Transaction\Transaction|null $transaction
  * @property-read \App\Models\Transaction\TransactionRecipe|null $transactionRecipe
@@ -10319,17 +10454,21 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDosageDoctor($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDosageDrug($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereIsFreeItem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereIsNarcotic($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereIsOutsidePharmacy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail wherePriceDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail wherePriceHpp($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereProductPackageId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereQuantityReal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereSubTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereSubTotalPriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionRecipeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereType($value)
@@ -10350,6 +10489,7 @@ namespace App\Models\Transaction{
  * @property string $id
  * @property string $transaction_detail_id
  * @property string $transaction_id
+ * @property string|null $branch_id
  * @property string|null $product_package_id
  * @property string|null $product_id
  * @property int $quantity_real
@@ -10365,6 +10505,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereBranchId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereDeletedAt($value)
@@ -10768,6 +10909,7 @@ namespace App\Models\Transaction{
  * @property string|null $product_id
  * @property int $quantity
  * @property string $price
+ * @property string $price_discount
  * @property string $price_hpp
  * @property string $sub_total_price
  * @property string $sub_total_price_hpp
@@ -10802,6 +10944,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe whereNumeroRecipe($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe wherePriceDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe wherePriceHpp($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe wherePriceServiceOne($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe wherePriceServiceOther($value)
@@ -11127,6 +11270,7 @@ namespace App\Models\User{
  * @property string $start_time
  * @property string $end_time
  * @property int $max_patients
+ * @property bool $is_unlimited
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -11146,6 +11290,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereEndTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereIsUnlimited($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereLocationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereMaxPatients($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereOrder($value)

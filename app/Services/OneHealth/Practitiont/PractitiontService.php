@@ -42,7 +42,7 @@ class PractitiontService
             $company = Company::find($company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-                ->withOptions(['verify' => false])
+                // ->withOptions(['verify' => false])
             ->get($this->url .'/Practitioner', $param);
         }
 

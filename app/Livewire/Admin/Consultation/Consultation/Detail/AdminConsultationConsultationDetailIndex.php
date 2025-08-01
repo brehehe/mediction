@@ -769,7 +769,6 @@ class AdminConsultationConsultationDetailIndex extends Component
             }
         }
 
-
         TransactionDetail::create([
             'transaction_id' => $this->transaction_id,
             'product_id' => $id,
@@ -1586,7 +1585,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             return [];
         }
 
-        return User::where('company_id', Auth::user()->company_id)
+        return User::role(['Terapis','Perawat'])->where('company_id', Auth::user()->company_id)
             ->select('id', 'name')
             ->where('type_user', 'employee')
             ->get()

@@ -38,6 +38,7 @@ class AdminPromotionCreateIndex extends Component
     public $is_unlimited = true;
     public $total_quota = null;
     public $quota_per_user = 1;
+    public $search = null;
 
     // Additional promotion fields
     public $priority = 1;
@@ -158,6 +159,10 @@ class AdminPromotionCreateIndex extends Component
         $this->setupDefaultDates();
     }
 
+    public function updatedSearch() {
+        $this->loadOptions();
+    }
+
     public function loadPromotion()
     {
         $promotion = PromotionSimplified::find($this->promotion_id);
@@ -232,7 +237,9 @@ class AdminPromotionCreateIndex extends Component
 
         // Load products from current company
         if ($currentCompanyId) {
-            $this->products = Product::where('company_id', $currentCompanyId)
+            $this->products = [];
+
+            $this->products = Product::where('company_id', $currentCompanyId)->search($this->search)
                 ->select('id', 'name', 'sku_number')
                 ->orderBy('name')
                 ->get();
@@ -582,6 +589,8 @@ class AdminPromotionCreateIndex extends Component
     // Listener for when promotion type changes
     public function updatedType($value)
     {
+        $this->search = '';
+
         if ($value === 'buy_x_get_y') {
             // Reset and reinitialize with proper structure
             $this->buy_x_get_y_rules = [];

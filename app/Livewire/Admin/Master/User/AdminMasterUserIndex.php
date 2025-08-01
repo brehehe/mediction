@@ -226,6 +226,7 @@ class AdminMasterUserIndex extends Component
         $this->email = $user->email;
         $this->profile_old = $user->profile;
         $this->phone = $user->phone;
+        $this->company_id = $user->company_id;
 
         $this->role_id =
             $user
