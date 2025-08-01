@@ -31,6 +31,7 @@ class PatientService
                 'birth_date'         => $request['birth_date'] ?? null,
                 'gender'             => $request['gender'] ?? null,
                 'deceased_date'      => $request['deceased_date'] ?? null,
+                'identity_card_mother' => $request['identity_card_mother'] ?? false,
                 'identity_card'      => isset($request['identity_card']) ? $this->encrypted($request['identity_card']) : null,
                 'passport_number'    => isset($request['passport_number']) ? $this->encrypted($request['passport_number']) : null,
                 'family_card_number' => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
@@ -106,7 +107,9 @@ class PatientService
             if ($patient?->$key == null) continue;
             $OHPatient->OHPatientIdentifiers()->updateOrCreate(
                 [
-                    'system' => $identifier
+                    'system' => $identifier == 'identity_card' && $patient?->identity_card_mother
+                        ? 'https://fhir.kemkes.go.id/id/nik-ibu'
+                        : $identifier
                 ],
                 [
                     'value' => $patient?->$key

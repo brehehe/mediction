@@ -39,6 +39,7 @@ class UpdateCreatePatient extends FormRequest
             'gender'             => 'required|exists:master_patient_administrative_genders,code',
             'birth_date'         => 'required|date|before_or_equal:today',
             'deceased_date'      => 'nullable|date',
+            'identity_card_mother'      => 'nullable|boolean',
             'identity_card'      => 'nullable|numeric',
             'passport_number'    => 'nullable|numeric',
             'family_card_number' => 'nullable|numeric',
