@@ -212,37 +212,37 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         foreach ($parentItems as $key => $parentDetail) {
             // Add parent item
-            $this->medicines[] = [
-                'id' => $parentDetail->id,
-                'product_id' => $parentDetail->product_id,
-                'product_name' => $parentDetail->product->name,
-                'quantity' => $parentDetail->quantity,
-                'price' => $parentDetail->price,
-                'price_discount' => $parentDetail->price_discount ?? 0,
-                'sub_total_price' => $parentDetail->sub_total_price,
-                'is_parent' => true,
-                'is_free_item' => false,
-                'parent_id' => null,
-                'promotion_text' => null,
-            ];
+            // $this->medicines[] = [
+            //     'id' => $parentDetail->id,
+            //     'product_id' => $parentDetail->product_id,
+            //     'product_name' => $parentDetail?->product?->name,
+            //     'quantity' => $parentDetail->quantity,
+            //     'price' => $parentDetail->price,
+            //     'price_discount' => $parentDetail->price_discount ?? 0,
+            //     'sub_total_price' => $parentDetail->sub_total_price,
+            //     'is_parent' => true,
+            //     'is_free_item' => false,
+            //     'parent_id' => null,
+            //     'promotion_text' => null,
+            // ];
 
-            // Add child items (free items) for this parent
-            $children = $childItems->where('transaction_detail_id', $parentDetail->id);
-            foreach ($children as $childDetail) {
-                $this->medicines[] = [
-                    'id' => $childDetail->id,
-                    'product_id' => $childDetail->product_id,
-                    'product_name' => $childDetail->product->name,
-                    'quantity' => $childDetail->quantity,
-                    'price' => $childDetail->price,
-                    'price_discount' => $childDetail->price_discount ?? 0,
-                    'sub_total_price' => $childDetail->sub_total_price,
-                    'is_parent' => false,
-                    'is_free_item' => true,
-                    'parent_id' => $parentDetail->id,
-                    'promotion_text' => $this->extractPromotionFromName($childDetail->name),
-                ];
-            }
+            // // Add child items (free items) for this parent
+            // $children = $childItems->where('transaction_detail_id', $parentDetail->id);
+            // foreach ($children as $childDetail) {
+            //     $this->medicines[] = [
+            //         'id' => $childDetail->id,
+            //         'product_id' => $childDetail->product_id,
+            //         'product_name' => $childDetail?->product?->name,
+            //         'quantity' => $childDetail->quantity,
+            //         'price' => $childDetail->price,
+            //         'price_discount' => $childDetail->price_discount ?? 0,
+            //         'sub_total_price' => $childDetail->sub_total_price,
+            //         'is_parent' => false,
+            //         'is_free_item' => true,
+            //         'parent_id' => $parentDetail->id,
+            //         'promotion_text' => $this->extractPromotionFromName($childDetail->name),
+            //     ];
+            // }
         }
         $this->updateTotal();
     }
@@ -1417,32 +1417,32 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            $inputQuantity = intval($recipe->numero_recipe ?? 1);
+            // $inputQuantity = intval($recipe->numero_recipe ?? 1);
 
-            $lockedStock = TransactionDetail::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
+            // $lockedStock = TransactionDetail::where('product_id', $recipe->product_id)
+            //     ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+            //     ->sum('quantity');
 
-            // Hitung locked stock dari resep aktif
-            $lockedStockRecipe = TransactionRecipe::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $recipe,
-                    fn($query) =>
-                    $query->where('id', '!=', $recipe->id)
-                )
-                ->sum('quantity');
+            // // Hitung locked stock dari resep aktif
+            // $lockedStockRecipe = TransactionRecipe::where('product_id', $recipe->product_id)
+            //     ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+            //     ->when(
+            //         $recipe,
+            //         fn($query) =>
+            //         $query->where('id', '!=', $recipe->id)
+            //     )
+            //     ->sum('quantity');
 
-            // Hitung stok tersedia
-            $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
+            // // Hitung stok tersedia
+            // $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
 
-            // Validasi stok
-            if ($inputQuantity > $available) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
-                );
-            }
+            // // Validasi stok
+            // if ($inputQuantity > $available) {
+            //     return AlertHelper::error(
+            //         'Gagal',
+            //         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+            //     );
+            // }
 
             if ($recipe->transactionDetail()->count() <= 0) {
                 return AlertHelper::error('Gagal', 'Detail Obat /R' . ($key_recipe + 1) . ' belum diisi.');

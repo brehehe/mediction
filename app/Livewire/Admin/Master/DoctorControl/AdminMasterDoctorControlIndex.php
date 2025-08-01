@@ -93,7 +93,7 @@ class AdminMasterDoctorControlIndex extends Component
         $controlDoctor = ControlDoctor::findOrFail($id);
         $this->data_id = $controlDoctor->id;
         $this->user_id = $controlDoctor->user_id;
-        $this->days = json_decode($controlDoctor->days, true);
+        $this->days = json_decode($controlDoctor->day, true);
         $this->start_time = $controlDoctor->start_time;
         $this->end_time = $controlDoctor->end_time;
         $this->max_patients = $controlDoctor->max_patients;
@@ -124,7 +124,7 @@ class AdminMasterDoctorControlIndex extends Component
             [
                 'location_id' => $this->location_id,
                 'user_id' => $this->user_id,
-                'days' => json_encode($this->days),
+                'day' => json_encode($this->days),
                 'start_time' => $this->start_time,
                 'end_time' => $this->end_time,
                 'max_patients' => $this->max_patients,

@@ -236,7 +236,7 @@ class AdminConsultationPatientIndex extends Component
                 ->where('user_id', $this->doctor_id)
                 ->where(function ($query) {
                     // Check if days JSONB contains the current day
-                    $query->whereJsonContains('days', $this->day)
+                    $query->whereJsonContains('day', $this->day)
                         ->orWhere('is_unlimited', true);
                 })
                 ->get()
@@ -268,7 +268,7 @@ class AdminConsultationPatientIndex extends Component
 
                     return [
                         'id' => $item->id,
-                        'days' => $item->days, // Return JSONB days
+                        'days' => $item->day, // Return JSONB days
                         'day' => $this->day, // Current selected day
                         'start_time' => $item->start_time,
                         'end_time' => $item->end_time,
