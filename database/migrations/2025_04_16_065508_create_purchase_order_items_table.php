@@ -35,7 +35,7 @@ return new class extends Migration
             $table->decimal('hna_ppn', 15, 2)->default(0);
             $table->decimal('sub_total', 15, 2)->default(0);
             $table->decimal('discount', 15, 2)->default(0);
-            $table->decimal('discount_type', 15, 2)->default(0);
+            $table->string('discount_type')->nullable();
             $table->decimal('discount_value', 15, 2)->default(0);
             $table->decimal('total', 15, 2)->default(0);
             $table->decimal('hna_total', 15, 2)->default(0);

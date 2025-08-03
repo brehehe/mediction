@@ -41,8 +41,8 @@
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
-                        <th>HPP Average</th>
-                        <th>Harga Normal</th>
+                        <th>HNA</th>
+                        <th>Harga Jual</th>
                         {{-- <th>Harga Resep</th> --}}
                         {{-- <th class="w-1 center">Aksi</th> --}}
                     </tr>

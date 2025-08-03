@@ -7,21 +7,36 @@ use App\Models\Spatie\Role;
 use App\Models\User\UserCompanyRole;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
-class RoleHelper {
+class RoleHelper
+{
 
     public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null, $is_head = null, $is_active = null)
     {
         $is_head = $is_head ?? false;
         $is_active = $is_active ?? true;
 
+        $user->is_head = $is_head;
+        $user->is_active = $is_active;
+        $user->save();
+
         // Cari role global dulu
-        $role = Role::where('name', $roleName)->firstOrFail();
+        $role = Role::where('name', $roleName)->first();
+
+        $user->syncRoles($role->name);
 
         // Cari mapping role_company sesuai role_id dan company_id
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
-                                  ->where('company_id', $companyId)
-                                  ->firstOrFail();
+            ->where('company_id', $companyId)
+            ->first();
+
+        if (!$roleCompany) {
+            $roleCompany = RoleCompany::create([
+                'role_id' => $role->uuid,
+                'company_id' => $companyId,
+            ]);
+        }
 
         // Cek apakah user sudah punya role di company ini
         $userCompanyRole = UserCompanyRole::where('user_id', $user->id)
@@ -59,10 +74,12 @@ class RoleHelper {
 
         // Cari mapping role_company
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
-                                  ->where('company_id', $companyId)
-                                  ->first();
+            ->where('company_id', $companyId)
+            ->first();
+        Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
 
         if (!$roleCompany) {
+            Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
             return false;
         }
 

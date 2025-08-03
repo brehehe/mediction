@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\Promotion\PromotionSimplified;
 use App\Observers\Transaction\TransactionDetailObserver;
 use App\Observers\Transaction\TransactionRecipeObserver;
+use App\Observers\TransactionObserver;
+use App\Observers\Promotion\PromotionObserver;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -35,7 +39,9 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo number_format($expression, 0, ',', '.'); ?>";
         });
 
+        Transaction::observe(TransactionObserver::class);
         TransactionDetail::observe(TransactionDetailObserver::class);
         TransactionRecipe::observe(TransactionRecipeObserver::class);
+        PromotionSimplified::observe(PromotionObserver::class);
     }
 }

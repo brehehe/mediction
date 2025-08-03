@@ -5,8 +5,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -26,16 +25,15 @@
                 <input id="name_supplier" type="name_supplier" wire:model.defer="name_supplier"
                     placeholder="Contoh : PT MAKMUR JAYA" class="mt-1 form-control">
                 @error('name_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
-                <label for="email_supplier" class="block text-sm font-medium text-gray-700">Email <span
-                        class="text-red-600">*</span></label>
+                <label for="email_supplier" class="block text-sm font-medium text-gray-700">Email</label>
                 <input id="email_supplier" type="email" wire:model.defer="email_supplier"
                     placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                 @error('email_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -44,13 +42,13 @@
                 <input id="phone_supplier" type="number" wire:model.defer="phone_supplier"
                     placeholder="Contoh : 081234567890" class="mt-1 form-control">
                 @error('phone_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="address_supplier" class="block text-sm font-medium text-gray-700">Alamat </label>
-                <textarea id="address_supplier" wire:model.defer="address_supplier"
-                    placeholder="Contoh : Jl. Raya Bogor" class="mt-1 form-control"></textarea>
+                <textarea id="address_supplier" wire:model.defer="address_supplier" placeholder="Contoh : Jl. Raya Bogor"
+                    class="mt-1 form-control"></textarea>
             </div>
         </div>
 

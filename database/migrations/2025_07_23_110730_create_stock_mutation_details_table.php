@@ -11,16 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('promotion_details', function (Blueprint $table) {
+        Schema::create('stock_mutation_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('promotion_id');
+            $table->foreignUuid('stock_mutation_id');
             $table->foreignUuid('product_id');
-            $table->string('name')->nullable();
-            $table->string('description')->nullable();
-            $table->decimal('hpp_average_real', 15, 2)->default(0);
-            $table->decimal('hpp_average', 15, 2)->default(0);
-            $table->decimal('selling_price_real', 15, 2)->default(0);
-            $table->decimal('selling_price', 15, 2)->default(0);
+            $table->foreignUuid('product_branch_id');
+            $table->string('product_name');
+            $table->decimal('quantity_system', 15, 2)->default(0);
+            $table->decimal('quantity', 15, 2)->default(0);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
@@ -33,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('promotion_details');
+        Schema::dropIfExists('stock_mutation_details');
     }
 };

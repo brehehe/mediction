@@ -1099,7 +1099,7 @@ class AdminPurchaseMailOrderCreateIndex extends Component
     {
         $this->validate([
             'name_supplier' => 'required',
-            'email_supplier' => 'required|email|unique:suppliers,email,NULL,id,company_id,' . Auth::user()->company_id,
+            'email_supplier' => 'nullable|email|unique:suppliers,email,NULL,id,company_id,' . Auth::user()->company_id,
             'phone_supplier' => 'required',
         ]);
 

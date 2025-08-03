@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignUuid('transaction_recipe_id')->nullable();
             $table->foreignUuid('product_import_stock_id')->nullable();
             $table->foreignUuid('dead_stock_id')->nullable();
+            $table->foreignUuid('stock_mutation_detail_id')->nullable();
             $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('branch_id');
             $table->string('code');

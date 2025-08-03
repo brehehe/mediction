@@ -5,12 +5,11 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
-                <h2 class="text-xl font-semibold text-gray-800">Modal Invoice</h2>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Import Stok Barang</h2>
             </div>
             <button wire:click="closeModal('modal')"
                 class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
@@ -19,9 +18,8 @@
         </div>
 
         <!-- Body -->
-        <div class="px-6 py-4 text-gray-600" x-data="{ isUploading: false, progress: 0 }"
-            x-on:livewire-upload-start="isUploading = true" x-on:livewire-upload-finish="isUploading = false"
-            x-on:livewire-upload-error="isUploading = false"
+        <div class="px-6 py-4 text-gray-600" x-data="{ isUploading: false, progress: 0 }" x-on:livewire-upload-start="isUploading = true"
+            x-on:livewire-upload-finish="isUploading = false" x-on:livewire-upload-error="isUploading = false"
             x-on:livewire-upload-progress="progress = $event.detail.progress">
 
             <div class="mb-4">
@@ -36,7 +34,7 @@
                 <div class="h-full bg-blue-500 transition-all duration-300" :style="'width: ' + progress + '%'"></div>
             </div>
             @error('import')
-            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
             @enderror
         </div>
 

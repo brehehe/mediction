@@ -38,22 +38,12 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email <span
-                            class="text-red-600">*</span></label>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input autocomplete="false" id="email" type="email" wire:model.defer="email"
                         placeholder="Contoh : johndoe@gmail.com" class="mt-1 form-control">
-                    @error('email')
+                    {{-- @error('email')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="username" class="block text-sm font-medium text-gray-700">Username <span
-                            class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="username" type="text" wire:model.defer="username"
-                        placeholder="Contoh : johndoe" class="mt-1 form-control">
-                    @error('username')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                    @enderror --}}
                 </div>
                 <div class="mb-4">
                     <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon <span
@@ -79,8 +69,20 @@
                             <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                         </button>
                     </div>
-
                     @error('password')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
+                            class="text-red-600">*</span></label>
+                    <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
+                        <option value="">Pilih Perusahaan</option>
+                        @foreach ($companies as $getCompany)
+                            <option value="{{ $getCompany['id'] }}">{{ $getCompany['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -275,7 +277,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="price_doctor" class="block text-sm font-medium text-gray-700">Harga Dokter <span
+                    <label for="price_doctor" class="block text-sm font-medium text-gray-700">Biaya Konsultasi <span
                             class="text-red-600">*</span></label>
                     <input wire:model='price_doctor' onkeyup="convertToRupiah(this)" type="text"
                         id="price_doctor" class="mt-1 form-control" placeholder="Contoh : 100000">

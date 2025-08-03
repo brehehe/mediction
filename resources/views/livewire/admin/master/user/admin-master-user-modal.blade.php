@@ -31,17 +31,12 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="username" class="block text-sm font-medium text-gray-700">Username <span
-                            class="text-red-600">*</span></label>
-                    <input id="username" type="name" wire:model.defer="username" placeholder="Contoh : Admin"
-                        class="mt-1 form-control">
-                    @error('username')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
+                    <input id="identity_card" type="identity_card" wire:model.defer="identity_card"
+                        placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email <span
-                            class="text-red-600">*</span></label>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com"
                         class="mt-1 form-control">
                     @error('email')
@@ -57,7 +52,28 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 md:col-span-2">
+                <div class="md:col-span-2 mb-4">
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
+                            <span class="text-red-600">*</span>
+                        @else
+                        @endif
+                    </label>
+                    <div x-data="{ show: false }" class="relative">
+                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password"
+                            placeholder="Contoh : 12345678"
+                            class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 pr-10">
+
+                        <button type="button" @click="show = !show"
+                            class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500" tabindex="-1">
+                            <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                    </div>
+
+                    @error('password')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
                     <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span
                             class="text-red-600">*</span></label>
                     <select id="role_id" wire:model.lazy="role_id" class="mt-1 form-control">
@@ -67,6 +83,19 @@
                         @endforeach
                     </select>
                     @error('role_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="company_id" class="block text-sm font-medium text-gray-700">Cabang <span
+                            class="text-red-600">*</span></label>
+                    <select id="company_id" wire:model.lazy="company_id" class="mt-1 form-control">
+                        <option value="">Pilih Cabang</option>
+                        @foreach ($companys as $key_company => $company)
+                            <option value="{{ $key_company }}">{{ $company }}</option>
+                        @endforeach
+                    </select>
+                    @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -81,8 +110,7 @@
                         class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div class="mb-4">
-                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span
-                            class="text-red-600">*</span></label>
+                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi </label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -104,8 +132,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota <span
-                            class="text-red-600">*</span></label>
+                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota </label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -127,8 +154,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan <span
-                            class="text-red-600">*</span></label>
+                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan </label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -150,8 +176,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan <span
-                            class="text-red-600">*</span></label>
+                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan </label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -193,27 +218,6 @@
                     <input autocomplete="false" id="rw_code" type="text" wire:model.defer="rw_code"
                         placeholder="Contoh : 001" class="mt-1 form-control">
                 </div>
-                <div class="md:col-span-2 mb-4">
-                    <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
-                            <span class="text-red-600">*</span>
-                        @else
-                        @endif
-                    </label>
-                    <div x-data="{ show: false }" class="relative">
-                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password"
-                            placeholder="Contoh : 12345678"
-                            class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 pr-10">
-
-                        <button type="button" @click="show = !show"
-                            class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500" tabindex="-1">
-                            <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-                        </button>
-                    </div>
-
-                    @error('password')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
                 <div class="{{ $profile || $profile_old ? null : 'md:col-span-2' }} mb-4">
                     <label class="block text-sm font-medium text-gray-700">Profile</label>
 
@@ -249,19 +253,13 @@
                         </div>
                     @endif
                 @endif
-                <div class="mb-4 md:col-span-2">
-                    <label for="license_number" class="block text-sm font-medium text-gray-700">Nomor SIA <span
-                            class="text-red-500">*</span></label>
+                <div class="mb-4">
+                    <label for="license_number" class="block text-sm font-medium text-gray-700">Nomor SIA</label>
                     <input id="license_number" type="license_number" wire:model.defer="license_number"
                         placeholder="Contoh : 12345678" class="mt-1 form-control">
                     @error('license_number')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK </label>
-                    <input id="identity_card" type="identity_card" wire:model.defer="identity_card"
-                        placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">Golongan Darah </label>
@@ -275,8 +273,7 @@
                     </select>
                 </div>
                 <div class="mb-4">
-                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender <span
-                            class="text-red-600">*</span></label>
+                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender</label>
                     <select id="administrative_gender" wire:model.defer="administrative_gender"
                         class="mt-1 form-control">
                         <option value="">Pilih Gender</option>
@@ -301,8 +298,7 @@
                     </select>
                 </div>
                 <div class="mb-4">
-                    <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir <span
-                            class="text-red-600">*</span></label>
+                    <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
                     <input id="birth_date" type="date" wire:model.defer="birth_date"
                         placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('birth_date')

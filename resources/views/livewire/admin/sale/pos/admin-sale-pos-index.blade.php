@@ -188,7 +188,6 @@
                                     @endswitch
                                 </td>
                             </tr>
-
                             @empty
                                 <tr wire:key="empty-transactions-row">
                                     <td colspan="7" class="py-8 px-4 text-center text-gray-500">
@@ -217,7 +216,7 @@
                     </div>
 
                     <div class="flex items-center space-x-2">
-                        {{ $transactions->links('vendor.livewire.pos') }}
+                        {{ $transactions->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
                     </div>
                 </div>
             </div>

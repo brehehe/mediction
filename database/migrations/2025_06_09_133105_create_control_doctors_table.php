@@ -15,10 +15,11 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id');
             $table->foreignUuid('location_id')->nullable();
-            $table->string('day');
+            $table->jsonb('days');
             $table->time('start_time');
             $table->time('end_time');
             $table->bigInteger('max_patients')->default(0);
+            $table->boolean('is_unlimited')->default(true);
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

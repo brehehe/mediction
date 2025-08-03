@@ -11,6 +11,7 @@ use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -63,7 +64,7 @@ class User extends Authenticatable
     {
         return Str::of($this->name)
             ->explode(' ')
-            ->map(fn (string $name) => Str::of($name)->substr(0, 1))
+            ->map(fn(string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
     }
 
@@ -74,29 +75,28 @@ class User extends Authenticatable
 
     public function patient()
     {
-        return $this->hasOne(Patient::class, 'user_id','id');
+        return $this->hasOne(Patient::class, 'user_id', 'id');
     }
 
     public function companies()
     {
         return $this->belongsToMany(Company::class, 'company_user_role')
-                    ->withPivot('role_id')
-                    ->withTimestamps();
+            ->withPivot('role_id')
+            ->withTimestamps();
     }
 
     public function rolesInCompany($companyId)
     {
         return DB::table('company_user_role')
-                ->where('user_id', $this->id)
-                ->where('company_id', $companyId)
-                ->pluck('role_id');
+            ->where('user_id', $this->id)
+            ->where('company_id', $companyId)
+            ->pluck('role_id');
     }
 
     public function hasCompanyRole($roles, $companyId): bool
     {
         // Biar fleksibel, bisa string atau array
         $roles = is_array($roles) ? $roles : [$roles];
-
         foreach ($roles as $role) {
             if (RoleHelper::hasCompanyRole($this, $role, $companyId)) {
                 return true;
@@ -124,12 +124,11 @@ class User extends Authenticatable
         });
     }
 
-    public function scopeCompanyWithoutRolePasienAndDokter($query, $companyId)
+    public function scopeCompanyWithoutRolePasienAndDokter($query, $companyIds)
     {
-        return $query->whereHas('companyRoles', function ($q) use ($companyId) {
-            $q->whereHas('role', function ($qr) {
-                $qr->whereNotIn('name', ['Pasien', 'Dokter']);
-            })->where('company_id', $companyId);
+        return $query->whereHas('companyRoles', function ($q) use ($companyIds) {
+            // Hanya filter company_id dulu
+            $q->whereIn('company_id', (array) $companyIds);
         });
     }
 
@@ -144,11 +143,22 @@ class User extends Authenticatable
         return $this->hasOne(UserDetail::class, 'user_id', 'id');
     }
 
+    protected static function booted()
+    {
+        parent::boot();
+
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+            // $modelCreate->user_type_id = $modelCreate->wuser_type_id ?? UserType::where('name', 'Umum')->first()->id; // Default to 'member' if not set
+        });
+    }
+
     public function hasRoleInCompany($companyId, $roleId = null)
     {
         $query = $this->companyRoles()
-                     ->where('company_id', $companyId)
-                     ->where('is_active', true);
+            ->where('company_id', $companyId)
+            ->where('is_active', true);
 
         if ($roleId) {
             $query->where('role_id', $roleId);
@@ -220,18 +230,18 @@ class User extends Authenticatable
     {
         // Check main email/phone first
         $user = static::where('email', $emailOrPhone)
-                     ->orWhere('phone', $emailOrPhone)
-                     ->orWhere('username', $emailOrPhone)
-                     ->first();
+            ->orWhere('phone', $emailOrPhone)
+            ->orWhere('username', $emailOrPhone)
+            ->first();
 
         if ($user) {
             return $user;
         }
 
         // Check alternative contacts
-        return static::whereJsonContains('alternative_contacts', function($contact) use ($emailOrPhone) {
+        return static::whereJsonContains('alternative_contacts', function ($contact) use ($emailOrPhone) {
             return ($contact['type'] === 'email' && $contact['value'] === $emailOrPhone) ||
-                   ($contact['type'] === 'phone' && $contact['value'] === $emailOrPhone);
+                ($contact['type'] === 'phone' && $contact['value'] === $emailOrPhone);
         })->first();
     }
 
@@ -245,12 +255,12 @@ class User extends Authenticatable
     {
         return $query->where(function ($q) use ($search) {
             $q->where('name', 'ilike', "%{$search}%")
-              ->orWhere('email', 'ilike', "%{$search}%")
-              ->orWhere('phone', 'ilike', "%{$search}%")
-              ->orWhereHas('userDetail', function ($qd) use ($search) {
-                  $qd->where('identity_card', 'ilike', "%{$search}%")
-                     ->orWhere('address', 'ilike', "%{$search}%");
-              });
+                ->orWhere('email', 'ilike', "%{$search}%")
+                ->orWhere('phone', 'ilike', "%{$search}%")
+                ->orWhereHas('userDetail', function ($qd) use ($search) {
+                    $qd->where('identity_card', 'ilike', "%{$search}%")
+                        ->orWhere('address', 'ilike', "%{$search}%");
+                });
         });
     }
 
@@ -264,7 +274,8 @@ class User extends Authenticatable
         return $this->hasMany(ControlDoctor::class, 'user_id');
     }
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }

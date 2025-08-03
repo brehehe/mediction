@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosagePeriodUnit;
 use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
+use App\Models\Transaction\Transaction;
 use Database\Seeders\Account\AccountSeeder;
 use Database\Seeders\Account\CategoryAccountSeeder;
 use Database\Seeders\Account\DetailCategoryAccountSeeder;
@@ -201,7 +202,7 @@ class DatabaseSeeder extends Seeder
             //Observation
             Observation_StatusSeeder::class,
             Observation_CategorySeeder::class,
-            // Observation_CodeSeeder::class,
+            Observation_CodeSeeder::class,
             Observation_ValueQuantitySeeder::class,
 
             // Company
@@ -214,6 +215,10 @@ class DatabaseSeeder extends Seeder
             UnitSeeder::class,
             TypeSeeder::class,
             IcdSeeder::class,
+
+            // Other
+            ProductSeeder::class,
+            TransactionSeeder::class,
         ]);
     }
 }

@@ -7,13 +7,14 @@ use App\Models\Location\Location;
 use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
+use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterDoctorControlIndex extends Component
 {
-    use WithPagination;
+    use WithPagination, CompanyTrait;
     protected $queryString = [
         'search' => ['except' => ''],
     ];
@@ -27,10 +28,11 @@ class AdminMasterDoctorControlIndex extends Component
     public $getDays = [];
     public $getTimes = [];
     public $users = [];
-    public $day;
+    public $days = [];
     public $start_time;
     public $end_time;
     public $max_patients = 0;
+    public $is_unlimited = false;
 
     public function mount()
     {
@@ -43,8 +45,10 @@ class AdminMasterDoctorControlIndex extends Component
             'Sabtu',
             'Minggu'
         ];
+
+        $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
         $this->locations = Location::select('id', 'name')
-            ->where('company_id', Auth::user()->company_id)
+            ->whereIn('company_id', $company_branches)
             ->get()
             ->toArray();
         $this->users = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
@@ -66,11 +70,12 @@ class AdminMasterDoctorControlIndex extends Component
         return $this->reset([
             'data_id',
             'user_id',
-            'day',
+            'days',
             'start_time',
             'end_time',
             'max_patients',
-            'location_id'
+            'location_id',
+            'is_unlimited',
         ]);
     }
 
@@ -91,13 +96,19 @@ class AdminMasterDoctorControlIndex extends Component
         $controlDoctor = ControlDoctor::findOrFail($id);
         $this->data_id = $controlDoctor->id;
         $this->user_id = $controlDoctor->user_id;
-        $this->day = $controlDoctor->day;
+        $this->days = json_decode($controlDoctor->days, true);
         $this->start_time = $controlDoctor->start_time;
         $this->end_time = $controlDoctor->end_time;
         $this->max_patients = $controlDoctor->max_patients;
         $this->location_id = $controlDoctor->location_id;
+        $this->is_unlimited = $controlDoctor->is_unlimited;
 
         return $this->openModal('modal');
+    }
+
+    public function updatedIsUnlimited($value)
+    {
+        $this->max_patients = 0; // Reset max_patients if unlimited is true
     }
 
     public function submit()
@@ -105,10 +116,10 @@ class AdminMasterDoctorControlIndex extends Component
         $this->validate([
             'user_id' => 'required',
             'location_id' => 'required',
-            'day' => 'required',
+            'days' => 'required',
             'start_time' => 'required',
             'end_time' => 'required',
-            'max_patients' => 'nullable|integer|min:0',
+            'max_patients' => $this->is_unlimited ? 'nullable' : 'required|integer|min:1',
         ]);
 
         ControlDoctor::updateOrCreate(
@@ -116,11 +127,12 @@ class AdminMasterDoctorControlIndex extends Component
             [
                 'location_id' => $this->location_id,
                 'user_id' => $this->user_id,
-                'day' => $this->day,
+                'days' => json_encode($this->days),
                 'start_time' => $this->start_time,
                 'end_time' => $this->end_time,
                 'max_patients' => $this->max_patients,
                 'company_id' => Auth::user()->company_id,
+                'is_unlimited' => $this->is_unlimited,
             ]
         );
 

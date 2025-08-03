@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignUuid('control_doctor_id')->nullable();
             $table->string('number_recipe')->nullable();
             $table->foreignUuid('patient_id')->nullable();
+            $table->foreignUuid('user_type_id')->nullable();
             $table->foreignUuid('patient_company_role_id')->nullable();
             $table->foreignUuid('payment_method_single_payment_id')->nullable();
             $table->decimal('single_payment_admin_fee', 15, 2)->default(0);
@@ -61,7 +62,7 @@ return new class extends Migration
             $table->string('cashier_name')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->foreignUuid('created_by')->nullable();
-            $table->enum('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation', 'pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed', 'canceled'])->default('draft');
+            $table->enum('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call', 'consultation', 'pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed', 'canceled'])->default('draft');
             $table->boolean('is_take_medicine')->default(false);
             $table->enum('consultation', ['yes', 'no'])->default('no');
             $table->enum('pharmacy', ['yes', 'no'])->default('no');

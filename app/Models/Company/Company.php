@@ -87,6 +87,10 @@ class Company extends Model
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
+    public function companies ()
+    {
+        return $this->hasMany(Company::class, 'company_id', 'id');
+    }
     /**
      * Get the user associated with the Company
      *
@@ -180,5 +184,32 @@ class Company extends Model
     public function medicationReqDispanse(): HasMany
     {
         return $this->hasMany(MedicationRequestDispenseRequest::class, 'company_id', 'id');
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', '%' . $search . '%')
+                ->orWhere('code', 'like', '%' . $search . '%')
+                ->orWhere('email', 'like', '%' . $search . '%')
+                ->orWhere('phone', 'like', '%' . $search . '%')
+                ->orWhere('website', 'like', '%' . $search . '%')
+                ->orWhere('pic_name', 'like', '%' . $search . '%')
+                ->orWhere('pic_email', 'like', '%' . $search . '%')
+                ->orWhere('pic_phone', 'like', '%' . $search . '%')
+                ->orWhere('pic_position', 'like', '%' . $search . '%')
+                ->orWhereHas('companyDetail', function ($q) use ($search) {
+                    $q->where('address', 'like', '%' . $search . '%')
+                        ->orWhere('city', 'like', '%' . $search . '%')
+                        ->orWhere('province', 'like', '%' . $search . '%')
+                        ->orWhere('postal_code', 'like', '%' . $search . '%');
+                });
+        });
+    }
+
+    public function getNameMainAttribute(): string
+    {
+        $is_main = $this->is_main ? ' (Utama)' : ' (Cabang)';
+        return $this->name . $is_main;
     }
 }

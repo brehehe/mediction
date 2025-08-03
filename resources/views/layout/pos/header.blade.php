@@ -18,7 +18,7 @@
             @endif
 
             <h1 class="font-bold text-xl text-[#1E3A8A]">
-                <i class="fas fa-pills mr-2"></i>Mediction
+                <i class="fas fa-pills mr-2"></i>Starkids Medical Center
             </h1>
         </div>
 

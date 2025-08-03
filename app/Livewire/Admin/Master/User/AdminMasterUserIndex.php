@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Master\User;
 
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
+use App\Models\Company\Company;
 use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
@@ -45,6 +46,7 @@ class AdminMasterUserIndex extends Component
     public $profile;
     public $profile_old;
     public $phone;
+    public $company_id;
 
     // User Detail
     public $address;
@@ -71,6 +73,7 @@ class AdminMasterUserIndex extends Component
     public $cities = [];
     public $districts = [];
     public $subDistricts = [];
+    public $companys = [];
 
     // Doctor
     public $sip_number;
@@ -108,6 +111,21 @@ class AdminMasterUserIndex extends Component
 
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
 
+        $company = Auth::user()->company;
+
+        $mainCompanyId = $company->is_main ? $company->id : $company->company_id;
+
+        $this->companys = Company::select('id', 'name', 'is_main')
+            ->where(function ($query) use ($mainCompanyId) {
+                $query->where('company_id', $mainCompanyId)
+                    ->orWhere('id', $mainCompanyId);
+            })
+            ->get()
+            ->mapWithKeys(function ($company) {
+                return [$company->id => $company->name_main];
+            })
+            ->toArray();
+
         $this->roles = RoleCompany::with([
             'role' => function ($query) {
                 $query->where('name', 'not like', '%Pasien%')
@@ -144,7 +162,7 @@ class AdminMasterUserIndex extends Component
 
     public function closeModal()
     {
-        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'role_name', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number']);
+        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'role_name', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number', 'company_id']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -208,6 +226,7 @@ class AdminMasterUserIndex extends Component
         $this->email = $user->email;
         $this->profile_old = $user->profile;
         $this->phone = $user->phone;
+        $this->company_id = $user->company_id;
 
         $this->role_id =
             $user
@@ -353,7 +372,7 @@ class AdminMasterUserIndex extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'username' => [
-                'required',
+                'nullable',
                 'string',
                 'min:4',
                 'regex:/^\S*$/u', // tidak boleh ada spasi
@@ -362,7 +381,7 @@ class AdminMasterUserIndex extends Component
                 },
             ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -379,18 +398,20 @@ class AdminMasterUserIndex extends Component
                     $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
                 },
             ],
+            // 'company_id' => 'required|exists:companies,id',
+            'role_id' => 'required|exists:role_companies,id',
             'address' => 'required|string|max:500',
             'identity_card' => 'nullable|string|max:20',
             'blood_group' => 'nullable|string|max:10',
-            'administrative_gender' => 'required',
-            'birth_date' => 'required|date',
-            'province_code' => 'required',
-            'city_code' => 'required',
-            'district_code' => 'required',
-            'sub_district_code' => 'required',
+            'administrative_gender' => 'nullable',
+            'birth_date' => 'nullable|date',
+            // 'province_code' => 'required',
+            // 'city_code' => 'required',
+            // 'district_code' => 'required',
+            // 'sub_district_code' => 'required',
             'deceased_date' => 'nullable|date',
             'marital_status' => 'nullable',
-            'license_number' => 'required|string|max:50',
+            // 'license_number' => 'required|string|max:50',
             'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
             'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
             'doctor_type' => $this->role_name == 'Dokter' ? 'required|in:general,specialist' : 'nullable',
@@ -633,9 +654,6 @@ class AdminMasterUserIndex extends Component
     protected function assignUserRole($user, $companyId)
     {
         $getRole = RoleCompany::find($this->role_id);
-        if (!$getRole) {
-            throw new \Exception('Role tidak ditemukan.');
-        }
 
         $role = $getRole->role->name;
         RoleHelper::assignRoleToUserInCompany($user, $role, $companyId, null, $this->is_head, $this->is_active);
@@ -745,9 +763,19 @@ class AdminMasterUserIndex extends Component
 
     public function render()
     {
-        $user = User::companyWithoutRolePasienAndDokter(Auth::user()->company_id)
+        $company = Auth::user()->company;
+
+        $companyIds = $company->is_main
+            ? Company::where('company_id', $company->id)
+            ->orWhere('id', $company->id)
+            ->pluck('id')
+            ->toArray() // <--- tambahkan ini
+            : [$company->id]; // hanya cabang
+
+        $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir'])
             ->search($this->search)
             ->where('type_user', 'employee')
+            ->with('company:id,name,is_main')
             ->orderBy('name', 'asc');
 
         return view('livewire.admin.master.user.admin-master-user-index', [

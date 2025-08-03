@@ -218,7 +218,7 @@ class AdminMasterSettingIndex extends Component
     {
         if ($this->currentTab === 'perusahaan') {
             $this->validate([
-                'code' => 'required',
+                'code' => $this->company_id ? 'nullable' : 'required|min:3|max:6|unique:companies,code',
                 'name' => 'required',
                 'email_company' => 'required',
                 'phone' => 'required',
@@ -239,60 +239,71 @@ class AdminMasterSettingIndex extends Component
                 'client_secret' => 'required',
             ]);
 
-            if ($this->logo) {
-                $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
-                $logoPath = $this->logo->storeAs('public/company', $randomName);
-                $this->logo = $logoPath; // untuk simpan di database
-            } else {
-                $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
+            try {
+                DB::beginTransaction();
+
+                if ($this->logo) {
+                    $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
+                    $logoPath = $this->logo->storeAs('public/company', $randomName);
+                    $this->logo = $logoPath; // untuk simpan di database
+                } else {
+                    $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
+                }
+
+                $getCompany = Company::where('id', $this->company_id)->first();
+
+                $company = Company::updateOrCreate([
+                    'id' => $this->company_id,
+                    'company_id' => $getCompany ? $getCompany->id : Auth::user()->company_id,
+                ], [
+                    'code' => $this->code,
+                    'name' => $this->name,
+                    'email' => $this->email_company,
+                    'phone' => $this->phone,
+                    'website' => $this->website,
+                    'logo' => $this->logo,
+                    'tax_id' => $this->tax_id,
+                    'industry' => $this->industry,
+                    'description' => $this->description,
+                    'country' => $this->country,
+                    'pic_name' => $this->pic_name,
+                    'pic_position' => $this->pic_position,
+                    'pic_phone' => $this->pic_phone,
+                    'pic_email' => $this->pic_email,
+                ]);
+
+                CompanyDetail::updateOrCreate([
+                    'company_id' => $company->id,
+                ], [
+                    'province_code' => $this->province,
+                    'city_code' => $this->city,
+                    'district_code' => $this->district,
+                    'sub_district_code' => $this->sub_district,
+                    'postal_code' => $this->postal_code,
+                    'address' => $this->address,
+                    'country' => $this->country,
+                ]);
+
+                OneHealthy::updateOrCreate([
+                    'company_id' => $company->id,
+                ], [
+                    'organization_id' => Crypt::encryptString($this->organization_id),
+                    'client_id' => Crypt::encryptString($this->client_id),
+                    'client_secret' => Crypt::encryptString($this->client_secret),
+                ]);
+
+                DB::commit();
+
+                app(apiservice::class)->syncCompany($company);
+
+                $this->reset(['logo']);
+
+                $this->logo_old = $company->logo;
+            } catch (\Exception $e) {
+                DB::rollBack();
+                \Log::error('Error saving company details: ' . $e->getMessage());
+                return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
             }
-
-            $company = Company::updateOrCreate([
-                'id' => $this->company_id,
-            ], [
-                'code' => $this->code,
-                'name' => $this->name,
-                'email' => $this->email_company,
-                'phone' => $this->phone,
-                'website' => $this->website,
-                'logo' => $this->logo,
-                'tax_id' => $this->tax_id,
-                'industry' => $this->industry,
-                'description' => $this->description,
-                'country' => $this->country,
-                'pic_name' => $this->pic_name,
-                'pic_position' => $this->pic_position,
-                'pic_phone' => $this->pic_phone,
-                'pic_email' => $this->pic_email,
-            ]);
-
-            CompanyDetail::updateOrCreate([
-                'company_id' => $company->id,
-            ], [
-                'province_code' => $this->province,
-                'city_code' => $this->city,
-                'district_code' => $this->district,
-                'sub_district_code' => $this->sub_district,
-                'postal_code' => $this->postal_code,
-                'address' => $this->address,
-                'country' => $this->country,
-            ]);
-
-            OneHealthy::updateOrCreate([
-                'company_id' => $company->id,
-            ], [
-                'organization_id' => Crypt::encryptString($this->organization_id),
-                'client_id' => Crypt::encryptString($this->client_id),
-                'client_secret' => Crypt::encryptString($this->client_secret),
-            ]);
-
-            app(apiservice::class)->syncCompany($company);
-
-            $this->reset(['logo']);
-
-            $this->logo_old = $company->logo;
-
-            return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         }
     }
 

@@ -309,3 +309,34 @@ document.addEventListener('callPasienAlert', event => {
 
     playAudioAndSpeak();
 });
+
+window.fetchNotifications = function () {
+    fetch('/notifications')
+        .then(response => response.json())
+        .then(data => {
+            const notifList = document.getElementById('notif-list');
+            notifList.innerHTML = '';
+
+            data.notifications.forEach(notif => {
+                const li = document.createElement('li');
+                li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
+                li.innerHTML = `
+                    <div class="font-medium text-gray-800">${notif.name}</div>
+                    <div class="text-gray-500 text-xs">${notif.description}</div>
+                `;
+                notifList.appendChild(li);
+            });
+
+            // Update badge jumlah notifikasi
+            const badge = document.getElementById('notif-badge');
+            if (data.unread_count > 0) {
+                badge.textContent = data.unread_count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+        });
+};

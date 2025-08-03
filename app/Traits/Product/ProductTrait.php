@@ -60,6 +60,7 @@ trait ProductTrait
     public function getProductPaginates()
     {
         $products = Product::search($this->searchProduct)
+            ->where('is_non_stock', false)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
             ->with('company:id,name', 'productStock:id,product_id,quantity', 'productPrice:id,product_id,price,recipe')
             ->where('company_id', Auth::user()->company_id);

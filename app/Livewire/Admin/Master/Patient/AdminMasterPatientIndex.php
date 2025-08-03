@@ -15,6 +15,7 @@ use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -41,13 +42,14 @@ class AdminMasterPatientIndex extends Component
     public $perPage = 5;
     public $perPagePatient = 5;
 
-     // User
+    // User
     public $data_id;
     public $name;
     public $username;
     public $email;
     public $phone;
     public $user_id;
+    public $user_type_id;
     public $user_detail;
 
     // User Detail
@@ -73,6 +75,7 @@ class AdminMasterPatientIndex extends Component
     public $cities = [];
     public $districts = [];
     public $subDistricts = [];
+    public $user_types = [];
 
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -91,6 +94,8 @@ class AdminMasterPatientIndex extends Component
         });
 
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+
+        $this->user_types = UserType::select('id', 'name')->get()->pluck('name', 'id')->toArray();
 
         $this->provinces = $this->getProvinceTrait();
     }
@@ -146,6 +151,7 @@ class AdminMasterPatientIndex extends Component
             'user_detail',
             'rt_code',
             'rw_code',
+            'user_type_id',
             'postal_code',
         ]);
         $this->resetValidation();
@@ -158,13 +164,15 @@ class AdminMasterPatientIndex extends Component
         $this->resetPage('pagePatient');
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $this->provinces = $this->getProvinceTrait();
         $user = User::findOrFail($id);
         $this->data_id = $user->id;
         $this->name = $user->name;
         $this->user_id = $user->user_id;
         $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
+        $this->user_type_id = $user->user_type_id;
         // $this->username = $user->username;
         $this->email = $user->email;
         $this->phone = trim($user->phone);
@@ -217,7 +225,7 @@ class AdminMasterPatientIndex extends Component
             //     },
             // ],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
@@ -233,6 +241,7 @@ class AdminMasterPatientIndex extends Component
                     $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
                 },
             ],
+            'user_type_id' => 'required|exists:user_types,id',
             'address' => 'required|string|max:500',
             'postal_code' => 'required|string|max:20',
             'blood_group' => 'nullable|string|max:10',
@@ -269,6 +278,7 @@ class AdminMasterPatientIndex extends Component
             'marital_status.required' => 'Status pernikahan wajib dipilih',
             'rt_code' => 'RT wajib diisi',
             'rw_code' => 'RW wajib diisi',
+            'user_type_id.required' => 'Tipe user wajib dipilih',
         ];
     }
 
@@ -328,7 +338,6 @@ class AdminMasterPatientIndex extends Component
 
             // $this->emit('patientSaved');
             Log::info('Patient successfully saved', ['user_id' => $user->id]);
-
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
             $errorMessages = collect($e->errors())->flatten()->implode(' ');
@@ -339,7 +348,6 @@ class AdminMasterPatientIndex extends Component
                 'errors' => $e->errors(),
                 'data' => $this->getPatientData()
             ]);
-
         } catch (\Throwable $th) {
             DB::rollBack();
             AlertHelper::error('Gagal', 'Patient gagal disimpan: ' . $th->getMessage());
@@ -372,8 +380,8 @@ class AdminMasterPatientIndex extends Component
 
         // Cek duplikasi untuk patient dalam company yang sama
         $query = User::where($field, $value)
-                    ->where('type_user', 'patient')
-                    ->where('company_id', $companyId);
+            ->where('type_user', 'patient')
+            ->where('company_id', $companyId);
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -428,7 +436,6 @@ class AdminMasterPatientIndex extends Component
                 // Create new patient
                 return $this->createNewPatient($companyId);
             }
-
         } catch (\Exception $e) {
             Log::error('Error in handlePatientIdentityResolution', [
                 'error' => $e->getMessage(),
@@ -471,6 +478,7 @@ class AdminMasterPatientIndex extends Component
             'email' => $this->email,
             'phone' => $this->phone,
             'company_id' => $companyId,
+            'user_type_id' => $this->user_type_id,
             'type_user' => 'patient',
             'updated_at' => now()
         ]);
@@ -497,6 +505,7 @@ class AdminMasterPatientIndex extends Component
             'email' => $this->email,
             'password' => Hash::make('12345678'), // Default password
             'phone' => $this->phone,
+            'user_type_id' => $this->user_type_id,
             'company_id' => $companyId,
             'type_user' => 'patient',
             'profile' => null,
@@ -561,8 +570,8 @@ class AdminMasterPatientIndex extends Component
             }
 
             $roleCompany = RoleCompany::where('company_id', $companyId)
-                                   ->where('role_id', $role->uuid)
-                                   ->first();
+                ->where('role_id', $role->uuid)
+                ->first();
 
             if (!$roleCompany) {
                 throw new \Exception('Role Pasien tidak tersedia untuk company ini');
@@ -570,9 +579,9 @@ class AdminMasterPatientIndex extends Component
 
             // Check if role already assigned
             $existingRole = UserCompanyRole::where('user_id', $user->id)
-                                         ->where('company_id', $companyId)
-                                         ->where('role_id', $role->uuid)
-                                         ->first();
+                ->where('company_id', $companyId)
+                ->where('role_id', $role->uuid)
+                ->first();
 
             if (!$existingRole) {
                 RoleHelper::assignRoleToUserInCompany(
@@ -590,7 +599,6 @@ class AdminMasterPatientIndex extends Component
                     'company_id' => $companyId
                 ]);
             }
-
         } catch (\Exception $e) {
             Log::error('Error assigning patient role', [
                 'user_id' => $user->id,
@@ -615,7 +623,8 @@ class AdminMasterPatientIndex extends Component
         ];
     }
 
-    public function confirmDetail($user_id) {
+    public function confirmDetail($user_id)
+    {
         Session::put('patient_id', $user_id);
         return redirect()->route('user.consultation.patient.detail');
     }
@@ -646,8 +655,8 @@ class AdminMasterPatientIndex extends Component
         $conflicts = [];
 
         $query = User::where($field, $value)
-                    ->where('type_user', 'patient')
-                    ->where('company_id', $companyId);
+            ->where('type_user', 'patient')
+            ->where('company_id', $companyId);
 
         if ($excludeUserId) {
             $query->where('id', '!=', $excludeUserId);
@@ -671,27 +680,30 @@ class AdminMasterPatientIndex extends Component
 
     public function render()
     {
-        $patients = User::query()->search($this->search)->companyRole('Pasien',Auth::user()->company_id);
+        $patients = User::query()->search($this->search)->role('Pasien');
 
-        return view('livewire.admin.master.patient.admin-master-patient-index',[
+        return view('livewire.admin.master.patient.admin-master-patient-index', [
             'patients' => $patients->paginate($this->perPage),
-            'users' => User::query()->where('id','!=',$this->data_id)->search($this->searchUser)->companyRole('Pasien',Auth::user()->company_id)->paginate($this->perPagePatient, ['*'], 'pagePatient')
+            'users' => User::query()->where('id', '!=', $this->data_id)->search($this->searchUser)->role('Pasien')->paginate($this->perPagePatient, ['*'], 'pagePatient')
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 
-    public function openModalUser() {
+    public function openModalUser()
+    {
         $this->dispatch('close-modal', ['id' => 'modal']);
         $this->dispatch('open-modal', ['id' => 'modal-user']);
     }
 
-    public function closeModalUser() {
+    public function closeModalUser()
+    {
         $this->dispatch('close-modal', ['id' => 'modal-user']);
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function getUser($id) {
+    public function getUser($id)
+    {
         $user = User::findOrFail($id);
         $this->user_id = $user->id;
         $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';

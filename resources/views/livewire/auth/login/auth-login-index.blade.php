@@ -1,6 +1,6 @@
 @php
-use App\Models\Company\Company;
-$company = Company::where('code','Strkds')->first();
+    use App\Models\Company\Company;
+    $company = Company::where('code', 'Strkds')->first();
 @endphp
 <div class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-lg p-6 relative overflow-hidden">
@@ -8,7 +8,7 @@ $company = Company::where('code','Strkds')->first();
 
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
-            <img src="{{ $company ? ($company->logo ? asset('storage/'.$company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo.png') }}"
+            <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
                 alt="Logo Mediction" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
@@ -18,6 +18,23 @@ $company = Company::where('code','Strkds')->first();
         <!-- Form Login -->
         <form wire:submit.prevent="login" id="loginForm" class="space-y-4">
             @csrf
+
+            {{-- <div>
+                <div class="relative">
+                    <input autocomplete="off" type="text" name="code" wire:model='code'
+                        class="input-style w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
+                        placeholder="Username or Email">
+                    <div class="absolute inset-y-0 right-3 flex items-center text-gray-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                </div>
+                @error('code')
+                    <span class="text-sm text-red-500">{{ $message }}</span>
+                @enderror
+            </div> --}}
 
             <!-- Email -->
             <div>
@@ -33,7 +50,7 @@ $company = Company::where('code','Strkds')->first();
                     </div>
                 </div>
                 @error('username_or_email')
-                <span class="text-sm text-red-500">{{ $message }}</span>
+                    <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -46,8 +63,8 @@ $company = Company::where('code','Strkds')->first();
                     <button type="button" @click="showPassword = !showPassword"
                         class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none transition-colors duration-200">
                         <svg class="w-5 h-5 eye-icon-show"
-                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
+                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -58,7 +75,7 @@ $company = Company::where('code','Strkds')->first();
                     </button>
                 </div>
                 @error('password')
-                <span class="text-sm text-red-500">{{ $message }}</span>
+                    <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -74,18 +91,20 @@ $company = Company::where('code','Strkds')->first();
                     <div class="flex items-center px-3 py-2 border border-[#1E3A8A]/30 rounded-xl bg-white shadow-sm"
                         wire:ignore>
                         @foreach (str_split($captchaCode) as $char)
-                        @php
-                        $randomColor = '#' . str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) .
-                        str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) . str_pad(dechex(rand(0, 255)), 2, '0',
-                        STR_PAD_LEFT);
-                        @endphp
-                        <span class="font-bold tracking-wider select-none" style="color: {{ $randomColor }};"
-                            oncontextmenu="return false" onselectstart="return false">{{ $char }}</span>
+                            @php
+                                $randomColor =
+                                    '#' .
+                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) .
+                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) .
+                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT);
+                            @endphp
+                            <span class="font-bold tracking-wider select-none" style="color: {{ $randomColor }};"
+                                oncontextmenu="return false" onselectstart="return false">{{ $char }}</span>
                         @endforeach
                     </div>
                 </div>
                 @error('captchaInput')
-                <span class="text-sm text-red-500">{{ $message }}</span>
+                    <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -119,7 +138,7 @@ $company = Company::where('code','Strkds')->first();
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2024 Mediction. All rights reserved.</p>
+            <p>© 2025 Mediction. All rights reserved.</p>
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>

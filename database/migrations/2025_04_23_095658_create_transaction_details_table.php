@@ -14,7 +14,9 @@ return new class extends Migration
         Schema::create('transaction_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
+            $table->foreignUuid('transaction_detail_id')->nullable();
             $table->foreignUuid('transaction_recipe_id')->nullable();
+            $table->foreignUuid('branch_id')->nullable();
             $table->foreignUuid('user_id')->nullable();
             $table->enum('type', ['partial', 'gramasi', 'single'])->default('single');
             $table->decimal('dosage_doctor', 20, 2)->default(0);
@@ -22,15 +24,18 @@ return new class extends Migration
             $table->bigInteger('dosage_drug')->default(0);
             $table->string('name')->nullable();
             $table->foreignUuid('product_id')->nullable();
+            $table->foreignUuid('product_package_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->decimal('quantity_real', 20, 2)->default(0);
             $table->decimal('price', 20, 2)->default(0);
+            $table->decimal('price_discount', 20, 2)->default(0);
             $table->decimal('price_hpp', 20, 2)->default(0);
             $table->bigInteger('quantity')->default(0);
             $table->decimal('discount', 20, 2)->default(0);
             $table->decimal('sub_total_price', 20, 2)->default(0);
             $table->decimal('sub_total_price_hpp', 20, 2)->default(0);
             $table->boolean('is_narcotic')->default(false);
+            $table->boolean('is_free_item')->default(false);
             $table->foreignUuid('user_asign_narcotic_id')->nullable();
             $table->enum('type_transaction', ['medicine', 'action', 'recipe', 'other'])->default('medicine');
             $table->boolean('is_outside_pharmacy')->default(false);

@@ -22,13 +22,10 @@ use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
+use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Services\System\Organization\OrganizationService;
-<<<<<<< HEAD
-use Storage;
-=======
 use Illuminate\Support\Facades\Storage;
->>>>>>> main
 use Str;
 
 class CompanySeeder extends Seeder
@@ -146,6 +143,8 @@ class CompanySeeder extends Seeder
                 ],
                 'payment_methods' => [
                     'Tunai',
+                    'Kartu Debit',
+                    'Kartu Kredit'
                 ],
                 'poly' => [
                     [
@@ -165,21 +164,18 @@ class CompanySeeder extends Seeder
                         'status' => 'active',
                     ]
                 ],
+                'user_type' => ['Umum', 'Anggota', 'Karyawan']
             ],
         ];
 
         foreach ($company_datas as $key => $company_data) {
-<<<<<<< HEAD
-            $sourcePath = $company_data['logo'];
-=======
             // Ambil path file asli dari public
-            $sourcePath = public_path('asset/img/logo.png');
+            $sourcePath = public_path('asset/img/logo-starkids.png');
 
-            if (!file_exists($sourcePath)) {
-                dd("File logo tidak ditemukan di: $sourcePath");
-            }
+            // if (!file_exists($sourcePath)) {
+            //     dd("File logo tidak ditemukan di: $sourcePath");
+            // }
 
->>>>>>> main
             // Buat nama file baru supaya unik (opsional)
             $filename = 'logo_' . Str::random(10) . '.png';
 
@@ -209,12 +205,15 @@ class CompanySeeder extends Seeder
                 'service_id' => $company_data['service_id'],
                 'start_date' => now(),
                 'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
-<<<<<<< HEAD
-=======
-
->>>>>>> main
                 'logo'         => $destinationPath, // disimpan tanpa 'storage/' prefix
             ]);
+
+            foreach ($company_data['user_type'] as $user_type) {
+                UserType::create([
+                    'company_id' => $company->id,
+                    'name' => $user_type,
+                ]);
+            }
 
             $roles = Role::get();
 

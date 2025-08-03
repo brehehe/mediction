@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Schedule::command('run:defecta')->dailyAt('00:00')->withoutOverlapping();
+
+Schedule::command('app:dead-stock-command')->everyTwoHours()->withoutOverlapping();;
+Schedule::command('app:import-stock-command')->everyTwoHours()->withoutOverlapping();;
+Schedule::command('app:purchase-command')->everyTwoHours()->withoutOverlapping();;
+Schedule::command('app:sale-command')->everyTwoHours()->withoutOverlapping();;
+Schedule::command('app:stock-opname-command')->everyTwoHours()->withoutOverlapping();;

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Pharmacy\Consultation;
 
 use App\Helpers\AlertHelper;
 use App\Models\Transaction\Transaction;
+use App\Services\Promotion\PromotionQuantityService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,6 +21,8 @@ class AdminPharmacyConsultationIndex extends Component
 
     public function mount()
     {
+        app(PromotionQuantityService::class)->recalculateAllDiscounts();
+
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -45,7 +48,7 @@ class AdminPharmacyConsultationIndex extends Component
         $transaction = Transaction::find($id[0]);
         if ($transaction) {
             $transaction->update([
-                'status'=>'call_pharmacy',
+                'status' => 'call_pharmacy',
             ]);
             Session::put('transaction_id', $transaction->id);
             return redirect()->route('user.pharmacy.consultation.detail');
@@ -82,7 +85,7 @@ class AdminPharmacyConsultationIndex extends Component
         return view('livewire.admin.pharmacy.consultation.admin-pharmacy-consultation-index', [
             'transactions' => $transactions
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

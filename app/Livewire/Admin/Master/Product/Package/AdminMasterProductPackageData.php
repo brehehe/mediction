@@ -165,14 +165,13 @@ class AdminMasterProductPackageData extends Component
     {
         try {
             DB::beginTransaction();
-
             $product = Product::updateOrCreate(
                 ['id' => $this->data_id],
                 [
                     'name' => $this->name,
                     'description' => $this->description,
                     'product_type_id' => $this->product_type_id,
-                    'is_non_stock' => false,
+                    'is_non_stock' => true,
                     'is_stock_ingredient' => true,
                     'company_id' => auth()->user()->company_id,
                 ]
@@ -251,7 +250,7 @@ class AdminMasterProductPackageData extends Component
                     'name' => $this->name,
                     'description' => $this->description,
                     'product_type_id' => $this->product_type_id,
-                    'is_non_stock' => false,
+                    'is_non_stock' => true,
                     'is_stock_ingredient' => true,
                     'company_id' => auth()->user()->company_id,
                 ]

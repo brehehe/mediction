@@ -47,6 +47,7 @@
                 <thead>
                     <tr>
                         <th class="w-1 center">No</th>
+                        <th>Cabang</th>
                         <th>Nama</th>
                         <th>Role</th>
                         {{-- <th>Username</th> --}}
@@ -59,10 +60,27 @@
                     @forelse ($users as $index => $user)
                         <tr>
                             <td class="center">{{ $users->firstItem() + $index }}</td>
+                            <td>{{ $user->company->name ?? '-' }}</td>
                             <td>{{ $user->name ?? '-' }}</td>
                             <td>
-                                @if ($user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name)
-                                    {{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
+                                @php
+                                    $authCompanyId = Auth::user()->company_id;
+
+                                    // Ambil role berdasarkan company aktif (cabang atau pusat)
+                                    $companyRole = $user
+                                        ->companyRoles()
+                                        ->where('company_id', $authCompanyId)
+                                        ->with('role')
+                                        ->first();
+
+                                    // Jika tidak ketemu, ambil companyRole pertama yang ada (cabang/pusat lain)
+                                    if (!$companyRole) {
+                                        $companyRole = $user->companyRoles()->with('role')->first();
+                                    }
+                                @endphp
+
+                                @if ($companyRole && $companyRole->role)
+                                    {{ $companyRole->role->name }}
                                 @else
                                     Tidak Ada Role
                                 @endif
@@ -72,11 +90,6 @@
                             {{-- <td>{{ $user->phone ?? '-' }}</td> --}}
                             <td class="center">
                                 <div class="flex items-center">
-                                    <button
-                                        class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
-                                        wire:click="price('{{ $user->id }}')">
-                                        <i class="fa-solid fa-tags"></i>
-                                    </button>
                                     <button
                                         class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
                                         wire:click="edit('{{ $user->id }}')">

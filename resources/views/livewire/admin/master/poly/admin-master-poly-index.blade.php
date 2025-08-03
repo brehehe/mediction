@@ -50,6 +50,7 @@
                         <th class="w-1 center">No</th>
                         <th>Nama</th>
                         <th>Deskripsi</th>
+                        <th>Perusahaan</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -57,8 +58,9 @@
                     @forelse ($locations as $index => $location)
                         <tr>
                             <td class="center">{{ $locations->firstItem() + $index }}</td>
-                            <td>{{ $location->name }}</td>
-                            <td>{{ $location->description ?? '-' }}</td>
+                            <td>{{ $location?->name }}</td>
+                            <td>{{ $location?->description ?? '-' }}</td>
+                            <td>{{ $location?->company?->name ?? '-' }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

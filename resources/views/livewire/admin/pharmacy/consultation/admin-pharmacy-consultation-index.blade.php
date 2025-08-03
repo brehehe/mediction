@@ -50,9 +50,9 @@
                             <td>
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>
                                 <span class="text-xs text-gray-500">
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') }}
+                                    {{ $transaction->controlDoctor->start_time_now }}
                                     -
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                                    {{ $transaction->controlDoctor->end_time_now }}
                                 </span>
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
