@@ -20,7 +20,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -49,29 +50,27 @@
                             <td>
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>
                                 <span class="text-xs text-gray-500">
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->start_time)->format('H:i') }}
+                                    {{ $transaction->controlDoctor->start_time_now }}
                                     -
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $transaction->controlDoctor->end_time)->format('H:i') }}
+                                    {{ $transaction->controlDoctor->end_time_now }}
                                 </span>
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
                             <td>{{ $transaction->doctor->name ?? '-' }}</td>
                             <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
-    {{
-        $transaction->date
-            ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y')
-            : '-'
-    }}
-</td>
+                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
+                            </td>
 
                             <td>
                                 @if ($transaction->status == 'canceled')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                                         Dibatalkan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                         Selesai
                                     </span>
                                 @endif
@@ -79,11 +78,15 @@
                             <td class="center">
                                 <div class="flex items-center">
                                     @if ($transaction->status == 'canceled')
-                                          <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="confirmDetail('{{ $transaction->id }}')">
+                                        <button
+                                            class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                            wire:click="confirmDetail('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
                                     @else
-                                        <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="confirmDetail('{{ $transaction->id }}')">
+                                        <button
+                                            class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                            wire:click="confirmDetail('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
                                     @endif
@@ -104,7 +107,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $transactions->firstItem() }}</span> sampai <span class="font-medium">{{ $transactions->lastItem() }}</span> dari <span class="font-medium">{{ $transactions->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $transactions->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $transactions->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $transactions->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
