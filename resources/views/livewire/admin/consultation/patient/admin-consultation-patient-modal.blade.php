@@ -20,32 +20,39 @@
 
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
-            <div class="grid grid-cols-2 gap-4">
-                <div class="mb-4">
-                    <label for="name" class="block text-sm font-medium text-gray-700">Nama Pasien <span
-                            class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="name" type="text" wire:model.defer="name"
-                        placeholder="Contoh : Admin" class="mt-1 form-control">
-                    @error('name')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                {{-- <div class="mb-4">
-                    <label for="username" class="block text-sm font-medium text-gray-700">Username <span class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="username" type="text" wire:model.defer="username" placeholder="Contoh : Admin" class="mt-1 form-control">
-                    @error('username')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div> --}}
-                <div class="mb-4">
+            <div class="mb-4">
+                <label for="name" class="block text-sm font-medium text-gray-700">Nama Pasien <span
+                        class="text-red-600">*</span></label>
+                <input autocomplete="false" id="name" type="text" wire:model.defer="name"
+                    placeholder="Contoh : Admin" class="mt-1 form-control">
+                @error('name')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="mb-4 md:col-span-2">
                     <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK <span
                             class="text-red-600">*</span></label>
                     <input autocomplete="false" id="identity_card" type="text" wire:model.defer="identity_card"
-                        placeholder="Contoh : 12345678" class="mt-1 form-control">
+                        placeholder="Contoh : 1234567890123456" class="mt-1 form-control">
                     @error('identity_card')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                <div class="mb-4 justify-between">
+                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Nik Ibu
+                        <span class="text-red-600">*</span></label>
+                    <div class="flex items-center mt-2" wire:key="{{ rand() }}">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model="identity_card_mother" class="sr-only peer">
+                            <div
+                                class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email </label>
                     <input autocomplete="false" id="email" type="email" wire:model.defer="email"

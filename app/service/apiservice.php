@@ -33,7 +33,7 @@ class apiservice
         return $response->json();
     }
 
-    public function createUser($user)
+    public function createUser($user, $identity_card_mother = false)
     {
         // Langkah 1: Cek apakah sudah ada pasien berdasarkan company_id, nik, dan name
         $checkResponse = Http::withHeaders([
@@ -71,6 +71,7 @@ class apiservice
             "passport_number" => $user?->userDetail?->passport_number,
             "family_card_number" => $user?->userDetail?->family_card_number,
             "marital_status" => $user->userDetail->marital_status,
+            'identity_card_mother' => $identity_card_mother,
             "status" => 'active',
             "patient_detail" => [
                 "province" => [

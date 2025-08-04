@@ -6,6 +6,8 @@ use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Patient\Patient;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
@@ -51,6 +53,7 @@ class AdminMasterPatientIndex extends Component
     public $user_id;
     public $user_type_id;
     public $user_detail;
+    public $identity_card_mother = false; // Untuk NIK Ibu, default tidak terpilih
 
     // User Detail
     public $address;
@@ -153,6 +156,7 @@ class AdminMasterPatientIndex extends Component
             'rw_code',
             'user_type_id',
             'postal_code',
+            'identity_card_mother', // Reset NIK Ibu
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -177,6 +181,10 @@ class AdminMasterPatientIndex extends Component
         $this->email = $user->email;
         $this->phone = trim($user->phone);
 
+        $patient = Patient::where('user_id', $user->id)->first();
+        if ($patient) {
+            $this->identity_card_mother = $patient->identity_card_mother;
+        }
         if ($user->userDetail) {
 
             $this->address = $user->userDetail->address;
@@ -327,7 +335,13 @@ class AdminMasterPatientIndex extends Component
 
             // $auth = $this->accessToken($user->company);
             // dd($auth);
-            app(apiservice::class)->createUser($user);
+            $patient = Patient::where('user_id', $user->id)->first();
+
+            $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
+            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+                Log::info('Creating user via API service...');
+                app(apiservice::class)->createUser($user, $this->identity_card_mother);
+            }
 
             DB::commit();
 
