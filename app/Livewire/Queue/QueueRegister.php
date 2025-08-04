@@ -13,9 +13,9 @@ use Livewire\Component;
 
 class QueueRegister extends Component
 {
-    public $step = 1, $progress_bar = 20, $open_form = false;
+    public $step = 5, $progress_bar = 20, $open_form = false;
     public $company_items = [], $poli_items = [], $doctors = [], $time_slots = [];
-    public $company, $poli, $selected_doctor, $visit_date, $day, $selected_time;
+    public $company, $poli, $selected_doctor, $visit_date, $days, $selected_time;
 
     public function render()
     {
@@ -24,6 +24,7 @@ class QueueRegister extends Component
 
     public function mount()
     {
+        $this->progress_bar = 100 / $this->step;
         // dd(Request::root() == 'http://127.0.0.1:8000');
         if (Request::root() == 'http://127.0.0.1:8000') {
             $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
@@ -54,16 +55,16 @@ class QueueRegister extends Component
 
         if ($this->poli) {
             // $this->reset('selected_doctor', 'visit_date', 'day', 'time_slots');
-            $this->doctors =  User::where('type_user', 'employee')->orderBy('name', 'asc')->get();
+            $this->doctors =  User::role('Dokter')->where('type_user', 'employee')->orderBy('name', 'asc')->get();
         }
 
         if ($this->selected_doctor) {
-            $this->reset('time_slots');
-            $this->getControlDoctors();
+            $this->time_slots = [];
+            // $this->getControlDoctors();
         }
 
         if ($this->visit_date) {
-            $this->reset('time_slots');
+            $this->time_slots = [];
             $this->getControlDoctors();
         }
     }
@@ -82,6 +83,7 @@ class QueueRegister extends Component
 
     public function getControlDoctors()
     {
+        $this->time_slots = [];
         if ($this->poli && $this->selected_doctor && $this->visit_date) {
             $days = [
                 'Sunday'    => 'Minggu',
@@ -94,20 +96,34 @@ class QueueRegister extends Component
             ];
 
             $englishDay = date('l', strtotime($this->visit_date));
-            $this->day = $days[$englishDay];
+            $this->days = $days[$englishDay];
 
             $this->time_slots = ControlDoctor::where('location_id', $this->poli)
                 ->where('user_id', $this->selected_doctor)
                 ->where(function ($query) {
-                    // Check if days JSONB contains the current day
-                    $query->whereJsonContains('day', $this->day)
-                        ->orWhere('is_unlimited', true);
+                    // Check if days JSONB contains the current day OR is unlimited
+                    $query->where(function ($subQuery) {
+                        $subQuery->whereJsonContains('days', $this->days);
+                    })->orWhere('is_unlimited', true);
                 })
                 ->get()
                 ->filter(function ($item) {
-                    // Skip quota check for unlimited doctors
+                    // For unlimited doctors, still check if the day is valid (unless truly unlimited for all days)
                     if ($item->is_unlimited) {
-                        return true;
+                        // If unlimited but days is specified, still check days
+                        if ($item->days && is_array(json_decode($item->days, true))) {
+                            $validDays = json_decode($item->days, true);
+                            if (!in_array($this->days, $validDays)) {
+                                return false; // Day not in allowed days
+                            }
+                        }
+                        return true; // Unlimited and day is valid
+                    }
+
+                    // For regular doctors, check both days and quota
+                    $validDays = json_decode($item->days, true);
+                    if (!$validDays || !in_array($this->days, $validDays)) {
+                        return false; // Day not in allowed days
                     }
 
                     $count = Transaction::where('control_doctor_id', $item->id)
@@ -132,8 +148,8 @@ class QueueRegister extends Component
 
                     return [
                         'id' => $item->id,
-                        'days' => $item->day, // Return JSONB days
-                        'day' => $this->day, // Current selected day
+                        'days' => $item->days, // Return JSONB days (corrected from $item->day)
+                        'day' => $this->days, // Current selected day
                         'start_time' => $item->start_time->format('H:i'),
                         'end_time' => $item->end_time->format('H:i'),
                         'max_patients' => $maxPatients,
@@ -148,7 +164,7 @@ class QueueRegister extends Component
             $this->time_slots = [];
         }
 
-        // dd($this->time_slots);
+        // dd($this->time_slots, $this->poli, $this->selected_doctor, $this->visit_date);
     }
 
     public function formAddPatient()

@@ -24,20 +24,21 @@ class PatientService
                 'id'      => $request['id'] ?? null,
             ],
             [
-                'user_id' => $request['user_id'] ?? null,
-                'ihs_number'         => $request['ihs_number'] ?? null,
-                'blood_group'        => $request['blood_group'] ?? null,
-                'name'               => $request['name'] ?? null,
-                'birth_date'         => $request['birth_date'] ?? null,
-                'gender'             => $request['gender'] ?? null,
-                'deceased_date'      => $request['deceased_date'] ?? null,
-                'identity_card'      => isset($request['identity_card']) ? $this->encrypted($request['identity_card']) : null,
-                'passport_number'    => isset($request['passport_number']) ? $this->encrypted($request['passport_number']) : null,
-                'family_card_number' => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
-                'marital_status'     => $request['marital_status'] ?? 'U',
-                'status'             => $request['status'] ?? null,
-                'phone' => $request['phone'] ?? null,
-                'email' => $request['email'] ?? null,
+                'user_id'              => $request['user_id'] ?? null,
+                'ihs_number'           => $request['ihs_number'] ?? null,
+                'blood_group'          => $request['blood_group'] ?? null,
+                'name'                 => $request['name'] ?? null,
+                'birth_date'           => $request['birth_date'] ?? null,
+                'gender'               => $request['gender'] ?? null,
+                'deceased_date'        => $request['deceased_date'] ?? null,
+                'identity_card_mother' => $request['identity_card_mother'] ?? false,
+                'identity_card'        => isset($request['identity_card']) ? $this->encrypted($request['identity_card']) : null,
+                'passport_number'      => isset($request['passport_number']) ? $this->encrypted($request['passport_number']) : null,
+                'family_card_number'   => isset($request['family_card_number']) ? $this->encrypted($request['family_card_number']) : null,
+                'marital_status'       => $request['marital_status'] ?? 'U',
+                'status'               => $request['status'] ?? null,
+                'phone'                => $request['phone'] ?? null,
+                'email'                => $request['email'] ?? null,
             ]
         );
 
@@ -106,7 +107,9 @@ class PatientService
             if ($patient?->$key == null) continue;
             $OHPatient->OHPatientIdentifiers()->updateOrCreate(
                 [
-                    'system' => $identifier
+                    'system' => $key == 'identity_card' && $patient?->identity_card_mother
+                        ? 'https://fhir.kemkes.go.id/id/nik-ibu'
+                        : $identifier
                 ],
                 [
                     'value' => $patient?->$key
