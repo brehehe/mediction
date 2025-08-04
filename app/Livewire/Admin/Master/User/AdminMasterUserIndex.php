@@ -369,6 +369,15 @@ class AdminMasterUserIndex extends Component
     {
         $currentCompanyId = Auth::user()->company_id;
 
+        // Cleanup orphaned users before attempting to create new one
+        if (!$this->data_id) { // Only for new employees, not updates
+            $this->cleanupOrphanedUsers(
+                $this->email,
+                $this->phone,
+                $this->username
+            );
+        }
+
         $this->validate([
             'name' => 'required|string|max:255',
             'username' => [
@@ -418,6 +427,8 @@ class AdminMasterUserIndex extends Component
             'type' => $this->role_name == 'Dokter' ? 'required|in:in,out' : 'nullable',
         ]);
 
+        $createdUser = null; // Track user yang baru dibuat untuk cleanup jika diperlukan
+
         try {
             DB::beginTransaction();
 
@@ -430,6 +441,11 @@ class AdminMasterUserIndex extends Component
             }
 
             $user = $userResult['user'];
+
+            // Simpan referensi user baru untuk cleanup jika diperlukan
+            if (!$userResult['is_update']) {
+                $createdUser = $user;
+            }
 
             // Update user detail
             $this->updateUserDetail($user);
@@ -452,6 +468,12 @@ class AdminMasterUserIndex extends Component
             return;
         } catch (\Throwable $th) {
             DB::rollBack();
+
+            // Cleanup user yang baru dibuat jika ada error
+            if ($createdUser) {
+                $this->cleanupFailedUser($createdUser);
+            }
+
             AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
             Log::error('Error saving user: ' . $th->getMessage(), [
                 'user_id' => Auth::id(),
@@ -468,6 +490,86 @@ class AdminMasterUserIndex extends Component
     }
 
     /**
+     * Cleanup user yang gagal dibuat secara lengkap
+     * Menghapus record yang mungkin tersisa dari proses yang gagal
+     */
+    protected function cleanupFailedUser($user)
+    {
+        try {
+            Log::info('Cleaning up failed user creation', ['user_id' => $user->id]);
+
+            // Hapus relasi terkait terlebih dahulu
+            UserDetail::where('user_id', $user->id)->delete();
+            UserCompanyRole::where('user_id', $user->id)->delete();
+            Doctor::where('user_id', $user->id)->delete();
+            UserPrice::where('user_id', $user->id)->delete();
+
+            // Hapus user terakhir
+            $user->delete();
+
+            Log::info('Failed user cleaned up successfully', ['user_id' => $user->id]);
+        } catch (\Exception $e) {
+            Log::error('Error cleaning up failed user', [
+                'user_id' => $user->id,
+                'cleanup_error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Cleanup user orphaned berdasarkan field values (email, phone, username)
+     * Untuk membersihkan record yang mungkin tersisa dari proses yang gagal
+     */
+    private function cleanupOrphanedUsers($email = null, $phone = null, $username = null)
+    {
+        try {
+            $currentCompanyId = Auth::user()->company_id;
+            $cleanupCriteria = [];
+
+            // Kumpulkan kriteria untuk pencarian
+            if ($email) $cleanupCriteria['email'] = $email;
+            if ($phone) $cleanupCriteria['phone'] = $phone;
+            if ($username) $cleanupCriteria['username'] = $username;
+
+            if (empty($cleanupCriteria)) {
+                return;
+            }
+
+            foreach ($cleanupCriteria as $field => $value) {
+                // Cari user yang incomplete (tanpa detail atau role)
+                $orphanedUsers = User::where($field, $value)
+                    ->where('type_user', 'employee')
+                    ->where('company_id', $currentCompanyId)
+                    ->where(function ($query) {
+                        $query->whereDoesntHave('detail')
+                            ->orWhereDoesntHave('roles');
+                    })
+                    ->get();
+
+                foreach ($orphanedUsers as $user) {
+                    Log::warning('Cleaning up orphaned user', [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                        'phone' => $user->phone,
+                        'username' => $user->username,
+                        'name' => $user->name,
+                        'created_at' => $user->created_at
+                    ]);
+
+                    // Gunakan method cleanup yang sudah ada
+                    $this->cleanupFailedUser($user);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in cleanupOrphanedUsers', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            // Don't throw exception, just log it
+        }
+    }
+
+    /**
      * Validate unique dalam company context untuk employee
      */
     protected function validateUniqueInCompany($field, $value, $companyId, $fail)
@@ -477,7 +579,11 @@ class AdminMasterUserIndex extends Component
         }
 
         // Query untuk mencari konflik dalam company yang sama
-        $query = User::where($field, $value)->where('type_user', 'employee')->where('company_id', $companyId);
+        // Termasuk yang soft deleted untuk menghindari konflik
+        $query = User::where($field, $value)
+            ->where('type_user', 'employee')
+            ->where('company_id', $companyId)
+            ->withTrashed(); // Include soft deleted records
 
         // Exclude user yang sedang di-update
         if ($this->data_id) {
@@ -488,7 +594,23 @@ class AdminMasterUserIndex extends Component
 
         if ($existingUser) {
             $fieldLabel = $this->getFieldLabel($field);
-            $fail("{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).");
+
+            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
+            if ($existingUser->deleted_at) {
+                $errorMessage = "{$fieldLabel} '{$value}' sudah pernah digunakan oleh karyawan yang dihapus: {$existingUser->name}. Silakan gunakan {$fieldLabel} yang berbeda.";
+            } else {
+                $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
+            }
+
+            Log::warning("Employee validation failed", [
+                'field' => $field,
+                'value' => $value,
+                'existing_user_id' => $existingUser->id,
+                'existing_user_name' => $existingUser->name,
+                'is_soft_deleted' => !is_null($existingUser->deleted_at)
+            ]);
+
+            $fail($errorMessage);
         }
     }
 

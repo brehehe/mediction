@@ -60,24 +60,21 @@
             </div>
         </div>
     </div>
-    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+    {{-- @if (in_array($status, ['pharmacy', 'call_pharmacy']))
         <div class="md:col-span-2 mb-4">
             <button wire:click="changeProduct()"
                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
                     class="fa-solid fa-plus"></i> Tambahkan Obat</button>
         </div>
-    @endif
+    @endif --}}
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
         <div class="table-container">
             <table class="table">
                 <thead>
                     <tr class="border-b">
                         <th>Produk</th>
-                        <th>Opsi Dosis</th>
-                        <th>Dosis Dokter</th>
-                        <th>Total Gramasi</th>
-                        <th>Dosis Obat</th>
-                        <th class="center">Qty</th>
+                        <th>Quantity Request</th>
+                        <th class="center">Quantity</th>
                         <th class="right">Subtotal</th>
                         @if (in_array($status, ['pharmacy', 'call_pharmacy']))
                             <th class="py-2 w-8"></th>
@@ -89,7 +86,7 @@
                 <tbody>
                     @foreach ($actions as $key_action => $action)
                         <tr class="border-b">
-                            <td class="py-2" colspan="5">
+                            <td class="py-2" colspan="2">
                                 <p class="font-medium">{{ $action['product_name'] }}</p>
                                 <p class="text-xs text-gray-500">@Rp{{ number_format($action['price'], 0, ',', '.') }}
                                 </p>
@@ -103,7 +100,7 @@
                     @endforeach
                     @foreach ($recipes as $key_recipe => $recipe)
                         <tr class="border-t-4">
-                            <td colspan="8" class="py-3 px-2">
+                            <td colspan="4" class="py-3 px-2">
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-blue-600"
                                         style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
@@ -224,7 +221,7 @@
                         @if (!empty($recipe['details']))
                             @foreach ($recipe['details'] as $index_detail => $item)
                                 <tr class="border-b">
-                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 5 }}"
+                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 2 }}"
                                         style="width: 20%;">
                                         <p class="font-medium">
                                             {{ $item['product_name'] }}
@@ -239,36 +236,8 @@
                                     </td>
                                     @if (!$recipe['is_single'])
                                         <td class="py-2">
-                                            <div class="flex items-center gap-2">
-                                                <select
-                                                    wire:model.lazy='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.type'
-                                                    {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                                    class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                    style="width: 100%;">
-                                                    <option value="single">Opsi Dosis</option>
-                                                    <option value="partial">Partial</option>
-                                                    <option value="gramasi">Gramasi</option>
-                                                </select>
-                                            </div>
-                                        </td>
-                                        <td class="py-2">
                                             <input
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_doctor"
-                                                type="text" placeholder="Dosis Dokter"
-                                                {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                                class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                style="width: 100%;">
-                                        </td>
-                                        <td class="py-2">
-                                            <input type="text" disabled
-                                                wire:model='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.doctor_dosage_gram'
-                                                placeholder="Jasa 1"
-                                                class="text-sm border rounded px-2 py-1  bg-gray-100 cursor-not-allowed"
-                                                style="width: 100%;" />
-                                        </td>
-                                        <td class="py-2">
-                                            <input
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_drug"
+                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.quantity_real"
                                                 type="text" placeholder="Dosis Obat"
                                                 {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
                                                 class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
@@ -290,7 +259,7 @@
                     @foreach ($medicines as $key_medicine => $medicine)
                         <tr
                             class="border-b {{ isset($medicine['is_free_item']) && $medicine['is_free_item'] ? 'bg-green-50' : '' }}">
-                            <td class="py-2" colspan="5">
+                            <td class="py-2" colspan="2">
                                 <div class="flex items-start justify-between">
                                     <div class="flex-1">
                                         {{-- Add indentation for child items --}}
@@ -382,7 +351,7 @@
                 </tbody>
                 <tbody>
                     <tr>
-                        <th colspan="6" class="right font-bold">
+                        <th colspan="3" class="right font-bold">
                             Total Produk
                         </th>
                         <th class="font-bold right">
@@ -390,7 +359,7 @@
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="6" class="right font-bold">
+                        <th colspan="3" class="right font-bold">
                             Embalage
                         </th>
                         <th class="font-bold right">
@@ -398,7 +367,7 @@
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="6" class="right font-bold">
+                        <th colspan="3" class="right font-bold">
                             Diskon
                         </th>
                         <th class="font-bold right">
@@ -406,7 +375,7 @@
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="6" class="right font-bold">
+                        <th colspan="3" class="right font-bold">
                             Pembulatan
                         </th>
                         <th class="font-bold right">
@@ -414,7 +383,7 @@
                         </th>
                     </tr>
                     <tr>
-                        <th colspan="6" class="right font-bold">
+                        <th colspan="3" class="right font-bold">
                             Total Pembayaran
                         </th>
                         <th class="font-bold right">
