@@ -308,8 +308,6 @@ class TestingController extends BaseController
                 'line'    => $th->getLine(),
             ];
             Log::error('Ada Kesalahaan connetion postPutPatient', $error);
-
-            //logic menyimpan connection api yang gagal
             return $this->sendError('Ada Kesalahaan connetion postPutPatient', $error, 500);
         } catch (Exception | Throwable $th) {
             DB::rollBack();

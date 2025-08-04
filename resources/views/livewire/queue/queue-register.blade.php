@@ -139,8 +139,7 @@
                                 @endforeach
                             </div>
                             <button type="button" id="next-step1" wire:click="nextStep()"
-                                class="mt-8 w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
-                                {{ $company == null ? 'disabled' : '' }}>
+                                class="mt-8 w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                 <span class="flex items-center justify-center">
                                     Lanjutkan
                                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor"
@@ -200,8 +199,7 @@
                                     </span>
                                 </button>
                                 <button type="button" id="next-step2" wire:click="nextStep()"
-                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
-                                    {{ $poli == null ? 'disabled' : '' }}>
+                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                     <span class="flex items-center justify-center">
                                         Lanjutkan
                                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor"
@@ -275,8 +273,7 @@
                                     </span>
                                 </button>
                                 <button type="button" id="next-step2" wire:click="nextStep()"
-                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
-                                    {{ $selected_doctor == null ? 'disabled' : '' }}>
+                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                     <span class="flex items-center justify-center">
                                         Lanjutkan
                                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor"
@@ -393,8 +390,7 @@
                                     </span>
                                 </button>
                                 <button type="button" id="next-step3" wire:click="nextStep()"
-                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
-                                    {{ $selected_time == null ? 'disabled' : '' }}>
+                                    class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                     <span class="flex items-center justify-center">
                                         Lanjutkan
                                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor"
@@ -505,8 +501,7 @@
                                         </div>
                                     </div>
 
-                                    <div
-                                        class="bg-gradient-to-r from-purple-50 to-pink-50/20/20 rounded-xl p-6 space-y-6">
+                                    <div class="bg-gradient-to-r from-purple-50 to-pink-50/20/20 rounded-xl p-6 space-y-6">
                                         <div>
                                             <label for="patient_name"
                                                 class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -517,7 +512,7 @@
                                                         d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z">
                                                     </path>
                                                 </svg>
-                                                Nama Lengkap
+                                                Nama Lengkap <span class="text-red-500">*</span>
                                             </label>
                                             <input type="text" id="patient_name" name="patient_name"
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
@@ -525,8 +520,41 @@
                                         </div>
 
                                         <div>
-                                            <label for="phone_number"
+                                            <label for="email"
                                                 class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                {{-- <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                    stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                                                    </path>
+                                                </svg> --}}
+                                                <i class="ti ti-id mr-2 text-purple-600 text-xl"></i>
+                                                NIK
+                                            </label>
+                                            <input type="number" id="email" name="email"
+                                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                placeholder="xxxxxxxxxxxxxxxx">
+                                            <label for="toggle" class="inline-flex items-center cursor-pointer mt-2">
+                                            <!-- Label -->
+                                                {{-- <span class="mr-3 text-sm font-medium text-gray-900">Aktif?</span> --}}
+
+                                                <!-- Toggle -->
+                                                <div class="relative">
+                                                    <input type="checkbox" id="toggle" name="is_active" value="true" class="sr-only peer">
+                                                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 transition"></div>
+                                                    <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition peer-checked:translate-x-full peer-checked:left-0.5"></div>
+                                                </div>
+                                                <span class="ml-3 text-sm font-medium text-gray-900">NIK Ibu ?</span>
+                                            </label>
+
+                                            <!-- Optional hidden input to capture `false` when not checked -->
+                                            <input type="hidden" name="is_active" value="false">
+
+                                        </div>
+
+                                        <div>
+                                            <label for="phone_number" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                 <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
                                                     stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -540,11 +568,65 @@
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                 placeholder="08xxxxxxxxxx">
                                         </div>
+                                        <div>
+                                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <i class="ti ti-mail mr-2 text-purple-600 text-xl"></i>
+                                                Alamat Email
+                                            </label>
+                                            <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300" placeholder="user@gmail.com">
+                                        </div>
 
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
-                                                <label for="gender"
-                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <label for="province" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
+                                                    Provinsi
+                                                </label>
+                                                <select id="province" name="province" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih Provinsi</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="city" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
+                                                    Kelurahan
+                                                </label>
+                                                <select id="city" name="city" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih Kota/kabupaten</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label for="district" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
+                                                    Kecamatan
+                                                </label>
+                                                <select id="district" name="district" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih Kecamatan</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="sub_district" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
+                                                    Kelurahan
+                                                </label>
+                                                <select id="sub_district" name="sub_district" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih Kelurahan</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                         <div>
+                                            <label for="address" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <i class="ti ti-mail mr-2 text-purple-600 text-xl"></i>
+                                                Alamat
+                                            </label>
+                                            {{-- <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300" placeholder="user@gmail.com"> --}}
+                                            <textarea name="address" id="" cols="30" rows="2" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"></textarea>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label for="gender" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
                                                         stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -578,7 +660,92 @@
                                                     placeholder="Masukkan umur" min="1" max="120">
                                             </div>
                                         </div>
-
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            <div>
+                                                <label for="post_code"
+                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                        </path>
+                                                    </svg>
+                                                    Kode Pos
+                                                </label>
+                                                <input type="number" id="post_code" name="post_code"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                    placeholder="Masukkan kode pos" min="1" max="120">
+                                            </div>
+                                            <div>
+                                                <label for="rt"
+                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                        </path>
+                                                    </svg>
+                                                    RT
+                                                </label>
+                                                <input type="number" id="rt" name="rt"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                    placeholder="Masukkan nomor RT" min="1" max="120">
+                                            </div>
+                                            <div>
+                                                <label for="rw"
+                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                        </path>
+                                                    </svg>
+                                                    RW
+                                                </label>
+                                                <input type="number" id="rw" name="rw"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                    placeholder="Masukkan nomor RW" min="1" max="120">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label for="blood_group" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z">
+                                                        </path>
+                                                    </svg>
+                                                    Golongan Darah
+                                                </label>
+                                                <select id="blood_group" name="blood_group"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih Jenis Kelamin</option>
+                                                    <option value="L">Laki-laki</option>
+                                                    <option value="P">Perempuan</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="age"
+                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                        </path>
+                                                    </svg>
+                                                    Umur
+                                                </label>
+                                                <input type="number" id="age" name="age"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                    placeholder="Masukkan umur" min="1" max="120">
+                                            </div>
+                                        </div>
                                         <div>
                                             <label for="complaint"
                                                 class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -596,7 +763,7 @@
                                                 placeholder="Jelaskan keluhan Anda dengan detail..."></textarea>
                                         </div>
 
-                                        <div class="text-center pt-4">
+                                        <div class="text-center pt-3">
                                             <button type="button" id="back-to-search" wire:click='formAddPatient()'
                                                 class="px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
                                                 <span class="flex items-center justify-center">

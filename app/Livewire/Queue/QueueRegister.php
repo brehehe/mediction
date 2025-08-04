@@ -13,7 +13,7 @@ use Livewire\Component;
 
 class QueueRegister extends Component
 {
-    public $step = 1, $progress_bar = 20, $open_form = false;
+    public $step = 5, $progress_bar = 20, $open_form = false;
     public $company_items = [], $poli_items = [], $doctors = [], $time_slots = [];
     public $company, $poli, $selected_doctor, $visit_date, $days, $selected_time;
 
@@ -24,6 +24,7 @@ class QueueRegister extends Component
 
     public function mount()
     {
+        $this->progress_bar = 100 / $this->step;
         // dd(Request::root() == 'http://127.0.0.1:8000');
         if (Request::root() == 'http://127.0.0.1:8000') {
             $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
