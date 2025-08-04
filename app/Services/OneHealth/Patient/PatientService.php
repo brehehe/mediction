@@ -125,6 +125,8 @@ class PatientService
             ]
         ];
 
+        dd($request);
+
         unset($request['contact']);
 
         // going to API

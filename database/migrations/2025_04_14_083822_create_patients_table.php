@@ -16,12 +16,11 @@ return new class extends Migration
             $table->foreignUuid('user_id')->nullable();
             $table->string('ihs_number')->nullable();
             $table->string('blood_group')->nullable();
-
             $table->string('name');
             $table->date('birth_date')->nullable()->comment('Berisi data tanggal lahir pasien.');
             $table->string('gender')->nullable()->comment('Jenis kelamin');
             $table->date('deceased_date')->nullable()->comment('Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak.');
-            $table->bool('identity_card_mother')->default(false)->comment('Nomor NIK Ibu');
+            $table->boolean('identity_card_mother')->default(false)->comment('Nomor NIK Ibu');
             $table->longText('identity_card')->nullable()->comment('Nomor NIK');
             $table->longText('passport_number')->nullable()->comment('Nomor Pasport');
             $table->longText('family_card_number')->nullable()->comment('Nomor Kartu keluarga');
