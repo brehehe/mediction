@@ -184,7 +184,7 @@ namespace App\Models\Api{
  * @property string $model_id Untuk menyimpan id model
  * @property string $service_class Untuk menyimpan class service
  * @property string $service_method Untuk menyimpan function service
- * @property string $response_body menyimpan data response
+ * @property string|null $response_body menyimpan data response
  * @property string $status status antrian api
  * @property int $loop jumlah perulangan model dengan service yang sama
  * @property string|null $execute_at waktu eksekusi data api
@@ -10649,6 +10649,8 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\User|null $nurse
+ * @property-read \App\Models\Transaction\Transaction|null $transaction
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse onlyTrashed()
@@ -11165,6 +11167,8 @@ namespace App\Models{
  * @property int $order
  * @property string|null $alternative_contacts Alternative emails/phones for different contexts
  * @property string $type_user Type of user: employee, or patient
+ * @property bool $is_head Apakah role ini adalah kepala dari perusahaan atau tidak
+ * @property bool $is_active Status aktif dari role ini
  * @property string|null $remember_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -11205,6 +11209,8 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmailVerifiedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsHead($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePassword($value)
@@ -11266,9 +11272,9 @@ namespace App\Models\User{
  * @property string $id
  * @property string $user_id
  * @property string|null $location_id
- * @property string $day
- * @property string $start_time
- * @property string $end_time
+ * @property string $days
+ * @property \Illuminate\Support\Carbon $start_time
+ * @property \Illuminate\Support\Carbon $end_time
  * @property int $max_patients
  * @property bool $is_unlimited
  * @property string|null $company_id
@@ -11277,6 +11283,8 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read mixed $end_time_get
+ * @property-read mixed $start_time_get
  * @property-read \App\Models\Location\Location|null $location
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor newModelQuery()
@@ -11286,7 +11294,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor search($search)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereDay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereEndTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereId($value)

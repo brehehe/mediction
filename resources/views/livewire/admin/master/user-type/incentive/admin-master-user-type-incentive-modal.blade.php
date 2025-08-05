@@ -24,9 +24,9 @@
                         class="text-red-600">*</span></label>
                 <select id="user_type_id" wire:model.defer="user_type_id" class="mt-1 form-control">
                     <option value="">Pilih Tipe Insentif</option>
-                    <?php foreach ($user_types as $keyUserType => $user_type): ?>
-                    <option value="{{ $keyUserType }}">{{ $user_type }}</option>
-                    <?php endforeach; ?>
+                    @foreach ($user_types as $keyUserType => $user_type)
+                        <option value="{{ $keyUserType }}">{{ $user_type }}</option>
+                    @endforeach
                 </select>
                 @error('user_type_id')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

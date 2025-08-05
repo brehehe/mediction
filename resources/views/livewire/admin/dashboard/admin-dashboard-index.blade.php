@@ -1,275 +1,450 @@
 @section('title', 'Dashboard')
+@push('styles')
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+@endpush
 <div>
-    <div class="mb-4">
-        <h1 class="text-2xl font-bold text-[#1E3A8A]">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
-        {{-- <p class="text-gray-600">Here's what's happening in your clinic today.</p> --}}
+    <!-- Header Section -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-[#1E3A8A] mb-2">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
+        <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
     </div>
 
-    {{-- <!-- Stats Overview -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <!-- Total Patients -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100">
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Revenue Today -->
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-600">Total Patients</p>
-                    <h3 class="text-2xl font-bold text-[#1E3A8A]">2,451</h3>
-                    <p class="text-xs text-green-600">+12.5% from last month</p>
+                    <p class="text-blue-100 text-sm font-medium">Revenue Today</p>
+                    <p class="text-2xl font-bold">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
+                    <p class="text-blue-100 text-xs mt-1">
+                        @if($revenueGrowth >= 0)
+                            <i class="fas fa-arrow-up"></i> +{{ number_format($revenueGrowth, 1) }}%
+                        @else
+                            <i class="fas fa-arrow-down"></i> {{ number_format($revenueGrowth, 1) }}%
+                        @endif
+                        vs yesterday
+                    </p>
                 </div>
-                <div class="bg-[#C3D4EC]/20 p-3 rounded-lg">
-                    <svg class="w-6 h-6 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
+                <div class="bg-blue-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-money-bill-wave text-2xl"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Today's Appointments -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100">
+        <!-- Total Transactions Today -->
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-600">Today's Appointments</p>
-                    <h3 class="text-2xl font-bold text-[#1E3A8A]">28</h3>
-                    <p class="text-xs text-blue-600">8 pending confirmations</p>
+                    <p class="text-green-100 text-sm font-medium">Transactions Today</p>
+                    <p class="text-2xl font-bold">{{ number_format($todayTransactions) }}</p>
+                    <p class="text-green-100 text-xs mt-1">
+                        @if($transactionGrowth >= 0)
+                            <i class="fas fa-arrow-up"></i> +{{ number_format($transactionGrowth, 1) }}%
+                        @else
+                            <i class="fas fa-arrow-down"></i> {{ number_format($transactionGrowth, 1) }}%
+                        @endif
+                        vs yesterday
+                    </p>
                 </div>
-                <div class="bg-[#C3D4EC]/20 p-3 rounded-lg">
-                    <svg class="w-6 h-6 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                <div class="bg-green-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Available Doctors -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100">
+        <!-- Average Transaction Value -->
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-600">Available Doctors</p>
-                    <h3 class="text-2xl font-bold text-[#1E3A8A]">12</h3>
-                    <p class="text-xs text-orange-600">3 on leave today</p>
+                    <p class="text-purple-100 text-sm font-medium">Avg Transaction</p>
+                    <p class="text-2xl font-bold">Rp {{ number_format($avgTransaction, 0, ',', '.') }}</p>
+                    <p class="text-purple-100 text-xs mt-1">
+                        @if($avgGrowth >= 0)
+                            <i class="fas fa-arrow-up"></i> +{{ number_format($avgGrowth, 1) }}%
+                        @else
+                            <i class="fas fa-arrow-down"></i> {{ number_format($avgGrowth, 1) }}%
+                        @endif
+                        vs yesterday
+                    </p>
                 </div>
-                <div class="bg-[#C3D4EC]/20 p-3 rounded-lg">
-                    <svg class="w-6 h-6 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                <div class="bg-purple-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-chart-line text-2xl"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Revenue -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100">
+        <!-- Total Customers -->
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-600">Today's Revenue</p>
-                    <h3 class="text-2xl font-bold text-[#1E3A8A]">Rp 8.5M</h3>
-                    <p class="text-xs text-green-600">+5.25% from yesterday</p>
+                    <p class="text-orange-100 text-sm font-medium">Total Customers</p>
+                    <p class="text-2xl font-bold">{{ number_format($totalCustomers) }}</p>
+                    <p class="text-orange-100 text-xs mt-1">
+                        @if($customerGrowth >= 0)
+                            <i class="fas fa-arrow-up"></i> +{{ number_format($customerGrowth, 1) }}%
+                        @else
+                            <i class="fas fa-arrow-down"></i> {{ number_format($customerGrowth, 1) }}%
+                        @endif
+                        this month
+                    </p>
                 </div>
-                <div class="bg-[#C3D4EC]/20 p-3 rounded-lg">
-                    <svg class="w-6 h-6 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                <div class="bg-orange-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-users text-2xl"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Upcoming Appointments -->
-        <div class="lg:col-span-2 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100">
-            <div class="p-4 border-b border-gray-100">
-                <h2 class="text-lg font-semibold text-[#1E3A8A]">Upcoming Appointments</h2>
-            </div>
-            <div class="p-4">
-                <div class="space-y-4">
-                    <!-- Appointment 1 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-[#C3D4EC] rounded-full p-2">
-                                <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">John Doe</p>
-                                <p class="text-sm text-gray-500">General Checkup</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium text-[#1E3A8A]">09:30 AM</p>
-                            <p class="text-xs text-gray-500">Dr. Sarah Smith</p>
-                        </div>
-                    </div>
-
-                    <!-- Appointment 2 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-[#C3D4EC] rounded-full p-2">
-                                <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">Emma Wilson</p>
-                                <p class="text-sm text-gray-500">Follow-up Consultation</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium text-[#1E3A8A]">10:15 AM</p>
-                            <p class="text-xs text-gray-500">Dr. Michael Johnson</p>
-                        </div>
-                    </div>
-
-                    <!-- Appointment 3 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-[#C3D4EC] rounded-full p-2">
-                                <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">James Brown</p>
-                                <p class="text-sm text-gray-500">Dental Cleaning</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium text-[#1E3A8A]">11:00 AM</p>
-                            <p class="text-xs text-gray-500">Dr. Lisa Chen</p>
-                        </div>
-                    </div>
-
-                    <!-- Appointment 4 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-[#C3D4EC] rounded-full p-2">
-                                <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">Sophia Garcia</p>
-                                <p class="text-sm text-gray-500">Prenatal Checkup</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium text-[#1E3A8A]">01:30 PM</p>
-                            <p class="text-xs text-gray-500">Dr. Robert Lee</p>
-                        </div>
-                    </div>
-
-                    <!-- Appointment 5 -->
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-[#C3D4EC] rounded-full p-2">
-                                <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">William Taylor</p>
-                                <p class="text-sm text-gray-500">Physical Therapy</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-medium text-[#1E3A8A]">02:45 PM</p>
-                            <p class="text-xs text-gray-500">Dr. Amanda Kim</p>
-                        </div>
-                    </div>
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Revenue Chart -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full" onclick="updateRevenueChart('6months')">6M</button>
+                    <button class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full" onclick="updateRevenueChart('1year')">1Y</button>
                 </div>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="revenueChart"></canvas>
             </div>
         </div>
 
-        <!-- Quick Actions & Notifications -->
-        <div class="space-y-6">
-            <!-- Quick Actions -->
-            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4">
-                <h2 class="text-lg font-semibold text-[#1E3A8A] mb-4">Quick Actions</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <button class="p-3 bg-[#C3D4EC]/20 rounded-lg text-[#1E3A8A] hover:bg-[#C3D4EC]/40 transition-colors">
-                        <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span class="text-sm">New Patient</span>
-                    </button>
-                    <button class="p-3 bg-[#C3D4EC]/20 rounded-lg text-[#1E3A8A] hover:bg-[#C3D4EC]/40 transition-colors">
-                        <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <span class="text-sm">Schedule</span>
-                    </button>
-                    <button class="p-3 bg-[#C3D4EC]/20 rounded-lg text-[#1E3A8A] hover:bg-[#C3D4EC]/40 transition-colors">
-                        <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                        </svg>
-                        <span class="text-sm">Reports</span>
-                    </button>
-                    <button class="p-3 bg-[#C3D4EC]/20 rounded-lg text-[#1E3A8A] hover:bg-[#C3D4EC]/40 transition-colors">
-                        <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span class="text-sm">Settings</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Recent Notifications -->
-            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4">
-                <h2 class="text-lg font-semibold text-[#1E3A8A] mb-4">Recent Notifications</h2>
-                <div class="space-y-3">
-                    <!-- Notification 1 -->
-                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                        <div class="bg-blue-100 rounded-full p-2">
-                            <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">New appointment request</p>
-                            <p class="text-xs text-gray-500">2 minutes ago</p>
-                        </div>
-                    </div>
-
-                    <!-- Notification 2 -->
-                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                        <div class="bg-blue-100 rounded-full p-2">
-                            <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">Dr. Johnson updated patient record</p>
-                            <p class="text-xs text-gray-500">15 minutes ago</p>
-                        </div>
-                    </div>
-
-                    <!-- Notification 3 -->
-                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                        <div class="bg-blue-100 rounded-full p-2">
-                            <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">Medication inventory alert</p>
-                            <p class="text-xs text-gray-500">45 minutes ago</p>
-                        </div>
-                    </div>
-
-                    <!-- Notification 4 -->
-                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                        <div class="bg-blue-100 rounded-full p-2">
-                            <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">System maintenance scheduled</p>
-                            <p class="text-xs text-gray-500">1 hour ago</p>
-                        </div>
-                    </div>
-                </div>
+        <!-- Transaction Types Chart -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Transaction Types</h3>
+            <div style="height: 300px;">
+                <canvas id="transactionTypesChart"></canvas>
             </div>
         </div>
-    </div> --}}
+    </div>
+
+    <!-- Additional Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Daily Transactions -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions (Last 7 Days)</h3>
+            <div style="height: 250px;">
+                <canvas id="dailyTransactionsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Selling Products</h3>
+            <div class="space-y-3">
+                @foreach($topProducts as $index => $product)
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
+                                {{ $index + 1 }}
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">{{ Str::limit($product->product_name, 20) }}</p>
+                                <p class="text-sm text-gray-500">{{ $product->total_quantity }} sold</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-800">Rp {{ number_format($product->total_revenue, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Payment Methods</h3>
+            <div style="height: 250px;">
+                <canvas id="paymentMethodsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Recent Transactions</h3>
+            {{-- <a href="{{ route('admin.sale.report.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a> --}}
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transaction</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach($recentTransactions as $transaction)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ $transaction->code }}</div>
+                                <div class="text-sm text-gray-500">{{ $transaction->code_consultation ?? '-' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ $transaction->patient_name ?? 'Guest' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                    @if($transaction->type == 'resep') bg-blue-100 text-blue-800
+                                    @elseif($transaction->type == 'konsultasi') bg-green-100 text-green-800
+                                    @else bg-gray-100 text-gray-800 @endif">
+                                    {{ ucfirst($transaction->type) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                    @if($transaction->status == 'completed') bg-green-100 text-green-800
+                                    @elseif($transaction->status == 'process') bg-yellow-100 text-yellow-800
+                                    @elseif($transaction->status == 'canceled') bg-red-100 text-red-800
+                                    @else bg-gray-100 text-gray-800 @endif">
+                                    {{ ucfirst(str_replace('_', ' ', $transaction->status)) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ $transaction->created_at->format('d M Y H:i') }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Additional Analytics Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Top Patients -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Top Patients</h3>
+                <i class="fas fa-users text-blue-500"></i>
+            </div>
+            <div class="space-y-3">
+                @forelse($topPatients as $patient)
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">{{ $patient->patient_name ?? 'Guest' }}</p>
+                                <p class="text-sm text-gray-500">{{ $patient->transaction_count }} transactions</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-900">Rp {{ number_format($patient->total_spent, 0, ',', '.') }}</p>
+                            <p class="text-xs text-gray-500">Total Spent</p>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-gray-500 text-center py-4">No patient data available</p>
+                @endforelse
+            </div>
+        </div>
+
+        <!-- Payment Methods Analysis -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Payment Methods</h3>
+                <i class="fas fa-credit-card text-green-500"></i>
+            </div>
+            <div class="space-y-4">
+                @forelse($paymentMethodsAmounts as $payment)
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-{{ $payment->payment_method_name == 'Cash' ? 'money-bill' : 'credit-card' }} text-green-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">{{ $payment->payment_method_name }}</p>
+                                <p class="text-sm text-gray-500">{{ $payment->transaction_count }} transactions</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-900">Rp {{ number_format($payment->total_amount, 0, ',', '.') }}</p>
+                            <div class="w-20 bg-gray-200 rounded-full h-2 mt-1">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: {{ ($payment->total_amount / $paymentMethodsAmounts->max('total_amount')) * 100 }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-gray-500 text-center py-4">No payment data available</p>
+                @endforelse
+            </div>
+
+            <!-- Additional Payment Stats -->
+            <div class="mt-6 pt-4 border-t border-gray-200">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-blue-600">Rp {{ number_format($avgTransactionValue, 0, ',', '.') }}</p>
+                        <p class="text-sm text-gray-500">Avg Transaction</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-green-600">{{ number_format($completionRate, 1) }}%</p>
+                        <p class="text-sm text-gray-500">Completion Rate</p>
+                    </div>
+                </div>
+                {{-- @if($mostUsedPaymentMethod)
+                    <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-star text-yellow-500"></i>
+                            Most used: <strong>{{ $mostUsedPaymentMethod }}</strong>
+                        </p>
+                    </div>
+                @endif --}}
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: {!! json_encode($monthlyLabels) !!},
+            datasets: [{
+                label: 'Revenue',
+                data: {!! json_encode($monthlyRevenue) !!},
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'Rp ' + value.toLocaleString('id-ID');
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Transaction Types Chart
+    const typesCtx = document.getElementById('transactionTypesChart').getContext('2d');
+    const transactionTypesChart = new Chart(typesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {!! json_encode($transactionTypesLabels) !!},
+            datasets: [{
+                data: {!! json_encode($transactionTypesData) !!},
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(239, 68, 68, 0.8)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Daily Transactions Chart
+    const dailyCtx = document.getElementById('dailyTransactionsChart').getContext('2d');
+    const dailyTransactionsChart = new Chart(dailyCtx, {
+        type: 'bar',
+        data: {
+            labels: {!! json_encode($dailyLabels) !!},
+            datasets: [{
+                label: 'Transactions',
+                data: {!! json_encode($dailyTransactions) !!},
+                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                borderColor: 'rgba(16, 185, 129, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Payment Methods Chart
+    const paymentCtx = document.getElementById('paymentMethodsChart').getContext('2d');
+    const paymentMethodsChart = new Chart(paymentCtx, {
+        type: 'pie',
+        data: {
+            labels: {!! json_encode($paymentMethodsLabels) !!},
+            datasets: [{
+                data: {!! json_encode($paymentMethodsData) !!},
+                backgroundColor: [
+                    'rgba(147, 51, 234, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(34, 197, 94, 0.8)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        fontSize: 12
+                    }
+                }
+            }
+        }
+    });
+
+    // Function to update revenue chart period
+    function updateRevenueChart(period) {
+        // This would typically make an AJAX call to get new data
+        // For now, we'll just update the button states
+        document.querySelectorAll('[onclick^="updateRevenueChart"]').forEach(btn => {
+            btn.className = 'px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full';
+        });
+        event.target.className = 'px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full';
+    }
+</script>
