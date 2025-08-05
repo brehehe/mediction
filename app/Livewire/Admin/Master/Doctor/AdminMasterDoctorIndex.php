@@ -325,6 +325,8 @@ class AdminMasterDoctorIndex extends Component
         $this->longitude = is_array($address) ? ($address['longitude'] ?? '0') : '0';
         $this->latitude = is_array($address) ? ($address['latitude'] ?? '0') : '0';
         $this->altitude = is_array($address) ? ($address['altitude'] ?? '0') : '0';
+
+        AlertHelper::success('Berhasil', 'ID Praktisi berhasil ditemukan.');
     }
 
     public function updatedProvinceCode()

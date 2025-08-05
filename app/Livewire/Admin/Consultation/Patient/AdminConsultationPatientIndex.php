@@ -60,6 +60,7 @@ class AdminConsultationPatientIndex extends Component
     public $phone;
     public $user_id;
     public $user_detail;
+    public $identity_card_mother = false;
 
     // User Detail
     public $address;
@@ -192,6 +193,7 @@ class AdminConsultationPatientIndex extends Component
             'rw_code',
             'user_type_id',
             'postal_code',
+            'identity_card_mother',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -307,6 +309,8 @@ class AdminConsultationPatientIndex extends Component
             $this->email = $user->email;
             $this->phone = trim($user->phone);
 
+            $patient = Patient::where('user_id', $user->id)->first();
+            $this->identity_card_mother = $patient ? $patient->identity_card_mother : false;
             if ($user->userDetail) {
 
                 $this->address = $user->userDetail->address;
@@ -483,7 +487,7 @@ class AdminConsultationPatientIndex extends Component
             $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
             if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
                 Log::info('Creating user via API service...');
-                app(apiservice::class)->createUser($user);
+                app(apiservice::class)->createUser($user, $this->identity_card_mother);
             }
 
             // Assign patient role
