@@ -36,7 +36,7 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 class QueueRegister extends Component
 {
     use RegionTrait;
-    public $step = 5, $progress_bar = 20, $open_form = true;
+    public $step = 1, $progress_bar = 20, $open_form = true;
     public $company_items = [], $poli_items = [], $doctors = [], $time_slots = [];
     public $company, $poli, $selected_doctor, $visit_date, $days, $selected_time;
 

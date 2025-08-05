@@ -13,6 +13,7 @@ use App\Models\Finance\FinanceRecipe;
 use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
 use App\Models\PaymentMethod\PaymentMethod;
+use App\Models\Product\ProductPrice;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
@@ -496,7 +497,12 @@ class SaleCommand extends Command
 
                 foreach ($transactionRecips as $recipe) {
                     $dppPPNRecipe = $this->getDppPPN($recipe->sub_total_price, true, 11);
+                    $productPrice = ProductPrice::where('product_id', $recipe->product_id)
+                        ->where('company_id', $company->id)
+                        ->first();
 
+                    $recipe->price_hpp = $recipe->price_hpp ?? $productPrice?->price_hpp ?? 0;
+                    $recipe->sub_total_price_hpp = $recipe->quantity * $recipe->price_hpp;
                     $financeRecipe = FinanceRecipe::create([
                         'finance_id' => $finance->id,
                         'transaction_recipe_id' => $recipe->id,
@@ -648,6 +654,13 @@ class SaleCommand extends Command
         foreach ($transactionDetails as $detail) {
             $this->info('Mendapatkan Detail : ' . $detail->id);
             $detail->sub_total_price = intval(Str::replace('.', '', number_format($detail->sub_total_price, 0, ',', '.')));
+
+            $productPrice = ProductPrice::where('product_id', $detail->product_id)
+                ->where('company_id', $company->id)
+                ->first();
+
+            $detail->price_hpp = $detail->price_hpp ?? $productPrice?->price_hpp ?? 0;
+            $detail->sub_total_price_hpp = $detail->quantity * $detail->price_hpp;
             $dppPPNRecipe = $this->getDppPPN($detail->sub_total_price, true, 11);
             $this->info('Total : ' . $detail->sub_total_price);
             $this->info('dpp : ' . $dppPPNRecipe['dpp']);
