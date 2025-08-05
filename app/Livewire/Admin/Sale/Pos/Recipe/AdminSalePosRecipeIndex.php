@@ -578,10 +578,6 @@ class AdminSalePosRecipeIndex extends Component
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
-                    'type' => $detail->type,
-                    'dosage_doctor' => $detail->dosage_doctor,
-                    'doctor_dosage_gram' => $detail->doctor_dosage_gram,
-                    'dosage_drug' => $detail->dosage_drug ?? $detail->product->medicine_dosage,
                     'quantity_real' => $detail->quantity_real,
                     'quantity' => $detail->quantity,
                     'price' => $detail->price,
@@ -626,10 +622,7 @@ class AdminSalePosRecipeIndex extends Component
                     if (!$productRecipe) continue;
 
                     $transactionDetail->product_id = $detail['product_id'];
-                    $transactionDetail->type = $detail['type'] ?? 'single';
-                    $transactionDetail->dosage_doctor = $detail['dosage_doctor'] ?? null;
-                    $transactionDetail->dosage_drug = $detail['dosage_drug'] ?? $productRecipe->medicine_dosage;
-                    $transactionDetail->quantity_real = intval(Str::replace('.', '', $detail['quantity_real']));
+                    $transactionDetail->quantity_real = $detail['quantity_real'] ?? 0;
                     $transactionDetail->quantity = intval(Str::replace('.', '', $detail['quantity']));
                     $transactionDetail->price = floatval(Str::replace(',', '.', $detail['price']));
                     $transactionDetail->sub_total_price = floatval(Str::replace(',', '.', $detail['sub_total_price']));
@@ -793,51 +786,7 @@ class AdminSalePosRecipeIndex extends Component
                                 'sub_total_price' => $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
-                            // === GRAMASI / PARTIAL ===
-                            if ($detail->type == 'partial') {
-                                $detail->doctor_dosage_gram = ($detail->dosage_doctor && $detail->dosage_drug)
-                                    ? $detail->dosage_doctor * $detail->dosage_drug * $numeroRecipe : 0;
-
-                                $detail->quantity_real = $detail->dosage_drug
-                                    ? $detail->doctor_dosage_gram / $detail->dosage_drug : 0;
-                            } elseif ($detail->type == 'gramasi') {
-                                $detail->doctor_dosage_gram = ($detail->dosage_doctor)
-                                    ? ($detail->dosage_doctor != 0 ? $detail->dosage_drug / $detail->dosage_doctor * $numeroRecipe : 0)
-                                    : 0;
-
-                                $detail->quantity_real = $detail->doctor_dosage_gram
-                                    ? $detail->dosage_drug / $detail->doctor_dosage_gram : 0;
-                            } else {
-                                $detail->type = 'single';
-                                $detail->doctor_dosage_gram = 0;
-                                $detail->quantity_real = 0;
-                            }
-
-                            $detail->quantity = $numeroRecipe ? ceil($detail->quantity_real) : 0;
-
-                            if (!$productRecipe->is_non_stock) {
-                                if (!$productStockRecipe) {
-                                    $detail->quantity = 1;
-                                    AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
-                                } else {
-                                    $totalLockedDetail = TransactionDetail::where('product_id', $productRecipe->id)
-                                        ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                        ->where('id', '!=', $detail->id)
-                                        ->sum('quantity');
-
-                                    $availableStockDetail = $productStockRecipe->quantity - $totalLockedDetail + ($detail->quantity ?? 0);
-
-                                    if ($detail->quantity > $availableStockDetail) {
-                                        $detail->quantity = max(1, $availableStockDetail);
-                                        AlertHelper::error(
-                                            'Gagal',
-                                            "Stok produk '{$productRecipe->name}' tidak mencukupi. Tersedia: {$availableStockDetail}, Diminta: {$detail->quantity}."
-                                        );
-                                    }
-                                }
-                            } else {
-                                $detail->quantity_real = $detail->quantity;
-                            }
+                            $detail->quantity = round($detail->quantity_real) ?? 1;
 
                             $detail->fill([
                                 'type' => $detail->type ?? 'single',
@@ -973,12 +922,12 @@ class AdminSalePosRecipeIndex extends Component
             $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
 
             // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStockRecipe = Transactionrecipe::where('product_id', $recipe->product_id)
+            $lockedStockRecipe = TransactionDetail::where('product_id', $recipe->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
-            $lockedStockReciperecipe = Transactionrecipe::where('product_id', $recipe->product_id)
+            $lockedStockReciperecipe = TransactionRecipe::where('product_id', $recipe->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $recipe,
@@ -1034,7 +983,7 @@ class AdminSalePosRecipeIndex extends Component
             $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
 
             // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStock = Transactionrecipe::where('product_id', $transactionDetail->product_id)
+            $lockedStock = TransactionDetail::where('product_id', $transactionDetail->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $transactionDetail,
@@ -1044,7 +993,7 @@ class AdminSalePosRecipeIndex extends Component
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
-            $lockedStockrecipe = Transactionrecipe::where('product_id', $transactionDetail->product_id)
+            $lockedStockrecipe = TransactionRecipe::where('product_id', $transactionDetail->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
@@ -1153,12 +1102,12 @@ class AdminSalePosRecipeIndex extends Component
             $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
 
             // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStockRecipe = Transactionrecipe::where('product_id', $recipe->product_id)
+            $lockedStockRecipe = TransactionDetail::where('product_id', $recipe->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
-            $lockedStockReciperecipe = Transactionrecipe::where('product_id', $recipe->product_id)
+            $lockedStockReciperecipe = TransactionRecipe::where('product_id', $recipe->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $recipe,
@@ -1214,7 +1163,7 @@ class AdminSalePosRecipeIndex extends Component
             $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
 
             // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStock = Transactionrecipe::where('product_id', $transactionDetail->product_id)
+            $lockedStock = TransactionDetail::where('product_id', $transactionDetail->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $transactionDetail,
@@ -1224,7 +1173,7 @@ class AdminSalePosRecipeIndex extends Component
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
-            $lockedStockrecipe = Transactionrecipe::where('product_id', $transactionDetail->product_id)
+            $lockedStockrecipe = TransactionRecipe::where('product_id', $transactionDetail->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 

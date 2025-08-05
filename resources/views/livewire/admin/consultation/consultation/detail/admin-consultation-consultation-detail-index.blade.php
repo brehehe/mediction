@@ -562,11 +562,8 @@
                     <thead>
                         <tr class="border-b">
                             <th>Produk</th>
-                            <th>Opsi Dosis</th>
-                            <th>Dosis Dokter</th>
-                            <th>Total Gramasi</th>
-                            <th>Dosis Obat</th>
-                            <th>Qty</th>
+                            <th>Quantity Request</th>
+                            <th>Quantity</th>
                             <th>Subtotal</th>
                             <th class="py-2 w-8"></th>
                             {{-- @if ($transaction->status == 'draft')
@@ -603,36 +600,9 @@
                                             wire:model.lazy='recipes.{{ $key_recipe }}.numero_recipe'
                                             placeholder="Numero Resep"
                                             {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                            class="{{ $transaction->status == 'consultation'
-                                                ? null
-                                                : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                             style="width: 50%;">
                                         @if (!$recipe['is_single'])
-                                            {{-- <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation'
-                                                    ? null
-                                                    : 'bg-gray-100
-                                                                                    cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                wire:model.lazy='recipes.{{ $key_recipe }}.product_id'
-                                                style="width: 100%;">
-                                                <option value="">Jenis Produk Pendukung</option>
-                                                @foreach ($supporting_products as $supporting_product)
-                                                    <option value="{{ $supporting_product['id'] }}">
-                                                        {{ $supporting_product['name'] }} -
-                                                        {{ $supporting_product['product_stock']['quantity'] }} - Rp
-                                                        {{ number_format($supporting_product['product_price']['price'], 0, ',', '.') }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <div class="flex items-center border rounded px-2 py-1 bg-gray-100 cursor-not-allowed"
-                                                style="width: 50%;">
-                                                <span class="text-gray-500 mr-2 select-none">Rp</span>
-                                                <input type="text" disabled
-                                                    wire:model='recipes.{{ $key_recipe }}.sub_total_price'
-                                                    placeholder="Jasa 1"
-                                                    class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
-                                            </div> --}}
                                             @if (in_array($transaction->status, ['consultation']))
                                                 {{-- @if (count($recipe['details']) > 0) --}}
                                                 <button class="text-blue-500 hover:text-blue-700"
@@ -650,70 +620,13 @@
                                             </button>
                                         @endif
                                     </div>
-                                    {{-- <div class="flex items-center gap-2">
-                                        <div wire:key="select-{{ rand() }}" class="flex-grow">
-                                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation'
-                                                    ? null
-                                                    : 'bg-gray-100
-                                                                                                                                        cursor-not-allowed' }} mt-1 form-control w-full"
-                                                x-data x-ref="input" x-init="$($refs.input).selectize({
-                                                    dropdownParent: 'body',
-                                                    allowClear: true,
-                                                    plugins: ['clear_button'],
-                                                    onChange: function(e) {
-                                                        @this.set('recipes.{{ $key_recipe }}.how_to_use_id', e ? e : '');
-                                                    }
-                                                });"
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.how_to_use_id"
-                                                id="recipes.{{ $key_recipe }}.how_to_use_id">
-                                                <option value="">-- Pilih Rute Pemberian Obat --</option>
-                                                @foreach ($how_to_uses as $key_how_to_use => $how_to_use)
-                                                    <option value="{{ $key_how_to_use }}">{{ $how_to_use }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <button type="button" class="btn btn-warning px-3 py-1 ml-auto"
-                                            wire:click="openModalHowToUse('{{ $recipe['id'] }}')">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
-                                    </div> --}}
                                     <div class="mt-2 text-sm text-gray-600">
                                         <input type="text"
                                             wire:model.lazy='recipes.{{ $key_recipe }}.description'
                                             placeholder="Informasi Tambahan Aturan Pakai"
                                             {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                            class="{{ $transaction->status == 'consultation'
-                                                ? null
-                                                : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
-                                    {{-- <div class="mt-2 text-sm text-gray-600">
-                                        <div wire:key="select-{{ rand() }}">
-                                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                class="{{ $transaction->status == 'consultation'
-                                                    ? null
-                                                    : 'bg-gray-100
-                                                                                                                                                                                        cursor-not-allowed' }} mt-1 form-control"
-                                                x-data x-ref="input" x-init="$($refs.input).selectize({
-                                                    dropdownParent: 'body',
-                                                    allowClear: true,
-                                                    plugins: ['clear_button'],
-                                                    onChange: function(e) {
-                                                        @this.set('recipes.{{ $key_recipe }}.route_coding_code', e ? e : '');
-                                                    }
-                                                });"
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.route_coding_code"
-                                                id="recipes.{{ $key_recipe }}.route_coding_code">
-                                                <option value="">-- Pilih Rute Pemberian Obat --</option>
-                                                @foreach ($master_medication_request_dosage_routes as $key_master_medication_request_dosage_route => $master_medication_request_dosage_route)
-                                                    <option value="{{ $key_master_medication_request_dosage_route }}">
-                                                        {{ $master_medication_request_dosage_route }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div> --}}
                                 </td>
                             </tr>
                             @if (!empty($recipe['details']))
@@ -726,39 +639,8 @@
                                         </td>
                                         @if (!$recipe['is_single'])
                                             <td class="py-2">
-                                                <div class="flex items-center gap-2">
-                                                    <select
-                                                        wire:model.lazy='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.type'
-                                                        {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                        class="{{ $transaction->status == 'consultation'
-                                                            ? null
-                                                            : 'bg-gray-100
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                        style="width: 100%;">
-                                                        <option value="single">Opsi Dosis</option>
-                                                        <option value="partial">Partial</option>
-                                                        <option value="gramasi">Gramasi</option>
-                                                    </select>
-                                                </div>
-                                            </td>
-                                            <td class="py-2">
                                                 <input
-                                                    wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_doctor"
-                                                    type="text" placeholder="Dosis Dokter"
-                                                    {{ $transaction->status == 'consultation' ? null : 'disabled' }}
-                                                    class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                    style="width: 100%;">
-                                            </td>
-                                            <td class="py-2">
-                                                <input type="text" disabled
-                                                    wire:model='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.doctor_dosage_gram'
-                                                    placeholder="Jasa 1"
-                                                    class="text-sm border rounded px-2 py-1  bg-gray-100 cursor-not-allowed"
-                                                    style="width: 100%;" />
-                                            </td>
-                                            <td class="py-2">
-                                                <input
-                                                    wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_drug"
+                                                    wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.quantity_real"
                                                     type="text" placeholder="Dosis Obat"
                                                     {{ $transaction->status == 'consultation' ? null : 'disabled' }}
                                                     class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"

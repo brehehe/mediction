@@ -33,9 +33,13 @@ class PractitiontService
             'identifier' => 'https://fhir.kemkes.go.id/id/nik|'. $request?->nik
         ];
 
+        $queryString = http_build_query($param);
+        $url = $this->url . '/Practitioner?' . $queryString;
+
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->get($this->url .'/Practitioner', $param);
+            ->timeout(60)
+            ->get($url);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);

@@ -202,6 +202,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/company', 'Company\AdminMasterCompanyIndex')->name('user.master.company');
         Route::get('/company/detail', 'Company\Detail\AdminMasterCompanyDetailIndex')->name('user.master.company.detail');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
+
+
+        Route::get('/deposit', 'Deposit\AdminMasterDepositIndex')->name('user.master.deposit');
+        Route::get('/deposit/detail', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
     });
 
     // Promotion Management Routes

@@ -76,11 +76,13 @@
             </div>
             <div class="flex items-center justify-between border-t pt-4 mt-4">
                 <div class="text-sm text-gray-500">
-                    Menampilkan {{ $products->firstItem() }} sampai {{ $products->lastItem() }} dari
-                    {{ $products->total() }} data
+                    Menampilkan {{ $products->firstItem() }} sampai {{ $products->lastItem() }}
+                    dari {{ $products->total() }} data
                 </div>
 
-                {{ $products->links('vendor.livewire.paginate-pos') }}
+                <div class="flex items-center space-x-2">
+                    {{ $products->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                </div>
             </div>
         </div>
     </div>
