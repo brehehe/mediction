@@ -42,7 +42,7 @@
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
                         <th>HNA</th>
-                        <th>Harga Jual</th>
+                        <th>Hasrga</th>
                         {{-- <th>Harga Resep</th> --}}
                         {{-- <th class="w-1 center">Aksi</th> --}}
                     </tr>

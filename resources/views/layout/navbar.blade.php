@@ -149,7 +149,7 @@
                             </p>
                         </div>
                         <div class="p-2">
-                            <a href="#"
+                            <a href="/user/profile/profile"
                                 class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
                                 <i class="fas fa-user w-4"></i>
                                 <span>Profile</span>
