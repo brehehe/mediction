@@ -76,11 +76,12 @@ class RoleHelper
         $roleCompany = RoleCompany::where('role_id', $role->uuid)
             ->where('company_id', $companyId)
             ->first();
-        Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
 
         if (!$roleCompany) {
-            Log::error("RoleCompany not found for role: {$role->name}, company: {$companyId}");
-            return false;
+            $roleCompany = RoleCompany::create([
+                'role_id' => $role->uuid,
+                'company_id' => $companyId,
+            ]);
         }
 
         // Cek di tabel user_company_role dengan role_company_id
