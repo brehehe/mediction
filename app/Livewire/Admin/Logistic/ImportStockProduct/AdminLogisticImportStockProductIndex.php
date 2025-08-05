@@ -172,6 +172,7 @@ class AdminLogisticImportStockProductIndex extends Component
                         'registration_path' => 'import',
                         'unit_id' => Unit::where('name', 'Pcs')->first()->id,
                         'normal' => $value['margin'],
+                        'is_non_stock' => false,
                         'is_narcotic' => rand(0, 1), // Simulate random narcotic status
                     ]);
                 }
