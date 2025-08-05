@@ -154,7 +154,7 @@ class AdminMasterDoctorIndex extends Component
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';
-        $this->company_id = '';
+        Auth::user()->company_id = '';
 
         // User Detail
         $this->address = '';
@@ -388,12 +388,12 @@ class AdminMasterDoctorIndex extends Component
 
         $this->reset(['role_id', 'role_name']);
 
-        $this->role_id = RoleCompany::where('company_id', auth()->user()->company_id)
+        $this->role_id = RoleCompany::where('company_id', $currentCompanyId)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
             ->value('id');
-        $this->role_name = RoleCompany::where('company_id', auth()->user()->company_id)
+        $this->role_name = RoleCompany::where('company_id', $currentCompanyId)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
             })
@@ -448,7 +448,7 @@ class AdminMasterDoctorIndex extends Component
             'sip_number' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
             'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
             'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
-            'company_id' => 'required|exists:companies,id'
+            // 'company_id' => 'required|exists:companies,id'
         ]);
 
         if (!$this->practitioner_id) {
@@ -467,7 +467,7 @@ class AdminMasterDoctorIndex extends Component
             DB::beginTransaction();
 
             // Handle user creation/update with smart identity resolution
-            $userResult = $this->handleUserIdentityResolution($this->company_id ?? $currentCompanyId);
+            $userResult = $this->handleUserIdentityResolution(Auth::user()->company_id ?? $currentCompanyId);
 
             if (!$userResult['success']) {
                 DB::rollBack();
@@ -862,7 +862,7 @@ class AdminMasterDoctorIndex extends Component
         $this->email = $user->email;
         $this->profile_old = $user->profile;
         $this->phone = trim($user->phone);
-        $this->company = $user->company_id;
+        $this->company_id = $user->company_id;
 
         $this->role_id =
             $user
