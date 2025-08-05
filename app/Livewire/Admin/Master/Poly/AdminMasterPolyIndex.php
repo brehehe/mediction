@@ -149,7 +149,7 @@ class AdminMasterPolyIndex extends Component
         $locations = Location::search($this->search)
             ->whereIn('company_id', $company_branches)
             ->orderBy('name', 'asc');
-
+                                                                                                      
         return view('livewire.admin.master.poly.admin-master-poly-index', [
             'locations' => $locations->paginate($this->perPage),
         ])

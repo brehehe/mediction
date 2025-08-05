@@ -11,6 +11,7 @@ use App\Models\MedicationRequest\MedicationRequestDispenseRequest;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\PatientCompany;
 use App\Models\Product\ProductImportStock;
+use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Services\System\Organizaion\OneHealthOrganizationService;
 use Exception;
@@ -211,5 +212,10 @@ class Company extends Model
     {
         $is_main = $this->is_main ? ' (Utama)' : ' (Cabang)';
         return $this->name . $is_main;
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'company_id', 'id');
     }
 }
