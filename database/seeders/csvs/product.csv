@@ -1,4 +1,4 @@
-"sku number","name","tipe produk","quantity","hpp average","selling price"
+"sku_number","name","tipe_produk","quantity","hpp_average","selling_price"
 "ACE","ACETIN 200MG CAP 30S","Obat","40","2400","2760"
 "ACIF","ACIFAR 400MG TAB 30S","Obat","32","1111,44","1389,3"
 "ACF","ACIFAR CR 5G","Obat","2","6553,44","8191,8"
