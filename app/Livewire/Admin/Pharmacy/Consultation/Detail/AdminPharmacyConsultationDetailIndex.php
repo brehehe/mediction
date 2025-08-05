@@ -407,7 +407,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     if (!$productRecipe) continue;
 
                     $transactionDetail->product_id = $detail['product_id'];
-                    $transactionDetail->quantity_real = $detail['quantity_real'];
+                    $transactionDetail->quantity_real = floatval(str_replace(['.', ','], ['', '.'], $detail['quantity_real'] ?? 0));
                     $transactionDetail->quantity = intval(Str::replace('.', '', $detail['quantity']));
                     $transactionDetail->price = floatval(Str::replace(',', '.', $detail['price']));
                     $transactionDetail->sub_total_price = floatval(Str::replace(',', '.', $detail['sub_total_price']));

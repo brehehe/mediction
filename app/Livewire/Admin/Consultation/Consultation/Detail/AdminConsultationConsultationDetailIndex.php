@@ -158,6 +158,47 @@ class AdminConsultationConsultationDetailIndex extends Component
         'take_medicine',
     ];
 
+    /**
+     * Helper function to safely parse numeric values from formatted strings
+     */
+    private function parseNumericValue($value, $isFloat = false)
+    {
+        if (is_null($value) || $value === '') {
+            return 0;
+        }
+
+        // Convert to string if not already
+        $value = (string) $value;
+
+        // Remove thousands separators (dots) and convert decimal comma to dot
+        $cleaned = str_replace(['.', ','], ['', '.'], $value);
+
+        // If the value contains multiple dots after replacement, it means it was malformed
+        if (substr_count($cleaned, '.') > 1) {
+            // Take only the first part if multiple dots exist
+            $parts = explode('.', $cleaned);
+            $cleaned = $parts[0] . '.' . $parts[1];
+        }
+
+        return $isFloat ? floatval($cleaned) : intval($cleaned);
+    }
+
+    /**
+     * Helper function to safely parse float values
+     */
+    private function parseFloatValue($value)
+    {
+        return $this->parseNumericValue($value, true);
+    }
+
+    /**
+     * Helper function to safely parse integer values
+     */
+    private function parseIntValue($value)
+    {
+        return $this->parseNumericValue($value, false);
+    }
+
     public function mount()
     {
         $this->transaction_id = session('transaction_id', null);
@@ -348,10 +389,10 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Hitung diskon
             if ($total >= 1) {
                 if ($this->discount_type == 'percentage') {
-                    $transaction->discount = Str::replace(',', '.', $this->discount);
+                    $transaction->discount = $this->parseFloatValue($this->discount);
                     $transaction->discount_value = ($total * $transaction->discount) / 100;
                 } else {
-                    $discount = intval(str_replace('.', '', $this->discount));
+                    $discount = $this->parseIntValue($this->discount);
                     $discount = $total < $discount ? $total : $discount;
                     $transaction->discount = $discount;
                     $transaction->discount_value = $discount;
@@ -364,7 +405,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $this->discount = $this->discount_type == 'rupiah'
                 ? number_format($transaction->discount, 0, ',', '.')
-                : Str::replace(',', '.', $this->discount);
+                : $this->parseFloatValue($this->discount);
 
             $transaction->discount_type = $this->discount_type;
 
@@ -827,8 +868,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         foreach ($this->transaction_actions as $key => $action) {
-            $price = intval(Str::replace('.', '', $action['price'] ?? 0));
-            $quantity = intval(Str::replace(',', '', $action['quantity'] ?? 1));
+            $price = $this->parseIntValue($action['price'] ?? 0);
+            $quantity = $this->parseIntValue($action['quantity'] ?? 1);
             $quantity = max($quantity, 1); // minimal 1
 
             $product = Product::find($action['product_id']);
@@ -846,7 +887,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 // Jika produk adalah paket
                 $transactionAction->quantity = $quantity;
                 $transactionAction->price = $price;
-                $transactionAction->sub_total_price = intval(Str::replace('.', '', $action['sub_total_price'] ?? 0));
+                $transactionAction->sub_total_price = $this->parseIntValue($action['sub_total_price'] ?? 0);
                 $transactionAction->name = $action['description'] ?? '';
                 $transactionAction->save();
                 // Jika non-stok biasa (bukan paket), lanjut tanpa validasi stok
@@ -902,7 +943,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'quantity' => $quantity,
                     'price' => $price,
                     'name' => $action['description'] ?? '',
-                    'sub_total_price' => intval(Str::replace('.', '', $this->transaction_actions[$key]['sub_total_price'] ?? 0)),
+                    'sub_total_price' => $this->parseIntValue($this->transaction_actions[$key]['sub_total_price'] ?? 0),
                     'description' => $action['description'] ?? '',
                 ]);
             }
@@ -1216,13 +1257,13 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             // Validasi dan assign field
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'] ?? null;
-            $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
-            $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
+            $transactionRecipe->price_service_one = $this->parseIntValue($value['price_service_one'] ?? 0);
+            $transactionRecipe->price_service_other = $this->parseIntValue($value['price_service_other'] ?? 0);
             $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
-            $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
-            $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
-            $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
-            $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
+            $transactionRecipe->numero_recipe = $this->parseIntValue($value['numero_recipe']);
+            $transactionRecipe->quantity = $this->parseIntValue($value['quantity']);
+            $transactionRecipe->price = $this->parseIntValue($value['price']);
+            $transactionRecipe->sub_total_price = $this->parseIntValue($value['sub_total_price']);
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
@@ -1239,10 +1280,10 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                     $transactionDetail->product_id = $detail['product_id'];
                     $transactionDetail->type = $detail['type'] ?? 'single';
-                    $transactionDetail->quantity_real = $detail['quantity_real'];
-                    $transactionDetail->quantity = intval(Str::replace('.', '', $detail['quantity']));
-                    $transactionDetail->price = floatval(Str::replace(',', '.', $detail['price']));
-                    $transactionDetail->sub_total_price = floatval(Str::replace(',', '.', $detail['sub_total_price']));
+                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
+                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
+                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
+                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -1267,7 +1308,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             foreach ($transactionRecipes as $key => $transactionRecipe) {
                 $medicineType = MedicineType::find($transactionRecipe->medicine_type_id);
-                $numeroRecipe = intval(Str::replace('.', '', $transactionRecipe->numero_recipe ?? 0));
+                $numeroRecipe = $this->parseIntValue($transactionRecipe->numero_recipe ?? 0);
 
                 if (!$medicineType) {
                     AlertHelper::error('Gagal', "Tipe Resep Pada /R" . ($key + 1) . " tidak ditemukan.");
@@ -2037,7 +2078,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         // Get product price once for efficiency
         $productPrice = ProductPrice::where('product_id', $product->id)->where('company_id', $companyId)->where('branch_id', $branchId)->first();
 
-        $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+        $hppPrice = $productPrice ? $this->parseIntValue(number_format($productPrice->hpp_average, 0, ',', '.')) : 0;
         $quantity = $data['quantity'];
         $sellingPrice = $data['price'];
         $subTotalPrice = $data['price'] * $quantity;
@@ -2214,7 +2255,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                         'number_repeat' => 0,
                         'quantity_value' => $transactionDetail->quantity ?? 0,
                         'quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
-                        'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
+                        'expect_value' => $this->parseIntValue(number_format($validity['expect_value'] ?? 0, 0, ',', '.')),
                         'expect_code' => 'd',
                     ]
                 ];
