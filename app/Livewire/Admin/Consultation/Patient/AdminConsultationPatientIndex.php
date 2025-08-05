@@ -32,11 +32,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
-use Session;
 
 class AdminConsultationPatientIndex extends Component
 {
@@ -103,7 +103,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function mount()
     {
-        Session::forget('patient_id');
+        \Illuminate\Support\Facades\Session::forget('patient_id');
 
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
@@ -1131,7 +1131,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function confirmDetail($user_id)
     {
-        Session::put('patient_id', $user_id);
+        \Illuminate\Support\Facades\Session::put('patient_id', $user_id);
         return redirect()->route('user.consultation.patient.detail');
     }
 
