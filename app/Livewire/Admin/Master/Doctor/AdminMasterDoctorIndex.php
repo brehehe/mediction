@@ -154,7 +154,6 @@ class AdminMasterDoctorIndex extends Component
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';
-        Auth::user()->company_id = '';
 
         // User Detail
         $this->address = '';
