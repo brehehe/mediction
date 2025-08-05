@@ -43,6 +43,6 @@ trait CompanyTrait
     {
         return Company::where('id', $company_id)->orWhere('company_id', $company_id)->when(!empty($select), function ($query) use ($select) {
             $query->select($select);
-        })->get();
+        })->orderBy('order', 'ASC')->get();
     }
 }

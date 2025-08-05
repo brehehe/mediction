@@ -32,6 +32,8 @@ use Illuminate\Validation\ValidationException;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use App\Models\User\UserType;
+use Illuminate\Support\Facades\Hash;
 
 class QueueRegister extends Component
 {
@@ -49,7 +51,7 @@ class QueueRegister extends Component
     public $subDistricts = [];
 
     // patient
-    public $data_id, $user_id, $name, $identity_card, $identity_card_mother = false, $email, $phone, $province_code, $city_code, $district_code, $sub_district_code, $address, $postal_code, $rt_code, $rw_code, $blood_group, $marital_status, $birth_date, $patient_complaint, $administrative_gender;
+    public $data_id, $user_id, $name, $identity_card, $identity_card_mother = false, $email, $phone, $province_code, $city_code, $district_code, $sub_district_code, $address, $postal_code, $rt_code, $rw_code, $blood_group, $marital_status, $birth_date, $patient_complaint, $administrative_gender, $user_type_id;
 
     public function render()
     {
@@ -59,7 +61,7 @@ class QueueRegister extends Component
     public function mount()
     {
         $this->open_form = true;
-        $this->progress_bar = 100 / $this->step;
+        // $this->progress_bar = 100 / $this->step;
         // dd(Request::root() == 'http://127.0.0.1:8000');
         if (Request::root() == 'http://127.0.0.1:8000') {
             $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
@@ -75,6 +77,9 @@ class QueueRegister extends Component
                 'display_ind' => $item->display_ind,     // otomatis dari accessor
             ];
         });
+
+        $this->user_type_id = UserType::where('company_id', Company::orderBy('order', 'ASC')->first()?->id)->where('name', 'Umum')->first()?->id;
+        // dd($this->user_type_id);
     }
 
     public function updated()
@@ -306,44 +311,44 @@ class QueueRegister extends Component
             ]
         );
 
-        $currentCompanyId = Company::orderBy('order', 'ASC')->first()?->id;
+        // $currentCompanyId = Company::orderBy('order', 'ASC')->first()?->id;
+        $currentCompanyId = Company::firstWhere('id', $this->company)?->id;
 
         try {
             DB::beginTransaction();
-                $location = Location::findOrFail($this->poli);
-                $doctor = User::findOrFail($this->selected_doctor);
+            $location = Location::findOrFail($this->poli);
+            $doctor = User::findOrFail($this->selected_doctor);
 
-                $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
+            $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
-                if (!$userResult['success']) {
-                    DB::rollBack();
-                    Log::error('Failed to handle patient identity: ' . $userResult['message']);
-                    return AlertHelper::error('Gagal', $userResult['message']);
-                }
+            if (!$userResult['success']) {
+                Log::error('Failed to handle patient identity: ' . $userResult['message']);
+                throw new Exception('Failed to handle patient identity: ' . $userResult['message']);
+            }
 
-                $user = $userResult['user'];
-                Log::info('Patient handled successfully', ['user_id' => $user->id]);
+            $user = $userResult['user'];
+            Log::info('Patient handled successfully', ['user_id' => $user->id]);
 
-                Log::info('Updating user detail...');
-                $this->updateUserDetail($user);
+            Log::info('Updating user detail...');
+            $this->updateUserDetail($user);
 
-                $patient = Patient::where('user_id', $user->id)->first();
+            $patient = Patient::where('user_id', $user->id)->first();
 
-                $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
-                if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
-                    Log::info('Creating user via API service...');
-                    app(apiservice::class)->createUser($user);
-                }
+            $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
+            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+                Log::info('Creating user via API service...');
+                app(apiservice::class)->createUser($user);
+            }
 
-                // Assign patient role
-                Log::info('Assigning patient role...');
-                $this->assignPatientRole($user, $currentCompanyId);
+            // Assign patient role
+            Log::info('Assigning patient role...');
+            $this->assignPatientRole($user, $currentCompanyId);
 
-                if ($this->shouldCreateTransaction()) {
-                    Log::info('Creating patient transaction...');
+            if ($this->shouldCreateTransaction()) {
+                Log::info('Creating patient transaction...');
 
-                    $this->createPatientTransaction($location, $doctor, $user, $currentCompanyId);
-                }
+                $this->createPatientTransaction($location, $doctor, $user, $currentCompanyId);
+            }
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -354,12 +359,13 @@ class QueueRegister extends Component
                 'file'    => $th->getFile(),
             ];
             Log::error('Ada kesalahan saat daftyar antrian', $errors);
+            return AlertHelper::error('Gagal', $th->getMessage());
         }
 
-        AlertHelper::success('Berhasil', $userResult['is_update'] ? 'Patient berhasil diperbarui.' : 'Patient berhasil ditambahkan.');
+        AlertHelper::success('Berhasil', 'Patient berhasil ditambahkan.');
 
         // $this->emit('patientSaved');
-        Log::info('Patient successfully saved', ['user_id' => $user->id]);
+        // Log::info('Patient successfully saved', ['user_id' => $user->id]);
 
         return redirect()->route('queue');
     }
@@ -433,7 +439,10 @@ class QueueRegister extends Component
                 ->first();
 
             if (!$roleCompany) {
-                throw new \Exception('Role Pasien tidak tersedia untuk company ini');
+                $roleCompany = RoleCompany::create([
+                    'role_id' => $role->uuid,
+                    'company_id' => $companyId,
+                ]);
             }
 
             // Check if role already assigned
@@ -519,8 +528,8 @@ class QueueRegister extends Component
                 'patient_name'            => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
                 'user_type_id'            => $user->user_type_id,
-                'date'                    => $this->date,
-                'days'                    => $this->days ?? date('l', strtotime($this->date)),
+                'date'                    => $this->visit_date,
+                'days'                    => $this->days ?? date('l', strtotime($this->visit_date)),
                 'branch_id'               => $branch?->id,
                 'type_customer'           => $this->data_id ? 'member' : 'new',
                 'type_doctor'             => $this->data_id ? 'old' : 'new',
@@ -597,5 +606,38 @@ class QueueRegister extends Component
             ]);
             throw $e;
         }
+    }
+
+    /**
+     * Create new patient
+     */
+    protected function createNewPatient($companyId)
+    {
+        $userData = [
+            'name' => $this->name,
+            'user_id' => $this->user_id,
+            // 'username' => $this->username,
+            'email' => $this->email,
+            'password' => Hash::make('12345678'), // Default password
+            'phone' => $this->phone,
+            'user_type_id' => $this->user_type_id,
+            'company_id' => $companyId,
+            'type_user' => 'patient',
+            'profile' => null,
+            'email_verified_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now()
+        ];
+
+        $user = User::create($userData);
+
+        Log::info('New patient created successfully', ['user_id' => $user->id]);
+
+        return [
+            'success' => true,
+            'user' => $user,
+            'message' => 'New patient created successfully',
+            'is_update' => false
+        ];
     }
 }
