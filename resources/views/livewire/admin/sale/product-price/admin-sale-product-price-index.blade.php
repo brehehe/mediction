@@ -38,8 +38,11 @@
                         <th>Tipe Produk</th>
                         <th>HNA</th>
                         <th>Harga</th>
+
                         {{-- <th>Harga Resep</th> --}}
+                        @if (Auth::user()->is_head)
                         <th>Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -52,7 +55,8 @@
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price)</td>
                             {{-- <td>Rp @number($productPrice->recipe)</td> --}}
-                            <td class="center">
+                          @if (Auth::user()->is_head)
+                                <td class="center">
                                 <div class="flex items-center">
                                     <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -61,6 +65,7 @@
                                     </button>
                                 </div>
                             </td>
+                          @endif
                         </tr>
                     @empty
                         <tr>

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->nullable();
             $table->string('username')->nullable();
-            $table->char('phone', 15)->nullable();
+            $table->char('phone'w, 15)->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->longText('profile')->nullable();

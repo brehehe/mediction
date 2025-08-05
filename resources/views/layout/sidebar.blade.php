@@ -34,7 +34,7 @@
                         Konsultasi
                     </div>
                 </div>
-                @if (auth()->user()->hasCompanyRole(['Super Admin', 'Resepsionis', 'Kasir'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir']))
                     <div>
                         <a href="/user/consultation/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -56,7 +56,7 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasCompanyRole(['Super Admin', 'Dokter'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin', 'Dokter']))
                     <div>
                         <a href="/user/consultation/consultation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -84,7 +84,7 @@
                         Logistik
                     </div>
                 </div>
-                @if (auth()->user()->hasCompanyRole(['Super Admin', 'Apoteker'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin', 'Apoteker']))
                     <div>
                         <a href="/user/purchase/defecta"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/defecta') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -289,7 +289,7 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasCompanyRole(['Super Admin', 'Kasir'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin', 'Kasir']))
                     <!-- Divider: Kasir -->
                     <div>
                         <div
@@ -452,7 +452,7 @@
                         </div>
                     </a>
                 </div>
-                @if (auth()->user()->hasCompanyRole(['Super Admin'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin']))
                     <!-- Divider: Master -->
                     <div>
                         <div
@@ -626,7 +626,7 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasCompanyRole(['Super Admin'], Auth::user()->company_id))
+                @if (auth()->user()->hasRole(['Super Admin']))
 
                     <!-- Divider: Master -->
                     <div>
@@ -967,17 +967,4 @@
             </nav>
         </div>
     </div>
-
-    <!-- Logout Button (Fixed) -->
-    {{-- <div class="flex-shrink-0 border-t bg-white/80 backdrop-blur-sm border-gray-100">
-        <div class="p-2">
-            <a href="/logout" class="group flex items-center gap-3 px-4 py-2 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
-                    </path>
-                </svg>
-                <span class="font-medium">Keluar</span>
-            </a>
-        </div>
-    </div> --}}
 </aside>
