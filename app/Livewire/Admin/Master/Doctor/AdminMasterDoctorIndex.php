@@ -692,12 +692,14 @@ class AdminMasterDoctorIndex extends Component
             return [
                 'success' => true,
                 'user' => $user,
+                'is_update' => false,
                 'message' => 'New user created successfully',
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
                 'user' => null,
+                'is_update' => false,
                 'message' => $e->getMessage(),
             ];
         }
@@ -742,6 +744,7 @@ class AdminMasterDoctorIndex extends Component
         return [
             'success' => true,
             'user' => $user,
+            'is_update' => true,
             'message' => 'User updated successfully',
         ];
     }

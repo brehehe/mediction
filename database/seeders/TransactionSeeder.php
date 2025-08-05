@@ -113,10 +113,10 @@ class TransactionSeeder extends Seeder
 
             // Prepare transaction data
             $transactionId = Str::uuid();
-            
+
             // Convert date format from dd-mm-yyyy to yyyy-mm-dd for PostgreSQL
             $dateFormatted = $this->convertDateFormat($row['date']);
-            
+
             $transactionsBatch[] = [
                 'id' => $transactionId,
                 'code' => $row['code'],
@@ -126,7 +126,7 @@ class TransactionSeeder extends Seeder
                 'location_name' => null,
                 'date' => $dateFormatted,
                 'patient_id' => $userId,
-                'patient_name' => $row['patient_name'], 
+                'patient_name' => $row['patient_name'],
                 'patient_company_role_id' => null,
                 'type_customer' => 'new',
                 'branch_id' => $branch->id,
@@ -417,7 +417,7 @@ class TransactionSeeder extends Seeder
             // If still fails, try another common format
             $date = \DateTime::createFromFormat('Y-m-d', $dateString);
         }
-        
+
         return $date ? $date->format('Y-m-d') : date('Y-m-d'); // fallback to today if parsing fails
     }
 }
