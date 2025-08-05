@@ -482,7 +482,7 @@
                             @else
                                 <!-- Patient Data Form (Hidden initially) -->
                                 <div id="patient-form-section" class="space-y-6 animate-fade-in">
-                                    <div
+                                    {{-- <div
                                         class="bg-gradient-to-r from-blue-50 to-indigo-50/20/20 border-2 border-blue-200 rounded-xl p-6 mb-6">
                                         <div class="flex items-center">
                                             <div class="text-blue-600 mr-3">
@@ -499,11 +499,11 @@
                                                     id="patient-status-text">Data pasien ditemukan</p>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
 
-                                    <div class="bg-gradient-to-r from-purple-50 to-pink-50/20/20 rounded-xl p-6 space-y-6">
+                                    <div class="bg-gradient-to-r from-purple-50 to-purple-50 rounded-xl p-6 space-y-6">
                                         <div>
-                                            <label for="patient_name"
+                                            <label for="name"
                                                 class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                 <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
                                                     stroke="currentColor" viewBox="0 0 24 24">
@@ -514,32 +514,24 @@
                                                 </svg>
                                                 Nama Lengkap <span class="text-red-500">*</span>
                                             </label>
-                                            <input type="text" id="patient_name" name="patient_name"
+                                            <input type="text" id="name" name="name"
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                placeholder="Masukkan nama lengkap">
+                                                placeholder="Masukkan nama lengkap" wire:model.defer="name">
+                                            @error('name')
+                                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
                                         </div>
 
                                         <div>
-                                            <label for="email"
+                                            <label for="identity_card"
                                                 class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                {{-- <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                    stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
-                                                    </path>
-                                                </svg> --}}
                                                 <i class="ti ti-id mr-2 text-purple-600 text-xl"></i>
-                                                NIK
+                                                NIK <span class="text-red-500">*</span>
                                             </label>
-                                            <input type="number" id="email" name="email"
+                                            <input type="number" id="identity_card" name="identity_card"
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                placeholder="xxxxxxxxxxxxxxxx">
+                                                placeholder="xxxxxxxxxxxxxxxx" wire:model.defer="identity_card">
                                             <label for="toggle" class="inline-flex items-center cursor-pointer mt-2">
-                                            <!-- Label -->
-                                                {{-- <span class="mr-3 text-sm font-medium text-gray-900">Aktif?</span> --}}
-
-                                                <!-- Toggle -->
                                                 <div class="relative">
                                                     <input type="checkbox" id="toggle" name="is_active" value="true" class="sr-only peer">
                                                     <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 transition"></div>
@@ -547,122 +539,133 @@
                                                 </div>
                                                 <span class="ml-3 text-sm font-medium text-gray-900">NIK Ibu ?</span>
                                             </label>
-
-                                            <!-- Optional hidden input to capture `false` when not checked -->
-                                            <input type="hidden" name="is_active" value="false">
-
+                                            <input type="hidden" name="identity_card_mother" wire:model.defer="identity_card_mother" value="false">
+                                            @error('identity_card')
+                                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
                                         </div>
-
-                                        <div>
-                                            <label for="phone_number" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                    stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
-                                                    </path>
-                                                </svg>
-                                                Nomor Telepon
-                                            </label>
-                                            <input type="tel" id="phone_number" name="phone_number"
-                                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                placeholder="08xxxxxxxxxx">
-                                        </div>
-                                        <div>
-                                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                <i class="ti ti-mail mr-2 text-purple-600 text-xl"></i>
-                                                Alamat Email
-                                            </label>
-                                            <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300" placeholder="user@gmail.com">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label for="phone" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                                                        </path>
+                                                    </svg>
+                                                    Nomor Telepon <span class="text-red-500">*</span>
+                                                </label>
+                                                <input type="tel" id="phone" name="phone"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                    placeholder="08xxxxxxxxxx" wire:model.defer="phone">
+                                                @error('phone')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div>
+                                                <label for="email" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-mail mr-2 text-purple-600 text-xl"></i>
+                                                    Alamat Email
+                                                </label>
+                                                <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                placeholder="user@gmail.com" wire:model.defer='email'>
+                                                @error('email')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
+                                            </div>
                                         </div>
 
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
-                                                <label for="province" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <label for="province_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
-                                                    Provinsi
+                                                    Provinsi <span class="text-red-500">*</span>
                                                 </label>
-                                                <select id="province" name="province" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Provinsi</option>
-                                                </select>
+                                                <div wire:key="select-{{ rand() }}">
+                                                    <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                        wire:model.lazy="province_code" id="province_code">
+                                                        <option value="">-- Pilih Provinsi --</option>
+                                                        @foreach ($provinces as $province)
+                                                            <option value="{{ $province['code'] }}">{{ $province['name'] }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                @error('province_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                             <div>
-                                                <label for="city" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <label for="city_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
-                                                    Kelurahan
+                                                    Kota / Kabupaten <span class="text-red-500">*</span>
                                                 </label>
-                                                <select id="city" name="city" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Kota/kabupaten</option>
-                                                </select>
+                                                <div wire:key="select-{{ rand() }}">
+                                                    <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                        wire:model.lazy="city_code" id="city_code">
+                                                        <option value="">-- Pilih Kota --</option>
+                                                        @foreach ($cities as $city)
+                                                            <option value="{{ $city['code'] }}">{{ $city['name'] }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                @error('city_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
-                                                <label for="district" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <label for="district_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
-                                                    Kecamatan
+                                                    Kecamatan <span class="text-red-500">*</span>
                                                 </label>
-                                                <select id="district" name="district" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Kecamatan</option>
-                                                </select>
+                                                <div wire:key="select-{{ rand() }}">
+                                                    <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                        wire:model.lazy="district_code" id="district_code">
+                                                        <option value="">-- Pilih Kecamatan --</option>
+                                                        @foreach ($districts as $district)
+                                                            <option value="{{ $district['code'] }}">{{ $district['name'] }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                @error('district_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                             <div>
-                                                <label for="sub_district" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                <label for="sub_district_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
-                                                    Kelurahan
+                                                    Kelurahan <span class="text-red-500">*</span>
                                                 </label>
-                                                <select id="sub_district" name="sub_district" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Kelurahan</option>
-                                                </select>
+                                                <div wire:key="select-{{ rand() }}">
+                                                    <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
+                                                        wire:model.lazy="sub_district_code" id="sub_district_code">
+                                                        <option value="">-- Pilih Kelurahan --</option>
+                                                        @foreach ($subDistricts as $sub_district)
+                                                            <option value="{{ $sub_district['code'] }}">{{ $sub_district['name'] }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                @error('sub_district_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                         </div>
-                                         <div>
+                                        <div>
                                             <label for="address" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                 <i class="ti ti-mail mr-2 text-purple-600 text-xl"></i>
-                                                Alamat
+                                                Alamat <span class="text-red-500">*</span>
                                             </label>
                                             {{-- <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300" placeholder="user@gmail.com"> --}}
-                                            <textarea name="address" id="" cols="30" rows="2" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"></textarea>
-                                        </div>
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div>
-                                                <label for="gender" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                        stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z">
-                                                        </path>
-                                                    </svg>
-                                                    Jenis Kelamin
-                                                </label>
-                                                <select id="gender" name="gender"
-                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Jenis Kelamin</option>
-                                                    <option value="L">Laki-laki</option>
-                                                    <option value="P">Perempuan</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label for="age"
-                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                        stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                                        </path>
-                                                    </svg>
-                                                    Umur
-                                                </label>
-                                                <input type="number" id="age" name="age"
-                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                    placeholder="Masukkan umur" min="1" max="120">
-                                            </div>
+                                            <textarea name="address" id="" cols="30" rows="2" wire:model.defer="address" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"></textarea>
+                                            @error('address')
+                                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <div>
-                                                <label for="post_code"
+                                                <label for="postal_code"
                                                     class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
                                                         stroke="currentColor" viewBox="0 0 24 24">
@@ -671,11 +674,14 @@
                                                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                                                         </path>
                                                     </svg>
-                                                    Kode Pos
+                                                    Kode Pos <span class="text-red-500">*</span>
                                                 </label>
-                                                <input type="number" id="post_code" name="post_code"
+                                                <input type="number" id="postal_code" name="postal_code"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                    placeholder="Masukkan kode pos" min="1" max="120">
+                                                    placeholder="Masukkan kode pos" min="1" max="120" wire:model.defer="postal_code">
+                                                @error('address')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                             <div>
                                                 <label for="rt"
@@ -687,11 +693,14 @@
                                                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                                                         </path>
                                                     </svg>
-                                                    RT
+                                                    RT <span class="text-red-500">*</span>
                                                 </label>
                                                 <input type="number" id="rt" name="rt"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                    placeholder="Masukkan nomor RT" min="1" max="120">
+                                                    placeholder="Masukkan nomor RT" min="1" max="120" wire:model.defer="rt_code">
+                                                @error('rt_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                             <div>
                                                 <label for="rw"
@@ -703,47 +712,82 @@
                                                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                                                         </path>
                                                     </svg>
-                                                    RW
+                                                    RW <span class="text-red-500">*</span>
                                                 </label>
                                                 <input type="number" id="rw" name="rw"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                    placeholder="Masukkan nomor RW" min="1" max="120">
+                                                    placeholder="Masukkan nomor RW" min="1" max="120" wire:model.defer="rw_code">
+                                                @error('rw_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
                                                 <label for="blood_group" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                        stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z">
-                                                        </path>
-                                                    </svg>
+                                                    <i class="ti ti-droplets mr-2 text-purple-600 text-xl"></i>
                                                     Golongan Darah
                                                 </label>
-                                                <select id="blood_group" name="blood_group"
+                                                <select id="blood_group" name="blood_group"  wire:model='blood_group'
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
-                                                    <option value="">Pilih Jenis Kelamin</option>
-                                                    <option value="L">Laki-laki</option>
-                                                    <option value="P">Perempuan</option>
+                                                    <option value="">Pilih Golongan Darah</option>
+                                                    <option value="A">A</option>
+                                                    <option value="B">B</option>
+                                                    <option value="AB">AB</option>
+                                                    <option value="O">O</option>
+                                                    <option value="Tidak Tahu">Tidak Tahu</option>
                                                 </select>
+                                                @error('blood_group')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                             <div>
-                                                <label for="age"
-                                                    class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
-                                                    <svg class="w-5 h-5 mr-2 text-purple-600" fill="none"
-                                                        stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                                        </path>
-                                                    </svg>
-                                                    Umur
+                                                <label for="administrative_gender" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-gender-bigender mr-2 text-purple-600 text-xl"></i>
+                                                    Jenis Kelamin <span class="text-red-500">*</span>
                                                 </label>
-                                                <input type="number" id="age" name="age"
+                                                <select id="administrative_gender" name="administrative_gender" wire:model.defer='administrative_gender'
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih jenis kelamin</option>
+                                                    @foreach ($administrativeGenderDetails as $administrativeGenderDetail)
+                                                        <option value="{{ $administrativeGenderDetail['code'] }}">
+                                                            {{ $administrativeGenderDetail['display'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                                @error('administrative_gender')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label for="marital_status" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-hierarchy mr-2 text-purple-600 text-xl"></i>
+                                                    Status Perkawinan <span class="text-red-500">*</span>
+                                                </label>
+                                                <select id="marital_status" name="marital_status" wire:model.defer="marital_status"
+                                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
+                                                    <option value="">Pilih status perkawinan</option>
+                                                    @foreach ($maritalStatusDetails as $maritalStatusDetail)
+                                                        <option value="{{ $maritalStatusDetail['code'] }}">
+                                                            {{ $maritalStatusDetail['display_ind'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                                @error('marital_status')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div>
+                                                <label for="birth_date" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                                                    <i class="ti ti-cake mr-2 text-purple-600 text-xl"></i>
+                                                    Tanggal Lahir <span class="text-red-500">*</span>
+                                                </label>
+                                                <input type="date" id="birth_date" name="birth_date" wire:model.defer="birth_date"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
-                                                    placeholder="Masukkan umur" min="1" max="120">
+                                                    placeholder="Masukkan nomor RW" min="1" max="120">
+                                                @error('birth_code')
+                                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                                @enderror
                                             </div>
                                         </div>
                                         <div>
@@ -758,9 +802,12 @@
                                                 </svg>
                                                 Keluhan (Opsional)
                                             </label>
-                                            <textarea id="complaint" name="complaint" rows="4"
+                                            <textarea id="complaint" name="complaint" rows="4" wire:model.defer='patient_complaint'
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300 resize-none"
-                                                placeholder="Jelaskan keluhan Anda dengan detail..."></textarea>
+                                                placeholder="Jelaskan keluhan Anda ..."></textarea>
+                                            @error('complaint')
+                                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                            @enderror
                                         </div>
 
                                         <div class="text-center pt-3">
@@ -791,9 +838,8 @@
                                         Kembali
                                     </span>
                                 </button>
-                                <button type="submit" id="submit-form"
-                                    class="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-4 px-6 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                                    disabled>
+                                <a wire:click='regisQueue()'
+                                    class="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-4 px-6 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
                                     <span class="flex items-center justify-center">
                                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
@@ -802,7 +848,7 @@
                                         </svg>
                                         Daftar Antrian
                                     </span>
-                                </button>
+                                </a>
                             </div>
                         </div>
                     @endif
