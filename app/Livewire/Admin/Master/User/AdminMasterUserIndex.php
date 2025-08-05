@@ -646,6 +646,7 @@ class AdminMasterUserIndex extends Component
                 'success' => true,
                 'user' => $user,
                 'message' => 'New user created successfully',
+                'is_update' => false,
             ];
         } catch (\Exception $e) {
             return [
@@ -696,6 +697,7 @@ class AdminMasterUserIndex extends Component
             'success' => true,
             'user' => $user,
             'message' => 'User updated successfully',
+            'is_update' => true,
         ];
     }
 
