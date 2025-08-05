@@ -54,7 +54,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
+                <div class="mb-4 md:col-span-2">
                     <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
                             <span class="text-red-600">*</span>
                         @else
@@ -73,7 +73,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
+                {{-- <div class="mb-4">
                     <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
                             class="text-red-600">*</span></label>
                     <select id="company_id" wire:model.defer="company_id" class="mt-1 form-control">
@@ -85,7 +85,7 @@
                     @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
                 <div class="mb-4">
                     <label for="is_active" class="block text-sm font-medium text-gray-700">Aktif</label>
                     <input wire:model='is_active' type="checkbox" id="is_active"

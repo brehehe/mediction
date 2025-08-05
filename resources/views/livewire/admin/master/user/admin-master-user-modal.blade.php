@@ -73,7 +73,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
+                <div class="mb-4 md:col-span-2">
                     <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span
                             class="text-red-600">*</span></label>
                     <select id="role_id" wire:model.lazy="role_id" class="mt-1 form-control">
@@ -83,19 +83,6 @@
                         @endforeach
                     </select>
                     @error('role_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="company_id" class="block text-sm font-medium text-gray-700">Cabang <span
-                            class="text-red-600">*</span></label>
-                    <select id="company_id" wire:model.lazy="company_id" class="mt-1 form-control">
-                        <option value="">Pilih Cabang</option>
-                        @foreach ($companys as $key_company => $company)
-                            <option value="{{ $key_company }}">{{ $company }}</option>
-                        @endforeach
-                    </select>
-                    @error('company_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

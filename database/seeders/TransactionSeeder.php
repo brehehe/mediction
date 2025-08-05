@@ -113,6 +113,10 @@ class TransactionSeeder extends Seeder
 
             // Prepare transaction data
             $transactionId = Str::uuid();
+
+            // Convert date format from dd-mm-yyyy to yyyy-mm-dd for PostgreSQL
+            $dateFormatted = $this->convertDateFormat($row['date']);
+
             $transactionsBatch[] = [
                 'id' => $transactionId,
                 'code' => $row['code'],
@@ -120,9 +124,9 @@ class TransactionSeeder extends Seeder
                 'doctor_name' => null,
                 'location_id' => null,
                 'location_name' => null,
-                'date' => $row['date'],
+                'date' => $dateFormatted,
                 'patient_id' => $userId,
-                'patient_name' => $row['patient_name'], 
+                'patient_name' => $row['patient_name'],
                 'patient_company_role_id' => null,
                 'type_customer' => 'new',
                 'branch_id' => $branch->id,
@@ -144,8 +148,8 @@ class TransactionSeeder extends Seeder
                 'status' => 'completed',
                 'type' => 'non-resep',
                 'order' => $currentOrder,
-                'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                'created_at' => $dateFormatted . ' 00:00:00',
+                'updated_at' => $dateFormatted . ' 00:00:00',
             ];
 
             // Prepare payment data
@@ -194,8 +198,8 @@ class TransactionSeeder extends Seeder
                         'type_transaction' => 'medicine',
                         'company_id' => $company->id,
                         'order' => count($detailsBatch) + 1,
-                        'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                        'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                        'created_at' => $dateFormatted . ' 00:00:00',
+                        'updated_at' => $dateFormatted . ' 00:00:00',
                     ];
 
                     $productsBatch[] = [
@@ -213,8 +217,8 @@ class TransactionSeeder extends Seeder
                         'margin' => 100,
                         'company_id' => $company->id,
                         'order' => count($productsBatch) + 1,
-                        'created_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
-                        'updated_at' => date('Y-m-d H:i:s', strtotime($row['date'])),
+                        'created_at' => $dateFormatted . ' 00:00:00',
+                        'updated_at' => $dateFormatted . ' 00:00:00',
                     ];
 
                     $productsPrices = [
@@ -396,5 +400,24 @@ class TransactionSeeder extends Seeder
             $this->command->error('Batch insert failed: ' . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Convert date format from dd-mm-yyyy to yyyy-mm-dd
+     */
+    private function convertDateFormat($dateString)
+    {
+        // Convert from dd-mm-yyyy to yyyy-mm-dd format for PostgreSQL
+        $date = \DateTime::createFromFormat('d-m-Y', $dateString);
+        if (!$date) {
+            // Try alternative format if first one fails
+            $date = \DateTime::createFromFormat('d/m/Y', $dateString);
+        }
+        if (!$date) {
+            // If still fails, try another common format
+            $date = \DateTime::createFromFormat('Y-m-d', $dateString);
+        }
+
+        return $date ? $date->format('Y-m-d') : date('Y-m-d'); // fallback to today if parsing fails
     }
 }
