@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
             $table->foreignUuid('transaction_detail_id')->nullable();
+            $table->foreignUuid('deposit_item_id')->nullable();
             $table->foreignUuid('transaction_recipe_id')->nullable();
             $table->foreignUuid('branch_id')->nullable();
             $table->foreignUuid('user_id')->nullable();

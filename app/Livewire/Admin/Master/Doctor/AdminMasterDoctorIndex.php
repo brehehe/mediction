@@ -862,6 +862,7 @@ class AdminMasterDoctorIndex extends Component
         $this->email = $user->email;
         $this->profile_old = $user->profile;
         $this->phone = trim($user->phone);
+        $this->company = $user->company_id;
 
         $this->role_id =
             $user
