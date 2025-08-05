@@ -60,6 +60,7 @@ class AdminConsultationPatientIndex extends Component
     public $phone;
     public $user_id;
     public $user_detail;
+    public $identity_card_mother = false;
 
     // User Detail
     public $address;
@@ -192,6 +193,7 @@ class AdminConsultationPatientIndex extends Component
             'rw_code',
             'user_type_id',
             'postal_code',
+            'identity_card_mother',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -307,6 +309,8 @@ class AdminConsultationPatientIndex extends Component
             $this->email = $user->email;
             $this->phone = trim($user->phone);
 
+            $patient = Patient::where('user_id', $user->id)->first();
+            $this->identity_card_mother = $patient ? $patient->identity_card_mother : false;
             if ($user->userDetail) {
 
                 $this->address = $user->userDetail->address;
@@ -448,6 +452,17 @@ class AdminConsultationPatientIndex extends Component
         $currentCompanyId = Auth::user()->company_id;
         Log::info('Current company ID: ' . $currentCompanyId);
 
+        // Cleanup orphaned users before attempting to create new one
+        if (!$this->data_id) { // Only for new patients, not updates
+            $this->cleanupOrphanedUsers(
+                $this->email,
+                $this->phone,
+                $this->identity_card
+            );
+        }
+
+        $createdUser = null; // Track user yang baru dibuat untuk cleanup jika diperlukan
+
         try {
             DB::beginTransaction();
 
@@ -472,6 +487,12 @@ class AdminConsultationPatientIndex extends Component
             }
 
             $user = $userResult['user'];
+
+            // Simpan referensi user baru untuk cleanup jika diperlukan
+            if (!$userResult['is_update']) {
+                $createdUser = $user;
+            }
+
             Log::info('Patient handled successfully', ['user_id' => $user->id]);
 
             // Update user detail
@@ -483,7 +504,7 @@ class AdminConsultationPatientIndex extends Component
             $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
             if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
                 Log::info('Creating user via API service...');
-                app(apiservice::class)->createUser($user);
+                app(apiservice::class)->createUser($user, $this->identity_card_mother);
             }
 
             // Assign patient role
@@ -510,6 +531,12 @@ class AdminConsultationPatientIndex extends Component
             Log::info('Patient successfully saved', ['user_id' => $user->id]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
+
+            // Cleanup user yang baru dibuat jika ada error validasi
+            if ($createdUser) {
+                $this->cleanupFailedUser($createdUser);
+            }
+
             $errorMessages = collect($e->errors())->flatten()->implode(' ');
             AlertHelper::error('Validasi Gagal', $errorMessages);
 
@@ -520,6 +547,12 @@ class AdminConsultationPatientIndex extends Component
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
+
+            // Cleanup user yang baru dibuat jika ada error
+            if ($createdUser) {
+                $this->cleanupFailedUser($createdUser);
+            }
+
             AlertHelper::error('Gagal', 'Patient gagal disimpan: ' . $th->getMessage());
 
             Log::error('Error saving patient', [
@@ -532,7 +565,116 @@ class AdminConsultationPatientIndex extends Component
     }
 
     /**
-     * Validasi khusus untuk patient: email, phone, dan username harus unik
+     * Cleanup user yang gagal dibuat secara lengkap
+     * Menghapus record yang mungkin tersisa dari proses yang gagal
+     */
+    protected function cleanupFailedUser($user)
+    {
+        try {
+            Log::info('Cleaning up failed user creation', ['user_id' => $user->id]);
+
+            // Hapus relasi terkait terlebih dahulu
+            UserDetail::where('user_id', $user->id)->delete();
+            UserCompanyRole::where('user_id', $user->id)->delete();
+            Patient::where('user_id', $user->id)->delete();
+            OneHealthPatient::whereHas('patient', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->delete();
+
+            // Hapus user terakhir
+            $user->delete();
+
+            Log::info('Failed user cleaned up successfully', ['user_id' => $user->id]);
+        } catch (\Exception $e) {
+            Log::error('Error cleaning up failed user', [
+                'user_id' => $user->id,
+                'cleanup_error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Cleanup user orphaned berdasarkan field values (email, phone, identity_card)
+     * Untuk membersihkan record yang mungkin tersisa dari proses yang gagal
+     */
+    private function cleanupOrphanedUsers($email = null, $phone = null, $identity_card = null)
+    {
+        try {
+            $currentCompanyId = Auth::user()->company_id;
+            $cleanupCriteria = [];
+
+            // Kumpulkan kriteria untuk pencarian
+            if ($email) $cleanupCriteria['email'] = $email;
+            if ($phone) $cleanupCriteria['phone'] = $phone;
+            if ($identity_card) $cleanupCriteria['identity_card'] = $identity_card;
+
+            if (empty($cleanupCriteria)) {
+                return;
+            }
+
+            foreach ($cleanupCriteria as $field => $value) {
+                if ($field === 'identity_card') {
+                    // Untuk identity_card, cari di UserDetail
+                    $orphanedUserDetails = UserDetail::where('identity_card', $value)->get();
+
+                    foreach ($orphanedUserDetails as $userDetail) {
+                        $user = User::where('id', $userDetail->user_id)
+                            ->where('type_user', 'patient')
+                            ->where('company_id', $currentCompanyId)
+                            ->where(function ($query) {
+                                $query->whereDoesntHave('detail')
+                                    ->orWhereDoesntHave('roles');
+                            })
+                            ->first();
+
+                        if ($user) {
+                            Log::warning('Cleaning up orphaned user by identity_card', [
+                                'user_id' => $user->id,
+                                'email' => $user->email,
+                                'phone' => $user->phone,
+                                'identity_card' => $value,
+                                'name' => $user->name,
+                                'created_at' => $user->created_at
+                            ]);
+
+                            $this->cleanupFailedUser($user);
+                        }
+                    }
+                } else {
+                    // Untuk email dan phone, cari langsung di User
+                    $orphanedUsers = User::where($field, $value)
+                        ->where('type_user', 'patient')
+                        ->where('company_id', $currentCompanyId)
+                        ->where(function ($query) {
+                            $query->whereDoesntHave('detail')
+                                ->orWhereDoesntHave('roles');
+                        })
+                        ->get();
+
+                    foreach ($orphanedUsers as $user) {
+                        Log::warning('Cleaning up orphaned user', [
+                            'user_id' => $user->id,
+                            'email' => $user->email,
+                            'phone' => $user->phone,
+                            'name' => $user->name,
+                            'created_at' => $user->created_at
+                        ]);
+
+                        $this->cleanupFailedUser($user);
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in cleanupOrphanedUsers', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            // Don't throw exception, just log it
+        }
+    }
+
+    /**
+     * Validasi khusus untuk patient: email, phone, dan identity_card harus unik
      * dalam company yang sama untuk type_user = patient
      */
     protected function validateUniquePatientInCompany($field, $value, $companyId, $fail)
@@ -552,32 +694,81 @@ class AdminConsultationPatientIndex extends Component
             ]);
 
             // Cek duplikasi untuk patient dalam company yang sama
-            $query = User::where($field, $value)
-                ->where('type_user', 'patient')
-                ->where('company_id', $companyId);
+            // Termasuk yang soft deleted untuk menghindari konflik
+            if ($field === 'identity_card') {
+                // Untuk identity_card, cari melalui UserDetail
+                $existingUserDetail = UserDetail::where('identity_card', $value)
+                    ->whereHas('user', function ($query) use ($companyId) {
+                        $query->where('type_user', 'patient')
+                            ->where('company_id', $companyId)
+                            ->withTrashed(); // Include soft deleted records
+                    })
+                    ->first();
 
-            // Exclude current user jika sedang update
-            if ($this->data_id) {
-                $query->where('id', '!=', $this->data_id);
-            }
+                if ($existingUserDetail && $this->data_id && $existingUserDetail->user_id == $this->data_id) {
+                    // Skip validation if it's the same user being updated
+                    return;
+                }
 
-            Log::info("About to execute query for existing patient...");
-            $existingPatient = $query->first();
-            Log::info("Query executed successfully", ['found_patient' => $existingPatient ? $existingPatient->id : 'none']);
+                if ($existingUserDetail) {
+                    $existingPatient = $existingUserDetail->user;
+                    $fieldName = $this->getFieldDisplayName($field);
 
-            if ($existingPatient) {
-                $fieldName = $this->getFieldDisplayName($field);
-                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+                    // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
+                    if ($existingPatient->deleted_at) {
+                        $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
+                    } else {
+                        $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+                    }
 
-                Log::warning("Patient validation failed", [
-                    'field' => $field,
-                    'value' => $value,
-                    'existing_patient_id' => $existingPatient->id,
-                    'existing_patient_name' => $existingPatient->name
-                ]);
+                    Log::warning("Patient validation failed", [
+                        'field' => $field,
+                        'value' => $value,
+                        'existing_patient_id' => $existingPatient->id,
+                        'existing_patient_name' => $existingPatient->name,
+                        'is_soft_deleted' => !is_null($existingPatient->deleted_at)
+                    ]);
 
-                $fail($errorMessage);
-                return;
+                    $fail($errorMessage);
+                    return;
+                }
+            } else {
+                // Untuk email dan phone, cari langsung di User
+                $query = User::where($field, $value)
+                    ->where('type_user', 'patient')
+                    ->where('company_id', $companyId)
+                    ->withTrashed(); // Include soft deleted records
+
+                // Exclude current user jika sedang update
+                if ($this->data_id) {
+                    $query->where('id', '!=', $this->data_id);
+                }
+
+                Log::info("About to execute query for existing patient...");
+                $existingPatient = $query->first();
+                Log::info("Query executed successfully", ['found_patient' => $existingPatient ? $existingPatient->id : 'none']);
+
+                if ($existingPatient) {
+                    $fieldName = $this->getFieldDisplayName($field);
+
+                    // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
+                    if ($existingPatient->deleted_at) {
+                        $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
+                    } else {
+                        $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+                    }
+
+                    Log::warning("Patient validation failed", [
+                        'field' => $field,
+                        'value' => $value,
+                        'existing_patient_id' => $existingPatient->id,
+                        'existing_patient_name' => $existingPatient->name,
+                        'is_soft_deleted' => !is_null($existingPatient->deleted_at)
+                    ]);
+
+                    $fail($errorMessage);
+                    return;
+                }
             }
 
             Log::info("Patient validation passed for field: {$field}");

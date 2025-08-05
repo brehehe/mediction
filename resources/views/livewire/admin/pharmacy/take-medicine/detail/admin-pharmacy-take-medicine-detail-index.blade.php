@@ -32,7 +32,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ $transaction->controlDoctor->start_time_now . ' - ' . $transaction->controlDoctor->end_time_now ?? ($transaction->controlDoctor->start_time_now . ' - ' . $transaction->controlDoctor->end_time_now ?? '-') }}
+                    {{ $transaction?->controlDoctor?->start_time_now . ' - ' . $transaction?->controlDoctor?->end_time_now ?? ($transaction?->controlDoctor?->start_time_now . ' - ' . $transaction?->controlDoctor?->end_time_now ?? '-') }}
                 </p>
             </div>
             <div>
@@ -62,10 +62,7 @@
                 <thead>
                     <tr class="border-b">
                         <th>Produk</th>
-                        <th>Opsi Dosis</th>
-                        <th>Dosis Dokter</th>
-                        <th>Total Gramasi</th>
-                        <th>Dosis Obat</th>
+                        <th>Quantity Request</th>
                         <th class="center">Qty</th>
                         <th class="right">Subtotal</th>
                         @if (in_array($status, ['pharmacy', 'call_pharmacy']))
@@ -78,7 +75,7 @@
                 <tbody>
                     @foreach ($recipes as $key_recipe => $recipe)
                         <tr class="border-t-4">
-                            <td colspan="8" class="py-3 px-2">
+                            <td colspan="4" class="py-3 px-2">
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-blue-600"
                                         style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
@@ -149,7 +146,7 @@
                         @if (!empty($recipe['details']))
                             @foreach ($recipe['details'] as $index_detail => $item)
                                 <tr class="border-b">
-                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 5 }}"
+                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 2 }}"
                                         style="width: 20%;">
                                         <p class="font-medium">
                                             {{ $item['product_name'] }}
@@ -164,36 +161,8 @@
                                     </td>
                                     @if (!$recipe['is_single'])
                                         <td class="py-2">
-                                            <div class="flex items-center gap-2">
-                                                <select
-                                                    wire:model.lazy='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.type'
-                                                    {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                                    class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                    style="width: 100%;">
-                                                    <option value="single">Opsi Dosis</option>
-                                                    <option value="partial">Partial</option>
-                                                    <option value="gramasi">Gramasi</option>
-                                                </select>
-                                            </div>
-                                        </td>
-                                        <td class="py-2">
                                             <input
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_doctor"
-                                                type="text" placeholder="Dosis Dokter"
-                                                {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                                class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                style="width: 100%;">
-                                        </td>
-                                        <td class="py-2">
-                                            <input type="text" disabled
-                                                wire:model='recipes.{{ $key_recipe }}.details.{{ $index_detail }}.doctor_dosage_gram'
-                                                placeholder="Jasa 1"
-                                                class="text-sm border rounded px-2 py-1  bg-gray-100 cursor-not-allowed"
-                                                style="width: 100%;" />
-                                        </td>
-                                        <td class="py-2">
-                                            <input
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.dosage_drug"
+                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.quantity_real"
                                                 type="text" placeholder="Dosis Obat"
                                                 {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
                                                 class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"

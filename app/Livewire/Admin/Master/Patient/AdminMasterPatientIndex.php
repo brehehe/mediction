@@ -6,6 +6,8 @@ use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Patient\Patient;
 use App\Models\Poly\Poly;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
@@ -51,6 +53,7 @@ class AdminMasterPatientIndex extends Component
     public $user_id;
     public $user_type_id;
     public $user_detail;
+    public $identity_card_mother = false; // Untuk NIK Ibu, default tidak terpilih
 
     // User Detail
     public $address;
@@ -153,6 +156,7 @@ class AdminMasterPatientIndex extends Component
             'rw_code',
             'user_type_id',
             'postal_code',
+            'identity_card_mother', // Reset NIK Ibu
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -177,6 +181,10 @@ class AdminMasterPatientIndex extends Component
         $this->email = $user->email;
         $this->phone = trim($user->phone);
 
+        $patient = Patient::where('user_id', $user->id)->first();
+        if ($patient) {
+            $this->identity_card_mother = $patient->identity_card_mother;
+        }
         if ($user->userDetail) {
 
             $this->address = $user->userDetail->address;
@@ -287,77 +295,209 @@ class AdminMasterPatientIndex extends Component
      */
     public function submit()
     {
-        Log::info('Patient submit method called', [
+        \Log::info('Patient submit method called', [
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
-            // 'username' => $this->username,
             'data_id' => $this->data_id,
-            'user_id' => Auth::id()
+            'user_id' => auth()->id()
         ]);
 
-        $currentCompanyId = Auth::user()->company_id;
-        Log::info('Current company ID: ' . $currentCompanyId);
+        $currentCompanyId = auth()->user()->company_id;
+        \Log::info('Current company ID: ' . $currentCompanyId);
+
+        // Cleanup orphaned users before attempting to create new one
+        if (!$this->data_id) { // Only for new patients, not updates
+            $this->cleanupOrphanedUsers(
+                $this->email,
+                $this->phone,
+                $this->username
+            );
+        }
+
+        $createdUser = null; // Track user yang baru dibuat untuk cleanup jika diperlukan
 
         try {
             DB::beginTransaction();
 
             // Validate input
             $this->validate();
-            Log::info('Validation passed successfully');
+            \Log::info('Validation passed successfully');
 
             // Handle user creation/update
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
             if (!$userResult['success']) {
                 DB::rollBack();
-                Log::error('Failed to handle patient identity: ' . $userResult['message']);
+                \Log::error('Failed to handle patient identity: ' . $userResult['message']);
                 return AlertHelper::error('Gagal', $userResult['message']);
             }
 
             $user = $userResult['user'];
-            Log::info('Patient handled successfully', ['user_id' => $user->id]);
+
+            // Simpan referensi user baru untuk cleanup jika diperlukan
+            if (!$userResult['is_update']) {
+                $createdUser = $user;
+            }
+
+            \Log::info('Patient handled successfully', ['user_id' => $user->id]);
 
             // Update user detail
             $this->updateUserDetail($user);
 
-
             // Assign patient role
             $this->assignPatientRole($user, $currentCompanyId);
 
-            // $auth = $this->accessToken($user->company);
-            // dd($auth);
-            app(apiservice::class)->createUser($user);
+            // Handle API calls dengan try-catch terpisah untuk tidak memblokir proses utama
+            $this->handlePatientAPIIntegration($user);
 
             DB::commit();
 
-            // $this->resetForm();
             $this->closeModal();
-
             AlertHelper::success('Berhasil', $userResult['is_update'] ? 'Patient berhasil diperbarui.' : 'Patient berhasil ditambahkan.');
 
-            // $this->emit('patientSaved');
-            Log::info('Patient successfully saved', ['user_id' => $user->id]);
+            \Log::info('Patient successfully saved', ['user_id' => $user->id]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             DB::rollBack();
+
+            // Cleanup user yang baru dibuat jika ada error validasi
+            if ($createdUser) {
+                $this->cleanupFailedUser($createdUser);
+            }
+
             $errorMessages = collect($e->errors())->flatten()->implode(' ');
             AlertHelper::error('Validasi Gagal', $errorMessages);
 
-            Log::error('Validation error saving patient', [
-                'user_id' => Auth::id(),
+            \Log::error('Validation error saving patient', [
+                'user_id' => auth()->id(),
                 'errors' => $e->errors(),
                 'data' => $this->getPatientData()
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
+
+            // Cleanup user yang baru dibuat jika ada error
+            if ($createdUser) {
+                $this->cleanupFailedUser($createdUser);
+            }
+
             AlertHelper::error('Gagal', 'Patient gagal disimpan: ' . $th->getMessage());
 
-            Log::error('Error saving patient', [
-                'user_id' => Auth::id(),
+            \Log::error('Error saving patient', [
+                'user_id' => auth()->id(),
                 'error' => $th->getMessage(),
                 'trace' => $th->getTraceAsString(),
                 'data' => $this->getPatientData()
             ]);
+        }
+    }
+
+    /**
+     * Handle API integration with proper error handling
+     */
+    protected function handlePatientAPIIntegration($user)
+    {
+        try {
+            $patient = Patient::where('user_id', $user->id)->first();
+            $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
+
+            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+                Log::info('Creating user via API service...');
+                app(apiservice::class)->createUser($user, $this->identity_card_mother);
+            }
+        } catch (\Exception $e) {
+            Log::error('API integration failed', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage()
+            ]);
+
+            // Jangan throw error untuk API failure, cukup log
+            // Karena user sudah berhasil dibuat secara lokal
+            Log::warning('Patient created locally but API integration failed', [
+                'user_id' => $user->id,
+                'api_error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Cleanup user yang gagal dibuat dengan lengkap
+     */
+    protected function cleanupFailedUser($user)
+    {
+        try {
+            \Log::info('Cleaning up failed user creation', ['user_id' => $user->id]);
+
+            // Hapus relasi terkait terlebih dahulu
+            UserDetail::where('user_id', $user->id)->delete();
+            UserCompanyRole::where('user_id', $user->id)->delete();
+            Patient::where('user_id', $user->id)->delete();
+            OneHealthPatient::whereHas('patient', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->delete();
+
+            // Hapus user terakhir
+            $user->delete();
+
+            \Log::info('Failed user cleaned up successfully', ['user_id' => $user->id]);
+        } catch (\Exception $e) {
+            \Log::error('Error cleaning up failed user', [
+                'user_id' => $user->id,
+                'cleanup_error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Cleanup user orphaned berdasarkan field values (email, phone, username)
+     * Untuk membersihkan record yang mungkin tersisa dari proses yang gagal
+     */
+    private function cleanupOrphanedUsers($email = null, $phone = null, $username = null)
+    {
+        try {
+            $currentCompanyId = auth()->user()->company_id;
+            $cleanupCriteria = [];
+
+            // Kumpulkan kriteria untuk pencarian
+            if ($email) $cleanupCriteria['email'] = $email;
+            if ($phone) $cleanupCriteria['phone'] = $phone;
+            if ($username) $cleanupCriteria['username'] = $username;
+
+            if (empty($cleanupCriteria)) {
+                return;
+            }
+
+            foreach ($cleanupCriteria as $field => $value) {
+                // Cari user yang incomplete (tanpa detail atau role)
+                $orphanedUsers = User::where($field, $value)
+                    ->where('type_user', 'patient')
+                    ->where('company_id', $currentCompanyId)
+                    ->where(function ($query) {
+                        $query->whereDoesntHave('detail')
+                            ->orWhereDoesntHave('roles');
+                    })
+                    ->get();
+
+                foreach ($orphanedUsers as $user) {
+                    \Log::warning('Cleaning up orphaned user', [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                        'phone' => $user->phone,
+                        'username' => $user->username,
+                        'name' => $user->name,
+                        'created_at' => $user->created_at
+                    ]);
+
+                    // Gunakan method cleanup yang sudah ada
+                    $this->cleanupFailedUser($user);
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error in cleanupOrphanedUsers', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            // Don't throw exception, just log it
         }
     }
 
@@ -379,9 +519,11 @@ class AdminMasterPatientIndex extends Component
         ]);
 
         // Cek duplikasi untuk patient dalam company yang sama
+        // Termasuk yang soft deleted untuk menghindari konflik
         $query = User::where($field, $value)
             ->where('type_user', 'patient')
-            ->where('company_id', $companyId);
+            ->where('company_id', $companyId)
+            ->withTrashed(); // Include soft deleted records
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -392,13 +534,20 @@ class AdminMasterPatientIndex extends Component
 
         if ($existingPatient) {
             $fieldName = $this->getFieldDisplayName($field);
-            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+
+            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
+            if ($existingPatient->deleted_at) {
+                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
+            } else {
+                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+            }
 
             Log::warning("Patient validation failed", [
                 'field' => $field,
                 'value' => $value,
                 'existing_patient_id' => $existingPatient->id,
-                'existing_patient_name' => $existingPatient->name
+                'existing_patient_name' => $existingPatient->name,
+                'is_soft_deleted' => !is_null($existingPatient->deleted_at)
             ]);
 
             $fail($errorMessage);
@@ -636,7 +785,6 @@ class AdminMasterPatientIndex extends Component
         $conflicts = [
             'email' => $this->findPatientConflictsInCompany('email', $this->email, $currentCompanyId, $this->data_id),
             'phone' => $this->findPatientConflictsInCompany('phone', $this->phone, $currentCompanyId, $this->data_id),
-            // 'username' => $this->findPatientConflictsInCompany('username', $this->username, $currentCompanyId, $this->data_id)
         ];
 
         Log::info('Patient validation debug', [
