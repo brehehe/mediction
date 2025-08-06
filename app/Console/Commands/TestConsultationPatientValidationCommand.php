@@ -72,7 +72,7 @@ class TestConsultationPatientValidationCommand extends Command
     private function testAllValidation()
     {
         $this->info("=== Testing All Patient Validation ===");
-        
+
         $patients = User::where('type_user', 'patient')
             ->with(['userDetail', 'patient'])
             ->limit(10)
@@ -80,7 +80,7 @@ class TestConsultationPatientValidationCommand extends Command
 
         foreach ($patients as $user) {
             $this->info("\n--- User: {$user->name} (ID: {$user->id}) ---");
-            
+
             if ($user->userDetail && $user->userDetail->identity_card) {
                 try {
                     $decryptedNik = Crypt::decryptString($user->userDetail->identity_card);
@@ -146,7 +146,7 @@ class TestConsultationPatientValidationCommand extends Command
 
         try {
             $userNik = null;
-            
+
             try {
                 // Coba decrypt dulu (untuk data yang sudah terenkripsi)
                 $userNik = Crypt::decryptString($user->userDetail->identity_card);
@@ -175,7 +175,7 @@ class TestConsultationPatientValidationCommand extends Command
 
             try {
                 $otherNik = null;
-                
+
                 try {
                     // Coba decrypt dulu (untuk data yang sudah terenkripsi)
                     $otherNik = Crypt::decryptString($userDetail->identity_card);
@@ -187,7 +187,7 @@ class TestConsultationPatientValidationCommand extends Command
                         continue; // Skip jika tidak bisa decrypt dan bukan plain text
                     }
                 }
-                
+
                 if ($otherNik === $userNik && $userDetail->user->type_user === 'patient') {
                     $duplicates->push($userDetail->user);
                 }

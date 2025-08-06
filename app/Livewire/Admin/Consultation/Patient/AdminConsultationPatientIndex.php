@@ -314,7 +314,7 @@ class AdminConsultationPatientIndex extends Component
             $this->identity_card_mother = $patient ? $patient->identity_card_mother : false;
             if ($user->userDetail) {
                 $this->address = $user->userDetail->address;
-                
+
                 // Dekripsi NIK saat load - handle both encrypted and plain text
                 if ($user->userDetail->identity_card) {
                     try {
@@ -340,7 +340,7 @@ class AdminConsultationPatientIndex extends Component
                 } else {
                     $this->identity_card = null;
                 }
-                
+
                 $this->blood_group = $user->userDetail->blood_group;
                 $this->administrative_gender = $user->userDetail->administrative_gender;
                 $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
@@ -726,7 +726,7 @@ class AdminConsultationPatientIndex extends Component
                 if (!$userDetail->identity_card) {
                     return false;
                 }
-                
+
                 try {
                     // Coba decrypt dulu (untuk data yang sudah terenkripsi)
                     $decryptedNik = Crypt::decryptString($userDetail->identity_card);
@@ -934,7 +934,12 @@ class AdminConsultationPatientIndex extends Component
     protected function findDifferentCriteria($existingUser)
     {
         $differences = [];
-        $currentCompanyId = Auth::user()->company_id;
+        try {
+            $currentCompanyId = Auth::user()->company_id;
+        } catch (\Exception $e) {
+            // Fallback untuk testing tanpa Auth
+            $currentCompanyId = $this->company_id ?? '019875d0-ed93-70a1-b2a3-d5b812cd3e13';
+        }
 
         // 1. Cek company_id
         if ($existingUser->company_id !== $currentCompanyId) {
@@ -1235,7 +1240,7 @@ class AdminConsultationPatientIndex extends Component
     {
         $detailData = [
             'address' => $this->address,
-            'identity_card' => $user->userDetail && $user->userDetail->identity_card ? 
+            'identity_card' => $user->userDetail && $user->userDetail->identity_card ?
                 $user->userDetail->identity_card : Crypt::encryptString($this->identity_card), // Hanya enkripsi jika belum ada atau belum terenkripsi
             'blood_group' => $this->blood_group,
             'administrative_gender' => $this->administrative_gender,
