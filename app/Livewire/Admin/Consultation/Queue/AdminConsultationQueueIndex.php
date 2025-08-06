@@ -15,7 +15,7 @@ use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminConsultationQueueIndex extends Component
 {

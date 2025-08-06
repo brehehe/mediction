@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 class apiservice
 {
     use \App\Traits\Company\CompanyTrait;
+
     protected $url;
 
     /**
@@ -47,11 +48,16 @@ class apiservice
 
         // Jika pasien sudah ditemukan di Satu Sehat, hentikan proses
         if ($checkResponse->ok() && $checkResponse->json('data')) {
-            Log::info('Pasien sudah terdaftar di Satu Sehat.', $checkResponse->json());
+            $checkResponseData = $checkResponse->json();
+            Log::info('Pasien sudah terdaftar di Satu Sehat.', [
+                'response_data' => $checkResponseData,
+                'status_code' => $checkResponse->status(),
+                'success' => $checkResponse->successful()
+            ]);
             return [
                 'message' => 'Pasien sudah terdaftar di Satu Sehat.',
                 'status' => 'exists',
-                'data' => $checkResponse->json('data')
+                'data' => $checkResponseData['data'] ?? null
             ];
         }
 
@@ -101,9 +107,14 @@ class apiservice
             'Accept' => 'application/json',
         ])->post($this->url . '/testing/patient/post-put', $data);
 
-        Log::info('API Response Patient: ', $response->json());
+        $responseData = $response->json();
+        Log::info('API Response Patient: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
 
-        return $response->json();
+        return $responseData;
     }
 
     public function syncCompany($company)
@@ -157,8 +168,13 @@ class apiservice
         ])
             ->post($this->url . '/testing/company/post-put', $data);
 
-        Log::info('API Response: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function syncLocation($location)
@@ -180,8 +196,13 @@ class apiservice
         ])
             ->post($this->url . '/testing/location/post-put', $data);
 
-        Log::info('API Response: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createTransaction($data)
@@ -190,8 +211,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/encounter/post-put', $data);
-        Log::info('API Response Encounter: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Encounter: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createConditionPrimary($data)
@@ -200,8 +226,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/condition/post-put', $data);
-        Log::info('API Response Condition Primary: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Condition Primary: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createMedictation($data)
@@ -210,8 +241,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/medication/post-put', $data);
-        Log::info('API Response Medication: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Medication: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createMedicationRequest($data)
@@ -220,8 +256,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/medication-request/post-put', $data);
-        Log::info('API Response Medication Request: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Medication Request: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createMedicationDispense($data)
@@ -230,8 +271,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/medication-dispense/post-put', $data);
-        Log::info('API Response Medication Dispense: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Medication Dispense: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createCompany($company): array
@@ -285,8 +331,13 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/company/post-put', $data);
-        Log::info('API Response Company: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Company: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 
     public function createCondition($data)
@@ -295,7 +346,12 @@ class apiservice
             'Accept' => 'application/json',
         ])
             ->post($this->url . '/testing/condition/postput', $data);
-        Log::info('API Response Condition: ', $response->json());
-        return $response->json();
+        $responseData = $response->json();
+        Log::info('API Response Condition: ', [
+            'response_data' => $responseData,
+            'status_code' => $response->status(),
+            'success' => $response->successful()
+        ]);
+        return $responseData;
     }
 }

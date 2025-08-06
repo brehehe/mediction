@@ -17,7 +17,7 @@ use Carbon\Carbon;
 use DB;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Session;
 
 class AdminPharmacySaleIndex extends Component
@@ -32,15 +32,16 @@ class AdminPharmacySaleIndex extends Component
 
     public $status, $date, $type_transaction, $patient_company_role_transaction_id;
     public $type;
-    public $type_customer, $patient_id, $patient_company_role_id,$patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
+    public $type_customer, $patient_id, $patient_company_role_id, $patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
     public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
 
-    public function mount() {
+    public function mount()
+    {
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = MasterPatientAdministrativeGender::select('code','display')->get()->toArray();
-        $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id','name','type','specialization')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id', 'name', 'type', 'specialization')->get()->toArray();
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -50,13 +51,15 @@ class AdminPharmacySaleIndex extends Component
         }
     }
 
-    public function hydrate() {
+    public function hydrate()
+    {
         $this->resetPage();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         $this->type = 'non-resep';
-        return $this->dispatch('open-modal', ['id'=>'modal']);
+        return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
     public function confirmDetail($id)
@@ -97,12 +100,14 @@ class AdminPharmacySaleIndex extends Component
         }
     }
 
-    public function changeType($type) {
+    public function changeType($type)
+    {
         $this->type = $type;
-        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital');
+        $this->reset('type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender', 'type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital');
     }
 
-    public function updatedTypeCustomer() {
+    public function updatedTypeCustomer()
+    {
         $type = $this->type_customer;
         if ($type == 'umum') {
             $this->patient_name = 'Umum';
@@ -116,7 +121,8 @@ class AdminPharmacySaleIndex extends Component
         }
     }
 
-    public function updatedPatientCompanyRoleId() {
+    public function updatedPatientCompanyRoleId()
+    {
         $patientCompany = UserCompanyRole::find($this->patient_company_role_id);
         if ($patientCompany) {
             $this->patient_id = $patientCompany->user->id;
@@ -133,24 +139,28 @@ class AdminPharmacySaleIndex extends Component
         }
     }
 
-    public function updatedTypeDoctor() {
+    public function updatedTypeDoctor()
+    {
         $this->reset(['doctor_id', 'name_doctor', 'specialization', 'hospital']);
     }
 
-    public function updatedDoctorId() {
+    public function updatedDoctorId()
+    {
         $doctor = Doctor::find($this->doctor_id);
         $this->name_doctor = $doctor ? $doctor->name : null;
         $this->specialization = $doctor ? $doctor->specialization : null;
         $this->hospital = $doctor ? $doctor->hospital : null;
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
-        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender','type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital']);
+        $this->reset(['type_customer', 'patient_id', 'patient_company_role_id', 'patient_name', 'patient_address', 'patient_phone', 'patient_email', 'catatan', 'patient_gender', 'type', 'doctor_id', 'name_doctor', 'type_doctor', 'specialization', 'hospital']);
         $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function saveTransaction() {
+    public function saveTransaction()
+    {
         $this->validate([
             'type_customer' => 'required',
             'patient_company_role_id' => $this->type_customer == 'member' ? 'required' : 'nullable',
@@ -158,7 +168,7 @@ class AdminPharmacySaleIndex extends Component
             'patient_address' => $this->type_customer == 'umum' ? 'nullable' : 'required',
             'patient_phone' => $this->type_customer == 'umum' ? 'nullable' : 'required',
             'number_recipe' => $this->type == 'resep' ? 'required' : 'nullable',
-            'doctor_id'=> $this->type == 'resep' ? ($this->type_doctor == 'old' ? 'required' : 'nullable') : 'nullable',
+            'doctor_id' => $this->type == 'resep' ? ($this->type_doctor == 'old' ? 'required' : 'nullable') : 'nullable',
             'name_doctor' => $this->type == 'resep' ? 'required' : 'nullable',
         ]);
 
@@ -171,7 +181,7 @@ class AdminPharmacySaleIndex extends Component
                 'patient_name' => $this->patient_name,
                 'type' => $this->type,
                 'catatan' => $this->catatan,
-                'status'=>'sale_pharmacy',
+                'status' => 'sale_pharmacy',
                 'pharmacy' => 'yes',
             ]);
 
@@ -212,7 +222,6 @@ class AdminPharmacySaleIndex extends Component
                 RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR' . date('ymd') . str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
 
                 $patient_company = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)->where('user_id', $user->id)->where('company_id', Auth::user()->company_id)->first();
-
             } else {
                 $patient_company = UserCompanyRole::find($this->patient_company_role_id);
                 $user = User::find($this->patient_id);
@@ -242,12 +251,12 @@ class AdminPharmacySaleIndex extends Component
 
             Session::put('transaction_id', $transaction->id);
 
-            $location = Location::where('name','Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
+            $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
 
             $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $location->id)
-                    ->whereDate('date', Carbon::now())
-                    ->count() + 1;
+                ->whereDate('date', Carbon::now())
+                ->count() + 1;
 
             $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
 
@@ -274,7 +283,7 @@ class AdminPharmacySaleIndex extends Component
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            Log::error('Gagal membuat transaksi: '.$e->getMessage(), [
+            Log::error('Gagal membuat transaksi: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -283,7 +292,8 @@ class AdminPharmacySaleIndex extends Component
         }
     }
 
-    public function openDetail($id) {
+    public function openDetail($id)
+    {
         Session::put('transaction_id', $id);
         $transaction = Transaction::find($id);
 
@@ -298,14 +308,14 @@ class AdminPharmacySaleIndex extends Component
     {
         $transactions = Transaction::search($this->search)
             ->where('pharmacy', 'yes')
-            ->whereIn('status', ['sale_pharmacy','draft', 'process','take_medicine','completed', 'canceled'])
+            ->whereIn('status', ['sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed', 'canceled'])
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id);
 
-        return view('livewire.admin.pharmacy.sale.admin-pharmacy-sale-index',[
+        return view('livewire.admin.pharmacy.sale.admin-pharmacy-sale-index', [
             'transactions' => $transactions->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminPharmacyConsultationDetailIndex extends Component
 {

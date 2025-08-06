@@ -13,7 +13,7 @@ use App\Traits\Encryption;
 use DB;
 use Exception;
 use Illuminate\Support\Facades\Request;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ConsultationIndex extends BaseController

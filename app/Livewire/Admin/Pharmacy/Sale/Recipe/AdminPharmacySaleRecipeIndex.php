@@ -25,7 +25,7 @@ use App\Traits\Product\ProductTrait;
 use DB;
 use Hash;
 use Session;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithPagination;
 
 class AdminPharmacySaleRecipeIndex extends Component

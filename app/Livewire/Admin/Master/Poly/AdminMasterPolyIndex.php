@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
 use LaravelLang\Lang\Plugins\Breeze\Master;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminMasterPolyIndex extends Component
 {
@@ -149,7 +149,7 @@ class AdminMasterPolyIndex extends Component
         $locations = Location::search($this->search)
             ->whereIn('company_id', $company_branches)
             ->orderBy('name', 'asc');
-                                                                                                      
+
         return view('livewire.admin.master.poly.admin-master-poly-index', [
             'locations' => $locations->paginate($this->perPage),
         ])

@@ -21,7 +21,7 @@ use App\Observers\TransactionObserver;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class Transaction extends Model
 {
