@@ -1103,13 +1103,22 @@ class AdminMasterPatientIndex extends Component
         );
 
         // Update atau create Patient record untuk menyimpan identity_card_mother
-        Patient::updateOrCreate(
-            ['user_id' => $user->id],
-            [
+        $existingPatient = Patient::where('user_id', $user->id)->first();
+        if ($existingPatient) {
+            $existingPatient->update([
                 'identity_card_mother' => $this->identity_card_mother,
                 'updated_at' => now()
-            ]
-        );
+            ]);
+            Log::info('Patient identity_card_mother updated', [
+                'user_id' => $user->id,
+                'patient_id' => $existingPatient->id,
+                'identity_card_mother' => $this->identity_card_mother
+            ]);
+        } else {
+            Log::info('Patient record not found, skipping identity_card_mother update', [
+                'user_id' => $user->id
+            ]);
+        }
 
         Log::info('Patient detail updated', ['user_id' => $user->id]);
     }
