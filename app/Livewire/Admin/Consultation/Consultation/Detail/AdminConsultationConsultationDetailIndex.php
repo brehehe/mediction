@@ -1176,38 +1176,6 @@ class AdminConsultationConsultationDetailIndex extends Component
         return AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
     }
 
-    private function parseNumericValue($value, $isFloat = false)
-    {
-        if (is_null($value) || $value === '') {
-            return 0;
-        }
-
-        // Convert to string if not already
-        $value = (string) $value;
-
-        // Remove thousands separators (dots) and convert decimal comma to dot
-        $cleaned = str_replace(['.', ','], ['', '.'], $value);
-
-        // If the value contains multiple dots after replacement, it means it was malformed
-        if (substr_count($cleaned, '.') > 1) {
-            // Take only the first part if multiple dots exist
-            $parts = explode('.', $cleaned);
-            $cleaned = $parts[0] . '.' . $parts[1];
-        }
-
-        return $isFloat ? floatval($cleaned) : intval($cleaned);
-    }
-
-    private function parseFloatValue($value)
-    {
-        return $this->parseNumericValue($value, true);
-    }
-
-    private function parseIntValue($value)
-    {
-        return $this->parseNumericValue($value, false);
-    }
-
     public function deleteTransactionDetail($transactionDetailId)
     {
         $transactionDetail = TransactionDetail::find($transactionDetailId[0]);
@@ -1248,13 +1216,13 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             // Validasi dan assign field
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'] ?? null;
-            $transactionRecipe->price_service_one = $this->parseIntValue($value['price_service_one'] ?? 0);
-            $transactionRecipe->price_service_other = $this->parseIntValue($value['price_service_other'] ?? 0);
+            $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
+            $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
             $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
-            $transactionRecipe->numero_recipe = $this->parseIntValue($value['numero_recipe'] ?? 0);
-            $transactionRecipe->quantity = $this->parseIntValue($value['quantity'] ?? 0);
-            $transactionRecipe->price = $this->parseIntValue($value['price'] ?? 0);
-            $transactionRecipe->sub_total_price = $this->parseIntValue($value['sub_total_price'] ?? 0);
+            $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
+            $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
+            $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
+            $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
@@ -1271,10 +1239,10 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                     $transactionDetail->product_id = $detail['product_id'];
                     $transactionDetail->type = $detail['type'] ?? 'single';
-                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
-                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity'] ?? 0);
-                    $transactionDetail->price = $this->parseFloatValue($detail['price'] ?? 0);
-                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price'] ?? 0);
+                    $transactionDetail->quantity_real = $detail['quantity_real'];
+                    $transactionDetail->quantity = intval(Str::replace('.', '', $detail['quantity']));
+                    $transactionDetail->price = floatval(Str::replace(',', '.', $detail['price']));
+                    $transactionDetail->sub_total_price = floatval(Str::replace(',', '.', $detail['sub_total_price']));
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -1299,7 +1267,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             foreach ($transactionRecipes as $key => $transactionRecipe) {
                 $medicineType = MedicineType::find($transactionRecipe->medicine_type_id);
-                $numeroRecipe = $this->parseIntValue($transactionRecipe->numero_recipe ?? 0);
+                $numeroRecipe = intval(Str::replace('.', '', $transactionRecipe->numero_recipe ?? 0));
 
                 if (!$medicineType) {
                     AlertHelper::error('Gagal', "Tipe Resep Pada /R" . ($key + 1) . " tidak ditemukan.");
@@ -2069,7 +2037,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         // Get product price once for efficiency
         $productPrice = ProductPrice::where('product_id', $product->id)->where('company_id', $companyId)->where('branch_id', $branchId)->first();
 
-        $hppPrice = $productPrice ? $this->parseIntValue($productPrice->hpp_average) : 0;
+        $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
         $quantity = $data['quantity'];
         $sellingPrice = $data['price'];
         $subTotalPrice = $data['price'] * $quantity;
@@ -2246,7 +2214,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                         'number_repeat' => 0,
                         'quantity_value' => $transactionDetail->quantity ?? 0,
                         'quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
-                        'expect_value' => $this->parseIntValue($validity['expect_value'] ?? 0),
+                        'expect_value' => intval(Str::replace('.', '', number_format($validity['expect_value'] ?? 0, 0, ',', '.'))),
                         'expect_code' => 'd',
                     ]
                 ];

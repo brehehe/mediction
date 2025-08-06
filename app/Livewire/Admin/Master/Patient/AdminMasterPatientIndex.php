@@ -22,15 +22,16 @@ use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminMasterPatientIndex extends Component
 {
@@ -189,7 +190,7 @@ class AdminMasterPatientIndex extends Component
         if ($user->userDetail) {
 
             $this->address = $user->userDetail->address;
-            $this->identity_card = $user->userDetail->identity_card;
+            $this->identity_card = $user->userDetail->identity_card; // Sekarang otomatis decrypt lewat accessor
             $this->blood_group = $user->userDetail->blood_group;
             $this->administrative_gender = $user->userDetail->administrative_gender;
             $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
@@ -210,7 +211,19 @@ class AdminMasterPatientIndex extends Component
 
     protected function rules()
     {
-        $currentCompanyId = Auth::user()->company_id;
+        try {
+            $currentCompanyId = Auth::user()->company_id;
+            Log::info("Rules method called", [
+                'current_company_id' => $currentCompanyId,
+                'current_user_id' => Auth::user()->id ?? 'unknown',
+                'current_user_name' => Auth::user()->name ?? 'unknown'
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Could not get current user in rules method", [
+                'error' => $e->getMessage()
+            ]);
+            $currentCompanyId = null;
+        }
 
         return [
             'name' => 'required|string|max:255',
@@ -219,26 +232,16 @@ class AdminMasterPatientIndex extends Component
                 'string',
                 'digits:16',
                 'regex:/^[0-9]{16}$/',
-                // function ($attribute, $value, $fail) use ($currentCompanyId) {
-                //     $this->validateUniquePatientInCompany('identity_card', $value, $currentCompanyId, $fail);
-                // },
+                function ($attribute, $value, $fail) use ($currentCompanyId) {
+                    $this->validateUniqueIdentityCard($value, $currentCompanyId, $fail);
+                },
             ],
-            // 'username' => [
-            //     'required',
-            //     'string',
-            //     'min:4',
-            //     'max:50',
-            //     'regex:/^\S*$/u', // tidak boleh ada spasi
-            //     function ($attribute, $value, $fail) use ($currentCompanyId) {
-            //         $this->validateUniquePatientInCompany('username', $value, $currentCompanyId, $fail);
-            //     },
-            // ],
             'email' => [
                 'nullable',
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniquePatientInCompany('email', $value, $currentCompanyId, $fail);
+                    $this->validateUniqueContactInfo('email', $value, $currentCompanyId, $fail);
                 },
             ],
             'phone' => [
@@ -247,7 +250,11 @@ class AdminMasterPatientIndex extends Component
                 'max:20',
                 'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
+                    if ($currentCompanyId) {
+                        $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
+                    } else {
+                        Log::warning("Skipping phone validation - no current company ID");
+                    }
                 },
             ],
             'user_type_id' => 'required|exists:user_types,id',
@@ -474,7 +481,7 @@ class AdminMasterPatientIndex extends Component
                     ->where('type_user', 'patient')
                     ->where('company_id', $currentCompanyId)
                     ->where(function ($query) {
-                        $query->whereDoesntHave('detail')
+                        $query->whereDoesntHave('userDetail')
                             ->orWhereDoesntHave('roles');
                     })
                     ->get();
@@ -500,6 +507,397 @@ class AdminMasterPatientIndex extends Component
             ]);
             // Don't throw exception, just log it
         }
+    }
+
+    /**
+     * Validasi unik untuk identity_card dengan enkripsi
+     * Mempertimbangkan company_id, identity_card, name, dan identity_card_mother
+     * Rule: NIK + Nama + Status NIK harus unik dalam company yang sama
+     */
+    protected function validateUniqueIdentityCard($identityCard, $companyId, $fail)
+    {
+        if (empty($identityCard)) {
+            return;
+        }
+
+        Log::info("Validating identity card uniqueness", [
+            'identity_card' => $identityCard,
+            'company_id' => $companyId,
+            'name' => $this->name,
+            'identity_card_mother' => $this->identity_card_mother,
+            'exclude_user_id' => $this->data_id
+        ]);
+
+        // Cari semua user dengan NIK yang sama dalam company
+        $query = User::whereHas('userDetail', function ($q) {
+            // Filter akan dilakukan di loop karena perlu decrypt
+        })->where('company_id', $companyId)
+            ->where('type_user', 'patient')
+            ->withTrashed();
+
+        // Exclude current user jika sedang update
+        if ($this->data_id) {
+            $query->where('id', '!=', $this->data_id);
+        }
+
+        $users = $query->with(['userDetail', 'patient'])->get();
+
+        foreach ($users as $user) {
+            if (!$user->userDetail || !$user->userDetail->identity_card) {
+                continue;
+            }
+
+            try {
+                $decryptedIdentityCard = Crypt::decryptString($user->userDetail->identity_card);
+
+                if ($decryptedIdentityCard === $identityCard) {
+                    // NIK sama, cek kombinasi nama dan status identity_card_mother
+                    $nameMatch = strtolower(trim($this->name)) === strtolower(trim($user->name));
+                    $existingIdentityCardMother = $user->patient ? $user->patient->identity_card_mother : false;
+                    $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+
+                    // Jika nama sama DAN status identity_card_mother sama = duplikasi tidak diizinkan
+                    if ($nameMatch && $identityCardMotherMatch) {
+                        $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
+                        $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
+
+                        if ($user->deleted_at) {
+                            $errorMessage .= " (pasien tersebut sudah dihapus). Silakan gunakan kombinasi yang berbeda.";
+                        }
+
+                        Log::warning("Identity card validation failed", [
+                            'identity_card' => $identityCard,
+                            'name' => $this->name,
+                            'identity_card_mother' => $this->identity_card_mother,
+                            'existing_user_id' => $user->id,
+                            'existing_user_name' => $user->name,
+                            'existing_identity_card_mother' => $existingIdentityCardMother,
+                            'is_soft_deleted' => !is_null($user->deleted_at),
+                            'conflict_type' => 'exact_duplicate'
+                        ]);
+
+                        $fail($errorMessage);
+                        return;
+                    }
+
+                    // NIK sama tapi kombinasi nama/status berbeda = diizinkan
+                    Log::info("Same NIK with different combination allowed", [
+                        'identity_card' => $identityCard,
+                        'current_name' => $this->name,
+                        'current_identity_card_mother' => $this->identity_card_mother,
+                        'existing_name' => $user->name,
+                        'existing_identity_card_mother' => $existingIdentityCardMother,
+                        'name_match' => $nameMatch,
+                        'status_match' => $identityCardMotherMatch,
+                        'context' => 'Different person/status using same NIK (allowed)'
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::warning("Failed to decrypt identity card", [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage()
+                ]);
+                continue;
+            }
+        }
+
+        Log::info("Identity card validation passed");
+    }
+
+    /**
+     * Validasi untuk contact info (phone/email) dengan aturan BARU:
+     * DIPERBOLEHKAN menggunakan contact info yang sama jika ada salah satu dari:
+     * company_id, identity_card, name, atau identity_card_mother yang BERBEDA
+     * HANYA DITOLAK jika SEMUA kriteria sama persis (exact duplicate)
+     */
+    protected function validateUniqueContactInfo($field, $value, $companyId, $fail)
+    {
+        if (empty($value)) {
+            return;
+        }
+
+        Log::info("Validating contact info uniqueness with flexible rules", [
+            'field' => $field,
+            'value' => $value,
+            'company_id' => $companyId,
+            'name' => $this->name,
+            'identity_card' => $this->identity_card,
+            'identity_card_mother' => $this->identity_card_mother,
+            'exclude_user_id' => $this->data_id
+        ]);
+
+        // Cek duplikasi untuk patient dengan contact info yang sama (semua company)
+        $query = User::where($field, $value)
+            ->where('type_user', 'patient')
+            ->withTrashed();
+
+        // Exclude current user jika sedang update
+        if ($this->data_id) {
+            $query->where('id', '!=', $this->data_id);
+        }
+
+        $existingUsers = $query->with(['userDetail', 'patient'])->get();
+
+        foreach ($existingUsers as $existingUser) {
+            // Cek apakah ada perbedaan dalam kriteria
+            $hasAnyDifference = $this->hasAnyDifferenceInCriteria($existingUser);
+
+            if ($hasAnyDifference) {
+                // Jika ada perbedaan dalam kriteria apapun, IZINKAN penggunaan contact info yang sama
+                $differentCriteria = $this->findDifferentCriteria($existingUser);
+                $criteriaText = implode(', ', $differentCriteria);
+
+                Log::info("Contact info sharing ALLOWED - criteria difference detected", [
+                    'field' => $field,
+                    'value' => $value,
+                    'existing_user_id' => $existingUser->id,
+                    'existing_user_name' => $existingUser->name,
+                    'different_criteria' => $differentCriteria,
+                    'reason' => 'At least one criteria is different: ' . $criteriaText
+                ]);
+                continue; // Skip validation error, izinkan penggunaan
+            }
+
+            // Jika SEMUA kriteria sama (exact duplicate), maka TOLAK
+            $fieldName = $this->getFieldDisplayName($field);
+            $existingIdentityInfo = $this->getExistingUserIdentityInfo($existingUser);
+
+            if ($existingUser->deleted_at) {
+                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}. Silakan gunakan {$fieldName} yang berbeda.";
+            } else {
+                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}";
+            }
+
+            Log::warning("Contact info validation FAILED - exact duplicate detected", [
+                'field' => $field,
+                'value' => $value,
+                'existing_user_id' => $existingUser->id,
+                'existing_user_name' => $existingUser->name,
+                'existing_identity_info' => $existingIdentityInfo,
+                'is_soft_deleted' => !is_null($existingUser->deleted_at),
+                'reason' => 'All criteria are exactly the same (company_id + name + identity_card + identity_card_mother)'
+            ]);
+
+            $fail($errorMessage);
+            return;
+        }
+
+        Log::info("Contact info validation passed for field: {$field}");
+    }
+
+    /**
+     * Cek apakah user yang ada adalah orang yang sama berdasarkan kombinasi nama, NIK, dan identity_card_mother
+     * Orang dianggap sama jika: nama sama + NIK sama + status identity_card_mother sama
+     */
+    protected function isSamePersonAdvanced($existingUser)
+    {
+        // Cek berdasarkan nama (case insensitive)
+        $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
+
+        // Jika nama tidak sama, bukan orang yang sama
+        if (!$nameMatch) {
+            return false;
+        }
+
+        // Cek berdasarkan NIK jika ada user detail
+        if ($existingUser->userDetail && $existingUser->userDetail->identity_card && $this->identity_card) {
+            try {
+                $existingIdentityCard = Crypt::decryptString($existingUser->userDetail->identity_card);
+                $identityCardMatch = $existingIdentityCard === $this->identity_card;
+
+                // Jika NIK tidak sama, bukan orang yang sama
+                if (!$identityCardMatch) {
+                    return false;
+                }
+
+                // Cek status identity_card_mother
+                $existingPatient = $existingUser->patient;
+                $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
+                $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+
+                // Orang yang sama jika: nama sama + NIK sama + status identity_card_mother sama
+                return $identityCardMotherMatch;
+            } catch (\Exception $e) {
+                Log::warning("Failed to decrypt existing user identity card in isSamePersonAdvanced", [
+                    'user_id' => $existingUser->id,
+                    'error' => $e->getMessage()
+                ]);
+                // Jika tidak bisa decrypt NIK, tidak bisa memastikan orang yang sama
+                return false;
+            }
+        }
+
+        // Jika tidak ada NIK untuk dibandingkan, tidak bisa memastikan orang yang sama
+        return false;
+    }
+
+    /**
+     * Cek apakah ada perbedaan dalam kriteria antara current input dengan existing user
+     * Return TRUE jika ada perbedaan (contact sharing diperbolehkan)
+     * Return FALSE jika semua sama (contact sharing ditolak)
+     */
+    protected function hasAnyDifferenceInCriteria($existingUser)
+    {
+        // Get current company ID dengan fallback
+        $currentCompanyId = null;
+        try {
+            $currentCompanyId = Auth::user()->company_id ?? auth()->user()->company_id ?? null;
+        } catch (\Exception $e) {
+            Log::warning("Could not get current user company_id in hasAnyDifferenceInCriteria", [
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        Log::info("Checking criteria differences", [
+            'current_company_id' => $currentCompanyId,
+            'existing_user_id' => $existingUser->id,
+            'existing_user_company_id' => $existingUser->company_id,
+            'current_name' => $this->name,
+            'existing_name' => $existingUser->name,
+            'current_identity_card_mother' => $this->identity_card_mother,
+            'existing_identity_card_mother' => $existingUser->patient ? $existingUser->patient->identity_card_mother : null
+        ]);
+
+        // 1. Cek company_id
+        $companyDifferent = false;
+        if ($currentCompanyId && $existingUser->company_id !== $currentCompanyId) {
+            Log::info("Company difference detected", [
+                'current' => $currentCompanyId,
+                'existing' => $existingUser->company_id
+            ]);
+            return true; // Company berbeda = ada perbedaan = sharing diperbolehkan
+        }
+
+        // 2. Cek nama
+        $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
+        if (!$nameMatch) {
+            Log::info("Name difference detected", [
+                'current' => $this->name,
+                'existing' => $existingUser->name
+            ]);
+            return true; // Nama berbeda = ada perbedaan = sharing diperbolehkan
+        }
+
+        // 3. Cek NIK
+        if ($existingUser->userDetail && $existingUser->userDetail->identity_card && $this->identity_card) {
+            try {
+                $existingIdentityCard = Crypt::decryptString($existingUser->userDetail->identity_card);
+                $identityCardMatch = $existingIdentityCard === $this->identity_card;
+                if (!$identityCardMatch) {
+                    Log::info("NIK difference detected", [
+                        'current_masked' => substr($this->identity_card, 0, 4) . '****' . substr($this->identity_card, -4),
+                        'existing_masked' => substr($existingIdentityCard, 0, 4) . '****' . substr($existingIdentityCard, -4)
+                    ]);
+                    return true; // NIK berbeda = ada perbedaan = sharing diperbolehkan
+                }
+            } catch (\Exception $e) {
+                Log::info("NIK comparison failed (treating as different)", [
+                    'error' => $e->getMessage()
+                ]);
+                return true; // Tidak bisa decrypt = anggap berbeda = sharing diperbolehkan
+            }
+        } else {
+            Log::info("NIK not available for comparison (treating as different)", [
+                'current_has_nik' => !empty($this->identity_card),
+                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card
+            ]);
+            return true; // NIK tidak tersedia = anggap berbeda = sharing diperbolehkan
+        }
+
+        // 4. Cek status identity_card_mother
+        $existingPatient = $existingUser->patient;
+        $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
+        $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+        if (!$identityCardMotherMatch) {
+            Log::info("Identity card mother status difference detected", [
+                'current' => $this->identity_card_mother ? 'mother' : 'self',
+                'existing' => $existingIdentityCardMother ? 'mother' : 'self'
+            ]);
+            return true; // Status berbeda = ada perbedaan = sharing diperbolehkan
+        }
+
+        // Jika sampai sini, berarti SEMUA kriteria sama = TIDAK ada perbedaan = sharing DITOLAK
+        Log::warning("All criteria are the same - sharing BLOCKED", [
+            'company_match' => true,
+            'name_match' => $nameMatch,
+            'identity_card_match' => true,
+            'identity_card_mother_match' => $identityCardMotherMatch
+        ]);
+
+        return false;
+    }
+
+    /**
+     * Helper method untuk mengidentifikasi kriteria mana yang berbeda
+     * antara current input dengan existing user
+     */
+    protected function findDifferentCriteria($existingUser)
+    {
+        $differences = [];
+        $currentCompanyId = Auth::user()->company_id;
+
+        // 1. Cek company_id
+        if ($existingUser->company_id !== $currentCompanyId) {
+            $differences[] = 'company berbeda';
+        }
+
+        // 2. Cek nama
+        $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
+        if (!$nameMatch) {
+            $differences[] = 'nama berbeda';
+        }
+
+        // 3. Cek NIK
+        if ($existingUser->userDetail && $existingUser->userDetail->identity_card && $this->identity_card) {
+            try {
+                $existingIdentityCard = Crypt::decryptString($existingUser->userDetail->identity_card);
+                $identityCardMatch = $existingIdentityCard === $this->identity_card;
+                if (!$identityCardMatch) {
+                    $differences[] = 'NIK berbeda';
+                }
+            } catch (\Exception $e) {
+                $differences[] = 'NIK tidak dapat dibandingkan';
+            }
+        } else {
+            $differences[] = 'NIK tidak tersedia untuk perbandingan';
+        }
+
+        // 4. Cek status identity_card_mother
+        $existingPatient = $existingUser->patient;
+        $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
+        $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+        if (!$identityCardMotherMatch) {
+            $currentStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
+            $existingStatus = $existingIdentityCardMother ? 'NIK Ibu' : 'NIK Sendiri';
+            $differences[] = "status NIK berbeda (sekarang: {$currentStatus}, yang ada: {$existingStatus})";
+        }
+
+        return $differences;
+    }
+
+    /**
+     * Get informasi identitas user yang sudah ada untuk pesan error
+     */
+    protected function getExistingUserIdentityInfo($existingUser)
+    {
+        $info = [];
+
+        if ($existingUser->userDetail && $existingUser->userDetail->identity_card) {
+            try {
+                $decryptedNik = Crypt::decryptString($existingUser->userDetail->identity_card);
+                $maskedNik = substr($decryptedNik, 0, 4) . str_repeat('*', 8) . substr($decryptedNik, -4);
+                $info[] = "NIK: {$maskedNik}";
+            } catch (\Exception $e) {
+                $info[] = "NIK: [Terenkripsi]";
+            }
+        }
+
+        if ($existingUser->patient) {
+            $nikStatus = $existingUser->patient->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
+            $info[] = "Status: {$nikStatus}";
+        }
+
+        return !empty($info) ? '(' . implode(', ', $info) . ')' : '';
     }
 
     /**
@@ -684,7 +1082,7 @@ class AdminMasterPatientIndex extends Component
     {
         $detailData = [
             'address' => $this->address,
-            'identity_card' => $this->identity_card,
+            'identity_card' => $this->identity_card, // Otomatis dienkripsi lewat mutator
             'blood_group' => $this->blood_group,
             'administrative_gender' => $this->administrative_gender,
             'birth_date' => $this->birth_date,
@@ -702,6 +1100,15 @@ class AdminMasterPatientIndex extends Component
         UserDetail::updateOrCreate(
             ['user_id' => $user->id],
             $detailData
+        );
+
+        // Update atau create Patient record untuk menyimpan identity_card_mother
+        Patient::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'identity_card_mother' => $this->identity_card_mother,
+                'updated_at' => now()
+            ]
         );
 
         Log::info('Patient detail updated', ['user_id' => $user->id]);
@@ -784,8 +1191,9 @@ class AdminMasterPatientIndex extends Component
         $currentCompanyId = Auth::user()->company_id;
 
         $conflicts = [
-            'email' => $this->findPatientConflictsInCompany('email', $this->email, $currentCompanyId, $this->data_id),
-            'phone' => $this->findPatientConflictsInCompany('phone', $this->phone, $currentCompanyId, $this->data_id),
+            'identity_card' => $this->findIdentityCardConflicts($this->identity_card, $currentCompanyId, $this->data_id),
+            'email' => $this->findContactInfoConflicts('email', $this->email, $currentCompanyId, $this->data_id),
+            'phone' => $this->findContactInfoConflicts('phone', $this->phone, $currentCompanyId, $this->data_id),
         ];
 
         Log::info('Patient validation debug', [
@@ -797,30 +1205,129 @@ class AdminMasterPatientIndex extends Component
     }
 
     /**
-     * Find conflicts specifically for patients in company
+     * Find conflicts for identity card dengan pertimbangan nama, NIK, dan identity_card_mother
+     * Updated untuk konsisten dengan validateUniqueIdentityCard
      */
-    protected function findPatientConflictsInCompany($field, $value, $companyId, $excludeUserId = null)
+    protected function findIdentityCardConflicts($identityCard, $companyId, $excludeUserId = null)
     {
         $conflicts = [];
 
-        $query = User::where($field, $value)
+        if (empty($identityCard)) {
+            return $conflicts;
+        }
+
+        $query = User::whereHas('userDetail', function ($q) {
+            // Filter akan dilakukan di loop karena perlu decrypt
+        })->where('company_id', $companyId)
             ->where('type_user', 'patient')
-            ->where('company_id', $companyId);
+            ->withTrashed();
 
         if ($excludeUserId) {
             $query->where('id', '!=', $excludeUserId);
         }
 
-        $patients = $query->get();
+        $users = $query->with(['userDetail', 'patient'])->get();
+
+        foreach ($users as $user) {
+            if (!$user->userDetail || !$user->userDetail->identity_card) {
+                continue;
+            }
+
+            try {
+                $decryptedIdentityCard = Crypt::decryptString($user->userDetail->identity_card);
+
+                if ($decryptedIdentityCard === $identityCard) {
+                    // Cek kombinasi nama dan status identity_card_mother
+                    $nameMatch = strtolower(trim($this->name)) === strtolower(trim($user->name));
+                    $existingIdentityCardMother = $user->patient ? $user->patient->identity_card_mother : false;
+                    $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+
+                    // Tentukan tipe konflik berdasarkan kombinasi
+                    if ($nameMatch && $identityCardMotherMatch) {
+                        $conflictType = 'exact_duplicate'; // Duplikasi tidak diizinkan
+                        $context = 'NIK, nama, dan status identity_card_mother sama (duplikasi tidak diizinkan)';
+                    } else {
+                        $conflictType = 'identity_shared'; // Berbagi NIK diizinkan
+                        $context = 'NIK sama tapi kombinasi nama/status berbeda (diizinkan)';
+                    }
+
+                    $conflicts[] = [
+                        'type' => $conflictType,
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'field' => 'identity_card',
+                        'value' => $identityCard,
+                        'context' => $context,
+                        'name_match' => $nameMatch,
+                        'identity_card_mother_match' => $identityCardMotherMatch,
+                        'current_identity_card_mother' => $this->identity_card_mother,
+                        'existing_identity_card_mother' => $existingIdentityCardMother,
+                        'is_soft_deleted' => !is_null($user->deleted_at)
+                    ];
+                }
+            } catch (\Exception $e) {
+                // Skip jika tidak bisa decrypt
+                continue;
+            }
+        }
+
+        return $conflicts;
+    }
+
+    /**
+     * Find conflicts for contact info (email/phone) dengan pertimbangan advanced
+     * Updated untuk konsisten dengan validateUniqueContactInfo
+     */
+    protected function findContactInfoConflicts($field, $value, $companyId, $excludeUserId = null)
+    {
+        $conflicts = [];
+
+        if (empty($value)) {
+            return $conflicts;
+        }
+
+        $query = User::where($field, $value)
+            ->where('type_user', 'patient')
+            ->where('company_id', $companyId)
+            ->withTrashed();
+
+        if ($excludeUserId) {
+            $query->where('id', '!=', $excludeUserId);
+        }
+
+        $patients = $query->with(['userDetail', 'patient'])->get();
 
         foreach ($patients as $patient) {
+            // Cek apakah ini adalah orang yang sama menggunakan method advanced yang sudah diperbaiki
+            $isSamePerson = $this->isSamePersonAdvanced($patient);
+
+            $identityInfo = $this->getExistingUserIdentityInfo($patient);
+
+            // Tentukan tipe konflik yang lebih detail
+            if ($isSamePerson) {
+                $conflictType = 'same_person_allowed';
+                $context = 'Orang yang sama (nama + NIK + status identity_card_mother sama) - diizinkan';
+            } else {
+                $conflictType = 'contact_conflict';
+                $context = 'Contact info sudah digunakan orang lain - tidak diizinkan';
+            }
+
             $conflicts[] = [
-                'type' => 'patient_conflict',
+                'type' => $conflictType,
                 'user_id' => $patient->id,
                 'user_name' => $patient->name,
                 'field' => $field,
                 'value' => $value,
-                'context' => 'Patient dalam company yang sama'
+                'context' => $context,
+                'identity_info' => $identityInfo,
+                'identity_card_mother' => $patient->patient ? $patient->patient->identity_card_mother : false,
+                'current_identity_card_mother' => $this->identity_card_mother,
+                'is_soft_deleted' => !is_null($patient->deleted_at),
+                'same_person_check' => [
+                    'name_match' => strtolower(trim($this->name)) === strtolower(trim($patient->name)),
+                    'identity_card_available' => !empty($this->identity_card) && $patient->userDetail && $patient->userDetail->identity_card,
+                    'same_person_result' => $isSamePerson
+                ]
             ];
         }
 
@@ -857,5 +1364,23 @@ class AdminMasterPatientIndex extends Component
         $this->user_id = $user->id;
         $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';
         $this->closeModalUser();
+    }
+
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin ingin Menghapus User', $id);
+    }
+
+    public function delete($id)
+    {
+        $user = User::findOrFail($id[0]);
+        if ($user->delete()) {
+            Log::info('User deleted successfully', ['user_id' => $user->id]);
+            AlertHelper::success('User berhasil dihapus');
+        } else {
+            Log::error('Failed to delete user', ['user_id' => $user->id]);
+            AlertHelper::error('Gagal menghapus user');
+        }
+        // return redirect()->route('admin.master.patient.index');
     }
 }
