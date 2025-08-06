@@ -1376,11 +1376,13 @@ class AdminMasterPatientIndex extends Component
         $user = User::findOrFail($id[0]);
         if ($user->delete()) {
             Log::info('User deleted successfully', ['user_id' => $user->id]);
-            AlertHelper::success('User berhasil dihapus');
+            AlertHelper::success('Berhasil', 'User berhasil dihapus');
         } else {
             Log::error('Failed to delete user', ['user_id' => $user->id]);
-            AlertHelper::error('Gagal menghapus user');
+            AlertHelper::error('Gagal', 'Gagal menghapus User');
         }
+
+        return;
         // return redirect()->route('admin.master.patient.index');
     }
 }

@@ -1277,10 +1277,27 @@ class AdminConsultationPatientIndex extends Component
             $detailData
         );
 
-        // Update patient identity_card_mother status
+        // Update patient dengan semua field yang diperlukan
+        $patientData = [
+            'name' => $this->name, // Field name adalah required
+            'identity_card_mother' => $this->identity_card_mother ?? false,
+            'birth_date' => $this->birth_date,
+            'gender' => $this->administrative_gender,
+            'marital_status' => $this->marital_status,
+            'blood_group' => $this->blood_group,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'status' => 'active'
+        ];
+
+        // Tambahkan identity_card jika ada (field ini encrypted di Patient model)
+        if ($this->identity_card) {
+            $patientData['identity_card'] = $this->identity_card;
+        }
+
         Patient::updateOrCreate(
             ['user_id' => $user->id],
-            ['identity_card_mother' => $this->identity_card_mother]
+            $patientData
         );
 
         Log::info('Patient detail updated', ['user_id' => $user->id]);
