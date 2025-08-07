@@ -80,10 +80,11 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Top 10 Produk Terlaris</h3>
                 <div class="flex items-center space-x-2">
-                    {{-- <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    <button wire:click="exportTopProducts"
+                        class="text-blue-600 hover:text-blue-800 text-sm font-medium">
                         <i class="fas fa-download mr-1"></i>
                         Export
-                    </button> --}}
+                    </button>
                     <i class="fas fa-trophy text-yellow-500"></i>
                 </div>
             </div>
@@ -126,7 +127,9 @@
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
             <div class="relative">
-                <canvas id="topProductsChart" style="width: 744px; height: 600px;"></canvas>
+                <canvas id="topProductsChart"
+                    wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}"
+                    width="400" height="300"></canvas>
             </div>
         </div>
     </div>
@@ -262,14 +265,29 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Chart data from Livewire
+    // Global variable to store chart instance
+    window.topProductsChart = null;
+
+    function createChart() {
+        // Get chart data from Livewire
         const chartData = @json($chartData);
+        const canvas = document.getElementById('topProductsChart');
 
-        if (chartData.labels.length > 0) {
-            const ctx = document.getElementById('topProductsChart').getContext('2d');
+        if (!canvas) {
+            console.log('Canvas not found');
+            return;
+        }
 
-            new Chart(ctx, {
+        // Destroy existing chart if exists
+        if (window.topProductsChart) {
+            window.topProductsChart.destroy();
+            window.topProductsChart = null;
+        }
+
+        if (chartData && chartData.labels && chartData.labels.length > 0) {
+            const ctx = canvas.getContext('2d');
+
+            window.topProductsChart = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: chartData.labels,
@@ -333,82 +351,27 @@
             });
         } else {
             // Show message when no data
-            const canvas = document.getElementById('topProductsChart');
             const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.font = '16px Arial';
             ctx.fillStyle = '#6B7280';
             ctx.textAlign = 'center';
             ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
         }
+    }
+
+    // Initial chart creation
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(createChart, 100); // Small delay to ensure DOM is ready
     });
 
     // Update chart when Livewire updates
     document.addEventListener('livewire:updated', function() {
-        // Destroy existing chart if exists
-        if (window.topProductsChart) {
-            window.topProductsChart.destroy();
-        }
+        setTimeout(createChart, 100); // Small delay to ensure DOM updates are complete
+    });
 
-        // Recreate chart with new data
-        const chartData = @json($chartData);
-
-        if (chartData.labels.length > 0) {
-            const ctx = document.getElementById('topProductsChart').getContext('2d');
-
-            window.topProductsChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: chartData.labels,
-                    datasets: [{
-                        label: 'Total Penjualan (Rp)',
-                        data: chartData.salesData,
-                        backgroundColor: [
-                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
-                        ],
-                        borderColor: [
-                            '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
-                        ],
-                        borderWidth: 2,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 20,
-                                usePointStyle: true,
-                                font: {
-                                    size: 12
-                                }
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const label = context.label || '';
-                                    const value = new Intl.NumberFormat('id-ID', {
-                                        style: 'currency',
-                                        currency: 'IDR',
-                                        minimumFractionDigits: 0
-                                    }).format(context.parsed);
-
-                                    const quantity = chartData.quantityData[context.dataIndex];
-                                    return `${label}: ${value} (${quantity} pcs)`;
-                                }
-                            }
-                        }
-                    },
-                    cutout: '60%',
-                    animation: {
-                        animateScale: true,
-                        animateRotate: true
-                    }
-                }
-            });
-        }
+    // Also listen for Livewire load event
+    document.addEventListener('livewire:load', function() {
+        setTimeout(createChart, 100);
     });
 </script>
