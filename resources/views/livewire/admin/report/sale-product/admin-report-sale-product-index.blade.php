@@ -126,10 +126,8 @@
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
-            <div class="relative">
-                <canvas id="topProductsChart"
-                    wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}"
-                    style="width: 744px; height: 600px;"></canvas>
+            <div class="relative" wire:ignore>
+                <canvas id="topProductsChart" style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
