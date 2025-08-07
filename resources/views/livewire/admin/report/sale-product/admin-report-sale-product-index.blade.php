@@ -121,13 +121,13 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6" x-data="chartComponent()" x-init="initChart()" wire:ignore>
+        <div class="bg-white rounded-lg shadow-lg p-6" wire:ignore>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
             <div class="relative">
-                <canvas x-ref="chartCanvas" style="max-width: 100%; height: 400px;"></canvas>
+                <canvas id="topProductsChart" style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
@@ -263,118 +263,99 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    function chartComponent() {
-        return {
-            chart: null,
-            
-            initChart() {
-                this.createChart();
-                
-                // Listen for livewire updates
-                this.$nextTick(() => {
-                    Livewire.hook('message.processed', () => {
-                        this.$nextTick(() => {
-                            this.recreateChart();
-                        });
-                    });
-                });
-            },
+    let chartInstance = null;
 
-            recreateChart() {
-                // Destroy existing chart
-                if (this.chart) {
-                    this.chart.destroy();
-                    this.chart = null;
-                }
-                
-                // Recreate chart after a small delay
-                setTimeout(() => {
-                    this.createChart();
-                }, 100);
-            },
+    function createChart() {
+        const canvas = document.getElementById('topProductsChart');
+        if (!canvas) return;
 
-            createChart() {
-                if (!this.$refs.chartCanvas) return;
+        // Destroy existing chart
+        if (chartInstance) {
+            chartInstance.destroy();
+            chartInstance = null;
+        }
 
-                const ctx = this.$refs.chartCanvas.getContext('2d');
-                const chartData = @json($chartData);
+        // Get fresh chart data via Livewire
+        @this.getChartData().then(chartData => {
+            const ctx = canvas.getContext('2d');
 
-                if (chartData && chartData.labels && chartData.labels.length > 0) {
-                    this.chart = new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                            labels: chartData.labels,
-                            datasets: [{
-                                label: 'Total Penjualan (Rp)',
-                                data: chartData.salesData,
-                                backgroundColor: [
-                                    '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
-                                ],
-                                borderColor: [
-                                    '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
-                                ],
-                                borderWidth: 2,
-                                hoverOffset: 10
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                    labels: {
-                                        padding: 15,
-                                        usePointStyle: true,
-                                        font: { size: 11 }
-                                    }
-                                },
-                                tooltip: {
-                                    callbacks: {
-                                        label: (context) => {
-                                            const label = context.label || '';
-                                            const value = new Intl.NumberFormat('id-ID', {
-                                                style: 'currency',
-                                                currency: 'IDR',
-                                                minimumFractionDigits: 0
-                                            }).format(context.parsed);
-                                            const quantity = chartData.quantityData[context.dataIndex];
-                                            return `${label}: ${value} (${quantity} pcs)`;
-                                        }
-                                    }
+            if (chartData && chartData.labels && chartData.labels.length > 0) {
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Total Penjualan (Rp)',
+                            data: chartData.salesData,
+                            backgroundColor: [
+                                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                            ],
+                            borderColor: [
+                                '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
+                            ],
+                            borderWidth: 2,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    usePointStyle: true,
+                                    font: { size: 11 }
                                 }
                             },
-                            cutout: '60%',
-                            animation: {
-                                animateScale: true,
-                                animateRotate: true
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const label = context.label || '';
+                                        const value = new Intl.NumberFormat('id-ID', {
+                                            style: 'currency',
+                                            currency: 'IDR',
+                                            minimumFractionDigits: 0
+                                        }).format(context.parsed);
+                                        const quantity = chartData.quantityData[context.dataIndex];
+                                        return `${label}: ${value} (${quantity} pcs)`;
+                                    }
+                                }
                             }
+                        },
+                        cutout: '60%',
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
                         }
-                    });
-                } else {
-                    // Show no data message
-                    ctx.clearRect(0, 0, this.$refs.chartCanvas.width, this.$refs.chartCanvas.height);
-                    ctx.font = '16px Arial';
-                    ctx.fillStyle = '#6B7280';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('Tidak ada data untuk ditampilkan', 
-                        this.$refs.chartCanvas.width / 2, 
-                        this.$refs.chartCanvas.height / 2);
-                }
+                    }
+                });
+            } else {
+                // Show no data message
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '16px Arial';
+                ctx.fillStyle = '#6B7280';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
             }
-        }
+        }).catch(error => {
+            console.error('Error getting chart data:', error);
+        });
     }
 
-    // Fallback: Global event listener untuk livewire updates
+    // Initial load
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(createChart, 500);
+    });
+
+    // Update on Livewire updates
     document.addEventListener('livewire:updated', function() {
-        // Find chart component and recreate chart
-        setTimeout(() => {
-            const chartElements = document.querySelectorAll('[x-data*="chartComponent"]');
-            chartElements.forEach(el => {
-                if (el.__x && el.__x.$data && el.__x.$data.recreateChart) {
-                    el.__x.$data.recreateChart();
-                }
-            });
-        }, 200);
+        setTimeout(createChart, 300);
+    });
+
+    // Also listen for load event
+    document.addEventListener('livewire:load', function() {
+        setTimeout(createChart, 500);
     });
 </script>
