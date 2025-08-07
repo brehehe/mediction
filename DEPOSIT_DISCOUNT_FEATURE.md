@@ -26,11 +26,11 @@ public function checkDepositDiscount()
         if ($deposit && $deposit->grand_total_price > 0) {
             $this->has_deposit = true;
             $this->deposit_discount_amount = $deposit->grand_total_price;
-            
+
             // Set discount as rupiah amount equal to deposit total
             $this->discount_type = 'rupiah';
             $this->discount = number_format($this->deposit_discount_amount, 0, ',', '.');
-            
+
             // Disable promotion selection since deposit takes priority
             $this->promotion_simplified_id = null;
         }
@@ -40,7 +40,7 @@ public function checkDepositDiscount()
 
 #### Modifikasi Method Existing:
 - `updatedDiscountType()`: Mencegah perubahan tipe diskon ketika ada deposit
-- `updatedDiscount()`: Mencegah perubahan manual nilai diskon ketika ada deposit  
+- `updatedDiscount()`: Mencegah perubahan manual nilai diskon ketika ada deposit
 - `updatedPromotionSimplifiedId()`: Mencegah penggunaan promosi ketika ada deposit
 
 ### 2. Perubahan di View (admin-sale-pos-recipe-index.blade.php)
@@ -112,7 +112,7 @@ Log::info('Deposit discount applied', [
    - Field diskon readonly dengan nilai deposit
    - Diskon tipe otomatis "rupiah"
 
-### Scenario 2: Transaksi tanpa Deposit  
+### Scenario 2: Transaksi tanpa Deposit
 1. Buat transaction tanpa deposit_id
 2. Akses halaman POS resep
 3. Verifikasi:

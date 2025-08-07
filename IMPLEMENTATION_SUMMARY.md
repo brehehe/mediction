@@ -16,7 +16,7 @@ public $deposit_discount_amount = 0;
 #### C. Method yang Dimodifikasi:
 - `mount()` - Menambahkan pemanggilan `checkDepositDiscount()`
 - `updatedDiscountType()` - Mencegah perubahan tipe diskon saat ada deposit
-- `updatedDiscount()` - Mencegah perubahan nilai diskon manual saat ada deposit  
+- `updatedDiscount()` - Mencegah perubahan nilai diskon manual saat ada deposit
 - `updatedPromotionSimplifiedId()` - Mencegah penggunaan promosi saat ada deposit
 
 ### 2. **Frontend Interface (admin-sale-pos-recipe-index.blade.php)**
@@ -64,7 +64,7 @@ if ($this->transaction && $this->transaction->deposit_id) {
 
 ### ✅ Ketika Transaksi MEMILIKI `deposit_id`:
 1. **Promosi:** ❌ Disabled - Tidak bisa dipilih
-2. **Diskon:** 🔒 Readonly - Otomatis sesuai nilai deposit  
+2. **Diskon:** 🔒 Readonly - Otomatis sesuai nilai deposit
 3. **Tipe Diskon:** 🔒 Terkunci "Rupiah"
 4. **Visual:** 🟠 Styling orange untuk mode deposit
 5. **Pesan:** ℹ️ Informasi jelas tentang diskon deposit
@@ -85,13 +85,13 @@ if ($this->transaction && $this->transaction->deposit_id) {
 
 ### Scenario 1: Transaksi dengan Deposit
 1. Buat transaksi dengan `deposit_id` yang valid
-2. Akses halaman POS resep  
+2. Akses halaman POS resep
 3. Verifikasi field promosi disabled
 4. Verifikasi field diskon readonly dengan nilai deposit
 5. Coba ubah diskon manual → harus dikembalikan ke nilai deposit
 6. Coba pilih promosi → harus dicegah dengan peringatan
 
-### Scenario 2: Transaksi tanpa Deposit  
+### Scenario 2: Transaksi tanpa Deposit
 1. Buat transaksi tanpa `deposit_id`
 2. Akses halaman POS resep
 3. Verifikasi semua field promosi/diskon normal
@@ -114,7 +114,7 @@ if ($this->transaction && $this->transaction->deposit_id) {
 
 Fitur ini telah siap untuk digunakan di production dengan:
 - ✅ Validasi backend lengkap
-- ✅ Interface user yang jelas  
+- ✅ Interface user yang jelas
 - ✅ Pencegahan manipulasi
 - ✅ Logging untuk debugging
 - ✅ Dokumentasi lengkap

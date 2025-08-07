@@ -340,16 +340,18 @@
                                     <span class="text-xs text-orange-600">(Nonaktif - Menggunakan Deposit)</span>
                                 @endif
                             </label>
-                            <select wire:model.live='promotion_simplified_id'
-                                {{ $has_deposit ? 'disabled' : '' }}
+                            <select wire:model.live='promotion_simplified_id' {{ $has_deposit ? 'disabled' : '' }}
                                 class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ $has_deposit ? 'bg-gray-100 cursor-not-allowed' : '' }}">
-                                <option value="">{{ $has_deposit ? 'Nonaktif karena deposit' : 'Pilih Promosi (Opsional)' }}</option>
+                                <option value="">
+                                    {{ $has_deposit ? 'Nonaktif karena deposit' : 'Pilih Promosi (Opsional)' }}
+                                </option>
                                 @if (!$has_deposit)
                                     @foreach ($availablePromotions as $promotion)
                                         <option value="{{ $promotion['id'] }}">
                                             {{ $promotion['name'] }} - {{ $promotion['discount_text'] }}
                                             @if ($promotion['minimum_purchase'] > 0)
-                                                (Min. Rp {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
+                                                (Min. Rp
+                                                {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
                                             @endif
                                         </option>
                                     @endforeach
@@ -430,8 +432,7 @@
                                 @endif
                             </label>
                             <div class="relative">
-                                <select wire:model.lazy='discount_type'
-                                    {{ $has_deposit ? 'disabled' : '' }}
+                                <select wire:model.lazy='discount_type' {{ $has_deposit ? 'disabled' : '' }}
                                     class="absolute left-0 top-0 h-full w-16 border-r border-gray-200 rounded-l-lg text-sm text-center appearance-none {{ $has_deposit ? 'bg-gray-100 cursor-not-allowed' : 'bg-gray-50 hover:bg-gray-100' }} focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
                                     <option value="rupiah">Rp</option>
                                     @if (!$has_deposit)

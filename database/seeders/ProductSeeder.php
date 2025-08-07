@@ -61,7 +61,33 @@ class ProductSeeder extends Seeder
 
         foreach ($batches as $batchIndex => $batch) {
             $this->processBatch($batch, $batchIndex + 1, count($batches));
-        } 
+        }
+
+        $company = Company::first();
+        $branchId = Branch::where('company_id', $company->id)->first()->id;
+
+        $productTypeId = ProductType::where('name', 'Jasa')->first()->id;
+        $defaultUnit = $this->units['Pcs'] ?? null;
+
+        $product = Product::create([
+            'company_id' => $company->id,
+            'name' => 'Biaya Konsultasi',
+            'description' => 'Biaya Konsultasi',
+            'product_type_id' => $productTypeId,
+            'registration_path' => 'import',
+            'unit_id' => $defaultUnit->id,
+            'is_narcotics' => false,
+            'is_non_stock' => true,
+        ]);
+
+        ProductPrice::create([
+            'product_id' => $product->id,
+            'company_id' => $company->id,
+            'branch_id' => $branchId,
+            'hpp_average' => 0, // Biaya Konsultasi tidak memiliki HPP
+            'price' => 0, // Biaya Konsultasi tidak memiliki harga
+            'is_updated' => false,
+        ]);
 
         // Re-enable foreign key constraints
 

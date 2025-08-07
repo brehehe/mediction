@@ -25,6 +25,7 @@ use App\Models\User\UserPrice;
 use App\Models\User\UserType;
 use App\Models\Deposit\Deposit;
 use App\Models\Deposit\DepositItem;
+use App\Models\Product\Product;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -1228,9 +1229,14 @@ class AdminConsultationPatientIndex extends Component
                     ->first();
 
                 if ($userPrice) {
+                    $product = Product::where('name', 'Biaya Konsultasi')
+                        ->where('company_id', $companyId)
+                        ->first();
+
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'user_id' => $this->doctor_id,
+                        'product_id' => $product->id ?? null,
                         'quantity' => 1,
                         'name' => 'Biaya Konsultasi',
                         'price' => $userPrice->price_doctor,
@@ -1432,7 +1438,7 @@ class AdminConsultationPatientIndex extends Component
             foreach ($depositItems as $depositItem) {
                 // Pastikan quantity tidak null, tidak 0, dan berupa integer
                 $originalQuantity = $depositItem->quantity;
-                
+
                 // Konversi quantity dengan berbagai kemungkinan format
                 if (is_string($originalQuantity)) {
                     // Hapus format separators jika ada (titik, koma, dll)
@@ -1441,10 +1447,10 @@ class AdminConsultationPatientIndex extends Component
                 } else {
                     $quantity = intval($originalQuantity);
                 }
-                
+
                 // Pastikan quantity minimal 1
                 $quantity = max(1, $quantity);
-                
+
                 // Siapkan data TransactionDetail
                 $transactionDetailData = [
                     'transaction_id' => $transactionId,
@@ -1466,10 +1472,10 @@ class AdminConsultationPatientIndex extends Component
                     'dosage_drug' => $depositItem->dosage_drug ?? 0,
                     'company_id' => Auth::user()->company_id,
                 ];
-                
+
                 // Create TransactionDetail
                 $transactionDetail = TransactionDetail::create($transactionDetailData);
-                
+
                 // Log untuk memverifikasi TransactionDetail yang berhasil dibuat
                 Log::info('TransactionDetail created successfully', [
                     'transaction_detail_id' => $transactionDetail->id,
