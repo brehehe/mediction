@@ -26,6 +26,7 @@
                         <option value="">Semua Tipe</option>
                         <option value="non-resep">Non Resep</option>
                         <option value="resep">Resep</option>
+                        <option value="konsultasi">Konsultasi</option>
                     </select>
                 </div>
                 <div>
@@ -67,6 +68,109 @@
                             @endforeach
                         </select>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Products and Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Top Products Card -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Top 10 Produk Terlaris</h3>
+                <i class="fas fa-trophy text-yellow-500"></i>
+            </div>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                @forelse ($topProducts as $index => $product)
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <div class="flex-shrink-0">
+                                <span class="inline-flex items-center justify-center w-8 h-8 text-sm font-medium rounded-full
+                                    {{ $index < 3 ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800' }}">
+                                    {{ $index + 1 }}
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">{{ $product->product_name }}</p>
+                                <p class="text-xs text-gray-500">{{ $product->transaction_count }} transaksi</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900">{{ $product->total_quantity }} pcs</p>
+                            <p class="text-xs text-green-600">Rp{{ number_format($product->total_sales, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-chart-bar text-4xl mb-2"></i>
+                        <p>Belum ada data produk</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
+                <i class="fas fa-chart-pie text-blue-500"></i>
+            </div>
+            <div class="relative">
+                <canvas id="topProductsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-4 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm">Total Produk Terjual</p>
+                    <p class="text-2xl font-bold">{{ $topProducts->sum('total_quantity') }}</p>
+                </div>
+                <div class="bg-blue-400 rounded-full p-3">
+                    <i class="fas fa-boxes text-white"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-4 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm">Total Penjualan</p>
+                    <p class="text-2xl font-bold">Rp{{ number_format($topProducts->sum('total_sales'), 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-green-400 rounded-full p-3">
+                    <i class="fas fa-money-bill-wave text-white"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-4 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm">Total Transaksi</p>
+                    <p class="text-2xl font-bold">{{ $topProducts->sum('transaction_count') }}</p>
+                </div>
+                <div class="bg-purple-400 rounded-full p-3">
+                    <i class="fas fa-receipt text-white"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg shadow-lg p-4 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-orange-100 text-sm">Rata-rata per Transaksi</p>
+                    <p class="text-2xl font-bold">
+                        @if($topProducts->sum('transaction_count') > 0)
+                            Rp{{ number_format($topProducts->sum('total_sales') / $topProducts->sum('transaction_count'), 0, ',', '.') }}
+                        @else
+                            Rp0
+                        @endif
+                    </p>
+                </div>
+                <div class="bg-orange-400 rounded-full p-3">
+                    <i class="fas fa-calculator text-white"></i>
                 </div>
             </div>
         </div>
@@ -145,3 +249,156 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart data from Livewire
+        const chartData = @json($chartData);
+        
+        if (chartData.labels.length > 0) {
+            const ctx = document.getElementById('topProductsChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'Total Penjualan (Rp)',
+                        data: chartData.salesData,
+                        backgroundColor: [
+                            '#3B82F6', // Blue
+                            '#10B981', // Green
+                            '#F59E0B', // Yellow
+                            '#EF4444', // Red
+                            '#8B5CF6', // Purple
+                        ],
+                        borderColor: [
+                            '#1D4ED8',
+                            '#059669',
+                            '#D97706',
+                            '#DC2626',
+                            '#7C3AED',
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = new Intl.NumberFormat('id-ID', {
+                                        style: 'currency',
+                                        currency: 'IDR',
+                                        minimumFractionDigits: 0
+                                    }).format(context.parsed);
+                                    
+                                    const quantity = chartData.quantityData[context.dataIndex];
+                                    return `${label}: ${value} (${quantity} pcs)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        } else {
+            // Show message when no data
+            const canvas = document.getElementById('topProductsChart');
+            const ctx = canvas.getContext('2d');
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#6B7280';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
+        }
+    });
+
+    // Update chart when Livewire updates
+    document.addEventListener('livewire:updated', function() {
+        // Destroy existing chart if exists
+        if (window.topProductsChart) {
+            window.topProductsChart.destroy();
+        }
+        
+        // Recreate chart with new data
+        const chartData = @json($chartData);
+        
+        if (chartData.labels.length > 0) {
+            const ctx = document.getElementById('topProductsChart').getContext('2d');
+            
+            window.topProductsChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'Total Penjualan (Rp)',
+                        data: chartData.salesData,
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                        ],
+                        borderColor: [
+                            '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = new Intl.NumberFormat('id-ID', {
+                                        style: 'currency',
+                                        currency: 'IDR',
+                                        minimumFractionDigits: 0
+                                    }).format(context.parsed);
+                                    
+                                    const quantity = chartData.quantityData[context.dataIndex];
+                                    return `${label}: ${value} (${quantity} pcs)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+    });
+</script>
