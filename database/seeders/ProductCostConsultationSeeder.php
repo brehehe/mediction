@@ -33,7 +33,7 @@ class ProductCostConsultationSeeder extends Seeder
             'company_id' => $company->id,
             'name' => 'Biaya Konsultasi',
             'description' => 'Biaya Konsultasi',
-            'product_type_id' => $productTypeId,
+            'product_type_id' => $ProductType,
             'registration_path' => 'import',
             'unit_id' => $defaultUnit->id,
             'is_narcotics' => false,
