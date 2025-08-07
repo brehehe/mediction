@@ -7,6 +7,8 @@ use App\Models\Product\ProductFactory;
 use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
 use App\Traits\Product\ProductTrait;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,14 +26,14 @@ class AdminReportSaleProductIndex extends Component
 
     public function mount()
     {
-        $this->start_date = now()->startOfMonth()->format('Y-m-d');
-        $this->end_date = now()->endOfMonth()->format('Y-m-d');
+        $this->start_date = Carbon::now()->startOfMonth()->format('Y-m-d');
+        $this->end_date = Carbon::now()->endOfMonth()->format('Y-m-d');
         $this->products = Product::select('id', 'name', 'sku_number')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
             ->toArray();
-        $this->factorys = ProductFactory::select('id', 'name')->where('company_id', auth()->user()->company_id)
+        $this->factorys = ProductFactory::select('id', 'name')->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
             ->pluck('name', 'id')
@@ -49,7 +51,7 @@ class AdminReportSaleProductIndex extends Component
             ->selectRaw('SUM(quantity) as total_quantity')
             ->selectRaw('SUM(total) as total_sales')
             ->selectRaw('COUNT(*) as transaction_count')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', Auth::user()->company_id)
             ->with(['product:id,name,sku_number'])
             ->whereHas('transaction', function ($query) {
                 $query->where('status', 'completed');
@@ -69,7 +71,7 @@ class AdminReportSaleProductIndex extends Component
         }
 
         if ($this->factory_id) {
-            $product = Product::where('company_id', auth()->user()->company_id)
+            $product = Product::where('company_id', Auth::user()->company_id)
                 ->where('product_factory_id', $this->factory_id)
                 ->get()->pluck('id')->toArray();
 
@@ -98,7 +100,7 @@ class AdminReportSaleProductIndex extends Component
     {
         $transactionProduct = TransactionProduct::search($this->search)
             ->select('id', 'transaction_id', 'product_id', 'product_name', 'quantity', 'price', 'total', 'hpp_average', 'hpp_total', 'profit', 'margin')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', Auth::user()->company_id)
             ->with([
                 'transaction:id,code,branch_id,company_id,patient_name,sub_total_price,discount_value,grand_total_price,type,status',
                 'product:id,name,sku_number'
@@ -120,7 +122,7 @@ class AdminReportSaleProductIndex extends Component
         }
 
         if ($this->factory_id) {
-            $product = Product::where('company_id', auth()->user()->company_id)
+            $product = Product::where('company_id', Auth::user()->company_id)
                 ->where('product_factory_id', $this->factory_id)
                 ->get()->pluck('id')->toArray();
 
