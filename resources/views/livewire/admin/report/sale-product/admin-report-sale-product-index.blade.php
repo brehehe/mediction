@@ -121,13 +121,13 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="bg-white rounded-lg shadow-lg p-6" x-data="chartComponent()" x-init="initChart()" wire:ignore>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
-            <div class="relative" wire:ignore>
-                <canvas id="topProductsChart" style="max-width: 100%; height: 400px;"></canvas>
+            <div class="relative">
+                <canvas x-ref="chartCanvas" style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
@@ -265,10 +265,10 @@
 <script>
     // Global variable to store chart instance
     window.topProductsChart = null;
+    window.chartData = @json($chartData);
 
-    function createChart() {
-        // Get chart data from Livewire
-        const chartData = @json($chartData);
+    function createChart(data = null) {
+        const chartData = data || window.chartData;
         const canvas = document.getElementById('topProductsChart');
 
         if (!canvas) {
@@ -277,14 +277,16 @@
         }
 
         // Destroy existing chart if exists
-        if (window.topProductsChart) {
+        if (window.topProductsChart && typeof window.topProductsChart.destroy === 'function') {
             window.topProductsChart.destroy();
             window.topProductsChart = null;
         }
 
-        if (chartData && chartData.labels && chartData.labels.length > 0) {
-            const ctx = canvas.getContext('2d');
+        // Clear canvas
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        if (chartData && chartData.labels && chartData.labels.length > 0) {
             window.topProductsChart = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -317,10 +319,10 @@
                         legend: {
                             position: 'bottom',
                             labels: {
-                                padding: 20,
+                                padding: 15,
                                 usePointStyle: true,
                                 font: {
-                                    size: 12
+                                    size: 11
                                 }
                             }
                         },
@@ -349,8 +351,6 @@
             });
         } else {
             // Show message when no data
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.font = '16px Arial';
             ctx.fillStyle = '#6B7280';
             ctx.textAlign = 'center';
@@ -358,18 +358,40 @@
         }
     }
 
+    // Function to update chart data
+    function updateChartData(newData) {
+        window.chartData = newData;
+        createChart(newData);
+    }
+
     // Initial chart creation
     document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(createChart, 100); // Small delay to ensure DOM is ready
+        setTimeout(() => {
+            createChart();
+        }, 500);
     });
 
     // Update chart when Livewire updates
     document.addEventListener('livewire:updated', function() {
-        setTimeout(createChart, 100); // Small delay to ensure DOM updates are complete
+        // Get updated chart data
+        const newChartData = @json($chartData);
+        setTimeout(() => {
+            updateChartData(newChartData);
+        }, 300);
     });
 
-    // Also listen for Livewire load event
+    // Listen for Alpine.js updates (for selectize)
     document.addEventListener('livewire:load', function() {
-        setTimeout(createChart, 100);
+        setTimeout(() => {
+            createChart();
+        }, 500);
+    });
+
+    // Listen for any property updates
+    window.addEventListener('livewire:update', function() {
+        const newChartData = @json($chartData);
+        setTimeout(() => {
+            updateChartData(newChartData);
+        }, 200);
     });
 </script>
