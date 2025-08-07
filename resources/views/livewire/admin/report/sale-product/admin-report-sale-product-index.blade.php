@@ -80,10 +80,10 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Top 10 Produk Terlaris</h3>
                 <div class="flex items-center space-x-2">
-                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    {{-- <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
                         <i class="fas fa-download mr-1"></i>
                         Export
-                    </button>
+                    </button> --}}
                     <i class="fas fa-trophy text-yellow-500"></i>
                 </div>
             </div>
