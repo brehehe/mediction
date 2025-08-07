@@ -121,13 +121,16 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6" wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}">
+        <div class="bg-white rounded-lg shadow-lg p-6"
+            wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
             <div class="relative">
-                <canvas id="topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}" style="max-width: 100%; height: 400px;"></canvas>
+                <canvas
+                    id="topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}"
+                    style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
@@ -268,9 +271,10 @@
 
     function createChart() {
         // Generate canvas ID based on current filters
-        const canvasId = 'topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}';
+        const canvasId =
+            'topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}';
         const canvas = document.getElementById(canvasId);
-        
+
         if (!canvas) {
             console.log('Canvas not found with ID:', canvasId);
             // Try to find any canvas with topProductsChart in the ID
@@ -292,7 +296,7 @@
             chartInstance.destroy();
             chartInstance = null;
         }
-        
+
         currentCanvasId = canvas.id;
 
         // Destroy existing chart if it exists
@@ -332,7 +336,9 @@
                             labels: {
                                 padding: 15,
                                 usePointStyle: true,
-                                font: { size: 11 }
+                                font: {
+                                    size: 11
+                                }
                             }
                         },
                         tooltip: {

@@ -40,7 +40,7 @@ class AdminReportSaleProductIndex extends Component
             ->get()
             ->pluck('name', 'id')
             ->toArray();
-        
+
         // Initialize chart data
         $this->chartData = $this->buildChartData();
     }
