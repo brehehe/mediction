@@ -1339,9 +1339,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         $transaction = Transaction::find($this->transaction_id);
 
-        if ($transaction->transactionRecipes()->count() <= 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-        }
+        // if ($transaction->transactionRecipes()->count() <= 0) {
+        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+        // }
 
         $recipes = $transaction->transactionRecipes;
 

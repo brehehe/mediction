@@ -23,6 +23,8 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
+use App\Models\Deposit\Deposit;
+use App\Models\Deposit\DepositItem;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -54,6 +56,7 @@ class AdminConsultationPatientIndex extends Component
 
     // User
     public $data_id;
+    public $patient_id; // For selecting existing patient for deposit
     public $name;
     public $user_type_id;
     public $username;
@@ -86,6 +89,10 @@ class AdminConsultationPatientIndex extends Component
     public $days;
     public $date;
 
+    // Deposit
+    public $deposit_id;
+    public $selectedDepositId;
+
     // Array
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
@@ -97,6 +104,8 @@ class AdminConsultationPatientIndex extends Component
     public $districts = [];
     public $subDistricts = [];
     public $user_types = [];
+    public $availableDeposits = [];
+    public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -117,6 +126,14 @@ class AdminConsultationPatientIndex extends Component
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
         $this->doctors = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
+
+        // Load patients for deposit selection
+        $this->patientsList = User::role(['Pasien'])
+            ->where('company_id', Auth::user()->company_id)
+            ->select('id', 'name', 'phone')
+            ->get()
+            ->toArray();
+
         $this->date = now()->format('Y-m-d');
         $this->user_types = UserType::where('company_id', Auth::user()->company_id)
             ->get()
@@ -151,6 +168,45 @@ class AdminConsultationPatientIndex extends Component
         $this->getControlDoctors();
     }
 
+    public function updatedPatientId()
+    {
+        if ($this->patient_id) {
+            $this->loadAvailableDeposits();
+        } else {
+            $this->availableDeposits = [];
+            $this->selectedDepositId = null;
+        }
+    }
+
+    public function loadAvailableDeposits()
+    {
+        if (!$this->patient_id) {
+            $this->availableDeposits = [];
+            return;
+        }
+
+        $this->availableDeposits = Deposit::where('patient_id', $this->patient_id)
+            ->where('company_id', Auth::user()->company_id)
+            // ->where('remaining_quantity', '>', 0)
+            ->whereIn('status', ['success', 'partial'])
+            ->whereRaw('remaining_quantity <= quantity') // Hanya tampilkan jika remaining_quantity masih dalam batas quantity
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($deposit) {
+                $usedQuantity = $deposit->quantity - $deposit->remaining_quantity;
+                return [
+                    'id' => $deposit->id,
+                    'code' => $deposit->code,
+                    'remaining_quantity' => $deposit->remaining_quantity,
+                    'quantity' => $deposit->quantity,
+                    'used_quantity' => $usedQuantity, // Tambahkan field untuk quantity yang sudah terpakai
+                    'status' => $deposit->status,
+                    'created_at' => $deposit->created_at->format('d/m/Y'),
+                ];
+            })
+            ->toArray();
+    }
+
     public function openModal()
     {
         // $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
@@ -163,6 +219,7 @@ class AdminConsultationPatientIndex extends Component
     {
         $this->reset([
             'data_id',
+            'patient_id',
             'name',
             // 'username',
             'email',
@@ -195,6 +252,9 @@ class AdminConsultationPatientIndex extends Component
             'user_type_id',
             'postal_code',
             'identity_card_mother',
+            'deposit_id',
+            'selectedDepositId',
+            'availableDeposits',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -1141,6 +1201,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_name' => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
                 'user_type_id' => $user->user_type_id,
+                'deposit_id' => $this->selectedDepositId, // Add deposit_id
                 'date' => $this->date,
                 'days' => $this->days ?? date('l', strtotime($this->date)),
                 'branch_id' => $branch?->id,
@@ -1156,22 +1217,29 @@ class AdminConsultationPatientIndex extends Component
 
             $transaction = Transaction::create($transactionData);
 
-            $userPrice = UserPrice::where('user_id', $this->doctor_id)
-                ->where('company_id', $companyId)
-                ->first();
+            // Use deposit quantity if selected and create TransactionDetails from DepositItems
+            if ($this->selectedDepositId) {
+                $this->useDepositQuantity($this->selectedDepositId, 1);
+                $this->createTransactionDetailsFromDeposit($transaction->id, $this->selectedDepositId);
+            } else {
+                // Create consultation fee if no deposit is used
+                $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                    ->where('company_id', $companyId)
+                    ->first();
 
-            if ($userPrice) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'user_id' => $this->doctor_id,
-                    'quantity' => 1,
-                    'name' => 'Biaya Konsultasi',
-                    'price' => $userPrice->price_doctor,
-                    'price_hpp' => 0,
-                    'sub_total_price' => $userPrice->price_doctor,
-                    'sub_total_price_hpp' => 0,
-                    'type_transaction' => 'other',
-                ]);
+                if ($userPrice) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'user_id' => $this->doctor_id,
+                        'quantity' => 1,
+                        'name' => 'Biaya Konsultasi',
+                        'price' => $userPrice->price_doctor,
+                        'price_hpp' => 0,
+                        'sub_total_price' => $userPrice->price_doctor,
+                        'sub_total_price_hpp' => 0,
+                        'type_transaction' => 'other',
+                    ]);
+                }
             }
 
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
@@ -1321,5 +1389,133 @@ class AdminConsultationPatientIndex extends Component
         $this->user_id = $user->id;
         $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';
         $this->closeModalUser();
+    }
+
+    /**
+     * Use deposit quantity when consultation is created
+     */
+    public function useDepositQuantity($depositId, $quantity = 1)
+    {
+        try {
+            $deposit = Deposit::find($depositId);
+            if ($deposit && $deposit->remaining_quantity >= $quantity) {
+                $deposit->decrement('remaining_quantity', $quantity);
+                Log::info('Deposit quantity used', [
+                    'deposit_id' => $depositId,
+                    'quantity_used' => $quantity,
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error using deposit quantity', [
+                'deposit_id' => $depositId,
+                'quantity' => $quantity,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Create TransactionDetails from DepositItems
+     */
+    public function createTransactionDetailsFromDeposit($transactionId, $depositId)
+    {
+        try {
+            // Get DepositItems dari deposit
+            $depositItems = DepositItem::where('deposit_id', $depositId)->get();
+
+            if ($depositItems->count() === 0) {
+                Log::warning('No deposit items found', ['deposit_id' => $depositId]);
+                return;
+            }
+
+            foreach ($depositItems as $depositItem) {
+                // Pastikan quantity tidak null, tidak 0, dan berupa integer
+                $originalQuantity = $depositItem->quantity;
+                
+                // Konversi quantity dengan berbagai kemungkinan format
+                if (is_string($originalQuantity)) {
+                    // Hapus format separators jika ada (titik, koma, dll)
+                    $cleanQuantity = preg_replace('/[^0-9]/', '', $originalQuantity);
+                    $quantity = intval($cleanQuantity);
+                } else {
+                    $quantity = intval($originalQuantity);
+                }
+                
+                // Pastikan quantity minimal 1
+                $quantity = max(1, $quantity);
+                
+                // Siapkan data TransactionDetail
+                $transactionDetailData = [
+                    'transaction_id' => $transactionId,
+                    'product_id' => $depositItem->product_id,
+                    'product_package_id' => $depositItem->product_package_id,
+                    'name' => $depositItem->name,
+                    'quantity' => $quantity,
+                    'price' => $depositItem->price,
+                    'discount' => $depositItem->discount ?? 0,
+                    'sub_total_price' => $depositItem->sub_total_price,
+                    'sub_total_price_hpp' => $depositItem->sub_total_price_hpp ?? 0,
+                    'price_hpp' => $depositItem->price_hpp ?? 0,
+                    'type_transaction' => $depositItem->type_transaction,
+                    'type' => $depositItem->type,
+                    'is_free' => $depositItem->is_free_item ?? false,
+                    'is_narcotic' => $depositItem->is_narcotic ?? false,
+                    'dosage_doctor' => $depositItem->dosage_doctor ?? 0,
+                    'doctor_dosage_gram' => $depositItem->doctor_dosage_gram ?? 0,
+                    'dosage_drug' => $depositItem->dosage_drug ?? 0,
+                    'company_id' => Auth::user()->company_id,
+                ];
+                
+                // Create TransactionDetail
+                $transactionDetail = TransactionDetail::create($transactionDetailData);
+                
+                // Log untuk memverifikasi TransactionDetail yang berhasil dibuat
+                Log::info('TransactionDetail created successfully', [
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'input_quantity' => $quantity,
+                    'saved_quantity' => $transactionDetail->quantity,
+                    'fresh_quantity' => $transactionDetail->fresh()->quantity,
+                    'name' => $transactionDetail->name,
+                    'deposit_item_original' => $originalQuantity
+                ]);
+            }
+
+            Log::info('TransactionDetails created from deposit', [
+                'transaction_id' => $transactionId,
+                'deposit_id' => $depositId,
+                'items_count' => $depositItems->count()
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error creating TransactionDetails from deposit', [
+                'transaction_id' => $transactionId,
+                'deposit_id' => $depositId,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Return deposit quantity when consultation is cancelled
+     */
+    public function returnDepositQuantity($depositId, $quantity = 1)
+    {
+        try {
+            $deposit = Deposit::find($depositId);
+            if ($deposit) {
+                $deposit->increment('remaining_quantity', $quantity);
+                Log::info('Deposit quantity returned', [
+                    'deposit_id' => $depositId,
+                    'quantity_returned' => $quantity,
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error returning deposit quantity', [
+                'deposit_id' => $depositId,
+                'quantity' => $quantity,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }

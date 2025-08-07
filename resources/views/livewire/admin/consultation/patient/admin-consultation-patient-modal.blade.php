@@ -359,6 +359,90 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <!-- Patient Selection for Deposit -->
+                <div class="mb-4 md:col-span-2">
+                    <label for="patient_id" class="block text-sm font-medium text-gray-700">Pilih Pasien untuk Deposit</label>
+                    <div wire:key="select-patient-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('patient_id', e ? e : '');
+                            }
+                        });"
+                            wire:model.lazy="patient_id" id="patient_id">
+                            <option value="">-- Pilih Pasien --</option>
+                            @foreach ($patients as $patient)
+                                <option value="{{ $patient['id'] }}">{{ $patient['name'] }} ({{ $patient['phone'] ?? 'No Phone' }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('patient_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Deposit Selection -->
+                @if(!empty($availableDeposits))
+                <div class="mb-4 md:col-span-2">
+                    <label for="selectedDepositId" class="block text-sm font-medium text-gray-700">Pilih Deposit yang Tersedia</label>
+                    <div wire:key="select-deposit-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('selectedDepositId', e ? e : '');
+                            }
+                        });"
+                            wire:model.lazy="selectedDepositId" id="selectedDepositId">
+                            <option value="">-- Pilih Deposit --</option>
+                            @foreach ($availableDeposits as $deposit)
+                                <option value="{{ $deposit['id'] }}">
+                                    {{ $deposit['code'] }} - Terpakai: {{ $deposit['used_quantity'] }}/{{ $deposit['quantity'] }}
+                                    ({{ $deposit['status'] }} - {{ $deposit['created_at'] }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('selectedDepositId')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+
+                    <!-- Display selected deposit info -->
+                    @if($selectedDepositId)
+                        @php
+                            $selectedDeposit = collect($availableDeposits)->firstWhere('id', $selectedDepositId);
+                        @endphp
+                        @if($selectedDeposit)
+                            <div class="mt-2 p-3 bg-blue-50 rounded-md">
+                                <h4 class="text-sm font-medium text-blue-800">Deposit Terpilih:</h4>
+                                <p class="text-sm text-blue-700">
+                                    <span class="font-medium">Kode:</span> {{ $selectedDeposit['code'] }}<br>
+                                    <span class="font-medium">Terpakai:</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        @if($selectedDeposit['used_quantity'] < 2) bg-green-100 text-green-800
+                                        @elseif($selectedDeposit['used_quantity'] < ($selectedDeposit['quantity'] - 1)) bg-yellow-100 text-yellow-800
+                                        @else bg-red-100 text-red-800 @endif">
+                                        {{ $selectedDeposit['used_quantity'] }} dari {{ $selectedDeposit['quantity'] }}
+                                    </span>
+                                </p>
+                            </div>
+                        @endif
+                    @endif
+                </div>
+                @elseif($patient_id)
+                <div class="mb-4 md:col-span-2">
+                    <div class="p-3 bg-yellow-50 rounded-md">
+                        <p class="text-sm text-yellow-700">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Tidak ada deposit yang tersedia untuk pasien ini atau semua deposit sudah habis.
+                        </p>
+                    </div>
+                </div>
+                @endif
             </div>
         </div>
 

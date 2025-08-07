@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Sale\Pos\Recipe;
 
 use App\Models\Company\Company;
+use App\Models\Deposit\Deposit;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
 use App\Models\Transaction\TransactionPayment;
@@ -51,6 +52,7 @@ class AdminSalePosRecipeIndex extends Component
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
     public $diagnosas, $immunization;
     public $promotion_simplified_id;
+    public $has_deposit = false, $deposit_discount_amount = 0;
     private $validStatuses = [
         'draft_consultation',
         'call_consultation',
@@ -111,6 +113,9 @@ class AdminSalePosRecipeIndex extends Component
 
                 $this->is_outside_pharmacy = $transaction->is_outside_pharmacy ?? false;
 
+                // Check if transaction has deposit and set up discount
+                $this->checkDepositDiscount();
+
                 $this->details();
                 $this->getActions();
                 $this->getMedicines();
@@ -123,14 +128,53 @@ class AdminSalePosRecipeIndex extends Component
         }
     }
 
+    /**
+     * Check if transaction has deposit and setup automatic discount
+     */
+    public function checkDepositDiscount()
+    {
+        if ($this->transaction && $this->transaction->deposit_id) {
+            $deposit = $this->transaction->deposit;
+            if ($deposit && $this->transaction->grand_total_price > 0) {
+                $this->has_deposit = true;
+                $this->deposit_discount_amount = $this->transaction->grand_total_price;
+
+                // Set discount as rupiah amount equal to deposit total
+                $this->discount_type = 'rupiah';
+                $this->discount = number_format($this->deposit_discount_amount, 0, ',', '.');
+
+                // Disable promotion selection since deposit takes priority
+                $this->promotion_simplified_id = null;
+
+                Log::info('Deposit discount applied', [
+                    'transaction_id' => $this->transaction_id,
+                    'deposit_id' => $this->transaction->deposit_id,
+                    'deposit_amount' => $this->deposit_discount_amount
+                ]);
+            }
+        }
+    }
+
     public function updatedDiscountType()
     {
+        // Prevent changing discount type when deposit is present
+        if ($this->has_deposit) {
+            $this->discount_type = 'rupiah';
+            return;
+        }
+
         $this->discount = 0;
         $this->updateTotal();
     }
 
     public function updatedDiscount()
     {
+        // Prevent manual discount changes when deposit is present
+        if ($this->has_deposit) {
+            $this->discount = number_format($this->deposit_discount_amount, 0, ',', '.');
+            return;
+        }
+
         if ($this->discount_type == 'percentage') {
             $discount = Str::replace(',', '.', $this->discount);
             $this->discount = $discount <= 0 ? 0 : ($discount > 100 ? 100 : $discount);
@@ -1132,6 +1176,7 @@ class AdminSalePosRecipeIndex extends Component
         }
 
         $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
+            // ->whereNull('transaction_recipe_id')
             ->get();
 
         // Validasi stok pada TransactionDetails
@@ -1162,7 +1207,7 @@ class AdminSalePosRecipeIndex extends Component
             $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
 
             // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStock = TransactionDetail::where('product_id', $transactionDetail->product_id)
+            $lockedStock = TransactionRecipe::where('product_id', $transactionDetail->product_id)
                 ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $transactionDetail,
@@ -1178,7 +1223,6 @@ class AdminSalePosRecipeIndex extends Component
 
             // Hitung stok tersedia
             $available = $productStockDetail->quantity - $lockedStock - $lockedStockrecipe;
-
             // Validasi stok
             if ($transactionDetailQuantity > $available) {
                 return AlertHelper::error(
@@ -1864,6 +1908,13 @@ class AdminSalePosRecipeIndex extends Component
     }
     public function updatedPromotionSimplifiedId()
     {
+        // Prevent promotion changes when deposit is present
+        if ($this->has_deposit) {
+            $this->promotion_simplified_id = null;
+            AlertHelper::warning('Peringatan', 'Promosi tidak dapat digunakan bersamaan dengan deposit. Diskon deposit sudah diterapkan otomatis.');
+            return;
+        }
+
         // Apply promotion to transaction
         $transaction = Transaction::find($this->transaction_id);
         if ($transaction) {

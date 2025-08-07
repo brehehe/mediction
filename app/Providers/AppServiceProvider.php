@@ -39,9 +39,9 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo number_format($expression, 0, ',', '.'); ?>";
         });
 
-        Transaction::observe(TransactionObserver::class);
-        TransactionDetail::observe(TransactionDetailObserver::class);
-        TransactionRecipe::observe(TransactionRecipeObserver::class);
+        // Transaction::observe(TransactionObserver::class);
+        // TransactionDetail::observe(TransactionDetailObserver::class);
+        // TransactionRecipe::observe(TransactionRecipeObserver::class);
         PromotionSimplified::observe(PromotionObserver::class);
     }
 }
