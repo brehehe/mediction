@@ -80,11 +80,11 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Top 10 Produk Terlaris</h3>
                 <div class="flex items-center space-x-2">
-                    <button wire:click="exportTopProducts"
+                    {{-- <button wire:click="exportTopProducts"
                         class="text-blue-600 hover:text-blue-800 text-sm font-medium">
                         <i class="fas fa-download mr-1"></i>
                         Export
-                    </button>
+                    </button> --}}
                     <i class="fas fa-trophy text-yellow-500"></i>
                 </div>
             </div>
@@ -129,7 +129,7 @@
             <div class="relative">
                 <canvas id="topProductsChart"
                     wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}"
-                    width="400" height="300"></canvas>
+                    style="width: 744px; height: 600px;"></canvas>
             </div>
         </div>
     </div>
