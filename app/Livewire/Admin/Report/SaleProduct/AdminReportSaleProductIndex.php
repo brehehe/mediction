@@ -85,7 +85,7 @@ class AdminReportSaleProductIndex extends Component
         return $query->limit($limit)->get();
     }
 
-    private function getChartData()
+    private function buildChartData()
     {
         $topProducts = $this->getTopProducts(5); // Get top 5 for chart
 
@@ -94,6 +94,11 @@ class AdminReportSaleProductIndex extends Component
             'salesData' => $topProducts->pluck('total_sales')->toArray(),
             'quantityData' => $topProducts->pluck('total_quantity')->toArray(),
         ];
+    }
+
+    public function getChartData()
+    {
+        return $this->buildChartData();
     }
 
     public function render()
@@ -135,7 +140,7 @@ class AdminReportSaleProductIndex extends Component
 
         // Get top products data
         $topProducts = $this->getTopProducts();
-        $chartData = $this->getChartData();
+        $chartData = $this->buildChartData();
 
         return view('livewire.admin.report.sale-product.admin-report-sale-product-index', [
             'transactionProducts' => $transactionProduct->paginate($this->perPage),

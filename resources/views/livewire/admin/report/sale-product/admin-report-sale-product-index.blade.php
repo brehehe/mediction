@@ -263,135 +263,116 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Global variable to store chart instance
-    window.topProductsChart = null;
-    window.chartData = @json($chartData);
+    function chartComponent() {
+        return {
+            chart: null,
+            chartData: @json($chartData),
+            
+            initChart() {
+                this.createChart();
+                
+                // Listen for Livewire updates
+                Livewire.on('chartDataUpdated', (data) => {
+                    this.chartData = data;
+                    this.updateChart();
+                });
+                
+                // Listen for livewire updates
+                document.addEventListener('livewire:updated', () => {
+                    // Get fresh data from the server
+                    this.$wire.getChartData().then(data => {
+                        this.chartData = data;
+                        this.updateChart();
+                    });
+                });
+            },
 
-    function createChart(data = null) {
-        const chartData = data || window.chartData;
-        const canvas = document.getElementById('topProductsChart');
+            createChart() {
+                if (this.chart) {
+                    this.chart.destroy();
+                }
 
-        if (!canvas) {
-            console.log('Canvas not found');
-            return;
-        }
+                const ctx = this.$refs.chartCanvas.getContext('2d');
 
-        // Destroy existing chart if exists
-        if (window.topProductsChart && typeof window.topProductsChart.destroy === 'function') {
-            window.topProductsChart.destroy();
-            window.topProductsChart = null;
-        }
-
-        // Clear canvas
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (chartData && chartData.labels && chartData.labels.length > 0) {
-            window.topProductsChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: chartData.labels,
-                    datasets: [{
-                        label: 'Total Penjualan (Rp)',
-                        data: chartData.salesData,
-                        backgroundColor: [
-                            '#3B82F6', // Blue
-                            '#10B981', // Green
-                            '#F59E0B', // Yellow
-                            '#EF4444', // Red
-                            '#8B5CF6', // Purple
-                        ],
-                        borderColor: [
-                            '#1D4ED8',
-                            '#059669',
-                            '#D97706',
-                            '#DC2626',
-                            '#7C3AED',
-                        ],
-                        borderWidth: 2,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 15,
-                                usePointStyle: true,
-                                font: {
-                                    size: 11
-                                }
-                            }
+                if (this.chartData && this.chartData.labels && this.chartData.labels.length > 0) {
+                    this.chart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: this.chartData.labels,
+                            datasets: [{
+                                label: 'Total Penjualan (Rp)',
+                                data: this.chartData.salesData,
+                                backgroundColor: [
+                                    '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                                ],
+                                borderColor: [
+                                    '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
+                                ],
+                                borderWidth: 2,
+                                hoverOffset: 10
+                            }]
                         },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const label = context.label || '';
-                                    const value = new Intl.NumberFormat('id-ID', {
-                                        style: 'currency',
-                                        currency: 'IDR',
-                                        minimumFractionDigits: 0
-                                    }).format(context.parsed);
-
-                                    const quantity = chartData.quantityData[context.dataIndex];
-                                    return `${label}: ${value} (${quantity} pcs)`;
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 15,
+                                        usePointStyle: true,
+                                        font: { size: 11 }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => {
+                                            const label = context.label || '';
+                                            const value = new Intl.NumberFormat('id-ID', {
+                                                style: 'currency',
+                                                currency: 'IDR',
+                                                minimumFractionDigits: 0
+                                            }).format(context.parsed);
+                                            const quantity = this.chartData.quantityData[context.dataIndex];
+                                            return `${label}: ${value} (${quantity} pcs)`;
+                                        }
+                                    }
                                 }
+                            },
+                            cutout: '60%',
+                            animation: {
+                                animateScale: true,
+                                animateRotate: true
                             }
                         }
-                    },
-                    cutout: '60%',
-                    animation: {
-                        animateScale: true,
-                        animateRotate: true
-                    }
+                    });
+                } else {
+                    // Show no data message
+                    ctx.clearRect(0, 0, this.$refs.chartCanvas.width, this.$refs.chartCanvas.height);
+                    ctx.font = '16px Arial';
+                    ctx.fillStyle = '#6B7280';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Tidak ada data untuk ditampilkan', 
+                        this.$refs.chartCanvas.width / 2, 
+                        this.$refs.chartCanvas.height / 2);
                 }
-            });
-        } else {
-            // Show message when no data
-            ctx.font = '16px Arial';
-            ctx.fillStyle = '#6B7280';
-            ctx.textAlign = 'center';
-            ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
+            },
+
+            updateChart() {
+                if (this.chart) {
+                    if (this.chartData && this.chartData.labels && this.chartData.labels.length > 0) {
+                        this.chart.data.labels = this.chartData.labels;
+                        this.chart.data.datasets[0].data = this.chartData.salesData;
+                        this.chart.update('active');
+                    } else {
+                        this.chart.destroy();
+                        this.chart = null;
+                        this.createChart();
+                    }
+                } else {
+                    this.createChart();
+                }
+            }
         }
     }
-
-    // Function to update chart data
-    function updateChartData(newData) {
-        window.chartData = newData;
-        createChart(newData);
-    }
-
-    // Initial chart creation
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(() => {
-            createChart();
-        }, 500);
-    });
-
-    // Update chart when Livewire updates
-    document.addEventListener('livewire:updated', function() {
-        // Get updated chart data
-        const newChartData = @json($chartData);
-        setTimeout(() => {
-            updateChartData(newChartData);
-        }, 300);
-    });
-
-    // Listen for Alpine.js updates (for selectize)
-    document.addEventListener('livewire:load', function() {
-        setTimeout(() => {
-            createChart();
-        }, 500);
-    });
-
-    // Listen for any property updates
-    window.addEventListener('livewire:update', function() {
-        const newChartData = @json($chartData);
-        setTimeout(() => {
-            updateChartData(newChartData);
-        }, 200);
-    });
 </script>
