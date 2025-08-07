@@ -27,7 +27,7 @@ class ProductCostConsultationSeeder extends Seeder
         $branchId = Branch::where('company_id', $company->id)->first()->id;
 
         $ProductType = ProductType::where('name', 'Jasa')->first()->id;
-        $defaultUnit = $units['Pcs'] ?? null;
+        $defaultUnit = Unit::where('name', 'Pcs')->first();
 
         $product = Product::create([
             'company_id' => $company->id,
