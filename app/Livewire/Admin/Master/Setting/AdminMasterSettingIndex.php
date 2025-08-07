@@ -300,6 +300,7 @@ class AdminMasterSettingIndex extends Component
                 $this->reset(['logo']);
 
                 $this->logo_old = $company->logo;
+                return AlertHelper::success('Berhasil', 'Data perusahaan berhasil disimpan.');
             } catch (\Exception $e) {
                 DB::rollBack();
                 \Log::error('Error saving company details: ' . $e->getMessage());
