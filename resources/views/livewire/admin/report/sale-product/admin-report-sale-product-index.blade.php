@@ -121,7 +121,7 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6" wire:ignore>
+        <div class="bg-white rounded-lg shadow-lg p-6" wirekey="{{ rand() }}">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
@@ -306,7 +306,9 @@
                                 labels: {
                                     padding: 15,
                                     usePointStyle: true,
-                                    font: { size: 11 }
+                                    font: {
+                                        size: 11
+                                    }
                                 }
                             },
                             tooltip: {
