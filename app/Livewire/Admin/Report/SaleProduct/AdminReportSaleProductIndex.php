@@ -24,6 +24,8 @@ class AdminReportSaleProductIndex extends Component
     public $factorys = [], $factory_id;
     public $start_date, $end_date, $type, $products = [], $product_id;
 
+    public $chartData = [];
+
     public function mount()
     {
         $this->start_date = Carbon::now()->startOfMonth()->format('Y-m-d');
@@ -38,6 +40,9 @@ class AdminReportSaleProductIndex extends Component
             ->get()
             ->pluck('name', 'id')
             ->toArray();
+        
+        // Initialize chart data
+        $this->chartData = $this->buildChartData();
     }
 
     public function hydrate()
@@ -140,12 +145,12 @@ class AdminReportSaleProductIndex extends Component
 
         // Get top products data
         $topProducts = $this->getTopProducts();
-        $chartData = $this->buildChartData();
+        $this->chartData = $this->buildChartData();
 
         return view('livewire.admin.report.sale-product.admin-report-sale-product-index', [
             'transactionProducts' => $transactionProduct->paginate($this->perPage),
             'topProducts' => $topProducts,
-            'chartData' => $chartData,
+            'chartData' => $this->chartData,
         ])
             ->extends('layout.app')
             ->section('content')

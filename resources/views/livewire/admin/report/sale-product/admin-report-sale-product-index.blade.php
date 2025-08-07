@@ -121,13 +121,13 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6" wirekey="{{ rand() }}">
+        <div class="bg-white rounded-lg shadow-lg p-6" wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
             <div class="relative">
-                <canvas id="topProductsChart" style="max-width: 100%; height: 400px;"></canvas>
+                <canvas id="topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}" style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
@@ -264,100 +264,121 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     let chartInstance = null;
+    let currentCanvasId = null;
 
     function createChart() {
-        const canvas = document.getElementById('topProductsChart');
-        if (!canvas) return;
+        // Generate canvas ID based on current filters
+        const canvasId = 'topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}';
+        const canvas = document.getElementById(canvasId);
+        
+        if (!canvas) {
+            console.log('Canvas not found with ID:', canvasId);
+            // Try to find any canvas with topProductsChart in the ID
+            const allCanvases = document.querySelectorAll('canvas[id*="topProductsChart"]');
+            if (allCanvases.length > 0) {
+                const lastCanvas = allCanvases[allCanvases.length - 1];
+                console.log('Using canvas:', lastCanvas.id);
+                createChartOnCanvas(lastCanvas);
+            }
+            return;
+        }
 
-        // Destroy existing chart
+        createChartOnCanvas(canvas);
+    }
+
+    function createChartOnCanvas(canvas) {
+        // If canvas ID changed, destroy existing chart
+        if (chartInstance && currentCanvasId !== canvas.id) {
+            chartInstance.destroy();
+            chartInstance = null;
+        }
+        
+        currentCanvasId = canvas.id;
+
+        // Destroy existing chart if it exists
         if (chartInstance) {
             chartInstance.destroy();
             chartInstance = null;
         }
 
-        // Get fresh chart data via Livewire
-        @this.getChartData().then(chartData => {
-            const ctx = canvas.getContext('2d');
+        // Get chart data from Livewire component
+        const chartData = @this.chartData;
+        const ctx = canvas.getContext('2d');
 
-            if (chartData && chartData.labels && chartData.labels.length > 0) {
-                chartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: chartData.labels,
-                        datasets: [{
-                            label: 'Total Penjualan (Rp)',
-                            data: chartData.salesData,
-                            backgroundColor: [
-                                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
-                            ],
-                            borderColor: [
-                                '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
-                            ],
-                            borderWidth: 2,
-                            hoverOffset: 10
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    padding: 15,
-                                    usePointStyle: true,
-                                    font: {
-                                        size: 11
-                                    }
-                                }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: (context) => {
-                                        const label = context.label || '';
-                                        const value = new Intl.NumberFormat('id-ID', {
-                                            style: 'currency',
-                                            currency: 'IDR',
-                                            minimumFractionDigits: 0
-                                        }).format(context.parsed);
-                                        const quantity = chartData.quantityData[context.dataIndex];
-                                        return `${label}: ${value} (${quantity} pcs)`;
-                                    }
-                                }
+        if (chartData && chartData.labels && chartData.labels.length > 0) {
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'Total Penjualan (Rp)',
+                        data: chartData.salesData,
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                        ],
+                        borderColor: [
+                            '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                font: { size: 11 }
                             }
                         },
-                        cutout: '60%',
-                        animation: {
-                            animateScale: true,
-                            animateRotate: true
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.label || '';
+                                    const value = new Intl.NumberFormat('id-ID', {
+                                        style: 'currency',
+                                        currency: 'IDR',
+                                        minimumFractionDigits: 0
+                                    }).format(context.parsed);
+                                    const quantity = chartData.quantityData[context.dataIndex];
+                                    return `${label}: ${value} (${quantity} pcs)`;
+                                }
+                            }
                         }
+                    },
+                    cutout: '60%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
                     }
-                });
-            } else {
-                // Show no data message
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.font = '16px Arial';
-                ctx.fillStyle = '#6B7280';
-                ctx.textAlign = 'center';
-                ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
-            }
-        }).catch(error => {
-            console.error('Error getting chart data:', error);
-        });
+                }
+            });
+        } else {
+            // Show no data message
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#6B7280';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
+        }
     }
 
     // Initial load
     document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(createChart, 500);
+        setTimeout(createChart, 200);
     });
 
     // Update on Livewire updates
     document.addEventListener('livewire:updated', function() {
-        setTimeout(createChart, 300);
+        setTimeout(createChart, 200);
     });
 
     // Also listen for load event
     document.addEventListener('livewire:load', function() {
-        setTimeout(createChart, 500);
+        setTimeout(createChart, 200);
     });
 </script>
