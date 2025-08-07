@@ -1595,4 +1595,27 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->detailMedicine();
         return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
     }
+
+    public function confirmDeleteTransactionRecipe($transactionRecipeId)
+    {
+        return AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+    }
+
+    public function deleteTransactionRecipe($transactionRecipeId)
+    {
+        $transactionRecipe = TransactionRecipe::find($transactionRecipeId[0]);
+
+        if ($transactionRecipe) {
+            TransactionDetail::where('transaction_recipe_id', $transactionRecipe->id)
+                ->where('transaction_id', $this->transaction_id)
+                ->delete();
+
+            $transactionRecipe->delete();
+            $this->details();
+            $this->updateTotal();
+            AlertHelper::success('Berhasil', 'Item berhasil dihapus dari keranjang.');
+        } else {
+            AlertHelper::error('Gagal', 'Item tidak ditemukan.');
+        }
+    }
 }

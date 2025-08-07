@@ -79,8 +79,8 @@
                         @if (in_array($status, ['pharmacy', 'call_pharmacy']))
                             <th class="py-2 w-8"></th>
                         @endif
-                        {{-- @if ($status == 'draft')
-                            @endif --}}
+                        @if ($status == 'draft')
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -150,13 +150,16 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
-                                        {{-- <button class="text-blue-500 hover:text-blue-700" wire:click="addDetail('{{ $recipe['id'] }}')">
+                                        <button class="text-blue-500 hover:text-blue-700"
+                                            wire:click="addDetail('{{ $recipe['id'] }}')">
                                             <i class="fas fa-plus"></i>
-                                        </button> --}}
+                                        </button>
                                     @endif
-                                    {{-- <button class="text-red-600 hover:text-red-800 mx-1" wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')" title="Hapus">
+                                    <button class="text-red-600 hover:text-red-800 mx-1"
+                                        wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                        title="Hapus">
                                         <i class="fas fa-trash"></i>
-                                    </button> --}}
+                                    </button>
                                 </div>
                                 {{-- <div class="flex items-center gap-2">
                                     <div wire:key="select-{{ rand() }}" class="flex-grow">
@@ -249,9 +252,11 @@
                                     </td>
                                     <td class="py-2 text-right">
                                         Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
-                                    {{-- <td class="py-2 text-center">
-                                        <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
-                                    </td> --}}
+                                    <td class="py-2 text-center">
+                                        <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')"
+                                            class="text-red-500 hover:text-red-700"><i
+                                                class="fas fa-trash"></i></button>
+                                    </td>
                                 </tr>
                             @endforeach
                         @endif
