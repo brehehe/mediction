@@ -3,6 +3,7 @@
     @php
         $status = $transaction->status;
     @endphp
+
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -28,7 +29,6 @@
             </div>
         </div>
     </div>
-
     <div class="p-6 bg-white shadow rounded-lg mb-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -150,16 +150,19 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
-                                        <button class="text-blue-500 hover:text-blue-700"
-                                            wire:click="addDetail('{{ $recipe['id'] }}')">
+                                        @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-blue-500 hover:text-blue-700"
+                                                wire:click="addDetail('{{ $recipe['id'] }}')">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        @endif
+                                    @endif
+                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+                                        <button type="button" class="btn btn-warning px-3 py-1 ml-auto"
+                                            wire:click="openModalRecipe('{{ $recipe['id'] }}')">
                                             <i class="fas fa-plus"></i>
                                         </button>
                                     @endif
-                                    <button class="text-red-600 hover:text-red-800 mx-1"
-                                        wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
-                                        title="Hapus">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
                                 </div>
                                 {{-- <div class="flex items-center gap-2">
                                     <div wire:key="select-{{ rand() }}" class="flex-grow">
@@ -252,11 +255,13 @@
                                     </td>
                                     <td class="py-2 text-right">
                                         Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
-                                    <td class="py-2 text-center">
-                                        <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')"
-                                            class="text-red-500 hover:text-red-700"><i
-                                                class="fas fa-trash"></i></button>
-                                    </td>
+                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+                                        <td class="py-2 text-center">
+                                            <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')"
+                                                class="text-red-500 hover:text-red-700"><i
+                                                    class="fas fa-trash"></i></button>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         @endif

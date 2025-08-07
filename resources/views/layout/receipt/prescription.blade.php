@@ -58,7 +58,7 @@
             }
 
             .logo-placeholder {
-                width: 80px;
+                width: 250px;
                 height: 60px;
                 background: linear-gradient(135deg, #2196F3, #1976D2);
                 border-radius: 8px;
