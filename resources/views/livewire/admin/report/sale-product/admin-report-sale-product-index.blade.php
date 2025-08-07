@@ -266,42 +266,47 @@
     function chartComponent() {
         return {
             chart: null,
-            chartData: @json($chartData),
             
             initChart() {
                 this.createChart();
                 
-                // Listen for Livewire updates
-                Livewire.on('chartDataUpdated', (data) => {
-                    this.chartData = data;
-                    this.updateChart();
-                });
-                
                 // Listen for livewire updates
-                document.addEventListener('livewire:updated', () => {
-                    // Get fresh data from the server
-                    this.$wire.getChartData().then(data => {
-                        this.chartData = data;
-                        this.updateChart();
+                this.$nextTick(() => {
+                    Livewire.hook('message.processed', () => {
+                        this.$nextTick(() => {
+                            this.recreateChart();
+                        });
                     });
                 });
             },
 
-            createChart() {
+            recreateChart() {
+                // Destroy existing chart
                 if (this.chart) {
                     this.chart.destroy();
+                    this.chart = null;
                 }
+                
+                // Recreate chart after a small delay
+                setTimeout(() => {
+                    this.createChart();
+                }, 100);
+            },
+
+            createChart() {
+                if (!this.$refs.chartCanvas) return;
 
                 const ctx = this.$refs.chartCanvas.getContext('2d');
+                const chartData = @json($chartData);
 
-                if (this.chartData && this.chartData.labels && this.chartData.labels.length > 0) {
+                if (chartData && chartData.labels && chartData.labels.length > 0) {
                     this.chart = new Chart(ctx, {
                         type: 'doughnut',
                         data: {
-                            labels: this.chartData.labels,
+                            labels: chartData.labels,
                             datasets: [{
                                 label: 'Total Penjualan (Rp)',
-                                data: this.chartData.salesData,
+                                data: chartData.salesData,
                                 backgroundColor: [
                                     '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
                                 ],
@@ -333,7 +338,7 @@
                                                 currency: 'IDR',
                                                 minimumFractionDigits: 0
                                             }).format(context.parsed);
-                                            const quantity = this.chartData.quantityData[context.dataIndex];
+                                            const quantity = chartData.quantityData[context.dataIndex];
                                             return `${label}: ${value} (${quantity} pcs)`;
                                         }
                                     }
@@ -356,23 +361,20 @@
                         this.$refs.chartCanvas.width / 2, 
                         this.$refs.chartCanvas.height / 2);
                 }
-            },
-
-            updateChart() {
-                if (this.chart) {
-                    if (this.chartData && this.chartData.labels && this.chartData.labels.length > 0) {
-                        this.chart.data.labels = this.chartData.labels;
-                        this.chart.data.datasets[0].data = this.chartData.salesData;
-                        this.chart.update('active');
-                    } else {
-                        this.chart.destroy();
-                        this.chart = null;
-                        this.createChart();
-                    }
-                } else {
-                    this.createChart();
-                }
             }
         }
     }
+
+    // Fallback: Global event listener untuk livewire updates
+    document.addEventListener('livewire:updated', function() {
+        // Find chart component and recreate chart
+        setTimeout(() => {
+            const chartElements = document.querySelectorAll('[x-data*="chartComponent"]');
+            chartElements.forEach(el => {
+                if (el.__x && el.__x.$data && el.__x.$data.recreateChart) {
+                    el.__x.$data.recreateChart();
+                }
+            });
+        }, 200);
+    });
 </script>
