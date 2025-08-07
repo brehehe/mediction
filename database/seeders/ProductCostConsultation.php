@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Transaction\TransactionDetail;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -39,7 +40,12 @@ class ProductCostConsultation extends Seeder
         ]);
 
         $transaction = TransactionDetail::where('company_id', $company->id)
-        ->whereNull('product_id')
-        ;
+            ->whereNull('product_id')->where('name', 'Biaya Konsultasi')
+            ->get();
+
+        foreach ($transaction as $item) {
+            $item->product_id = $product->id;
+            $item->save();
+        }
     }
 }
