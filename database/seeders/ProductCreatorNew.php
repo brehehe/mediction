@@ -104,7 +104,7 @@ class ProductCreatorNew extends Seeder
             ->select('companies.id')
             ->distinct()
             ->get();
-        
+
         if ($companiesWithBranches->isNotEmpty()) {
             $this->company = Company::find($companiesWithBranches->first()->id);
             $this->branch = Branch::where('company_id', $this->company->id)->first();
@@ -112,18 +112,18 @@ class ProductCreatorNew extends Seeder
             // Fallback: get any company and any branch
             $this->company = Company::first();
             $this->branch = Branch::first();
-            
+
             if (!$this->company) {
                 throw new Exception('No Company found. Please ensure you have basic data setup.');
             }
-            
+
             if (!$this->branch) {
                 throw new Exception('No Branch found. Please ensure you have basic data setup.');
             }
-            
+
             $this->command->warn("⚠️  Using fallback: Company ID {$this->company->id} with any available Branch ID {$this->branch->id}");
         }
-        
+
         $this->command->info("🏢 Using Company: {$this->company->id} | Branch: {$this->branch->id}");
 
         // Cache product types
