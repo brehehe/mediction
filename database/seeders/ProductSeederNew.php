@@ -48,6 +48,10 @@ class ProductSeederNew extends Seeder
     {
         $this->command->info('=== ProductSeederNew - Update Existing Products Only ===');
 
+        // Count products before processing
+        $initialProductCount = Product::where('company_id', Company::first()->id)->count();
+        $this->command->info("📊 Initial product count: {$initialProductCount}");
+
         // Initialize cache
         $this->initializeCache();
 
@@ -78,11 +82,23 @@ class ProductSeederNew extends Seeder
             $totalPriceUpdates += $result['price_updates'];
         }
 
+        // Count products after processing
+        $finalProductCount = Product::where('company_id', $this->company->id)->count();
+        $productDifference = $finalProductCount - $initialProductCount;
+
         $this->command->info("=== Product Update Completed ===");
         $this->command->info("✅ Updated: {$updatedCount} products");
         $this->command->info("📦 Stock Updates: {$totalStockUpdates} products");
         $this->command->info("💰 Price Updates: {$totalPriceUpdates} products");
         $this->command->info("⚠️  Skipped (not found): {$skippedCount} products");
+        $this->command->info("📊 Product count: {$initialProductCount} → {$finalProductCount} (Δ {$productDifference})");
+        
+        if ($productDifference > 0) {
+            $this->command->error("🚨 WARNING: {$productDifference} new products were created! This should NOT happen!");
+            $this->command->error("🚨 This seeder should only update existing products, never create new ones.");
+        } else {
+            $this->command->info("✅ GOOD: No new products were created (as expected)");
+        }
 
         if ($skippedCount > 0) {
             $this->command->warn("Note: {$skippedCount} products were skipped because they don't exist in the database.");
@@ -113,16 +129,20 @@ class ProductSeederNew extends Seeder
         });
 
         // Cache existing products with both sku_number and name as keys
-        Product::with(['productStock', 'productPrice'])->get()->each(function ($product) {
+        $products = Product::with(['productStock', 'productPrice'])->get();
+        $productCount = $products->count();
+        
+        $products->each(function ($product) {
             if ($product->sku_number) {
-                $this->existingProducts[$product->sku_number] = $product;
+                $this->existingProducts[trim($product->sku_number)] = $product;
             }
             if ($product->name) {
-                $this->existingProducts[$product->name] = $product;
+                $this->existingProducts[trim($product->name)] = $product;
             }
         });
 
-        $this->command->info("📦 Cache initialized - Found " . count($this->existingProducts) . " existing product references");
+        $cacheReferences = count($this->existingProducts);
+        $this->command->info("📦 Cache initialized - Found {$productCount} products, {$cacheReferences} cache references");
     }
 
     /**
@@ -169,12 +189,25 @@ class ProductSeederNew extends Seeder
 
         if ($skuNumber && isset($this->existingProducts[$skuNumber])) {
             $existingProduct = $this->existingProducts[$skuNumber];
+            $this->command->line("  🔍 Found by SKU: {$skuNumber}");
         } elseif ($name && isset($this->existingProducts[$name])) {
             $existingProduct = $this->existingProducts[$name];
+            $this->command->line("  🔍 Found by Name: {$name}");
         }
 
-        // Skip if product doesn't exist
+        // Skip if product doesn't exist - CRITICAL: DO NOT CREATE NEW PRODUCTS
         if (!$existingProduct) {
+            $this->command->line("  ❌ Product not found: SKU='{$skuNumber}', Name='{$name}' - SKIPPING");
+            return [
+                'status' => 'skipped',
+                'stock_updated' => false,
+                'price_updated' => false
+            ];
+        }
+
+        // SAFETY CHECK: Ensure we have a valid existing product with ID
+        if (!$existingProduct->id) {
+            $this->command->error("  ⚠️  Invalid product found - no ID: {$name}");
             return [
                 'status' => 'skipped',
                 'stock_updated' => false,
@@ -202,7 +235,7 @@ class ProductSeederNew extends Seeder
                 }
             }
 
-            // Update product basic info
+            // Update product basic info - ONLY UPDATE, NEVER CREATE
             $existingProduct->update([
                 'name' => $name ?: $existingProduct->name,
                 'sku_number' => $skuNumber ?: $existingProduct->sku_number,
@@ -210,7 +243,7 @@ class ProductSeederNew extends Seeder
                 'updated_at' => Carbon::now(),
             ]);
 
-            // Update or create ProductStock - Always update if quantity exists in CSV
+            // Update or create ProductStock - Only for existing products
             if ($quantity >= 0) { // Allow 0 quantity updates
                 $productStock = $existingProduct->productStock;
                 if ($productStock) {
@@ -219,7 +252,9 @@ class ProductSeederNew extends Seeder
                         'quantity_real' => $quantity, // Set real quantity same as quantity
                         'updated_at' => Carbon::now(),
                     ]);
+                    $this->command->line("  📦 Updated stock: {$quantity}");
                 } else {
+                    // Create ProductStock for existing product that doesn't have one
                     ProductStock::create([
                         'product_id' => $existingProduct->id,
                         'branch_id' => $this->branch->id,
@@ -228,11 +263,12 @@ class ProductSeederNew extends Seeder
                         'quantity_real' => $quantity,
                         'quantity_lock' => 0,
                     ]);
+                    $this->command->line("  📦 Created new stock: {$quantity}");
                 }
                 $stockUpdated = true;
             }
 
-            // Update or create ProductPrice - Always update if price data exists
+            // Update or create ProductPrice - Only for existing products
             if ($hppAverage > 0 || $sellingPrice > 0) {
                 $productPrice = $existingProduct->productPrice;
 
@@ -251,12 +287,15 @@ class ProductSeederNew extends Seeder
 
                     if ($productPrice) {
                         $productPrice->update($priceData);
+                        $this->command->line("  💰 Updated price: HPP={$hppAverage}, Price={$sellingPrice}");
                     } else {
+                        // Create ProductPrice for existing product that doesn't have one
                         ProductPrice::create(array_merge($priceData, [
                             'product_id' => $existingProduct->id,
                             'branch_id' => $this->branch->id,
                             'company_id' => $this->company->id,
                         ]));
+                        $this->command->line("  💰 Created new price: HPP={$hppAverage}, Price={$sellingPrice}");
                     }
                     $priceUpdated = true;
                 }
