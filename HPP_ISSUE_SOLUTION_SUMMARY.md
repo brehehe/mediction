@@ -16,7 +16,7 @@
 ```bash
 # Update bertahap untuk menghindari timeout
 php artisan update:transaction-product-hpp --limit=100   # 70 updated
-php artisan update:transaction-product-hpp --limit=1000  # 705 updated  
+php artisan update:transaction-product-hpp --limit=1000  # 705 updated
 php artisan update:transaction-product-hpp --limit=2000  # 1262 updated
 php artisan update:transaction-product-hpp --limit=2000  # 833 updated
 ```
@@ -33,15 +33,15 @@ php artisan update:transaction-product-hpp --limit=2000  # 833 updated
 #### 1. Cek AdminReportProfitLossIndex sekarang:
 ```sql
 -- Query yang digunakan di AdminReportProfitLossIndex
-SELECT 
+SELECT
     product_id,
     product_name,
     SUM(hpp_average) as total_hpp_average,  -- Sekarang > 0
     SUM(hpp_total) as total_hpp_total,      -- Sekarang > 0
     SUM(profit) as total_profit,            -- Lebih akurat
     AVG(margin) as average_margin           -- Lebih akurat
-FROM transaction_products 
-WHERE company_id = 1 
+FROM transaction_products
+WHERE company_id = 1
 GROUP BY product_id, product_name
 ```
 
@@ -107,7 +107,7 @@ php artisan update:transaction-product-hpp --product_id=123 --force-zero
 
 Sekarang ketika Anda buka **AdminReportProfitLossIndex**, Anda akan melihat:
 - **HPP Average**: Nilai riil dari ProductPrice (bukan 0)
-- **HPP Total**: Kalkulasi yang benar 
+- **HPP Total**: Kalkulasi yang benar
 - **Profit**: Lebih akurat (selling - hpp) × quantity
 - **Margin**: Persentase yang realistis (bukan 100%)
 

@@ -1,0 +1,320 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Branch\Branch;
+use App\Models\Company\Company;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductStock;
+use App\Models\Product\ProductType;
+use App\Models\Unit\Unit;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Exception;
+
+/**
+ * ProductSeederNew - Seeder untuk update produk yang sudah ada
+ *
+ * Seeder ini akan:
+ * 1. Membaca data dari CSV file product_new.csv
+ * 2. Hanya mengupdate produk yang sudah ada berdasarkan SKU number atau name
+ * 3. Tidak membuat produk baru
+ * 4. Update ProductStock jika quantity > 0
+ * 5. Update ProductPrice jika hpp_average atau selling_price > 0
+ *
+ * Cara menjalankan:
+ * php artisan db:seed --class=ProductSeederNew
+ */
+class ProductSeederNew extends Seeder
+{
+    use WithoutModelEvents;
+
+    private const BATCH_SIZE = 50;
+
+    // Cache untuk data yang sering digunakan
+    private $company;
+    private $branch;
+    private $productTypes = [];
+    private $units = [];
+    private $existingProducts = [];
+
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $this->command->info('=== ProductSeederNew - Update Existing Products Only ===');
+
+        // Initialize cache
+        $this->initializeCache();
+
+        // Parse CSV file
+        $productCsvPath = __DIR__ . '/csvs/product_new.csv';
+        if (!file_exists($productCsvPath)) {
+            $this->command->error('CSV file not found: ' . $productCsvPath);
+            return;
+        }
+
+        $productData = $this->parseCSV($productCsvPath);
+        $totalProducts = count($productData);
+        $this->command->info("Processing {$totalProducts} products for updates...");
+
+        $updatedCount = 0;
+        $skippedCount = 0;
+        $totalStockUpdates = 0;
+        $totalPriceUpdates = 0;
+
+        // Process in batches
+        $batches = array_chunk($productData, self::BATCH_SIZE);
+
+        foreach ($batches as $batchIndex => $batch) {
+            $result = $this->processBatch($batch, $batchIndex + 1, count($batches));
+            $updatedCount += $result['updated'];
+            $skippedCount += $result['skipped'];
+            $totalStockUpdates += $result['stock_updates'];
+            $totalPriceUpdates += $result['price_updates'];
+        }
+
+        $this->command->info("=== Product Update Completed ===");
+        $this->command->info("✅ Updated: {$updatedCount} products");
+        $this->command->info("📦 Stock Updates: {$totalStockUpdates} products");
+        $this->command->info("💰 Price Updates: {$totalPriceUpdates} products");
+        $this->command->info("⚠️  Skipped (not found): {$skippedCount} products");
+
+        if ($skippedCount > 0) {
+            $this->command->warn("Note: {$skippedCount} products were skipped because they don't exist in the database.");
+            $this->command->warn("This seeder only updates existing products, it doesn't create new ones.");
+        }
+    }
+
+    /**
+     * Initialize cache for frequently used data
+     */
+    private function initializeCache()
+    {
+        $this->company = Company::first();
+        $this->branch = Branch::where('company_id', $this->company->id)->first();
+
+        if (!$this->company || !$this->branch) {
+            throw new Exception('Company or Branch not found. Please ensure you have basic data setup.');
+        }
+
+        // Cache product types
+        ProductType::all()->each(function ($type) {
+            $this->productTypes[strtolower($type->name)] = $type;
+        });
+
+        // Cache units
+        Unit::all()->each(function ($unit) {
+            $this->units[strtolower($unit->name)] = $unit;
+        });
+
+        // Cache existing products with both sku_number and name as keys
+        Product::with(['productStock', 'productPrice'])->get()->each(function ($product) {
+            if ($product->sku_number) {
+                $this->existingProducts[$product->sku_number] = $product;
+            }
+            if ($product->name) {
+                $this->existingProducts[$product->name] = $product;
+            }
+        });
+
+        $this->command->info("📦 Cache initialized - Found " . count($this->existingProducts) . " existing product references");
+    }
+
+    /**
+     * Process a batch of products for updates only
+     */
+    private function processBatch($batch, $batchNumber, $totalBatches)
+    {
+        $updatedCount = 0;
+        $skippedCount = 0;
+        $stockUpdates = 0;
+        $priceUpdates = 0;
+
+        foreach ($batch as $row) {
+            $result = $this->processProduct($row);
+            if ($result['status'] === 'updated') {
+                $updatedCount++;
+                $stockUpdates += $result['stock_updated'] ? 1 : 0;
+                $priceUpdates += $result['price_updated'] ? 1 : 0;
+            } else {
+                $skippedCount++;
+            }
+        }
+
+        $this->command->info("📋 Batch {$batchNumber}/{$totalBatches} - Products: {$updatedCount} updated, {$skippedCount} skipped | Stock: {$stockUpdates} | Price: {$priceUpdates}");
+
+        return [
+            'updated' => $updatedCount,
+            'skipped' => $skippedCount,
+            'stock_updates' => $stockUpdates,
+            'price_updates' => $priceUpdates,
+        ];
+    }
+
+    /**
+     * Process single product - only update if exists
+     */
+    private function processProduct($row)
+    {
+        $skuNumber = trim($row['sku_number'] ?? '');
+        $name = trim($row['name'] ?? '');
+
+        // Find existing product by SKU number or name
+        $existingProduct = null;
+
+        if ($skuNumber && isset($this->existingProducts[$skuNumber])) {
+            $existingProduct = $this->existingProducts[$skuNumber];
+        } elseif ($name && isset($this->existingProducts[$name])) {
+            $existingProduct = $this->existingProducts[$name];
+        }
+
+        // Skip if product doesn't exist
+        if (!$existingProduct) {
+            return [
+                'status' => 'skipped',
+                'stock_updated' => false,
+                'price_updated' => false
+            ];
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Parse numeric values from CSV
+            $quantity = $this->parseNumeric($row['quantity'] ?? '0');
+            $hppAverage = $this->parseNumeric($row['hpp_average'] ?? '0');
+            $sellingPrice = $this->parseNumeric($row['selling_price'] ?? '0');
+
+            $stockUpdated = false;
+            $priceUpdated = false;
+
+            // Find product type
+            $productTypeId = $existingProduct->product_type_id;
+            if (!empty($row['tipe_produk'])) {
+                $productTypeName = strtolower(trim($row['tipe_produk']));
+                if (isset($this->productTypes[$productTypeName])) {
+                    $productTypeId = $this->productTypes[$productTypeName]->id;
+                }
+            }
+
+            // Update product basic info
+            $existingProduct->update([
+                'name' => $name ?: $existingProduct->name,
+                'sku_number' => $skuNumber ?: $existingProduct->sku_number,
+                'product_type_id' => $productTypeId,
+                'updated_at' => Carbon::now(),
+            ]);
+
+            // Update or create ProductStock - Always update if quantity exists in CSV
+            if ($quantity >= 0) { // Allow 0 quantity updates
+                $productStock = $existingProduct->productStock;
+                if ($productStock) {
+                    $productStock->update([
+                        'quantity' => $quantity,
+                        'quantity_real' => $quantity, // Set real quantity same as quantity
+                        'updated_at' => Carbon::now(),
+                    ]);
+                } else {
+                    ProductStock::create([
+                        'product_id' => $existingProduct->id,
+                        'branch_id' => $this->branch->id,
+                        'company_id' => $this->company->id,
+                        'quantity' => $quantity,
+                        'quantity_real' => $quantity,
+                        'quantity_lock' => 0,
+                    ]);
+                }
+                $stockUpdated = true;
+            }
+
+            // Update or create ProductPrice - Always update if price data exists
+            if ($hppAverage > 0 || $sellingPrice > 0) {
+                $productPrice = $existingProduct->productPrice;
+
+                $priceData = [];
+                if ($hppAverage > 0) {
+                    $priceData['hpp_average'] = $hppAverage;
+                }
+                if ($sellingPrice > 0) {
+                    $priceData['price'] = $sellingPrice;
+                    $priceData['recipe'] = $sellingPrice; // Recipe price same as selling price
+                }
+
+                if (!empty($priceData)) {
+                    $priceData['is_updated'] = true;
+                    $priceData['updated_at'] = Carbon::now();
+
+                    if ($productPrice) {
+                        $productPrice->update($priceData);
+                    } else {
+                        ProductPrice::create(array_merge($priceData, [
+                            'product_id' => $existingProduct->id,
+                            'branch_id' => $this->branch->id,
+                            'company_id' => $this->company->id,
+                        ]));
+                    }
+                    $priceUpdated = true;
+                }
+            }
+
+            DB::commit();
+            return [
+                'status' => 'updated',
+                'stock_updated' => $stockUpdated,
+                'price_updated' => $priceUpdated
+            ];
+        } catch (Exception $e) {
+            DB::rollback();
+            $this->command->error("❌ Error updating product {$name} (SKU: {$skuNumber}): " . $e->getMessage());
+            return [
+                'status' => 'skipped',
+                'stock_updated' => false,
+                'price_updated' => false
+            ];
+        }
+    }
+
+    /**
+     * Parse numeric values from CSV (handle comma as decimal separator)
+     */
+    private function parseNumeric($value)
+    {
+        if (empty($value)) {
+            return 0;
+        }
+
+        // Remove any spaces and handle comma as decimal separator
+        $value = str_replace(' ', '', $value);
+        $value = str_replace(',', '.', $value);
+
+        return (float) $value;
+    }
+
+    /**
+     * Parse CSV file efficiently
+     */
+    private function parseCSV($filePath)
+    {
+        $handle = fopen($filePath, 'r');
+        if (!$handle) {
+            throw new Exception("Cannot open CSV file: {$filePath}");
+        }
+
+        $header = fgetcsv($handle);
+        $data = [];
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($row) === count($header)) {
+                $data[] = array_combine($header, $row);
+            }
+        }
+
+        fclose($handle);
+        return $data;
+    }
+}
