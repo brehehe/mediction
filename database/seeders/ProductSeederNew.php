@@ -92,7 +92,7 @@ class ProductSeederNew extends Seeder
         $this->command->info("💰 Price Updates: {$totalPriceUpdates} products");
         $this->command->info("⚠️  Skipped (not found): {$skippedCount} products");
         $this->command->info("📊 Product count: {$initialProductCount} → {$finalProductCount} (Δ {$productDifference})");
-        
+
         if ($productDifference > 0) {
             $this->command->error("🚨 WARNING: {$productDifference} new products were created! This should NOT happen!");
             $this->command->error("🚨 This seeder should only update existing products, never create new ones.");
@@ -131,7 +131,7 @@ class ProductSeederNew extends Seeder
         // Cache existing products with both sku_number and name as keys
         $products = Product::with(['productStock', 'productPrice'])->get();
         $productCount = $products->count();
-        
+
         $products->each(function ($product) {
             if ($product->sku_number) {
                 $this->existingProducts[trim($product->sku_number)] = $product;
