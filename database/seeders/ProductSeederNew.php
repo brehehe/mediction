@@ -244,7 +244,8 @@ class ProductSeederNew extends Seeder
             ]);
 
             // Update or create ProductStock - Only for existing products
-            if ($quantity >= 0) { // Allow 0 quantity updates
+            // Update quantity if provided in CSV (allow 0 values)
+            if (isset($row['quantity']) && $row['quantity'] !== '') {
                 $productStock = $existingProduct->productStock;
                 if ($productStock) {
                     $productStock->update([
@@ -269,14 +270,19 @@ class ProductSeederNew extends Seeder
             }
 
             // Update or create ProductPrice - Only for existing products
-            if ($hppAverage > 0 || $sellingPrice > 0) {
+            // Update price if either hpp_average or selling_price is provided (allow 0 values)
+            if (isset($row['hpp_average']) || isset($row['selling_price'])) {
                 $productPrice = $existingProduct->productPrice;
 
                 $priceData = [];
-                if ($hppAverage > 0) {
+                
+                // Always update hpp_average if provided in CSV
+                if (isset($row['hpp_average']) && $row['hpp_average'] !== '') {
                     $priceData['hpp_average'] = $hppAverage;
                 }
-                if ($sellingPrice > 0) {
+                
+                // Always update selling price if provided in CSV
+                if (isset($row['selling_price']) && $row['selling_price'] !== '') {
                     $priceData['price'] = $sellingPrice;
                     $priceData['recipe'] = $sellingPrice; // Recipe price same as selling price
                 }
