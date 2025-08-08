@@ -113,13 +113,13 @@ class OptimizedCompanySeeder extends Seeder
         $company_datas = [
             [
                 'code' => 'Strkds',
-                'name' => 'Starkids Medical Center',
+                'name' => 'Rahmie Clinic',
                 'email' => 'starkidsmedicalcenter@gmail.com',
                 'phone' => '08' . $faker->numberBetween(100000000, 999999999),
                 'website' => 'https://starkidsmedicalcenter.com',
                 'service_id' => $serviceMonth->id,
                 'address' => $faker->streetAddress(),
-                'pic_name' => 'Starkids Medical Center',
+                'pic_name' => 'Rahmie Clinic',
                 'pic_position' => 'CEO',
                 'pic_email' => 'starkidsmedicalcenter@gmail.com',
                 'pic_phone' => '08' . $faker->numberBetween(100000000, 999999999),
