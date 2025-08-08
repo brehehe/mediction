@@ -265,7 +265,6 @@ class ProductCreatorNew extends Seeder
 
             DB::commit();
             return ['status' => 'created'];
-
         } catch (Exception $e) {
             DB::rollback();
             $this->command->error("❌ Error creating product {$name} (SKU: {$skuNumber}): " . $e->getMessage());

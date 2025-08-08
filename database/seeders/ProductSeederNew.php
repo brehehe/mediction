@@ -181,7 +181,7 @@ class ProductSeederNew extends Seeder
      */
     private function processProduct($row)
     {
-        $skuNumber = trim($row['sku_number'] ?? '');
+        $skuNumber = trim($row['sku number'] ?? ''); // Fixed: use 'sku number' with space
         $name = trim($row['name'] ?? '');
 
         // Find existing product by SKU number or name
@@ -235,13 +235,40 @@ class ProductSeederNew extends Seeder
                 }
             }
 
+            // Find unit if provided
+            $unitId = $existingProduct->unit_id;
+            if (!empty($row['unit'])) {
+                $unitName = strtolower(trim($row['unit']));
+                if (isset($this->units[$unitName])) {
+                    $unitId = $this->units[$unitName]->id;
+                }
+            }
+
             // Update product basic info - ONLY UPDATE, NEVER CREATE
-            $existingProduct->update([
-                'name' => $name ?: $existingProduct->name,
-                'sku_number' => $skuNumber ?: $existingProduct->sku_number,
+            // Always update sku_number and name if provided in CSV
+            $updateData = [
                 'product_type_id' => $productTypeId,
                 'updated_at' => Carbon::now(),
-            ]);
+            ];
+
+            // Update name if provided and not empty
+            if (!empty($name)) {
+                $updateData['name'] = $name;
+            }
+
+            // Update sku_number if provided and not empty
+            if (!empty($skuNumber)) {
+                $updateData['sku_number'] = $skuNumber;
+                $this->command->line("  🏷️  Updated SKU: {$skuNumber}");
+            }
+
+            // Update unit_id if found
+            if ($unitId && $unitId !== $existingProduct->unit_id) {
+                $updateData['unit_id'] = $unitId;
+                $this->command->line("  📏 Updated Unit: {$unitId}");
+            }
+
+            $existingProduct->update($updateData);
 
             // Update or create ProductStock - Only for existing products
             // Update quantity if provided in CSV (allow 0 values)
@@ -275,12 +302,12 @@ class ProductSeederNew extends Seeder
                 $productPrice = $existingProduct->productPrice;
 
                 $priceData = [];
-                
+
                 // Always update hpp_average if provided in CSV
                 if (isset($row['hpp average']) && $row['hpp average'] !== '') {
                     $priceData['hpp_average'] = $hppAverage;
                 }
-                
+
                 // Always update selling price if provided in CSV
                 if (isset($row['selling price']) && $row['selling price'] !== '') {
                     $priceData['price'] = $sellingPrice;
