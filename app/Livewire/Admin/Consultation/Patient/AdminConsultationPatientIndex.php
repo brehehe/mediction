@@ -194,7 +194,7 @@ class AdminConsultationPatientIndex extends Component
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($deposit) {
-                $usedQuantity = $deposit->quantity - $deposit->remaining_quantity;
+                $usedQuantity = $deposit->remaining_quantity;
                 return [
                     'id' => $deposit->id,
                     'code' => $deposit->code,

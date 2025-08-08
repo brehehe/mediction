@@ -182,8 +182,10 @@ class TransactionSeeder extends Seeder
             // Process transaction details
             if (isset($groupedDetails[$row['code']])) {
                 foreach ($groupedDetails[$row['code']] as $detail) {
+
                     $productId = $this->getOrCreateProduct($detail, $existingProducts, $newProductsBatch, $company, $productType, $productUnit);
 
+                    $hppPrice = $this->getHppPrice($productId, $company->id, $branch->id);
                     $detailId = Str::uuid();
                     $detailsBatch[] = [
                         'id' => $detailId,
@@ -193,8 +195,8 @@ class TransactionSeeder extends Seeder
                         'quantity' => $detail['Qty'],
                         'price' => $detail['price'],
                         'sub_total_price' => $detail['sub_total'],
-                        'price_hpp' => 0,
-                        'sub_total_price_hpp' => 0,
+                        'price_hpp' => $hppPrice,
+                        'sub_total_price_hpp' => $hppPrice * $detail['Qty'],
                         'type_transaction' => 'medicine',
                         'company_id' => $company->id,
                         'order' => count($detailsBatch) + 1,
