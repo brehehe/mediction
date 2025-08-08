@@ -47,12 +47,12 @@ class ProductCreatorNew extends Seeder
     {
         $this->command->info('=== ProductCreatorNew - Create Missing Products Only ===');
 
-        // Count products before processing
-        $initialProductCount = Product::where('company_id', Company::first()->id)->count();
-        $this->command->info("📊 Initial product count: {$initialProductCount}");
-
-        // Initialize cache
+        // Initialize cache first to get valid company
         $this->initializeCache();
+
+        // Count products before processing
+        $initialProductCount = Product::where('company_id', $this->company->id)->count();
+        $this->command->info("📊 Initial product count: {$initialProductCount}");
 
         // Parse CSV file
         $productCsvPath = __DIR__ . '/csvs/product_new.csv';
@@ -98,12 +98,33 @@ class ProductCreatorNew extends Seeder
      */
     private function initializeCache()
     {
-        $this->company = Company::first();
-        $this->branch = Branch::where('company_id', $this->company->id)->first();
-
-        if (!$this->company || !$this->branch) {
-            throw new Exception('Company or Branch not found. Please ensure you have basic data setup.');
+        // Find a company that has branches - more robust approach
+        $companiesWithBranches = DB::table('companies')
+            ->join('branches', 'companies.id', '=', 'branches.company_id')
+            ->select('companies.id')
+            ->distinct()
+            ->get();
+        
+        if ($companiesWithBranches->isNotEmpty()) {
+            $this->company = Company::find($companiesWithBranches->first()->id);
+            $this->branch = Branch::where('company_id', $this->company->id)->first();
+        } else {
+            // Fallback: get any company and any branch
+            $this->company = Company::first();
+            $this->branch = Branch::first();
+            
+            if (!$this->company) {
+                throw new Exception('No Company found. Please ensure you have basic data setup.');
+            }
+            
+            if (!$this->branch) {
+                throw new Exception('No Branch found. Please ensure you have basic data setup.');
+            }
+            
+            $this->command->warn("⚠️  Using fallback: Company ID {$this->company->id} with any available Branch ID {$this->branch->id}");
         }
+        
+        $this->command->info("🏢 Using Company: {$this->company->id} | Branch: {$this->branch->id}");
 
         // Cache product types
         ProductType::all()->each(function ($type) {
