@@ -220,16 +220,16 @@ class ProductSeederNew extends Seeder
         try {
             // Parse numeric values from CSV
             $quantity = $this->parseNumeric($row['quantity'] ?? '0');
-            $hppAverage = $this->parseNumeric($row['hpp_average'] ?? '0');
-            $sellingPrice = $this->parseNumeric($row['selling_price'] ?? '0');
+            $hppAverage = $this->parseNumeric($row['hpp average'] ?? '0'); // Fixed: use 'hpp average' with space
+            $sellingPrice = $this->parseNumeric($row['selling price'] ?? '0'); // Fixed: use 'selling price' with space
 
             $stockUpdated = false;
             $priceUpdated = false;
 
             // Find product type
             $productTypeId = $existingProduct->product_type_id;
-            if (!empty($row['tipe_produk'])) {
-                $productTypeName = strtolower(trim($row['tipe_produk']));
+            if (!empty($row['tipe produk'])) { // Fixed: use 'tipe produk' with space
+                $productTypeName = strtolower(trim($row['tipe produk']));
                 if (isset($this->productTypes[$productTypeName])) {
                     $productTypeId = $this->productTypes[$productTypeName]->id;
                 }
@@ -271,18 +271,18 @@ class ProductSeederNew extends Seeder
 
             // Update or create ProductPrice - Only for existing products
             // Update price if either hpp_average or selling_price is provided (allow 0 values)
-            if (isset($row['hpp_average']) || isset($row['selling_price'])) {
+            if (isset($row['hpp average']) || isset($row['selling price'])) {
                 $productPrice = $existingProduct->productPrice;
 
                 $priceData = [];
                 
                 // Always update hpp_average if provided in CSV
-                if (isset($row['hpp_average']) && $row['hpp_average'] !== '') {
+                if (isset($row['hpp average']) && $row['hpp average'] !== '') {
                     $priceData['hpp_average'] = $hppAverage;
                 }
                 
                 // Always update selling price if provided in CSV
-                if (isset($row['selling_price']) && $row['selling_price'] !== '') {
+                if (isset($row['selling price']) && $row['selling price'] !== '') {
                     $priceData['price'] = $sellingPrice;
                     $priceData['recipe'] = $sellingPrice; // Recipe price same as selling price
                 }
