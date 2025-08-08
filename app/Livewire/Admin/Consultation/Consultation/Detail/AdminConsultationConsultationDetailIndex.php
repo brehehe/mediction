@@ -790,8 +790,10 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $this->reset(['transaction_actions']);
 
-        $transaction_actions = TransactionDetail::where('transaction_id', $this->transaction_id)->where('type_transaction', 'action')->with('product:id,sku_number,name,description,company_id')->orderBy('order', 'asc')->get();
-
+        $transaction_actions = TransactionDetail::where('transaction_id', $this->transaction_id)
+            // ->where('type_transaction', 'action')
+            ->with('product:id,sku_number,name,description,company_id')->orderBy('order', 'asc')->get();
+        // dd($transaction_actions);
         foreach ($transaction_actions as $action) {
             $this->transaction_actions[] = [
                 'id' => $action->id,
@@ -1998,12 +2000,12 @@ class AdminConsultationConsultationDetailIndex extends Component
             }
 
             // Update transaction status
-            if ($transaction->transactionRecipes()->count() <= 0) {
-                $transaction->update(['status' => 'process']);
-            } else {
-                $this->updateServiceTransactionRecipe($transaction);
-                $transaction->update(['status' => 'pharmacy']);
-            }
+            $transaction->update(['status' => 'pharmacy']);
+            // if ($transaction->transactionRecipes()->count() <= 0) {
+            // } else {
+            //     $this->updateServiceTransactionRecipe($transaction);
+            //     $transaction->update(['status' => 'pharmacy']);
+            // }
 
             DB::commit();
 

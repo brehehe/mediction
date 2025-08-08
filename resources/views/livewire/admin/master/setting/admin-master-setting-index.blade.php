@@ -19,7 +19,7 @@
 
 
     <div class="mb-4">
-        <div class="overflow-x-auto  w-full">
+        {{-- <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($tabs as $tab)
                     <button wire:click="setTab('{{ $tab }}')"
@@ -29,7 +29,7 @@
                     </button>
                 @endforeach
             </nav>
-        </div>
+        </div> --}}
 
         <div class="mt-4">
             @if ($currentTab === 'perusahaan')

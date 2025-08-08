@@ -206,6 +206,7 @@ class DatabaseSeeder extends Seeder
             Observation_ValueQuantitySeeder::class,
 
             // Company
+            TypeSeeder::class,
             CompanySeeder::class,
 
             // Master
@@ -213,7 +214,6 @@ class DatabaseSeeder extends Seeder
             // CategoryAccountSeeder::class,
             // AccountSeeder::class,
             UnitSeeder::class,
-            TypeSeeder::class,
             IcdSeeder::class,
 
             // Other

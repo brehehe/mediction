@@ -70,7 +70,7 @@ class AdminReportPaymentIndex extends Component
             $case .= " AND transactions.type = ?";
         }
 
-        $case .= " THEN transaction_payments.payment_real ELSE 0 END";
+        $case .= " THEN transaction_payments.payment_amount ELSE 0 END";
 
         $this->payments = DB::table('payment_methods')
             ->leftJoin('transaction_payments', function ($join) {

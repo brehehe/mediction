@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('code')->unique();
             $table->string('code_consultation')->nullable();
-            $table->foreignUuid('deposit_id')->nullable();
+            // $table->foreignUuid('deposit_id')->nullable();
             $table->foreignUuid('doctor_id')->nullable();
             $table->string('doctor_name')->nullable();
             $table->foreignUuid('location_id')->nullable();

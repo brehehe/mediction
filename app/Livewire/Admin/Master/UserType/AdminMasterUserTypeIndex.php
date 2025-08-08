@@ -6,7 +6,7 @@ use App\Helpers\AlertHelper;
 use App\Models\User\UserType;
 use DB;
 use Livewire\Component;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithPagination;
 
 class AdminMasterUserTypeIndex extends Component

@@ -48,10 +48,9 @@
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
-                        <th>Minimum Stock</th>
-                        <th>Safety Stock</th>
-                        <th>Maximum Stock</th>
+                        <th>Biaya</th>
                         <th>Quantity</th>
+                        <th>Total Persediaan</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -60,14 +59,15 @@
                             <td class="center">{{ $products->firstItem() + $index }}</td>
                             <td>{{ $product?->sku_number ?? '-' }}</td>
                             <td>{{ $product?->name ?? '-' }}</td>
-                            <td>{{ $product?->minimun_stock ?? 0 }}</td>
-                            <td>{{ $product?->safety_stock ?? 0 }}</td>
-                            <td>{{ $product?->maximum_stock ?? 0 }}</td>
+                            <td>Rp{{ number_format($product?->productPrice?->hpp_average ?? 0, 0, ',', '.') }}</td>
                             <td>
                                 <div class="flex items-center gap-1">
                                     <span>@number($product?->productStock?->quantity ?? 0)</span>
                                     <span class="text-gray-500 text-sm">/{{ $product->unit->name ?? '-' }}</span>
                                 </div>
+                            </td>
+                            <td>Rp
+                                {{ number_format(($product?->productPrice?->hpp_average ?? 0) * ($product?->productStock?->quantity ?? 0), 0, ',', '.') }}
                             </td>
                         </tr>
                     @empty

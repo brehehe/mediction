@@ -8,7 +8,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
 use DB;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminMasterCompanyIndex extends Component
 {

@@ -11,13 +11,8 @@
             <!-- Header -->
             <div class="header">
                 <div class="logo-section">
-                    <div class="logo-placeholder">
-                        KLINIK<br>SEHAT<br>MANDIRI
-                    </div>
-                    <div class="clinic-info">
-                        Klinik Sehat Mandiri<br>
-                        Kesehatan Terpadu
-                    </div>
+                    <img src="{{ asset('storage/' . Auth::user()->company->logo) }}"
+                        style="width: 175px; height: 75px; margin-left: 50px;" alt="Logo">
                 </div>
 
                 <div class="title-section">
@@ -41,7 +36,7 @@
                         <div><strong>{{ $transaction->doctor?->name ?? '-' }}</strong></div>
                         <div>{{ $transaction->doctor?->userDetail?->specialization ?? '-' }}</div>
                         <div>SIP: {{ $transaction->doctor?->userDetail?->sip ?? '-' }}</div>
-                        <div>STR: {{ $transaction->doctor?->userDetail?->license_number ?? '-' }}</div>
+                        {{-- <div>STR: {{ $transaction->doctor?->userDetail?->license_number ?? '-' }}</div> --}}
                     </div>
                 </div>
 

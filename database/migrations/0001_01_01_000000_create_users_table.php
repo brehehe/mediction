@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->longText('identity_card')->nullable()->comment('Nomor KTP / NIK');
+            $table->boolean('identity_card_mother')->default(false)->comment('Apakah KTP ini adalah KTP Ibu?');
             $table->string('name');
             $table->string('email')->nullable();
             $table->string('username')->nullable();

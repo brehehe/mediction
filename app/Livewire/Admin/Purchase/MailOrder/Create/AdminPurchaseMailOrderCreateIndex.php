@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB as FacadesDB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Str;
 
 class AdminPurchaseMailOrderCreateIndex extends Component

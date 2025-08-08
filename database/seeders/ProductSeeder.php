@@ -61,9 +61,7 @@ class ProductSeeder extends Seeder
 
         foreach ($batches as $batchIndex => $batch) {
             $this->processBatch($batch, $batchIndex + 1, count($batches));
-        } 
-
-        // Re-enable foreign key constraints
+        }
 
         $this->command->info('Product seeding completed successfully!');
     }

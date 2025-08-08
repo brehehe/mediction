@@ -26,7 +26,7 @@ use App\Models\Transaction\TransactionPrimary;
 use App\Models\User;
 use Exception;
 use Http;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class EncounterConditionService

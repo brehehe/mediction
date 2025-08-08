@@ -8,7 +8,7 @@ use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionDetailPackage;
 use App\Models\Transaction\TransactionRecipe;
-use App\Observers\TransactionObserver;
+// use App\Observers\TransactionObserver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;

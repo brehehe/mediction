@@ -15,13 +15,13 @@ use App\Models\User\UserDetail;
 use App\Models\User\UserIncentive;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
-use App\Observers\Transaction\TransactionDetailObserver;
-use App\Observers\Transaction\TransactionRecipeObserver;
-use App\Observers\TransactionObserver;
+// use App\Observers\Transaction\TransactionDetailObserver;
+// use App\Observers\Transaction\TransactionRecipeObserver;
+// use App\Observers\TransactionObserver;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class Transaction extends Model
 {
@@ -142,8 +142,8 @@ class Transaction extends Model
         });
 
         static::saved(function ($modelUpdate) {
-            TransactionDetail::observe(TransactionDetailObserver::class);
-            TransactionRecipe::observe(TransactionRecipeObserver::class);
+            // TransactionDetail::observe(TransactionDetailObserver::class);
+            // TransactionRecipe::observe(TransactionRecipeObserver::class);
         });
 
         static::updating(function ($modelUpdate) {
@@ -536,5 +536,10 @@ class Transaction extends Model
     public function transactionCondition()
     {
         return $this->hasOne(TransactionCondition::class);
+    }
+
+    public function deposit()
+    {
+        return $this->belongsTo(\App\Models\Deposit\Deposit::class, 'deposit_id');
     }
 }
