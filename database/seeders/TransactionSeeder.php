@@ -422,4 +422,20 @@ class TransactionSeeder extends Seeder
 
         return $date ? $date->format('Y-m-d') : date('Y-m-d'); // fallback to today if parsing fails
     }
+
+    /**
+     * Get HPP price for a product
+     */
+    private function getHppPrice($productId, $companyId, $branchId)
+    {
+        $productPrice = ProductPrice::where('product_id', $productId)
+            ->where('company_id', $companyId)
+            ->where('branch_id', $branchId)
+            ->first();
+        if ($productPrice) {
+            return $productPrice->hpp_average ?: 0;
+        }
+
+        return 0;
+    }
 }

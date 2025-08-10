@@ -62,11 +62,11 @@ class CompanySeeder extends Seeder
 
         $company_datas = [
             [
-                'code' => 'Strkds',                                                      // Str::random(6)
+                'code' => 'rahmie',                                                      // Str::random(6)
                 'name' => 'Rahmie Clinic',
-                'email' => 'starkidsmedicalcenter@gmail.com',
+                'email' => 'rahmieclinic@gmail.com',
                 'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
-                'website' => 'https://starkidsmedicalcenter.com',
+                'website' => 'https://rahmieclinic.com',
                 'service_id' => $serviceMonth->id,
 
                 'address' => Factory::create()->streetAddress(),
@@ -79,7 +79,7 @@ class CompanySeeder extends Seeder
 
                 'pic_name' => 'Rahmie Clinic',
                 'pic_position' => 'CEO',
-                'pic_email' => 'starkidsmedicalcenter@gmail.com',
+                'pic_email' => 'rahmieclinic@gmail.com',
                 'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active' => true,
@@ -151,16 +151,16 @@ class CompanySeeder extends Seeder
                 ],
                 'poly' => [
                     [
-                        'name' => 'Poli Umum',
-                        'slug' => Str::slug('Poli Umum'),
+                        'name' => 'Konsultasi',
+                        'slug' => Str::slug('Konsultasi'),
                         'description' => 'Pelayanan umum untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
                         'status' => 'active',
                     ],
                     [
-                        'name' => 'Instalasi Farmasi',
-                        'slug' => Str::slug('Instalasi Farmasi'),
+                        'name' => 'Perawatan',
+                        'slug' => Str::slug('Perawatan'),
                         'description' => 'Pelayanan farmasi untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
@@ -317,7 +317,7 @@ class CompanySeeder extends Seeder
 
             $companyService = CompanyService::create([
                 'company_id'      => $company->id,
-                'service_month_id'      => $company_data['service_id'],
+                'service_month_id' => $company_data['service_id'],
                 'start_date'      => now(),
                 'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
                 'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),

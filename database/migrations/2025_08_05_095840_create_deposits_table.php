@@ -24,6 +24,7 @@ return new class extends Migration
             $table->decimal('quantity', 15, 0);
             $table->decimal('remaining_quantity', 15, 0);
             $table->decimal('sub_total_price', 15, 2);
+            $table->decimal('rounding', 15, 2)->nullable();
             $table->decimal('grand_total_price', 15, 2);
             $table->decimal('remaining_bill', 15, 2);
             $table->decimal('payment_change', 15, 2);

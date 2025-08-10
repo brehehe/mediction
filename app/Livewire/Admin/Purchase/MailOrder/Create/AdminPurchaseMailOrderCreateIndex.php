@@ -1139,9 +1139,17 @@ class AdminPurchaseMailOrderCreateIndex extends Component
         // Set selected unit ID dari database
         $this->selectedUnitIds = $items->pluck('product_unit_id', 'id')->toArray();
 
+        $products = Product::search($this->searchProduct)
+            ->where('is_non_stock', false)
+            ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->with('company:id,name', 'productStock:id,product_id,quantity', 'productPrice:id,product_id,price,recipe')
+            ->where('company_id', Auth::user()->company_id)
+            ->orderBy('name')
+            ->paginate($this->perPage);
+
         return view('livewire.admin.purchase.mail-order.create.admin-purchase-mail-order-create-index', [
             'purchaseRequisitionItems' => $items,
-            'products' => $this->productOld ? $this->getProductPaginates() : [],
+            'products' => $this->productOld ? $products : [],
         ])
             ->extends('layout.app')
             ->section('content');
