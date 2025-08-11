@@ -23,26 +23,27 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $user->userDetail->birth_date ? Carbon\Carbon::parse($user->userDetail->birth_date)->translatedFormat('d F Y') : 'Tidak diketahui' }}
+                    {{ $user?->userDetail?->birth_date ? Carbon\Carbon::parse($user?->userDetail?->birth_date)->translatedFormat('d F Y') : 'Tidak diketahui' }}
                 </p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jenis Kelamin</label>
-                <p class="mt-1 text-gray-900 font-semibold">{{ Str::title($user->userDetail->administrative_gender) }}
+                <p class="mt-1 text-gray-900 font-semibold">{{ Str::title($user?->userDetail?->administrative_gender) }}
                 </p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Status Perkawinan</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $user->userDetail->marital_status ? $user->userDetail->marital_status : 'Tidak diketahui' }}</p>
+                    {{ $user?->userDetail?->marital_status ? $user->userDetail->marital_status : 'Tidak diketahui' }}
+                </p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Alamat</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $user->userDetail->address ? $user->userDetail->address : 'Tidak diketahui' }}</p>
+                    {{ $user?->userDetail?->address ? $user->userDetail->address : 'Tidak diketahui' }}</p>
             </div>
             @php
-                $birthDate = \Carbon\Carbon::parse($user->userDetail->birth_date);
+                $birthDate = \Carbon\Carbon::parse($user?->userDetail?->birth_date);
                 $now = \Carbon\Carbon::now();
                 $diff = $birthDate->diff($now);
             @endphp
