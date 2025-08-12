@@ -165,7 +165,7 @@ class ProductNewAugustSeeder extends Seeder
             if ($product->sku_number) {
                 $this->existingProducts[trim($product->sku_number)] = $product;
             }
-            
+
             // Name as secondary key ONLY if no SKU conflicts
             // This prevents overwriting when multiple products have same name
             if ($product->name) {
