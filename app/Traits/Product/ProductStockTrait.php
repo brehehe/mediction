@@ -16,9 +16,10 @@ trait ProductStockTrait
         $products = Product::search($this->search)
             ->select('id', 'sku_number', 'name', 'description', 'company_id', 'unit_id', 'maximum_stock', 'minimun_stock', 'safety_stock')
             ->with('company:id,name', 'productStock:id,product_id,branch_id,quantity,quantity_lock,quantity_real,company_id', 'unit:id,name', 'productPrice:id,product_id,hpp_average,branch_id,company_id')
+            ->where('is_non_stock', false)
             ->where('company_id', Auth::user()->company_id);
 
-        return $products->orderBy('name', 'asc')->paginate();
+        return $products->orderBy('name', 'asc')->paginate($this->perPage);
     }
 
     public function getProductStockHistorys($type)
