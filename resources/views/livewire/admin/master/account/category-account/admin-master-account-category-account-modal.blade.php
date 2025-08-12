@@ -40,7 +40,7 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('detail_category_account_id', e ? e : '');
+                            @this.set('detail_category_account_id', e ? e : null);
                         }
                     });"
                         wire:model.lazy="detail_category_account_id" id="detail_category_account_id">
@@ -63,7 +63,7 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('cash_flow', e ? e : '');
+                            @this.set('cash_flow', e ? e : null);
                         }
                     });"
                         wire:model.lazy="cash_flow" id="cash_flow">

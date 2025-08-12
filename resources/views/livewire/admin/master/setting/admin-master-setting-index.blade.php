@@ -100,7 +100,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('province', e ? e : '');
+                                            @this.set('province', e ? e : null);
                                         }
                                     });"
                                         wire:model.live="province" id="province">
@@ -124,7 +124,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('city', e ? e : '');
+                                            @this.set('city', e ? e : null);
                                         }
                                     });"
                                         wire:model.live="city" id="city">
@@ -147,7 +147,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('district', e ? e : '');
+                                            @this.set('district', e ? e : null);
                                         }
                                     });"
                                         wire:model.live="district" id="district">
@@ -171,7 +171,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('sub_district', e ? e : '');
+                                            @this.set('sub_district', e ? e : null);
                                         }
                                     });"
                                         wire:model.live="sub_district" id="sub_district">
@@ -195,7 +195,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('country', e ? e : '');
+                                            @this.set('country', e ? e : null);
                                         }
                                     });"
                                         wire:model.live="country" id="country">

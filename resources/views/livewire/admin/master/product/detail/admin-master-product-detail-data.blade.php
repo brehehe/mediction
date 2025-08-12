@@ -53,7 +53,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('unit_id', e ? e : '');
+                                @this.set('unit_id', e ? e : null);
                             }
                         });"
                             wire:model.live="unit_id" id="unit_id">
@@ -78,7 +78,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_type_id', e ? e : '');
+                                @this.set('product_type_id', e ? e : null);
                             }
                         });"
                             wire:model.live="product_type_id" id="product_type_id">
@@ -110,7 +110,7 @@
                                 allowClear: true,
                                 plugins: ['clear_button'],
                                 onChange: function(e) {
-                                    @this.set('form_coding_code', e ? e : '');
+                                    @this.set('form_coding_code', e ? e : null);
                                 }
                             });"
                                 wire:model.live="form_coding_code" id="form_coding_code">
@@ -162,7 +162,7 @@
                                 allowClear: true,
                                 plugins: ['clear_button'],
                                 onChange: function(e) {
-                                    @this.set('numerator_code', e ? e : '');
+                                    @this.set('numerator_code', e ? e : null);
                                 }
                             });"
                                 wire:model.live="numerator_code" id="numerator_code">
@@ -203,7 +203,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_category_id', e ? e : '');
+                                @this.set('product_category_id', e ? e : null);
                             }
                         });"
                             wire:model.live="product_category_id" id="product_category_id">
@@ -227,7 +227,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_factory_id', e ? e : '');
+                                @this.set('product_factory_id', e ? e : null);
                             }
                         });"
                             wire:model.live="product_factory_id" id="product_factory_id">
@@ -251,7 +251,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_rack_id', e ? e : '');
+                                @this.set('product_rack_id', e ? e : null);
                             }
                         });"
                             wire:model.live="product_rack_id" id="product_rack_id">

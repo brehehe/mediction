@@ -130,7 +130,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('payment_method_id', e ? e : '');
+                                @this.set('payment_method_id', e ? e : null);
                             }
                         });" wire:model.live="payment_method_id"
                         id="payment_method_id">

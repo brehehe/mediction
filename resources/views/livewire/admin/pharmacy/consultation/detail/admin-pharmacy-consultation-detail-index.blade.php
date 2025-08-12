@@ -174,7 +174,7 @@
                                                 allowClear: true,
                                                 plugins: ['clear_button'],
                                                 onChange: function(e) {
-                                                    @this.set('recipes.{{ $key_recipe }}.how_to_use_id', e ? e : '');
+                                                    @this.set('recipes.{{ $key_recipe }}.how_to_use_id', e ? e : null);
                                                 }
                                             });"
                                             wire:model.lazy="recipes.{{ $key_recipe }}.how_to_use_id"
@@ -209,7 +209,7 @@
                                                 allowClear: true,
                                                 plugins: ['clear_button'],
                                                 onChange: function(e) {
-                                                    @this.set('recipes.{{ $key_recipe }}.route_coding_code', e ? e : '');
+                                                    @this.set('recipes.{{ $key_recipe }}.route_coding_code', e ? e : null);
                                                 }
                                             });"
                                             wire:model.lazy="recipes.{{ $key_recipe }}.route_coding_code"

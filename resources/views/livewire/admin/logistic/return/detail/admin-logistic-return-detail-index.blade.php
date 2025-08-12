@@ -66,7 +66,7 @@
                                     allowClear: true,
                                     {{-- plugins: ['clear_button'], --}}
                                     onChange: function(e) {
-                                        @this.set('supplier_id', e ? e : '');
+                                        @this.set('supplier_id', e ? e : null);
                                     }
                                 });"
                                     wire:model.live="supplier_id" id="supplier_id">
@@ -86,7 +86,7 @@
                                     allowClear: true,
                                     plugins: ['clear_button'],
                                     onChange: function(e) {
-                                        @this.set('supplier_id', e ? e : '');
+                                        @this.set('supplier_id', e ? e : null);
                                     }
                                 });"
                                     wire:model.live="supplier_id" id="supplier_id">
@@ -113,7 +113,7 @@
                                     dropdownParent: 'body',
                                     allowClear: true,
                                     onChange: function(e) {
-                                        @this.set('purchase_order_id', e ? e : '');
+                                        @this.set('purchase_order_id', e ? e : null);
                                     }
                                 });"
                                     wire:model.live="purchase_order_id" id="purchase_order_id">
@@ -130,7 +130,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('purchase_order_id', e ? e : '');
+                                            @this.set('purchase_order_id', e ? e : null);
                                         }
                                     });" wire:model.live="purchase_order_id" id="purchase_order_id">
                                     <option value="">-- Pilih Produk --</option>

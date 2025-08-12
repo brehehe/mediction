@@ -54,7 +54,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('user_id', e ? e : '');
+                                @this.set('user_id', e ? e : null);
                             }
                         });"
                             wire:model.live="user_id" id="user_id">
@@ -73,7 +73,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('type', e ? e : '');
+                                @this.set('type', e ? e : null);
                             }
                         });"
                             wire:model.live="type" id="type">
@@ -93,7 +93,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('month', e ? e : '');
+                                @this.set('month', e ? e : null);
                             }
                         });"
                             wire:model.live="month" id="month">
@@ -112,7 +112,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('year', e ? e : '');
+                                @this.set('year', e ? e : null);
                             }
                         });"
                             wire:model.live="year" id="year">
@@ -160,7 +160,7 @@
                 <canvas id="monthlyChart"></canvas>
             </div>
         </div>
-  ----------------------
+        ----------------------
         <!-- Transaction Types Chart -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Transaksi Tipe</h3>

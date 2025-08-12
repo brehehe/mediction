@@ -25,7 +25,7 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('supplier_id', e ? e : '');
+                            @this.set('supplier_id', e ? e : null);
                         }
                     });"
                         wire:model.live="supplier_id" id="supplier_id">

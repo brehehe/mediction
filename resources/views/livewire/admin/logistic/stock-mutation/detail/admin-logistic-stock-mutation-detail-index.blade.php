@@ -46,7 +46,7 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('company_id', e ? e : '');
+                                @this.set('company_id', e ? e : null);
                             }
                         });"
                             wire:model.lazy="company_id" id="company_id" {{ $data_id ? 'disabled' : '' }}>
@@ -63,7 +63,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('company_id', e ? e : '');
+                                @this.set('company_id', e ? e : null);
                             }
                         });"
                             wire:model.lazy="company_id" id="company_id" {{ $data_id ? 'disabled' : '' }}>
@@ -129,7 +129,7 @@
                                             dropdownParent: 'body',
                                             allowClear: true,
                                             onChange: function(e) {
-                                                @this.set('details.{{ $key_detail }}.product_id', e ? e : '');
+                                                @this.set('details.{{ $key_detail }}.product_id', e ? e : null);
                                             }
                                         });"
                                             wire:model.lazy="details.{{ $key_detail }}.product_id" id="product_id"
@@ -150,7 +150,7 @@
                                             allowClear: true,
                                             plugins: ['clear_button'],
                                             onChange: function(e) {
-                                                @this.set('details.{{ $key_detail }}.product_id', e ? e : '');
+                                                @this.set('details.{{ $key_detail }}.product_id', e ? e : null);
                                             }
                                         });"
                                             wire:model.lazy="details.{{ $key_detail }}.product_id" id="product_id">

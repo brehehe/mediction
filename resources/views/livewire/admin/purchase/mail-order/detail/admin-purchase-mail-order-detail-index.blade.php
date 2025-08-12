@@ -36,7 +36,7 @@
                                 allowClear: true,
                                 plugins: ['clear_button'],
                                 onChange: function(e) {
-                                    @this.set('supplier_id', e ? e : '');
+                                    @this.set('supplier_id', e ? e : null);
                                 }
                             });"
                                 wire:model.live="supplier_id" id="supplier_id">
@@ -63,7 +63,7 @@
                                 dropdownParent: 'body',
                                 allowClear: true,
                                 onChange: function(e) {
-                                    @this.set('supplier_id', e ? e : '');
+                                    @this.set('supplier_id', e ? e : null);
                                 }
                             });"
                                 wire:model.live="supplier_id" id="supplier_id" disabled class="input-disabled">

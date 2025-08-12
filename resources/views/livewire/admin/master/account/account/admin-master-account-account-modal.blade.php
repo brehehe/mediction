@@ -48,7 +48,7 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('category_account_id', e ? e : '');
+                            @this.set('category_account_id', e ? e : null);
                         }
                     });"
                         wire:model.lazy="category_account_id" id="category_account_id">

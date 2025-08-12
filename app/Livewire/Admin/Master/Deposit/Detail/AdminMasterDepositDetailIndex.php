@@ -933,6 +933,8 @@ class AdminMasterDepositDetailIndex extends Component
 
     public function updatedQuantityRequest()
     {
+        $this->quantity_request = intval($this->quantity_request) ?? 0;
+
         // Automatically update quantity when quantity_request changes
         $this->quantity = $this->quantity_request + $this->quantity_free;
         // Update calculated values
@@ -941,6 +943,8 @@ class AdminMasterDepositDetailIndex extends Component
 
     public function updatedQuantityFree()
     {
+        $this->quantity_free = intval($this->quantity_free) ?? 0;
+
         // Automatically update quantity when quantity_free changes
         $this->quantity = $this->quantity_request + $this->quantity_free;
         // Update calculated values

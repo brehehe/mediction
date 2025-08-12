@@ -62,7 +62,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('form_coding_code', e ? e : '');
+                                @this.set('form_coding_code', e ? e : null);
                             }
                         });"
                             wire:model.live="form_coding_code" id="form_coding_code">
@@ -106,7 +106,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('denominator_code', e ? e : '');
+                                @this.set('denominator_code', e ? e : null);
                             }
                         });"
                             wire:model.live="denominator_code" id="denominator_code">

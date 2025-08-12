@@ -98,7 +98,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('province_code', e ? e : '');
+                                @this.set('province_code', e ? e : null);
                             }
                         });"
                             wire:model.lazy="province_code" id="province_code">
@@ -121,7 +121,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('city_code', e ? e : '');
+                                @this.set('city_code', e ? e : null);
                             }
                         });"
                             wire:model.lazy="city_code" id="city_code">
@@ -144,7 +144,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('district_code', e ? e : '');
+                                @this.set('district_code', e ? e : null);
                             }
                         });"
                             wire:model.lazy="district_code" id="district_code">
@@ -167,7 +167,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('sub_district_code', e ? e : '');
+                                @this.set('sub_district_code', e ? e : null);
                             }
                         });"
                             wire:model.lazy="sub_district_code" id="sub_district_code">

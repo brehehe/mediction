@@ -1259,7 +1259,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
-                'status' => 'planned',
+                'status' => 'Planned',
                 'class_code' => 'AMB'
             ];
 

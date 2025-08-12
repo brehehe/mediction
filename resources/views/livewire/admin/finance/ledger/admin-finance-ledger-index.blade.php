@@ -49,7 +49,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('account_id', e ? e : '');
+                                @this.set('account_id', e ? e : null);
                             }
                         });"
                             wire:model.lazy="account_id" id="account_id">
