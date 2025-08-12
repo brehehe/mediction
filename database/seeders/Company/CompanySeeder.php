@@ -63,7 +63,7 @@ class CompanySeeder extends Seeder
         $company_datas = [
             [
                 'code' => 'rahmie',                                                      // Str::random(6)
-                'name' => 'Rahmie Clinic',
+                'name' => 'Starkids Medical Center',
                 'email' => 'rahmieclinic@gmail.com',
                 'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
                 'website' => 'https://rahmieclinic.com',
@@ -77,7 +77,7 @@ class CompanySeeder extends Seeder
                 'postal_code' => Factory::create()->postcode(),
                 'country' => 'Indonesia',
 
-                'pic_name' => 'Rahmie Clinic',
+                'pic_name' => 'Starkids Medical Center',
                 'pic_position' => 'CEO',
                 'pic_email' => 'rahmieclinic@gmail.com',
                 'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),

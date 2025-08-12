@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 class AdminMasterSettingIndex extends Component
@@ -102,7 +103,7 @@ class AdminMasterSettingIndex extends Component
 
     public function mount()
     {
-        $this->company_id = auth()->user()->company_id;
+        $this->company_id = Auth::user()->company_id;
 
         $access_token = Cache::get('accessToken');
 
@@ -255,8 +256,8 @@ class AdminMasterSettingIndex extends Component
 
                 $company = Company::updateOrCreate([
                     'id' => $this->company_id,
-                    'company_id' => $getCompany ? $getCompany->id : Auth::user()->company_id,
                 ], [
+                    'company_id' => $getCompany ? $getCompany->id : Auth::user()->company_id,
                     'code' => $this->code,
                     'name' => $this->name,
                     'email' => $this->email_company,

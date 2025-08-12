@@ -22,6 +22,7 @@
                 width: 80mm;
                 margin: 0 auto;
                 padding: 5mm;
+                font-weight: bold;
             }
 
             .invoice-container {
@@ -118,10 +119,12 @@
 
             .transaction-table .text-center {
                 text-align: center;
+                font-weight: bold;
             }
 
             .transaction-table .text-right {
                 text-align: right;
+                font-weight: bold;
             }
 
             /* Summary Section */

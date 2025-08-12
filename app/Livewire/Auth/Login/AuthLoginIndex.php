@@ -28,7 +28,7 @@ class AuthLoginIndex extends Component
         $this->generateCaptcha();
 
         if (config('app.env') === 'local' || config('app.env') === 'development') {
-            $this->code = 'rahmie';
+            $this->code = 'Strkds';
             $this->captchaInput = $this->captchaCode;
             $this->username_or_email = 'starkidsmedicalcenter';
             $this->password = 12345678;

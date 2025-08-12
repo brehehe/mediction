@@ -231,9 +231,9 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     });
 });
 
-if (config('app.env') === 'local' || config('app.env') === 'development') {
-    Route::redirect('', '/user');
-}
+// if (config('app.env') === 'local' || config('app.env') === 'development') {
+// }
+Route::redirect('', '/user');
 
 Route::get('logout', function () {
     if (Auth::check()) {
