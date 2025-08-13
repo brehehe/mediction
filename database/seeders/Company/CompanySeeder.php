@@ -345,7 +345,7 @@ class CompanySeeder extends Seeder
             }
 
             // app(apiservice::class)->createCompany($company);
-            // app(apiservice::class)->syncCompany($company);
+            app(apiservice::class)->syncCompany($company);
 
             foreach ($company_data['poly'] as $key => $poly) {
                 $location = Location::create([
@@ -358,7 +358,7 @@ class CompanySeeder extends Seeder
                     'status'        => $poly['status'],
                 ]);
 
-                // app(apiservice::class)->syncLocation($location);
+                app(apiservice::class)->syncLocation($location);
             }
         }
     }
