@@ -59,6 +59,8 @@ Route::prefix('organization')->group(function () {
 });
 
 Route::prefix('/testing')->group(function () {
+    Route::get('/everything', [TestingController::class, 'everything']);
+
     Route::prefix('/company')->group(function () {
         Route::post('/post-put', [TestingController::class, 'postPutCompany']);
         Route::get('/get', [TestingController::class, 'getCompany']);

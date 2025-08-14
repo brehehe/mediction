@@ -18,7 +18,7 @@ use App\Traits\Product\ProductTrait;
 use Auth;
 use DB;
 use Livewire\Component;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Str;
 
 class AdminMasterRecipeDetailIndex extends Component

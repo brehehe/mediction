@@ -5,8 +5,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -70,7 +69,7 @@
                     <input type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
                         class="mt-1 form-control" />
                     @error('sku_number')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -80,7 +79,7 @@
                             class="text-red-600">*</span></label>
                     <input type="text" wire:model="name" placeholder="Nama produk" class="mt-1 form-control" />
                     @error('name')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -93,17 +92,18 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('unit_id', e ? e : '');
+                                @this.set('unit_id', e ? e : null);
                             }
-                        });" wire:model.live="unit_id" id="unit_id">
+                        });"
+                            wire:model.live="unit_id" id="unit_id">
                             <option value="">-- Pilih Satuan Terkecil --</option>
                             @foreach ($units as $unit)
-                            <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
+                                <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('unit_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -117,17 +117,18 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_type_id', e ? e : '');
+                                @this.set('product_type_id', e ? e : null);
                             }
-                        });" wire:model.live="product_type_id" id="product_type_id">
+                        });"
+                            wire:model.live="product_type_id" id="product_type_id">
                             <option value="">-- Pilih Tipe Produk --</option>
                             @foreach ($productTypes as $productType)
-                            <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
+                                <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_type_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -148,12 +149,11 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('form_coding_code', e ? e : '');
+                                @this.set('form_coding_code', e ? e : null);
                             }
                         });" wire:model.live="form_coding_code" id="form_coding_code">
                             <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_forms as $key_master_medication_form =>
-                            $master_medication_form)
+                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
                             <option value="{{ $key_master_medication_form }}">
                                 {{ $master_medication_form }}</option>
                             @endforeach
@@ -188,7 +188,7 @@
                     <input type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
                         class="mt-1 form-control" />
                     @error('medicine_dosage')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -201,13 +201,11 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('numerator_code', e ? e : '');
+                                @this.set('numerator_code', e ? e : null);
                             }
                         });" wire:model.live="numerator_code" id="numerator_code">
                             <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_request_value_quantities as
-                            $key_master_medication_request_value_quantitie =>
-                            $master_medication_request_value_quantitie)
+                            @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
                             <option value="{{ $key_master_medication_request_value_quantitie }}">
                                 {{ $master_medication_request_value_quantitie }}</option>
                             @endforeach
@@ -223,10 +221,9 @@
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi <span
                             class="text-red-600">*</span></label>
-                    <textarea wire:model="description" placeholder="Deskripsi produk..."
-                        class="mt-1 form-control"></textarea>
+                    <textarea wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
                     @error('description')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -240,17 +237,18 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_category_id', e ? e : '');
+                                @this.set('product_category_id', e ? e : null);
                             }
-                        });" wire:model.live="product_category_id" id="product_category_id">
+                        });"
+                            wire:model.live="product_category_id" id="product_category_id">
                             <option value="">-- Pilih Kategori Produk --</option>
                             @foreach ($productCategorys as $productCategory)
-                            <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                                <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_category_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -263,17 +261,18 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_factory_id', e ? e : '');
+                                @this.set('product_factory_id', e ? e : null);
                             }
-                        });" wire:model.live="product_factory_id" id="product_factory_id">
+                        });"
+                            wire:model.live="product_factory_id" id="product_factory_id">
                             <option value="">-- Pilih Pabrik Produk --</option>
                             @foreach ($productFactorys as $productFactory)
-                            <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                                <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_factory_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -286,17 +285,18 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_rack_id', e ? e : '');
+                                @this.set('product_rack_id', e ? e : null);
                             }
-                        });" wire:model.live="product_rack_id" id="product_rack_id">
+                        });"
+                            wire:model.live="product_rack_id" id="product_rack_id">
                             <option value="">-- Pilih Rak Produk --</option>
                             @foreach ($productRacks as $productRack)
-                            <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                                <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_rack_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -307,8 +307,8 @@
                         Margin <span class="text-red-600">*</span>
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Margin" min="0"
-                            max="100"
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Margin"
+                            min="0" max="100"
                             oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
                             class="mt-1 form-control" />
                         <div
@@ -317,7 +317,7 @@
                         </div>
                     </div>
                     @error('normal')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -327,7 +327,7 @@
                         <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
                     </div>
                     @error('is_narcotics')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -342,14 +342,15 @@
                     <input type="number" wire:model="minimun_stock" placeholder="Contoh: 10"
                         class="mt-1 form-control" />
                     @error('minimun_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Stok Aman</label>
-                    <input type="number" wire:model="safety_stock" placeholder="Contoh: 20" class="mt-1 form-control" />
+                    <input type="number" wire:model="safety_stock" placeholder="Contoh: 20"
+                        class="mt-1 form-control" />
                     @error('safety_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -357,7 +358,7 @@
                     <input type="number" wire:model="maximum_stock" placeholder="Contoh: 100"
                         class="mt-1 form-control" />
                     @error('maximum_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -366,7 +367,7 @@
                             class="text-red-600">*</span></label>
                     <input type="number" wire:model="stock" placeholder="Contoh: 10" class="mt-1 form-control" />
                     @error('stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -413,16 +414,17 @@
                     <input disabled type="text" wire:model="sku_number" placeholder="Contoh: SKU12345"
                         class="mt-1 form-control" />
                     @error('sku_number')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Nama Produk -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Nama Produk</label>
-                    <input disabled type="text" wire:model="name" placeholder="Nama produk" class="mt-1 form-control" />
+                    <input disabled type="text" wire:model="name" placeholder="Nama produk"
+                        class="mt-1 form-control" />
                     @error('name')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -433,17 +435,18 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('unit_id', e ? e : '');
+                                @this.set('unit_id', e ? e : null);
                             }
-                        });" wire:model.live="unit_id" id="unit_id">
+                        });"
+                            wire:model.live="unit_id" id="unit_id">
                             <option value="">-- Pilih Satuan Terkecil --</option>
                             @foreach ($units as $unit)
-                            <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
+                                <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('unit_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -455,17 +458,18 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('product_type_id', e ? e : '');
+                                @this.set('product_type_id', e ? e : null);
                             }
-                        });" wire:model.live="product_type_id" id="product_type_id">
+                        });"
+                            wire:model.live="product_type_id" id="product_type_id">
                             <option value="">-- Pilih Tipe Produk --</option>
                             @foreach ($productTypes as $productType)
-                            <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
+                                <option value="{{ $productType['id'] }}">{{ $productType['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_type_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -485,12 +489,11 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('form_coding_code', e ? e : '');
+                                @this.set('form_coding_code', e ? e : null);
                             }
                         });" wire:model.live="form_coding_code" id="form_coding_code">
                             <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_forms as $key_master_medication_form =>
-                            $master_medication_form)
+                            @foreach ($master_medication_forms as $key_master_medication_form => $master_medication_form)
                             <option value="{{ $key_master_medication_form }}">
                                 {{ $master_medication_form }}</option>
                             @endforeach
@@ -524,7 +527,7 @@
                     <input disabled type="number" wire:model="medicine_dosage" placeholder="Contoh: 500"
                         class="mt-1 form-control" />
                     @error('medicine_dosage')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -536,13 +539,11 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('numerator_code', e ? e : '');
+                                @this.set('numerator_code', e ? e : null);
                             }
                         });" wire:model.live="numerator_code" id="numerator_code">
                             <option value="">-- Pilih Bentuk Obat --</option>
-                            @foreach ($master_medication_request_value_quantities as
-                            $key_master_medication_request_value_quantitie =>
-                            $master_medication_request_value_quantitie)
+                            @foreach ($master_medication_request_value_quantities as $key_master_medication_request_value_quantitie => $master_medication_request_value_quantitie)
                             <option value="{{ $key_master_medication_request_value_quantitie }}">
                                 {{ $master_medication_request_value_quantitie }}</option>
                             @endforeach
@@ -557,10 +558,9 @@
                 <!-- Deskripsi -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                    <textarea disabled wire:model="description" placeholder="Deskripsi produk..."
-                        class="mt-1 form-control"></textarea>
+                    <textarea disabled wire:model="description" placeholder="Deskripsi produk..." class="mt-1 form-control"></textarea>
                     @error('description')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -573,17 +573,18 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('product_category_id', e ? e : '');
+                                @this.set('product_category_id', e ? e : null);
                             }
-                        });" wire:model.live="product_category_id" id="product_category_id">
+                        });"
+                            wire:model.live="product_category_id" id="product_category_id">
                             <option value="">-- Pilih Kategori Produk --</option>
                             @foreach ($productCategorys as $productCategory)
-                            <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
+                                <option value="{{ $productCategory['id'] }}">{{ $productCategory['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_category_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -595,17 +596,18 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('product_factory_id', e ? e : '');
+                                @this.set('product_factory_id', e ? e : null);
                             }
-                        });" wire:model.live="product_factory_id" id="product_factory_id">
+                        });"
+                            wire:model.live="product_factory_id" id="product_factory_id">
                             <option value="">-- Pilih Pabrik Produk --</option>
                             @foreach ($productFactorys as $productFactory)
-                            <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
+                                <option value="{{ $productFactory['id'] }}">{{ $productFactory['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_factory_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -617,17 +619,18 @@
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
-                                @this.set('product_rack_id', e ? e : '');
+                                @this.set('product_rack_id', e ? e : null);
                             }
-                        });" wire:model.live="product_rack_id" id="product_rack_id">
+                        });"
+                            wire:model.live="product_rack_id" id="product_rack_id">
                             <option value="">-- Pilih Rak Produk --</option>
                             @foreach ($productRacks as $productRack)
-                            <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
+                                <option value="{{ $productRack['id'] }}">{{ $productRack['name'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     @error('product_rack_id')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -638,8 +641,8 @@
                         Margin
                     </label>
                     <div class="relative mt-1">
-                        <input disabled type="number" id="normal" wire:model.defer="normal" placeholder="Margin" min="0"
-                            max="100"
+                        <input disabled type="number" id="normal" wire:model.defer="normal" placeholder="Margin"
+                            min="0" max="100"
                             oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
                             class="mt-1 form-control" />
                         <div
@@ -648,7 +651,7 @@
                         </div>
                     </div>
                     @error('normal')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -658,7 +661,7 @@
                         <label class="ml-2 block text-sm text-gray-700">Narkotika</label>
                     </div>
                     @error('is_narcotics')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -673,7 +676,7 @@
                     <input disabled type="number" wire:model="minimun_stock" placeholder="Contoh: 10"
                         class="mt-1 form-control" />
                     @error('minimun_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -681,7 +684,7 @@
                     <input disabled type="number" wire:model="safety_stock" placeholder="Contoh: 20"
                         class="mt-1 form-control" />
                     @error('safety_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -689,7 +692,7 @@
                     <input disabled type="number" wire:model="maximum_stock" placeholder="Contoh: 100"
                         class="mt-1 form-control" />
                     @error('maximum_stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -698,7 +701,7 @@
                             class="text-red-600">*</span></label>
                     <input type="number" wire:model="stock" placeholder="Contoh: 10" class="mt-1 form-control" />
                     @error('stock')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -763,66 +766,68 @@
                 </div>
             </div>
             @if ($productOld)
-            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-                <div class="table-container">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th class="w-1 center">No</th>
-                                <th>Sku Number</th>
-                                <th>Nama Produk</th>
-                                <th>Deskripsi</th>
-                                <th class="w-1 center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($products as $index => $product)
-                            <tr>
-                                <td class="center">{{ $products->firstItem() + $index }}</td>
-                                <td>{{ $product->sku_number }}</td>
-                                <td>{{ $product->name }}</td>
-                                <td>{{ $product->description ?? '-' }}</td>
-                                <td class="center">
-                                    <div class="flex items-center">
-                                        <button
-                                            class="btn btn-icon text-yellow-500 hover:text-yellow-600 transition-colors edit-btn"
-                                            wire:click="choiceProduct('{{ $product->id }}')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
-                                                viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="10" class="no-data">
-                                    Tidak
-                                    ada data</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
-                    <div class="flex items-center justify-between">
-                        <div class="text-sm text-gray-700">
-                            Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span
-                                class="font-medium">{{ $products->lastItem() }}</span> dari <span class="font-medium">{{
-                                $products->total() }}</span> hasil
-                        </div>
-                        <div>
-                            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
-                                aria-label="Pagination">
-                                {{ $products->links('vendor.livewire.custom') }}
-                                <!-- Menampilkan pagination -->
-                            </nav>
+                <div
+                    class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th>Sku Number</th>
+                                    <th>Nama Produk</th>
+                                    <th>Deskripsi</th>
+                                    <th class="w-1 center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($products as $index => $product)
+                                    <tr>
+                                        <td class="center">{{ $products->firstItem() + $index }}</td>
+                                        <td>{{ $product->sku_number }}</td>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ $product->description ?? '-' }}</td>
+                                        <td class="center">
+                                            <div class="flex items-center">
+                                                <button
+                                                    class="btn btn-icon text-yellow-500 hover:text-yellow-600 transition-colors edit-btn"
+                                                    wire:click="choiceProduct('{{ $product->id }}')">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
+                                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="10" class="no-data">
+                                            Tidak
+                                            ada data</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-gray-700">
+                                Menampilkan <span class="font-medium">{{ $products->firstItem() }}</span> sampai <span
+                                    class="font-medium">{{ $products->lastItem() }}</span> dari <span
+                                    class="font-medium">{{ $products->total() }}</span> hasil
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                                    aria-label="Pagination">
+                                    {{ $products->links('vendor.livewire.custom') }}
+                                    <!-- Menampilkan pagination -->
+                                </nav>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
             @endif
         </div>
     </div>
@@ -852,7 +857,7 @@
                 <input type="text" id="name_category" wire:model.defer="name_category"
                     placeholder="Masukkan nama Kategori Produk" class="mt-1 form-control">
                 @error('name_category')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -860,7 +865,7 @@
                 <textarea id="description_category" wire:model.defer="description_category" rows="3"
                     placeholder="Tambahkan deskripsi Kategori Produk" class="mt-1 form-control"></textarea>
                 @error('description_category')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -869,8 +874,8 @@
                         Harga <span class="text-red-600">*</span>
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="normal_category" wire:model.defer="normal_category" placeholder="Harga"
-                            min="0" max="100"
+                        <input type="number" id="normal_category" wire:model.defer="normal_category"
+                            placeholder="Harga" min="0" max="100"
                             oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
                             class="mt-1 form-control" />
                         <div
@@ -879,7 +884,7 @@
                         </div>
                     </div>
                     @error('normal_category')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -921,7 +926,7 @@
                 <input type="text" id="name_rack" wire:model.defer="name_rack" placeholder="Masukkan nama rak"
                     class="mt-1 form-control">
                 @error('name_rack')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div>
@@ -929,7 +934,7 @@
                 <textarea id="description_rack" wire:model.defer="description_rack" rows="3"
                     placeholder="Tambahkan deskripsi rak" class="mt-1 form-control"></textarea>
                 @error('description_rack')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
         </div>
@@ -967,10 +972,10 @@
             <div class="mb-4">
                 <label for="name_factory" class="block text-sm font-medium text-gray-700">Nama Pabrik <span
                         class="text-red-600">*</span></label>
-                <input type="text" id="name_factory" wire:model.defer="name_factory" placeholder="Masukkan nama Pabrik"
-                    class="mt-1 form-control">
+                <input type="text" id="name_factory" wire:model.defer="name_factory"
+                    placeholder="Masukkan nama Pabrik" class="mt-1 form-control">
                 @error('name_factory')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div>
@@ -978,7 +983,7 @@
                 <textarea id="description_factory" wire:model.defer="description_factory" rows="3"
                     placeholder="Tambahkan deskripsi Pabrik" class="mt-1 form-control"></textarea>
                 @error('description_factory')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
         </div>
@@ -1016,10 +1021,10 @@
             <div class="mb-4">
                 <label for="name" class="block text-sm font-medium text-gray-700">Nama Produk <span
                         class="text-red-600">*</span></label>
-                <input id="name" type="text" wire:model.defer="name" placeholder="Contoh : Paracetamol" disabled
-                    class="mt-1 form-control">
+                <input id="name" type="text" wire:model.defer="name" placeholder="Contoh : Paracetamol"
+                    disabled class="mt-1 form-control">
                 @error('name')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -1031,17 +1036,18 @@
                         allowClear: true,
                         plugins: ['clear_button'],
                         onChange: function(e) {
-                            @this.set('unit_product_unit_id', e ? e : '');
+                            @this.set('unit_product_unit_id', e ? e : null);
                         }
-                    });" wire:model.live="unit_product_unit_id" id="unit_product_unit_id">
+                    });"
+                        wire:model.live="unit_product_unit_id" id="unit_product_unit_id">
                         <option value="">-- Pilih Satuan --</option>
                         @foreach ($units as $unit)
-                        <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
+                            <option value="{{ $unit['id'] }}">{{ $unit['name'] }}</option>
                         @endforeach
                     </select>
                 </div>
                 @error('unit_product_unit_id')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div>
@@ -1058,7 +1064,7 @@
                 </div>
 
                 @error('quantity_product_unit')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
         </div>
@@ -1102,7 +1108,7 @@
                 <input id="name_supplier" type="name_supplier" wire:model.defer="name_supplier"
                     placeholder="Contoh : PT MAKMUR JAYA" class="mt-1 form-control">
                 @error('name_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -1111,7 +1117,7 @@
                 <input id="email_supplier" type="email" wire:model.defer="email_supplier"
                     placeholder="Contoh : admin@gmail.com" class="mt-1 form-control">
                 @error('email_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
@@ -1120,13 +1126,13 @@
                 <input id="phone_supplier" type="number" wire:model.defer="phone_supplier"
                     placeholder="Contoh : 081234567890" class="mt-1 form-control">
                 @error('phone_supplier')
-                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div class="mb-4">
                 <label for="address_supplier" class="block text-sm font-medium text-gray-700">Alamat </label>
-                <textarea id="address_supplier" wire:model.defer="address_supplier"
-                    placeholder="Contoh : Jl. Raya Bogor" class="mt-1 form-control"></textarea>
+                <textarea id="address_supplier" wire:model.defer="address_supplier" placeholder="Contoh : Jl. Raya Bogor"
+                    class="mt-1 form-control"></textarea>
             </div>
         </div>
 

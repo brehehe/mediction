@@ -13,7 +13,7 @@ use App\Models\Transaction\Transaction;
 use App\Models\User;
 use Exception;
 use Http;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 /**

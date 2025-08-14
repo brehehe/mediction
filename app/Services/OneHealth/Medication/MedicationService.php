@@ -9,7 +9,7 @@ use App\Traits\Encryption;
 use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
 use Illuminate\Support\Facades\Http;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class MedicationService
 {

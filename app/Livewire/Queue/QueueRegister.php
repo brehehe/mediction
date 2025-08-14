@@ -66,7 +66,8 @@ class QueueRegister extends Component
         if (Request::root() == 'http://127.0.0.1:8000') {
             $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
         }
-        $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
+        // $this->company_items = Company::orderBy('order', 'ASC')->first()->companies()->select('id', 'name')->get();
+        $this->company_items = Company::select('id', 'name')->get();
 
         $this->provinces = $this->getProvinceTrait();
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();

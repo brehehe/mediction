@@ -101,7 +101,7 @@ class RegionController extends BaseController
         }
 
         try {
-
+            // dd($this->url .'/masterdata/v1/cities');
             $access_token = Cache::get('accessToken');
             $response = Http::withToken(isset($access_token['access_token']) ? $access_token['access_token'] : '')
             ->withOptions(['verify' => false])
@@ -124,9 +124,11 @@ class RegionController extends BaseController
             }
 
         } catch (Exception | Throwable $th) {
-            $error = array(
-                'error_message' => $th->getMessage()
-            );
+            $error = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
             Log::error("Ada kesalahan saat Get City", $error);
             return $this->sendError("Ada kesalahan saat Get City", $error, 500);
         }

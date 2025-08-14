@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Logistic\GoodCome\Detail;
 
 use App\Helpers\AlertHelper;
+use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\SystemSetting\SystemSetting;
 use App\Traits\Purchase\PurchaseOrderTrait;
 use Illuminate\Support\Facades\Auth;
@@ -21,10 +22,12 @@ class AdminLogisticGoodComeDetailIndex extends Component
     public $hna_old, $hna_ppn_old, $price_old, $quantity_detail, $ppn_old, $discount, $discount_type, $discount_value;
 
     public $batch_numbers = [];
+    public $items = [];
 
     public function mount()
     {
         $this->purchase_order_id = Session::get('purchase_order_id');
+        $this->getDetails();
     }
 
     public function detail($id)
@@ -268,6 +271,158 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $purchaseOrder->save();
 
         return AlertHelper::success('Berhasil', 'Data berhasil disimpan');
+    }
+
+    public function getDetails()
+    {
+        $this->items = [];
+
+        $details = PurchaseOrderItem::where('purchase_order_id', $this->purchase_order_id)
+            ->with(['product', 'productUnit.unit'])
+            ->get();
+
+        foreach ($details as $detail) {
+            $this->items[] = [
+                'id' => $detail->id,
+                'name_product' => $detail->product->name,
+                'quantity' => $detail->quantity,
+                'quantity_accepted' => $detail->quantity_accepted,
+                'hna' => number_format($detail->hna, 0, ',', '.'),
+                'hna_old' => number_format($detail->hna, 0, ',', '.'),
+                'hna_ppn' => number_format($detail->hna_ppn, 0, ',', '.'),
+                'hna_ppn_old' => number_format($detail->hna_ppn, 0, ',', '.'),
+                'price' => number_format($detail->price, 0, ',', '.'),
+                'sub_total' => number_format($detail->sub_total, 0, ',', '.'),
+                'total' => number_format($detail->total, 0, ',', '.'),
+                'ppn' => number_format($detail->ppn, 0, ',', '.'),
+                'ppn_old' => number_format($detail->ppn, 0, ',', '.'),
+                'discount' => number_format($detail->discount, 0, ',', '.'),
+                'discount_type' => $detail->discount_type,
+                'discount_value' => number_format($detail->discount_value, 0, ',', '.'),
+                'productUnit' => [
+                    'unit' => [
+                        'name' => $detail->productUnit->unit->name,
+                    ],
+                ],
+            ];
+        }
+    }
+
+    public function updatedItems()
+    {
+        foreach ($this->items as $index => $item) {
+            $quantity_detail = $item['quantity'] ? intval(Str::replace('.', '', $item['quantity'])) : 0;
+            $hna = $item['hna'] ? intval(Str::replace('.', '', $item['hna'])) : 0;
+            $hna_old = $item['hna_old'] ? intval(Str::replace('.', '', $item['hna_old'])) : 0;
+            $ppn = $item['ppn'] ? intval(Str::replace('.', '', $item['ppn'])) : 0;
+            $ppn_old = $item['ppn_old'] ? intval(Str::replace('.', '', $item['ppn_old'])) : 0;
+            $hna_ppn = $item['hna_ppn'] ? intval(Str::replace('.', '', $item['hna_ppn'])) : 0;
+            $hna_ppn_old = $item['hna_ppn_old'] ? intval(Str::replace('.', '', $item['hna_ppn_old'])) : 0;
+            $price = 0;
+
+            $ppn_percentage = SystemSetting::where('company_id', Auth::user()->company_id)->first()->tax ?? 11;
+
+            if ($hna != $hna_old) {
+                $hna_ppn = ($hna * ($ppn_percentage / 100)) + $hna;
+                $ppn = $hna * ($ppn_percentage / 100);
+                $price = $hna_ppn;
+            } elseif ($hna_ppn != $hna_ppn_old) {
+                $hna = $hna_ppn / (1 + $ppn_percentage / 100);
+                $ppn = $hna * ($ppn_percentage / 100);
+                $price = $hna_ppn;
+            } else {
+                $price = $hna_ppn;
+            }
+
+            // Update nilai harga di items
+            $this->items[$index]['hna']         = number_format($hna, 0, ',', '.');
+            $this->items[$index]['hna_old']     = number_format($hna, 0, ',', '.');
+            $this->items[$index]['hna_ppn']     = number_format($hna_ppn, 0, ',', '.');
+            $this->items[$index]['hna_ppn_old'] = number_format($hna_ppn, 0, ',', '.');
+            $this->items[$index]['ppn']         = number_format($ppn, 0, ',', '.');
+            $this->items[$index]['ppn_old']     = number_format($ppn, 0, ',', '.');
+            $this->items[$index]['price']       = number_format($price, 0, ',', '.');
+            $this->items[$index]['price_old']   = number_format($price, 0, ',', '.');
+
+            // Hitung subtotal
+            $sub_total = $price * $quantity_detail;
+            $this->items[$index]['sub_total'] = number_format($sub_total, 0, ',', '.');
+
+            // Diskon
+            $discount = 0;
+            $discount_type = $item['discount_type'] ?? 'percentage';
+            $discount_value = intval(Str::replace('.', '', $item['discount_value'] ?? 0));
+
+            if ($discount_type == 'percentage') {
+                if ($discount_value > 100) {
+                    $discount_value = 100; // clamp max 100%
+                } elseif ($discount_value < 0) {
+                    $discount_value = 0;
+                }
+                $discount = ($sub_total * $discount_value) / 100;
+            } else {
+                if ($discount_value > $sub_total) {
+                    $discount_value = $sub_total; // clamp max nominal ke subtotal
+                } elseif ($discount_value < 0) {
+                    $discount_value = 0;
+                }
+                $discount = $discount_value;
+            }
+
+            // Simpan hasil
+            $this->items[$index]['discount_type']  = $discount_type;
+            $this->items[$index]['discount_value'] = number_format($discount_value, 0, ',', '.');
+            $this->items[$index]['discount']       = number_format($discount, 0, ',', '.');
+            $this->items[$index]['total']          = number_format($sub_total - $discount, 0, ',', '.');
+        }
+    }
+
+    public function confirmSavePrice()
+    {
+        return AlertHelper::confirmSave('savePrice', 'Apakah Anda yakin ingin menyimpan harga ini?');
+    }
+
+    public function savePrice()
+    {
+        $this->validate([
+            'items.*.hna' => 'required|numeric',
+            'items.*.hna_ppn' => 'required|numeric',
+            'items.*.price' => 'required|numeric',
+            'items.*.sub_total' => 'required|numeric',
+            'items.*.total' => 'required|numeric',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            foreach ($this->items as $item) {
+                $purchaseOrderItem = PurchaseOrderItem::find($item['id']);
+                if ($purchaseOrderItem) {
+                    $purchaseOrderItem->update([
+                        'hna' => intval(Str::replace('.', '', $item['hna'])),
+                        'hna_ppn' => intval(Str::replace('.', '', $item['hna_ppn'])),
+                        'price' => intval(Str::replace('.', '', $item['price'])),
+                        'sub_total' => intval(Str::replace('.', '', $item['sub_total'])),
+                        'total' => intval(Str::replace('.', '', $item['total'])),
+                        'ppn' => intval(Str::replace('.', '', $item['ppn'])),
+                        'ppn_total' => intval(Str::replace('.', '', $item['ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_ppn_total' => intval(Str::replace('.', '', $item['hna_ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_total' => intval(Str::replace('.', '', $item['hna'])) * $purchaseOrderItem->quantity,
+                        'discount' => intval(Str::replace('.', '', $item['discount'])),
+                        'discount_type' => $item['discount_type'],
+                        'discount_value' => intval(Str::replace('.', '', $item['discount_value'])),
+                    ]);
+                }
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error saving price: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+
+        $this->getDetails();
+        AlertHelper::success('Berhasil', 'Harga berhasil disimpan');
+        return;
     }
 
     public function render()

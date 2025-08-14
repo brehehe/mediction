@@ -15,7 +15,7 @@ use App\Models\Journal\JournalItem;
 use App\Services\Finance\FinanceAccountTransactionService;
 use Carbon\Carbon;
 use DB;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminFinanceSaleDetailIndex extends Component
 {

@@ -23,12 +23,16 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
+use App\Models\Deposit\Deposit;
+use App\Models\Deposit\DepositItem;
+use App\Models\Product\Product;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -53,6 +57,7 @@ class AdminConsultationPatientIndex extends Component
 
     // User
     public $data_id;
+    public $patient_id; // For selecting existing patient for deposit
     public $name;
     public $user_type_id;
     public $username;
@@ -85,6 +90,10 @@ class AdminConsultationPatientIndex extends Component
     public $days;
     public $date;
 
+    // Deposit
+    public $deposit_id;
+    public $selectedDepositId;
+
     // Array
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
@@ -96,6 +105,8 @@ class AdminConsultationPatientIndex extends Component
     public $districts = [];
     public $subDistricts = [];
     public $user_types = [];
+    public $availableDeposits = [];
+    public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -116,6 +127,14 @@ class AdminConsultationPatientIndex extends Component
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
         $this->doctors = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
+
+        // Load patients for deposit selection
+        $this->patientsList = User::role(['Pasien'])
+            ->where('company_id', Auth::user()->company_id)
+            ->select('id', 'name', 'phone')
+            ->get()
+            ->toArray();
+
         $this->date = now()->format('Y-m-d');
         $this->user_types = UserType::where('company_id', Auth::user()->company_id)
             ->get()
@@ -150,6 +169,45 @@ class AdminConsultationPatientIndex extends Component
         $this->getControlDoctors();
     }
 
+    public function updatedPatientId()
+    {
+        if ($this->patient_id) {
+            $this->loadAvailableDeposits();
+        } else {
+            $this->availableDeposits = [];
+            $this->selectedDepositId = null;
+        }
+    }
+
+    public function loadAvailableDeposits()
+    {
+        if (!$this->patient_id) {
+            $this->availableDeposits = [];
+            return;
+        }
+
+        $this->availableDeposits = Deposit::where('patient_id', $this->patient_id)
+            ->where('company_id', Auth::user()->company_id)
+            // ->where('remaining_quantity', '>', 0)
+            ->whereIn('status', ['success', 'partial'])
+            ->whereRaw('remaining_quantity <= quantity') // Hanya tampilkan jika remaining_quantity masih dalam batas quantity
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($deposit) {
+                $usedQuantity = $deposit->remaining_quantity;
+                return [
+                    'id' => $deposit->id,
+                    'code' => $deposit->code,
+                    'remaining_quantity' => $deposit->remaining_quantity,
+                    'quantity' => $deposit->quantity,
+                    'used_quantity' => $usedQuantity, // Tambahkan field untuk quantity yang sudah terpakai
+                    'status' => $deposit->status,
+                    'created_at' => $deposit->created_at->format('d/m/Y'),
+                ];
+            })
+            ->toArray();
+    }
+
     public function openModal()
     {
         // $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
@@ -162,6 +220,7 @@ class AdminConsultationPatientIndex extends Component
     {
         $this->reset([
             'data_id',
+            'patient_id',
             'name',
             // 'username',
             'email',
@@ -194,6 +253,9 @@ class AdminConsultationPatientIndex extends Component
             'user_type_id',
             'postal_code',
             'identity_card_mother',
+            'deposit_id',
+            'selectedDepositId',
+            'availableDeposits',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -353,27 +415,18 @@ class AdminConsultationPatientIndex extends Component
                 'string',
                 'digits:16',
                 'regex:/^[0-9]{16}$/',
-                // Temporarily disabled to debug
-                // function ($attribute, $value, $fail) use ($currentCompanyId) {
-                //     $this->validateUniquePatientInCompany('identity_card', $value, $currentCompanyId, $fail);
-                // },
+                function ($attribute, $value, $fail) use ($currentCompanyId) {
+                    $this->validateUniquePatientInCompany('identity_card', $value, $currentCompanyId, $fail);
+                },
             ],
-            // 'username' => [
-            //     'required',
-            //     'string',
-            //     'min:4',
-            //     'max:50',
-            //     'regex:/^\S*$/u', // tidak boleh ada spasi
-            //     function ($attribute, $value, $fail) use ($currentCompanyId) {
-            //         $this->validateUniquePatientInCompany('username', $value, $currentCompanyId, $fail);
-            //     },
-            // ],
             'email' => [
                 'nullable', // Allow null for email
                 'email',
                 'max:255',
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniquePatientInCompany('email', $value, $currentCompanyId, $fail);
+                    if (!empty($value)) {
+                        $this->validateUniquePatientInCompany('email', $value, $currentCompanyId, $fail);
+                    }
                 },
             ],
             'phone' => [
@@ -381,7 +434,6 @@ class AdminConsultationPatientIndex extends Component
                 'string',
                 'max:20',
                 'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
-                // Temporarily disabled to debug
                 function ($attribute, $value, $fail) use ($currentCompanyId) {
                     $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
                 },
@@ -411,10 +463,6 @@ class AdminConsultationPatientIndex extends Component
             'identity_card.required' => 'NIK wajib diisi',
             'identity_card.digits' => 'NIK harus terdiri dari 16 digit',
             'identity_card.regex' => 'NIK hanya boleh berisi angka',
-            // 'username.required' => 'Username wajib diisi',
-            // 'username.min' => 'Username minimal 4 karakter',
-            // 'username.regex' => 'Username tidak boleh mengandung spasi',
-            'email.required' => 'Email wajib diisi',
             'email.email' => 'Format email tidak valid',
             'phone.required' => 'Nomor telepon wajib diisi',
             'phone.regex' => 'Format nomor telepon tidak valid',
@@ -674,8 +722,8 @@ class AdminConsultationPatientIndex extends Component
     }
 
     /**
-     * Validasi khusus untuk patient: email, phone, dan identity_card harus unik
-     * dalam company yang sama untuk type_user = patient
+     * Validasi khusus untuk patient: phone/email bisa digunakan berulang jika ada perbedaan
+     * pada identity_card, identity_card_mother, name, atau company_id
      */
     protected function validateUniquePatientInCompany($field, $value, $companyId, $fail)
     {
@@ -689,81 +737,47 @@ class AdminConsultationPatientIndex extends Component
                 'value' => $value,
                 'company_id' => $companyId,
                 'exclude_user_id' => $this->data_id,
-                'current_user_type_id' => $this->user_type_id,
-                'current_user_type_id_type' => gettype($this->user_type_id)
+                'current_name' => $this->name,
+                'current_identity_card' => $this->identity_card,
+                'current_identity_card_mother' => $this->identity_card_mother
             ]);
 
-            // Cek duplikasi untuk patient dalam company yang sama
-            // Termasuk yang soft deleted untuk menghindari konflik
+            // Untuk identity_card, tetap menggunakan validasi ketat seperti sebelumnya
             if ($field === 'identity_card') {
-                // Untuk identity_card, cari melalui UserDetail
-                $existingUserDetail = UserDetail::where('identity_card', $value)
-                    ->whereHas('user', function ($query) use ($companyId) {
-                        $query->where('type_user', 'patient')
-                            ->where('company_id', $companyId)
-                            ->withTrashed(); // Include soft deleted records
-                    })
-                    ->first();
+                $this->validateIdentityCardUniqueness($value, $companyId, $fail);
+                return;
+            }
 
-                if ($existingUserDetail && $this->data_id && $existingUserDetail->user_id == $this->data_id) {
-                    // Skip validation if it's the same user being updated
-                    return;
-                }
+            // Untuk email dan phone, cek apakah ada perbedaan pada kriteria lain
+            $existingUsers = User::where($field, $value)
+                ->where('type_user', 'patient')
+                ->withTrashed()
+                ->with(['userDetail', 'patient'])
+                ->get();
 
-                if ($existingUserDetail) {
-                    $existingPatient = $existingUserDetail->user;
+            // Exclude current user jika sedang update
+            if ($this->data_id) {
+                $existingUsers = $existingUsers->where('id', '!=', $this->data_id);
+            }
+
+            foreach ($existingUsers as $existingUser) {
+                // Cek apakah ada perbedaan pada kriteria utama
+                if (!$this->hasSignificantDifference($existingUser, $companyId)) {
                     $fieldName = $this->getFieldDisplayName($field);
 
-                    // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-                    if ($existingPatient->deleted_at) {
-                        $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
+                    // Jika tidak ada perbedaan signifikan, tolak
+                    if ($existingUser->deleted_at) {
+                        $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus dengan identitas yang sama: {$existingUser->name}. Silakan gunakan {$fieldName} yang berbeda.";
                     } else {
-                        $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+                        $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien dengan identitas yang sama: {$existingUser->name}";
                     }
 
-                    Log::warning("Patient validation failed", [
+                    Log::warning("Patient validation failed - no significant difference", [
                         'field' => $field,
                         'value' => $value,
-                        'existing_patient_id' => $existingPatient->id,
-                        'existing_patient_name' => $existingPatient->name,
-                        'is_soft_deleted' => !is_null($existingPatient->deleted_at)
-                    ]);
-
-                    $fail($errorMessage);
-                    return;
-                }
-            } else {
-                // Untuk email dan phone, cari langsung di User
-                $query = User::where($field, $value)
-                    ->where('type_user', 'patient')
-                    ->where('company_id', $companyId)
-                    ->withTrashed(); // Include soft deleted records
-
-                // Exclude current user jika sedang update
-                if ($this->data_id) {
-                    $query->where('id', '!=', $this->data_id);
-                }
-
-                Log::info("About to execute query for existing patient...");
-                $existingPatient = $query->first();
-                Log::info("Query executed successfully", ['found_patient' => $existingPatient ? $existingPatient->id : 'none']);
-
-                if ($existingPatient) {
-                    $fieldName = $this->getFieldDisplayName($field);
-
-                    // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-                    if ($existingPatient->deleted_at) {
-                        $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
-                    } else {
-                        $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
-                    }
-
-                    Log::warning("Patient validation failed", [
-                        'field' => $field,
-                        'value' => $value,
-                        'existing_patient_id' => $existingPatient->id,
-                        'existing_patient_name' => $existingPatient->name,
-                        'is_soft_deleted' => !is_null($existingPatient->deleted_at)
+                        'existing_user_id' => $existingUser->id,
+                        'existing_user_name' => $existingUser->name,
+                        'is_soft_deleted' => !is_null($existingUser->deleted_at)
                     ]);
 
                     $fail($errorMessage);
@@ -771,7 +785,7 @@ class AdminConsultationPatientIndex extends Component
                 }
             }
 
-            Log::info("Patient validation passed for field: {$field}");
+            Log::info("Patient validation passed for field: {$field} - significant differences found");
         } catch (\Exception $e) {
             Log::error("Error in validateUniquePatientInCompany", [
                 'field' => $field,
@@ -781,6 +795,142 @@ class AdminConsultationPatientIndex extends Component
             ]);
             throw $e;
         }
+    }
+
+    /**
+     * Validasi ketat untuk identity_card (NIK) - tidak boleh sama dalam company yang sama
+     */
+    protected function validateIdentityCardUniqueness($identityCard, $companyId, $fail)
+    {
+        // Cari semua user dengan NIK yang sama dalam company
+        $users = User::whereHas('userDetail', function ($q) {
+            // Filter akan dilakukan di loop karena perlu decrypt
+        })->where('company_id', $companyId)
+            ->where('type_user', 'patient')
+            ->withTrashed()
+            ->with(['userDetail', 'patient'])
+            ->get();
+
+        // Exclude current user jika sedang update
+        if ($this->data_id) {
+            $users = $users->where('id', '!=', $this->data_id);
+        }
+
+        foreach ($users as $user) {
+            if (!$user->userDetail || !$user->userDetail->identity_card) {
+                continue;
+            }
+
+            try {
+                $decryptedIdentityCard = \Illuminate\Support\Facades\Crypt::decryptString($user->userDetail->identity_card);
+
+                if ($decryptedIdentityCard === $identityCard) {
+                    // NIK sama, cek kombinasi nama dan status identity_card_mother
+                    $nameMatch = strtolower(trim($this->name)) === strtolower(trim($user->name));
+                    $existingIdentityCardMother = $user->patient ? $user->patient->identity_card_mother : false;
+                    $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+
+                    // Jika nama sama DAN status identity_card_mother sama = duplikasi tidak diizinkan
+                    if ($nameMatch && $identityCardMotherMatch) {
+                        $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
+                        $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
+
+                        if ($user->deleted_at) {
+                            $errorMessage .= " (pasien tersebut sudah dihapus). Silakan gunakan kombinasi yang berbeda.";
+                        }
+
+                        Log::warning("Identity card validation failed", [
+                            'identity_card' => $identityCard,
+                            'name' => $this->name,
+                            'identity_card_mother' => $this->identity_card_mother,
+                            'existing_user_id' => $user->id,
+                            'existing_user_name' => $user->name,
+                            'existing_identity_card_mother' => $existingIdentityCardMother,
+                            'is_soft_deleted' => !is_null($user->deleted_at)
+                        ]);
+
+                        $fail($errorMessage);
+                        return;
+                    }
+                }
+            } catch (\Exception $e) {
+                // Skip jika tidak bisa decrypt
+                continue;
+            }
+        }
+    }
+
+    /**
+     * Cek apakah ada perbedaan signifikan antara data current dengan existing user
+     * Return TRUE jika ada perbedaan (diizinkan untuk menggunakan phone/email yang sama)
+     * Return FALSE jika tidak ada perbedaan (tidak diizinkan)
+     */
+    protected function hasSignificantDifference($existingUser, $currentCompanyId)
+    {
+        // 1. Cek company_id
+        if ($existingUser->company_id !== $currentCompanyId) {
+            Log::info("Company difference detected", [
+                'current' => $currentCompanyId,
+                'existing' => $existingUser->company_id
+            ]);
+            return true; // Company berbeda = ada perbedaan = diizinkan
+        }
+
+        // 2. Cek nama
+        $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
+        if (!$nameMatch) {
+            Log::info("Name difference detected", [
+                'current' => $this->name,
+                'existing' => $existingUser->name
+            ]);
+            return true; // Nama berbeda = ada perbedaan = diizinkan
+        }
+
+        // 3. Cek NIK (identity_card dari UserDetail)
+        if ($existingUser->userDetail && $existingUser->userDetail->identity_card && $this->identity_card) {
+            try {
+                $existingIdentityCard = \Illuminate\Support\Facades\Crypt::decryptString($existingUser->userDetail->identity_card);
+                $identityCardMatch = $existingIdentityCard === $this->identity_card;
+                if (!$identityCardMatch) {
+                    Log::info("NIK difference detected", [
+                        'current_masked' => substr($this->identity_card, 0, 4) . '****' . substr($this->identity_card, -4),
+                        'existing_masked' => substr($existingIdentityCard, 0, 4) . '****' . substr($existingIdentityCard, -4)
+                    ]);
+                    return true; // NIK berbeda = ada perbedaan = diizinkan
+                }
+            } catch (\Exception $e) {
+                Log::info("NIK comparison failed (treating as different)", [
+                    'error' => $e->getMessage()
+                ]);
+                return true; // Tidak bisa decrypt = anggap berbeda = diizinkan
+            }
+        } else {
+            Log::info("NIK not available for comparison (treating as different)", [
+                'current_has_nik' => !empty($this->identity_card),
+                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card
+            ]);
+            return true; // NIK tidak tersedia = anggap berbeda = diizinkan
+        }
+
+        // 4. Cek status identity_card_mother (dari model Patient)
+        $existingPatient = $existingUser->patient;
+        $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
+        $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
+        if (!$identityCardMotherMatch) {
+            Log::info("Identity card mother status difference detected", [
+                'current' => $this->identity_card_mother ? 'mother' : 'self',
+                'existing' => $existingIdentityCardMother ? 'mother' : 'self'
+            ]);
+            return true; // Status berbeda = ada perbedaan = diizinkan
+        }
+
+        // Jika semua sama, tidak ada perbedaan signifikan
+        Log::info("No significant difference found", [
+            'name_match' => $nameMatch,
+            'identity_card_mother_match' => $identityCardMotherMatch,
+            'company_match' => true
+        ]);
+        return false;
     }
 
     /**
@@ -928,6 +1078,24 @@ class AdminConsultationPatientIndex extends Component
             $detailData
         );
 
+        // Update Patient record jika sudah ada, jika tidak ada maka lewati
+        $existingPatient = Patient::where('user_id', $user->id)->first();
+        if ($existingPatient) {
+            $existingPatient->update([
+                'identity_card_mother' => $this->identity_card_mother,
+                'updated_at' => now()
+            ]);
+            Log::info('Patient identity_card_mother updated', [
+                'user_id' => $user->id,
+                'patient_id' => $existingPatient->id,
+                'identity_card_mother' => $this->identity_card_mother
+            ]);
+        } else {
+            Log::info('Patient record not found, skipping identity_card_mother update', [
+                'user_id' => $user->id
+            ]);
+        }
+
         Log::info('Patient detail updated', ['user_id' => $user->id]);
     }
 
@@ -1034,6 +1202,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_name' => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
                 'user_type_id' => $user->user_type_id,
+                'deposit_id' => $this->selectedDepositId, // Add deposit_id
                 'date' => $this->date,
                 'days' => $this->days ?? date('l', strtotime($this->date)),
                 'branch_id' => $branch?->id,
@@ -1049,22 +1218,34 @@ class AdminConsultationPatientIndex extends Component
 
             $transaction = Transaction::create($transactionData);
 
-            $userPrice = UserPrice::where('user_id', $this->doctor_id)
-                ->where('company_id', $companyId)
-                ->first();
+            // Use deposit quantity if selected and create TransactionDetails from DepositItems
+            if ($this->selectedDepositId) {
+                $this->useDepositQuantity($this->selectedDepositId, 1);
+                $this->createTransactionDetailsFromDeposit($transaction->id, $this->selectedDepositId);
+            } else {
+                // Create consultation fee if no deposit is used
+                $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                    ->where('company_id', $companyId)
+                    ->first();
 
-            if ($userPrice) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'user_id' => $this->doctor_id,
-                    'quantity' => 1,
-                    'name' => 'Biaya Konsultasi',
-                    'price' => $userPrice->price_doctor,
-                    'price_hpp' => 0,
-                    'sub_total_price' => $userPrice->price_doctor,
-                    'sub_total_price_hpp' => 0,
-                    'type_transaction' => 'other',
-                ]);
+                if ($userPrice) {
+                    $product = Product::where('name', 'Biaya Konsultasi')
+                        ->where('company_id', $companyId)
+                        ->first();
+
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'user_id' => $this->doctor_id,
+                        'product_id' => $product->id ?? null,
+                        'quantity' => 1,
+                        'name' => 'Biaya Konsultasi',
+                        'price' => $userPrice->price_doctor,
+                        'price_hpp' => 0,
+                        'sub_total_price' => $userPrice->price_doctor,
+                        'sub_total_price_hpp' => 0,
+                        'type_transaction' => 'other',
+                    ]);
+                }
             }
 
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
@@ -1078,7 +1259,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
-                'status' => 'planned',
+                'status' => 'Planned',
                 'class_code' => 'AMB'
             ];
 
@@ -1214,5 +1395,133 @@ class AdminConsultationPatientIndex extends Component
         $this->user_id = $user->id;
         $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';
         $this->closeModalUser();
+    }
+
+    /**
+     * Use deposit quantity when consultation is created
+     */
+    public function useDepositQuantity($depositId, $quantity = 1)
+    {
+        try {
+            $deposit = Deposit::find($depositId);
+            if ($deposit && $deposit->remaining_quantity >= $quantity) {
+                $deposit->decrement('remaining_quantity', $quantity);
+                Log::info('Deposit quantity used', [
+                    'deposit_id' => $depositId,
+                    'quantity_used' => $quantity,
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error using deposit quantity', [
+                'deposit_id' => $depositId,
+                'quantity' => $quantity,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Create TransactionDetails from DepositItems
+     */
+    public function createTransactionDetailsFromDeposit($transactionId, $depositId)
+    {
+        try {
+            // Get DepositItems dari deposit
+            $depositItems = DepositItem::where('deposit_id', $depositId)->get();
+
+            if ($depositItems->count() === 0) {
+                Log::warning('No deposit items found', ['deposit_id' => $depositId]);
+                return;
+            }
+
+            foreach ($depositItems as $depositItem) {
+                // Pastikan quantity tidak null, tidak 0, dan berupa integer
+                $originalQuantity = $depositItem->quantity;
+
+                // Konversi quantity dengan berbagai kemungkinan format
+                if (is_string($originalQuantity)) {
+                    // Hapus format separators jika ada (titik, koma, dll)
+                    $cleanQuantity = preg_replace('/[^0-9]/', '', $originalQuantity);
+                    $quantity = intval($cleanQuantity);
+                } else {
+                    $quantity = intval($originalQuantity);
+                }
+
+                // Pastikan quantity minimal 1
+                $quantity = max(1, $quantity);
+
+                // Siapkan data TransactionDetail
+                $transactionDetailData = [
+                    'transaction_id' => $transactionId,
+                    'product_id' => $depositItem->product_id,
+                    'product_package_id' => $depositItem->product_package_id,
+                    'name' => $depositItem->name,
+                    'quantity' => $quantity,
+                    'price' => $depositItem->price,
+                    'discount' => $depositItem->discount ?? 0,
+                    'sub_total_price' => $depositItem->sub_total_price,
+                    'sub_total_price_hpp' => $depositItem->sub_total_price_hpp ?? 0,
+                    'price_hpp' => $depositItem->price_hpp ?? 0,
+                    'type_transaction' => $depositItem->type_transaction,
+                    'type' => $depositItem->type,
+                    'is_free' => $depositItem->is_free_item ?? false,
+                    'is_narcotic' => $depositItem->is_narcotic ?? false,
+                    'dosage_doctor' => $depositItem->dosage_doctor ?? 0,
+                    'doctor_dosage_gram' => $depositItem->doctor_dosage_gram ?? 0,
+                    'dosage_drug' => $depositItem->dosage_drug ?? 0,
+                    'company_id' => Auth::user()->company_id,
+                ];
+
+                // Create TransactionDetail
+                $transactionDetail = TransactionDetail::create($transactionDetailData);
+
+                // Log untuk memverifikasi TransactionDetail yang berhasil dibuat
+                Log::info('TransactionDetail created successfully', [
+                    'transaction_detail_id' => $transactionDetail->id,
+                    'input_quantity' => $quantity,
+                    'saved_quantity' => $transactionDetail->quantity,
+                    'fresh_quantity' => $transactionDetail->fresh()->quantity,
+                    'name' => $transactionDetail->name,
+                    'deposit_item_original' => $originalQuantity
+                ]);
+            }
+
+            Log::info('TransactionDetails created from deposit', [
+                'transaction_id' => $transactionId,
+                'deposit_id' => $depositId,
+                'items_count' => $depositItems->count()
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error creating TransactionDetails from deposit', [
+                'transaction_id' => $transactionId,
+                'deposit_id' => $depositId,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Return deposit quantity when consultation is cancelled
+     */
+    public function returnDepositQuantity($depositId, $quantity = 1)
+    {
+        try {
+            $deposit = Deposit::find($depositId);
+            if ($deposit) {
+                $deposit->increment('remaining_quantity', $quantity);
+                Log::info('Deposit quantity returned', [
+                    'deposit_id' => $depositId,
+                    'quantity_returned' => $quantity,
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error returning deposit quantity', [
+                'deposit_id' => $depositId,
+                'quantity' => $quantity,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }

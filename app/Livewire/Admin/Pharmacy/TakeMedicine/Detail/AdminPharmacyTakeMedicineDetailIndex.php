@@ -26,7 +26,7 @@ use Cache;
 use DB;
 use Illuminate\Console\View\Components\Alert;
 use Livewire\Component;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Str;
 
 class AdminPharmacyTakeMedicineDetailIndex extends Component

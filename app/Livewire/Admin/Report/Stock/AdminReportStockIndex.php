@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Report\Stock;
 
+use App\Models\Product\Product;
 use App\Models\Product\ProductStock;
 use App\Traits\Product\ProductStockTrait;
 use Livewire\Component;
@@ -34,17 +35,16 @@ class AdminReportStockIndex extends Component
 
     public function getProductStocks()
     {
-        return ProductStock::where('company_id', auth()->user()->company_id)
-            ->when($this->start_date, function ($query, $start_date) {
-                $query->whereDate('created_at', '>=', $start_date);
-            })
-            ->when($this->end_date, function ($query, $end_date) {
-                $query->whereDate('created_at', '<=', $end_date);
-            })
-            ->when($this->search, function ($query, $search) {
-                $query->where('name', 'like', '%' . $search . '%');
-            })
-            ->latest()
+        return Product::search($this->search)
+            ->with(['productStock' => function ($query) {
+                $query->where('company_id', auth()->user()->company_id)
+                    ->when($this->start_date, function ($query) {
+                        $query->whereDate('created_at', '>=', $this->start_date);
+                    })
+                    ->when($this->end_date, function ($query) {
+                        $query->whereDate('created_at', '<=', $this->end_date);
+                    });
+            }])
             ->paginate($this->perPage);
     }
 

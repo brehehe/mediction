@@ -7,7 +7,7 @@ use App\Models\User\UserType;
 use App\Models\User\UserTypeIncentive;
 use DB;
 use Livewire\Component;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
 

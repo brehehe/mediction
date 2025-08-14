@@ -89,6 +89,7 @@ class AdminMasterProductDetailData extends Component
             $this->form_coding_code = $product->form_coding_code;
             $this->item_code = $product->item_code;
             $this->item_display = $product->item_display;
+            $this->is_non_stock = $product->is_non_stock;
             $this->numerator_code = $product->numerator_code;
             $this->updatedProductTypeId();
         }

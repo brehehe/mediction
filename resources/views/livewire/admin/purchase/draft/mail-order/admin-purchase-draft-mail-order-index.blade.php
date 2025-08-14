@@ -86,7 +86,7 @@
                                                 allowClear: true,
                                                 {{-- plugins: ['clear_button'], --}}
                                                 onChange: function(value) {
-                                                    @this.set('selectedUnitIds.{{ $itemId }}', value || '');
+                                                    @this.set('selectedUnitIds.{{ $itemId }}', value || null);
                                                     @this.call('updateSelectedUnit', '{{ $itemId }}', value);
                                                 }
                                             });

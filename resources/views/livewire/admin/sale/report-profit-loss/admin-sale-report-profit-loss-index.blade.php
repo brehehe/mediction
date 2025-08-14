@@ -12,11 +12,13 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
-                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal" class="mt-1 form-control" />
+                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
+                        class="mt-1 form-control" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
-                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal" class="mt-1 form-control" />
+                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal"
+                        class="mt-1 form-control" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe</label>
@@ -35,9 +37,10 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_id', e ? e : '');
+                                @this.set('product_id', e ? e : null);
                             }
-                        });" wire:model.live="product_id" id="product_id">
+                        });"
+                            wire:model.live="product_id" id="product_id">
                             <option value="">-- Pilih Produk --</option>
                             @foreach ($products as $product)
                                 <option value="{{ $product['id'] }}">{{ $product['name'] }}</option>
@@ -62,7 +65,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -86,7 +90,9 @@
                 <tbody>
                     @forelse ($transactionProducts as $transactionProduct)
                         <tr>
-                            <td class="center">{{ $loop->iteration + ($transactionProducts->currentPage() - 1) * $transactionProducts->perPage() }}</td>
+                            <td class="center">
+                                {{ $loop->iteration + ($transactionProducts->currentPage() - 1) * $transactionProducts->perPage() }}
+                            </td>
                             <td>
                                 <p class="font-medium">{{ $transactionProduct->product->name }}</p>
                                 <p class="text-xs text-gray-500">{{ $transactionProduct->product->sku_number }}</p>
@@ -109,7 +115,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $transactionProducts->firstItem() }}</span> sampai <span class="font-medium">{{ $transactionProducts->lastItem() }}</span> dari <span class="font-medium">{{ $transactionProducts->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $transactionProducts->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $transactionProducts->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $transactionProducts->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

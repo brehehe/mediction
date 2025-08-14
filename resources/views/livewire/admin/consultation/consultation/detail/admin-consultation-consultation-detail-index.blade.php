@@ -150,7 +150,7 @@
                                     allowClear: true,
                                     plugins: ['clear_button'],
                                     onChange: function(e) {
-                                        @this.set('transaction_nurses', e ? e : '');
+                                        @this.set('transaction_nurses', e ? e : null);
                                     }
                                 });" wire:model.lazy="transaction_nurses"
                                 id="transaction_nurses" multiple>
@@ -229,7 +229,7 @@
                                     allowClear: true,
                                     plugins: ['clear_button'],
                                     onChange: function(e) {
-                                        @this.set('snomed_code', e ? e : '');
+                                        @this.set('snomed_code', e ? e : null);
                                     }
                                 });" wire:model.lazy="snomed_code"
                                 id="snomed_code">
@@ -358,7 +358,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                            @this.set('supporting_snomed_code', e ? e : '');
+                            @this.set('supporting_snomed_code', e ? e : null);
                             }
                             });"
                             wire:model.lazy="supporting_snomed_code" id="supporting_snomed_code">
@@ -698,7 +698,7 @@
                                     allowClear: true,
                                     plugins: ['clear_button'],
                                     onChange: function(e) {
-                                        @this.set('doctor_id', e ? e : '');
+                                        @this.set('doctor_id', e ? e : null);
                                     }
                                 });" wire:model.lazy="doctor_id"
                                 id="doctor_id">
@@ -719,7 +719,7 @@
                                     allowClear: true,
                                     plugins: ['clear_button'],
                                     onChange: function(e) {
-                                        @this.set('location_id', e ? e : '');
+                                        @this.set('location_id', e ? e : null);
                                     }
                                 });" wire:model.lazy="location_id"
                                 id="location_id">

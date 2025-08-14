@@ -30,7 +30,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('user_id', e ? e : '');
+                                @this.set('user_id', e ? e : null);
                             }
                         });"
                             wire:model.live="user_id" id="user_id">
@@ -54,7 +54,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('location_id', e ? e : '');
+                                @this.set('location_id', e ? e : null);
                             }
                         });"
                             wire:model.live="location_id" id="location_id">
@@ -94,7 +94,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('days', e ? e : '');
+                                @this.set('days', e ? e : null);
                             }
                         });"
                             wire:model.live="days" id="days">

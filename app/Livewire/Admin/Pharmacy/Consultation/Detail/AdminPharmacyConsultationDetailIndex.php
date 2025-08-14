@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminPharmacyConsultationDetailIndex extends Component
 {
@@ -99,8 +99,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
             })
             ->whereHas('productStock', function ($query) {
-                $query->where('quantity', '>', 0)
-                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+                // $query->where('quantity', '>', 0)
+                    $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
             })
             ->select('id', 'name')
             ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
@@ -1339,9 +1339,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         $transaction = Transaction::find($this->transaction_id);
 
-        if ($transaction->transactionRecipes()->count() <= 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-        }
+        // if ($transaction->transactionRecipes()->count() <= 0) {
+        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
+        // }
 
         $recipes = $transaction->transactionRecipes;
 
@@ -1594,5 +1594,28 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $this->closeModalHowToUse();
         $this->detailMedicine();
         return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+    }
+
+    public function confirmDeleteTransactionRecipe($transactionRecipeId)
+    {
+        return AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+    }
+
+    public function deleteTransactionRecipe($transactionRecipeId)
+    {
+        $transactionRecipe = TransactionRecipe::find($transactionRecipeId[0]);
+
+        if ($transactionRecipe) {
+            TransactionDetail::where('transaction_recipe_id', $transactionRecipe->id)
+                ->where('transaction_id', $this->transaction_id)
+                ->delete();
+
+            $transactionRecipe->delete();
+            $this->details();
+            $this->updateTotal();
+            AlertHelper::success('Berhasil', 'Item berhasil dihapus dari keranjang.');
+        } else {
+            AlertHelper::error('Gagal', 'Item tidak ditemukan.');
+        }
     }
 }

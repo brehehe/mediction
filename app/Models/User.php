@@ -152,6 +152,10 @@ class User extends Authenticatable
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             // $modelCreate->user_type_id = $modelCreate->wuser_type_id ?? UserType::where('name', 'Umum')->first()->id; // Default to 'member' if not set
         });
+
+        static::updating(function ($modelUpdate) {
+            $modelUpdate->phone = trim($modelUpdate->phone);
+        });
     }
 
     public function hasRoleInCompany($companyId, $roleId = null)

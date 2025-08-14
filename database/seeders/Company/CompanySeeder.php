@@ -20,6 +20,9 @@ use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductType;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
 use App\Models\User\UserType;
@@ -148,16 +151,16 @@ class CompanySeeder extends Seeder
                 ],
                 'poly' => [
                     [
-                        'name' => 'Poli Umum',
-                        'slug' => Str::slug('Poli Umum'),
+                        'name' => 'Konsultasi',
+                        'slug' => Str::slug('Konsultasi'),
                         'description' => 'Pelayanan umum untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
                         'status' => 'active',
                     ],
                     [
-                        'name' => 'Instalasi Farmasi',
-                        'slug' => Str::slug('Instalasi Farmasi'),
+                        'name' => 'Perawatan',
+                        'slug' => Str::slug('Perawatan'),
                         'description' => 'Pelayanan farmasi untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
@@ -314,7 +317,7 @@ class CompanySeeder extends Seeder
 
             $companyService = CompanyService::create([
                 'company_id'      => $company->id,
-                'service_month_id'      => $company_data['service_id'],
+                'service_month_id' => $company_data['service_id'],
                 'start_date'      => now(),
                 'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
                 'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),

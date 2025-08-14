@@ -13,7 +13,7 @@ use App\Services\Finance\FinanceAccountTransactionService;
 use Livewire\Component;
 use Carbon\Carbon;
 use DB;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminFinancePurchaseDetailIndex extends Component
 {

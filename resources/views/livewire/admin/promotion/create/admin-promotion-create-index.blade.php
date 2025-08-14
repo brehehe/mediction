@@ -530,30 +530,30 @@
                                     Pilih Produk
                                 </label>
                                 <div>
-                                    <input type="search" wire:model.live='search' class="form-control mt-1" placeholder="Cari Produk ...">
+                                    <input type="search" wire:model.live='search' class="form-control mt-1"
+                                        placeholder="Cari Produk ...">
                                 </div>
                                 <div
                                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-60 overflow-y-auto border rounded-lg p-3">
-                                   @forelse ($products as $product)
-    <div
-        class="border rounded p-2 {{ in_array($product->id, $selected_discount_products ?? []) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}"
-        wire:key='{{ $product->id }}'>
-        <label class="flex items-center cursor-pointer">
-            <input type="checkbox" wire:model.lazy="selected_discount_products"
-                value="{{ $product->id }}" class="mr-2">
-            <div class="flex-1">
-                <div class="font-medium text-sm">{{ $product->name }}</div>
-                <div class="text-xs text-gray-500">
-                    Rp {{ number_format($this->getProductPrice($product->id)) }}
-                </div>
-            </div>
-        </label>
-    </div>
-@empty
-    <div class="text-center text-gray-500 text-sm py-4">
-        Tidak ada produk yang tersedia.
-    </div>
-@endforelse
+                                    @forelse ($products as $product)
+                                        <div class="border rounded p-2 {{ in_array($product->id, $selected_discount_products ?? []) ? 'border-blue-500 bg-blue-50' : 'border-gray-200' }}"
+                                            wire:key='{{ $product->id }}'>
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="checkbox" wire:model.lazy="selected_discount_products"
+                                                    value="{{ $product->id }}" class="mr-2">
+                                                <div class="flex-1">
+                                                    <div class="font-medium text-sm">{{ $product->name }}</div>
+                                                    <div class="text-xs text-gray-500">
+                                                        Rp {{ number_format($this->getProductPrice($product->id)) }}
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    @empty
+                                        <div class="text-center text-gray-500 text-sm py-4">
+                                            Tidak ada produk yang tersedia.
+                                        </div>
+                                    @endforelse
                                 </div>
                                 @if (!empty($selected_discount_products))
                                     <div class="mt-2">
@@ -816,7 +816,7 @@
                                             allowClear: true,
                                             plugins: ['clear_button'],
                                             onChange: function(e) {
-                                                @this.set('selectedCompanies', e ? e : '');
+                                                @this.set('selectedCompanies', e ? e : null);
                                             }
                                         });" wire:model.lazy="selectedCompanies"
                                         id="selectedCompanies">
@@ -865,7 +865,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('selectedUserTypes', e ? e : '');
+                                            @this.set('selectedUserTypes', e ? e : null);
                                         }
                                     });" wire:model.lazy="selectedUserTypes"
                                     id="selectedUserTypes">
@@ -888,7 +888,7 @@
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
-                                            @this.set('selectedUsers', e ? e : '');
+                                            @this.set('selectedUsers', e ? e : null);
                                         }
                                     });" wire:model.lazy="selectedUsers" id="selectedUsers">
                                     <option value="">-- Pilih Pasien --</option>

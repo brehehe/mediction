@@ -7,6 +7,9 @@
             </div>
             @if ($purchaseOrder->status != 'success')
                 <div>
+                    <button class="btn btn-warning" wire:click="confirmSavePrice()">
+                        <i class="fa-solid fa-circle-check mr-2"></i> Simpan Harga
+                    </button>
                     <button class="btn btn-primary" wire:click="confirmSave()">
                         <i class="fa-solid fa-circle-check mr-2"></i> Akhiri Penerimaan Barang
                     </button>
@@ -55,6 +58,11 @@
                     <tr>
                         <th class="w-1 center" rowspan="2">No</th>
                         <th rowspan="2">Nama Produk</th>
+                        <th rowspan="2">HNA</th>
+                        <th rowspan="2">HNA PPN</th>
+                        <th rowspan="2">Diskon</th>
+                        <th rowspan="2">Total Diskon</th>
+                        <th rowspan="2">Total</th>
                         <th colspan="3" class="center">Kuantitas</th>
                         <th rowspan="2" class="center">Status</th>
                         @if ($purchaseOrder->status != 'success')
@@ -68,22 +76,82 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @php
+                    {{-- @php
                         $items = optional($purchaseOrder)->purchaseOrderItems
                             ? $purchaseOrder->purchaseOrderItems->sortBy('order')
                             : collect();
-                    @endphp
+                    @endphp --}}
                     @forelse ($items as $index => $purchaseOrderItem)
                         <tr>
                             <td class="w-1 center">{{ $index + 1 }}</td>
-                            <td>{{ $purchaseOrderItem->product->name }}</td>
-                            <td class="center">{{ $purchaseOrderItem->quantity }}</td>
-                            <td class="center">{{ $purchaseOrderItem->quantity_accepted }}</td>
-                            <td class="center">{{ $purchaseOrderItem->productUnit->unit->name }}</td>
+                            <td>{{ $purchaseOrderItem['name_product'] }}</td>
+                            <td>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <span
+                                        class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                                    <input type="text" onkeyup="convertToRupiah(this);"
+                                        wire:model.lazy='items.{{ $index }}.hna'
+                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        class="form-control rounded-l-none" placeholder="0" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <span
+                                        class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                                    <input type="text" onkeyup="convertToRupiah(this);"
+                                        wire:model.lazy='items.{{ $index }}.hna_ppn'
+                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        class="form-control rounded-l-none" placeholder="0" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <select wire:model.lazy='items.{{ $index }}.discount_type'
+                                        class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                                        <option value="rupiah">RP</option>
+                                        <option value="percentage">%</option>
+                                    </select>
+                                    @if ($items[$index]['discount_type'] == 'percentage')
+                                        <input type="number"
+                                            wire:model.lazy='items.{{ $index }}.discount_value' placeholder="0"
+                                            class="form-control rounded-l-none"
+                                            {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }} />
+                                    @else
+                                        <input type="text" onkeyup="convertToRupiah(this);"
+                                            wire:model.lazy='items.{{ $index }}.discount_value'
+                                            {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? ' disabled' : null }}
+                                            class="form-control rounded-l-none" placeholder="0" />
+                                    @endif
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <span
+                                        class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                                    <input disabled type="text" onkeyup="convertToRupiah(this);"
+                                        wire:model.lazy='items.{{ $index }}.discount'
+                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        class="form-control rounded-l-none" placeholder="0" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <span
+                                        class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                                    <input disabled type="text" onkeyup="convertToRupiah(this);"
+                                        wire:model.lazy='items.{{ $index }}.total'
+                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        class="form-control rounded-l-none" placeholder="0" />
+                                </div>
+                            </td>
+                            <td class="center">{{ $purchaseOrderItem['quantity'] }}</td>
+                            <td class="center">{{ $purchaseOrderItem['quantity_accepted'] }}</td>
+                            <td class="center">{{ $purchaseOrderItem['productUnit']['unit']['name'] }}</td>
                             <td class="center">
-                                @if ($purchaseOrderItem->quantity_accepted == $purchaseOrderItem->quantity)
+                                @if ($purchaseOrderItem['quantity_accepted'] == $purchaseOrderItem['quantity'])
                                     <span class="bg-green-500 text-white px-2 py-1 rounded-md text-sm">Selesai</span>
-                                @elseif ($purchaseOrderItem->quantity_accepted != $purchaseOrderItem->quantity)
+                                @elseif ($purchaseOrderItem['quantity_accepted'] != $purchaseOrderItem['quantity'])
                                     <span class="bg-yellow-500 text-white px-2 py-1 rounded-md text-sm">Sebagian</span>
                                 @else
                                     <span class="bg-red-500 text-white px-2 py-1 rounded-md text-sm">Belum
@@ -92,10 +160,10 @@
                             </td>
                             <td class="w-1 center">
                                 @if ($purchaseOrder->status != 'success')
-                                    @if ($purchaseOrderItem->quantity_accepted < $purchaseOrderItem->quantity)
+                                    @if ($purchaseOrderItem['quantity_accepted'] < $purchaseOrderItem['quantity'])
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
-                                            wire:click="detail('{{ $purchaseOrderItem->id }}')"
+                                            wire:click="detail('{{ $purchaseOrderItem['id'] }}')"
                                             aria-label="Lihat Detail">
                                             <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i>
                                             <!-- FontAwesome Eye Icon -->

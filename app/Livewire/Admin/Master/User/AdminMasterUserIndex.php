@@ -225,7 +225,8 @@ class AdminMasterUserIndex extends Component
         $this->username = $user->username;
         $this->email = $user->email;
         $this->profile_old = $user->profile;
-        $this->phone = $user->phone;
+        $this->phone = trim($user->phone);
+        // dd($this->phone);
         $this->company_id = $user->company_id;
 
         $this->role_id =
@@ -896,7 +897,7 @@ class AdminMasterUserIndex extends Component
             ->toArray() // <--- tambahkan ini
             : [$company->id]; // hanya cabang
 
-        $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir'])
+        $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir', 'Resepsionis'])
             ->search($this->search)
             ->where('type_user', 'employee')
             ->with('company:id,name,is_main')
