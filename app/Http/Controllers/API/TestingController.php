@@ -16,6 +16,7 @@ use App\Http\Requests\Observation\UpdateCreateObservation;
 use App\Http\Requests\Patient\GetPatient;
 use App\Http\Requests\Patient\UpdateCreatePatient;
 use App\Http\Requests\Practitiont\GetPractitiont;
+use App\Models\Api\ApiOutboxTask;
 use App\Models\Company\Company;
 use App\Models\Condition\Condition;
 use App\Models\Encounter\Encounter;
@@ -40,6 +41,7 @@ use App\Services\OneHealth\Observation\ObservationService as OneHealth_Observati
 use App\Services\OneHealth\Organizaion\OneHealthOrganizationService as Onehealth_OneHealthOrganizationService;
 use App\Services\OneHealth\Patient\PatientService as OneHealth_PatientService;
 use App\Services\OneHealth\Practitiont\PractitiontService as OneHealth_PractitiontService;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use App\Services\System\Condition\ConditionService as System_ConditionService;
 use App\Services\System\Encounter\EncounterService as System_EncounterService;
 use App\Services\System\Location\LocationService as System_LocationService;
@@ -65,7 +67,7 @@ class TestingController extends BaseController
     use Encryption;
 
     // Company
-    public function postPutCompany(UpdateCreateCompany $request, $realtime = false)
+    public function postPutCompany(UpdateCreateCompany $request, $pending = false)
     {
         $validatedData = $request->validated();
 
@@ -110,7 +112,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateOHOrganization", 500);
             }
 
-            $reponseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization);
+            $responseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization, $request->input('pending', $pending));
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -133,7 +135,7 @@ class TestingController extends BaseController
             return $this->sendError('Ada Kesalahaan saat postPutCompany', $error, 500);
         }
 
-        return $this->sendResponse("Successfully postPutCompany", $reponseBody);
+        return $this->sendResponse("Successfully postPutCompany", $responseBody);
     }
 
     public function getCompany(GetCompany $request)
@@ -913,5 +915,10 @@ class TestingController extends BaseController
         }
 
         return $this->sendResponse("Successfully postPutObservation", $responseBody);
+    }
+
+    public function everything()
+    {
+        
     }
 }

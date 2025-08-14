@@ -9,4 +9,5 @@ Schedule::command('app:import-stock-command')->everyTwoHours()->withoutOverlappi
 Schedule::command('app:purchase-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:sale-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:stock-opname-command')->everyTwoHours()->withoutOverlapping();
-Schedule::command('report:transaction-product --dry-run')->everyTwoHours()->withoutOverlapping();
+
+Schedule::command('app:api-outbox')->everyFiveMinutes()->withoutOverlapping();
