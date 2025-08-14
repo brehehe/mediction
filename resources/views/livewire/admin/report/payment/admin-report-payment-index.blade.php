@@ -113,12 +113,12 @@
                                 <td>
                                     @php
                                         $payment = $transactionPayment->transactionPayments
-                                            ->select(['payment_real', 'payment_method_id'])
+                                            ->select(['payment_amount', 'payment_method_id'])
                                             ->where('payment_method_id', $item->id)
                                             ->first();
                                     @endphp
                                     @if ($payment)
-                                        Rp {{ number_format($payment['payment_real'], 0, ',', '.') }}
+                                        Rp {{ number_format($payment['payment_amount'], 0, ',', '.') }}
                                     @else
                                         Rp 0
                                     @endif

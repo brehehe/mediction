@@ -118,7 +118,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/report-profit-loss', 'ReportProfitLoss\AdminSaleReportProfitLossIndex')->name('user.sale.report-profit-loss');
     });
 
-     Route::group(['namespace' => 'Profile', 'prefix' => 'profile'], function () {
+    Route::group(['namespace' => 'Profile', 'prefix' => 'profile'], function () {
         Route::get('/profile', 'AdminProfileIndex')->name('user.profile.profile');
     });
 
@@ -198,6 +198,12 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
         Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
+
+        // Deposit routes
+        // Route::group(['namespace' => 'Deposit', 'prefix' => 'deposit'], function () {
+        //     Route::get('/detail', 'Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
+        // });
+
         Route::get('/service-month', 'ServiceMonth\AdminMasterServiceMonthIndex')->name('user.master.service-month');
         Route::get('/doctor-control', 'DoctorControl\AdminMasterDoctorControlIndex')->name('user.master.doctor-control');
         Route::get('/action', 'Action\AdminMasterActionIndex')->name('user.master.action');
@@ -209,7 +215,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
 
         Route::get('/deposit', 'Deposit\AdminMasterDepositIndex')->name('user.master.deposit');
-        Route::get('/deposit/detail', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
+        Route::get('/deposit/create', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.create');
+        Route::get('/deposit/detail/{id}', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
     });
 
     // Promotion Management Routes

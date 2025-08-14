@@ -184,7 +184,7 @@
                     @endforeach
                     @foreach ($medicines as $key_medicine => $medicine)
                         <tr class="border-b bg-blue-50">
-                            <td class="py-2" colspan="5">
+                            <td class="py-2" colspan="2">
                                 <p class="font-medium">{{ $medicine['product_name'] }}</p>
                                 <p class="text-xs text-gray-500">
                                     @Rp{{ number_format($medicine['price'], 0, ',', '.') }}</p>

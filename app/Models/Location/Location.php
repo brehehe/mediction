@@ -20,6 +20,7 @@ use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 use App\Models\MedicationDispense\MedicationDispense;
+use App\Models\Transaction\Transaction;
 
 class Location extends Model
 {
@@ -170,5 +171,15 @@ class Location extends Model
     public function medicationDispenses(): HasMany
     {
         return $this->hasMany(MedicationDispense::class, 'location_id', 'id');
+    }
+
+    /**
+     * Get all of the transactions for the Location
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'location_id', 'id');
     }
 }

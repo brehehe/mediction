@@ -8,7 +8,7 @@ use App\Models\Product\ProductType;
 use DB;
 use Livewire\Component;
 use LivewireAlert;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Session;
 use Livewire\WithPagination;
 

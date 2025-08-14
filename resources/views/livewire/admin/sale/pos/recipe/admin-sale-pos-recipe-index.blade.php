@@ -334,20 +334,40 @@
                     <!-- Promotion Selection -->
                     @if (in_array($transaction->status, ['draft', 'process']))
                         <div>
-                            <label class="block text-sm font-medium mb-1">Promosi Diskon</label>
-                            <select wire:model.live='promotion_simplified_id'
-                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
-                                <option value="">Pilih Promosi (Opsional)</option>
-                                @foreach ($availablePromotions as $promotion)
-                                    <option value="{{ $promotion['id'] }}">
-                                        {{ $promotion['name'] }} - {{ $promotion['discount_text'] }}
-                                        @if ($promotion['minimum_purchase'] > 0)
-                                            (Min. Rp {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
-                                        @endif
-                                    </option>
-                                @endforeach
+                            <label class="block text-sm font-medium mb-1">
+                                Promosi Diskon
+                                @if ($has_deposit)
+                                    <span class="text-xs text-orange-600">(Nonaktif - Menggunakan Deposit)</span>
+                                @endif
+                            </label>
+                            <select wire:model.live='promotion_simplified_id' {{ $has_deposit ? 'disabled' : '' }}
+                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ $has_deposit ? 'bg-gray-100 cursor-not-allowed' : '' }}">
+                                <option value="">
+                                    {{ $has_deposit ? 'Nonaktif karena deposit' : 'Pilih Promosi (Opsional)' }}
+                                </option>
+                                @if (!$has_deposit)
+                                    @foreach ($availablePromotions as $promotion)
+                                        <option value="{{ $promotion['id'] }}">
+                                            {{ $promotion['name'] }} - {{ $promotion['discount_text'] }}
+                                            @if ($promotion['minimum_purchase'] > 0)
+                                                (Min. Rp
+                                                {{ number_format($promotion['minimum_purchase'], 0, ',', '.') }})
+                                            @endif
+                                        </option>
+                                    @endforeach
+                                @endif
                             </select>
-                            @if ($promotionSummary)
+                            @if ($has_deposit)
+                                <div class="mt-2 p-2 bg-orange-50 border border-orange-200 rounded text-sm">
+                                    <div class="flex items-center text-orange-700">
+                                        <i class="fas fa-money-bill-wave mr-2"></i>
+                                        <span class="font-medium">Menggunakan Deposit</span>
+                                    </div>
+                                    <div class="text-orange-600 mt-1">
+                                        Diskon otomatis: Rp {{ number_format($deposit_discount_amount, 0, ',', '.') }}
+                                    </div>
+                                </div>
+                            @elseif ($promotionSummary)
                                 <div class="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
                                     <div class="flex items-center text-green-700">
                                         <i class="fas fa-tag mr-2"></i>
@@ -405,31 +425,46 @@
                     @endif
                     <div>
                         @if (in_array($transaction->status, ['draft', 'process']))
-                            <label class="block text-sm font-medium mb-1">Diskon</label>
+                            <label class="block text-sm font-medium mb-1">
+                                Diskon
+                                @if ($has_deposit)
+                                    <span class="text-xs text-orange-600">(Otomatis dari Deposit)</span>
+                                @endif
+                            </label>
                             <div class="relative">
-                                <select wire:model.lazy='discount_type'
-                                    class="absolute left-0 top-0 h-full w-16 border-r border-gray-200 rounded-l-lg text-sm text-center appearance-none bg-gray-50 hover:bg-gray-100 focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
+                                <select wire:model.lazy='discount_type' {{ $has_deposit ? 'disabled' : '' }}
+                                    class="absolute left-0 top-0 h-full w-16 border-r border-gray-200 rounded-l-lg text-sm text-center appearance-none {{ $has_deposit ? 'bg-gray-100 cursor-not-allowed' : 'bg-gray-50 hover:bg-gray-100' }} focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
                                     <option value="rupiah">Rp</option>
-                                    <option value="percentage">%</option>
+                                    @if (!$has_deposit)
+                                        <option value="percentage">%</option>
+                                    @endif
                                 </select>
-                                @if ($discount_type == 'percentage')
+                                @if ($discount_type == 'percentage' && !$has_deposit)
                                     <input type="number" wire:model.lazy='discount' placeholder="Diskon (%)"
-                                        {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
                                         class="w-full pl-18 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none" />
                                 @else
                                     <input type="text" onkeyup="convertToRupiah(this)" wire:model.lazy='discount'
-                                        {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
-                                        class="w-full pl-18 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none"
-                                        placeholder="0" />
+                                        {{ $has_deposit ? 'readonly' : '' }}
+                                        class="w-full pl-18 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ $has_deposit ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                                        placeholder="{{ $has_deposit ? 'Diskon otomatis dari deposit' : '0' }}" />
                                 @endif
                             </div>
+                            @if ($has_deposit)
+                                <div class="mt-1 text-xs text-orange-600">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    Diskon diatur otomatis sesuai nilai deposit
+                                </div>
+                            @endif
                         @else
-                            <label class="block text-sm font-medium mb-1">Total Tagihan</label>
+                            <label class="block text-sm font-medium mb-1">Diskon</label>
                             <div class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-lg font-semibold">
                                 @if ($transaction->discount_type == 'percentage')
                                     {{ $transaction->discount }} %
                                 @else
                                     Rp {{ number_format($transaction->discount, 0, ',', '.') }}
+                                @endif
+                                @if ($has_deposit)
+                                    <span class="text-xs text-orange-600 ml-2">(Dari Deposit)</span>
                                 @endif
                             </div>
                         @endif

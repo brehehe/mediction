@@ -15,7 +15,7 @@
 
                 <div class="title-section">
                     <div class="surat-title">SURAT PESANAN</div>
-                    <div class="document-type">Starkids Medical Center</div>
+                    <div class="document-type">Rahmie Clinic</div>
                 </div>
 
                 <div class="order-info">
@@ -43,7 +43,7 @@
                         <div class="detail-colon">:</div>
                         <div class="detail-value">
                             <div class="delivery-address">
-                                <div><strong>Starkids Medical Center</strong></div>
+                                <div><strong>Rahmie Clinic</strong></div>
                                 <div>{{ Auth::user()->company->companyDetail->address }}</div>
                             </div>
                         </div>
@@ -94,9 +94,7 @@
 
             <!-- Bottom Section -->
             <div class="bottom-section">
-<<<<<<< Updated upstream
-=======
-                {{-- <div class="signature-section">
+                <<<<<<< Updated upstream======={{-- <div class="signature-section">
                     <div class="signature-location"></div>
                     <div class="signature-line"></div>
                     <div class="signature-line"></div>
@@ -113,20 +111,20 @@
                     <div class="signature-line-bottom"></div>
                     <div class="signature-name">----------------------</div>
                     <div class="signature-position">Supervisor</div>
-                </div> --}}
->>>>>>> Stashed changes
-                <div class="signature-section">
-                    <div class="signature-location">Surabaya, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
+                </div> --}}>>>>>>> Stashed changes
+                    <div class="signature-section">
+                        <div class="signature-location">Surabaya,
+                            {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
+                        </div>
+                        {{-- <div class="signature-title">Hormat Kami,</div> --}}
+                        <div class="signature-line"></div>
+                        <div class="signature-line"></div>
+                        <div class="signature-line"></div>
+                        <div class="signature-line"></div>
+                        <div class="signature-line"></div>
+                        <div class="signature-name">----------------------------------------------------</div>
+                        <div class="signature-position">Manager Pembelian</div>
                     </div>
-                    {{-- <div class="signature-title">Hormat Kami,</div> --}}
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-line"></div>
-                    <div class="signature-name">----------------------------------------------------</div>
-                    <div class="signature-position">Manager Pembelian</div>
-                </div>
             </div>
         </div>
     </div>

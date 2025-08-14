@@ -5,12 +5,14 @@ namespace App\Livewire\Queue;
 use App\Models\Company\Company;
 use App\Models\Location\Location;
 use Livewire\Component;
+use Carbon\Carbon;
 
 class QueueIndex extends Component
 {
     use \App\Traits\Company\CompanyTrait;
 
     public $selectedBranch = null;
+    public $selectedBranchData = null;
     public $selectedPoly = null;
 
     public $companies = [];
@@ -26,8 +28,10 @@ class QueueIndex extends Component
 
     public function selectBranch($branchId)
     {
+        // dd($branchId);
         $this->selectedBranch = $branchId;
         $this->selectedPoly = null; // Reset poli selection when branch changes
+        $this->getPolies($branchId);
     }
 
     public function selectPoly($polyId)
@@ -47,9 +51,8 @@ class QueueIndex extends Component
     {
         $this->branches = $locations = [];
         foreach ($this->companies ?? [] as $key => $company) {
-
             $this->branches[] = [
-                'id' => $key + 1, // Assuming $key is the index for branch <ID></ID>
+                'id' => $company?->id, // Assuming $key is the index for branch <ID></ID>
                 'name' => $company?->name,
                 'city' => $company?->city,
                 'address' => $company?->companyDetail?->address,
@@ -58,9 +61,9 @@ class QueueIndex extends Component
                 'hours' => $company?->hours,
                 'distance' => $company?->distance,
                 'specialties' => Location::where('company_id', $company?->id)->pluck('name')->toArray(),
-                'current_queue' => 'OB12',
-                'waiting_queue' => 12,
-                'total_queue' => 22,
+                'current_queue' => $company?->transactions()->whereIn('status', ['consultation'])->whereDate('date', Carbon::now())->first()?->code ?? '--',
+                'waiting_queue' => $company?->transactions()->whereIn('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call'])->whereDate('date', Carbon::now())->count(),
+                'total_queue' =>  $company?->transactions()->whereIn('status', ['pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed'])->whereDate('date', Carbon::now())->count(),
             ];
         }
 
@@ -113,107 +116,34 @@ class QueueIndex extends Component
 
     private function getPolies($branchId = null)
     {
-        // $polies = [
-        //     1 => [ // Branch 1 - Pusat
-        //         [
-        //             'id' => 1,
-        //             'name' => 'Poli Umum',
-        //             'description' => 'Pemeriksaan kesehatan umum',
-        //             'icon' => 'fas fa-user-md',
-        //             'current_queue' => 'A005',
-        //             'waiting_count' => 3,
-        //             'served_today' => 12,
-        //             'doctor' => 'Dr. Ahmad Santoso'
-        //         ],
-        //         [
-        //             'id' => 2,
-        //             'name' => 'Poli Anak',
-        //             'description' => 'Pemeriksaan kesehatan anak',
-        //             'icon' => 'fas fa-baby',
-        //             'current_queue' => 'A002',
-        //             'waiting_count' => 2,
-        //             'served_today' => 8,
-        //             'doctor' => 'Dr. Sari Wulandari'
-        //         ],
-        //         [
-        //             'id' => 3,
-        //             'name' => 'Poli Mata',
-        //             'description' => 'Pemeriksaan mata',
-        //             'icon' => 'fas fa-eye',
-        //             'current_queue' => 'A001',
-        //             'waiting_count' => 2,
-        //             'served_today' => 6,
-        //             'doctor' => 'Dr. Budi Hartono'
-        //         ]
-        //     ],
-        //     2 => [ // Branch 2 - Selatan
-        //         [
-        //             'id' => 4,
-        //             'name' => 'Poli Umum',
-        //             'description' => 'Pemeriksaan kesehatan umum',
-        //             'icon' => 'fas fa-user-md',
-        //             'current_queue' => 'B003',
-        //             'waiting_count' => 2,
-        //             'served_today' => 9,
-        //             'doctor' => 'Dr. Maria Sari'
-        //         ],
-        //         [
-        //             'id' => 5,
-        //             'name' => 'Poli Jantung',
-        //             'description' => 'Pemeriksaan jantung',
-        //             'icon' => 'fas fa-heartbeat',
-        //             'current_queue' => 'B001',
-        //             'waiting_count' => 3,
-        //             'served_today' => 5,
-        //             'doctor' => 'Dr. Andi Wijaya'
-        //         ]
-        //     ],
-        //     3 => [ // Branch 3 - Utara
-        //         [
-        //             'id' => 6,
-        //             'name' => 'Poli Umum',
-        //             'description' => 'Pemeriksaan kesehatan umum',
-        //             'icon' => 'fas fa-user-md',
-        //             'current_queue' => 'C007',
-        //             'waiting_count' => 4,
-        //             'served_today' => 11,
-        //             'doctor' => 'Dr. Lina Kusuma'
-        //         ],
-        //         [
-        //             'id' => 7,
-        //             'name' => 'Poli Kulit',
-        //             'description' => 'Pemeriksaan kulit',
-        //             'icon' => 'fas fa-hand-paper',
-        //             'current_queue' => 'C002',
-        //             'waiting_count' => 2,
-        //             'served_today' => 7,
-        //             'doctor' => 'Dr. Rina Sari'
-        //         ],
-        //         [
-        //             'id' => 8,
-        //             'name' => 'Poli THT',
-        //             'description' => 'Pemeriksaan THT',
-        //             'icon' => 'fas fa-head-side-mask',
-        //             'current_queue' => 'C001',
-        //             'waiting_count' => 2,
-        //             'served_today' => 4,
-        //             'doctor' => 'Dr. Hendra Putra'
-        //         ]
-        //     ]
-        // ];
+        $this->polies = [];
+        if (!$branchId) {
+            return [];
+        }
 
-        // return $branchId ? ($polies[$branchId] ?? []) : [];
+        $locations = Location::where('company_id', $branchId)->get();
+        foreach ($locations as $location) {
+            $this->polies[] = [
+                'id' => $location->id,
+                'name' => $location->name,
+                'description' => $location->description,
+                'icon' => $location->icon, // Assuming icon is a field in Location
+                'current_queue' => $location->transactions()->whereIn('status', ['consultation'])->whereDate('date', Carbon::now())->first()?->code ?? '--',
+                'waiting_count' => $location->transactions()->whereIn('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call'])->whereDate('date', Carbon::now())->count(),
+                'served_today' => $location->transactions()->whereIn('status', ['pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed'])->whereDate('date', Carbon::now())->count(),
+                'doctor' => $location->doctor_name, // Assuming doctor_name is a field in Location
+            ];
+        }
     }
 
     public function render()
     {
         $branches = $this->getBranches();
-        $selectedBranchData = null;
 
         if ($this->selectedBranch) {
             foreach ($branches as $branch) {
                 if ($branch['id'] == $this->selectedBranch) {
-                    $selectedBranchData = $branch;
+                    $this->selectedBranchData = $branch;
                     break;
                 }
             }
@@ -222,7 +152,6 @@ class QueueIndex extends Component
         return view('livewire.queue.queue-index', [
             // 'branches' => $branches,
             // 'polies' => $this->getPolies($this->selectedBranch),
-            'selectedBranchData' => $selectedBranchData
         ])->extends('layout.queue.app');
     }
 }

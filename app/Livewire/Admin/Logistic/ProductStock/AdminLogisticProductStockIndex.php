@@ -18,11 +18,13 @@ class AdminLogisticProductStockIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.logistic.product-stock.admin-logistic-product-stock-index',
+        return view(
+            'livewire.admin.logistic.product-stock.admin-logistic-product-stock-index',
             [
                 'products' => $this->getProductStocks(),
-            ])
-        ->extends('layout.app')
-        ->section('content');
+            ]
+        )
+            ->extends('layout.app')
+            ->section('content');
     }
 }

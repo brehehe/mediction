@@ -51,24 +51,11 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             @foreach ($branches as $branch)
                                 <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer {{ $selectedBranch == $branch['id'] ? 'ring-2 ring-blue-500' : '' }}"
-                                    wire:click="selectBranch({{ $branch['id'] }})">
+                                    wire:click="selectBranch('{{ $branch['id'] }}')">
                                     <div class="relative">
-                                        <img src="{{ asset('asset/img/ilustration-no-image.png') }}" alt="{{ $branch['name'] }}"
+                                        <img src="{{ asset('asset/img/no-image.png') }}" alt="{{ $branch['name'] }}"
                                             class="w-full h-48 object-cover rounded-t-lg"
                                             onerror="this.src='{{ asset('img/default-clinic.jpg') }}'">
-                                        {{-- <div class="absolute top-2 right-2">
-                                            @if ($branch['total_queue'] > 0)
-                                                <span
-                                                    class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                                                    {{ $branch['waiting_queue'] }} Antrian
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                                                    Kosong
-                                                </span>
-                                            @endif
-                                        </div> --}}
                                     </div>
                                     <div class="p-4">
                                         <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ $branch['name'] }}</h3>

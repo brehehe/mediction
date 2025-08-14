@@ -20,6 +20,9 @@ use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Poly\Poly;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductType;
 use App\Models\Role\RoleCompany;
 use App\Models\User\UserDetail;
 use App\Models\User\UserType;
@@ -59,11 +62,11 @@ class CompanySeeder extends Seeder
 
         $company_datas = [
             [
-                'code' => 'Strkds',                                                      // Str::random(6)
-                'name' => 'Starkids Medical Center',
-                'email' => 'starkidsmedicalcenter@gmail.com',
+                'code' => 'rahmie',                                                      // Str::random(6)
+                'name' => 'Rahmie Clinic',
+                'email' => 'rahmieclinic@gmail.com',
                 'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
-                'website' => 'https://starkidsmedicalcenter.com',
+                'website' => 'https://rahmieclinic.com',
                 'service_id' => $serviceMonth->id,
 
                 'address' => Factory::create()->streetAddress(),
@@ -74,9 +77,9 @@ class CompanySeeder extends Seeder
                 'postal_code' => Factory::create()->postcode(),
                 'country' => 'Indonesia',
 
-                'pic_name' => 'Starkids Medical Center',
+                'pic_name' => 'Rahmie Clinic',
                 'pic_position' => 'CEO',
-                'pic_email' => 'starkidsmedicalcenter@gmail.com',
+                'pic_email' => 'rahmieclinic@gmail.com',
                 'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active' => true,
@@ -148,16 +151,16 @@ class CompanySeeder extends Seeder
                 ],
                 'poly' => [
                     [
-                        'name' => 'Poli Umum',
-                        'slug' => Str::slug('Poli Umum'),
+                        'name' => 'Konsultasi',
+                        'slug' => Str::slug('Konsultasi'),
                         'description' => 'Pelayanan umum untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
                         'status' => 'active',
                     ],
                     [
-                        'name' => 'Instalasi Farmasi',
-                        'slug' => Str::slug('Instalasi Farmasi'),
+                        'name' => 'Perawatan',
+                        'slug' => Str::slug('Perawatan'),
                         'description' => 'Pelayanan farmasi untuk semua pasien',
                         'mode' => 'instance',
                         'physical_type' => 'si',
@@ -314,7 +317,7 @@ class CompanySeeder extends Seeder
 
             $companyService = CompanyService::create([
                 'company_id'      => $company->id,
-                'service_month_id'      => $company_data['service_id'],
+                'service_month_id' => $company_data['service_id'],
                 'start_date'      => now(),
                 'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
                 'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
@@ -342,7 +345,7 @@ class CompanySeeder extends Seeder
             }
 
             // app(apiservice::class)->createCompany($company);
-            app(apiservice::class)->syncCompany($company);
+            // app(apiservice::class)->syncCompany($company);
 
             foreach ($company_data['poly'] as $key => $poly) {
                 $location = Location::create([
@@ -355,7 +358,7 @@ class CompanySeeder extends Seeder
                     'status'        => $poly['status'],
                 ]);
 
-                app(apiservice::class)->syncLocation($location);
+                // app(apiservice::class)->syncLocation($location);
             }
         }
     }

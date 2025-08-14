@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
 use LaravelLang\Lang\Plugins\Breeze\Master;
-use Log;
+use Illuminate\Support\Facades\Log;
 
 class AdminMasterPolyIndex extends Component
 {

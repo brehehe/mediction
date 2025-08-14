@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 class AdminMasterSettingIndex extends Component
@@ -299,6 +300,7 @@ class AdminMasterSettingIndex extends Component
                 $this->reset(['logo']);
 
                 $this->logo_old = $company->logo;
+                return AlertHelper::success('Berhasil', 'Data perusahaan berhasil disimpan.');
             } catch (\Exception $e) {
                 DB::rollBack();
                 \Log::error('Error saving company details: ' . $e->getMessage());

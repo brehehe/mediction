@@ -15,7 +15,7 @@ use App\Models\StockMutation\StockMutationDetail;
 use Livewire\Component;
 use Auth;
 use DB;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Str;
 use Carbon\Carbon;
 use Session;
