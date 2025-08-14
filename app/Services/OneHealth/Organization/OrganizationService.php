@@ -5,6 +5,7 @@ namespace App\Services\OneHealth\Organization;
 use Exception;
 use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
@@ -26,7 +27,7 @@ class OrganizationService
     }
 
     //POST PUT
-    public function postPutOrganization($OHOrganization)
+    public function postPutOrganization($OHOrganization, $pending = false, $requestBody = [])
     {
         $OHOrganization->refresh();
 
@@ -53,48 +54,52 @@ class OrganizationService
             ];
         }
 
-        $request = [
-            "resourceType" => "Organization",
-            "active"       => $OHOrganization?->active == 1 ? true : false,
-            "identifier"   => [
-                [
-                    "use"    => $OHOrganization?->OHOrganizationIdentifier?->use,
-                    "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $one_health_organization_id,
-                    "value"  => $OHOrganization?->OHOrganizationIdentifier?->value
-                ]
-            ],
-             "type" => [
-                [
-                    "coding" => [
-                        [
-                            "system"  => "http://terminology.hl7.org/CodeSystem/organization-type",
-                            "code"    => $OHOrganization?->type_coding_code,
-                            "display" => $OHOrganization?->type_coding_display
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "Organization",
+                "active"       => $OHOrganization?->active == 1 ? true : false,
+                "identifier"   => [
+                    [
+                        "use"    => $OHOrganization?->OHOrganizationIdentifier?->use,
+                        "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $one_health_organization_id,
+                        "value"  => $OHOrganization?->OHOrganizationIdentifier?->value
+                    ]
+                ],
+                 "type" => [
+                    [
+                        "coding" => [
+                            [
+                                "system"  => "http://terminology.hl7.org/CodeSystem/organization-type",
+                                "code"    => $OHOrganization?->type_coding_code,
+                                "display" => $OHOrganization?->type_coding_display
+                            ]
                         ]
                     ]
-                ]
-            ],
-            "name"    => $OHOrganization?->name,
-            "telecom" => $telecoms,
-            "address" => [
-                [
-                    "use"  => $OHOrganization?->OHOrganizationAddress?->use,
-                    "type" => $OHOrganization?->OHOrganizationAddress?->type,
-                    "line" => [
-                        $OHOrganization?->OHOrganizationAddress?->line
-                    ],
-                    "city"       => $OHOrganization?->OHOrganizationAddress?->city,
-                    "postalCode" => $OHOrganization?->OHOrganizationAddress?->postal_code,
-                    "country"    => $OHOrganization?->OHOrganizationAddress?->country,
-                    "extension"  => [
-                        [
-                            "url"       => $OHOrganization?->OHOrganizationAddress?->extention_url,
-                            "extension" => $address_extentions
+                ],
+                "name"    => $OHOrganization?->name,
+                "telecom" => $telecoms,
+                "address" => [
+                    [
+                        "use"  => $OHOrganization?->OHOrganizationAddress?->use,
+                        "type" => $OHOrganization?->OHOrganizationAddress?->type,
+                        "line" => [
+                            $OHOrganization?->OHOrganizationAddress?->line
+                        ],
+                        "city"       => $OHOrganization?->OHOrganizationAddress?->city,
+                        "postalCode" => $OHOrganization?->OHOrganizationAddress?->postal_code,
+                        "country"    => $OHOrganization?->OHOrganizationAddress?->country,
+                        "extension"  => [
+                            [
+                                "url"       => $OHOrganization?->OHOrganizationAddress?->extention_url,
+                                "extension" => $address_extentions
+                            ]
                         ]
                     ]
-                ]
-            ],
-        ];
+                ],
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
         if ($OHOrganization?->part_of_reference) {
             $request["partOf"] = [
@@ -107,13 +112,47 @@ class OrganizationService
             $request['id'] = $OHOrganization?->id_organization;
 
             if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
-            return $this->putOrganization($OHOrganization, $request);
+
+            if ($pending == true) {
+                $request = [
+                    'model_class'    => get_class($OHOrganization),
+                    'model_id'       => $OHOrganization?->id,
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOrganization',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putOrganization($OHOrganization, $request);
+            }
         } else {
 
             if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
-            return $this->postOrganization($OHOrganization, $request);
-        }
 
+            if ($pending == true) {
+                $request = [
+                    'model_class'    => get_class($OHOrganization),
+                    'model_id'       => $OHOrganization?->id,
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOrganization',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+
+            } else {
+                return $this->postOrganization($OHOrganization, $request);
+            }
+        }
     }
 
     private function postOrganization($OHOrganization, $request)
