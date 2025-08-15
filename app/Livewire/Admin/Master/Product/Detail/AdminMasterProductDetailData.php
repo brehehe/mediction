@@ -233,6 +233,7 @@ class AdminMasterProductDetailData extends Component
             );
 
             // $datas = [
+            //      "pending" => true,
             //     "id" => $medication?->id ?? null,
             //     "product_id" => $product->id,
             //     "company_id" => Auth::user()->company_id,

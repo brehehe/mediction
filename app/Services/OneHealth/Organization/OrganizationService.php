@@ -29,6 +29,7 @@ class OrganizationService
     //POST PUT
     public function postPutOrganization($OHOrganization, $pending = false, $requestBody = [])
     {
+        // dd($OHOrganization);
         $OHOrganization->refresh();
 
         $one_health = $this->getOneHealth($OHOrganization?->company);
@@ -97,26 +98,26 @@ class OrganizationService
                     ]
                 ],
             ];
+
+            if ($OHOrganization?->part_of_reference) {
+                $request["partOf"] = [
+                    // "reference" => "Organization/". $one_health_organization_id //no organization one heath
+                    "reference" => "Organization/". $OHOrganization?->part_of_reference //no organization one heath
+                ];
+            }
         } else {
             $request = $requestBody;
-        }
-
-        if ($OHOrganization?->part_of_reference) {
-            $request["partOf"] = [
-                // "reference" => "Organization/". $one_health_organization_id //no organization one heath
-                "reference" => "Organization/". $OHOrganization?->part_of_reference //no organization one heath
-            ];
         }
 
         if ($OHOrganization?->id_organization) {
             $request['id'] = $OHOrganization?->id_organization;
 
-            if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
+            // if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             if ($pending == true) {
                 $request = [
-                    'model_class'    => get_class($OHOrganization),
-                    'model_id'       => $OHOrganization?->id,
+                    'model_classes'  => [get_class($OHOrganization)],
+                    'model_ids'      => [$OHOrganization?->id],
                     'service_class'  => get_class(),
                     'service_method' => 'postPutOrganization',
                     'request_body'   => $request ? json_encode($request) : [],
@@ -124,20 +125,22 @@ class OrganizationService
                     'execution'      => 0,
                 ];
 
+                // dd($request);
                 app(ApiOutboxTaskService::class)->createApiOutbox($request);
 
                 return [''];
             } else {
                 return $this->putOrganization($OHOrganization, $request);
             }
+
         } else {
 
-            if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
+            // if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             if ($pending == true) {
                 $request = [
-                    'model_class'    => get_class($OHOrganization),
-                    'model_id'       => $OHOrganization?->id,
+                    'model_classes'  => [get_class($OHOrganization)],
+                    'model_ids'      => [$OHOrganization?->id],
                     'service_class'  => get_class(),
                     'service_method' => 'postPutOrganization',
                     'request_body'   => $request ? json_encode($request) : [],
@@ -268,4 +271,5 @@ class OrganizationService
 
         return $responseBody;
     }
+
 }

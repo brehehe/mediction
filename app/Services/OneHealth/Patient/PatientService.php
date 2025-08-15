@@ -5,9 +5,11 @@ namespace App\Services\OneHealth\Patient;
 use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\Encryption;
 use App\Traits\OneHealth\AuthenticateTrait;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
@@ -30,104 +32,101 @@ class PatientService
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
     }
 
-    public function postPutPatient($OHPatient, $OHOrganization)
+    public function postPutPatient($OHPatient, $OHOrganization, $pending = false, $requestBody = [])
     {
         $OHPatient->refresh();
         $OHOrganization->refresh();
 
         if ($OHPatient?->id_patient) {
-            return $this->putPatient($OHPatient, $OHOrganization);
+            return $this->patchPatient($OHPatient, $OHOrganization, $pending, $requestBody);
         } else {
-            return $this->postPatient($OHPatient, $OHOrganization);
+            return $this->postPatient($OHPatient, $OHOrganization, $pending , $requestBody);
         }
     }
 
     //POST
-    private function postPatient($OHPatient, $OHOrganization)
+    private function postPatient($OHPatient, $OHOrganization, $pending = false, $requestBody = [])
     {
-        $request = [
-            "resourceType" => "Patient",
-            "meta"         => [
-                "profile" => [$OHPatient?->meta_profile]
-            ],
-            "identifier" => $this->getIdentifier($OHPatient),
-            "active"     => $OHPatient?->active,
-            "name"       => [
-                [
-                    "use" => $OHPatient?->name_use,
-                    "text" => $OHPatient?->name_text,
-                ]
-            ],
-            "gender"          => $OHPatient?->gender,
-            "birthDate"       => $OHPatient?->birth_date?->format('Y-m-d'),
-            "deceasedBoolean" => $OHPatient?->deceased_boolean,
-            "address" => [
-                [
-                    "use" => $OHPatient?->OHPatientAddress?->use,
-                    "line" => [
-                        $OHPatient?->OHPatientAddress?->line,
-                    ],
-                    "city"       => $OHPatient?->OHPatientAddress?->city,
-                    "postalCode" => $OHPatient?->OHPatientAddress?->postal_code,
-                    "country"    => $OHPatient?->OHPatientAddress?->country,
-                    "extension" => [
-                        [
-                            "url"       => $OHPatient?->OHPatientAddress?->extention_url,
-                            "extension" => $this->getAddressExtension($OHPatient?->OHPatientAddress)
-                        ]
-                    ]
-                ]
-            ],
-            "maritalStatus" => [
-                "coding" => [
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "Patient",
+                "meta"         => [
+                    "profile" => [$OHPatient?->meta_profile]
+                ],
+                "identifier" => $this->getIdentifier($OHPatient),
+                "active"     => $OHPatient?->active,
+                "name"       => [
                     [
-                        "system"  => $OHPatient?->marital_status_coding_system,
-                        "code"    => $OHPatient?->marital_status_coding_code,
-                        "display" => $OHPatient?->marital_status_coding_display,
+                        "use" => $OHPatient?->name_use,
+                        "text" => $OHPatient?->name_text,
                     ]
                 ],
-                "text" => $OHPatient?->marital_status_coding_display
-            ],
-            "multipleBirthInteger" => 0,
-            "contact" => [
-                [
-                    "relationship" => [
-                        [
-                            "coding" => [
-                                [
-                                    "system" => $OHPatient?->OHPatientContactRelationship?->relationship_coding_system,
-                                    "code"   => $OHPatient?->OHPatientContactRelationship?->relationship_coding_code,
-                                ]
+                "gender"          => $OHPatient?->gender,
+                "birthDate"       => $OHPatient?->birth_date?->format('Y-m-d'),
+                "deceasedBoolean" => $OHPatient?->deceased_boolean,
+                "address" => [
+                    [
+                        "use" => $OHPatient?->OHPatientAddress?->use,
+                        "line" => [
+                            $OHPatient?->OHPatientAddress?->line,
+                        ],
+                        "city"       => $OHPatient?->OHPatientAddress?->city,
+                        "postalCode" => $OHPatient?->OHPatientAddress?->postal_code,
+                        "country"    => $OHPatient?->OHPatientAddress?->country,
+                        "extension" => [
+                            [
+                                "url"       => $OHPatient?->OHPatientAddress?->extention_url,
+                                "extension" => $this->getAddressExtension($OHPatient?->OHPatientAddress)
                             ]
                         ]
+                    ]
+                ],
+                "maritalStatus" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHPatient?->marital_status_coding_system,
+                            "code"    => $OHPatient?->marital_status_coding_code,
+                            "display" => $OHPatient?->marital_status_coding_display,
+                        ]
                     ],
-                    "name" => [
-                        "use"  => $OHPatient?->OHPatientContactRelationship?->name_use,
-                        "text" => $OHPatient?->OHPatientContactRelationship?->name_text,
-                    ],
-                    "telecom" => $this->getContactTelecom($OHPatient?->OHPatientContactRelationship)
-                ]
-            ],
-            "communication" => [
-                [
-                    "language" => [
-                        "coding" => [
-                            [
-                                "system"  => "urn:ietf:bcp:47",
-                                "code"    => "id-ID",
-                                "display" => "Indonesian"
-                            ]
+                    "text" => $OHPatient?->marital_status_coding_display
+                ],
+                "multipleBirthInteger" => 0,
+                "communication" => [
+                    [
+                        "language" => [
+                            "coding" => [
+                                [
+                                    "system"  => "urn:ietf:bcp:47",
+                                    "code"    => "id-ID",
+                                    "display" => "Indonesian"
+                                ]
+                            ],
+                            "text" => "Indonesian"
                         ],
-                        "text" => "Indonesian"
-                    ],
-                    "preferred" => true
+                        "preferred" => true
+                    ]
                 ]
-            ]
-        ];
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
-        dd($request);
+        if ($pending == true) {
+            $request = [
+                'model_classes'  => [get_class($OHPatient), get_class($OHOrganization)],
+                'model_ids'      => [$OHPatient?->id, $OHOrganization?->id],
+                'service_class'  => get_class(),
+                'service_method' => 'postPutPatient',
+                'request_body'   => $request ? json_encode($request) : [],
+                'status'         => 'pending',
+                'execution'      => 0,
+            ];
 
-        unset($request['contact']);
+            app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+            return [''];
+        }
 
         // going to API
         $company  = Company::find($OHOrganization?->company?->id);
@@ -163,11 +162,12 @@ class PatientService
     {
         $identifiers = [];
         //set identifier
+        // dd($OHPatient->OHPatientIdentifiers[1]);
         foreach ($OHPatient->OHPatientIdentifiers ?? [] as $key => $identifier) {
             $identifiers [] = [
-                "use"    => $identifier->use,
-                "system" => $identifier->system,
-                "value"  => $this->decrypted($identifier->value),
+                "use"    => $identifier?->use,
+                "system" => $identifier?->system,
+                "value"  => $identifier?->system == "https://fhir.kemkes.go.id/id/ihs-number" ? $identifier?->value : $this->decrypted($identifier?->value),
             ];
         }
 
@@ -204,15 +204,145 @@ class PatientService
     }
 
     //PUT
-    private function putPatient($OHPatient, $OHOrganization)
+    private function patchPatient($OHPatient, $OHOrganization, $pending = false, $requestBody = [])
     {
-        $request = [
-            [
-                "op" => "test"
-            ]
-        ];
+        if (empty($requestBody)) {
+            $request = [
+                [
+                    "op" => "test",
+                    "path" => "/name",
+                    "value" => [
+                        [
+                            "use" => $OHPatient?->name_use,
+                            "text" => $OHPatient?->name_text,
+                        ]
+                    ]
+                ],
+                [
+                    "op" => "replace",
+                    "path" => "/name",
+                    "value" => [
+                        [
+                            "use" => $OHPatient?->name_use,
+                            "text" => $OHPatient?->name_text,
+                        ]
+                    ]
+                ],
+                [
+                    "op"    => "test",
+                    "path"  => "/gender",
+                    "value" => $OHPatient?->gender
+                ],
+                [
+                    "op"    => "replace",
+                    "path"  => "/gender",
+                    "value" => $OHPatient?->gender
+                ],
+                [
+                    "op"    => "test",
+                    "path"  => "/birthDate",
+                    "value" => $OHPatient?->birth_date?->format('Y-m-d')
+                ],
+                [
+                    "op"    => "replace",
+                    "path"  => "/birthDate",
+                    "value" => $OHPatient?->birth_date?->format('Y-m-d')
+                ],
+                [
+                    "op"    => "replace",
+                    "path"  => "/identifier",
+                    "value" => $this->getIdentifier($OHPatient)
+                ],
+                [
+                    "op"    => "replace",
+                    "path"  => "/maritalStatus",
+                    "value" => [
+                        "coding" => [
+                            [
+                                "system"  => $OHPatient?->marital_status_coding_system,
+                                "code"    => $OHPatient?->marital_status_coding_code,
+                                "display" => $OHPatient?->marital_status_coding_display,
+                            ]
+                        ],
+                        "text" => $OHPatient?->marital_status_coding_display
+                    ]
+                ],
+                [
+                    "op"    => "replace",
+                    "path"  => "/address",
+                    "value" => [
+                        [
+                            "use" => $OHPatient?->OHPatientAddress?->use,
+                            "line" => [
+                                $OHPatient?->OHPatientAddress?->line,
+                            ],
+                            "city"       => $OHPatient?->OHPatientAddress?->city,
+                            "postalCode" => $OHPatient?->OHPatientAddress?->postal_code,
+                            "country"    => $OHPatient?->OHPatientAddress?->country,
+                            "extension" => [
+                                [
+                                    "url"       => $OHPatient?->OHPatientAddress?->extention_url,
+                                    "extension" => $this->getAddressExtension($OHPatient?->OHPatientAddress)
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+            ];
 
-        dd($request);
+            $identifier_nik = collect($this->getIdentifier($OHPatient))->where('system', 'https://fhir.kemkes.go.id/id/nik')->first();
+            if (!$identifier_nik) {
+                unset($request[6]);
+            }
+
+        } else {
+            $request = $requestBody;
+        }
+
+        if ($pending == true) {
+            $request = [
+                'model_classes'  => [get_class($OHPatient), get_class($OHOrganization)],
+                'model_ids'      => [$OHPatient?->id, $OHOrganization?->id],
+                'service_class'  => get_class(),
+                'service_method' => 'postPutPatient',
+                'request_body'   => $request ? json_encode($request) : [],
+                'status'         => 'pending',
+                'execution'      => 0,
+            ];
+
+            app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+            return [''];
+        }
+        
+        // going to API
+        $company  = Company::find($OHOrganization?->company?->id);
+        $response = Http::withToken($company?->one_health_access_token ?? '')
+            ->withOptions(['verify' => false])
+            ->patch($this->url .'/Patient/'. $OHPatient?->id_patient, $request);
+
+        if ($response->unauthorized()) {
+            $this->accessToken($OHOrganization?->company);
+            $company = Company::find($OHOrganization?->company?->id);
+
+            $response = Http::withToken($company?->one_health_access_token ?? '')
+                ->withOptions(['verify' => false])
+                ->post($this->url .'/Patient/'. $OHPatient?->id_patient, $request);
+        }
+
+        $responseBody = $response->json();
+        if (!$response->successful()) {
+            $message      = $responseBody['message'] ?? json_encode($responseBody);
+            throw new Exception($message, 500);
+        }
+
+        $OHPatient->updateQuietly([
+            'id_patient' => $responseBody['id'] ?? null
+        ]);
+
+        if (config('app.name') != 'production') Log::info('Successfully PatientService->patchPatient', $responseBody);
+
+        return $responseBody;
     }
 
     //GET
@@ -254,4 +384,6 @@ class PatientService
 
         return $response;
     }
+
+    // {"file": "/Applications/DATA EWA/Mediction/mediction/app/Services/OneHealth/Patient/PatientService.php", "line": 148, "message": "{\"resourceType\":\"OperationOutcome\",\"text\":{\"status\":\"generated\"},\"issue\":[{\"severity\":\"error\",\"code\":\"exception\",\"details\":{\"text\":\"Patient with nik-ibu is not female\"}}]}"}
 }

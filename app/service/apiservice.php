@@ -65,6 +65,7 @@ class apiservice
         $patient = Patient::where('user_id', $user->id)->select('id')->first();
 
         $data = [
+            "pending" => true,
             "id" => $patient->id ?? null,
             "user_id" => $user->id,
             "company_id" => $user->company_id,
@@ -120,6 +121,7 @@ class apiservice
     public function syncCompany($company)
     {
         $data = [
+            "pending" => true,
             "id" => $company->id,
             "company_id" => $company->company_id,
             "code" => $company->code,
@@ -180,6 +182,7 @@ class apiservice
     public function syncLocation($location)
     {
         $data = [
+            "pending" => true,
             'id' => $location->id,
             'company_id' => $location->company_id,
             'location_id' => null,
@@ -284,6 +287,7 @@ class apiservice
     {
 
         $data = [
+            "pending" => true,
             "id" => "0197db07-894c-70be-89ae-72ed7cbb1feb",
             "company_id" => $company->id,
             "code" => "1Br0ck",

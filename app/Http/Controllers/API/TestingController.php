@@ -29,7 +29,7 @@ use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Practitiont\Practitiont;
 use App\Models\Transaction\Transaction;
-use App\Services\OneHealth\Condition\ConditionService;
+use App\Services\OneHealth\Condition\ConditionService as OneHealth_ConditionService;
 use App\Services\System\Organization\OrganizationService as System_OrganizationService;
 use App\Services\OneHealth\Organization\OrganizationService as OneHealth_OrganizationService;
 use App\Services\OneHealth\Encounter\EncounterService as OneHealth_EncounterService;
@@ -52,6 +52,7 @@ use App\Services\System\Observation\ObservationService as System_ObservationServ
 use App\Services\System\Patient\PatientService as System_PatientService;
 use App\Services\System\Practitiont\PractitiontService as System_PractitiontService;
 use App\Traits\Encryption;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
@@ -112,7 +113,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_OrganizationService => updateOrCreateOHOrganization", 500);
             }
 
-            $responseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization, $request->input('pending', $pending));
+            $responseBody = app(OneHealth_OrganizationService::class)->postPutOrganization($OHOrganization, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -164,7 +165,7 @@ class TestingController extends BaseController
     }
 
     // Location
-    public function postPutLocation(UpdateCreateLocation $request)
+    public function postPutLocation(UpdateCreateLocation $request, $pending = false)
     {
         $validatedData = $request->validated();
 
@@ -195,7 +196,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_LocationService => updateOrCreateLocation", 500);
             }
 
-            $reponseBody = app(OneHealth_OneHealthLocationService::class)->postPutLocation($location?->OHLocation);
+            $reponseBody = app(OneHealth_OneHealthLocationService::class)->postPutLocation($location?->OHLocation, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -262,7 +263,7 @@ class TestingController extends BaseController
     }
 
     // Patient
-    public function postPutPatient(UpdateCreatePatient $request)
+    public function postPutPatient(UpdateCreatePatient $request, $pending = false)
     {
         $validatedData = $request->validated();
 
@@ -286,6 +287,14 @@ class TestingController extends BaseController
             }
         }
 
+        //check if identifying mother, the maximim age must be 2 months
+        if ($validatedData['identity_card_mother'] && Carbon::parse($validatedData['birth_date'])->diffInDays(Carbon::now()) > 60) {
+            return $this->sendError('Jika menggunakan nik ibu, usia pasien maksimal 60 hari', [
+                    'name_pasien' => $validatedData['name'],
+                    'birth_date'  => $validatedData['birth_date'],
+                ], 404);
+        }
+
         try {
 
             DB::beginTransaction();
@@ -299,18 +308,9 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_PatientService => updateOrCreateOHPatient", 500);
             }
 
-            $reponseBody = app(OneHealth_PatientService::class)->postPutPatient($OHPatient, $company?->OHOrganization);
+            $reponseBody = app(OneHealth_PatientService::class)->postPutPatient($OHPatient, $company?->OHOrganization, $request?->pending ?? $pending);
 
             DB::commit();
-        } catch (ConnectionException $th) {
-            DB::rollBack();
-            $error = [
-                'message' => $th->getMessage(),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
-            ];
-            Log::error('Ada Kesalahaan connetion postPutPatient', $error);
-            return $this->sendError('Ada Kesalahaan connetion postPutPatient', $error, 500);
         } catch (Exception | Throwable $th) {
             DB::rollBack();
             $error = [
@@ -420,7 +420,7 @@ class TestingController extends BaseController
     }
 
     //Encounter
-    public function postPutEncounter(UpdateCreateEncounter $request)
+    public function postPutEncounter(UpdateCreateEncounter $request, $pending = false)
     {
         // check encounter
         $encounter = Encounter::find($request?->id);
@@ -482,7 +482,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_EncounterService => updateOrCreateOHEncounter", 500);
             }
 
-            $reponseBody = app(OneHealth_EncounterService::class)->postPutEncounter($OHEncounter);
+            $reponseBody = app(OneHealth_EncounterService::class)->postPutEncounter($OHEncounter, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (ConnectionException $th) {
@@ -511,7 +511,7 @@ class TestingController extends BaseController
     }
 
     //Medication
-    public function postPutMedication(UpdateCreateMedication $request)
+    public function postPutMedication(UpdateCreateMedication $request, $pending = false)
     {
 
         // check medication
@@ -560,7 +560,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_MedicationService => updateOrCreateOHMedication", 500);
             }
 
-            $responseBody = app(OneHealth_MedicationService::class)->postPutMedication($OHMedication);
+            $responseBody = app(OneHealth_MedicationService::class)->postPutMedication($OHMedication, $request?->pending ?? $pending);
             DB::commit();
         } catch (ConnectionException $th) {
             DB::rollBack();
@@ -588,7 +588,7 @@ class TestingController extends BaseController
     }
 
     //Medication Request
-    public function postPutMedicationRequest(UpdateCreateMedicationRequest $request)
+    public function postPutMedicationRequest(UpdateCreateMedicationRequest $request, $pending = false)
     {
         // check medication
         $medication_request = MedicationRequest::find($request?->id);
@@ -633,7 +633,7 @@ class TestingController extends BaseController
         // check of Practitioner/Organization/Patient
         $requester = Company::find($request?->requester_id) ?? Practitioner::find($request?->requester_id) ?? Patient::find($request?->requester_id);
         if (!$request?->requester_id || !$requester) {
-            return $this->sendError('Pihak yang melakukan peresepan obat tidak ditemukan', [
+            return $this->sendError('Pihak (Organization/Practitioner/Patient) yang melakukan peresepan obat tidak ditemukan', [
                 'requester_id' => $request?->requester_id
             ], 404);
         }
@@ -655,7 +655,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_MedicationRequestService => updateOrCreateOHMedicationReq", 500);
             }
 
-            $responseBody = app(OneHealth_MedicationRequestService::class)->postPutOHMedicationRequest($OHMedicationReq);
+            $responseBody = app(OneHealth_MedicationRequestService::class)->postPutOHMedicationRequest($OHMedicationReq, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -673,7 +673,7 @@ class TestingController extends BaseController
     }
 
     //Medication Dispense
-    public function postPutMedicationDispense(UpdateCreateMedicationDispense $request)
+    public function postPutMedicationDispense(UpdateCreateMedicationDispense $request, $pending = false)
     {
         // check medication Dispense
         $medication_dispense = MedicationDispense::find($request?->id);
@@ -742,7 +742,7 @@ class TestingController extends BaseController
         // check of Practitioner/Organization/Patient
         $performer = Company::find($request?->performer_id) ?? Practitioner::find($request?->performer_id) ?? Patient::find($request?->performer_id);
         if (!$request?->performer_id || !$performer) {
-            return $this->sendError('Pihak yang memberikan obat tidak ditemukan', [
+            return $this->sendError('Pihak (Organization/Practitioner/Patient) yang memberikan obat tidak ditemukan', [
                 'performer_id' => $request?->performer_id
             ], 404);
         }
@@ -764,7 +764,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_MedicationDispenseService => updateOrCreateOHMedicationDispense", 500);
             }
 
-            $responseBody = app(OneHealth_MedicationDispenseService::class)->postPutOHMedicationDispense($OHMedicationDispense);
+            $responseBody = app(OneHealth_MedicationDispenseService::class)->postPutOHMedicationDispense($OHMedicationDispense, $request?->pending ?? $pending);
 
 
             DB::commit();
@@ -783,7 +783,7 @@ class TestingController extends BaseController
     }
 
     //Condition
-    public function postPutCondition(UpdateCreateCondition $request)
+    public function postPutCondition(UpdateCreateCondition $request, $pending = false)
     {
         // check condition
         $condition = Condition::find($request?->id);
@@ -829,7 +829,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_ConditionService => updateOrCreateOHCondition", 500);
             }
 
-            $responseBody = app(ConditionService::class)->postPutCondition($OHCondition);
+            $responseBody = app(OneHealth_ConditionService::class)->postPutCondition($OHCondition, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -846,7 +846,8 @@ class TestingController extends BaseController
         return $this->sendResponse("Successfully postPutCondition", $responseBody);
     }
 
-    public function postPutObservation(UpdateCreateObservation $request)
+    //Observation
+    public function postPutObservation(UpdateCreateObservation $request, $pending = false)
     {
         // check condition
         $observation = Observation::find($request?->id);
@@ -900,7 +901,7 @@ class TestingController extends BaseController
                 throw new Exception("Ada kesalahaan saat System_ObservationService => updateOrCreateOHObservation", 500);
             }
 
-            $responseBody = app(OneHealth_ObservationService::class)->postPutObservation($OHObservation);
+            $responseBody = app(OneHealth_ObservationService::class)->postPutObservation($OHObservation, $request?->pending ?? $pending);
 
             DB::commit();
         } catch (Exception | Throwable $th) {
@@ -919,6 +920,62 @@ class TestingController extends BaseController
 
     public function everything()
     {
-        
+        $responseBody = null;
+        $models = [];
+        $api_outbox     = ApiOutboxTask::where('status', 'pending')->where('execution', '<=', 3)->orderBy('order', 'ASC')->first();
+        $service_class  = $api_outbox?->service_class;
+        $service_method = $api_outbox?->service_method;
+        $request        = json_decode($api_outbox?->request_body, true);
+
+        try {
+            foreach (json_decode($api_outbox?->model_classes, true) ?? [] as $key => $value) {
+                $models[] = json_decode($api_outbox?->model_classes, true)[$key]::find(json_decode($api_outbox?->model_ids, true)[$key]);
+            }
+            // dd($api_outbox, $service_class, $service_method, $request, $models);
+
+            if (!$api_outbox) return;
+
+            DB::beginTransaction();
+                $api_outbox->update([
+                    'status' => 'process'
+                ]);
+
+                $params = array_merge($models, [false, $request]);
+                $responseBody = app($service_class)->$service_method(...$params);
+
+                $api_outbox->update([
+                    'status'        => 'success',
+                    'response_body' => json_encode($responseBody)
+                ]);
+            DB::commit();
+        } catch (Throwable $th) {
+            DB::rollBack();
+
+            $errors = [
+                'message' => $th->getMessage(),
+                'file'    => $th->getFile(),
+                'line'    => $th->getLine(),
+            ];
+            Log::error('Ada kesalahan saat execute API logbox', $errors);
+
+            $api_outbox->update([
+                'status'        => 'failed',
+                'response_body' => $responseBody ? json_decode($responseBody, true) : json_encode($errors, true)
+            ]);
+
+            $request = [
+                'model_classes'  => json_decode($api_outbox->model_classes, true),
+                'model_ids'      => json_decode($api_outbox->model_ids, true),
+                'service_class'  => $api_outbox->service_class,
+                'service_method' => $api_outbox->service_method,
+                'request_body'   => $api_outbox->request_body,
+                'status'         => 'pending',
+                'execution'      => (int)$api_outbox->execution + 1,
+            ];
+
+            if ((int)$api_outbox->execution <= 3) {
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+            }
+        }
     }
 }

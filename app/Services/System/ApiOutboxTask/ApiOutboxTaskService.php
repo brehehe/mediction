@@ -22,15 +22,16 @@ class ApiOutboxTaskService
      */
     public function createApiOutbox($request)
     {
+        // dd($request);
         ApiOutboxTask::create([
-            'model_class'    => $request['model_class'] ?? null,
-            'model_id'       => $request['model_id'] ?? null,
+            'model_classes'  => isset($request['model_classes']) ? json_encode($request['model_classes']) : [],
+            'model_ids'      => isset($request['model_ids']) ? json_encode($request['model_ids']) : [],
             'service_class'  => $request['service_class'] ?? null,
             'service_method' => $request['service_method'] ?? null,
             'request_body'   => $request['request_body'] ?? null,
             'response_body'  => $request['response_body'] ?? null,
             'status'         => $request['status'] ?? 'pending',
-            'loop'           => $request['loop'] ?? 0,
+            'execution'      => $request['execution'] ?? 0,
         ]);
     }
 }

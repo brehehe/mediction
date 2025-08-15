@@ -1482,6 +1482,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 }
 
                 $data = [
+                    'pending' => true,
                     'id' => null,
                     'transaction_detail_id' => $transactionDetail->id,
                     'company_id' => $transaction->company_id,

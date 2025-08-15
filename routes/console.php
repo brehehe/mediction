@@ -10,4 +10,4 @@ Schedule::command('app:purchase-command')->everyTwoHours()->withoutOverlapping()
 Schedule::command('app:sale-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:stock-opname-command')->everyTwoHours()->withoutOverlapping();
 
-Schedule::command('app:api-outbox')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('app:api-outbox')->everyMinute()->withoutOverlapping();

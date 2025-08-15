@@ -13,6 +13,11 @@ class ApiOutboxTask extends Model
     use SoftDeletes, HasUuids;
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'model_classes' => 'array',
+        'model_ids' => 'array',
+    ];
+
     protected static function boot()
     {
         parent::boot();

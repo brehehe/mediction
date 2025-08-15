@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignUuid('encounter_id')->nullable();
             $table->string('clinical_status')->comment('Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.');
             $table->string('category')->comment('Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.');
-            $table->string('code')->comment('Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).');
+            $table->jsonb('codes')->comment('Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).');
             $table->dateTime('onset_date_time')->nullable()->comment('Berisi data mengenai kapan kondisi dimulai menurut pendapat dokter');
             $table->dateTime('recorded_date')->nullable()->comment('Berisi data kondisi yang menunjukkan kapan Kondisi/keluhan ini tercatat dalam sistem');
             $table->jsonb('notes')->nullable()->comment('Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit');

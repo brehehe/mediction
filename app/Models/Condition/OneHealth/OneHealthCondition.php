@@ -95,11 +95,11 @@ class OneHealthCondition extends Model
     /**
      * Get the OHConditionCode associated with the OneHealthCondition
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function OHConditionCode(): HasOne
+    public function OHConditionCodes(): HasMany
     {
-        return $this->hasOne(OneHealthConditionCode::class, 'one_health_condition_id', 'id');
+        return $this->hasMany(OneHealthConditionCode::class, 'one_health_condition_id', 'id');
     }
 
     /**

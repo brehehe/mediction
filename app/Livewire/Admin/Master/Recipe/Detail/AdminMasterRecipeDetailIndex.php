@@ -406,6 +406,7 @@ class AdminMasterRecipeDetailIndex extends Component
         $medication = Medication::where('product_id', $product->id)->first();
 
         $datas = [
+            "pending" => true,
             "id" => $medication?->id ?? null,
             "product_id" => $product->id,
             "company_id" => Auth::user()->company_id,

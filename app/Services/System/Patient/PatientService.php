@@ -105,6 +105,13 @@ class PatientService
 
         foreach ($this->getIdentifier() ?? [] as $key => $identifier) {
             if ($patient?->$key == null) continue;
+
+            if ($patient?->identity_card_mother) {
+                $OHPatient->OHPatientIdentifiers()->where('system', 'https://fhir.kemkes.go.id/id/nik')->delete();
+            } else {
+                $OHPatient->OHPatientIdentifiers()->where('system', 'https://fhir.kemkes.go.id/id/nik-ibu')->delete();
+            }
+
             $OHPatient->OHPatientIdentifiers()->updateOrCreate(
                 [
                     'system' => $key == 'identity_card' && $patient?->identity_card_mother

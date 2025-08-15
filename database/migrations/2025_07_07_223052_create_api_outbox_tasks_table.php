@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('api_outbox_tasks', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('model_class')->comment('Untuk menyimpan class model');
-            $table->string('model_id')->comment('Untuk menyimpan id model');
+            $table->jsonb('model_classes')->comment('Untuk menyimpan class model');
+            $table->jsonb('model_ids')->comment('Untuk menyimpan id model');
             $table->string('service_class')->comment('Untuk menyimpan class service');
             $table->string('service_method')->comment('Untuk menyimpan function service');
             $table->jsonb('request_body')->nullable()->comment('menyimpan data request');

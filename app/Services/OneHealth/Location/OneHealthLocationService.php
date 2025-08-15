@@ -5,6 +5,7 @@ namespace App\Services\OneHealth\Location;
 use App\Models\Company\Company;
 use App\Models\Location\Location;
 use App\Models\Location\OneHealth\OneHealthLocation;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\OneHealth\AuthenticateTrait;
 use Exception;
@@ -27,7 +28,7 @@ class OneHealthLocationService
         $this->url = config('app.one_health.url'). '/fhir-r4/v1';
     }
 
-    public function postPutLocation($OHLocation)
+    public function postPutLocation($OHLocation, $pending = false, $requestBody = [])
     {
         $OHLocation->refresh();
 
@@ -54,73 +55,110 @@ class OneHealthLocationService
             ];
         }
 
-        $request = [
-            "resourceType" => "Location",
-            "identifier"   => [
-                [
-                    'system' => $OHLocation?->OHLIdentifier?->system .'/'. $one_health_organization_id,
-                    'value'  => $OHLocation?->OHLIdentifier?->value
-                ]
-            ],
-            "status"      => $OHLocation?->status,
-            "name"        => $OHLocation?->name,
-            "description" => $OHLocation?->description,
-            "mode"        => $OHLocation?->mode,
-            "telecom"     => $telecoms,
-            "address"     => [
-                "use"  => $OHLocation?->OHLocationAddress?->use,
-                "line" => [
-                    $OHLocation?->OHLocationAddress?->line
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "Location",
+                "identifier"   => [
+                    [
+                        'system' => $OHLocation?->OHLIdentifier?->system .'/'. $one_health_organization_id,
+                        'value'  => $OHLocation?->OHLIdentifier?->value
+                    ]
                 ],
-                "city"       => $OHLocation?->OHLocationAddress?->city,
-                "postalCode" => $OHLocation?->OHLocationAddress?->postal_code,
-                "country"    => $OHLocation?->OHLocationAddress?->country,
-                "extension"  => [
-                    [
-                        "url"       => $OHLocation?->OHLocationAddress?->extention_url,
-                        "extension" => $address_extentions
+                "status"      => $OHLocation?->status,
+                "name"        => $OHLocation?->name,
+                "description" => $OHLocation?->description,
+                "mode"        => $OHLocation?->mode,
+                "telecom"     => $telecoms,
+                "address"     => [
+                    "use"  => $OHLocation?->OHLocationAddress?->use,
+                    "line" => [
+                        $OHLocation?->OHLocationAddress?->line
+                    ],
+                    "city"       => $OHLocation?->OHLocationAddress?->city,
+                    "postalCode" => $OHLocation?->OHLocationAddress?->postal_code,
+                    "country"    => $OHLocation?->OHLocationAddress?->country,
+                    "extension"  => [
+                        [
+                            "url"       => $OHLocation?->OHLocationAddress?->extention_url,
+                            "extension" => $address_extentions
+                        ]
                     ]
-                ]
-            ],
-            "physicalType" => [
-                "coding" => [
-                    [
-                        "system"  => $OHLocation?->physicalType_coding_system,
-                        "code"    => $OHLocation?->physicalType_coding_code,
-                        "display" => $OHLocation?->physicalType_coding_display,
+                ],
+                "physicalType" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHLocation?->physicalType_coding_system,
+                            "code"    => $OHLocation?->physicalType_coding_code,
+                            "display" => $OHLocation?->physicalType_coding_display,
+                        ]
                     ]
+                ],
+                "position" => [
+                    "longitude" => (float)$OHLocation?->position_longitude,
+                    "latitude"  => (float)$OHLocation?->position_latitude,
+                    "altitude"  => (float)$OHLocation?->position_altitude,
+                ],
+                "managingOrganization" => [
+                    "reference" => "Organization/" .$OHLocation?->OHOrganization?->id_organization
                 ]
-            ],
-            "position" => [
-                "longitude" => (float)$OHLocation?->position_longitude,
-                "latitude"  => (float)$OHLocation?->position_latitude,
-                "altitude"  => (float)$OHLocation?->position_altitude,
-            ],
-            "managingOrganization" => [
-                "reference" => "Organization/" .$OHLocation?->OHOrganization?->id_organization
-            ]
-        ];
-
-        if (!$OHLocation?->OHOrganization?->id_organization) {
-            unset($request['managingOrganization']);
-        }
-
-        if ($OHLocation?->part_of_reference) {
-            $request['partOf'] = [
-                "reference" => "Location/" .$OHLocation?->part_of_reference
             ];
+
+            if (!$OHLocation?->OHOrganization?->id_organization) {
+                unset($request['managingOrganization']);
+            }
+
+            if ($OHLocation?->part_of_reference) {
+                $request['partOf'] = [
+                    "reference" => "Location/" .$OHLocation?->part_of_reference
+                ];
+            }
+        } else {
+            $request = $requestBody;
         }
 
         if ($OHLocation?->id_location) {
             $request['id'] = $OHLocation?->id_location;
 
-            if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
+            // if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
-            return $this->putLocation($OHLocation, $request);
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHLocation)],
+                    'model_ids'      => [$OHLocation?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutLocation',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putLocation($OHLocation, $request);
+            }
+
         } else {
-            if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
+            // if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
-            return $this->postLocation($OHLocation, $request);
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHLocation)],
+                    'model_ids'      => [$OHLocation?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutLocation',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->postLocation($OHLocation, $request);
+            }
         }
     }
 

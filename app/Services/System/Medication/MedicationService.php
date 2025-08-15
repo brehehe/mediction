@@ -43,7 +43,7 @@ class MedicationService
                     'item_coding_code' => $value['item_code'],
                 ],
                 [
-                    'product_id'                 => $value['product_id'],
+                    'product_id'                 => $value['product_id'] ?? null,
                     'item_coding_display'        => $value['item_display'],
                     'is_active'                  => $value['is_active'],
                     'strength_numerator_value'   => $value['numerator_value'],

@@ -566,6 +566,7 @@ class QueueRegister extends Component
             $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
             $data = [
+                'pending' => true,
                 'id'              => null,
                 'transaction_id'  => $transaction->id,
                 'company_id'      => $transaction->company_id,
@@ -582,6 +583,7 @@ class QueueRegister extends Component
             $encounter = Encounter::where('transaction_id', $transaction->id)->first();
 
             $data = [
+                'pending' => true,
                 'id'              => $encounter->id ?? null,
                 'transaction_id'  => $transaction->id,
                 'company_id'      => $transaction->company_id,

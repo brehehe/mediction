@@ -5,6 +5,7 @@ namespace App\Services\OneHealth\MedicationDispense;
 use Exception;
 use App\Traits\Encryption;
 use App\Models\Company\Company;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
@@ -24,74 +25,112 @@ class MedicationDispenseService
         $this->url = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
-    public function postPutOHMedicationDispense($OHMedicationDispense)
+    public function postPutOHMedicationDispense($OHMedicationDispense, $pending = false, $requestBody = [])
     {
         $OHMedicationDispense->refresh();
 
-        $request = [
-            "resourceType" => "MedicationDispense",
-            "identifier"   => $this->getIdentifier($OHMedicationDispense),
-            "status"       => $OHMedicationDispense?->status,
-            "category" => [
-                "coding" => [
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "MedicationDispense",
+                "identifier"   => $this->getIdentifier($OHMedicationDispense),
+                "status"       => $OHMedicationDispense?->status,
+                "category" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_system,
+                            "code"    => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_code,
+                            "display" => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_display,
+                        ]
+                    ]
+                ],
+                "medicationReference" => [
+                    "reference" => $OHMedicationDispense?->medication_reference . $OHMedicationDispense?->OHMedication?->id_medication,
+                    "display"   => $OHMedicationDispense?->medication_display
+                ],
+                "subject" => [
+                    "reference" => $OHMedicationDispense?->subject_reference . $OHMedicationDispense?->OHPatient?->id_patient,
+                    "display"   => $OHMedicationDispense?->subject_display,
+                ],
+                "context" => [
+                    "reference" => $OHMedicationDispense?->context_reference . $OHMedicationDispense?->OHEncounter?->id_encounter
+                ],
+                'performer' => [
                     [
-                        "system"  => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_system,
-                        "code"    => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_code,
-                        "display" => $OHMedicationDispense?->OHMedicationDispenseCategory?->coding_display,
+                        "actor" => [
+                            "reference" => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference . $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference_id,
+                            "display"   => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_display
+                        ]
                     ]
-                ]
-            ],
-            "medicationReference" => [
-                "reference" => $OHMedicationDispense?->medication_reference . $OHMedicationDispense?->OHMedication?->id_medication,
-                "display"   => $OHMedicationDispense?->medication_display
-            ],
-            "subject" => [
-                "reference" => $OHMedicationDispense?->subject_reference . $OHMedicationDispense?->OHPatient?->id_patient,
-                "display"   => $OHMedicationDispense?->subject_display,
-            ],
-            "context" => [
-                "reference" => $OHMedicationDispense?->context_reference . $OHMedicationDispense?->OHEncounter?->id_encounter
-            ],
-            'performer' => [
-                [
-                    "actor" => [
-                        "reference" => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference . $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_reference_id,
-                        "display"   => $OHMedicationDispense?->OHMedicationDispensePerformer?->actor_display
+                ],
+                "location" => [
+                    "reference" => $OHMedicationDispense?->location_reference . $OHMedicationDispense?->OHLocation?->id_location,
+                    "display"   => $OHMedicationDispense?->location_display
+                ],
+                "authorizingPrescription" => [
+                    [
+                        "reference" => $OHMedicationDispense?->authorizing_reference . $OHMedicationDispense?->OHMedicationReq?->id_medication_request,
                     ]
-                ]
-            ],
-            "location" => [
-                "reference" => $OHMedicationDispense?->location_reference . $OHMedicationDispense?->OHLocation?->id_location,
-                "display"   => $OHMedicationDispense?->location_display
-            ],
-            "authorizingPrescription" => [
-                [
-                    "reference" => $OHMedicationDispense?->authorizing_reference . $OHMedicationDispense?->OHMedicationReq?->id_medication_request,
-                ]
-            ],
-            "quantity" => [
-                "system" => $OHMedicationDispense?->quantity_system,
-                "value"  => $OHMedicationDispense?->quantity_value,
-                "code"   => $OHMedicationDispense?->quantity_code,
-            ],
-            "daysSupply" => [
-                "system" => $OHMedicationDispense?->day_system,
-                "value"  => $OHMedicationDispense?->day_value,
-                "code"   => $OHMedicationDispense?->day_code,
-                "unit"   => $OHMedicationDispense?->day_unit,
-            ],
-            "whenPrepared"      => $OHMedicationDispense?->when_prepare,
-            "whenHandedOver"    => $OHMedicationDispense?->when_hand_over,
-            "dosageInstruction" => $this->getDosageInstruction($OHMedicationDispense)
-        ];
-
-        // dd($request);
+                ],
+                "quantity" => [
+                    "system" => $OHMedicationDispense?->quantity_system,
+                    "value"  => $OHMedicationDispense?->quantity_value,
+                    "code"   => $OHMedicationDispense?->quantity_code,
+                ],
+                "daysSupply" => [
+                    "system" => $OHMedicationDispense?->day_system,
+                    "value"  => $OHMedicationDispense?->day_value,
+                    "code"   => $OHMedicationDispense?->day_code,
+                    "unit"   => $OHMedicationDispense?->day_unit,
+                ],
+                "whenPrepared"      => $OHMedicationDispense?->when_prepare,
+                "whenHandedOver"    => $OHMedicationDispense?->when_hand_over,
+                "dosageInstruction" => $this->getDosageInstruction($OHMedicationDispense)
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
         if ($OHMedicationDispense?->id_medication_dispense) {
             $request['id'] = $OHMedicationDispense?->id_medication_dispense;
-            return $this->putMedicationDispense($request, $OHMedicationDispense);
+
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedicationDispense)],
+                    'model_ids'      => [$OHMedicationDispense?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOHMedicationDispense',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putMedicationDispense($request, $OHMedicationDispense);
+            }
         } else {
-            return $this->postMedicationDispense($request, $OHMedicationDispense);
+
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedicationDispense)],
+                    'model_ids'      => [$OHMedicationDispense?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOHMedicationDispense',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->postMedicationDispense($request, $OHMedicationDispense);
+            }
         }
     }
 

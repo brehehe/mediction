@@ -1959,6 +1959,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Hanya jalankan API service jika transactionCondition ada
             if ($transactionCondition && $encounter) {
                 $data = [
+                    'pending' => true,
                     'id' => null,
                     'company_id' => $companyId,
                     'transaction_id' => $this->transaction_id,
@@ -2025,6 +2026,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Update encounter jika ada
             if ($encounter) {
                 $dataEncounter = [
+                    'pending' => true,
                     'id' => $encounter->id,
                     'transaction_id' => $transaction->id,
                     'company_id' => $transaction->company_id,
@@ -2222,6 +2224,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
 
                 $data = [
+                    'pending' => true,
                     'id' => null,
                     'transaction_detail_id' => $transactionDetail->id,
                     'company_id' => $transaction->company_id,

@@ -35,20 +35,20 @@ class UpdateCreateCondition extends FormRequest
             'encounter_id'             => 'required|uuid',
             'clinical_status'          => 'required|exists:master_condition_clinical_statuses,code',
             'category'                 => 'required|exists:master_condition_categories,code',
-            'code'                     => [
+            'codes'                     => [
                                     'required',
-                                    function ($attribute, $value, $fail) {
-                                        $existsInTable1 = DB::table('icd10s')
-                                            ->where('code', $value)->exists();
-                                        $existsInTable2 = DB::table('master_condition_code_chief_complaints')
-                                            ->where('code', $value)->exists();
-                                        $existsInTable3 = DB::table('master_condition_code_previous_conditions')
-                                            ->where('code', $value)->exists();
+                                    // function ($attribute, $value, $fail) {
+                                    //     $existsInTable1 = DB::table('icd10s')
+                                    //         ->where('code', $value)->exists();
+                                    //     $existsInTable2 = DB::table('master_condition_code_chief_complaints')
+                                    //         ->where('code', $value)->exists();
+                                    //     $existsInTable3 = DB::table('master_condition_code_previous_conditions')
+                                    //         ->where('code', $value)->exists();
 
-                                        if (!$existsInTable1 && !$existsInTable2 && !$existsInTable3) {
-                                            $fail('Data kode diagnosis tidak valid');
-                                        }
-                                    }
+                                    //     if (!$existsInTable1 && !$existsInTable2 && !$existsInTable3) {
+                                    //         $fail('Data kode diagnosis tidak valid');
+                                    //     }
+                                    // }
                                 ],
             'onset_date_time' => 'nullable|date_format:Y-m-d',
             'notes'           => 'nullable'
@@ -78,7 +78,7 @@ class UpdateCreateCondition extends FormRequest
             'clinical_status.exists'        => 'Status klinis dari kondisi pasien hanya bernilai : ' .$statuses,
             'category.required'             => 'Kategori kondisi/keluhan/diagnosis pasien wajib diisi.',
             'category.exists'               => 'Kategori kondisi/keluhan/diagnosis pasien hanya bernilai : ' .$categories,
-            'code.required'                 => 'Data kode diagnosis wajib diisi.',
+            'codes.required'                => 'Data kode diagnosis wajib diisi.',
             'onset_date_time.date_format'   => 'Kapan kondisi dimulai hanya bernilai tanggal dan jam',
         ];
     }

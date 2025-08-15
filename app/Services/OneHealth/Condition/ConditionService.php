@@ -4,6 +4,7 @@ namespace App\Services\OneHealth\Condition;
 
 use Exception;
 use App\Models\Company\Company;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
@@ -23,57 +24,97 @@ class ConditionService
         $this->url = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
-    public function postPutCondition($OHCondition)
+    public function postPutCondition($OHCondition, $pending = false, $requestBody = [])
     {
         $OHCondition->refresh();
 
-        $request = [
-            "resourceType" => "Condition",
-            "clinicalStatus" => [
-                "coding" => [
-                    [
-                        "system"  => $OHCondition->OHConditionClinicalStatus->coding_system,
-                        "code"    => $OHCondition->OHConditionClinicalStatus->coding_code,
-                        "display" => $OHCondition->OHConditionClinicalStatus->coding_display,
-                    ]
-                ]
-            ],
-            "category" => [
-                [
+        $code_codings = [];
+        foreach ($OHCondition->OHConditionCodes ?? [] as $key => $OHConditionCode) {
+            $code_codings[] = [
+                "system"  => $OHConditionCode->coding_system,
+                "code"    => $OHConditionCode->coding_code,
+                "display" => $OHConditionCode->coding_display,
+            ];
+        }
+
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "Condition",
+                "clinicalStatus" => [
                     "coding" => [
                         [
-                            "system"  => $OHCondition->OHConditionCategory->coding_system,
-                            "code"    => $OHCondition->OHConditionCategory->coding_code,
-                            "display" => $OHCondition->OHConditionCategory->coding_display,
+                            "system"  => $OHCondition->OHConditionClinicalStatus->coding_system,
+                            "code"    => $OHCondition->OHConditionClinicalStatus->coding_code,
+                            "display" => $OHCondition->OHConditionClinicalStatus->coding_display,
                         ]
                     ]
-                ]
-            ],
-            "code" => [
-                "coding" => [
+                ],
+                "category" => [
                     [
-                        "system"  => $OHCondition->OHConditionCode->coding_system,
-                        "code"    => $OHCondition->OHConditionCode->coding_code,
-                        "display" => $OHCondition->OHConditionCode->coding_display,
+                        "coding" => [
+                            [
+                                "system"  => $OHCondition->OHConditionCategory->coding_system,
+                                "code"    => $OHCondition->OHConditionCategory->coding_code,
+                                "display" => $OHCondition->OHConditionCategory->coding_display,
+                            ]
+                        ]
                     ]
+                ],
+                "code" => [
+                    'coding' => $code_codings
+                ],
+                "subject" => [
+                    "reference" => $OHCondition?->subject_reference.$OHCondition?->OHPatient?->id_patient,
+                    "display"   => $OHCondition?->subject_display
+                ],
+                "encounter" => [
+                    "reference" => $OHCondition?->encounter_reference.$OHCondition?->OHEncounter?->id_encounter,
                 ]
-            ],
-            "subject" => [
-                "reference" => $OHCondition?->subject_reference.$OHCondition?->OHPatient?->id_patient,
-                "display"   => $OHCondition?->subject_display
-            ],
-            "encounter" => [
-                "reference" => $OHCondition?->encounter_reference.$OHCondition?->OHEncounter?->id_encounter,
-            ]
-        ];
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
         if ($OHCondition?->id_condition) {
             $request['id'] = $OHCondition?->id_condition;
 
-            return $this->putCondition($OHCondition, $request);
-        } else {
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHCondition)],
+                    'model_ids'      => [$OHCondition?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutCondition',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
 
-            return $this->postCondition($OHCondition, $request);
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putCondition($OHCondition, $request);
+            }
+        } else {
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHCondition)],
+                    'model_ids'      => [$OHCondition?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutCondition',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->postCondition($OHCondition, $request);
+            }
         }
     }
 

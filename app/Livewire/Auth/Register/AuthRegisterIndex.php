@@ -175,6 +175,7 @@ class AuthRegisterIndex extends Component
         ]);
 
         $data = [
+            'pending' => true,
             'name' => $this->name,
             'phone' => $this->phone,
             'website' => $this->website,

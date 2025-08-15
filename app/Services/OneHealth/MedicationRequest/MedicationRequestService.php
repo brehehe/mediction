@@ -10,6 +10,7 @@ use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Http;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Models\Encounter\OneHealth\OneHealthEncounterCode;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 
 class MedicationRequestService
 {
@@ -25,7 +26,7 @@ class MedicationRequestService
         $this->url = config('app.one_health.url') . '/fhir-r4/v1';
     }
 
-    public function postPutOHMedicationRequest($OHMedicationReq)
+    public function postPutOHMedicationRequest($OHMedicationReq, $pending = false, $requestBody = [])
     {
         $OHMedicationReq->refresh();
 
@@ -33,96 +34,135 @@ class MedicationRequestService
 
         $one_health_organization_id = $one_health[0];
 
-        $request = [
-            "resourceType" => "MedicationRequest",
-            "identifier"   => $this->getIdentifier($OHMedicationReq),
-            "status"       => $OHMedicationReq?->status,
-            "intent"       => $OHMedicationReq?->intent,
-            "category" => [
-                [
-                    "coding" => [
-                        [
-                            "system"  => $OHMedicationReq?->OHMedicationReqCategory?->coding_system,
-                            "code"    => $OHMedicationReq?->OHMedicationReqCategory?->coding_code,
-                            "display" => $OHMedicationReq?->OHMedicationReqCategory?->coding_display,
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "MedicationRequest",
+                "identifier"   => $this->getIdentifier($OHMedicationReq),
+                "status"       => $OHMedicationReq?->status,
+                "intent"       => $OHMedicationReq?->intent,
+                "category" => [
+                    [
+                        "coding" => [
+                            [
+                                "system"  => $OHMedicationReq?->OHMedicationReqCategory?->coding_system,
+                                "code"    => $OHMedicationReq?->OHMedicationReqCategory?->coding_code,
+                                "display" => $OHMedicationReq?->OHMedicationReqCategory?->coding_display,
+                            ]
                         ]
                     ]
-                ]
-            ],
-            "priority" => $OHMedicationReq?->priority,
-            "medicationReference" => [
-                "reference" => $OHMedicationReq?->medication_reference . $OHMedicationReq?->OHMedication?->id_medication,
-                "display"   => $OHMedicationReq?->medication_display
-            ],
-            "subject" => [
-                "reference" => $OHMedicationReq?->subject_reference . $OHMedicationReq?->OHPatient?->id_patient,
-                "display"   => $OHMedicationReq?->subject_display,
-            ],
-            "encounter" => [
-                "reference" => $OHMedicationReq?->encounter_reference . $OHMedicationReq?->OHEncounter?->id_encounter
-            ],
-            "authoredOn" => $OHMedicationReq?->author_on,
-            "requester" => [
-                "reference" => $OHMedicationReq?->OHMedicationReqRequester?->reference . $OHMedicationReq?->OHMedicationReqRequester?->reference_id,
-                "display"   => $OHMedicationReq?->OHMedicationReqRequester?->display
-            ],
-            "reasonCode" => [
-                [
-                    // "coding" => [
-                    //     [
-                    //         "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
-                    //         "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
-                    //         "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
-                    //     ]
-                    // ]
-                    "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['icd'])
-                ]
-            ],
-            "courseOfTherapyType" => [
-                "coding" => [
+                ],
+                "priority" => $OHMedicationReq?->priority,
+                "medicationReference" => [
+                    "reference" => $OHMedicationReq?->medication_reference . $OHMedicationReq?->OHMedication?->id_medication,
+                    "display"   => $OHMedicationReq?->medication_display
+                ],
+                "subject" => [
+                    "reference" => $OHMedicationReq?->subject_reference . $OHMedicationReq?->OHPatient?->id_patient,
+                    "display"   => $OHMedicationReq?->subject_display,
+                ],
+                "encounter" => [
+                    "reference" => $OHMedicationReq?->encounter_reference . $OHMedicationReq?->OHEncounter?->id_encounter
+                ],
+                "authoredOn" => $OHMedicationReq?->author_on,
+                "requester" => [
+                    "reference" => $OHMedicationReq?->OHMedicationReqRequester?->reference . $OHMedicationReq?->OHMedicationReqRequester?->reference_id,
+                    "display"   => $OHMedicationReq?->OHMedicationReqRequester?->display
+                ],
+                "reasonCode" => [
                     [
-                        "system"  => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_system,
-                        "code"    => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_code,
-                        "display" => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_display,
+                        // "coding" => [
+                        //     [
+                        //         "system"  => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_system,
+                        //         "code"    => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_code,
+                        //         "display" => $OHMedicationReq?->OHMedicationReqReasonCode?->coding_display,
+                        //     ]
+                        // ]
+                        "coding" => $this->getConditionCode($OHMedicationReq?->OHEncounter?->encounter?->encounterConditon, $OHMedicationReq?->OHEncounter, $OHMedicationReq?->OHOrganization?->company, ['icd'])
+                    ]
+                ],
+                "courseOfTherapyType" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_system,
+                            "code"    => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_code,
+                            "display" => $OHMedicationReq?->OHMedicationReqCourseTherapy?->coding_display,
+                        ]
+                    ]
+                ],
+                "dosageInstruction" => $this->getDosageInstruction($OHMedicationReq),
+                "dispenseRequest" => [
+                    "dispenseInterval" => [
+                        "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_value,
+                        "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_unit,
+                        "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_system,
+                        "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_code,
+                    ],
+                    "validityPeriod" => [
+                        "start" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->validity_start,
+                        "end"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->validity_end,
+                    ],
+                    "numberOfRepeatsAllowed" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->number_repeat,
+                    "quantity" => [
+                        "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_value,
+                        "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_unit,
+                        "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_system,
+                        "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_code,
+                    ],
+                    "expectedSupplyDuration" => [
+                        "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_value,
+                        "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_unit,
+                        "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_system,
+                        "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_code,
+                    ],
+                    "performer" => [
+                        "reference" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->performer_reference . $one_health_organization_id
                     ]
                 ]
-            ],
-            "dosageInstruction" => $this->getDosageInstruction($OHMedicationReq),
-            "dispenseRequest" => [
-                "dispenseInterval" => [
-                    "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_value,
-                    "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_unit,
-                    "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_system,
-                    "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->dispense_interval_code,
-                ],
-                "validityPeriod" => [
-                    "start" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->validity_start,
-                    "end"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->validity_end,
-                ],
-                "numberOfRepeatsAllowed" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->number_repeat,
-                "quantity" => [
-                    "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_value,
-                    "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_unit,
-                    "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_system,
-                    "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->quantity_code,
-                ],
-                "expectedSupplyDuration" => [
-                    "value"  => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_value,
-                    "unit"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_unit,
-                    "system" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_system,
-                    "code"   => $OHMedicationReq?->OHMedicationReqDispenseRequest?->expect_code,
-                ],
-                "performer" => [
-                    "reference" => $OHMedicationReq?->OHMedicationReqDispenseRequest?->performer_reference . $one_health_organization_id
-                ]
-            ]
-        ];
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
         if ($OHMedicationReq?->id_medication_request) {
             $request['id'] = $OHMedicationReq?->id_medication_request;
-            return $this->putMedicationRequest($request, $OHMedicationReq);
+
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedicationReq)],
+                    'model_ids'      => [$OHMedicationReq?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOHMedicationRequest',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putMedicationRequest($request, $OHMedicationReq);
+            }
         } else {
-            return $this->postMedicationRequest($request, $OHMedicationReq);
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedicationReq)],
+                    'model_ids'      => [$OHMedicationReq?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutOHMedicationRequest',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->postMedicationRequest($request, $OHMedicationReq);
+            }
         }
     }
 
@@ -271,9 +311,9 @@ class MedicationRequestService
 
         foreach ($oneHealthEncounterCodes as $oneHealthEncounterCode) {
             $details[] = [
-                "system" => $oneHealthEncounterCode->system ?? "http://snomed.info/sct",
-                "code" => $oneHealthEncounterCode->code ?? "274640006",
-                "display" => $oneHealthEncounterCode->display ?? "Fever with chills"
+                "system" => $oneHealthEncounterCode?->system ?? "http://snomed.info/sct",
+                "code" => $oneHealthEncounterCode?->code ?? "274640006",
+                "display" => $oneHealthEncounterCode?->display ?? "Fever with chills"
             ];
         }
 

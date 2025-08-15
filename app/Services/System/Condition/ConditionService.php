@@ -3,6 +3,7 @@
 namespace App\Services\System\Condition;
 
 use App\Models\Condition\Condition;
+use App\Models\Icd\Icd10;
 
 class ConditionService
 {
@@ -27,7 +28,7 @@ class ConditionService
                 'encounter_id'             => $request?->encounter_id,
                 'clinical_status'          => $request?->clinical_status,
                 'category'                 => $request?->category,
-                'code'                     => $request?->code,
+                'codes'                    => $request?->codes ? json_encode($request?->codes) : null,
                 'onset_date_time'          => $request?->onset_date_time,
                 'notes'                    => $request?->notes,
             ]
@@ -71,15 +72,16 @@ class ConditionService
             ]
         );
 
-        $OHCondition->OHConditionCode()->updateOrCreate(
-            [
-                'one_health_condition_id' => $OHCondition?->id
-            ],
-            [
-                'coding_system' => $OHCondition->OHConditionCode?->icd10 ? 'http://hl7.org/fhir/sid/icd-10' : 'http://snomed.info/sct',
-                'coding_code'   => $condition?->code
-            ]
-        );
+        $OHCondition->OHConditionCodes()->delete();
+        foreach (json_decode($condition?->codes) ?? [] as $key => $value) {
+            $coding_system = Icd10::where('code', $value)->first() ? 'http://hl7.org/fhir/sid/icd-10' : 'http://snomed.info/sct';
+            $OHCondition->OHConditionCodes()->updateOrCreate(
+                [
+                    'coding_system' => $coding_system,
+                    'coding_code'   => $value
+                ]
+            );
+        }
 
         $OHCondition?->OHConditionNotes()->delete();
         foreach ($condition?->notes ?? [] as $key => $note) {

@@ -1245,6 +1245,7 @@ class AdminSalePosRecipeIndex extends Component
                     $doctor = Practitioner::where('user_id', $transaction->doctor_id)->first();
 
                     $data = [
+                        'pending' => true,
                         'id' => $encounter->id ?? null,
                         'transaction_id' => $transaction->id,
                         'company_id' => $transaction->company_id,
@@ -1280,6 +1281,7 @@ class AdminSalePosRecipeIndex extends Component
                         $doctor = Practitioner::where('user_id', $transaction->doctor_id)->first();
 
                         $data = [
+                            'pending' => true,
                             'id' => $encounter->id ?? null,
                             'transaction_id' => $transaction->id,
                             'company_id' => $transaction->company_id,

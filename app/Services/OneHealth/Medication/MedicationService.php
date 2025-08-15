@@ -4,6 +4,7 @@ namespace App\Services\OneHealth\Medication;
 
 use App\Models\Company\Company;
 use App\Models\Medication\Medication;
+use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\Encryption;
 use App\Traits\OneHealth\AuthenticateTrait;
@@ -59,7 +60,7 @@ class MedicationService
         return $responseBody;
     }
 
-    public function postPutMedication($OHMedication)
+    public function postPutMedication($OHMedication, $pending = false, $requestBody = [])
     {
         $OHMedication->refresh();
 
@@ -67,66 +68,104 @@ class MedicationService
 
         $one_health_organization_id = $one_health[0];
 
-        $request = [
-            "resourceType" => "Medication",
-            "meta" => [
-                "profile" => [
-                    $OHMedication?->meta_profile
-                ]
-            ],
-            "identifier" => [
-                [
-                    "system" => $OHMedication?->OHMedicationIdentifier?->system . $one_health_organization_id,
-                    "use"    => $OHMedication?->OHMedicationIdentifier?->use,
-                    "value"  => $OHMedication?->OHMedicationIdentifier?->value
-                ]
-            ],
-            "code" => [
-                "coding" => [
-                    [
-                        "system"  => $OHMedication?->OHMedicationCode?->coding_system,
-                        "code"    => $OHMedication?->OHMedicationCode?->coding_code,
-                        "display" => $OHMedication?->OHMedicationCode?->coding_display,
+        if (empty($requestBody)) {
+            $request = [
+                "resourceType" => "Medication",
+                "meta" => [
+                    "profile" => [
+                        $OHMedication?->meta_profile
                     ]
-                ]
-            ],
-            "status" => $OHMedication?->status,
-            "manufacturer" => [
-                "reference" => "Organization/" . $this->decrypted($OHMedication?->manufacturer_reference)
-            ],
-            "form" => [
-                "coding" => [
+                ],
+                "identifier" => [
                     [
-                        "system"  => $OHMedication?->OHMedicationForm?->system,
-                        "code"    => $OHMedication?->OHMedicationForm?->code,
-                        "display" => $OHMedication?->OHMedicationForm?->display,
+                        "system" => $OHMedication?->OHMedicationIdentifier?->system . $one_health_organization_id,
+                        "use"    => $OHMedication?->OHMedicationIdentifier?->use,
+                        "value"  => $OHMedication?->OHMedicationIdentifier?->value
                     ]
-                ]
-            ],
-            "ingredient" => $this->getIngredient($OHMedication),
-            "extension" => [
-                [
-                    "url" => $OHMedication?->OHExtension?->url,
-                    "valueCodeableConcept" => [
-                        "coding" => [
-                            [
-                                "system"  => $OHMedication?->OHExtension?->value_coding_system,
-                                "code"    => $OHMedication?->OHExtension?->value_coding_code,
-                                "display" => $OHMedication?->OHExtension?->value_coding_display,
+                ],
+                "code" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHMedication?->OHMedicationCode?->coding_system,
+                            "code"    => $OHMedication?->OHMedicationCode?->coding_code,
+                            "display" => $OHMedication?->OHMedicationCode?->coding_display,
+                        ]
+                    ]
+                ],
+                "status" => $OHMedication?->status,
+                "manufacturer" => [
+                    "reference" => "Organization/" . $this->decrypted($OHMedication?->manufacturer_reference)
+                ],
+                "form" => [
+                    "coding" => [
+                        [
+                            "system"  => $OHMedication?->OHMedicationForm?->system,
+                            "code"    => $OHMedication?->OHMedicationForm?->code,
+                            "display" => $OHMedication?->OHMedicationForm?->display,
+                        ]
+                    ]
+                ],
+                "ingredient" => $this->getIngredient($OHMedication),
+                "extension" => [
+                    [
+                        "url" => $OHMedication?->OHExtension?->url,
+                        "valueCodeableConcept" => [
+                            "coding" => [
+                                [
+                                    "system"  => $OHMedication?->OHExtension?->value_coding_system,
+                                    "code"    => $OHMedication?->OHExtension?->value_coding_code,
+                                    "display" => $OHMedication?->OHExtension?->value_coding_display,
+                                ]
                             ]
                         ]
                     ]
                 ]
-            ]
-        ];
+            ];
+        } else {
+            $request = $requestBody;
+        }
 
         // dd($request);
         if ($OHMedication?->id_medication) {
             $request['id'] = $OHMedication?->id_medication;
 
-            return $this->putMedication($OHMedication, $request);
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedication)],
+                    'model_ids'      => [$OHMedication?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutMedication',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->putMedication($OHMedication, $request);
+            }
         } else {
-            return $this->postMedication($OHMedication, $request);
+            if ($pending == true) {
+                $request = [
+                    'model_classes'  => [get_class($OHMedication)],
+                    'model_ids'      => [$OHMedication?->id],
+                    'service_class'  => get_class(),
+                    'service_method' => 'postPutMedication',
+                    'request_body'   => $request ? json_encode($request) : [],
+                    'status'         => 'pending',
+                    'execution'      => 0,
+                ];
+
+                // dd($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+
+                return [''];
+            } else {
+                return $this->postMedication($OHMedication, $request);
+            }
         }
     }
 
