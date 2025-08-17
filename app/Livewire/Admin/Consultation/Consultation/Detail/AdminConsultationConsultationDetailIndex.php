@@ -464,7 +464,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->description_primary = $transactionPrimary->description_primary ?? '';
             $this->verification_status = $transactionPrimary->verification_status ?? '';
             $this->clinical_status = $transactionPrimary->clinical_status ?? '';
-            $this->snomed_code = $transactionPrimary->snomed_code ?? '';
+            $this->snomed_code = json_decode($transactionPrimary->snomed_code) ?? [];
             $this->onset_datetime = $transactionPrimary->onset_datetime ?? '';
         }
     }
@@ -484,7 +484,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->description_secondary = $transactionSecondary->description_secondary ?? '';
             $this->supporting_verification_status = $transactionSecondary->supporting_verification_status ?? '';
             $this->supporting_clinical_status = $transactionSecondary->supporting_clinical_status ?? '';
-            $this->supporting_snomed_code = $transactionSecondary->supporting_snomed_code ?? '';
+            $this->supporting_snomed_code = json_decode($transactionSecondary->supporting_snomed_code) ?? [];
             $this->supporting_onset_datetime = $transactionSecondary->supporting_onset_datetime ?? '';
         }
     }
@@ -672,7 +672,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'description_primary' => empty($this->description_primary) ? null : $this->description_primary,
                     'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
                     'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
-                    'snomed_code' => empty($this->snomed_code) ? null : $this->snomed_code,
+                    'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
                     'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
                 ],
             );
@@ -686,7 +686,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'description' => empty($this->description_primary) ? null : $this->description_primary,
                     'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
                     'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
-                    'snomed_code' => empty($this->snomed_code) ? null : $this->snomed_code,
+                    'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
                     'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
                 ],
             );
@@ -1979,7 +1979,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     "notes" => [$transactionCondition->description]
                 ];
 
-                app(apiservice::class)->createConditionPrimary($data);
+                // app(apiservice::class)->createConditionPrimary($data);
                 app(apiservice::class)->createCondition($dataPrimary);
             }
 
