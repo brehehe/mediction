@@ -4,7 +4,6 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <title>Invoice 80mm</title>
         <style>
             * {
@@ -14,20 +13,21 @@
             }
 
             body {
-                font-family: 'Courier New', monospace;
+                font-family: monospace, "Courier New", Consolas;
                 font-size: 11px;
-                line-height: 1.2;
+                line-height: 1.3;
                 color: #000;
                 background: #fff;
                 width: 80mm;
                 margin: 0 auto;
-                padding: 5mm;
-                font-weight: bold;
+                -webkit-print-color-adjust: exact;
             }
 
             .invoice-container {
                 width: 100%;
                 max-width: 70mm;
+                margin: 0 auto;
+                padding: 3mm;
             }
 
             /* Logo Section */
@@ -39,9 +39,10 @@
             }
 
             .logo {
-                width: 40mm;
+                max-width: 60mm;
                 height: auto;
-                margin-bottom: 5px;
+                display: block;
+                margin: 0 auto 5px auto;
             }
 
             .store-name {
@@ -55,7 +56,7 @@
                 line-height: 1.3;
             }
 
-            /* Information Section */
+            /* Info Section */
             .info-section {
                 margin-bottom: 10px;
                 padding-bottom: 10px;
@@ -72,7 +73,7 @@
                 font-weight: bold;
             }
 
-            /* Transaction Details Table */
+            /* Transaction Table */
             .transaction-section {
                 margin-bottom: 10px;
                 padding-bottom: 10px;
@@ -96,16 +97,6 @@
                 font-weight: bold;
                 border-bottom: 1px solid #000;
                 padding: 2px;
-                text-align: left;
-            }
-
-            .transaction-table th:nth-child(2) {
-                text-align: center;
-            }
-
-            .transaction-table th:nth-child(3),
-            .transaction-table th:nth-child(4) {
-                text-align: right;
             }
 
             .transaction-table td {
@@ -117,17 +108,15 @@
                 font-weight: bold;
             }
 
-            .transaction-table .text-center {
+            .text-center {
                 text-align: center;
-                font-weight: bold;
             }
 
-            .transaction-table .text-right {
+            .text-right {
                 text-align: right;
-                font-weight: bold;
             }
 
-            /* Summary Section */
+            /* Summary */
             .summary-section {
                 margin-bottom: 10px;
                 padding-bottom: 10px;
@@ -148,18 +137,6 @@
                 margin-top: 3px;
             }
 
-            /* Address Section */
-            .address-section {
-                margin-bottom: 10px;
-                padding-bottom: 10px;
-                border-bottom: 1px dashed #000;
-            }
-
-            .address-content {
-                font-size: 9px;
-                line-height: 1.3;
-            }
-
             /* Footer */
             .footer {
                 text-align: center;
@@ -167,13 +144,11 @@
                 margin-top: 10px;
             }
 
-            /* Print Styles */
+            /* Print Setup */
             @media print {
                 @page {
                     size: 80mm auto;
-                    /* Lebar tetap, tinggi otomatis */
-                    margin: 2mm;
-                    padding-right: 10mm;
+                    margin: 0;
                 }
 
                 html,
@@ -181,25 +156,6 @@
                     width: 80mm;
                     margin: 0;
                     padding: 0;
-                    box-sizing: border-box;
-                }
-
-                body {
-                    page-break-inside: avoid;
-                    break-inside: avoid;
-                }
-
-                .invoice-container {
-                    max-width: none;
-                    page-break-inside: avoid;
-                    break-inside: avoid;
-                }
-
-                .transaction-table,
-                .section,
-                .footer {
-                    page-break-inside: avoid;
-                    break-inside: avoid;
                 }
 
                 .print {
@@ -211,44 +167,35 @@
 
     <body>
         <div class="invoice-container">
+
             <!-- Logo Section -->
             <div class="logo-section">
-                <!-- Ganti dengan logo Anda -->
-                <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                    style="width: 60mm; height: 20mm;margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                <img class="logo"
+                    src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}">
                 <div class="store-name">Starkids</div>
                 <div class="store-info">
-                    Jl. Contoh Alamat No. 123<br>
-                    Kota, Provinsi 12345<br>
-                    Telp: (021) 1234-5678
+                    Jl. {{ Auth::user()->company->companyDetail->address }}<br>
+                    Kota, {{ Auth::user()->company->companyDetail->city }} Provinsi
+                    {{ Auth::user()->company->companyDetail->province }}<br>
+                    Telp: {{ Auth::user()->company->phone }}
                 </div>
             </div>
+
 
             @yield('content')
 
             <!-- Footer -->
             <div class="footer">
-                <div style="margin-bottom: 5px;">
-                    =============================
-                </div>
-                <div>Terima kasih atas kunjungan Anda!</div>
-                <div>Obat yang sudah dibeli tidak dapat dikembalikan</div>
-                <div style="margin-top: 3px; font-size: 8px;">
-                    Konsultasikan penggunaan obat dengan Apoteker
-                </div>
-                <div style="margin-top: 3px; font-size: 8px;">
-                    Simpan obat di tempat sejuk dan kering
-                </div>
-                <div style="margin-top: 5px;">
-                    {{ config('app.url') }}
-                </div>
-                <div style="margin-top: 5px; font-size: 8px;">
-                    Dicetak: {{ now()->format('d/m/Y H:i:s') }}
-                </div>
-
+                =============================<br>
+                Terima kasih atas kunjungan Anda!<br>
+                Obat yang sudah dibeli tidak dapat dikembalikan<br>
+                <div style="margin-top: 3px; font-size: 8px;">Konsultasikan penggunaan obat dengan Apoteker</div>
+                <div style="margin-top: 3px; font-size: 8px;">Simpan obat di tempat sejuk dan kering</div>
+                <div style="margin-top: 5px;">{{ config('app.url') }}</div>
+                <div style="margin-top: 5px; font-size: 8px;">Dicetak: {{ now()->format('d/m/Y H:i:s') }}</div>
                 <div class="print">
-                    <button onclick="window.print()" class=" p-5 bg-blue-500 text-lg text-white"
-                        style="margin-top: 10px;">Print</button>
+                    <button onclick="window.print()"
+                        style="margin-top:10px;padding:5px 10px;background:#000;color:#fff;border:none;">Print</button>
                 </div>
             </div>
         </div>
