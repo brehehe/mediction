@@ -519,6 +519,24 @@ class AdminConsultationPatientIndex extends Component
             $this->validate();
             Log::info('Validation passed successfully');
 
+            if (strlen($this->phone) > 15) {
+                return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+            }
+
+            if ($this->identity_card_mother && $this->birth_date) {
+                $birthDate = Carbon::parse($this->birth_date);
+
+                // hitung selisih hari dari sekarang
+                $diffInDays = $birthDate->diffInDays(now());
+
+                if ($diffInDays > 60) {
+                    return AlertHelper::error(
+                        'Gagal',
+                        'Tidak bisa menambahkan dengan NIK ibu karena tanggal lahir lebih dari 60 hari.'
+                    );
+                }
+            }
+
             // Get required models
             Log::info('Getting required models...');
             $location = Location::findOrFail($this->location_id);
@@ -1209,7 +1227,7 @@ class AdminConsultationPatientIndex extends Component
                 'type_customer' => $this->data_id ? 'member' : 'new',
                 'type_doctor' => $this->data_id ? 'old' : 'new',
                 'type' => 'konsultasi',
-                'status' => 'waiting_consultation',
+                'status' => 'draft_consultation',
                 'consultation' => 'yes',
                 'created_at' => now(),
                 'updated_at' => now()
@@ -1224,28 +1242,22 @@ class AdminConsultationPatientIndex extends Component
                 $this->createTransactionDetailsFromDeposit($transaction->id, $this->selectedDepositId);
             } else {
                 // Create consultation fee if no deposit is used
-                $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                $product = Product::where('name', 'Biaya Konsultasi')
                     ->where('company_id', $companyId)
                     ->first();
 
-                if ($userPrice) {
-                    $product = Product::where('name', 'Biaya Konsultasi')
-                        ->where('company_id', $companyId)
-                        ->first();
-
-                    TransactionDetail::create([
-                        'transaction_id' => $transaction->id,
-                        'user_id' => $this->doctor_id,
-                        'product_id' => $product->id ?? null,
-                        'quantity' => 1,
-                        'name' => 'Biaya Konsultasi',
-                        'price' => $userPrice->price_doctor,
-                        'price_hpp' => 0,
-                        'sub_total_price' => $userPrice->price_doctor,
-                        'sub_total_price_hpp' => 0,
-                        'type_transaction' => 'other',
-                    ]);
-                }
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'user_id' => $this->doctor_id,
+                    'product_id' => $product->id ?? null,
+                    'quantity' => 1,
+                    'name' => 'Biaya Konsultasi',
+                    'price' => $userPrice->price_doctor,
+                    'price_hpp' => 0,
+                    'sub_total_price' => $userPrice->price_doctor,
+                    'sub_total_price_hpp' => 0,
+                    'type_transaction' => 'other',
+                ]);
             }
 
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();
@@ -1260,7 +1272,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
-                'status' => 'Planned',
+                'status' => 'planned',
                 'class_code' => 'AMB'
             ];
 
@@ -1277,7 +1289,7 @@ class AdminConsultationPatientIndex extends Component
                 'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
-                'status' => 'Arrived',
+                'status' => 'arrived',
                 'class_code' => 'AMB'
             ];
 

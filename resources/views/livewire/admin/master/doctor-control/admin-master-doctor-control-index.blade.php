@@ -61,8 +61,8 @@
                             <td>{{ $controlDoctor->user->name ?? 'Dokter Umum' }}</td>
                             <td>{{ $controlDoctor->location->name ?? '-' }}</td>
                             <td>{{ Str::title($controlDoctor->days) }}</td>
-                            <td>{{ $controlDoctor->start_time }}</td>
-                            <td>{{ $controlDoctor->end_time }}</td>
+                            <td>{{ Carbon\Carbon::parse($controlDoctor->start_time)->format('H:i') }}</td>
+                            <td>{{ Carbon\Carbon::parse($controlDoctor->end_time)->format('H:i') }}</td>
                             <td>{{ $controlDoctor->max_patients }}</td>
                             <td class="center">
                                 <div class="flex items-center">

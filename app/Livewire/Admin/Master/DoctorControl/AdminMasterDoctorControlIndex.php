@@ -11,6 +11,7 @@ use App\Traits\Company\CompanyTrait;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Carbon\Carbon;
 
 class AdminMasterDoctorControlIndex extends Component
 {
@@ -93,12 +94,13 @@ class AdminMasterDoctorControlIndex extends Component
 
     public function edit($id)
     {
+
         $controlDoctor = ControlDoctor::findOrFail($id);
         $this->data_id = $controlDoctor->id;
         $this->user_id = $controlDoctor->user_id;
         $this->days = json_decode($controlDoctor->days, true);
-        $this->start_time = $controlDoctor->start_time;
-        $this->end_time = $controlDoctor->end_time;
+        $this->start_time = Carbon::parse($controlDoctor->start_time)->format('H:i');
+        $this->end_time = Carbon::parse($controlDoctor->end_time)->format('H:i');
         $this->max_patients = $controlDoctor->max_patients;
         $this->location_id = $controlDoctor->location_id;
         $this->is_unlimited = $controlDoctor->is_unlimited;

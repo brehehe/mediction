@@ -24,7 +24,7 @@ class PrescriptionController extends Controller
                 'patient',
                 'patient.userDetail',
                 'doctor',
-                'poly',
+                'location',
                 'transactionDetails' => function ($query) {
                     $query->where('type_transaction', 'medicine');
                 }
@@ -54,7 +54,7 @@ class PrescriptionController extends Controller
                 'patient',
                 'patient.userDetail',
                 'doctor',
-                'poly',
+                'location',
                 'transactionDetails' => function ($query) {
                     $query->where('type_transaction', 'medicine');
                 }
@@ -85,7 +85,7 @@ class PrescriptionController extends Controller
                 'patient',
                 'patient.userDetail',
                 'doctor',
-                'poly',
+                'location',
                 'transactionDetails' => function ($query) {
                     $query->where('type_transaction', 'medicine');
                 }
@@ -115,7 +115,7 @@ class PrescriptionController extends Controller
                 'patient',
                 'patient.userDetail',
                 'doctor',
-                'poly',
+                'location',
                 'transactionDetails' => function ($query) {
                     $query->where('type_transaction', 'medicine');
                 }
@@ -229,7 +229,7 @@ class PrescriptionController extends Controller
                 'sip' => $doctor->userDetail->sip ?? '503/SIP/2023/DINKES-JKT',
                 'str' => $doctor->userDetail->str ?? '11234567890123'
             ],
-            'poly' => [
+            'location' => [
                 'name' => $poly->name,
                 'address' => $clinicInfo['address'],
                 'phone' => $clinicInfo['phone']
@@ -279,7 +279,7 @@ class PrescriptionController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Transaction::with(['patient', 'doctor', 'poly'])
+        $query = Transaction::with(['patient', 'doctor', 'location'])
             ->where('consultation', 'yes')
             ->where('status', '!=', 'draft_consultation');
 

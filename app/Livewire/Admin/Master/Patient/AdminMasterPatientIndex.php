@@ -332,6 +332,24 @@ class AdminMasterPatientIndex extends Component
             $this->validate();
             \Log::info('Validation passed successfully');
 
+            if (strlen($this->phone) > 15) {
+                return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+            }
+
+            if ($this->identity_card_mother && $this->birth_date) {
+                $birthDate = Carbon::parse($this->birth_date);
+
+                // hitung selisih hari dari sekarang
+                $diffInDays = $birthDate->diffInDays(now());
+
+                if ($diffInDays > 60) {
+                    return AlertHelper::error(
+                        'Gagal',
+                        'Tidak bisa menambahkan dengan NIK ibu karena tanggal lahir lebih dari 60 hari.'
+                    );
+                }
+            }
+
             // Handle user creation/update
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 

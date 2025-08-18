@@ -112,7 +112,7 @@ class AdminMasterServiceIndex extends Component
 
     public function delete($id)
     {
-        $product = Product::find($id);
+        $product = Product::find($id[0]);
         if ($product) {
             $product->delete();
             return AlertHelper::success('Berhasil', 'Jasa berhasil dihapus.');

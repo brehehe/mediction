@@ -222,7 +222,7 @@
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
                         <div wire:key="snomed-{{ rand() }}">
-                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                            <select multiple {{ $transaction->status == 'consultation' ? null : 'disabled' }}
                                 class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
