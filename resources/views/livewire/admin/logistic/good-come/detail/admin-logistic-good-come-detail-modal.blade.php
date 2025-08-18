@@ -4,8 +4,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
@@ -43,9 +42,9 @@
                 </div>
             </div>
             <hr class="my-3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <!-- Jumlah Diterima -->
-                <div class="border-end">
+                {{-- <div class="border-end">
                     <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700">HNA</label>
@@ -114,7 +113,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> --}}
                 <div class="border-end">
                     <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                         <div>
@@ -167,39 +166,40 @@
                         </div>
                         <div>
                             @foreach ($batch_numbers as $key_batch_number => $batch_number)
-                            <div class="grid grid-cols-3 md:grid-cols-3 gap-4 mb-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Expired Date</label>
-                                    <input type="date"
-                                        wire:model.live="batch_numbers.{{ $key_batch_number }}.expired_date"
-                                        class="mt-1 form-control" />
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Jumlah</label>
-                                    <div class="mt-1 flex rounded-md shadow-sm">
-                                        <input type="text" wire:model.live="batch_numbers.{{ $key_batch_number }}.stok"
-                                            placeholder="Masukan Jumlah"
-                                            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
-                                            class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                                        <span
-                                            class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
-                                            {{ $purchase_order_item?->productUnit?->unit?->name }}
-                                        </span>
+                                <div class="grid grid-cols-3 md:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Expired Date</label>
+                                        <input type="date"
+                                            wire:model.live="batch_numbers.{{ $key_batch_number }}.expired_date"
+                                            class="mt-1 form-control" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Jumlah</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <input type="text"
+                                                wire:model.live="batch_numbers.{{ $key_batch_number }}.stok"
+                                                placeholder="Masukan Jumlah"
+                                                oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                                                class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                            <span
+                                                class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 shadow-sm text-gray-500 text-sm">
+                                                {{ $purchase_order_item?->productUnit?->unit?->name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Batch Number</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <input type="text"
+                                                wire:model.live="batch_numbers.{{ $key_batch_number }}.batch_number"
+                                                placeholder="Masukan Batch Number"
+                                                class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                                            <button wire:click="deleteBatchNumber('{{ $key_batch_number }}')"
+                                                class="inline-flex items-center rounded-r-md border border-l-0 px-3 bg-red-500 hover:bg-red-500 text-white"><i
+                                                    class="fa-regular fa-trash"></i></button>
+                                        </div>
                                     </div>
                                 </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700">Batch Number</label>
-                                    <div class="mt-1 flex rounded-md shadow-sm">
-                                        <input type="text"
-                                            wire:model.live="batch_numbers.{{ $key_batch_number }}.batch_number"
-                                            placeholder="Masukan Batch Number"
-                                            class="block w-full rounded-l-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
-                                        <button wire:click="deleteBatchNumber('{{ $key_batch_number }}')"
-                                            class="inline-flex items-center rounded-r-md border border-l-0 px-3 bg-red-500 hover:bg-red-500 text-white"><i
-                                                class="fa-regular fa-trash"></i></button>
-                                    </div>
-                                </div>
-                            </div>
                             @endforeach
                         </div>
                     </div>

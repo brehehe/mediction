@@ -1246,15 +1246,18 @@ class AdminConsultationPatientIndex extends Component
                     ->where('company_id', $companyId)
                     ->first();
 
+                $userPrice = UserPrice::where('user_id', $this->doctor_id)
+                    ->first();
+
                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,
                     'user_id' => $this->doctor_id,
-                    'product_id' => $product->id ?? null,
+                    'product_id' => $product?->id ?? null,
                     'quantity' => 1,
                     'name' => 'Biaya Konsultasi',
-                    'price' => $userPrice->price_doctor,
+                    'price' => $userPrice?->price_doctor ?? 0,
                     'price_hpp' => 0,
-                    'sub_total_price' => $userPrice->price_doctor,
+                    'sub_total_price' => $userPrice?->price_doctor ?? 0,
                     'sub_total_price_hpp' => 0,
                     'type_transaction' => 'other',
                 ]);

@@ -73,8 +73,8 @@
                             id="patient_company_role_id">
                             <option value="">-- Pilih Pasien --</option>
                             @foreach ($patients as $patient)
-                                <option value="{{ $patient->id }}">{{ $patient->user->name }} -
-                                    {{ $patient->user->userDetail->address }} - {{ $patient->medical_record_number }}
+                                <option value="{{ $patient->id }}">{{ $patient->user->name }}
+                                    - {{ $patient->medical_record_number }}
                                 </option>
                             @endforeach
                         </select>

@@ -150,18 +150,6 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
-                                        @if (in_array($status, ['pharmacy', 'call_pharmacy']))
-                                            <button class="text-blue-500 hover:text-blue-700"
-                                                wire:click="addDetail('{{ $recipe['id'] }}')">
-                                                <i class="fas fa-plus"></i>
-                                            </button>
-                                        @endif
-                                    @endif
-                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
-                                        <button type="button" class="btn btn-warning px-3 py-1 ml-auto"
-                                            wire:click="openModalRecipe('{{ $recipe['id'] }}')">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
                                     @endif
                                 </div>
                                 {{-- <div class="flex items-center gap-2">
