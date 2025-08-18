@@ -232,7 +232,7 @@
                                         @this.set('snomed_code', e ? e : null);
                                     }
                                 });" wire:model.lazy="snomed_code"
-                                id="snomed_code">
+                                id="snomed_code" multiple>
                                 <option value="">-- Pilih Snomed CD --</option>
                                 @foreach ($master_consultation_snomed_cts as $master_consultation_snomed_ct)
                                     <option value="{{ $master_consultation_snomed_ct['code'] }}">
