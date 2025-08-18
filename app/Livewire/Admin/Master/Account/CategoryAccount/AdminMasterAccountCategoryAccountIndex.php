@@ -101,7 +101,7 @@ class AdminMasterAccountCategoryAccountIndex extends Component
 
     public function delete($id)
     {
-        $categoryAccount = CategoryAccount::findOrFail($id);
+        $categoryAccount = CategoryAccount::findOrFail($id[0]);
         $categoryAccount->delete();
 
         return AlertHelper::success('Berhasil', 'Kategori Akun Biaya berhasil dihapus.');

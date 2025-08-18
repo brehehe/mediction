@@ -428,6 +428,10 @@ class AdminMasterUserIndex extends Component
             'type' => $this->role_name == 'Dokter' ? 'required|in:in,out' : 'nullable',
         ]);
 
+        if (strlen($this->phone) > 15) {
+            return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+        }
+
         $createdUser = null; // Track user yang baru dibuat untuk cleanup jika diperlukan
 
         try {

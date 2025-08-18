@@ -113,7 +113,7 @@ class Transaction extends Model
                     })->orWhereHas('doctor', function ($query) use ($search) {
                         $query->where('name', 'ilike', "%{$search}%");
                     })
-                    ->orWhereHas('poly', function ($query) use ($search) {
+                    ->orWhereHas('location', function ($query) use ($search) {
                         $query->where('name', 'ilike', "%{$search}%");
                     });
             });

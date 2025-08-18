@@ -222,7 +222,7 @@
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
                         <div wire:key="snomed-{{ rand() }}">
-                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                            <select multiple {{ $transaction->status == 'consultation' ? null : 'disabled' }}
                                 class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -232,7 +232,7 @@
                                         @this.set('snomed_code', e ? e : null);
                                     }
                                 });" wire:model.lazy="snomed_code"
-                                id="snomed_code" multiple>
+                                id="snomed_code">
                                 <option value="">-- Pilih Snomed CD --</option>
                                 @foreach ($master_consultation_snomed_cts as $master_consultation_snomed_ct)
                                     <option value="{{ $master_consultation_snomed_ct['code'] }}">

@@ -89,10 +89,11 @@ class EncounterService
             if ($OHEncounter?->status != 'finished') {
                 unset($request['diagnosis']);
             }
-
         } else {
             $request = $requestBody;
         }
+
+        Log::error('EncounterService->buildRequestBody', $request);
 
         if ($OHEncounter?->id_encounter) {
             $request['id'] = $OHEncounter?->id_encounter;
@@ -107,6 +108,8 @@ class EncounterService
                     'status'         => 'pending',
                     'execution'      => 0,
                 ];
+
+                Log::error('EncounterService->postPutEncounter', $request);
 
                 // dd($request);
                 app(ApiOutboxTaskService::class)->createApiOutbox($request);
@@ -260,14 +263,14 @@ class EncounterService
         return $participants;
     }
 
-    private function getDiagnosis ($OHEncounter)
+    private function getDiagnosis($OHEncounter)
     {
         $diagnosis = [];
 
         foreach ($OHEncounter?->OHConditions ?? [] as $key => $OHCondition) {
             $diagnosis[] = [
                 "condition" => [
-                    "reference" => "Condition/". $OHCondition?->id_condition
+                    "reference" => "Condition/" . $OHCondition?->id_condition
                 ],
                 "rank" => $key + 1
             ];

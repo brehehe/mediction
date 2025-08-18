@@ -69,6 +69,7 @@ class AdminMasterPolyIndex extends Component
     public function edit($id)
     {
         $poly = Location::findOrFail($id);
+        $this->company_id = $poly->company_id;
         $this->data_id = $poly->id;
         $this->name = $poly->name;
         $this->description = $poly->description;

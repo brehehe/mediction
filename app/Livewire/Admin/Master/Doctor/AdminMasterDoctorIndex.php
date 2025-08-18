@@ -450,6 +450,9 @@ class AdminMasterDoctorIndex extends Component
             // 'company_id' => 'required|exists:companies,id'
         ]);
 
+        if (strlen($this->phone) > 15) {
+            return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+        }
         if (!$this->practitioner_id) {
             $this->getPratitionerId();
 
@@ -911,6 +914,7 @@ class AdminMasterDoctorIndex extends Component
             if ($this->role_name == 'Dokter') {
                 $this->sip_number = $user->userDetail->sip_number;
                 $this->specialization = $user->userDetail->specialization;
+                $this->license_number = $user->userDetail->license_number;
                 $this->doctor_type = $user->userDetail->doctor_type ?? 'general';
                 $this->incentive_doctor = number_format($user->userDetail->incentive_doctor ?? 0, 0, ',', '.');
                 $this->type = $user->userDetail->type ?? 'in';
