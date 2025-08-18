@@ -122,7 +122,7 @@ class OneHealthLocationService
             // if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHLocation)],
                     'model_ids'      => [$OHLocation?->id],
                     'service_class'  => get_class(),
@@ -132,7 +132,7 @@ class OneHealthLocationService
                     'execution'      => 0,
                 ];
 
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -143,7 +143,7 @@ class OneHealthLocationService
             // if (config('app.name') != 'production') Log::info('Request OneHealtLocationService->postPutLocation', $request);
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHLocation)],
                     'model_ids'      => [$OHLocation?->id],
                     'service_class'  => get_class(),
@@ -153,7 +153,7 @@ class OneHealthLocationService
                     'execution'      => 0,
                 ];
 
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {

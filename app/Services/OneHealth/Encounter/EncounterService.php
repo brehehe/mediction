@@ -98,7 +98,7 @@ class EncounterService
             $request['id'] = $OHEncounter?->id_encounter;
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHEncounter)],
                     'model_ids'      => [$OHEncounter?->id],
                     'service_class'  => get_class(),
@@ -109,7 +109,7 @@ class EncounterService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -118,7 +118,7 @@ class EncounterService
         } else {
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHEncounter)],
                     'model_ids'      => [$OHEncounter?->id],
                     'service_class'  => get_class(),
@@ -129,7 +129,7 @@ class EncounterService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {

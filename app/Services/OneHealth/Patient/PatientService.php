@@ -113,7 +113,7 @@ class PatientService
         }
 
         if ($pending == true) {
-            $request = [
+            $request_outbox = [
                 'model_classes'  => [get_class($OHPatient), get_class($OHOrganization)],
                 'model_ids'      => [$OHPatient?->id, $OHOrganization?->id],
                 'service_class'  => get_class(),
@@ -123,7 +123,7 @@ class PatientService
                 'execution'      => 0,
             ];
 
-            app(ApiOutboxTaskService::class)->createApiOutbox($request);
+            app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
             return [''];
         }
@@ -300,7 +300,7 @@ class PatientService
         }
 
         if ($pending == true) {
-            $request = [
+            $request_outbox = [
                 'model_classes'  => [get_class($OHPatient), get_class($OHOrganization)],
                 'model_ids'      => [$OHPatient?->id, $OHOrganization?->id],
                 'service_class'  => get_class(),
@@ -310,11 +310,11 @@ class PatientService
                 'execution'      => 0,
             ];
 
-            app(ApiOutboxTaskService::class)->createApiOutbox($request);
+            app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
             return [''];
         }
-        
+
         // going to API
         $company  = Company::find($OHOrganization?->company?->id);
         $response = Http::withToken($company?->one_health_access_token ?? '')

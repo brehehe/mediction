@@ -81,7 +81,7 @@ class ObservationService
             $request['id'] = $OHObservation?->id_observation;
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHObservation)],
                     'model_ids'      => [$OHObservation?->id],
                     'service_class'  => get_class(),
@@ -92,7 +92,7 @@ class ObservationService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -101,7 +101,7 @@ class ObservationService
         } else {
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHObservation)],
                     'model_ids'      => [$OHObservation?->id],
                     'service_class'  => get_class(),
@@ -112,7 +112,7 @@ class ObservationService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {

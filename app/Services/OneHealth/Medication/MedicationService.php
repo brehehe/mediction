@@ -130,7 +130,7 @@ class MedicationService
             $request['id'] = $OHMedication?->id_medication;
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHMedication)],
                     'model_ids'      => [$OHMedication?->id],
                     'service_class'  => get_class(),
@@ -141,7 +141,7 @@ class MedicationService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -149,7 +149,7 @@ class MedicationService
             }
         } else {
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHMedication)],
                     'model_ids'      => [$OHMedication?->id],
                     'service_class'  => get_class(),
@@ -160,7 +160,7 @@ class MedicationService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
