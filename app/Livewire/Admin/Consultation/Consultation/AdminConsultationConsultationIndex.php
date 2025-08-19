@@ -268,33 +268,33 @@ class AdminConsultationConsultationIndex extends Component
                 ]
             );
 
-            if ($transactionPhysicalExam->heart_rate) {
-                app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->heart_rate) {
+            //     app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->breathing) {
-                app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->breathing) {
+            //     app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_sistole) {
-                app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_sistole) {
+            //     app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_diastole) {
-                app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_diastole) {
+            //     app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->body_temperature) {
-                app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->body_temperature) {
+            //     app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->height) {
-                app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->height) {
+            //     app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->weight) {
-                app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->weight) {
+            //     app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
+            // }
 
             DB::commit();
             $this->closeModalPhysicalExam();
