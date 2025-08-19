@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('promotion_simplified', function (Blueprint $table) {
             // Schedule configuration fields
             $table->string('schedule_type')->default('always')->after('applicable_days');
-            $table->json('specific_days')->nullable()->after('schedule_type');
+            $table->jsonb   ('specific_days')->nullable()->after('schedule_type');
             $table->time('specific_start_time')->nullable()->after('specific_days');
             $table->time('specific_end_time')->nullable()->after('specific_start_time');
             $table->boolean('apply_time_to_days')->default(false)->after('specific_end_time');
