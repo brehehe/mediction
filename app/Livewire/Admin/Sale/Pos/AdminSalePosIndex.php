@@ -58,7 +58,10 @@ class AdminSalePosIndex extends Component
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id', 'name', 'type', 'specialization')->get()->toArray();
         Session::forget('transaction_id');
         // $this->date = Carbon::now()->format('Y-m-d'); // Comment out default date filter

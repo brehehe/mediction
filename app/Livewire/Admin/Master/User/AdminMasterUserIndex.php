@@ -109,7 +109,10 @@ class AdminMasterUserIndex extends Component
                 ];
             });
 
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
 
         $company = Auth::user()->company;
 

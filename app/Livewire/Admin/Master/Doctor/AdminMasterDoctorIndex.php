@@ -110,7 +110,7 @@ class AdminMasterDoctorIndex extends Component
 
     public function mount()
     {
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->select('code', 'display')->get()->toArray();
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
                 'code' => $item->code,
@@ -315,7 +315,7 @@ class AdminMasterDoctorIndex extends Component
 
         // Gender field with comprehensive checking
         $this->administrative_gender = (isset($data['gender']) && !empty($data['gender']))
-            ? optional(MasterPatientAdministrativeGender::where('code', $data['gender'])->first())->code
+            ? optional(MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->where('code', $data['gender'])->first())->code
             : null;
 
         // More address fields with safe access

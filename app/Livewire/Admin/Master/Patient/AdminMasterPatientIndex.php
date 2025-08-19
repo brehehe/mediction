@@ -99,7 +99,10 @@ class AdminMasterPatientIndex extends Component
             ];
         });
 
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
 
         $this->user_types = UserType::select('id', 'name')->get()->pluck('name', 'id')->toArray();
 
