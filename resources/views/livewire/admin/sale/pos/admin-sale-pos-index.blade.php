@@ -69,9 +69,9 @@
                         <option value="">-- Pilih Pasien --</option>
                         @foreach ($patients as $patient)
                             <option value="{{ $patient->id }}">
-                                {{ $patient->user->name ?? 'Unknown' }} -
-                                {{ $patient->user->userDetail->address ?? 'No Address' }} -
-                                {{ $patient->medical_record_number }}
+                                {{ $patient?->user?->name ?? 'Unknown' }} -
+                                {{ $patient?->user?->userDetail?->address ?? 'No Address' }} -
+                                {{ $patient?->medical_record_number }}
                             </option>
                         @endforeach
                     </select>

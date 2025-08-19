@@ -4,10 +4,10 @@ namespace App\Models\Deposit;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\HowToUse\HowToUse;
 use App\Models\Product\Product;
 use App\Models\Recipe\Recipe;
-use App\Models\Master\MedicineType;
-use App\Models\Master\HowToUse;
+use App\Models\MedicineType\MedicineType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -51,12 +51,6 @@ class DepositRecipe extends Model
         'sub_total_price_hpp' => 'decimal:2',
         'order' => 'integer'
     ];
-
-    // Relations
-    public function recipe()
-    {
-        return $this->belongsTo(Recipe::class);
-    }
 
     public function medicineType()
     {
