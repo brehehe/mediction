@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Master\Product\Detail;
 
 use App\Helpers\AlertHelper;
+use App\Models\Branch\Branch;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationForm;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestOrderableDrugForm;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestValueQuantity;
@@ -10,6 +11,7 @@ use App\Models\Medication\Medication;
 use App\Models\Product\Product;
 use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
+use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductRack;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
@@ -61,6 +63,7 @@ class AdminMasterProductDetailData extends Component
     public $master_medication_forms = [];
     public $master_medication_request_value_quantities = [];
     public $master_medication_request_orderable_drug_forms = [];
+    public $hpp_average = 0, $selling_price = 0;
 
     public function mount()
     {
@@ -92,6 +95,11 @@ class AdminMasterProductDetailData extends Component
             $this->is_non_stock = $product->is_non_stock;
             $this->numerator_code = $product->numerator_code;
             $this->updatedProductTypeId();
+
+            $productPrice = ProductPrice::where('product_id', $this->data_id)->first();
+
+            $this->hpp_average = $productPrice?->hpp_average ?? 0;
+            $this->selling_price = $productPrice?->price ?? 0;
         }
 
         $this->productCategorys = $this->getProductCategorys();
@@ -152,7 +160,7 @@ class AdminMasterProductDetailData extends Component
     public function save()
     {
         $this->denominator_code = $this->unit_id ? Unit::find($this->unit_id)->code : null;
-        $this->numerator_value = $this->medicine_dosage;
+        $this->numerator_value = $this->medicine_dosage ?? 0;
         $this->dosage_unit = $this->numerator_code ? MasterMedicationRequestValueQuantity::where('code', $this->numerator_code)->first()?->code : null;
 
         $productType = ProductType::find($this->product_type_id);
@@ -232,6 +240,19 @@ class AdminMasterProductDetailData extends Component
                 ]
             );
 
+            if ($this->is_non_stock) {
+                $branch = Branch::where('company_id', auth()->user()->company_id)->first();
+                ProductPrice::updateOrCreate(
+                    ['product_id' => $product->id],
+                    [
+                        'hpp_average' => $this->hpp_average,
+                        'price' => $this->selling_price,
+                        'branch_id' => $branch?->id,
+                        'company_id' => auth()->user()->company_id,
+                    ]
+                );
+            }
+
             // $datas = [
             //      "pending" => true,
             //     "id" => $medication?->id ?? null,
@@ -278,6 +299,17 @@ class AdminMasterProductDetailData extends Component
             return redirect()->back();
         }
     }
+
+    public function updated($type)
+    {
+        if ($type == 'is_non_stock') {
+            $productPrice = ProductPrice::where('product_id', $this->data_id)->first();
+
+            $this->hpp_average = $productPrice?->hpp_average ?? 0;
+            $this->selling_price = $productPrice?->price ?? 0;
+        }
+    }
+
     public function render()
     {
         return view('livewire.admin.master.product.detail.admin-master-product-detail-data')
