@@ -10,6 +10,7 @@
                 margin: 0;
                 padding: 0;
                 box-sizing: border-box;
+                font-weight: bold;
             }
 
             body {
@@ -27,7 +28,7 @@
                 width: 100%;
                 max-width: 70mm;
                 margin: 0 auto;
-                padding: 3mm;
+                padding: 1mm;
             }
 
             /* Logo Section */
@@ -52,7 +53,7 @@
             }
 
             .store-info {
-                font-size: 9px;
+                font-size: 11px;
                 line-height: 1.3;
             }
 
@@ -84,13 +85,13 @@
                 font-weight: bold;
                 text-align: center;
                 margin-bottom: 5px;
-                font-size: 12px;
+                font-size: 11px;
             }
 
             .transaction-table {
                 width: 100%;
                 border-collapse: collapse;
-                font-size: 9px;
+                font-size: 11px;
             }
 
             .transaction-table th {
@@ -108,12 +109,19 @@
                 font-weight: bold;
             }
 
+            .text-left {
+                text-align: left;
+                font-weight: bold;
+            }
+
             .text-center {
                 text-align: center;
+                font-weight: bold;
             }
 
             .text-right {
                 text-align: right;
+                font-weight: bold;
             }
 
             /* Summary */
@@ -131,7 +139,7 @@
 
             .summary-total {
                 font-weight: bold;
-                font-size: 12px;
+                font-size: 11px;
                 border-top: 1px solid #000;
                 padding-top: 3px;
                 margin-top: 3px;
@@ -140,7 +148,7 @@
             /* Footer */
             .footer {
                 text-align: center;
-                font-size: 9px;
+                font-size: 11px;
                 margin-top: 10px;
             }
 
@@ -174,8 +182,8 @@
                     src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}">
                 <div class="store-name">Starkids</div>
                 <div class="store-info">
-                    Jl. {{ Auth::user()->company->companyDetail->address }}<br>
-                    Kota, {{ Auth::user()->company->companyDetail->city }} Provinsi
+                    {{ Auth::user()->company->companyDetail->address }}<br>
+                    {{ Auth::user()->company->companyDetail->city }},
                     {{ Auth::user()->company->companyDetail->province }}<br>
                     Telp: {{ Auth::user()->company->phone }}
                 </div>
@@ -186,18 +194,18 @@
 
             <!-- Footer -->
             <div class="footer">
-                =============================<br>
                 Terima kasih atas kunjungan Anda!<br>
                 Obat yang sudah dibeli tidak dapat dikembalikan<br>
                 <div style="margin-top: 3px; font-size: 8px;">Konsultasikan penggunaan obat dengan Apoteker</div>
                 <div style="margin-top: 3px; font-size: 8px;">Simpan obat di tempat sejuk dan kering</div>
                 <div style="margin-top: 5px;">{{ config('app.url') }}</div>
-                <div style="margin-top: 5px; font-size: 8px;">Dicetak: {{ now()->format('d/m/Y H:i:s') }}</div>
-                <div class="print">
-                    <button onclick="window.print()"
-                        style="margin-top:10px;padding:5px 10px;background:#000;color:#fff;border:none;">Print</button>
-                </div>
+                <div style="margin-top: 5px; font-size: 8px; margin-bottom:20px;">Dicetak:
+                    {{ now()->format('d/m/Y H:i:s') }}</div>
             </div>
+        </div>
+        <div class="print">
+            <button onclick="window.print()"
+                style="margin-top:10px;padding:5px 10px;background:#000;color:#fff;border:none;">Print</button>
         </div>
     </body>
 

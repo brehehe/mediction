@@ -1,18 +1,21 @@
 <div>
     <!-- Info Section -->
     <div class="info-section">
-        <div class="info-row"><span class="info-label">No. Invoice:</span><span>{{ $transaction->code }}</span></div>
-        <div class="info-row"><span
-                class="info-label">Tanggal:</span><span>{{ $transaction->created_at->format('d/m/Y') }}</span></div>
-        <div class="info-row"><span
-                class="info-label">Waktu:</span><span>{{ $transaction->created_at->format('H:i:s') }}</span></div>
-        <div class="info-row"><span class="info-label">Kasir:</span><span>{{ $transaction->cashier_name ?? null }}</span>
+        <div class="info-row"><span class="info-label">No. Invoice:</span><span
+                class="info-label">{{ $transaction->code }}</span></div>
+        <div class="info-row"><span class="info-label">Tanggal:</span><span
+                class="info-label">{{ $transaction->created_at->format('d/m/Y') }}</span></div>
+        <div class="info-row"><span class="info-label">Waktu:</span><span
+                class="info-label">{{ $transaction->created_at->format('H:i:s') }}</span></div>
+        <div class="info-row"><span class="info-label">Kasir:</span><span
+                class="info-label">{{ $transaction->cashier_name ?? null }}</span>
         </div>
-        <div class="info-row"><span
-                class="info-label">Pelanggan:</span><span>{{ $transaction->patient->name ?? ($transaction->patient_name ?? 'Umum') }}</span>
+        <div class="info-row"><span class="info-label">Pelanggan:</span><span
+                class="info-label">{{ $transaction->patient->name ?? ($transaction->patient_name ?? 'Umum') }}</span>
         </div>
         @if (isset($transaction->doctor_name))
-            <div class="info-row"><span class="info-label">Dokter:</span><span>{{ $transaction->doctor_name }}</span>
+            <div class="info-row"><span class="info-label">Dokter:</span><span
+                    class="info-label">{{ $transaction->doctor_name }}</span>
             </div>
         @endif
     </div>
@@ -23,9 +26,9 @@
         <table class="transaction-table">
             <thead>
                 <tr>
-                    <th>Item</th>
+                    <th class="text-left">Item</th>
                     <th class="text-center">Qty</th>
-                    <th class="text-right">Harga</th>
+                    {{-- <th class="text-right">Harga</th> --}}
                     <th class="text-right">Total</th>
                 </tr>
             </thead>
@@ -34,7 +37,7 @@
                     <tr>
                         <td class="item-name">{{ $item->product->name ?? $item->name }}</td>
                         <td class="text-center">{{ $item->quantity }}</td>
-                        <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td>
+                        {{-- <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td> --}}
                         <td class="text-right">{{ number_format($item->sub_total_price, 0, ',', '.') }}</td>
                     </tr>
                     @php
