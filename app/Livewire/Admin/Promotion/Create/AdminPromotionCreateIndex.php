@@ -384,6 +384,15 @@ class AdminPromotionCreateIndex extends Component
                 if (empty($rule['get_quantity']) || $rule['get_quantity'] < 1) {
                     return AlertHelper::error("Jumlah gratis pada aturan #" . ($index + 1) . " harus minimal 1.");
                 }
+                if (empty($rule['buy_product_id']) || empty($rule['get_product_id'])) {
+                    return AlertHelper::error("Produk beli dan produk gratis harus dipilih pada aturan #" . ($index + 1) . ".");
+                }
+            }
+        }
+
+        if ($this->type == 'discount_product') {
+            if (empty($this->discount_products)) {
+                return AlertHelper::error('Gagal', 'Minimal satu produk diskon harus ditambahkan.');
             }
         }
 

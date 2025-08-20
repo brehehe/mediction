@@ -27,7 +27,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nama Dokter</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $transaction->doctor->name ?? $transaction->doctor_name }}
+                    {{ $transaction?->doctor?->name ?? $transaction->doctor_name }}
                 </p>
             </div>
             <div>
@@ -37,7 +37,8 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ $transaction->controlDoctor->start_time_get }} - {{ $transaction->controlDoctor->end_time_get }}
+                    {{ $transaction?->controlDoctor?->start_time_get }} -
+                    {{ $transaction?->controlDoctor?->end_time_get }}
                     WIB
                 </p>
             </div>

@@ -454,7 +454,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'price_category' => 'nullable',
         ], [
             'name_category.required' => 'Nama wajib diisi',
-            'normal_category.required' => 'Normal wajib diisi',
+            'normal_category.required' => 'Margin wajib diisi',
             'recipe_category.required' => 'Recipe wajib diisi',
         ]);
 

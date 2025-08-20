@@ -179,7 +179,7 @@ class AdminConsultationQueueIndex extends Component
                 'status' => 'confirmation_call',
             ]);
 
-            $text = 'Pasien atas nama ' . $transaction->patient_name . ', silahkan masuk ke ' . $transaction->location_name . ' bertemu ' . $transaction->doctor->name . '.';
+            $text = 'Pasien atas nama ' . $transaction->patient_name . ', silahkan masuk ke ' . $transaction->location_name . ' bertemu ' . $transaction?->doctor?->name . '.';
 
             // $this->dispatch('callPasienAlert', $text);
             return AlertHelper::success('Berhasil', 'Pasien ' . $transaction->patient_name . ' berhasil dipanggil.');

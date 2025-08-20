@@ -788,7 +788,7 @@
                             </div>
                         </a>
                     </div>
-                    <div>
+                    {{-- <div>
                         <a href="/user/master/how-to-use"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/how-to-use') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -797,7 +797,7 @@
                                 <span class="sidebar-text">Aturan Pakai</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
                         <a href="/user/master/supplier"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/supplier') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">

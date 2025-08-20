@@ -1236,7 +1236,6 @@ class AdminConsultationPatientIndex extends Component
                 'updated_at' => now()
             ];
 
-
             $transaction = Transaction::create($transactionData);
 
             // Use deposit quantity if selected and create TransactionDetails from DepositItems

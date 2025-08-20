@@ -276,10 +276,10 @@
                 <!-- Deviasi Harga -->
                 <div class="md:col-span-2">
                     <label for="normal" class="block text-sm font-medium text-gray-700">
-                        Normal
+                        Margin
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal"
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Margin"
                             min="0" max="100"
                             oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
                             class="mt-1 form-control" />

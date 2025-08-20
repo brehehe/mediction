@@ -5,7 +5,7 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Penerimaan Barang</h1>
             </div>
-            @if ($purchaseOrder->status != 'success')
+            @if (!in_array($purchaseOrder->status, ['success', 'return']))
                 <div>
                     <button class="btn btn-warning" wire:click="confirmSavePrice()">
                         <i class="fa-solid fa-circle-check mr-2"></i> Simpan Harga
@@ -65,7 +65,7 @@
                         <th rowspan="2">Total</th>
                         <th colspan="3" class="center">Kuantitas</th>
                         <th rowspan="2" class="center">Status</th>
-                        @if ($purchaseOrder->status != 'success')
+                        @if (!in_array($purchaseOrder->status, ['success', 'return']))
                             <th class="w-1 center" rowspan="2">Aksi</th>
                         @endif
                     </tr>
@@ -84,29 +84,29 @@
                     @forelse ($items as $index => $purchaseOrderItem)
                         <tr>
                             <td class="w-1 center">{{ $index + 1 }}</td>
-                            <td>{{ $purchaseOrderItem['name_product'] }}</td>
+                            <td style="width: 200px;">{{ $purchaseOrderItem['name_product'] }}</td>
                             <td>
-                                <div class="mt-1 flex rounded-md shadow-sm">
+                                <div style="width: 175px;" class="mt-1 flex rounded-md shadow-sm">
                                     <span
                                         class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
                                     <input type="text" onkeyup="convertToRupiah(this);"
                                         wire:model.lazy='items.{{ $index }}.hna'
-                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        {{ in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null }}
                                         class="form-control rounded-l-none" placeholder="0" />
                                 </div>
                             </td>
                             <td>
-                                <div class="mt-1 flex rounded-md shadow-sm">
+                                <div style="width: 175px;" class="mt-1 flex rounded-md shadow-sm">
                                     <span
                                         class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
                                     <input type="text" onkeyup="convertToRupiah(this);"
                                         wire:model.lazy='items.{{ $index }}.hna_ppn'
-                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        {{ in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null }}
                                         class="form-control rounded-l-none" placeholder="0" />
                                 </div>
                             </td>
                             <td>
-                                <div class="mt-1 flex rounded-md shadow-sm">
+                                <div style="width: 175px;" class="mt-1 flex rounded-md shadow-sm">
                                     <select wire:model.lazy='items.{{ $index }}.discount_type'
                                         class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                                         <option value="rupiah">RP</option>
@@ -116,32 +116,32 @@
                                         <input type="number"
                                             wire:model.lazy='items.{{ $index }}.discount_value' placeholder="0"
                                             class="form-control rounded-l-none"
-                                            {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }} />
+                                            {{ in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null }} />
                                     @else
                                         <input type="text" onkeyup="convertToRupiah(this);"
                                             wire:model.lazy='items.{{ $index }}.discount_value'
-                                            {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? ' disabled' : null }}
+                                            {{ in_array($purchaseOrder->status, ['success', 'return']) ? ' disabled' : null }}
                                             class="form-control rounded-l-none" placeholder="0" />
                                     @endif
                                 </div>
                             </td>
                             <td>
-                                <div class="mt-1 flex rounded-md shadow-sm">
+                                <div style="width: 175px;" class="mt-1 flex rounded-md shadow-sm">
                                     <span
                                         class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
                                     <input disabled type="text" onkeyup="convertToRupiah(this);"
                                         wire:model.lazy='items.{{ $index }}.discount'
-                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        {{ in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null }}
                                         class="form-control rounded-l-none" placeholder="0" />
                                 </div>
                             </td>
                             <td>
-                                <div class="mt-1 flex rounded-md shadow-sm">
+                                <div style="width: 175px;" class="mt-1 flex rounded-md shadow-sm">
                                     <span
                                         class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
                                     <input disabled type="text" onkeyup="convertToRupiah(this);"
                                         wire:model.lazy='items.{{ $index }}.total'
-                                        {{ $purchaseOrderItem && $purchaseOrderItem['quantity_accepted'] ? 'disabled' : null }}
+                                        {{ in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null }}
                                         class="form-control rounded-l-none" placeholder="0" />
                                 </div>
                             </td>
@@ -159,7 +159,7 @@
                                 @endif
                             </td>
                             <td class="w-1 center">
-                                @if ($purchaseOrder->status != 'success')
+                                @if (!in_array($purchaseOrder->status, ['success', 'return']))
                                     @if ($purchaseOrderItem['quantity_accepted'] < $purchaseOrderItem['quantity'])
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"

@@ -89,17 +89,17 @@ trait PurchaseOrderTrait
 
         $batch_numbers = $this->batch_numbers ?? [];
 
-        if (!$hna_ppn || !$hna) {
-            return AlertHelper::error('Gagal', 'HNA / HNA PPN tidak boleh kosong');
-        }
+        // if (!$hna_ppn || !$hna) {
+        //     return AlertHelper::error('Gagal', 'HNA / HNA PPN tidak boleh kosong');
+        // }
 
-        if (!$price) {
-            return AlertHelper::error('Gagal', 'Harga tidak boleh kosong');
-        }
+        // if (!$price) {
+        //     return AlertHelper::error('Gagal', 'Harga tidak boleh kosong');
+        // }
 
-        if (!$sub_total) {
-            return AlertHelper::error('Gagal', 'Sub Total tidak boleh kosong');
-        }
+        // if (!$sub_total) {
+        //     return AlertHelper::error('Gagal', 'Sub Total tidak boleh kosong');
+        // }
 
         if (!$quantity_arrival) {
             return AlertHelper::error('Gagal', 'Jumlah tidak boleh kosong');

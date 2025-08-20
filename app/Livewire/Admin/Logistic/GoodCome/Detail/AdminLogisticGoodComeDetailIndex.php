@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Logistic\GoodCome\Detail;
 
 use App\Helpers\AlertHelper;
+use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\SystemSetting\SystemSetting;
 use App\Traits\Purchase\PurchaseOrderTrait;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Illuminate\Support\Str;
 use Psy\TabCompletion\Matcher\FunctionsMatcher;
+use Redirect;
 
 class AdminLogisticGoodComeDetailIndex extends Component
 {
@@ -270,7 +272,11 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $purchaseOrder->status = 'success';
         $purchaseOrder->save();
 
-        return AlertHelper::success('Berhasil', 'Data berhasil disimpan');
+        AlertHelper::success('Berhasil', 'Data berhasil disimpan');
+
+        sleep(2);
+
+        return redirect()->route('user.logistic.good-come');
     }
 
     public function getDetails()
@@ -385,15 +391,16 @@ class AdminLogisticGoodComeDetailIndex extends Component
     public function savePrice()
     {
         $this->validate([
-            'items.*.hna' => 'required|numeric',
-            'items.*.hna_ppn' => 'required|numeric',
-            'items.*.price' => 'required|numeric',
-            'items.*.sub_total' => 'required|numeric',
-            'items.*.total' => 'required|numeric',
+            'items.*.hna' => 'required',
+            'items.*.hna_ppn' => 'required',
+            'items.*.price' => 'required',
+            'items.*.sub_total' => 'required',
+            'items.*.total' => 'required',
         ]);
 
         DB::beginTransaction();
         try {
+            $grand_total = 0;
             foreach ($this->items as $item) {
                 $purchaseOrderItem = PurchaseOrderItem::find($item['id']);
                 if ($purchaseOrderItem) {
@@ -412,7 +419,12 @@ class AdminLogisticGoodComeDetailIndex extends Component
                         'discount_value' => intval(Str::replace('.', '', $item['discount_value'])),
                     ]);
                 }
+                $grand_total += intval(Str::replace('.', '', $item['total']));
             }
+            $purchaseOrder = PurchaseOrder::where('id', $this->purchase_order_id)->first();
+            $purchaseOrder->update([
+                'grand_total' => $grand_total,
+            ]);
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
