@@ -218,13 +218,13 @@
                             <textarea wire:model="payment_description" rows="3" class="form-control disabled"
                                 placeholder="Deskripsi pembayaran (opsional)"></textarea>
                         </div>
-
+                        {{--
                         <div>
                             <label class="flex items-center">
                                 <input type="checkbox" wire:model="is_single_payment" class="mr-2">
                                 <span class="text-sm">Pembayaran Tunggal</span>
                             </label>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <div class="mt-6 flex justify-end gap-3">
