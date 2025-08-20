@@ -191,7 +191,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maksimal Diskon
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maksimal Pembelian
                                         (Rp)</label>
                                     <input type="number" wire:model.lazy="max_discount" class="form-control"
                                         placeholder="Tidak terbatas" step="0.01" min="0">

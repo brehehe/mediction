@@ -39,8 +39,8 @@
             <div class="mb-4">
                 <label for="heart_rate" class="block text-sm font-medium text-gray-700">Detak Jantung</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input type="text" id="heart_rate" wire:model.defer="heart_rate" placeholder="Masukkan Detak Jantung"
-                        class="form-control rounded-r-none">
+                    <input type="text" id="heart_rate" wire:model.defer="heart_rate"
+                        placeholder="Masukkan Detak Jantung" class="form-control rounded-r-none">
                     <span
                         class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         bpm
@@ -125,8 +125,8 @@
             <div class="mb-4">
                 <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input type="text" id="weight" wire:model.defer="weight" placeholder="Masukkan Berat Badan"
-                        class="form-control rounded-r-none">
+                    <input type="text" id="weight" wire:model.defer="weight"
+                        placeholder="Masukkan Berat Badan" class="form-control rounded-r-none">
                     <span
                         class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         kg
