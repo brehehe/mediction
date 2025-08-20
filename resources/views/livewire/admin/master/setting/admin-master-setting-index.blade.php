@@ -258,7 +258,7 @@
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Preview
                                         Logo:</label>
                                     <img src="{{ $logo->temporaryUrl() }}" alt="Preview Logo"
-                                        class="h-100 w-auto rounded border shadow" />
+                                        class="h-50 w-auto rounded border shadow" />
                                 </div>
                             @else
                                 @if ($logo_old)
@@ -266,7 +266,7 @@
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Preview
                                             Logo:</label>
                                         <img src="{{ asset('storage/' . $logo_old) }}" alt="Preview Logo"
-                                            class="h-100 w-auto rounded border shadow" />
+                                            class="h-50 w-auto rounded border shadow" />
                                     </div>
                                 @endif
                             @endif

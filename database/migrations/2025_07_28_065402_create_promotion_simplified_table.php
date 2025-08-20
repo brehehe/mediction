@@ -90,9 +90,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('promotion_usage', function (Blueprint $table) {
-            $table->dropForeign(['promotion_id']);
-        });
         Schema::dropIfExists('promotion_simplified');
     }
 };

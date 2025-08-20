@@ -627,7 +627,6 @@
                     </div>
                 @endif
                 @if (auth()->user()->hasRole(['Super Admin']))
-
                     <!-- Divider: Master -->
                     <div>
                         <div
@@ -707,7 +706,7 @@
                         </a>
                     </div>
 
-                     <div>
+                    <div>
                         <a href="/user/master/action"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -853,7 +852,7 @@
                             </div>
                         </a>
                     </div>
-                    @if (Auth::user()->company->is_main)
+                    {{-- @if (Auth::user()->company->is_main)
                         <div>
                             <a href="/user/master/service-month"
                                 class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service-month') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -864,7 +863,7 @@
                                 </div>
                             </a>
                         </div>
-                    @endif
+                    @endif --}}
                     <div>
                         <a href="/user/master/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/patient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -928,7 +927,7 @@
                             </div>
                         </a>
                     </div>
-                    <div>
+                    {{-- <div>
                         <a href="/user/master/role"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/role') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -937,7 +936,7 @@
                                 <span class="sidebar-text">Role</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
                         <a href="/user/master/company"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/company*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">

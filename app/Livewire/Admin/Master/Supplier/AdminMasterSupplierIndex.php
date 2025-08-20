@@ -41,8 +41,6 @@ class AdminMasterSupplierIndex extends Component
         $this->data_id = $productUnit->id;
         $this->name = $productUnit->name;
         $this->email = $productUnit->email;
-        $this->email = $productUnit->email;
-        $this->phone = $productUnit->phone;
         $this->phone = $productUnit->phone;
         $this->address = $productUnit->address;
 
@@ -65,7 +63,7 @@ class AdminMasterSupplierIndex extends Component
     {
         $this->validate([
             'name' => 'required',
-            'email' => 'required|email',
+            'email' => 'nullable|email',
             'phone' => 'required',
         ]);
 
@@ -139,7 +137,6 @@ class AdminMasterSupplierIndex extends Component
             Log::error('supplier not found for deletion', ['id' => $itemId]);
 
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product unit', [
