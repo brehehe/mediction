@@ -65,7 +65,13 @@ return new class extends Migration
             $table->boolean('is_featured')->default(false);
             $table->boolean('can_combine_with_other')->default(false);
 
-            $table->enum('schedule_type', ['always', 'specific_days'])->default('always');
+            $table->enum('schedule_type', [
+                'always',
+                'specific_days',
+                'days_only',
+                'time_only',
+                'days_and_time'
+            ])->default('always');
             $table->jsonb('specific_days')->nullable();
             $table->time('specific_start_time')->nullable();
             $table->time('specific_end_time')->nullable();

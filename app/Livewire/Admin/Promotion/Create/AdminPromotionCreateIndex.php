@@ -16,9 +16,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Collection;
 use Carbon\Carbon;
+use Livewire\WithFileUploads;
 
 class AdminPromotionCreateIndex extends Component
 {
+    use WithFileUploads;
     // Basic promotion fields
     public $promotion_id = null;
     public $name = '';
@@ -159,7 +161,8 @@ class AdminPromotionCreateIndex extends Component
         $this->setupDefaultDates();
     }
 
-    public function updatedSearch() {
+    public function updatedSearch()
+    {
         $this->loadOptions();
     }
 
@@ -394,6 +397,18 @@ class AdminPromotionCreateIndex extends Component
             }
         }
 
+        if ($this->schedule_type) {
+            if ($this->schedule_type === 'specific_days' && empty($this->specific_days)) {
+                return AlertHelper::error('Hari tertentu harus dipilih.');
+            } elseif ($this->schedule_type === 'days_and_time' && (empty($this->specific_days) || empty($this->specific_start_time) || empty($this->specific_end_time))) {
+                return AlertHelper::error('Hari tertentu dan waktu harus diisi.');
+            } elseif ($this->schedule_type === 'time_only' && (empty($this->specific_start_time) || empty($this->specific_end_time))) {
+                return AlertHelper::error('Waktu mulai dan berakhir harus diisi.');
+            } elseif ($this->schedule_type === 'days_only' && empty($this->specific_days)) {
+                return AlertHelper::error('Hari tertentu harus dipilih.');
+            }
+        }
+
         try {
             DB::beginTransaction();
 
@@ -412,24 +427,32 @@ class AdminPromotionCreateIndex extends Component
                 'start_date' => $this->start_date,
                 'end_date' => $this->end_date,
                 'is_active' => $this->is_active,
-                'total_quota' => $this->total_quota ?: null,
+                'total_quota' => $this->total_quota !== '' ? $this->total_quota : null,
                 'quota_per_user' => $this->quota_per_user ?: 1,
                 'used_count' => 0,
                 'is_unlimited' => $this->is_unlimited,
                 // Discount fields (only if type is discount)
                 'discount_type' => $this->type === 'discount' ? $this->discount_type : null,
                 'discount_value' => $this->type === 'discount' ? ($this->discount_value ?: 0) : null,
-                'max_discount' => $this->type === 'discount' ? $this->max_discount : null,
+                'max_discount' => $this->type === 'discount'
+                    ? ($this->max_discount !== '' ? $this->max_discount : null)
+                    : null,
                 // Buy X Get Y fields (only if type is buy_x_get_y)
                 'buy_quantity' => $this->type === 'buy_x_get_y' ? ($this->buy_quantity ?: 1) : null,
                 'get_quantity' => $this->type === 'buy_x_get_y' ? ($this->get_quantity ?: 1) : null,
                 // Bundle fields (only if type is bundle)
-                'bundle_price' => $this->type === 'bundle' ? ($this->bundle_price ?: 0) : null,
+                'bundle_price' => $this->type === 'bundle'
+                    ? ($this->bundle_price !== '' ? $this->bundle_price : 0)
+                    : null,
                 'bundle_products' => $this->type === 'bundle' ? $this->bundle_products : null,
                 // Special fields (only if type is special)
                 'special_type' => $this->type === 'special' ? $this->special_type : null,
-                'cashback_percentage' => $this->type === 'special' ? ($this->cashback_percentage ?: 0) : null,
-                'points_multiplier' => $this->type === 'special' ? ($this->points_multiplier ?: 1) : null,
+                'cashback_percentage' => $this->type === 'special'
+                    ? ($this->cashback_percentage !== '' ? $this->cashback_percentage : 0)
+                    : null,
+                'points_multiplier' => $this->type === 'special'
+                    ? ($this->points_multiplier !== '' ? $this->points_multiplier : 1)
+                    : null,
                 // Additional fields from migrations
                 'applicable_companies' => !empty($this->applicable_companies) ? $this->applicable_companies : null,
                 'applicable_products' => !empty($this->applicable_products) ? $this->applicable_products : null,
