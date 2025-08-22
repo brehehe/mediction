@@ -7,6 +7,7 @@ use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class AdminChangePasswordIndex extends Component
 {
@@ -57,6 +58,28 @@ class AdminChangePasswordIndex extends Component
             return AlertHelper::error('Error', 'Gagal mengubah kata sandi. Silakan coba lagi nanti.');
         }
         return AlertHelper::success('Berhasil', 'Kata sandi berhasil diubah.');
+    }
+
+    public function testPrint()
+    {
+        $printerPath = "COM5"; // Windows (cek di Device Manager)
+        // $printerPath = "/dev/rfcomm0"; // Linux
+
+        $content = "Halo ini struk dari Laravel!\nTotal: Rp 50.000\n\n";
+
+        // ESC/POS commands
+        $esc = "\x1B";
+        $cut = $esc . "d" . "\x03"; // feed 3 line + cut
+
+        $fp = fopen($printerPath, "w");
+        if ($fp) {
+            fwrite($fp, $content);
+            fwrite($fp, $cut);
+            fclose($fp);
+            return "✅ Struk berhasil dicetak";
+        } else {
+            return "❌ Gagal membuka printer $printerPath";
+        }
     }
 
     public function render()

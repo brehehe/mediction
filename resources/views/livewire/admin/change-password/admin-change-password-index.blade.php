@@ -1,4 +1,10 @@
 <div>
+    <h1 class="text-xl font-bold mb-4">Tes Koneksi Bluetooth</h1>
+    <button id="btnPrint">🖨️ Print via Bluetooth</button>
+
+    <button wire:click='testPrint'>Print</button>
+
+    <pre id="log" class="mt-4 bg-gray-100 p-3 rounded text-sm"></pre>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -73,3 +79,28 @@
         @enderror
     </div>
 </div>
+@push('scripts')
+    <script>
+        document.getElementById("btnPrint").addEventListener("click", async () => {
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [0x18F0] // contoh service UUID printer
+                });
+
+                const server = await device.gatt.connect();
+                const service = await server.getPrimaryService(0x18F0);
+                const characteristic = await service.getCharacteristic(0x2AF1);
+
+                // Kirim ESC/POS string
+                const encoder = new TextEncoder();
+                await characteristic.writeValue(encoder.encode(
+                    "Halo ini struk dari Browser!\nTotal: Rp 50.000\n\n"));
+                alert("✅ Berhasil print ke " + device.name);
+            } catch (err) {
+                console.error(err);
+                alert("❌ Error: " + err);
+            }
+        });
+    </script>
+@endpush

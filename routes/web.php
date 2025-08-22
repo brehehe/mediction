@@ -202,6 +202,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
         Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
+        Route::get('/print', 'Printer\AdminMasterPrinterIndex')->name('user.master.print');
 
         // Deposit routes
         // Route::group(['namespace' => 'Deposit', 'prefix' => 'deposit'], function () {

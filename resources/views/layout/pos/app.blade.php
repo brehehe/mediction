@@ -97,6 +97,7 @@
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         @livewireScripts
+        @stack('scripts')
         <script>
             // Update DateTime
             function updateDateTime() {

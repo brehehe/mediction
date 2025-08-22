@@ -158,10 +158,14 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
+                                            {{-- <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
-                                            </a>
+                                            </a> --}}
+                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}')"
+                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </button>
                                             <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
@@ -222,3 +226,148 @@
             </div>
         </main>
     </div>
+    @push('scripts')
+        <script>
+            const PAPER_WIDTH = 48; // 80mm thermal printer ± 42-48 karakter
+
+            // Format kiri-kanan
+            function formatLine(left, right, width = PAPER_WIDTH) {
+                left = left.toString();
+                right = right.toString();
+                let space = width - left.length - right.length;
+                if (space < 1) space = 1;
+                return left + " ".repeat(space) + right;
+            }
+
+            // Format teks rata tengah
+            function centerText(text, width = PAPER_WIDTH) {
+                let lines = text.split("\n");
+                return lines.map(line => {
+                    line = line.trim();
+                    let space = Math.floor((width - line.length) / 2);
+                    if (space < 0) space = 0;
+                    return " ".repeat(space) + line;
+                }).join("\n");
+            }
+
+            async function printInvoiceFromPage(transactionId) {
+                try {
+                    // 1. Ambil halaman invoice
+                    let res = await fetch(`/user/receipt/invoice/${transactionId}`);
+                    let html = await res.text();
+
+                    let parser = new DOMParser();
+                    let doc = parser.parseFromString(html, "text/html");
+
+                    // --- Logo Section (tampilkan nama toko saja) ---
+                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
+                    let storeInfo = doc.querySelector(".store-info")?.innerText.trim() ?? "";
+                    let logoText = centerText(storeName) + "\n";
+                    if (storeInfo) logoText += centerText(storeInfo) + "\n";
+                    logoText += "================================================\n";
+
+                    console.log("🖨️ [LOGO SECTION] =>", {
+                        storeName,
+                        storeInfo
+                    });
+
+                    // --- Info Section ---
+                    let infoRows = doc.querySelectorAll(".info-section .info-row");
+                    let infoText = "";
+                    infoRows.forEach(row => {
+                        let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value, .info-label")?.innerText.trim() ?? "";
+                        if (label && value) {
+                            infoText += formatLine(label, value) + "\n";
+                        }
+                    });
+                    infoText += "------------------------------------------------\n";
+                    console.log("📑 [INFO SECTION] =>", infoText);
+
+                    // --- Detail Transaksi ---
+                    let itemsText = "";
+                    let items = doc.querySelectorAll(".transaction-item");
+                    items.forEach(div => {
+                        let name = div.querySelector(".item-name")?.innerText.trim() || "";
+                        let total = div.querySelector(".item-total")?.innerText.trim() || "";
+
+                        if (name) {
+                            let namaFix = name.length > 25 ? name.substring(0, 25) + "…" : name;
+                            itemsText += formatLine(namaFix, total) + "\n";
+                        }
+                    });
+                    console.log("🛒 [DETAIL TRANSAKSI] =>", itemsText);
+
+                    // --- Summary ---
+                    let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
+                    let summaryText = "\n------------------------------------------------\n";
+                    summaryRows.forEach(row => {
+                        let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value, .info-label")?.innerText.trim() ?? "";
+                        if (label && value) {
+                            summaryText += formatLine(label, value) + "\n";
+                        }
+                    });
+                    console.log("📊 [SUMMARY] =>", summaryText);
+
+                    // --- Footer ---
+                    let footer = doc.querySelector(".footer")?.innerText.trim() ?? "";
+                    let footerText = "\n------------------------------------------------\n" +
+                        centerText(footer) + "\n\n";
+                    console.log("🔻 [FOOTER] =>", footer);
+
+                    // ✅ Satukan semua
+                    let invoiceText = logoText + infoText + itemsText + summaryText + footerText;
+
+                    // 2. Sambungkan ke printer Bluetooth
+                    const device = await navigator.bluetooth.requestDevice({
+                        acceptAllDevices: true,
+                        optionalServices: ['battery_service']
+                    });
+
+                    const server = await device.gatt.connect();
+                    const services = await server.getPrimaryServices();
+
+                    let writableChar = null;
+                    for (const service of services) {
+                        const characteristics = await service.getCharacteristics();
+                        for (const char of characteristics) {
+                            if (char.properties.write || char.properties.writeWithoutResponse) {
+                                writableChar = char;
+                                break;
+                            }
+                        }
+                        if (writableChar) break;
+                    }
+
+                    if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
+
+                    // 3. ESC/POS
+                    let encoder = new TextEncoder();
+                    let escposInit = new Uint8Array([0x1B, 0x40]); // init
+                    let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+
+                    let body = encoder.encode(invoiceText);
+                    let fullData = new Uint8Array(escposInit.length + body.length + escposCut.length);
+                    fullData.set(escposInit, 0);
+                    fullData.set(body, escposInit.length);
+                    fullData.set(escposCut, escposInit.length + body.length);
+
+                    // 4. Kirim (chunk 512 byte)
+                    const chunkSize = 512;
+                    for (let i = 0; i < fullData.length; i += chunkSize) {
+                        let chunk = fullData.slice(i, i + chunkSize);
+                        await writableChar.writeValue(chunk);
+                        await new Promise(r => setTimeout(r, 50));
+                    }
+
+                    alert("✅ Invoice berhasil dikirim ke printer!");
+
+                } catch (err) {
+                    console.error("⚠️ Gagal print:", err);
+                    let msg = err?.message ?? (typeof err === "string" ? err : JSON.stringify(err));
+                    alert("⚠️ Gagal print: " + msg);
+                }
+            }
+        </script>
+    @endpush
