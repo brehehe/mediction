@@ -4,7 +4,7 @@
             <!-- Left Section: Logo & Sidebar Toggle -->
             <div class="flex items-center">
                 <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                    alt="Mediction Logo" class="h-7 w-auto mr-2">
+                    alt="Starkids Medical Center Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <i class="fas fa-bars text-lg"></i>

@@ -9,7 +9,7 @@
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
             <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
-                alt="Logo Mediction" class="h-12 drop-shadow-md mb-4">
+                alt="Logo Starkids Medical Center" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
         </div>
@@ -138,7 +138,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2025 Mediction. All rights reserved.</p>
+            <p>© 2025 Starkids Medical Center. All rights reserved.</p>
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>

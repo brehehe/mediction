@@ -6,7 +6,7 @@
     <!-- Logo Section -->
     <div class="flex-shrink-0 h-16 flex items-center gap-3 px-6 border-b border-gray-100">
         <div>
-            <h2 class="text-lg font-bold text-[#1E3A8A]">Mediction</h2>
+            <h2 class="text-lg font-bold text-[#1E3A8A]">Starkids Medical Center</h2>
             <p class="text-xs text-gray-500">Healthcare System</p>
         </div>
     </div>

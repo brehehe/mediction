@@ -15,7 +15,7 @@
 
                 <div class="title-section">
                     <div class="surat-title">SURAT PESANAN</div>
-                    <div class="document-type">Mediction</div>
+                    <div class="document-type">Starkids Medical Center</div>
                 </div>
 
                 <div class="order-info">
@@ -43,7 +43,7 @@
                         <div class="detail-colon">:</div>
                         <div class="detail-value">
                             <div class="delivery-address">
-                                <div><strong>Mediction</strong></div>
+                                <div><strong>Starkids Medical Center</strong></div>
                                 <div>{{ Auth::user()->company->companyDetail->address }}</div>
                             </div>
                         </div>
