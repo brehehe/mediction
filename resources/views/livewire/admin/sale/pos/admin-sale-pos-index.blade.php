@@ -253,7 +253,7 @@
             async function printInvoiceFromPage(transactionId) {
                 try {
                     // 1. Ambil halaman invoice
-                    let res = await fetch(`/user/receipt/invoice/${transactionId}`);
+                    let res = await fetch(`/print/invoice/${transactionId}`);
                     let html = await res.text();
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
@@ -307,32 +307,15 @@
                             }
                         }
                     });
-
-                    let summaryTotalRows = doc.querySelectorAll(".summary-total-section .summary-total-row");
-                    let summaryTotalText = "\n------------------------------------------------\n";
-                    summaryTotalRows.forEach(row => {
-                        let label = row.querySelector(".label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value")?.innerText.trim() ?? "";
-
-                        if (label && value) {
-                            // ✅ Jika label = TOTAL, kasih ESC/POS bold
-                            if (label.toUpperCase() === "TOTAL") {
-                                let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
-                                let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
-                                summaryTotalText += boldOn + formatLine(label, value) + boldOff + "\n";
-                            } else {
-                                summaryTotalText += formatLine(label, value) + "\n";
-                            }
-                        }
-                    });
-
                     // --- Footer ---
                     let footer = doc.querySelector(".footer")?.innerText.trim() ?? "";
                     let footerText = "\n------------------------------------------------\n" +
                         centerText(footer) + "\n\n";
 
+                    let printEnd = "\n\n\n\n\n";
+
                     // ✅ Satukan semua
-                    let invoiceText = logoText + infoText + itemsText + summaryText + summaryTotalText + footerText;
+                    let invoiceText = logoText + infoText + itemsText + summaryText + footerText + printEnd;
 
                     // 2. Deteksi platform
                     let ua = navigator.userAgent.toLowerCase();
@@ -388,9 +371,9 @@
 
                 // ESC/POS: atur font kecil (~10px) + line spacing rapat
                 let encoder = new TextEncoder();
-                let escposInit = new Uint8Array([0x1B, 0x40]); // init printer
+                let escposInit = new Uint8Array([0x1B, 0x5]); // init printer
                 let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B (kecil)
-                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x01]); // rapat, hampir tanpa margin atas
+                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]); // rapat, hampir tanpa margin atas
                 let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
 
                 let body = encoder.encode(invoiceText);

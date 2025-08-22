@@ -3,10 +3,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 @endpush
 <div>
-    <h2>Web Bluetooth Demo</h2>
-    <button id="btnConnect">🔗 Connect Bluetooth</button>
-    <pre id="output"></pre>
-    <!-- Header Section -->
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-[#1E3A8A] mb-2">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
         <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
