@@ -111,15 +111,18 @@
             <span class="label">Diskon</span>
             <span class="value">{{ number_format($transaction->discount_value, 0, ',', '.') }}</span>
         </div>
-        <div class="summary-row total">
+    </div>
+
+    <div class="summary-total-section">
+        <div class="summary-total-row total">
             <span class="label">TOTAL</span>
             <span class="value">{{ number_format($transaction->grand_total_price_admin_fee, 0, ',', '.') }}</span>
         </div>
-        <div class="summary-row">
+        <div class="summary-total-row">
             <span class="label">Bayar</span>
             <span class="value">{{ number_format($transaction->payment_amount, 0, ',', '.') }}</span>
         </div>
-        <div class="summary-row">
+        <div class="summary-total-row">
             <span class="label">Kembalian</span>
             <span class="value">{{ number_format($transaction->payment_change, 0, ',', '.') }}</span>
         </div>

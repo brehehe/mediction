@@ -1528,7 +1528,11 @@ class AdminSalePosRecipeIndex extends Component
             } else {
                 $remainder = $totalAfterPromotion % 1000;
 
-                if ($remainder < 500) {
+                if ($remainder == 0) {
+                    // Sudah bulat ribuan, biarkan apa adanya
+                    $roundedTotal = $totalAfterPromotion;
+                    $rounding = 0;
+                } elseif ($remainder < 500) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {
@@ -1536,6 +1540,7 @@ class AdminSalePosRecipeIndex extends Component
                     $rounding = 1000 - $remainder;
                 }
             }
+
 
             // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
             $totalManualDiscount = 0;

@@ -1,9 +1,4 @@
 <div>
-    <h1 class="text-xl font-bold mb-4">Tes Koneksi Bluetooth</h1>
-    <button id="btnPrint">🖨️ Print via Bluetooth</button>
-
-    <button wire:click='testPrint'>Print</button>
-
     <pre id="log" class="mt-4 bg-gray-100 p-3 rounded text-sm"></pre>
     <div class="mb-4">
         <div class="flex items-center justify-between">

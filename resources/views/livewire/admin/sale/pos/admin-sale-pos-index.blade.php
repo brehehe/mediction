@@ -293,10 +293,36 @@
                     let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
                     let summaryText = "\n------------------------------------------------\n";
                     summaryRows.forEach(row => {
-                        let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
+                        let label = row.querySelector(".label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value")?.innerText.trim() ?? "";
+
                         if (label && value) {
-                            summaryText += formatLine(label, value) + "\n";
+                            // ✅ Jika label = TOTAL, kasih ESC/POS bold
+                            if (label.toUpperCase() === "TOTAL") {
+                                let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
+                                let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
+                                summaryText += boldOn + formatLine(label, value) + boldOff + "\n";
+                            } else {
+                                summaryText += formatLine(label, value) + "\n";
+                            }
+                        }
+                    });
+
+                    let summaryTotalRows = doc.querySelectorAll(".summary-total-section .summary-total-row");
+                    let summaryTotalText = "\n------------------------------------------------\n";
+                    summaryTotalRows.forEach(row => {
+                        let label = row.querySelector(".label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value")?.innerText.trim() ?? "";
+
+                        if (label && value) {
+                            // ✅ Jika label = TOTAL, kasih ESC/POS bold
+                            if (label.toUpperCase() === "TOTAL") {
+                                let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
+                                let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
+                                summaryTotalText += boldOn + formatLine(label, value) + boldOff + "\n";
+                            } else {
+                                summaryTotalText += formatLine(label, value) + "\n";
+                            }
                         }
                     });
 
@@ -306,7 +332,7 @@
                         centerText(footer) + "\n\n";
 
                     // ✅ Satukan semua
-                    let invoiceText = logoText + infoText + itemsText + summaryText + footerText;
+                    let invoiceText = logoText + infoText + itemsText + summaryText + summaryTotalText + footerText;
 
                     // 2. Deteksi platform
                     let ua = navigator.userAgent.toLowerCase();
@@ -360,16 +386,29 @@
 
                 if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
 
-                // ESC/POS
+                // ESC/POS: atur font kecil (~10px) + line spacing rapat
                 let encoder = new TextEncoder();
-                let escposInit = new Uint8Array([0x1B, 0x40]); // init
+                let escposInit = new Uint8Array([0x1B, 0x40]); // init printer
+                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B (kecil)
+                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x01]); // rapat, hampir tanpa margin atas
                 let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
 
                 let body = encoder.encode(invoiceText);
-                let fullData = new Uint8Array(escposInit.length + body.length + escposCut.length);
-                fullData.set(escposInit, 0);
-                fullData.set(body, escposInit.length);
-                fullData.set(escposCut, escposInit.length + body.length);
+
+                // Gabungkan semua command
+                let fullData = new Uint8Array(
+                    escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut.length
+                );
+                let offset = 0;
+                fullData.set(escposInit, offset);
+                offset += escposInit.length;
+                fullData.set(escposFontB, offset);
+                offset += escposFontB.length;
+                fullData.set(escposLineSpacing, offset);
+                offset += escposLineSpacing.length;
+                fullData.set(body, offset);
+                offset += body.length;
+                fullData.set(escposCut, offset);
 
                 // Kirim chunk 512 byte
                 const chunkSize = 512;
