@@ -1,7 +1,5 @@
 <div id="invoice">
     <div class="logo-section">
-        {{-- <img class="logo"
-            src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"> --}}
         <div class="store-name">{{ Auth::user()->company->name }}</div>
         <div class="store-info">
             {{ Auth::user()->company->companyDetail->address }}<br>
@@ -90,52 +88,31 @@
     <!-- Summary Section -->
     <div class="summary-section">
         <div class="summary-row">
-            <span class="label">Sub Total</span>
-            <span
-                class="value">{{ number_format($transaction->sub_total_price - $transaction->rounding + $transaction->discount_value + $transaction->promotion_value, 0, ',', '.') }}</span>
-        </div>
-        <div class="summary-row">
             <span class="label">Pembulatan</span>
             <span class="value">{{ number_format($transaction->rounding, 0, ',', '.') }}</span>
         </div>
         <div class="summary-row">
-            <span class="label">Grand Total</span>
-            <span
-                class="value">{{ number_format($transaction->sub_total_price + $transaction->discount_value + $transaction->promotion_value, 0, ',', '.') }}</span>
-        </div>
-        <div class="summary-row">
-            <span class="label">Promo</span>
-            <span class="value">{{ number_format($transaction->promotion_value, 0, ',', '.') }}</span>
-        </div>
-        <div class="summary-row">
             <span class="label">Diskon</span>
-            <span class="value">{{ number_format($transaction->discount_value, 0, ',', '.') }}</span>
+            <span
+                class="value">{{ number_format($transaction->promotion_real + $transaction->discount_value, 0, ',', '.') }}</span>
         </div>
-    </div>
-
-    <div class="summary-total-section">
-        <div class="summary-total-row total">
+        <div class="summary-row total">
             <span class="label">TOTAL</span>
             <span class="value">{{ number_format($transaction->grand_total_price_admin_fee, 0, ',', '.') }}</span>
         </div>
-        <div class="summary-total-row">
+        <div class="summary-row">
             <span class="label">Bayar</span>
             <span class="value">{{ number_format($transaction->payment_amount, 0, ',', '.') }}</span>
         </div>
-        <div class="summary-total-row">
+        <div class="summary-row">
             <span class="label">Kembalian</span>
             <span class="value">{{ number_format($transaction->payment_change, 0, ',', '.') }}</span>
         </div>
     </div>
-
     <div class="footer">
         Terima kasih atas kunjungan Anda!<br>
-        Obat yang sudah dibeli tidak dapat dikembalikan<br>
-        <div style="margin-top: 3px; font-size: 8px;">Konsultasikan penggunaan obat dengan Apoteker</div>
-        <div style="margin-top: 3px; font-size: 8px;">Simpan obat di tempat sejuk dan kering</div>
-        <div style="margin-top: 5px;">{{ config('app.url') }}</div>
-        <div style="margin-top: 5px; font-size: 8px; margin-bottom:20px;">Dicetak:
-            {{ now()->format('d/m/Y H:i:s') }}</div>
+        Obat yang dibeli tidak dapat dikembalikan<br>
+        Gunakan sesuai petunjuk Apoteker<br>
+        Simpan di tempat sejuk & kering<br>
     </div>
-
 </div>

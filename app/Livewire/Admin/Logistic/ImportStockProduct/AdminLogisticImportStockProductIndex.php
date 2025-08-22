@@ -70,7 +70,7 @@ class AdminLogisticImportStockProductIndex extends Component
 
         if (!empty($importStockProducts)) {
             foreach ($importStockProducts as $key => $value) {
-                $productType = ProductType::where('name', $value['tipe_produk'] ?? 'Obat')->first();
+                $productType = isset($value['tipe_produk']) ? ProductType::where('name', 'Obat')->first() : ProductType::where('name', $value['tipe_produk'] ?? 'Obat')->first();
 
                 $quantity = $value['quantity'] ? intval(Str::replace('.', '', $value['quantity'])) : 0;
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
