@@ -16,6 +16,6 @@ class PrintControllerNew extends Controller
 
     public function invoicePrint()
     {
-        return view('print.invoice-print');
+        return view('print.invoice-example');
     }
 }
