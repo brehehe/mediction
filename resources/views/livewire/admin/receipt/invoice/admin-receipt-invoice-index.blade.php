@@ -1,8 +1,8 @@
 <div id="invoice">
     <div class="logo-section">
-        <img class="logo"
-            src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}">
-        <div class="store-name">Starkids</div>
+        {{-- <img class="logo"
+            src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"> --}}
+        <div class="store-name">{{ Auth::user()->company->name }}</div>
         <div class="store-info">
             {{ Auth::user()->company->companyDetail->address }}<br>
             {{ Auth::user()->company->companyDetail->city }},

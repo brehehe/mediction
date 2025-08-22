@@ -228,8 +228,9 @@
     </div>
     @push('scripts')
         <script>
-            const PAPER_WIDTH = 48; // 80mm ≈ 42-48 karakter
+            const PAPER_WIDTH = 48; // 80mm thermal printer ≈ 42–48 karakter
 
+            // Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
                 left = left.toString();
                 right = right.toString();
@@ -238,6 +239,7 @@
                 return left + " ".repeat(space) + right;
             }
 
+            // Format teks rata tengah
             function centerText(text, width = PAPER_WIDTH) {
                 let lines = text.split("\n");
                 return lines.map(line => {
@@ -256,26 +258,26 @@
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
 
-                    // --- Store Info ---
+                    // --- Logo Section ---
                     let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
                     let storeInfo = doc.querySelector(".store-info")?.innerText.trim() ?? "";
-                    let headerText = centerText(storeName) + "\n";
-                    if (storeInfo) headerText += centerText(storeInfo) + "\n";
-                    headerText += "================================================\n";
+                    let logoText = centerText(storeName) + "\n";
+                    if (storeInfo) logoText += centerText(storeInfo) + "\n";
+                    logoText += "================================================\n";
 
                     // --- Info Section ---
                     let infoRows = doc.querySelectorAll(".info-section .info-row");
                     let infoText = "";
                     infoRows.forEach(row => {
                         let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value, .info-label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
                         if (label && value) {
                             infoText += formatLine(label, value) + "\n";
                         }
                     });
                     infoText += "------------------------------------------------\n";
 
-                    // --- Items ---
+                    // --- Detail Transaksi ---
                     let itemsText = "";
                     let items = doc.querySelectorAll(".transaction-item");
                     items.forEach(div => {
@@ -292,7 +294,7 @@
                     let summaryText = "\n------------------------------------------------\n";
                     summaryRows.forEach(row => {
                         let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value, .info-label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
                         if (label && value) {
                             summaryText += formatLine(label, value) + "\n";
                         }
@@ -303,46 +305,81 @@
                     let footerText = "\n------------------------------------------------\n" +
                         centerText(footer) + "\n\n";
 
-                    // ✅ Gabungkan semua
-                    let invoiceText = headerText + infoText + itemsText + summaryText + footerText;
+                    // ✅ Satukan semua
+                    let invoiceText = logoText + infoText + itemsText + summaryText + footerText;
 
-                    // 2. Deteksi device & aksi
-                    sendToPrinter(invoiceText);
+                    // 2. Deteksi platform
+                    let ua = navigator.userAgent.toLowerCase();
+                    if (/android/.test(ua)) {
+                        // Android → arahkan ke RawBT
+                        printWithRawBT(invoiceText);
+                        return;
+                    } else if (/iphone|ipad|ipod/.test(ua)) {
+                        alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
+                        return;
+                    } else {
+                        // Desktop → coba Web Bluetooth (BLE)
+                        await printWithWebBluetooth(invoiceText);
+                    }
 
                 } catch (err) {
                     console.error("⚠️ Gagal print:", err);
-                    alert("⚠️ Gagal print: " + (err?.message ?? err));
+                    let msg = err?.message ?? (typeof err === "string" ? err : JSON.stringify(err));
+                    alert("⚠️ Gagal print: " + msg);
                 }
             }
 
-            function sendToPrinter(invoiceText) {
-                const ua = navigator.userAgent.toLowerCase();
+            // 🟢 Android RawBT Flow
+            function printWithRawBT(text) {
+                let encoded = encodeURIComponent(text);
+                // RawBT protocol
+                window.location.href = "rawbt:" + encoded;
+            }
 
-                if (/windows/.test(ua)) {
-                    // ✅ Windows Desktop: langsung pakai print browser
-                    let w = window.open("", "_blank");
-                    w.document.write("<pre style='font-family:Courier New; font-size:11px;'>" + invoiceText + "</pre>");
-                    w.print();
-                    w.close();
-                } else if (/android/.test(ua)) {
-                    // ⚠️ Android → konfirmasi pakai RawBT
-                    if (confirm("Android terdeteksi. Gunakan aplikasi RawBT untuk mencetak. Buka di RawBT sekarang?")) {
-                        let base64Data = btoa(unescape(encodeURIComponent(invoiceText)));
-                        window.open("rawbt:base64," + base64Data);
+            // 🟢 Desktop Web Bluetooth Flow (BLE printer only)
+            async function printWithWebBluetooth(invoiceText) {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['battery_service']
+                });
+
+                const server = await device.gatt.connect();
+                const services = await server.getPrimaryServices();
+
+                let writableChar = null;
+                for (const service of services) {
+                    const characteristics = await service.getCharacteristics();
+                    for (const char of characteristics) {
+                        if (char.properties.write || char.properties.writeWithoutResponse) {
+                            writableChar = char;
+                            break;
+                        }
                     }
-                } else if (/iphone|ipad|mac os/.test(ua)) {
-                    // ⚠️ iOS / iPadOS / macOS Safari → hanya AirPrint
-                    alert("Perangkat Apple terdeteksi. Gunakan menu Print (AirPrint) dari Safari.");
-                    let w = window.open("", "_blank");
-                    w.document.write("<pre style='font-family:Courier New; font-size:11px;'>" + invoiceText + "</pre>");
-                    w.print();
-                } else {
-                    // Default → fallback print browser
-                    let w = window.open("", "_blank");
-                    w.document.write("<pre style='font-family:Courier New; font-size:11px;'>" + invoiceText + "</pre>");
-                    w.print();
-                    w.close();
+                    if (writableChar) break;
                 }
+
+                if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
+
+                // ESC/POS
+                let encoder = new TextEncoder();
+                let escposInit = new Uint8Array([0x1B, 0x40]); // init
+                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+
+                let body = encoder.encode(invoiceText);
+                let fullData = new Uint8Array(escposInit.length + body.length + escposCut.length);
+                fullData.set(escposInit, 0);
+                fullData.set(body, escposInit.length);
+                fullData.set(escposCut, escposInit.length + body.length);
+
+                // Kirim chunk 512 byte
+                const chunkSize = 512;
+                for (let i = 0; i < fullData.length; i += chunkSize) {
+                    let chunk = fullData.slice(i, i + chunkSize);
+                    await writableChar.writeValue(chunk);
+                    await new Promise(r => setTimeout(r, 50));
+                }
+
+                alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
             }
         </script>
     @endpush
