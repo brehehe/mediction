@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Str;
 use Log;
+use DB;
 
 class AdminProfileIndex extends Component
 {
@@ -437,7 +438,6 @@ class AdminProfileIndex extends Component
 
             DB::commit();
 
-            $this->closeModal();
             AlertHelper::success('Berhasil', 'Pengguna berhasil disimpan.');
 
             return;
