@@ -28,7 +28,7 @@
      async function printInvoiceFromPage(transactionId) {
          try {
              // 1. Ambil halaman invoice
-             let res = await fetch(`/print/invoice`);
+             let res = await fetch(`/print/invoice-print`);
              let html = await res.text();
              let parser = new DOMParser();
              let doc = parser.parseFromString(html, "text/html");
