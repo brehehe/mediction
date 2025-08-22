@@ -1,5 +1,4 @@
 <div>
-    <pre id="log" class="mt-4 bg-gray-100 p-3 rounded text-sm"></pre>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
