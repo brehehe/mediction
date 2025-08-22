@@ -18,7 +18,7 @@
                 <div class="title-section">
                     <div class="kwitansi-title">KWITANSI PEMBAYARAN</div>
                     <div class="company-subtitle">
-                        Starkids Medical Center
+                        Mediction
                     </div>
                     <div class="company-subtitle">
                         {{ Auth::user()->company->companyDetail->address ?? '-' }}
@@ -89,7 +89,7 @@
                         {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}
                     </div>
                     <div class="signature-line"></div>
-                    <div class="signature-company">Starkids Medical Center</div>
+                    <div class="signature-company">Mediction</div>
                 </div>
             </div>
         </div>

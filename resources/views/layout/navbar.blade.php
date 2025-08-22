@@ -3,7 +3,7 @@
         <div class="flex justify-between h-16">
             <!-- Left Section: Logo & Sidebar Toggle -->
             <div class="flex items-center">
-                <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
                     alt="Mediction Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
@@ -124,7 +124,7 @@
                         class="flex items-center gap-2 sm:gap-3 p-2 rounded-xl hover:bg-[#C3D4EC]/20 transition-all duration-200">
                         <!-- Profile Image -->
                         <div class="h-8 w-8 rounded-lg overflow-hidden bg-white flex items-center justify-center">
-                            <img src="{{ asset('storage/' . auth()->user()->profile) ?? asset('asset/img/profile.png') }}"
+                            <img src="{{ auth()->user()->profile ? asset('storage/' . auth()->user()->profile) : asset('asset/img/profile.png') }}"
                                 alt="Profile" class="h-full w-full object-cover">
                         </div>
                         <!-- Profile Info (Hidden on small screens) -->
@@ -156,7 +156,7 @@
                             </a>
                             <a href="/user/change-password/change-password"
                                 class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
-                                <i class="fas fa- w-4"></i>
+                                <i class="fas fa-lock w-4"></i>
                                 <span>Rubah Password</span>
                             </a>
                             <hr class="my-1 border-gray-100">
