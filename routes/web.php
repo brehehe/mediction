@@ -122,6 +122,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/profile', 'AdminProfileIndex')->name('user.profile.profile');
     });
 
+    Route::group(['namespace' => 'ChangePassword', 'prefix' => 'change-password'], function () {
+        Route::get('/change-password', 'AdminChangePasswordIndex')->name('user.change-password.change-password');
+    });
+
     Route::group(['namespace' => 'Report', 'prefix' => 'report'], function () {
         Route::get('/incentive', 'Incentive\AdminReportIncentiveIndex')->name('user.report.incentive');
         Route::get('/stock', 'Stock\AdminReportStockIndex')->name('user.report.stock');

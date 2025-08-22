@@ -551,11 +551,12 @@ class AdminMasterPatientIndex extends Component
         ]);
 
         // Cari semua user dengan NIK yang sama dalam company
+        // ❌ Hapus ->withTrashed(), hanya validasi ke user aktif
         $query = User::whereHas('userDetail', function ($q) {
-            // Filter akan dilakukan di loop karena perlu decrypt
-        })->where('company_id', $companyId)
-            ->where('type_user', 'patient')
-            ->withTrashed();
+            // Filter dilakukan di loop karena perlu decrypt
+        })
+            ->where('company_id', $companyId)
+            ->where('type_user', 'patient');
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -583,10 +584,6 @@ class AdminMasterPatientIndex extends Component
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
 
-                        if ($user->deleted_at) {
-                            $errorMessage .= " (pasien tersebut sudah dihapus). Silakan gunakan kombinasi yang berbeda.";
-                        }
-
                         Log::warning("Identity card validation failed", [
                             'identity_card' => $identityCard,
                             'name' => $this->name,
@@ -594,7 +591,6 @@ class AdminMasterPatientIndex extends Component
                             'existing_user_id' => $user->id,
                             'existing_user_name' => $user->name,
                             'existing_identity_card_mother' => $existingIdentityCardMother,
-                            'is_soft_deleted' => !is_null($user->deleted_at),
                             'conflict_type' => 'exact_duplicate'
                         ]);
 
