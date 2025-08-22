@@ -743,7 +743,7 @@ class AdminMasterUserIndex extends Component
                 'marital_status' => $this->marital_status,
                 'sip_number' => $this->sip_number,
                 'specialization' => $this->specialization,
-                'doctor_type' => $this->doctor_type,
+                'doctor_type' => $this->doctor_type ?? 'general',
                 'type' => $this->type ?? 'in',
                 'province_code' => $this->province_code,
                 'city_code' => $this->city_code,

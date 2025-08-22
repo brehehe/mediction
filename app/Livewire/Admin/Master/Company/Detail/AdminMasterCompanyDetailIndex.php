@@ -19,6 +19,7 @@ use Crypt;
 use Auth;
 use DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class AdminMasterCompanyDetailIndex extends Component
 {
