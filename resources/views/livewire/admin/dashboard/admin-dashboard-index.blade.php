@@ -16,14 +16,6 @@
                 <div>
                     <p class="text-blue-100 text-sm font-medium">Revenue Today</p>
                     <p class="text-2xl font-bold">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
-                    <p class="text-blue-100 text-xs mt-1">
-                        @if ($revenueGrowth >= 0)
-                            <i class="fas fa-arrow-up"></i> +{{ number_format($revenueGrowth, 1) }}%
-                        @else
-                            <i class="fas fa-arrow-down"></i> {{ number_format($revenueGrowth, 1) }}%
-                        @endif
-                        vs yesterday
-                    </p>
                 </div>
                 <div class="bg-blue-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-money-bill-wave text-2xl"></i>
@@ -37,14 +29,6 @@
                 <div>
                     <p class="text-green-100 text-sm font-medium">Transactions Today</p>
                     <p class="text-2xl font-bold">{{ number_format($todayTransactions) }}</p>
-                    <p class="text-green-100 text-xs mt-1">
-                        @if ($transactionGrowth >= 0)
-                            <i class="fas fa-arrow-up"></i> +{{ number_format($transactionGrowth, 1) }}%
-                        @else
-                            <i class="fas fa-arrow-down"></i> {{ number_format($transactionGrowth, 1) }}%
-                        @endif
-                        vs yesterday
-                    </p>
                 </div>
                 <div class="bg-green-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-shopping-cart text-2xl"></i>
@@ -58,14 +42,6 @@
                 <div>
                     <p class="text-purple-100 text-sm font-medium">Avg Transaction</p>
                     <p class="text-2xl font-bold">Rp {{ number_format($avgTransaction, 0, ',', '.') }}</p>
-                    <p class="text-purple-100 text-xs mt-1">
-                        @if ($avgGrowth >= 0)
-                            <i class="fas fa-arrow-up"></i> +{{ number_format($avgGrowth, 1) }}%
-                        @else
-                            <i class="fas fa-arrow-down"></i> {{ number_format($avgGrowth, 1) }}%
-                        @endif
-                        vs yesterday
-                    </p>
                 </div>
                 <div class="bg-purple-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-chart-line text-2xl"></i>
@@ -79,14 +55,6 @@
                 <div>
                     <p class="text-orange-100 text-sm font-medium">Total Customers</p>
                     <p class="text-2xl font-bold">{{ number_format($totalCustomers) }}</p>
-                    <p class="text-orange-100 text-xs mt-1">
-                        @if ($customerGrowth >= 0)
-                            <i class="fas fa-arrow-up"></i> +{{ number_format($customerGrowth, 1) }}%
-                        @else
-                            <i class="fas fa-arrow-down"></i> {{ number_format($customerGrowth, 1) }}%
-                        @endif
-                        this month
-                    </p>
                 </div>
                 <div class="bg-orange-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-users text-2xl"></i>

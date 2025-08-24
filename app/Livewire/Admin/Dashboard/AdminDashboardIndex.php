@@ -38,10 +38,12 @@ class AdminDashboardIndex extends Component
 
         // Today's revenue
         $todayRevenue = Transaction::where('status', 'completed')
+            ->whereDate('created_at', $today)
             ->sum('grand_total_price');
 
         // Yesterday's revenue for comparison
         $yesterdayRevenue = Transaction::where('status', 'completed')
+            ->whereDate('created_at', $yesterday)
             ->sum('grand_total_price');
 
         // Calculate revenue growth
@@ -51,8 +53,10 @@ class AdminDashboardIndex extends Component
 
         // Today's transactions count
         $todayTransactions = Transaction::where('status', 'completed')
+            ->whereDate('created_at', $today)
             ->count();
         $yesterdayTransactions = Transaction::where('status', 'completed')
+            ->whereDate('created_at', $yesterday)
             ->count();
 
         $transactionGrowth = $yesterdayTransactions > 0
@@ -80,10 +84,10 @@ class AdminDashboardIndex extends Component
 
         // Monthly revenue data for chart (last 6 months)
         $monthlyData = Transaction::select(
-                DB::raw('EXTRACT(YEAR FROM created_at) as year'),
-                DB::raw('EXTRACT(MONTH FROM created_at) as month'),
-                DB::raw('SUM(grand_total_price) as total_revenue')
-            )
+            DB::raw('EXTRACT(YEAR FROM created_at) as year'),
+            DB::raw('EXTRACT(MONTH FROM created_at) as month'),
+            DB::raw('SUM(grand_total_price) as total_revenue')
+        )
             ->where('status', 'completed')
             // ->where('created_at', '>=', Carbon::now()->subMonths(6))
             ->groupBy('year', 'month')
@@ -111,7 +115,7 @@ class AdminDashboardIndex extends Component
             ->groupBy('type')
             ->get();
 
-        $transactionTypesLabels = $transactionTypes->pluck('type')->map(function($type) {
+        $transactionTypesLabels = $transactionTypes->pluck('type')->map(function ($type) {
             return ucfirst($type);
         })->toArray();
         $transactionTypesData = $transactionTypes->pluck('count')->toArray();
@@ -130,11 +134,11 @@ class AdminDashboardIndex extends Component
 
         // Top selling products
         $topProducts = TransactionDetail::select(
-                'transaction_details.product_id',
-                'products.name as product_name',
-                DB::raw('SUM(transaction_details.quantity) as total_quantity'),
-                DB::raw('SUM(transaction_details.sub_total_price) as total_revenue')
-            )
+            'transaction_details.product_id',
+            'products.name as product_name',
+            DB::raw('SUM(transaction_details.quantity) as total_quantity'),
+            DB::raw('SUM(transaction_details.sub_total_price) as total_revenue')
+        )
             ->join('products', 'transaction_details.product_id', '=', 'products.id')
             ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
             ->where('transactions.status', 'completed')
@@ -146,10 +150,10 @@ class AdminDashboardIndex extends Component
 
         // Payment methods analysis from transaction_payments table
         $paymentMethodsData = TransactionPayment::select(
-                'payment_methods.name as payment_method_name',
-                DB::raw('COUNT(*) as transaction_count'),
-                DB::raw('SUM(transaction_payments.payment_amount) as total_amount')
-            )
+            'payment_methods.name as payment_method_name',
+            DB::raw('COUNT(*) as transaction_count'),
+            DB::raw('SUM(transaction_payments.payment_amount) as total_amount')
+        )
             ->join('payment_methods', 'transaction_payments.payment_method_id', '=', 'payment_methods.id')
             ->join('transactions', 'transaction_payments.transaction_id', '=', 'transactions.id')
             ->where('transactions.status', 'completed')
@@ -164,11 +168,11 @@ class AdminDashboardIndex extends Component
 
         // Top patients analysis
         $topPatients = Transaction::select(
-                'transactions.patient_id',
-                'transactions.patient_name',
-                DB::raw('COUNT(*) as total_transactions'),
-                DB::raw('SUM(transactions.grand_total_price) as total_spent')
-            )
+            'transactions.patient_id',
+            'transactions.patient_name',
+            DB::raw('COUNT(*) as total_transactions'),
+            DB::raw('SUM(transactions.grand_total_price) as total_spent')
+        )
             ->where('transactions.status', 'completed')
             // ->whereMonth('transactions.created_at', Carbon::now()->month)
             ->whereNotNull('transactions.patient_id')
