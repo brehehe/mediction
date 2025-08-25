@@ -37,7 +37,7 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-
+            {{--
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div class="md:col-span-2">
                     <label for="normal" class="block text-sm font-medium text-gray-700">
@@ -57,22 +57,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-
-                {{-- <div>
-                    <label for="recipe" class="block text-sm font-medium text-gray-700">
-                        Recipe <span class="text-red-600">*</span>
-                    </label>
-                    <div class="relative mt-1">
-                        <input type="number" id="recipe" wire:model.defer="recipe" placeholder="Recipe" min="0" max="100" oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;" class="mt-1 form-control" />
-                        <div class="absolute inset-y-0 right-0 flex items-center p-2 pointer-events-none text-gray-500 text-sm">
-                            %
-                        </div>
-                    </div>
-                    @error('recipe')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div> --}}
-            </div>
+            </div> --}}
             {{-- <div>
                 <label for="price" class="block text-sm font-medium text-gray-700">
                     Harga Kategori

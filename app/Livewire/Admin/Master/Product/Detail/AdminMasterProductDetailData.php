@@ -248,6 +248,7 @@ class AdminMasterProductDetailData extends Component
                         'hpp_average' => $this->hpp_average,
                         'price' => $this->selling_price,
                         'branch_id' => $branch?->id,
+                        'is_updated' => true,
                         'company_id' => auth()->user()->company_id,
                     ]
                 );

@@ -60,7 +60,7 @@ class AdminMasterProductCategoryIndex extends Component
         $this->validate([
             'name' => 'required',
             'description' => 'nullable',
-            'normal' => 'required|numeric|min:1|max:100',
+            'normal' => 'nullable|numeric|min:1|max:100',
             // 'recipe' => 'required|numeric|min:1|max:100',
             'price' => 'nullable'
         ], [
@@ -105,26 +105,12 @@ class AdminMasterProductCategoryIndex extends Component
 
     public function confirmDelete($id)
     {
-        LivewireAlert::title('Delete?')
-            ->text('Apakah Anda yakin ingin menghapus data ini?')
-            ->withConfirmButton('Delete', '#1E3A8A')
-            ->withCancelButton('Batal')
-            ->confirmButtonColor('#1E3A8A')
-            ->denyButtonColor('#dc3545')
-            ->withOptions([
-                'customClass' => [
-                    'title' => 'text-lg font-bold text-start',
-                    'content' => 'text-start text-sm',
-                    'popup' => 'text-left',
-                ],
-            ])
-            ->onConfirm('delete', ['id' => $id])
-            ->show();
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus data ini?', $id);
     }
 
     public function delete($data)
     {
-        $itemId = $data['id'];
+        $itemId = $data[0];
 
         try {
             DB::beginTransaction();

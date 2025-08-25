@@ -51,7 +51,7 @@
                         <th class="w-1 center">No</th>
                         <th>Nama Kategori</th>
                         <th>Deskripsi</th>
-                        <th>Margin</th>
+                        {{-- <th>Margin</th> --}}
                         {{-- <th>Resep</th> --}}
                         {{-- <th>+ Harga</th> --}}
                         <th class="w-1 center">Aksi</th>
@@ -63,7 +63,7 @@
                             <td class="center">{{ $products->firstItem() + $index }}</td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
-                            <td>{{ $product->normal }} %</td>
+                            {{-- <td>{{ $product->normal }} %</td> --}}
                             {{-- <td>{{ $product->recipe }} %</td> --}}
                             {{-- <td>Rp. {{ number_format($product->price, 0, ',', '.') }}</td> --}}
                             <td class="center">
@@ -91,7 +91,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="2." class="no-data">Tidak ada data</td>
+                            <td colspan="10" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>
