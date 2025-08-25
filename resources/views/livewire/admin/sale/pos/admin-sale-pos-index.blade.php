@@ -224,7 +224,11 @@
     </div>
     @push('scripts')
         <script>
-            const PAPER_WIDTH = 48; // 80mm thermal printer ≈ 42–48 karakter
+            // 80mm thermal printer ≈ 42–48 karakter
+            const PAPER_WIDTH = 48;
+
+            // 58mm thermal printer ≈ 32 karakter per baris
+            // const PAPER_WIDTH = 32;
 
             // Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {

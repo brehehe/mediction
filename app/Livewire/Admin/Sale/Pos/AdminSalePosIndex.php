@@ -12,6 +12,7 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
 use App\Models\Poly\Poly;
+use App\Models\Printer\Printer;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
@@ -449,6 +450,7 @@ class AdminSalePosIndex extends Component
 
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
             'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
+            'printers' => Printer::select('device_id', 'device_name')->get()->toArray(),
         ])
             ->extends('layout.pos.app')
             ->section('content');

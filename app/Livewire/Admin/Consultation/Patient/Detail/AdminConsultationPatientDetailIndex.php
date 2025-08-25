@@ -270,7 +270,7 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->with([
                 'product:id,name,sku_number,product_type_id',
-                'medicineType:id,name,is_single',
+            'medicineType:id,name,is_single',
                 'transaction:id,patient_id',
                 'transactionDetail' => function ($query) {
                     $query->select('id', 'transaction_recipe_id', 'type', 'dosage_doctor', 'doctor_dosage_gram', 'dosage_drug', 'product_id', 'quantity', 'price', 'sub_total_price')
