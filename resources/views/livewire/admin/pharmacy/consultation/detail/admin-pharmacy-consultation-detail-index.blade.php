@@ -150,6 +150,13 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
+                                        @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @endif
                                     @endif
                                 </div>
                                 {{-- <div class="flex items-center gap-2">

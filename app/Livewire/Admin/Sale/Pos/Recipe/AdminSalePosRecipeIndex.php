@@ -665,10 +665,10 @@ class AdminSalePosRecipeIndex extends Component
                     if (!$productRecipe) continue;
 
                     $transactionDetail->product_id = $detail['product_id'];
-                    $transactionDetail->quantity_real = floatval(str_replace(['.', ','], ['', '.'], $detail['quantity_real'] ?? 0));
-                    $transactionDetail->quantity = intval(Str::replace('.', '', $detail['quantity']));
-                    $transactionDetail->price = floatval(Str::replace(',', '.', $detail['price']));
-                    $transactionDetail->sub_total_price = floatval(Str::replace(',', '.', $detail['sub_total_price']));
+                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
+                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
+                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
+                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -1929,5 +1929,48 @@ class AdminSalePosRecipeIndex extends Component
             $promotionService->applyPromotionToTransaction($transaction, $this->promotion_simplified_id);
         }
         $this->updateTotal();
+    }
+
+    /**
+     * Helper function to safely parse numeric values from formatted strings
+     */
+    private function parseNumericValue($value, $isFloat = false)
+    {
+        if (is_null($value) || $value === '') {
+            return 0;
+        }
+
+        // Convert to string
+        $value = (string) $value;
+
+        // Jika ada koma dan titik, asumsikan titik = ribuan, koma = desimal
+        if (strpos($value, ',') !== false && strpos($value, '.') !== false) {
+            $value = str_replace('.', '', $value); // hapus pemisah ribuan
+            $value = str_replace(',', '.', $value); // ubah desimal ke dot
+        }
+        // Jika hanya ada koma → anggap itu desimal
+        elseif (strpos($value, ',') !== false) {
+            $value = str_replace(',', '.', $value);
+        }
+        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
+        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
+
+        return $isFloat ? floatval($value) : intval($value);
+    }
+
+    /**
+     * Helper function to safely parse float values
+     */
+    private function parseFloatValue($value)
+    {
+        return $this->parseNumericValue($value, true);
+    }
+
+    /**
+     * Helper function to safely parse integer values
+     */
+    private function parseIntValue($value)
+    {
+        return $this->parseNumericValue($value, false);
     }
 }

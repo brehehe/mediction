@@ -936,11 +936,10 @@ class AdminMasterPatientIndex extends Component
         ]);
 
         // Cek duplikasi untuk patient dalam company yang sama
-        // Termasuk yang soft deleted untuk menghindari konflik
+        // Hanya cari yang masih aktif (tidak termasuk soft deleted)
         $query = User::where($field, $value)
             ->where('type_user', 'patient')
-            ->where('company_id', $companyId)
-            ->withTrashed(); // Include soft deleted records
+            ->where('company_id', $companyId);
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -952,12 +951,8 @@ class AdminMasterPatientIndex extends Component
         if ($existingPatient) {
             $fieldName = $this->getFieldDisplayName($field);
 
-            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-            if ($existingPatient->deleted_at) {
-                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
-            }
+            // Langsung gagal, karena existing aktif
+            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
 
             Log::warning("Patient validation failed", [
                 'field' => $field,

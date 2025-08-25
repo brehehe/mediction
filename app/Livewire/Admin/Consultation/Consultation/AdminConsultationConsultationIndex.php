@@ -15,6 +15,8 @@ use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Auth;
+
 use Illuminate\Support\Facades\Log;
 
 class AdminConsultationConsultationIndex extends Component
@@ -320,11 +322,14 @@ class AdminConsultationConsultationIndex extends Component
             ->where('consultation', 'yes')
             ->whereIn('status', ['draft_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate($this->perPage);
+            ->where('company_id', auth()->user()->company_id);
+
+        if (Auth::user()->hasRole('Dokter')) {
+            $transactions->where('doctor_id', Auth::user()->id);
+        }
 
         return view('livewire.admin.consultation.consultation.admin-consultation-consultation-index', [
-            'transactions' => $transactions,
+            'transactions' => Auth::user()->role(['Dokter', 'Super Admin']) ? $transactions->paginate($this->perPage) : [],
         ])
             ->extends('layout.app')
             ->section('content');

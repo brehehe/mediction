@@ -838,13 +838,12 @@ class AdminConsultationPatientIndex extends Component
      */
     protected function validateIdentityCardUniqueness($identityCard, $companyId, $fail)
     {
-        // Cari semua user dengan NIK yang sama dalam company
+        // Cari semua user aktif dengan NIK yang sama dalam company
         $users = User::whereHas('userDetail', function ($q) {
             // Filter akan dilakukan di loop karena perlu decrypt
         })->where('company_id', $companyId)
             ->where('type_user', 'patient')
-            ->withTrashed()
-            ->with(['userDetail', 'patient'])
+            ->with(['userDetail', 'patient']) // TANPA withTrashed
             ->get();
 
         // Exclude current user jika sedang update
@@ -858,7 +857,9 @@ class AdminConsultationPatientIndex extends Component
             }
 
             try {
-                $decryptedIdentityCard = \Illuminate\Support\Facades\Crypt::decryptString($user->userDetail->identity_card);
+                $decryptedIdentityCard = \Illuminate\Support\Facades\Crypt::decryptString(
+                    $user->userDetail->identity_card
+                );
 
                 if ($decryptedIdentityCard === $identityCard) {
                     // NIK sama, cek kombinasi nama dan status identity_card_mother
@@ -870,10 +871,6 @@ class AdminConsultationPatientIndex extends Component
                     if ($nameMatch && $identityCardMotherMatch) {
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
-
-                        if ($user->deleted_at) {
-                            $errorMessage .= " (pasien tersebut sudah dihapus). Silakan gunakan kombinasi yang berbeda.";
-                        }
 
                         Log::warning("Identity card validation failed", [
                             'identity_card' => $identityCard,
@@ -890,7 +887,7 @@ class AdminConsultationPatientIndex extends Component
                     }
                 }
             } catch (\Exception $e) {
-                // Skip jika tidak bisa decrypt
+                // Skip jika gagal decrypt
                 continue;
             }
         }
@@ -1577,11 +1574,10 @@ class AdminConsultationPatientIndex extends Component
         ]);
 
         // Cek duplikasi untuk patient dalam company yang sama
-        // Termasuk yang soft deleted untuk menghindari konflik
+        // Hanya cari yang masih aktif (tidak termasuk soft deleted)
         $query = User::where($field, $value)
             ->where('type_user', 'patient')
-            ->where('company_id', $companyId)
-            ->withTrashed(); // Include soft deleted records
+            ->where('company_id', $companyId);
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -1593,12 +1589,8 @@ class AdminConsultationPatientIndex extends Component
         if ($existingPatient) {
             $fieldName = $this->getFieldDisplayName($field);
 
-            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-            if ($existingPatient->deleted_at) {
-                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
-            }
+            // Langsung gagal, karena existing aktif
+            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
 
             Log::warning("Patient validation failed", [
                 'field' => $field,

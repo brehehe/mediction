@@ -158,10 +158,10 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            {{-- <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
+                                            <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
-                                            </a> --}}
+                                            </a>
                                             <button onclick="printInvoiceFromPage('{{ $transaction->id }}')"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
