@@ -1558,4 +1558,60 @@ class AdminConsultationPatientIndex extends Component
             ]);
         }
     }
+
+    /**
+     * Validasi khusus untuk patient: email, phone, dan username harus unik
+     * dalam company yang sama untuk type_user = patient
+     */
+    protected function validateUniquePatientInCompany($field, $value, $companyId, $fail)
+    {
+        if (empty($value)) {
+            return;
+        }
+
+        Log::info("Validating patient uniqueness", [
+            'field' => $field,
+            'value' => $value,
+            'company_id' => $companyId,
+            'exclude_user_id' => $this->data_id
+        ]);
+
+        // Cek duplikasi untuk patient dalam company yang sama
+        // Termasuk yang soft deleted untuk menghindari konflik
+        $query = User::where($field, $value)
+            ->where('type_user', 'patient')
+            ->where('company_id', $companyId)
+            ->withTrashed(); // Include soft deleted records
+
+        // Exclude current user jika sedang update
+        if ($this->data_id) {
+            $query->where('id', '!=', $this->data_id);
+        }
+
+        $existingPatient = $query->first();
+
+        if ($existingPatient) {
+            $fieldName = $this->getFieldDisplayName($field);
+
+            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
+            if ($existingPatient->deleted_at) {
+                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
+            } else {
+                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
+            }
+
+            Log::warning("Patient validation failed", [
+                'field' => $field,
+                'value' => $value,
+                'existing_patient_id' => $existingPatient->id,
+                'existing_patient_name' => $existingPatient->name,
+                'is_soft_deleted' => !is_null($existingPatient->deleted_at)
+            ]);
+
+            $fail($errorMessage);
+            return;
+        }
+
+        Log::info("Patient validation passed for field: {$field}");
+    }
 }
