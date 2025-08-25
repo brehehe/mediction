@@ -681,10 +681,7 @@
                     <thead>
                         <tr class="border-b">
                             <th>Produk</th>
-                            <th>Opsi Dosis</th>
-                            <th>Dosis Dokter</th>
-                            <th>Total Gramasi</th>
-                            <th>Dosis Obat</th>
+                            <th>Quantity Request</th>
                             <th class="center">Qty</th>
                             <th class="right">Subtotal</th>
                         </tr>
@@ -695,14 +692,14 @@
                                 <td colspan="8" class="py-3 px-2" style="border-top: 3px solid #155dfc;">
                                     <div class="flex items-center gap-2">
                                         <span class="font-medium text-blue-600"
-                                            style="width: {{ $recipe->medicineType->is_single ? '10%' : '15%' }};">/R</span>
+                                            style="width: {{ $recipe->medicineType?->is_single ? '10%' : '15%' }};">/R</span>
                                         <span class="font-medium"
-                                            style="width: 100%">{{ $recipe->medicineType->name ?? '' }}</span>
+                                            style="width: 100%">{{ $recipe->medicineType?->name ?? '' }}</span>
                                         <span class="font-medium" style="width: 100%">Rp
                                             {{ number_format($recipe->price_service_one ?? 0, 0, ',', '.') }}</span>
                                         <span class="font-medium"
                                             style="width: 100%">{{ $recipe->numero_recipe }}</span>
-                                        @if (!$recipe->medicineType->is_single)
+                                        @if (!$recipe->medicineType?->is_single)
                                             <span class="font-medium"
                                                 style="width: 100%">{{ $recipe->product->name ?? '' }}</span>
                                             <span class="font-medium" style="width: 100%">Rp
@@ -726,16 +723,14 @@
                             </tr>
                             @foreach ($recipe->transactionDetail as $detail)
                                 <tr>
-                                    @if (!$recipe->medicineType->is_single)
+                                    @if (!$recipe->medicineType?->is_single)
                                         <td class="py-3 px-2">
                                             <p class="font-medium">{{ $detail->product->name ?? '-' }}</p>
                                             <p class="text-xs text-gray-500">
                                                 @Rp{{ number_format($detail->price, 0, ',', '.') }}</p>
                                         </td>
                                         <td class="py-3 px-2">{{ Str::title($detail->type ?? '-') }}</td>
-                                        <td class="py-3 px-2">{{ $detail->dosage_doctor ?? '-' }}</td>
-                                        <td class="py-3 px-2">{{ $detail->doctor_dosage_gram ?? '-' }}</td>
-                                        <td class="py-3 px-2">{{ $detail->dosage_drug ?? '-' }}</td>
+                                        <td class="py-3 px-2">{{ $detail->quantity_real ?? 0 }}</td>
                                         <td class="center py-3 px-2">{{ $detail->quantity ?? '-' }}</td>
                                         <td class="right py-3 px-2">Rp
                                             {{ number_format($detail->sub_total_price, 0, ',', '.') }}</td>

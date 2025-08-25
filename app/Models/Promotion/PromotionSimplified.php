@@ -20,34 +20,37 @@ class PromotionSimplified extends Model
 
     protected $casts = [
         // Basic
-        'discount_value' => 'decimal:2',
-        'max_discount' => 'decimal:2',
-        'minimum_purchase' => 'decimal:2',
-        'bundle_price' => 'decimal:2',
+        'discount_value'      => 'decimal:2',
+        'max_discount'        => 'decimal:2',
+        'minimum_purchase'    => 'decimal:2',
+        'bundle_price'        => 'decimal:2',
         'cashback_percentage' => 'decimal:2',
-        'max_cashback' => 'decimal:2',
-        'free_shipping_min' => 'decimal:2',
-        'points_multiplier' => 'decimal:2',
+        'points_multiplier'   => 'integer', // di migration pakai integer
 
         // Time
         'start_date' => 'datetime',
-        'end_date' => 'datetime',
+        'end_date'   => 'datetime',
         'start_time' => 'datetime:H:i',
-        'end_time' => 'datetime:H:i',
+        'end_time'   => 'datetime:H:i',
 
         // Boolean
-        'is_unlimited' => 'boolean',
-        'is_active' => 'boolean',
+        'is_unlimited'     => 'boolean',
+        'is_active'        => 'boolean',
+        'apply_time_to_days' => 'boolean',
+        'is_featured'      => 'boolean',
+        'can_combine_with_other' => 'boolean',
 
         // JSON fields
-        'bundle_products' => 'array',
-        'selected_products' => 'array',
-        'selected_users' => 'array',
-        'selected_companies' => 'array',
-        'applicable_days' => 'array',
-        'terms_conditions' => 'array',
-        'buy_x_get_y_rules' => 'array',
-        'discount_products' => 'array',
+        'bundle_products'      => 'array',
+        'applicable_products'  => 'array',
+        'applicable_users'     => 'array',
+        'applicable_user_types' => 'array',
+        'applicable_companies' => 'array',
+        'applicable_days'      => 'array',
+        'specific_days'        => 'array',
+        'terms_conditions'     => 'array',
+        'buy_x_get_y_rules'    => 'array',
+        'discount_products'    => 'array',
     ];
 
     protected $fillable = [

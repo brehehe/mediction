@@ -109,7 +109,10 @@ class AdminMasterUserIndex extends Component
                 ];
             });
 
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
 
         $company = Auth::user()->company;
 
@@ -584,11 +587,10 @@ class AdminMasterUserIndex extends Component
         }
 
         // Query untuk mencari konflik dalam company yang sama
-        // Termasuk yang soft deleted untuk menghindari konflik
+        // Hanya cek ke data aktif (tidak termasuk soft deleted)
         $query = User::where($field, $value)
             ->where('type_user', 'employee')
-            ->where('company_id', $companyId)
-            ->withTrashed(); // Include soft deleted records
+            ->where('company_id', $companyId);
 
         // Exclude user yang sedang di-update
         if ($this->data_id) {
@@ -599,13 +601,7 @@ class AdminMasterUserIndex extends Component
 
         if ($existingUser) {
             $fieldLabel = $this->getFieldLabel($field);
-
-            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-            if ($existingUser->deleted_at) {
-                $errorMessage = "{$fieldLabel} '{$value}' sudah pernah digunakan oleh karyawan yang dihapus: {$existingUser->name}. Silakan gunakan {$fieldLabel} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
-            }
+            $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
 
             Log::warning("Employee validation failed", [
                 'field' => $field,
@@ -740,7 +736,7 @@ class AdminMasterUserIndex extends Component
                 'marital_status' => $this->marital_status,
                 'sip_number' => $this->sip_number,
                 'specialization' => $this->specialization,
-                'doctor_type' => $this->doctor_type,
+                'doctor_type' => $this->doctor_type ?? 'general',
                 'type' => $this->type ?? 'in',
                 'province_code' => $this->province_code,
                 'city_code' => $this->city_code,
@@ -875,8 +871,7 @@ class AdminMasterUserIndex extends Component
             );
 
             DB::commit();
-            AlertHelper::success('Berhasil', 'Insentif berhasil disimpan.');
-            return $this->closeModalPrice();
+            return AlertHelper::success('Berhasil', 'Insentif berhasil disimpan.');
         } catch (\Throwable $th) {
             DB::rollBack();
             AlertHelper::error('Gagal', 'Insentif gagal disimpan. ' . $th->getMessage());

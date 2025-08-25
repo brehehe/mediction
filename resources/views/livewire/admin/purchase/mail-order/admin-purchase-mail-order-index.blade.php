@@ -161,9 +161,15 @@
                                         </span>
                                     @endif
                                 @else
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">
-                                        Menunggu Barang Datang
-                                    </span>
+                                    @if ($purchaseRequisition->status == 'reject')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800">
+                                            SP Dibatalkan
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">
+                                            Menunggu Barang Datang
+                                        </span>
+                                    @endif
                                 @endif
 
                             </td>

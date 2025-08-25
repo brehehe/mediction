@@ -52,7 +52,7 @@
                         <th>Role</th>
                         {{-- <th>Username</th> --}}
                         {{-- <th>Email</th> --}}
-                        <th>Username</th>
+                        <th>Nomer Hp</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -85,9 +85,9 @@
                                     Tidak Ada Role
                                 @endif
                             </td>
-                            <td>{{ $user->username ?? '-' }}</td>
+                            {{-- <td>{{ $user->username ?? '-' }}</td> --}}
                             {{-- <td>{{ $user->email ?? '-' }}</td> --}}
-                            {{-- <td>{{ $user->phone ?? '-' }}</td> --}}
+                            <td>{{ $user->phone ?? 0 }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

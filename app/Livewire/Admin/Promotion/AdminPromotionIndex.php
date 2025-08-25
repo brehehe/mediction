@@ -107,7 +107,7 @@ class AdminPromotionIndex extends Component
             $query->where('type', $this->filterType);
         }
 
-        return $query->orderBy('order', 'desc')
+        return $query->orderBy('name', 'asc')
             ->paginate($this->perPage);
     }
 

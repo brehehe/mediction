@@ -122,6 +122,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/profile', 'AdminProfileIndex')->name('user.profile.profile');
     });
 
+    Route::group(['namespace' => 'ChangePassword', 'prefix' => 'change-password'], function () {
+        Route::get('/change-password', 'AdminChangePasswordIndex')->name('user.change-password.change-password');
+    });
+
     Route::group(['namespace' => 'Report', 'prefix' => 'report'], function () {
         Route::get('/incentive', 'Incentive\AdminReportIncentiveIndex')->name('user.report.incentive');
         Route::get('/stock', 'Stock\AdminReportStockIndex')->name('user.report.stock');
@@ -142,6 +146,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/opname-stock', 'StockOpname\AdminReportStockOpnameIndex')->name('user.report.opname-stock');
         Route::get('/opname-stock/detail', 'StockOpname\Detail\AdminReportStockOpnameDetailIndex')->name('user.report.opname-stock.detail');
         Route::get('/product-stock-opname', 'StockOpnameProduct\AdminReportStockOpnameProductIndex')->name('user.report.product-stock-opname');
+        Route::get('/type-recipe', 'TypeRecipe\AdminReportTypeRecipeIndex')->name('user.report.type-recipe');
         // Route::get('/sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.report.sale.detail');
         // Route::get('/product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.report.product.sale');
         // Route::get('/payment', 'ReportPayment\AdminSaleReportPaymentIndex')->name('user.report.payment');
@@ -198,6 +203,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/icd', 'Icd\AdminMasterIcdIndex')->name('user.master.icd');
         Route::get('/medicine-type', 'MedicineType\AdminMasterMedicineTypeIndex')->name('user.master.medicine-type');
         Route::get('/payment-method', 'PaymentMethod\AdminMasterPaymentMethodIndex')->name('user.master.payment-method');
+        Route::get('/print', 'Printer\AdminMasterPrinterIndex')->name('user.master.print');
 
         // Deposit routes
         // Route::group(['namespace' => 'Deposit', 'prefix' => 'deposit'], function () {
@@ -265,3 +271,9 @@ Route::prefix('/antrian')->group(function () {
     Route::get('/', QueueIndex::class)->name('queue');
     Route::get('/daftar', QueueRegister::class)->name('queue.register');
 });
+
+Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoice'])->name('print.invoice');
+
+Route::get('/print/invoice-sale', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
+
+Route::get('/print/invoice-print', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoicePrint'])->name('print.invoice.print');

@@ -3,7 +3,9 @@
 namespace App\Livewire\Admin\Master\UserType;
 
 use App\Helpers\AlertHelper;
+use App\Models\User;
 use App\Models\User\UserType;
+use App\Models\User\UserTypeIncentive;
 use DB;
 use Livewire\Component;
 use Illuminate\Support\Facades\Log;
@@ -51,6 +53,9 @@ class AdminMasterUserTypeIndex extends Component
     public function delete($id)
     {
         $poly = UserType::findOrFail($id[0]);
+
+        $userType = UserTypeIncentive::where('user_type_id', $poly->id)->delete();
+
         $poly->delete();
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
@@ -83,8 +88,6 @@ class AdminMasterUserTypeIndex extends Component
             ]);
             return AlertHelper::error('Gagal Menyimpan Data', $e->getMessage());
         }
-
-
 
         $this->closeModal();
         return AlertHelper::success('Berhasil Menyimpan Data', 'Data Berhasil Disimpan');

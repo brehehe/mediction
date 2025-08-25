@@ -110,7 +110,7 @@ class AdminMasterDoctorIndex extends Component
 
     public function mount()
     {
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->select('code', 'display')->get()->toArray();
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
                 'code' => $item->code,
@@ -315,7 +315,7 @@ class AdminMasterDoctorIndex extends Component
 
         // Gender field with comprehensive checking
         $this->administrative_gender = (isset($data['gender']) && !empty($data['gender']))
-            ? optional(MasterPatientAdministrativeGender::where('code', $data['gender'])->first())->code
+            ? optional(MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->where('code', $data['gender'])->first())->code
             : null;
 
         // More address fields with safe access
@@ -628,11 +628,10 @@ class AdminMasterDoctorIndex extends Component
         }
 
         // Query untuk mencari konflik dalam company yang sama
-        // Termasuk yang soft deleted untuk menghindari konflik
+        // Hanya cek user aktif (tidak termasuk soft deleted)
         $query = User::where($field, $value)
             ->where('type_user', 'employee')
-            ->where('company_id', $companyId)
-            ->withTrashed(); // Include soft deleted records
+            ->where('company_id', $companyId);
 
         // Exclude user yang sedang di-update
         if ($this->data_id) {
@@ -643,20 +642,13 @@ class AdminMasterDoctorIndex extends Component
 
         if ($existingUser) {
             $fieldLabel = $this->getFieldLabel($field);
-
-            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-            if ($existingUser->deleted_at) {
-                $errorMessage = "{$fieldLabel} '{$value}' sudah pernah digunakan oleh karyawan yang dihapus: {$existingUser->name}. Silakan gunakan {$fieldLabel} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
-            }
+            $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
 
             Log::warning("Employee validation failed", [
                 'field' => $field,
                 'value' => $value,
                 'existing_user_id' => $existingUser->id,
                 'existing_user_name' => $existingUser->name,
-                'is_soft_deleted' => !is_null($existingUser->deleted_at)
             ]);
 
             $fail($errorMessage);

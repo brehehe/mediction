@@ -70,7 +70,10 @@ class QueueRegister extends Component
         $this->company_items = Company::select('id', 'name')->get();
 
         $this->provinces = $this->getProvinceTrait();
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
         $this->maritalStatusDetails = MasterPatientMaritalStatus::select('code', 'display')->get()->map(function ($item) {
             return [
                 'code' => $item->code,

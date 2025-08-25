@@ -191,7 +191,7 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maksimal Diskon
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Maksimal Pembelian
                                         (Rp)</label>
                                     <input type="number" wire:model.lazy="max_discount" class="form-control"
                                         placeholder="Tidak terbatas" step="0.01" min="0">
@@ -1319,19 +1319,19 @@
                             <p class="text-xs text-gray-500 mt-1">Semakin tinggi semakin prioritas</p>
                         </div>
 
-                        <div>
+                        {{-- <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Banner Text</label>
                             <input type="text" wire:model.lazy="banner_text" class="form-control"
                                 placeholder="Teks untuk banner promosi">
-                        </div>
+                        </div> --}}
 
-                        <div>
+                        {{-- <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Promosi</label>
                             <input type="file" wire:model.lazy="image" class="form-control" accept="image/*">
                             @if ($image)
                                 <p class="text-xs text-green-600 mt-1">✓ Gambar siap diupload</p>
                             @endif
-                        </div>
+                        </div> --}}
 
                         <div class="flex items-center">
                             <input type="checkbox" wire:model.lazy="is_active" class="form-checkbox" id="is_active">

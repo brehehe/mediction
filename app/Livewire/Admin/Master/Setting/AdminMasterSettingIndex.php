@@ -36,6 +36,8 @@ class AdminMasterSettingIndex extends Component
     // General
     public $company_id;
 
+    public $company_main_id;
+
     public $getProvinces = [];
 
     public $getCities = [];
@@ -142,6 +144,7 @@ class AdminMasterSettingIndex extends Component
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
+                $this->company_main_id = $company->company_id;
                 $this->code = $company->code;
                 $this->name = $company->name;
                 $this->email_company = $company->email;
@@ -257,7 +260,7 @@ class AdminMasterSettingIndex extends Component
                 $company = Company::updateOrCreate([
                     'id' => $this->company_id,
                 ], [
-                    'company_id' => $getCompany ? $getCompany->id : Auth::user()->company_id,
+                    'company_id' => $this->company_main_id ? $this->company_main_id : Auth::user()->company_id,
                     'code' => $this->code,
                     'name' => $this->name,
                     'email' => $this->email_company,

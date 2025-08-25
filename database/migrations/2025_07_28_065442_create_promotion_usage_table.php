@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('promotion_usage', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('promotion_id')->constrained('promotion_simplified')->onDelete('cascade');
+            $table->foreignUuid('promotion_id');
             $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->decimal('amount_used', 12, 2)->nullable();

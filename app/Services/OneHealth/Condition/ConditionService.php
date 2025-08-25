@@ -79,7 +79,7 @@ class ConditionService
             $request['id'] = $OHCondition?->id_condition;
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHCondition)],
                     'model_ids'      => [$OHCondition?->id],
                     'service_class'  => get_class(),
@@ -90,7 +90,7 @@ class ConditionService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -98,7 +98,7 @@ class ConditionService
             }
         } else {
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHCondition)],
                     'model_ids'      => [$OHCondition?->id],
                     'service_class'  => get_class(),
@@ -109,7 +109,7 @@ class ConditionService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {

@@ -19,7 +19,8 @@ class AdminLogisticReturnIndex extends Component
     public $search = '';
     public $perPage = 5;
 
-    public function mount() {
+    public function mount()
+    {
         Session::forget('purchase_return_id');
     }
 
@@ -33,6 +34,24 @@ class AdminLogisticReturnIndex extends Component
         return redirect()->route('user.purchase.return.detail');
     }
 
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin Menghapus Ini', $id);
+    }
+
+    public function delete($id)
+    {
+        $purchaseReturn = PurchaseReturn::find($id[0]);
+
+        if ($purchaseReturn) {
+            $purchaseReturn->purchaseReturnsItems()->delete();
+            $purchaseReturn->delete();
+            return AlertHelper::success('Berhasil', 'Data berhasil dihapus');
+        }
+
+        return AlertHelper::error('Gagal', 'Data tidak ditemukan');
+    }
+
     public function render()
     {
         $return = PurchaseReturn::search(trim($this->search))
@@ -40,8 +59,8 @@ class AdminLogisticReturnIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->orderBy('order', 'desc');
 
-        return view('livewire.admin.logistic.return.admin-logistic-return-index',[
-                'returns' => $return->paginate($this->perPage),
+        return view('livewire.admin.logistic.return.admin-logistic-return-index', [
+            'returns' => $return->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

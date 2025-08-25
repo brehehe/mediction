@@ -115,7 +115,7 @@ class OrganizationService
             // if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHOrganization)],
                     'model_ids'      => [$OHOrganization?->id],
                     'service_class'  => get_class(),
@@ -126,7 +126,7 @@ class OrganizationService
                 ];
 
                 // dd($request);
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
             } else {
@@ -138,7 +138,7 @@ class OrganizationService
             // if (config('app.name') != 'production') Log::info('Request OneOrganizationService->postPutOrganization', $request);
 
             if ($pending == true) {
-                $request = [
+                $request_outbox = [
                     'model_classes'  => [get_class($OHOrganization)],
                     'model_ids'      => [$OHOrganization?->id],
                     'service_class'  => get_class(),
@@ -148,7 +148,7 @@ class OrganizationService
                     'execution'      => 0,
                 ];
 
-                app(ApiOutboxTaskService::class)->createApiOutbox($request);
+                app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
 
                 return [''];
 

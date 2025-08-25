@@ -227,6 +227,10 @@ class AdminLogisticReturnDetailIndex extends Component
 
                         $purchase_order_items->quantity_return = ($purchase_order_items->quantity_return ?? 0) + $item['quantity_return'];
                         $purchase_order_items->save();
+
+                        $purchaseOrder = PurchaseOrder::find($this->purchase_order_id);
+                        $purchaseOrder->status = 'return';
+                        $purchaseOrder->save();
                     }
                 }
             }

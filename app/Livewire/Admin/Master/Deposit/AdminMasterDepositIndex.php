@@ -135,13 +135,7 @@ class AdminMasterDepositIndex extends Component
 
     public function confirmDelete($id)
     {
-        // Check if deposit is editable (can be deleted)
-        if (!$this->isDepositEditable($id)) {
-            AlertHelper::error('Error', 'Deposit yang sudah lunas tidak dapat dihapus');
-            return;
-        }
-
-        $this->deleteDeposit($id);
+        return AlertHelper::confirmDelete('deleteDeposit', 'Deposit yang sudah lunas tidak dapat dihapus', $id);
     }
 
     public function deleteDeposit($id)
@@ -149,7 +143,7 @@ class AdminMasterDepositIndex extends Component
         try {
             DB::beginTransaction();
 
-            $deposit = Deposit::findOrFail($id);
+            $deposit = Deposit::findOrFail($id[0]);
 
             // Check if user can delete
             if ($deposit->company_id !== Auth::user()->company_id) {

@@ -70,7 +70,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 md:col-span-2">
+                {{-- <div class="mb-4 md:col-span-2">
                     <label for="user_detail" class="block text-sm font-medium text-gray-700">Pasien Referensi</label>
                     @if ($data_id)
                         <input autocomplete="false" id="user_detail" type="text" wire:model.defer="user_detail"
@@ -88,7 +88,7 @@
                     @error('user_detail')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
                 <div class="mb-4">
                     <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span
                             class="text-red-600">*</span></label>
@@ -377,7 +377,8 @@
                             <option value="">-- Pilih Pasien --</option>
                             @foreach ($patients as $patient)
                                 <option value="{{ $patient['id'] }}">{{ $patient['name'] }}
-                                    ({{ $patient['phone'] ?? 'No Phone' }})</option>
+                                    ({{ $patient['phone'] ?? 'No Phone' }})
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -387,7 +388,7 @@
                 </div>
 
                 <!-- Deposit Selection -->
-                @if (!empty($availableDeposits))
+                {{-- @if (!empty($availableDeposits))
                     <div class="mb-4 md:col-span-2">
                         <label for="selectedDepositId" class="block text-sm font-medium text-gray-700">Pilih Deposit
                             yang Tersedia</label>
@@ -448,7 +449,7 @@
                             </p>
                         </div>
                     </div>
-                @endif
+                @endif --}}
             </div>
         </div>
 

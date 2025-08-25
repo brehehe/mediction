@@ -4,8 +4,8 @@
 
         <!-- Logo & Title -->
         <div class="flex flex-col items-center mb-6">
-            <img src="{{ Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                alt="Mediction Logo" class="h-12 drop-shadow-md">
+            <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                alt="Starkids Medical Center Logo" class="h-12 drop-shadow-md">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Buat Akun Anda</h1>
             <p class="text-gray-600 text-sm">Daftar untuk mengakses dashboard Anda</p>
         </div>
@@ -51,7 +51,7 @@
                             </div>
                         </div>
                         @error('name')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -65,7 +65,7 @@
                             </div>
                         </div>
                         @error('email_company')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -80,7 +80,7 @@
                             </div>
                         </div>
                         @error('phone')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -94,7 +94,7 @@
                             </div>
                         </div>
                         @error('address')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -131,7 +131,7 @@
                             </div>
                         </div>
                         @error('province')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -146,7 +146,7 @@
                             </div>
                         </div>
                         @error('city')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -161,7 +161,7 @@
                             </div>
                         </div>
                         @error('district')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -176,7 +176,7 @@
                             </div>
                         </div>
                         @error('sub_district')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -218,8 +218,8 @@
                     <!-- Upload Logo -->
                     <div class="group">
                         <div x-data="{ logoName: '', logoPreview: '' }" class="relative">
-                            <input autocomplete="off" type="file" wire:model="logo" class="hidden" id="upload-logo"
-                                accept="image/*">
+                            <input autocomplete="off" type="file" wire:model="logo" class="hidden"
+                                id="upload-logo" accept="image/*">
 
                             <label for="upload-logo"
                                 class="inline-flex items-center px-4 py-2 bg-[#1E3A8A] text-white rounded-xl cursor-pointer hover:bg-[#1E3A8A] transition-all">
@@ -233,15 +233,15 @@
                         </div>
 
                         @error('logo')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
 
                         @if ($logo)
-                        <div class="mt-2">
-                            <img src="{{ $logo->temporaryUrl() }}" class="h-20 rounded shadow mb-1">
-                            <button type="button" wire:click="removeLogo"
-                                class="text-red-600 hover:underline text-sm">Hapus Logo</button>
-                        </div>
+                            <div class="mt-2">
+                                <img src="{{ $logo->temporaryUrl() }}" class="h-20 rounded shadow mb-1">
+                                <button type="button" wire:click="removeLogo"
+                                    class="text-red-600 hover:underline text-sm">Hapus Logo</button>
+                            </div>
                         @endif
                     </div>
 
@@ -302,7 +302,7 @@
                             </div>
                         </div>
                         @error('pic_name')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -316,7 +316,7 @@
                             </div>
                         </div>
                         @error('pic_position')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -330,7 +330,7 @@
                             </div>
                         </div>
                         @error('pic_email')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -347,7 +347,7 @@
                         <p class="text-xs text-gray-500 mt-1">Masukkan nomor HP/WA yang aktif dan bisa dihubungi
                             (contoh: 081234567890)</p>
                         @error('pic_phone')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -393,7 +393,7 @@
                             </div>
                         </div>
                         @error('username')
-                        <span class="text-sm text-red-500">{{ $message }}</span>
+                            <span class="text-sm text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -424,7 +424,7 @@
                             </div>
 
                             @error('password')
-                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                                <span class="text-red-500 text-sm">{{ $message }}</span>
                             @enderror
                         </div>
 
@@ -439,8 +439,8 @@
 
                                 <button type="button" @click="showConfirm = !showConfirm"
                                     class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 focus:outline-none">
-                                    <svg x-show="showConfirm" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
-                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg x-show="showConfirm" x-cloak xmlns="http://www.w3.org/2000/svg"
+                                        class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -457,7 +457,7 @@
                             </div>
 
                             @error('password_confirmation')
-                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                                <span class="text-red-500 text-sm">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -472,8 +472,8 @@
                         <span wire:loading>
                             <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg"
                                 fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
+                                <circle class="opacity-25" cx="12" cy="12" r="10"
+                                    stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                             </svg>
@@ -496,7 +496,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2024 Mediction. All rights reserved.</p>
+            <p>© 2024 Starkids Medical Center. All rights reserved.</p>
             <p class="mt-0.5">Secure registration • Admin Portal</p>
         </div>
     </div>

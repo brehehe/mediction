@@ -41,7 +41,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
         $purchaseRequisition = $this->getPurchaseRequisition($this->purchase_requisition_id);
         $this->supplier_id = $purchaseRequisition?->supplier_id;
         $this->number = $purchaseRequisition?->number;
-        $this->status = $purchaseRequisition?->purchaseOrder?->status ?? 'draft';
+        $this->status = $purchaseRequisition?->purchaseOrder?->status ?? $purchaseRequisition?->status ?? 'draft';
         $this->suppliers = $this->getSuppliers();
     }
 

@@ -34,7 +34,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nama Dokter</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $transaction->doctor->name ?? $transaction->doctor_name }}</p>
+                    {{ $transaction?->doctor?->name ?? $transaction->doctor_name }}</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Spesialisasi</label>
@@ -43,7 +43,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ $transaction->controlDoctor->start_time_now . ' - ' . $transaction->controlDoctor->end_time_now }}
+                    {{ $transaction?->controlDoctor?->start_time_get . ' - ' . $transaction?->controlDoctor?->end_time_get }}
                     WIB</p>
             </div>
             <div>
@@ -150,18 +150,13 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
-                                        @if (in_array($status, ['pharmacy', 'call_pharmacy']))
-                                            <button class="text-blue-500 hover:text-blue-700"
-                                                wire:click="addDetail('{{ $recipe['id'] }}')">
-                                                <i class="fas fa-plus"></i>
+                                        @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash"></i>
                                             </button>
                                         @endif
-                                    @endif
-                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
-                                        <button type="button" class="btn btn-warning px-3 py-1 ml-auto"
-                                            wire:click="openModalRecipe('{{ $recipe['id'] }}')">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
                                     @endif
                                 </div>
                                 {{-- <div class="flex items-center gap-2">

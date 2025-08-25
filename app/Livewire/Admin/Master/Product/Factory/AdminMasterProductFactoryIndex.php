@@ -26,7 +26,8 @@ class AdminMasterProductFactoryIndex extends Component
     public $name;
     public $description;
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $productFactory = ProductFactory::findOrFail($id);
         $this->data_id = $productFactory->id;
         $this->name = $productFactory->name;
@@ -47,7 +48,8 @@ class AdminMasterProductFactoryIndex extends Component
         $this->resetPage();
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required',
             'description' => 'nullable',
@@ -67,7 +69,7 @@ class AdminMasterProductFactoryIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['data_id','name','description']);
+            $this->reset(['data_id', 'name', 'description']);
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -80,26 +82,14 @@ class AdminMasterProductFactoryIndex extends Component
         }
     }
 
-    public function confirmDelete($id) {
-        LivewireAlert::title('Delete?')
-        ->text('Apakah Anda yakin ingin menghapus data ini?')
-        ->withConfirmButton('Delete', '#1E3A8A')
-        ->withCancelButton('Batal')
-        ->confirmButtonColor('#1E3A8A')
-        ->denyButtonColor('#dc3545')
-        ->withOptions([
-            'customClass' => [
-                'title' => 'text-lg font-bold text-start',
-                'content' => 'text-start text-sm',
-                'popup' => 'text-left',
-            ],
-        ])
-        ->onConfirm('delete', ['id' => $id])
-        ->show();
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Yakin ingin menghapus data ini?', $id);
     }
 
-    public function delete($data) {
-        $itemId = $data['id'];
+    public function delete($data)
+    {
+        $itemId = $data[0];
 
         try {
             DB::beginTransaction();
@@ -115,7 +105,6 @@ class AdminMasterProductFactoryIndex extends Component
             DB::rollBack();
             Log::error('Product factory not found for deletion', ['id' => $itemId]);
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product factory', [
@@ -130,7 +119,7 @@ class AdminMasterProductFactoryIndex extends Component
     public function closeModal($modalId)
     {
         $this->resetValidation();
-        $this->reset(['data_id','name','description']);
+        $this->reset(['data_id', 'name', 'description']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
@@ -142,14 +131,14 @@ class AdminMasterProductFactoryIndex extends Component
     public function render()
     {
         $products = ProductFactory::search($this->search)
-        ->select('id','name','description','company_id')
-        ->with('company:id,name')
-        ->where('company_id', auth()->user()->company_id);
+            ->select('id', 'name', 'description', 'company_id')
+            ->with('company:id,name')
+            ->where('company_id', auth()->user()->company_id);
 
-        return view('livewire.admin.master.product.factory.admin-master-product-factory-index',[
-            'products'=> $products->paginate($this->perPage),
+        return view('livewire.admin.master.product.factory.admin-master-product-factory-index', [
+            'products' => $products->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

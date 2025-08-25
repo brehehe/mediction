@@ -3,8 +3,8 @@
         <div class="flex justify-between h-16">
             <!-- Left Section: Logo & Sidebar Toggle -->
             <div class="flex items-center">
-                <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                    alt="Mediction Logo" class="h-7 w-auto mr-2">
+                <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                    alt="Starkids Medical Center Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <i class="fas fa-bars text-lg"></i>
@@ -70,7 +70,7 @@
                 </div>
 
                 <!-- Notifications -->
-                <div x-data="{
+                {{-- <div x-data="{
                     open: false,
                     notifications: [],
                     unreadCount: 0,
@@ -114,7 +114,7 @@
                             Lihat semua notifikasi
                         </div>
                     </div>
-                </div>
+                </div> --}}
 
                 <!-- Profile Dropdown -->
                 <div x-data="{ open: false }" class="relative cursor-pointer"
@@ -124,8 +124,8 @@
                         class="flex items-center gap-2 sm:gap-3 p-2 rounded-xl hover:bg-[#C3D4EC]/20 transition-all duration-200">
                         <!-- Profile Image -->
                         <div class="h-8 w-8 rounded-lg overflow-hidden bg-white flex items-center justify-center">
-                            <img src="{{ auth()->user()->profile ?? asset('asset/img/profile.png') }}" alt="Profile"
-                                class="h-full w-full object-cover">
+                            <img src="{{ auth()->user()->profile ? asset('storage/' . auth()->user()->profile) : asset('asset/img/profile.png') }}"
+                                alt="Profile" class="h-full w-full object-cover">
                         </div>
                         <!-- Profile Info (Hidden on small screens) -->
                         <div class="hidden sm:block text-left">
@@ -154,10 +154,10 @@
                                 <i class="fas fa-user w-4"></i>
                                 <span>Profile</span>
                             </a>
-                            <a href="#"
+                            <a href="/user/change-password/change-password"
                                 class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
-                                <i class="fas fa-cog w-4"></i>
-                                <span>Settings</span>
+                                <i class="fas fa-lock w-4"></i>
+                                <span>Rubah Password</span>
                             </a>
                             <hr class="my-1 border-gray-100">
                             <a href="/logout"

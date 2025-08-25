@@ -179,7 +179,7 @@ class AdminConsultationQueueIndex extends Component
                 'status' => 'confirmation_call',
             ]);
 
-            $text = 'Pasien atas nama ' . $transaction->patient_name . ', silahkan masuk ke ' . $transaction->location_name . ' bertemu ' . $transaction->doctor->name . '.';
+            $text = 'Pasien atas nama ' . $transaction->patient_name . ', silahkan masuk ke ' . $transaction->location_name . ' bertemu ' . $transaction?->doctor?->name . '.';
 
             // $this->dispatch('callPasienAlert', $text);
             return AlertHelper::success('Berhasil', 'Pasien ' . $transaction->patient_name . ' berhasil dipanggil.');
@@ -310,33 +310,33 @@ class AdminConsultationQueueIndex extends Component
                 ]
             );
 
-            if ($transactionPhysicalExam->heart_rate) {
-                app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->heart_rate) {
+            //     app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->breathing) {
-                app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->breathing) {
+            //     app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_sistole) {
-                app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_sistole) {
+            //     app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_diastole) {
-                app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_diastole) {
+            //     app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->body_temperature) {
-                app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->body_temperature) {
+            //     app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->height) {
-                app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->height) {
+            //     app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->weight) {
-                app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->weight) {
+            //     app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
+            // }
 
             DB::commit();
             $this->closeModalPhysicalExam();
