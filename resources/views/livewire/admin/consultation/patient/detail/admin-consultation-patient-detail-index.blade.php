@@ -681,10 +681,7 @@
                     <thead>
                         <tr class="border-b">
                             <th>Produk</th>
-                            <th>Opsi Dosis</th>
-                            <th>Dosis Dokter</th>
-                            <th>Total Gramasi</th>
-                            <th>Dosis Obat</th>
+                            <th>Quantity Request</th>
                             <th class="center">Qty</th>
                             <th class="right">Subtotal</th>
                         </tr>
@@ -733,9 +730,7 @@
                                                 @Rp{{ number_format($detail->price, 0, ',', '.') }}</p>
                                         </td>
                                         <td class="py-3 px-2">{{ Str::title($detail->type ?? '-') }}</td>
-                                        <td class="py-3 px-2">{{ $detail->dosage_doctor ?? '-' }}</td>
-                                        <td class="py-3 px-2">{{ $detail->doctor_dosage_gram ?? '-' }}</td>
-                                        <td class="py-3 px-2">{{ $detail->dosage_drug ?? '-' }}</td>
+                                        <td class="py-3 px-2">{{ $detail->quantity_real ?? 0 }}</td>
                                         <td class="center py-3 px-2">{{ $detail->quantity ?? '-' }}</td>
                                         <td class="right py-3 px-2">Rp
                                             {{ number_format($detail->sub_total_price, 0, ',', '.') }}</td>
