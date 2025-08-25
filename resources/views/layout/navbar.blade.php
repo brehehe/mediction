@@ -70,7 +70,7 @@
                 </div>
 
                 <!-- Notifications -->
-                <div x-data="{
+                {{-- <div x-data="{
                     open: false,
                     notifications: [],
                     unreadCount: 0,
@@ -114,7 +114,7 @@
                             Lihat semua notifikasi
                         </div>
                     </div>
-                </div>
+                </div> --}}
 
                 <!-- Profile Dropdown -->
                 <div x-data="{ open: false }" class="relative cursor-pointer"
