@@ -158,10 +158,6 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <a target="_blank" href="{{ route('user.receipt.invoice', $transaction->id) }}"
-                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </a>
                                             <button onclick="printInvoiceFromPage('{{ $transaction->id }}')"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
@@ -253,7 +249,7 @@
             async function printInvoiceFromPage(transactionId) {
                 try {
                     // 1. Ambil halaman invoice
-                    let res = await fetch(`/user/receipt/invoice/${transactionId}`);
+                    let res = await fetch(`/print/invoice/${transactionId}`);
                     let html = await res.text();
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
@@ -298,7 +294,7 @@
 
                         if (label && value) {
                             // ✅ Jika label = TOTAL, kasih ESC/POS bold
-                            if (label.toUpperCase() === "TOTAL") {
+                            if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
                                 let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
                                 let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
                                 summaryText += boldOn + formatLine(label, value) + boldOff + "\n";

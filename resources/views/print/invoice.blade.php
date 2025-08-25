@@ -101,7 +101,7 @@
                 class="value">{{ number_format($transaction->promotion_real + $transaction->discount_value, 0, ',', '.') }}</span>
         </div>
         <div class="summary-row total">
-            <span class="label">TOTAL</span>
+            <span class="label">Grand Total</span>
             <span class="value">{{ number_format($transaction->grand_total_price_admin_fee, 0, ',', '.') }}</span>
         </div>
         <div class="summary-row">
