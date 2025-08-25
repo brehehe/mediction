@@ -561,6 +561,17 @@
                     </div>
 
                     <div>
+                        <a href="/user/report/type-recipe"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/type-recipe') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-tablets mr-2 text-lg {{ Request::is('user/report/type-recipe') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Jenis Resep</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
                         <a href="/user/report/product-sale"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
