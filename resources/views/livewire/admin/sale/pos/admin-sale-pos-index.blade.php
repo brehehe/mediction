@@ -1,7 +1,7 @@
 <div>
     @include('livewire.admin.sale.pos.admin-sale-pos-modal')
 
-    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div class="bg-white rounded-xl shadow-md p-4 h-[calc(100vh-7rem)] flex flex-col md:col-span-4">
             <!-- Header with Title and User Info -->
             <div class="flex justify-between items-center mb-4">
@@ -33,7 +33,7 @@
                             <i class="fas fa-plus"></i>
                             <span>Print</span>
                         </button> --}}
-                        <button onclick="choosePrinter()">🔍 Pilih Printer Bluetooth</button>
+                        {{-- <button onclick="choosePrinter()">🔍 Pilih Printer Bluetooth</button> --}}
                         <button wire:click='openModal()'
                             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
                             <i class="fas fa-plus"></i>
@@ -235,14 +235,15 @@
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     </div>
+    </main>
     @push('scripts')
         <script>
             // 🖨️ SETTING LEBAR PRINTER
             // 80mm printer biasanya 42–48 karakter
             // 58mm printer biasanya 32 karakter
-            const PAPER_WIDTH = 62; // atur sesuai printer kamu
+            const PAPER_WIDTH = {{ $paperWidth ?? 48 }}; // atur sesuai printer kamu
 
             // 🔹 Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
