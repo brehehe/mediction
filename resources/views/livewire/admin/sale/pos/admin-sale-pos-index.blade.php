@@ -239,26 +239,15 @@
     </div>
     @push('scripts')
         <script>
-            // Lebar kertas printer
             // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 48;
-
+            const PAPER_WIDTH = 48; // sesuaikan dengan printer kamu (42 / 48)
             // 58mm thermal printer ≈ 32 karakter
             // const PAPER_WIDTH = 32;
 
-            // 🟢 Sanitasi teks (hilangkan karakter asing / unicode aneh)
-            function sanitizeText(text) {
-                return text
-                    .normalize("NFKD") // normalisasi unicode
-                    .replace(/[^\x00-\x7F]/g, "") // buang karakter non-ASCII
-                    .replace(/\s+/g, " ") // rapikan spasi
-                    .trim();
-            }
-
             // Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
-                left = sanitizeText(left.toString());
-                right = sanitizeText(right.toString());
+                left = left.toString();
+                right = right.toString();
                 let space = width - left.length - right.length;
                 if (space < 1) space = 1;
                 return left + " ".repeat(space) + right;
@@ -266,13 +255,19 @@
 
             // Format teks rata tengah
             function centerText(text, width = PAPER_WIDTH) {
-                let lines = sanitizeText(text).split("\n");
+                let lines = text.split("\n");
                 return lines.map(line => {
                     line = line.trim();
                     let space = Math.floor((width - line.length) / 2);
                     if (space < 0) space = 0;
                     return " ".repeat(space) + line;
                 }).join("\n");
+            }
+
+            // Format teks rata kiri (untuk alamat / store-info)
+            function leftText(text) {
+                let lines = text.split("\n");
+                return lines.map(line => line.trim()).join("\n");
             }
 
             async function printInvoiceFromPage(transactionId) {
@@ -283,43 +278,63 @@
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
 
-                    // --- Logo / Header ---
-                    let storeName = sanitizeText(doc.querySelector(".store-name")?.innerText ?? "Starkids Medical Center");
-                    let storeInfo = sanitizeText(doc.querySelector(".store-info")?.innerText ?? "");
+                    // --- Logo Section ---
+                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
+                    let storeInfoLines = doc.querySelectorAll(".store-info-line");
+
                     let logoText = centerText(storeName) + "\n";
-                    if (storeInfo) logoText += centerText(storeInfo) + "\n";
-                    logoText += "========================================\n";
+                    storeInfoLines.forEach(line => {
+                        logoText += centerText(line.innerText.trim()) + "\n";
+                    });
+                    logoText += "================================================\n";
 
                     // --- Info Section ---
                     let infoRows = doc.querySelectorAll(".info-section .info-row");
                     let infoText = "";
                     infoRows.forEach(row => {
-                        let label = sanitizeText(row.querySelector(".label, .info-label")?.innerText ?? "");
-                        let value = sanitizeText(row.querySelector(".value, .info-value")?.innerText ?? "");
+                        let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
                         if (label && value) {
                             infoText += formatLine(label, value) + "\n";
                         }
                     });
-                    infoText += "----------------------------------------\n";
+                    infoText += "------------------------------------------------\n";
 
-                    // --- Detail Item ---
+                    // --- Detail Transaksi ---
+                    // --- Detail Transaksi ---
                     let itemsText = "";
                     let items = doc.querySelectorAll(".transaction-item");
                     items.forEach(div => {
-                        let name = sanitizeText(div.querySelector(".item-name")?.innerText || "");
-                        let total = sanitizeText(div.querySelector(".item-total")?.innerText || "");
+                        let name = div.querySelector(".item-name")?.innerText.trim() || "";
+                        let total = div.querySelector(".item-total")?.innerText.trim() || "";
+
                         if (name) {
-                            let namaFix = name.length > 25 ? name.substring(0, 25) + "…" : name;
-                            itemsText += formatLine(namaFix, total) + "\n";
+                            let maxNameLength = PAPER_WIDTH - total.length - 2; // sisa space untuk nama
+                            if (name.length > maxNameLength) {
+                                // Baris pertama: potong sesuai space
+                                let firstLine = name.substring(0, maxNameLength);
+                                itemsText += formatLine(firstLine, total) + "\n";
+
+                                // Baris sisa: rata kiri
+                                let remaining = name.substring(maxNameLength);
+                                while (remaining.length > 0) {
+                                    let part = remaining.substring(0, PAPER_WIDTH);
+                                    itemsText += leftText(part) + "\n";
+                                    remaining = remaining.substring(PAPER_WIDTH);
+                                }
+                            } else {
+                                // Nama muat di 1 baris
+                                itemsText += formatLine(name, total) + "\n";
+                            }
                         }
                     });
 
-                    // --- Ringkasan ---
+                    // --- Summary ---
                     let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
-                    let summaryText = "\n----------------------------------------\n";
+                    let summaryText = "\n------------------------------------------------\n";
                     summaryRows.forEach(row => {
-                        let label = sanitizeText(row.querySelector(".label")?.innerText ?? "");
-                        let value = sanitizeText(row.querySelector(".value")?.innerText ?? "");
+                        let label = row.querySelector(".label")?.innerText.trim() ?? "";
+                        let value = row.querySelector(".value")?.innerText.trim() ?? "";
 
                         if (label && value) {
                             if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
@@ -333,9 +348,12 @@
                     });
 
                     // --- Footer ---
-                    let footer = sanitizeText(doc.querySelector(".footer")?.innerText ?? "");
-                    let footerText = "\n----------------------------------------\n" +
-                        centerText(footer) + "\n\n";
+                    let footerLines = doc.querySelectorAll(".footer-line");
+                    let footerText = "\n------------------------------------------------\n";
+                    footerLines.forEach(line => {
+                        footerText += centerText(line.innerText.trim()) + "\n";
+                    });
+                    footerText += "\n";
 
                     let printEnd = "\n\n\n\n\n";
 
@@ -345,13 +363,13 @@
                     // 2. Deteksi platform
                     let ua = navigator.userAgent.toLowerCase();
                     if (/android/.test(ua)) {
-                        printWithRawBT(invoiceText); // Android → RawBT
+                        printWithRawBT(invoiceText);
                         return;
                     } else if (/iphone|ipad|ipod/.test(ua)) {
-                        alert("⚠️ Cetak langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
+                        alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
                         return;
                     } else {
-                        await printWithWebBluetooth(invoiceText); // Desktop → BLE
+                        await printWithWebBluetooth(invoiceText);
                     }
 
                 } catch (err) {
@@ -367,60 +385,76 @@
                 window.location.href = "rawbt:" + encoded;
             }
 
-            // 🟢 Desktop Web Bluetooth Flow
+            // 🟢 Desktop Web Bluetooth Flow (BLE printer only)
             async function printWithWebBluetooth(invoiceText) {
-                const device = await navigator.bluetooth.requestDevice({
-                    acceptAllDevices: true,
-                    optionalServices: ['battery_service']
-                });
+                try {
+                    const device = await navigator.bluetooth.requestDevice({
+                        acceptAllDevices: true,
+                        optionalServices: [
+                            'device_information',
+                            0x180F,
+                            0xFFE0, 0xFFE1,
+                            0xFFF0, 0xFFF1
+                        ]
+                    });
 
-                const server = await device.gatt.connect();
-                const services = await server.getPrimaryServices();
+                    console.log("✅ Device dipilih:", device.name);
 
-                let writableChar = null;
-                for (const service of services) {
-                    const characteristics = await service.getCharacteristics();
-                    for (const char of characteristics) {
-                        if (char.properties.write || char.properties.writeWithoutResponse) {
-                            writableChar = char;
-                            break;
+                    const server = await device.gatt.connect();
+                    console.log("✅ GATT Connected");
+
+                    const services = await server.getPrimaryServices();
+                    console.log("📌 Services ditemukan:", services.length);
+
+                    let writableChar = null;
+                    for (const service of services) {
+                        const characteristics = await service.getCharacteristics();
+                        for (const char of characteristics) {
+                            if (char.properties.write || char.properties.writeWithoutResponse) {
+                                writableChar = char;
+                                break;
+                            }
                         }
+                        if (writableChar) break;
                     }
-                    if (writableChar) break;
+
+                    if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
+
+                    let encoder = new TextEncoder();
+                    let escposInit = new Uint8Array([0x1B, 0x40]);
+                    let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]);
+                    let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
+                    let escposCut = new Uint8Array([0x1D, 0x56, 0x00]);
+
+                    let body = encoder.encode(invoiceText);
+
+                    let fullData = new Uint8Array(
+                        escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut
+                        .length
+                    );
+                    let offset = 0;
+                    fullData.set(escposInit, offset);
+                    offset += escposInit.length;
+                    fullData.set(escposFontB, offset);
+                    offset += escposFontB.length;
+                    fullData.set(escposLineSpacing, offset);
+                    offset += escposLineSpacing.length;
+                    fullData.set(body, offset);
+                    offset += body.length;
+                    fullData.set(escposCut, offset);
+
+                    const chunkSize = 512;
+                    for (let i = 0; i < fullData.length; i += chunkSize) {
+                        let chunk = fullData.slice(i, i + chunkSize);
+                        await writableChar.writeValue(chunk);
+                        await new Promise(r => setTimeout(r, 50));
+                    }
+
+                    alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
+                } catch (err) {
+                    console.error("⚠️ Gagal print:", err);
+                    throw err;
                 }
-
-                if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
-
-                let encoder = new TextEncoder();
-                let escposInit = new Uint8Array([0x1B, 0x40]); // ESC @ → init printer
-                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]);
-                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
-                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]);
-
-                let body = encoder.encode(invoiceText);
-
-                let fullData = new Uint8Array(
-                    escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut.length
-                );
-                let offset = 0;
-                fullData.set(escposInit, offset);
-                offset += escposInit.length;
-                fullData.set(escposFontB, offset);
-                offset += escposFontB.length;
-                fullData.set(escposLineSpacing, offset);
-                offset += escposLineSpacing.length;
-                fullData.set(body, offset);
-                offset += body.length;
-                fullData.set(escposCut, offset);
-
-                const chunkSize = 512;
-                for (let i = 0; i < fullData.length; i += chunkSize) {
-                    let chunk = fullData.slice(i, i + chunkSize);
-                    await writableChar.writeValue(chunk);
-                    await new Promise(r => setTimeout(r, 50));
-                }
-
-                alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
             }
         </script>
     @endpush

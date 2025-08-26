@@ -2,10 +2,10 @@
     <div class="logo-section">
         <div class="store-name">{{ Auth::user()->company->name }}</div>
         <div class="store-info">
-            {{ Auth::user()->company->companyDetail->address }}<br>
-            {{ Auth::user()->company->companyDetail->city }},
-            {{ Auth::user()->company->companyDetail->province }}<br>
-            Telp: {{ Auth::user()->company->phone }}
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->address }}</div>
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->city }}</div>
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->province }}</div>
+            <div class="store-info-line">Telp: {{ Auth::user()->company->phone }}</div>
         </div>
     </div>
     <!-- Info Section -->
@@ -113,9 +113,9 @@
         </div>
     </div>
     <div class="footer">
-        Terima kasih atas kunjungan Anda!<br>
-        Obat yang dibeli tidak dapat dikembalikan<br>
-        Gunakan sesuai petunjuk Apoteker<br>
-        Simpan di tempat sejuk & kering<br>
+        <div class="footer-line">Terima kasih atas kunjungan Anda!</div>
+        <div class="footer-line">Obat yang dibeli tidak dapat dikembalikan</div>
+        <div class="footer-line">Gunakan sesuai petunjuk Apoteker</div>
+        <div class="footer-line">Simpan di tempat sejuk & kering</div>
     </div>
 </div>
