@@ -240,7 +240,7 @@
     @push('scripts')
         <script>
             // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 52;
+            const PAPER_WIDTH = 58;
 
             // 58mm thermal printer ≈ 32 karakter per baris
             // const PAPER_WIDTH = 32;
