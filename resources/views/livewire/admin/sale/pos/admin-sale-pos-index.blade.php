@@ -242,7 +242,7 @@
             // 🖨️ SETTING LEBAR PRINTER
             // 80mm printer biasanya 42–48 karakter
             // 58mm printer biasanya 32 karakter
-            const PAPER_WIDTH = 48; // atur sesuai printer kamu
+            const PAPER_WIDTH = 65; // atur sesuai printer kamu
 
             // 🔹 Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
@@ -294,7 +294,7 @@
 
                     let logoText = centerText(storeName) + "\n";
                     storeInfoLines.forEach(line => {
-                        logoText += leftText(line.innerText.trim()) + "\n";
+                        logoText += centerText(line.innerText.trim()) + "\n";
                     });
                     logoText += "=".repeat(PAPER_WIDTH) + "\n";
 
