@@ -19,7 +19,7 @@
                                 <span>Tutup Kasir</span>
                             </button>
                         @endif
-                        <select wire:model.live="select_printer_id"
+                        {{-- <select wire:model.live="select_printer_id"
                             class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">Pilih Printer</option>
                             @foreach ($selectedPrinters as $printer)
@@ -32,7 +32,7 @@
                             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
                             <i class="fas fa-plus"></i>
                             <span>Print</span>
-                        </button>
+                        </button> --}}
                         <button onclick="choosePrinter()">🔍 Pilih Printer Bluetooth</button>
                         <button wire:click='openModal()'
                             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
@@ -418,40 +418,5 @@
 
                 alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
             }
-        </script>
-
-        <script>
-            async function choosePrinter() {
-                try {
-                    const device = await navigator.bluetooth.requestDevice({
-                        acceptAllDevices: true,
-                        optionalServices: ['battery_service']
-                    });
-
-                    alert("Anda pilih: " + device.name + " (" + device.id + ")");
-
-                    // Kirim info ke Python server -> disimpan sebagai 'bluetooth-web'
-                    const deviceResponse = await fetch("/proxy/select", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute(
-                                "content")
-                        },
-                        body: JSON.stringify({
-                            printer_name: device.name,
-                            printer_type: "bluetooth-web", // <- jalur Web Bluetooth
-                            addr: device.id,
-                            channel: 1
-                        })
-                    });
-
-                    const result = await deviceResponse.json();
-                    alert("✅ Printer berhasil dipilih!\n" + JSON.stringify(result, null, 2));
-
-                } catch (err) {
-                    alert("⚠️ Gagal scan: " + err);
-                }
-            }
-        </script>
+    </script>
     @endpush

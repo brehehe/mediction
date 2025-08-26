@@ -69,11 +69,11 @@ class AdminSalePosIndex extends Component
         Session::forget('transaction_id');
         // $this->date = Carbon::now()->format('Y-m-d'); // Comment out default date filter
 
-        $response = Http::withOptions([
-            'verify' => false, // 🚨 abaikan SSL check (dev only)
-        ])->get('https://127.0.0.1:5054/scan');
+        // $response = Http::withOptions([
+        //     'verify' => false, // 🚨 abaikan SSL check (dev only)
+        // ])->get('https://127.0.0.1:5054/scan');
 
-        $this->selectedPrinters = $response->json()['printers'] ?? [];
+        // $this->selectedPrinters = $response->json()['printers'] ?? [];
 
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
@@ -82,58 +82,58 @@ class AdminSalePosIndex extends Component
         }
     }
 
-    public function updatedSelectPrinterId()
-    {
-        if (!$this->select_printer_id) return;
+    // public function updatedSelectPrinterId()
+    // {
+    //     if (!$this->select_printer_id) return;
 
-        $printer = json_decode($this->select_printer_id, true);
+    //     $printer = json_decode($this->select_printer_id, true);
 
-        $payload = [
-            'printer_name' => $printer['name'],
-            'printer_type' => $printer['type'],
-        ];
+    //     $payload = [
+    //         'printer_name' => $printer['name'],
+    //         'printer_type' => $printer['type'],
+    //     ];
 
-        // kalau bluetooth (SPP via COM) tambahkan addr atau COM port
-        if ($printer['type'] === 'bluetooth' && isset($printer['addr'])) {
-            $payload['addr'] = $printer['addr'];
-        }
-        if ($printer['type'] === 'com') {
-            $payload['channel'] = $printer['name']; // contoh: COM5
-        }
+    //     // kalau bluetooth (SPP via COM) tambahkan addr atau COM port
+    //     if ($printer['type'] === 'bluetooth' && isset($printer['addr'])) {
+    //         $payload['addr'] = $printer['addr'];
+    //     }
+    //     if ($printer['type'] === 'com') {
+    //         $payload['channel'] = $printer['name']; // contoh: COM5
+    //     }
 
-        $response = Http::withOptions([
-            'verify' => false, // 🚨 abaikan SSL check (dev only)
-        ])->post('https://127.0.0.1:5054/select', $payload);
+    //     $response = Http::withOptions([
+    //         'verify' => false, // 🚨 abaikan SSL check (dev only)
+    //     ])->post('https://127.0.0.1:5054/select', $payload);
 
-        return AlertHelper::success('Berhasil', 'Printer berhasil dipilih.' . $response->body());
-    }
+    //     return AlertHelper::success('Berhasil', 'Printer berhasil dipilih.' . $response->body());
+    // }
 
-    public function printInvoice()
-    {
-        $payload = [
-            'store_name' => 'Starkids Medical Center',
-            'items' => [
-                ['name' => 'Paracetamol', 'total' => '10.000'],
-                ['name' => 'Vitamin C', 'total' => '15.000'],
-            ],
-            'total' => '25.000'
-        ];
+    // public function printInvoice()
+    // {
+    //     $payload = [
+    //         'store_name' => 'Starkids Medical Center',
+    //         'items' => [
+    //             ['name' => 'Paracetamol', 'total' => '10.000'],
+    //             ['name' => 'Vitamin C', 'total' => '15.000'],
+    //         ],
+    //         'total' => '25.000'
+    //     ];
 
-        $response = Http::withOptions([
-            'verify' => false,
-        ])->post('http://127.0.0.1:5054/print', $payload);
+    //     $response = Http::withOptions([
+    //         'verify' => false,
+    //     ])->post('http://127.0.0.1:5054/print', $payload);
 
-        $json = $response->json();
+    //     $json = $response->json();
 
-        // kalau tipe bluetooth-web, trigger ke JS
-        if (($json['status'] ?? '') === 'success' && str_contains($json['message'], 'Web Bluetooth')) {
-            $this->dispatchBrowserEvent('print-web-bluetooth', [
-                'invoice' => "=== Starkids Medical Center ===\nParacetamol 10.000\nVitamin C 15.000\nTOTAL 25.000\n"
-            ]);
-        }
+    //     // kalau tipe bluetooth-web, trigger ke JS
+    //     if (($json['status'] ?? '') === 'success' && str_contains($json['message'], 'Web Bluetooth')) {
+    //         $this->dispatchBrowserEvent('print-web-bluetooth', [
+    //             'invoice' => "=== Starkids Medical Center ===\nParacetamol 10.000\nVitamin C 15.000\nTOTAL 25.000\n"
+    //         ]);
+    //     }
 
-        return AlertHelper::success('Berhasil', 'Print status: ' . $response->body());
-    }
+    //     return AlertHelper::success('Berhasil', 'Print status: ' . $response->body());
+    // }
 
     public function submitCashBank()
     {
