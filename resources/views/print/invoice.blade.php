@@ -44,7 +44,7 @@
         <div class="transaction-list">
             @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
                 <div class="transaction-item">
-                    <span class="item-name">{{ $item->product->name ?? $item->name }} x{{ $item->quantity }}</span>
+                    <span class="item-name">{{ $item->product->name ?? $item->name }}</span>
                     <span class="item-total">{{ number_format($item->sub_total_price, 0, ',', '.') }}</span>
                 </div>
 
@@ -59,8 +59,7 @@
 
                 @foreach ($transactionDetails as $detail)
                     <div class="transaction-item sub-item">
-                        <span class="item-name">- {{ $detail->product->name ?? $detail->name }}
-                            x{{ $detail->quantity }}</span>
+                        <span class="item-name">- {{ $detail->product->name ?? $detail->name }}</span>
                         <span class="item-total">{{ number_format($detail->sub_total_price, 0, ',', '.') }}</span>
                     </div>
                 @endforeach
