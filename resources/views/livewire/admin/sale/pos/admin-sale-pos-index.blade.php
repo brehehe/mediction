@@ -239,12 +239,12 @@
     </div>
     @push('scripts')
         <script>
-            // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 48; // sesuaikan dengan printer kamu (42 / 48)
-            // 58mm thermal printer ≈ 32 karakter
-            // const PAPER_WIDTH = 32;
+            // 🖨️ SETTING LEBAR PRINTER
+            // 80mm printer biasanya 42–48 karakter
+            // 58mm printer biasanya 32 karakter
+            const PAPER_WIDTH = 48; // atur sesuai printer kamu
 
-            // Format kiri-kanan
+            // 🔹 Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
                 left = left.toString();
                 right = right.toString();
@@ -253,21 +253,31 @@
                 return left + " ".repeat(space) + right;
             }
 
-            // Format teks rata tengah
+            // 🔹 Rata tengah
             function centerText(text, width = PAPER_WIDTH) {
-                let lines = text.split("\n");
+                let lines = wrapText(text, width);
                 return lines.map(line => {
-                    line = line.trim();
                     let space = Math.floor((width - line.length) / 2);
                     if (space < 0) space = 0;
                     return " ".repeat(space) + line;
                 }).join("\n");
             }
 
-            // Format teks rata kiri (untuk alamat / store-info)
-            function leftText(text) {
-                let lines = text.split("\n");
-                return lines.map(line => line.trim()).join("\n");
+            // 🔹 Rata kiri
+            function leftText(text, width = PAPER_WIDTH) {
+                return wrapText(text, width).join("\n");
+            }
+
+            // 🔹 Wrap text sesuai width
+            function wrapText(text, width = PAPER_WIDTH) {
+                let result = [];
+                let remaining = text.trim();
+                while (remaining.length > width) {
+                    result.push(remaining.substring(0, width));
+                    remaining = remaining.substring(width);
+                }
+                if (remaining.length > 0) result.push(remaining);
+                return result;
             }
 
             async function printInvoiceFromPage(transactionId) {
@@ -284,9 +294,9 @@
 
                     let logoText = centerText(storeName) + "\n";
                     storeInfoLines.forEach(line => {
-                        logoText += centerText(line.innerText.trim()) + "\n";
+                        logoText += leftText(line.innerText.trim()) + "\n";
                     });
-                    logoText += "================================================\n";
+                    logoText += "=".repeat(PAPER_WIDTH) + "\n";
 
                     // --- Info Section ---
                     let infoRows = doc.querySelectorAll(".info-section .info-row");
@@ -298,9 +308,8 @@
                             infoText += formatLine(label, value) + "\n";
                         }
                     });
-                    infoText += "------------------------------------------------\n";
+                    infoText += "-".repeat(PAPER_WIDTH) + "\n";
 
-                    // --- Detail Transaksi ---
                     // --- Detail Transaksi ---
                     let itemsText = "";
                     let items = doc.querySelectorAll(".transaction-item");
@@ -309,21 +318,18 @@
                         let total = div.querySelector(".item-total")?.innerText.trim() || "";
 
                         if (name) {
-                            let maxNameLength = PAPER_WIDTH - total.length - 2; // sisa space untuk nama
+                            let maxNameLength = PAPER_WIDTH - total.length - 2;
                             if (name.length > maxNameLength) {
-                                // Baris pertama: potong sesuai space
+                                // Baris pertama
                                 let firstLine = name.substring(0, maxNameLength);
                                 itemsText += formatLine(firstLine, total) + "\n";
 
-                                // Baris sisa: rata kiri
+                                // Baris sisa
                                 let remaining = name.substring(maxNameLength);
-                                while (remaining.length > 0) {
-                                    let part = remaining.substring(0, PAPER_WIDTH);
-                                    itemsText += leftText(part) + "\n";
-                                    remaining = remaining.substring(PAPER_WIDTH);
-                                }
+                                wrapText(remaining, PAPER_WIDTH).forEach(line => {
+                                    itemsText += leftText(line) + "\n";
+                                });
                             } else {
-                                // Nama muat di 1 baris
                                 itemsText += formatLine(name, total) + "\n";
                             }
                         }
@@ -331,7 +337,7 @@
 
                     // --- Summary ---
                     let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
-                    let summaryText = "\n------------------------------------------------\n";
+                    let summaryText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
                     summaryRows.forEach(row => {
                         let label = row.querySelector(".label")?.innerText.trim() ?? "";
                         let value = row.querySelector(".value")?.innerText.trim() ?? "";
@@ -349,7 +355,7 @@
 
                     // --- Footer ---
                     let footerLines = doc.querySelectorAll(".footer-line");
-                    let footerText = "\n------------------------------------------------\n";
+                    let footerText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
                     footerLines.forEach(line => {
                         footerText += centerText(line.innerText.trim()) + "\n";
                     });
@@ -385,7 +391,7 @@
                 window.location.href = "rawbt:" + encoded;
             }
 
-            // 🟢 Desktop Web Bluetooth Flow (BLE printer only)
+            // 🟢 Desktop Web Bluetooth Flow
             async function printWithWebBluetooth(invoiceText) {
                 try {
                     const device = await navigator.bluetooth.requestDevice({
@@ -398,13 +404,8 @@
                         ]
                     });
 
-                    console.log("✅ Device dipilih:", device.name);
-
                     const server = await device.gatt.connect();
-                    console.log("✅ GATT Connected");
-
                     const services = await server.getPrimaryServices();
-                    console.log("📌 Services ditemukan:", services.length);
 
                     let writableChar = null;
                     for (const service of services) {
@@ -425,7 +426,6 @@
                     let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]);
                     let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
                     let escposCut = new Uint8Array([0x1D, 0x56, 0x00]);
-
                     let body = encoder.encode(invoiceText);
 
                     let fullData = new Uint8Array(
