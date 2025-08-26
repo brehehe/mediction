@@ -239,16 +239,26 @@
     </div>
     @push('scripts')
         <script>
+            // Lebar kertas printer
             // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 80;
+            const PAPER_WIDTH = 48;
 
-            // 58mm thermal printer ≈ 32 karakter per baris
+            // 58mm thermal printer ≈ 32 karakter
             // const PAPER_WIDTH = 32;
+
+            // 🟢 Sanitasi teks (hilangkan karakter asing / unicode aneh)
+            function sanitizeText(text) {
+                return text
+                    .normalize("NFKD") // normalisasi unicode
+                    .replace(/[^\x00-\x7F]/g, "") // buang karakter non-ASCII
+                    .replace(/\s+/g, " ") // rapikan spasi
+                    .trim();
+            }
 
             // Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
-                left = left.toString();
-                right = right.toString();
+                left = sanitizeText(left.toString());
+                right = sanitizeText(right.toString());
                 let space = width - left.length - right.length;
                 if (space < 1) space = 1;
                 return left + " ".repeat(space) + right;
@@ -256,7 +266,7 @@
 
             // Format teks rata tengah
             function centerText(text, width = PAPER_WIDTH) {
-                let lines = text.split("\n");
+                let lines = sanitizeText(text).split("\n");
                 return lines.map(line => {
                     line = line.trim();
                     let space = Math.floor((width - line.length) / 2);
@@ -273,46 +283,45 @@
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
 
-                    // --- Logo Section ---
-                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
-                    let storeInfo = doc.querySelector(".store-info")?.innerText.trim() ?? "";
+                    // --- Logo / Header ---
+                    let storeName = sanitizeText(doc.querySelector(".store-name")?.innerText ?? "Starkids Medical Center");
+                    let storeInfo = sanitizeText(doc.querySelector(".store-info")?.innerText ?? "");
                     let logoText = centerText(storeName) + "\n";
                     if (storeInfo) logoText += centerText(storeInfo) + "\n";
-                    logoText += "================================================\n";
+                    logoText += "========================================\n";
 
                     // --- Info Section ---
                     let infoRows = doc.querySelectorAll(".info-section .info-row");
                     let infoText = "";
                     infoRows.forEach(row => {
-                        let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
+                        let label = sanitizeText(row.querySelector(".label, .info-label")?.innerText ?? "");
+                        let value = sanitizeText(row.querySelector(".value, .info-value")?.innerText ?? "");
                         if (label && value) {
                             infoText += formatLine(label, value) + "\n";
                         }
                     });
-                    infoText += "------------------------------------------------\n";
+                    infoText += "----------------------------------------\n";
 
-                    // --- Detail Transaksi ---
+                    // --- Detail Item ---
                     let itemsText = "";
                     let items = doc.querySelectorAll(".transaction-item");
                     items.forEach(div => {
-                        let name = div.querySelector(".item-name")?.innerText.trim() || "";
-                        let total = div.querySelector(".item-total")?.innerText.trim() || "";
+                        let name = sanitizeText(div.querySelector(".item-name")?.innerText || "");
+                        let total = sanitizeText(div.querySelector(".item-total")?.innerText || "");
                         if (name) {
                             let namaFix = name.length > 25 ? name.substring(0, 25) + "…" : name;
                             itemsText += formatLine(namaFix, total) + "\n";
                         }
                     });
 
-                    // --- Summary ---
+                    // --- Ringkasan ---
                     let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
-                    let summaryText = "\n------------------------------------------------\n";
+                    let summaryText = "\n----------------------------------------\n";
                     summaryRows.forEach(row => {
-                        let label = row.querySelector(".label")?.innerText.trim() ?? "";
-                        let value = row.querySelector(".value")?.innerText.trim() ?? "";
+                        let label = sanitizeText(row.querySelector(".label")?.innerText ?? "");
+                        let value = sanitizeText(row.querySelector(".value")?.innerText ?? "");
 
                         if (label && value) {
-                            // ✅ Jika label = TOTAL, kasih ESC/POS bold
                             if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
                                 let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
                                 let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
@@ -322,9 +331,10 @@
                             }
                         }
                     });
+
                     // --- Footer ---
-                    let footer = doc.querySelector(".footer")?.innerText.trim() ?? "";
-                    let footerText = "\n------------------------------------------------\n" +
+                    let footer = sanitizeText(doc.querySelector(".footer")?.innerText ?? "");
+                    let footerText = "\n----------------------------------------\n" +
                         centerText(footer) + "\n\n";
 
                     let printEnd = "\n\n\n\n\n";
@@ -335,15 +345,13 @@
                     // 2. Deteksi platform
                     let ua = navigator.userAgent.toLowerCase();
                     if (/android/.test(ua)) {
-                        // Android → arahkan ke RawBT
-                        printWithRawBT(invoiceText);
+                        printWithRawBT(invoiceText); // Android → RawBT
                         return;
                     } else if (/iphone|ipad|ipod/.test(ua)) {
-                        alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
+                        alert("⚠️ Cetak langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
                         return;
                     } else {
-                        // Desktop → coba Web Bluetooth (BLE)
-                        await printWithWebBluetooth(invoiceText);
+                        await printWithWebBluetooth(invoiceText); // Desktop → BLE
                     }
 
                 } catch (err) {
@@ -356,11 +364,10 @@
             // 🟢 Android RawBT Flow
             function printWithRawBT(text) {
                 let encoded = encodeURIComponent(text);
-                // RawBT protocol
                 window.location.href = "rawbt:" + encoded;
             }
 
-            // 🟢 Desktop Web Bluetooth Flow (BLE printer only)
+            // 🟢 Desktop Web Bluetooth Flow
             async function printWithWebBluetooth(invoiceText) {
                 const device = await navigator.bluetooth.requestDevice({
                     acceptAllDevices: true,
@@ -384,16 +391,14 @@
 
                 if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
 
-                // ESC/POS: atur font kecil (~10px) + line spacing rapat
                 let encoder = new TextEncoder();
-                let escposInit = new Uint8Array([0x1B, 0x5]); // init printer
-                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B (kecil)
-                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]); // rapat, hampir tanpa margin atas
-                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+                let escposInit = new Uint8Array([0x1B, 0x40]); // ESC @ → init printer
+                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]);
+                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
+                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]);
 
                 let body = encoder.encode(invoiceText);
 
-                // Gabungkan semua command
                 let fullData = new Uint8Array(
                     escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut.length
                 );
@@ -408,7 +413,6 @@
                 offset += body.length;
                 fullData.set(escposCut, offset);
 
-                // Kirim chunk 512 byte
                 const chunkSize = 512;
                 for (let i = 0; i < fullData.length; i += chunkSize) {
                     let chunk = fullData.slice(i, i + chunkSize);
