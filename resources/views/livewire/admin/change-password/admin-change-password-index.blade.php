@@ -1,5 +1,4 @@
 <div>
-    <button id="btnPrint">Print</button>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>

@@ -69,12 +69,6 @@
         <div class="bg-white rounded-lg shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
-                <div class="flex space-x-2">
-                    <button class="px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full"
-                        onclick="updateRevenueChart('6months')">6M</button>
-                    <button class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full"
-                        onclick="updateRevenueChart('1year')">1Y</button>
-                </div>
             </div>
             <div style="height: 300px;">
                 <canvas id="revenueChart"></canvas>
@@ -91,37 +85,12 @@
     </div>
 
     <!-- Additional Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Daily Transactions -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions (Last 7 Days)</h3>
             <div style="height: 250px;">
                 <canvas id="dailyTransactionsChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Top Products -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Selling Products</h3>
-            <div class="space-y-3">
-                @foreach ($topProducts as $index => $product)
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center">
-                            <div
-                                class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
-                                {{ $index + 1 }}
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-800">{{ Str::limit($product->product_name, 20) }}</p>
-                                <p class="text-sm text-gray-500">{{ $product->total_quantity }} sold</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-semibold text-gray-800">Rp
-                                {{ number_format($product->total_revenue, 0, ',', '.') }}</p>
-                        </div>
-                    </div>
-                @endforeach
             </div>
         </div>
 
@@ -134,71 +103,31 @@
         </div>
     </div>
 
-    <!-- Recent Transactions -->
+    <!-- Top Products -->
     <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-800">Recent Transactions</h3>
-            {{-- <a href="{{ route('admin.sale.report.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a> --}}
-        </div>
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Transaction</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Customer</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type
-                        </th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Amount</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach ($recentTransactions as $transaction)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-gray-900">{{ $transaction->code }}</div>
-                                <div class="text-sm text-gray-500">{{ $transaction->code_consultation ?? '-' }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-900">{{ $transaction->patient_name ?? 'Guest' }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span
-                                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                    @if ($transaction->type == 'resep') bg-blue-100 text-blue-800
-                                    @elseif($transaction->type == 'konsultasi') bg-green-100 text-green-800
-                                    @else bg-gray-100 text-gray-800 @endif">
-                                    {{ ucfirst($transaction->type) }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span
-                                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                    @if ($transaction->status == 'completed') bg-green-100 text-green-800
-                                    @elseif($transaction->status == 'process') bg-yellow-100 text-yellow-800
-                                    @elseif($transaction->status == 'canceled') bg-red-100 text-red-800
-                                    @else bg-gray-100 text-gray-800 @endif">
-                                    {{ ucfirst(str_replace('_', ' ', $transaction->status)) }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {{ $transaction->created_at->format('d M Y H:i') }}
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Selling Products</h3>
+        <div class="space-y-3">
+            @foreach ($topProducts as $index => $product)
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                        <div
+                            class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
+                            {{ $index + 1 }}
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">{{ Str::limit($product->product_name, 20) }}</p>
+                            <p class="text-sm text-gray-500">{{ $product->total_quantity }} sold</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-gray-800">Rp
+                            {{ number_format($product->total_revenue, 0, ',', '.') }}</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
+
 
     <!-- Additional Analytics Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -287,6 +216,87 @@
                         </p>
                     </div>
                 @endif --}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-white rounded-lg shadow-lg p-6 ">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Recent Transactions</h3>
+            {{-- <a href="{{ route('admin.sale.report.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a> --}}
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Transaction</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Customer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach ($recentTransactions as $transaction)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ $transaction->code }}</div>
+                                <div class="text-sm text-gray-500">{{ $transaction->code_consultation ?? '-' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ $transaction->patient_name ?? 'Guest' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                    @if ($transaction->type == 'resep') bg-blue-100 text-blue-800
+                                    @elseif($transaction->type == 'konsultasi') bg-green-100 text-green-800
+                                    @else bg-gray-100 text-gray-800 @endif">
+                                    {{ ucfirst($transaction->type) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                    @if ($transaction->status == 'completed') bg-green-100 text-green-800
+                                    @elseif($transaction->status == 'process') bg-yellow-100 text-yellow-800
+                                    @elseif($transaction->status == 'canceled') bg-red-100 text-red-800
+                                    @else bg-gray-100 text-gray-800 @endif">
+                                    {{ ucfirst(str_replace('_', ' ', $transaction->status)) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ $transaction->created_at->format('d M Y H:i') }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Menampilkan <span class="font-medium">{{ $recentTransactions->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $recentTransactions->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $recentTransactions->total() }}</span> hasil
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        {{ $recentTransactions->links('vendor.livewire.custom') }}
+                        <!-- Menampilkan pagination -->
+                    </nav>
+                </div>
             </div>
         </div>
     </div>

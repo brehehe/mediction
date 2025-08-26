@@ -15,9 +15,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class AdminDashboardIndex extends Component
 {
+    use WithPagination;
     public function mount()
     {
         if (session()->has('saved')) {
@@ -202,8 +204,8 @@ class AdminDashboardIndex extends Component
             ->select('transactions.*', 'users.name as patient_name')
             ->leftJoin('users', 'transactions.patient_id', '=', 'users.id')
             ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
+            ->where('transactions.status', 'completed')
+            ->paginate(5);
 
         return view('livewire.admin.dashboard.admin-dashboard-index', [
             'todayRevenue' => $todayRevenue,

@@ -566,7 +566,7 @@
                             <div class="flex items-center gap-3">
                                 <i
                                     class="fa-solid fa-tablets mr-2 text-lg {{ Request::is('user/report/type-recipe') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Jenis Resep</span>
+                                <span class="sidebar-text">Biaya Jasa</span>
                             </div>
                         </a>
                     </div>

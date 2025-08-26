@@ -38,7 +38,7 @@
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('product_id', e ? e : null);
+                                @this.set('factory_id', e ? e : null);
                             }
                         });"
                             wire:model.live="factory_id" id="factory_id">
