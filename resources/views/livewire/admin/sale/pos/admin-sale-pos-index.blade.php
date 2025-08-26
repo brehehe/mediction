@@ -19,6 +19,21 @@
                                 <span>Tutup Kasir</span>
                             </button>
                         @endif
+                        {{-- <select wire:model.live="select_printer_id"
+                            class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Pilih Printer</option>
+                            @foreach ($selectedPrinters as $printer)
+                                <option value="{{ json_encode($printer) }}">
+                                    [{{ strtoupper($printer['type']) }}] {{ $printer['name'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <button wire:click='printInvoice()'
+                            class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Print</span>
+                        </button> --}}
+                        <button onclick="choosePrinter()">🔍 Pilih Printer Bluetooth</button>
                         <button wire:click='openModal()'
                             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
                             <i class="fas fa-plus"></i>
@@ -225,7 +240,7 @@
     @push('scripts')
         <script>
             // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 48;
+            const PAPER_WIDTH = 52;
 
             // 58mm thermal printer ≈ 32 karakter per baris
             // const PAPER_WIDTH = 32;

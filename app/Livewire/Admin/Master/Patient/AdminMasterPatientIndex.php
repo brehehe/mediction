@@ -634,7 +634,7 @@ class AdminMasterPatientIndex extends Component
             return;
         }
 
-        Log::info("Validating contact info uniqueness with flexible rules", [
+        Log::info("Validating contact info uniqueness (skip soft deleted)", [
             'field' => $field,
             'value' => $value,
             'company_id' => $companyId,
@@ -644,12 +644,9 @@ class AdminMasterPatientIndex extends Component
             'exclude_user_id' => $this->data_id
         ]);
 
-        // Cek duplikasi untuk patient dengan contact info yang sama (semua company)
         $query = User::where($field, $value)
-            ->where('type_user', 'patient')
-            ->withTrashed();
+            ->where('type_user', 'patient'); // tidak pakai withTrashed()
 
-        // Exclude current user jika sedang update
         if ($this->data_id) {
             $query->where('id', '!=', $this->data_id);
         }
@@ -657,50 +654,36 @@ class AdminMasterPatientIndex extends Component
         $existingUsers = $query->with(['userDetail', 'patient'])->get();
 
         foreach ($existingUsers as $existingUser) {
-            // Cek apakah ada perbedaan dalam kriteria
             $hasAnyDifference = $this->hasAnyDifferenceInCriteria($existingUser);
 
             if ($hasAnyDifference) {
-                // Jika ada perbedaan dalam kriteria apapun, IZINKAN penggunaan contact info yang sama
-                $differentCriteria = $this->findDifferentCriteria($existingUser);
-                $criteriaText = implode(', ', $differentCriteria);
-
-                Log::info("Contact info sharing ALLOWED - criteria difference detected", [
+                Log::info("Contact info ALLOWED - ada perbedaan kriteria", [
                     'field' => $field,
                     'value' => $value,
                     'existing_user_id' => $existingUser->id,
-                    'existing_user_name' => $existingUser->name,
-                    'different_criteria' => $differentCriteria,
-                    'reason' => 'At least one criteria is different: ' . $criteriaText
+                    'different_criteria' => $this->findDifferentCriteria($existingUser)
                 ]);
-                continue; // Skip validation error, izinkan penggunaan
+                continue;
             }
 
-            // Jika SEMUA kriteria sama (exact duplicate), maka TOLAK
+            // Jika SEMUA kriteria sama → tolak (karena user aktif)
             $fieldName = $this->getFieldDisplayName($field);
             $existingIdentityInfo = $this->getExistingUserIdentityInfo($existingUser);
 
-            if ($existingUser->deleted_at) {
-                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}. Silakan gunakan {$fieldName} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}";
-            }
+            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}";
 
-            Log::warning("Contact info validation FAILED - exact duplicate detected", [
+            Log::warning("Contact info validation FAILED - exact duplicate aktif", [
                 'field' => $field,
                 'value' => $value,
                 'existing_user_id' => $existingUser->id,
-                'existing_user_name' => $existingUser->name,
-                'existing_identity_info' => $existingIdentityInfo,
-                'is_soft_deleted' => !is_null($existingUser->deleted_at),
-                'reason' => 'All criteria are exactly the same (company_id + name + identity_card + identity_card_mother)'
+                'reason' => 'All criteria sama persis pada user aktif'
             ]);
 
             $fail($errorMessage);
             return;
         }
 
-        Log::info("Contact info validation passed for field: {$field}");
+        Log::info("Contact info validation PASSED untuk field: {$field}");
     }
 
     /**

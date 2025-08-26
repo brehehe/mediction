@@ -277,3 +277,50 @@ Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::
 Route::get('/print/invoice-sale', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
 
 Route::get('/print/invoice-print', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoicePrint'])->name('print.invoice.print');
+
+Route::get('/printer/scan', function () {
+    $response = Http::get('http://127.0.0.1:5054/scan');
+    return $response->json(); // tampilkan daftar printer
+});
+
+# 2. Pilih printer
+Route::post('/printer/select', function () {
+    request()->validate([
+        'printer_name' => 'required|string'
+    ]);
+
+    $response = Http::post('http://127.0.0.1:5054/select', [
+        'printer_name' => request('printer_name')
+    ]);
+
+    return $response->json();
+});
+
+# 3. Print struk
+Route::post('/printer/print', function () {
+    $response = Http::post('http://127.0.0.1:5054/print', [
+        'store_name' => 'Starkids Medical Center',
+        'store_info' => 'Jl. Soekarno Hatta No. 1 - Surabaya',
+        'info' => [
+            ['label' => 'No. Invoice', 'value' => 'INV-001'],
+            ['label' => 'Tanggal', 'value' => now()->format('d/m/Y')],
+        ],
+        'items' => [
+            ['name' => 'Paracetamol', 'total' => '10.000'],
+            ['name' => 'Vitamin C', 'total' => '15.000'],
+        ],
+        'summary' => [
+            ['label' => 'Subtotal', 'value' => '25.000'],
+            ['label' => 'TOTAL', 'value' => '25.000'],
+        ],
+        'footer' => 'Terima kasih atas kunjungan Anda!'
+    ]);
+
+    return $response->json();
+});
+
+Route::post('/proxy/select', function (\Illuminate\Http\Request $request) {
+    return Http::withOptions(['verify' => false]) // ignore self-signed
+        ->post('https://127.0.0.1:5054/select', $request->all())
+        ->json();
+});
