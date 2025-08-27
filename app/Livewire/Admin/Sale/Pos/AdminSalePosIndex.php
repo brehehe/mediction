@@ -42,13 +42,14 @@ class AdminSalePosIndex extends Component
     public $type;
     public $type_customer, $patient_id, $patient_company_role_id, $patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
     public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
-    public $selectedPrinters = [], $select_printer_id, $paperWidth;
+    public $selectedPrinters = [], $select_printer_id, $paperWidth, $cashDrawer;
 
     public function mount()
     {
         app(PromotionQuantityService::class)->recalculateAllDiscounts();
 
         $this->paperWidth = config('app.name') == 'Starkids' ? 64 : 48;
+        $this->cashDrawer = config('app.name') == 'Starkids' ? false : true;
 
         // $cashBank = Cash::where('company_id', Auth::user()->company_id)
         //     ->where('user_id', Auth::user()->id)

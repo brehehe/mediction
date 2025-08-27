@@ -240,10 +240,11 @@
     </main>
     @push('scripts')
         <script>
-            // 🖨️ SETTING LEBAR PRINTER
-            // 80mm printer biasanya 42–48 karakter
             // 58mm printer biasanya 32 karakter
             const PAPER_WIDTH = {{ $paperWidth ?? 48 }}; // atur sesuai printer kamu
+
+            // 🔑 flag dari backend (true / false)
+            const CASH_DRAWER_ENABLED = @json($cashDrawer);
 
             // 🔹 Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
@@ -423,16 +424,22 @@
                     if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
 
                     let encoder = new TextEncoder();
-                    let escposInit = new Uint8Array([0x1B, 0x40]);
-                    let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]);
+                    let escposInit = new Uint8Array([0x1B, 0x40]); // reset
+                    let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B
                     let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
-                    let escposCut = new Uint8Array([0x1D, 0x56, 0x00]);
-                    let body = encoder.encode(invoiceText);
+                    let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+                    let openDrawer = new Uint8Array([0x1B, 0x70, 0x01, 0x25, 0x32]); // ✅ open cash drawer
 
+                    // Hitung total panjang buffer sesuai flag drawer
                     let fullData = new Uint8Array(
-                        escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut
-                        .length
+                        escposInit.length +
+                        escposFontB.length +
+                        escposLineSpacing.length +
+                        encoder.encode(invoiceText).length +
+                        escposCut.length +
+                        (CASH_DRAWER_ENABLED ? openDrawer.length : 0)
                     );
+
                     let offset = 0;
                     fullData.set(escposInit, offset);
                     offset += escposInit.length;
@@ -440,9 +447,17 @@
                     offset += escposFontB.length;
                     fullData.set(escposLineSpacing, offset);
                     offset += escposLineSpacing.length;
+                    let body = encoder.encode(invoiceText);
                     fullData.set(body, offset);
                     offset += body.length;
                     fullData.set(escposCut, offset);
+                    offset += escposCut.length;
+
+                    // ✅ hanya tambahkan openDrawer jika flag true
+                    if (CASH_DRAWER_ENABLED) {
+                        fullData.set(openDrawer, offset);
+                        offset += openDrawer.length;
+                    }
 
                     const chunkSize = 512;
                     for (let i = 0; i < fullData.length; i += chunkSize) {
@@ -451,7 +466,8 @@
                         await new Promise(r => setTimeout(r, 50));
                     }
 
-                    alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
+                    alert("✅ Invoice berhasil dicetak" + (CASH_DRAWER_ENABLED ? " & cash drawer terbuka!" : "!"));
+
                 } catch (err) {
                     console.error("⚠️ Gagal print:", err);
                     throw err;
