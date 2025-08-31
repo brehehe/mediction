@@ -66,7 +66,7 @@ class UserControlSchedule extends Model
             $q->where('date', 'like', "%{$searchTerm}%")
                 ->orWhereHas('doctor', function ($q) use ($searchTerm) {
                     $q->where('name', 'like', "%{$searchTerm}%");
-                })->orWhereHas('patient', function ($q) use ($searchTerm) {
+                })->orWhereHas('user', function ($q) use ($searchTerm) {
                     $q->where('name', 'like', "%{$searchTerm}%");
                 });
         });

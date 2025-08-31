@@ -26,7 +26,7 @@ class AdminConsultationDateControlIndex extends Component
 
     public function render()
     {
-        $userControlDoctors = UserControlSchedule::query();
+        $userControlDoctors = UserControlSchedule::search($this->search);
 
         if ($this->filterDoctor) {
             $userControlDoctors->where('doctor_id', $this->filterDoctor);
@@ -40,13 +40,13 @@ class AdminConsultationDateControlIndex extends Component
             $userControlDoctors->where('location_id', $this->filterLocations);
         }
 
-        if ($this->filterStartDate) {
-            $userControlDoctors->whereDate('date', '>=', $this->filterStartDate);
-        }
+        // if ($this->filterStartDate) {
+        //     $userControlDoctors->whereDate('date', '>=', $this->filterStartDate);
+        // }
 
-        if ($this->filterEndDate) {
-            $userControlDoctors->whereDate('date', '<=', $this->filterEndDate);
-        }
+        // if ($this->filterEndDate) {
+        //     $userControlDoctors->whereDate('date', '<=', $this->filterEndDate);
+        // }
 
         return view('livewire.admin.consultation.date-control.admin-consultation-date-control-index', [
             'userControlDoctors' => $userControlDoctors->paginate($this->perPage)

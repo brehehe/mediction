@@ -173,7 +173,11 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}')"
+                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </button>
+                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
                                                 class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </button>
@@ -282,10 +286,21 @@
                 return result;
             }
 
-            async function printInvoiceFromPage(transactionId) {
+            async function printInvoiceFromPage(transactionId, type = 'satuan') {
                 try {
                     // 1. Ambil halaman invoice
-                    let res = await fetch(`/print/invoice/${transactionId}`);
+                    let url = '';
+
+                    if (type === 'total') {
+                        url = `/print/invoice-total/${transactionId}`;
+                    } else if (type === 'satuan') {
+                        url = `/print/invoice/${transactionId}`;
+                    } else {
+                        url = `/print/invoice/${transactionId}`; // fallback default
+                    }
+
+                    let res = await fetch(url);
+
                     let html = await res.text();
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
