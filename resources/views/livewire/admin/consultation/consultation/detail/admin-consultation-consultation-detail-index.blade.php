@@ -10,11 +10,10 @@
             </div>
             @if (in_array($status, ['consultation']))
                 <div>
+                    <button wire:click="openModalAlergi()" class="btn btn-warning">
+                        Buka Alergi Obat
+                    </button>
                     <button wire:click="confirmSave()" class="btn btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
                         Simpan
                     </button>
                 </div>
@@ -807,6 +806,25 @@
             </div>
         </div>
     @endif
+
+    <!-- Card Total Biaya -->
+    <div class="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="p-6">
+            <div class="text-center">
+                <div
+                    class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-receipt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Biaya Konsultasi</h3>
+                <p class="text-4xl font-bold text-gray-800 mb-2">
+                    Rp{{ number_format($transaction->grand_total_price ?? 0, 0, ',', '.') }}
+                </p>
+                <p class="text-sm text-red-500">
+                    Biaya Belum Termasuk Biaya Produk Pendukung
+                </p>
+            </div>
+        </div>
+    </div>
 </div>
 @push('scripts')
     <script>

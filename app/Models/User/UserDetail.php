@@ -7,6 +7,7 @@ use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;
 use App\Models\Master\Region\Province;
 use App\Models\Master\Region\SubDistrict;
+use App\Traits\Region\RegionTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Throwable;
 class UserDetail extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use SoftDeletes, HasUuids, RegionTrait;
     protected $guarded = ['id'];
 
     protected $casts = [

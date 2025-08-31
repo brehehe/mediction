@@ -28,4 +28,9 @@ class AllergyMedicine extends Model
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
         });
     }
+
+    public function scopeSearch($query, $searchTerm)
+    {
+        return $query->where('description', 'like', '%' . $searchTerm . '%');
+    }
 }

@@ -361,7 +361,7 @@
                 </div>
 
                 <!-- Patient Selection for Deposit -->
-                <div class="mb-4 md:col-span-2">
+                {{-- <div class="mb-4 md:col-span-2">
                     <label for="patient_id" class="block text-sm font-medium text-gray-700">Pilih Pasien untuk
                         Deposit</label>
                     <div wire:key="select-patient-{{ rand() }}">
@@ -385,7 +385,7 @@
                     @error('patient_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
 
                 <!-- Deposit Selection -->
                 {{-- @if (!empty($availableDeposits))
