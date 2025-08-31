@@ -122,7 +122,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transaction_recipe_id;
 
     // Jadwal Kontrol
-    public $date, $description_control, $doctor_id, $location_id;
+    public $date, $description_control, $doctor_id, $location_id, $products = [];
 
     // Rujukan
     public $hospital_name, $doctor_name, $description_refer, $date_refer;
@@ -614,6 +614,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'description' => empty($this->description_control) ? null : $this->description_control,
                     'doctor_id' => empty($this->doctor_id) ? null : $this->doctor_id,
                     'location_id' => empty($this->location_id) ? null : $this->location_id,
+                    'products' => empty($this->products) ? null : $this->products,
                 ],
             );
         } elseif ($propertyName === 'hospital_name' || $propertyName === 'doctor_name' || $propertyName === 'description_refer' || $propertyName === 'date_refer') {
@@ -1480,6 +1481,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'nurses' => $this->getNurses(),
             'master_medication_request_dosage_routes' => $this->masterMedicationRequestDosageRoute(),
             'how_to_uses' => $this->howToUses(),
+            'productGets' => $this->getAllProducts(),
         ])
             ->extends('layout.app')
             ->section('content');
@@ -1548,6 +1550,14 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
 
         return $this->getProducts(true);
+    }
+
+    private function getAllProducts()
+    {
+        $products = Product::where('company_id', Auth::user()->company_id)
+            ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->get();
+        return $this->tab == 'jadwal-kontrol' ? $products : [];
     }
 
     private function getMedicines()

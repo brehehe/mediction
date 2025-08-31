@@ -739,6 +739,28 @@
                         {{ $transaction->status == 'consultation' ? null : 'disabled' }} class="mt-1 form-control"
                         placeholder="Masukkan keterangan jadwal kontrol"></textarea>
                 </div>
+                <div>
+                    <label for="products" class="block text-sm font-medium text-gray-700">Tindakan</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                            class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
+                            x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('products', e ? e : null);
+                                }
+                            });" wire:model.lazy="products" id="products"
+                            multiple>
+                            <option value="">-- Pilih Tindakan --</option>
+                            @foreach ($productGets as $productGet)
+                                <option value="{{ $productGet->name }}">{{ $productGet->sku_number }} -
+                                    {{ $productGet->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
     @elseif ($tab == 'rujukan')

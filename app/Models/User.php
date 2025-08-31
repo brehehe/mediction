@@ -263,7 +263,8 @@ class User extends Authenticatable
                 ->orWhere('phone', 'ilike', "%{$search}%")
                 ->orWhereHas('userDetail', function ($qd) use ($search) {
                     $qd->where('identity_card', 'ilike', "%{$search}%")
-                        ->orWhere('address', 'ilike', "%{$search}%");
+                        ->orWhere('address', 'ilike', "%{$search}%")
+                        ->orWhere('birth_date', 'ilike', "%{$search}%");
                 });
         });
     }

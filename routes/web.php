@@ -46,6 +46,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/consultation/detail', 'Consultation\Detail\AdminConsultationConsultationDetailIndex')->name('user.consultation.consultation.detail');
         Route::get('/history', 'History\AdminConsultationHistoryIndex')->name('user.consultation.history');
         Route::get('/history/detail', 'History\Detail\AdminConsultationHistoryDetailIndex')->name('user.consultation.history.detail');
+        Route::get('/date-control', 'DateControl\AdminConsultationDateControlIndex')->name('user.consultation.date-control');
     });
 
     Route::group(['namespace' => 'Receipt', 'prefix' => 'receipt'], function () {
@@ -273,6 +274,7 @@ Route::prefix('/antrian')->group(function () {
 });
 
 Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoice'])->name('print.invoice');
+Route::get('/print/invoice-total/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceTotal'])->name('print.invoice-total');
 
 Route::get('/print/invoice-sale', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
 

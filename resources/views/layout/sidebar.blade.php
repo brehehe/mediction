@@ -28,13 +28,13 @@
                 </div>
 
                 <!-- Divider: MENU PEMBELIAN -->
-                <div>
-                    <div
-                        class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                        Konsultasi
-                    </div>
-                </div>
                 @if (auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir']))
+                    <div>
+                        <div
+                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                            Konsultasi
+                        </div>
+                    </div>
                     <div>
                         <a href="/user/consultation/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -55,8 +55,6 @@
                             </div>
                         </a>
                     </div>
-                @endif
-                @if (auth()->user()->hasRole(['Super Admin', 'Dokter']))
                     <div>
                         <a href="/user/consultation/consultation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -74,6 +72,54 @@
                                 <i
                                     class="fa-solid fa-clock-rotate-left mr-2 text-lg {{ Request::is('user/consultation/history*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span class="sidebar-text">Histori Konsultasi</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
+                        <a href="/user/consultation/date-control"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/date-control*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-calendar mr-2 text-lg {{ Request::is('user/consultation/date-control*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Jadwal Kontrol</span>
+                            </div>
+                        </a>
+                    </div>
+                @endif
+                @if (auth()->user()->hasRole(['Dokter']))
+                    <div>
+                        <div
+                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                            Konsultasi
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/user/consultation/consultation"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/consultation/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Konsultasi</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
+                        <a href="/user/consultation/history"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-clock-rotate-left mr-2 text-lg {{ Request::is('user/consultation/history*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Histori Konsultasi</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
+                        <a href="/user/consultation/date-control"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/date-control*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-clock-rotate-left mr-2 text-lg {{ Request::is('user/consultation/date-control*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Jadwal Kontrol</span>
                             </div>
                         </a>
                     </div>
@@ -268,7 +314,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/pos" target="_blank"
+                        <a href="/user/sale/pos"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -321,7 +367,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/pos" target="_blank"
+                        <a href="/user/sale/pos"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i

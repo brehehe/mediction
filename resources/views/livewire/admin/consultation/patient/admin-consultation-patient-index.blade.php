@@ -51,6 +51,7 @@
                         <th>Identity Card</th>
                         <th>Nama</th>
                         <th>Alamat</th>
+                        <th>Ulang Tahun</th>
                         {{-- <th>Role</th> --}}
                         {{-- <th>Username</th> --}}
                         <th>Email</th>
@@ -67,6 +68,7 @@
                             <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
                             <td>{{ $patient->userDetail->address ?? '-' }}</td>
+                            <td>{{ $patient->userDetail->birth_date ?? '-' }}</td>
                             {{-- <td>
                                 @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first())
                                     {{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
