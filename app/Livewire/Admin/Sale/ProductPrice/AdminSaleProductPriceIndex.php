@@ -61,7 +61,7 @@ class AdminSaleProductPriceIndex extends Component
         $price = intval(Str::replace('.', '', $this->price));
         $recipe = intval(Str::replace('.', '', $this->recipe));
 
-        if ($hpp_average <= 0 || $price <= 0 || $recipe < 0) {
+        if ($hpp_average <= 0 || $price <= 0) {
             return AlertHelper::error('Gagal', 'Nilai HPP, Harga, dan Resep harus lebih besar dari 0.');
         }
 
@@ -70,6 +70,7 @@ class AdminSaleProductPriceIndex extends Component
         }
 
         $recipe = 0;
+
         $productPrice = ProductPrice::find($this->data_id);
         if ($productPrice) {
             $productPrice->update([
