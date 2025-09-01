@@ -126,9 +126,13 @@
                                 <p>{{ $transaction?->description ?? '-' }}</p>
                             </td>
                             <td>
-                                @foreach ($transaction?->products as $product)
-                                    <p>- {{ $product ?? '-' }}</p>
-                                @endforeach
+                                @if (!empty($transaction->products))
+                                    @foreach ($transaction?->products as $product)
+                                        <p>- {{ $product ?? '-' }}</p>
+                                    @endforeach
+                                @else
+                                    <p>-</p>
+                                @endif
                             </td>
                         </tr>
                     @empty
