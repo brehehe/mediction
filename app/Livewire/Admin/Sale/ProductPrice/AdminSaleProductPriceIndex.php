@@ -39,15 +39,17 @@ class AdminSaleProductPriceIndex extends Component
             $this->price = number_format($productPrice->price, 0, ',', '.');
             $this->recipe = number_format($productPrice->recipe, 0, ',', '.');
         }
-        $this->dispatch('open-modal',['id'=>'modal']);
+        $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->reset(['data_id', 'data_name', 'hpp_average', 'price', 'recipe']);
-        $this->dispatch('close-modal',['id'=>'modal']);
+        $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function save() {
+    public function save()
+    {
         $this->validate([
             'data_id' => 'required|exists:product_prices,id',
             'hpp_average' => 'required',
@@ -67,10 +69,7 @@ class AdminSaleProductPriceIndex extends Component
             return AlertHelper::error('Gagal', 'Harga tidak boleh lebih kecil dari HPP.');
         }
 
-        if ($recipe > $hpp_average) {
-            return AlertHelper::error('Gagal', 'Harga Resep tidak boleh lebih besar dari Hpp Average.');
-        }
-
+        $recipe = 0;
         $productPrice = ProductPrice::find($this->data_id);
         if ($productPrice) {
             $productPrice->update([
@@ -87,10 +86,10 @@ class AdminSaleProductPriceIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.sale.product-price.admin-sale-product-price-index',[
+        return view('livewire.admin.sale.product-price.admin-sale-product-price-index', [
             'productPrices' => $this->getProductPriceUpdates()->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }
