@@ -178,7 +178,7 @@
                                                 <i class="fas fa-print"></i>
                                             </button>
                                             <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </button>
                                             <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
