@@ -1799,4 +1799,24 @@ class AdminConsultationPatientIndex extends Component
 
         Log::info("Identity card validation passed");
     }
+
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin ingin Menghapus User', $id);
+    }
+
+    public function delete($id)
+    {
+        $user = User::findOrFail($id[0]);
+        if ($user->delete()) {
+            Log::info('User deleted successfully', ['user_id' => $user->id]);
+            AlertHelper::success('Berhasil', 'User berhasil dihapus');
+        } else {
+            Log::error('Failed to delete user', ['user_id' => $user->id]);
+            AlertHelper::error('Gagal', 'Gagal menghapus User');
+        }
+
+        return;
+        // return redirect()->route('admin.master.patient.index');
+    }
 }
