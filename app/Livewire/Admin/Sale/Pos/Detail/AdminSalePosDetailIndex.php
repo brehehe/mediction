@@ -897,9 +897,9 @@ class AdminSalePosDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
             }
 
-            if ((float) $transaction->remaining_bill > 0) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-            }
+            // if ((float) $transaction->remaining_bill > 0) {
+            //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+            // }
 
             DB::beginTransaction();
 

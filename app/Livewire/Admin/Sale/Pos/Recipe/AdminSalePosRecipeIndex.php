@@ -1107,9 +1107,9 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item resep yang ditambahkan.');
         }
 
-        if ((float)$transaction->remaining_bill > 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        }
+        // if ((float)$transaction->remaining_bill > 0) {
+        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+        // }
 
         // Validasi stok pada TransactionRecipes dan detailnya
         foreach ($transaction->transactionRecipes as $key => $recipe) {
