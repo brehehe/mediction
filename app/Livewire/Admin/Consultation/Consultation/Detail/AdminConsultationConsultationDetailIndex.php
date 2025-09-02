@@ -890,7 +890,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->transaction_actions[] = [
                 'id' => $action->id,
                 'product_id' => $action->product_id,
-                'name' => $action->product?->name,
+                'name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
                 'price' => number_format($action->price, 0, ',', '.'),
@@ -2014,13 +2014,13 @@ class AdminConsultationConsultationDetailIndex extends Component
             $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
             // Validasi data yang diperlukan
-            if (!$patient) {
-                return AlertHelper::error('Gagal', 'Data pasien tidak ditemukan.');
-            }
+            // if (!$patient) {
+            //     return AlertHelper::error('Gagal', 'Data pasien tidak ditemukan.');
+            // }
 
-            if (!$doctor) {
-                return AlertHelper::error('Gagal', 'Data dokter tidak ditemukan.');
-            }
+            // if (!$doctor) {
+            //     return AlertHelper::error('Gagal', 'Data dokter tidak ditemukan.');
+            // }
 
             // Hanya jalankan API service jika transactionCondition ada
             if ($transactionCondition && $encounter) {
@@ -2029,20 +2029,20 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'id' => null,
                     'company_id' => $companyId,
                     'transaction_id' => $this->transaction_id,
-                    'encounter_id' => $encounter->id,
+                    'encounter_id' => $encounter?->id,
                 ];
 
                 $dataPrimary = [
                     "id" => "",
                     "transaction_condition_id" => $transactionCondition->id,
                     "company_id" => $companyId,
-                    "patient_id" => $patient->id,
-                    "encounter_id" => $encounter->id,
-                    "clinical_status" => $transactionCondition->clinical_status,
+                    "patient_id" => $patient?->id,
+                    "encounter_id" => $encounter?->id,
+                    "clinical_status" => $transactionCondition?->clinical_status,
                     "category" => "chief-complaint",
-                    "code" => $transactionCondition->snomed_code,
-                    "onset_date_time" => $transactionCondition->onset_date_time,
-                    "notes" => [$transactionCondition->description]
+                    "code" => $transactionCondition?->snomed_code,
+                    "onset_date_time" => $transactionCondition?->onset_date_time,
+                    "notes" => [$transactionCondition?->description]
                 ];
 
                 // app(apiservice::class)->createConditionPrimary($data);

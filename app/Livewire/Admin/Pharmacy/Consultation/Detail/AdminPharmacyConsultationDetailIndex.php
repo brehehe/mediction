@@ -99,10 +99,10 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 $query->where('price', '>', 0)
                     ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
             })
-            ->whereHas('productStock', function ($query) {
-                // $query->where('quantity', '>', 0)
-                $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-            })
+            // ->whereHas('productStock', function ($query) {
+            //     // $query->where('quantity', '>', 0)
+            //     $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+            // })
             ->select('id', 'name')
             ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
             ->orderBy('name', 'asc')
@@ -1412,8 +1412,13 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $details = $transaction->transactionDetails;
 
         foreach ($details as $key_detail => $detail) {
+
             if ($detail->product_id == null) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . ($key_detail + 1) . ' belum dipilih.');
+                if ($detail->name != "Biaya Konsultasi") {
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . ($key_detail + 1) . ' belum dipilih.');
+                } else {
+                    continue;
+                }
             }
 
             $product = Product::find($detail->product_id);

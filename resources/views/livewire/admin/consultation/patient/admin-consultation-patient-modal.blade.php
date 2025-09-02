@@ -31,8 +31,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="mb-4 md:col-span-2">
-                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK <span
-                            class="text-red-600">*</span></label>
+                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK</label>
                     <input autocomplete="false" id="identity_card" type="text" wire:model.defer="identity_card"
                         placeholder="Contoh : 1234567890123456" class="mt-1 form-control">
                     @error('identity_card')
@@ -40,8 +39,8 @@
                     @enderror
                 </div>
                 <div class="mb-4 justify-between">
-                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Nik Ibu
-                        <span class="text-red-600">*</span></label>
+                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Menggunakan
+                        NIK?</label>
                     <div class="flex items-center mt-2" wire:key="{{ rand() }}">
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" wire:model="identity_card_mother" class="sr-only peer">
@@ -90,8 +89,7 @@
                     @enderror
                 </div> --}}
                 <div class="mb-4">
-                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span
-                            class="text-red-600">*</span></label>
+                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -113,8 +111,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota <span
-                            class="text-red-600">*</span></label>
+                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -136,8 +133,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan <span
-                            class="text-red-600">*</span></label>
+                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -159,8 +155,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan <span
-                            class="text-red-600">*</span></label>
+                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -191,8 +186,7 @@
                     @enderror
                 </div>
                 <div class="md:col-span-2 mb-4">
-                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Kode Pos <span
-                            class="text-red-600">*</span></label>
+                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Kode Pos </label>
                     <input id="postal_code" type="text" wire:model.defer="postal_code"
                         placeholder="Contoh : 12345" class="mt-1 form-control">
                     @error('postal_code')
@@ -200,8 +194,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT <span
-                            class="text-red-600">*</span></label>
+                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT</label>
                     <input id="rt_code" type="text" wire:model.defer="rt_code" placeholder="Contoh : 01"
                         class="mt-1 form-control">
                     @error('rt_code')
@@ -209,8 +202,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW <span
-                            class="text-red-600">*</span></label>
+                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW</label>
                     <input id="rw_code" type="text" wire:model.defer="rw_code" placeholder="Contoh : 02"
                         class="mt-1 form-control">
                     @error('rw_code')
@@ -239,8 +231,7 @@
                     </select>
                 </div>
                 <div class="mb-4">
-                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender <span
-                            class="text-red-600">*</span></label>
+                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender</label>
                     <select id="administrative_gender" wire:model.defer="administrative_gender"
                         class="mt-1 form-control">
                         <option value="">Pilih Gender</option>
@@ -254,8 +245,8 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Perkawinan
-                        <span class="text-red-600">*</span></label>
+                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status
+                        Perkawinan</label>
                     <select id="marital_status" wire:model.defer="marital_status" class="mt-1 form-control">
                         <option value="">Pilih Status Perkawinan</option>
                         @foreach ($maritalStatusDetails as $maritalStatusDetail)

@@ -54,8 +54,7 @@
                         <th>Ulang Tahun</th>
                         {{-- <th>Role</th> --}}
                         {{-- <th>Username</th> --}}
-                        <th>Email</th>
-                        {{-- <th>Username</th> --}}
+                        <th>Phone</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -68,7 +67,8 @@
                             <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
                             <td>{{ $patient->userDetail->address ?? '-' }}</td>
-                            <td>{{ $patient->userDetail->birth_date ?? '-' }}</td>
+                            <td>{{ $patient?->userDetail?->birth_date ? Carbon\Carbon::parse($patient->userDetail->birth_date)->format('d F Y') : '-' }}
+                            </td>
                             {{-- <td>
                                 @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first())
                                     {{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
@@ -83,8 +83,7 @@
                                 @endif
                             </td> --}}
                             {{-- <td>{{ $patient->username ?? '-' }}</td> --}}
-                            <td>{{ $patient->email ?? '-' }}</td>
-                            {{-- <td>{{ $patient->phone ?? '-' }}</td> --}}
+                            <td>{{ $patient->phone ?? '-' }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

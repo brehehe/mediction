@@ -426,7 +426,7 @@ class AdminConsultationPatientIndex extends Component
         return [
             'name' => 'required|string|max:255',
             'identity_card' => [
-                'required',
+                'nullable',
                 'string',
                 'digits:16',
                 'regex:/^[0-9]{16}$/',
@@ -457,13 +457,13 @@ class AdminConsultationPatientIndex extends Component
             ],
             'user_type_id' => 'required|exists:user_types,id',
             'address' => 'required|string|max:500',
-            'postal_code' => 'required|string|max:20',
+            'postal_code' => 'nullable|string|max:20',
             'blood_group' => 'nullable|string|max:10',
-            'administrative_gender' => 'required|in:male,female',
-            'birth_date' => 'nullable|date|before:today',
-            'marital_status' => 'required',
-            'rt_code' => 'required',
-            'rw_code' => 'required',
+            'administrative_gender' => 'nullable|in:male,female',
+            'birth_date' => 'required|date|before:today',
+            'marital_status' => 'nullable',
+            'rt_code' => 'nullable',
+            'rw_code' => 'nullable',
         ];
     }
 
