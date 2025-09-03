@@ -86,7 +86,7 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasRole(['Dokter', 'Perawat']))
+                @if (auth()->user()->hasRole(['Dokter']))
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
