@@ -582,15 +582,11 @@ class AdminSalePosDetailIndex extends Component
                 if ($inputQuantity > $available) {
                     $this->transaction_details[$key]['quantity'] = $available;
 
-                    if ($currentTransactionDetail) {
-                        $currentTransactionDetail->quantity = $available;
-                        $currentTransactionDetail->save();
-                    }
-
-                    return AlertHelper::error(
+                    AlertHelper::error(
                         'Gagal',
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                     );
+                    return true;
                 }
             }
 
@@ -745,12 +741,12 @@ class AdminSalePosDetailIndex extends Component
             if ($available >= $requestedQty) {
                 $transactionDetail->increment('quantity');
             } else {
-                $transactionDetail->quantity = $available; // Set to max available
+                // $transactionDetail->quantity = $available; // Set to max available
                 AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Diminta: {$requestedQty}."
                 );
-                return;
+                return true;
             }
         }
 
@@ -867,10 +863,11 @@ class AdminSalePosDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantity > $available) {
-                return AlertHelper::error(
+                AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                 );
+                return true;
             }
         }
 

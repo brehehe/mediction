@@ -1488,12 +1488,37 @@ class AdminConsultationConsultationDetailIndex extends Component
                                 'sub_total_price' => $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
-                            $detail->quantity = round($detail->quantity_real) ?? 1;
+                            $totalLockedDetail = TransactionDetail::where('product_id', $productRecipe->id)
+                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
+                                ->when($detail->id, fn($q) => $q->where('id', '!=', $detail->id))
+                                ->sum('quantity');
+
+                            $totalLockedRecipe = TransactionRecipe::where('product_id', $productRecipe->id)
+                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
+                                ->sum('quantity');
+
+                            $detail->quantity = ceil($detail->quantity_real) ?? 1;
+
+                            $availableStock = $productStockRecipe->quantity - $totalLockedDetail - $totalLockedRecipe;
+
+                            if ($detail->quantity > $availableStock) {
+                                $detail->quantity_real = $availableStock;
+                                $detail->quantity = $availableStock;
+                                AlertHelper::error(
+                                    'Gagal',
+                                    "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
+                                        "' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$detail->quantity}."
+                                );
+                            }
 
                             $detail->fill([
-                                'type' => $detail->type ?? 'single',
-                                'price' => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $detail->quantity
+                                'type'           => $detail->type ?? 'single',
+                                'dosage_doctor'  => 0,
+                                'dosage_drug'    => 0,
+                                'quantity_real'  => $detail->quantity_real,
+                                'quantity'       => $detail->quantity,
+                                'price'          => $priceRecipe,
+                                'sub_total_price' => $priceRecipe * $quantity,
                             ])->save();
                         }
                     }
