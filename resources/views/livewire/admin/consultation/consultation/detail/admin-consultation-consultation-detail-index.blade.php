@@ -55,14 +55,18 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jumlah Antrian Tersisa</label>
-                <p class="mt-1 text-red-600 font-medium">{{ $remaining_queue ?? 0 }} pasien</p>
+                <p class="mt-1 text-red-600 font-medium">{{ $remaining_queue ?? 10 }} pasien</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Status</label>
-                <span
-                    class="mt-1 inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full animate-pulse">
-                    Sedang Melayani
-                </span>
+                @if ($transaction->status == 'consultation')
+                    <span class="inline-block px-3 py-1 text-sm font-semibold text-white bg-blue-600 rounded-full">Dalam
+                        Konsultasi</span>
+                @else
+                    <span
+                        class="inline-block px-3 py-1 text-sm font-semibold text-white bg-green-600 rounded-full">Selesai
+                        Konsultasi</span>
+                @endif
             </div>
         </div>
     </div>

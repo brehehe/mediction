@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
 
 class AdminLogisticStockProductDetailIndex extends Component
 {
@@ -33,6 +34,39 @@ class AdminLogisticStockProductDetailIndex extends Component
     public $detailOpnames = [];
     public $productOld;
 
+    public static function generateUniqueCode(string $prefix = 'FIN', int $maxRetries = 10): string
+    {
+        $date = now()->format('ymd');
+
+        // Gunakan database transaction untuk menghindari race condition
+        return DB::transaction(function () use ($prefix, $date, $maxRetries) {
+            $retry = 0;
+
+            do {
+                // Hitung dengan konsisten - termasuk soft deleted
+                $count = StockOpname::withTrashed()
+                    ->whereDate('created_at', now()->toDateString())
+                    ->count() + 1 + $retry;
+
+                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+
+                // Cek existence dengan lebih robust
+                $exists = StockOpname::withTrashed()
+                    ->where('code', $code)
+                    ->exists();
+
+                if (!$exists) {
+                    return trim($code); // Pastikan tidak ada trailing whitespace
+                }
+
+                $retry++;
+            } while ($retry < $maxRetries);
+
+            // Fallback ke timestamp microsecond jika semua retry gagal
+            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+        });
+    }
+
     public function mount()
     {
         $stockOpname = StockOpname::find(Session::get('stock_opname_id'));
@@ -46,7 +80,7 @@ class AdminLogisticStockProductDetailIndex extends Component
         } else {
             $this->date = now()->format('Y-m-d');
             $todayCount = StockOpname::whereDate('created_at', Carbon::today())->count();
-            $this->code = 'SO' . date('ymd') . str_pad($todayCount + 1, 4, '0', STR_PAD_LEFT);
+            $this->code = $this->generateUniqueCode('SO');
         }
 
         $this->details();
@@ -113,9 +147,9 @@ class AdminLogisticStockProductDetailIndex extends Component
                     ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                     ->exists();
 
-                if ($historyStockOpnameItem) {
-                    return AlertHelper::error('Gagal', 'Produk sudah ada di dalam daftar.');
-                }
+                // if ($historyStockOpnameItem) {
+                //     return AlertHelper::error('Gagal', 'Produk sudah ada di dalam daftar.');
+                // }
 
                 HistoryStockOpnameItem::create([
                     'product_id' => $product->id,

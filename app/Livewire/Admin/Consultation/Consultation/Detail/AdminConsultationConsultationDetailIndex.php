@@ -311,7 +311,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $this->reset(['remaining_queue']);
         $this->remaining_queue = Transaction::select('id')
             ->where([['doctor_id', '=', $this->transaction->doctor_id], ['location_id', '=', $this->transaction->location_id], ['control_doctor_id', '=', $this->transaction->control_doctor_id], ['id', '!=', $this->transaction_id]])
-            ->whereIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call'])
+            ->whereIn('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call'])
             ->whereDate('date', $this->transaction->date)
             ->count();
 
@@ -850,10 +850,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantity > $available) {
-                return AlertHelper::error(
+                AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                 );
+                return true;
             }
         }
 
@@ -922,8 +923,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         foreach ($this->transaction_actions as $key => $action) {
-            $price = $this->parseIntValue($action['price'] ?? 0);
-            $quantity = $this->parseIntValue($action['quantity'] ?? 1);
+            $price = intval(str_replace('.', '', $action['price'] ?? '0'));
+            $quantity = intval(str_replace('.', '', $action['quantity'] ?? '1'));
             $quantity = max($quantity, 1); // minimal 1
 
             $product = Product::find($action['product_id']);
@@ -941,7 +942,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 // Jika produk adalah paket
                 $transactionAction->quantity = $quantity;
                 $transactionAction->price = $price;
-                $transactionAction->sub_total_price = $this->parseIntValue($action['sub_total_price'] ?? 0);
+                $transactionAction->sub_total_price = $price * $quantity;
                 $transactionAction->name = $action['description'] ?? '';
                 $transactionAction->save();
                 // Jika non-stok biasa (bukan paket), lanjut tanpa validasi stok
@@ -972,17 +973,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                 // Validasi stok
                 if ($inputQuantity > $available) {
-                    $this->transaction_actions[$key]['quantity'] = $available;
-
-                    if ($transactionAction) {
-                        $transactionAction->quantity = $available;
-                        $transactionAction->save();
-                    }
-
-                    return AlertHelper::error(
+                    AlertHelper::error(
                         'Gagal',
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                     );
+                    return true;
                 }
             }
 
@@ -997,11 +992,12 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'quantity' => $quantity,
                     'price' => $price,
                     'name' => $action['description'] ?? '',
-                    'sub_total_price' => $this->parseIntValue($this->transaction_actions[$key]['sub_total_price'] ?? 0),
+                    'sub_total_price' => $price * $quantity ?? 0,
                     'description' => $action['description'] ?? '',
                 ]);
             }
         }
+        $this->updateTotal();
     }
 
     public function confirmDeleteAction($id)
@@ -1176,7 +1172,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         if (!$product) {
             // $this->reset('search_sku');
-            return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+            AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+            return true;
         }
 
         // Check stock
@@ -1184,14 +1181,21 @@ class AdminConsultationConsultationDetailIndex extends Component
             $productStock = $product->productStock()->where('company_id', $companyId)->where('branch_id', $branchId)->first();
 
             if (!$productStock || $productStock->quantity <= 0) {
-                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+                AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+                return true;
             }
+        }
+
+        if ($productStock?->quantity_now <= 0) {
+            AlertHelper::error('Gagal', 'Stok produk tidak mencukupi.');
+            return true;
         }
 
         $productPrice = $product->productPrice()->where('company_id', $companyId)->where('branch_id', $branchId)->where('is_updated', true)->first();
 
         if (!$productPrice) {
-            return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+            AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+            return true;
         }
 
         // Get or create transaction recipe
@@ -1217,7 +1221,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $this->closeModalProduct();
         $this->detailMedicine();
-        return AlertHelper::success('Berhasil', 'Obat berhasil ditambahkan ke resep.');
+        AlertHelper::success('Berhasil', 'Obat berhasil ditambahkan ke resep.');
+        return true;
     }
 
     public function detailMedicine()
@@ -1263,12 +1268,14 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function confirmDeleteTransactionRecipe($transactionRecipeId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+        AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+        return true;
     }
 
     public function confirmDeleteTransactionDetail($transactionDetailId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
+        AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
+        return true;
     }
 
     public function deleteTransactionDetail($transactionDetailId)
@@ -1282,6 +1289,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         } else {
             AlertHelper::error('Gagal', 'Item tidak ditemukan.');
         }
+        return true;
     }
 
     public function deleteTransactionRecipe($transactionRecipeId)
@@ -1297,6 +1305,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         } else {
             AlertHelper::error('Gagal', 'Item tidak ditemukan.');
         }
+        return true;
     }
 
     public function updatedRecipes()
@@ -1459,18 +1468,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                                 $availableStockDetail = $productStockRecipe->quantity - $lockedStock - $lockedStockRecipe;
 
                                 if ($numeroRecipe > $availableStockDetail) {
-                                    $quantityRecipe = $availableStockDetail;
-
-                                    if ($detail) {
-                                        $detail->quantity = $availableStockDetail;
-                                        $detail->sub_total_price = $priceRecipe * $availableStockDetail;
-                                        $detail->save();
-                                    }
-
-                                    return AlertHelper::error(
+                                    AlertHelper::error(
                                         'Gagal',
                                         "Stok produk '{$productRecipe->name}' tidak mencukupi. Tersedia: {$availableStockDetail}, Diminta: {$numeroRecipe}."
                                     );
+                                    return true;
                                 } else {
                                     $quantityRecipe = $numeroRecipe;
                                 }
@@ -1668,7 +1670,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function confirmSave()
     {
-        return AlertHelper::confirmSave('simpan', 'Apakah Anda yakin ingin menyimpan perubahan ini?');
+        AlertHelper::confirmSave('simpan', 'Apakah Anda yakin ingin menyimpan perubahan ini?');
+        return true;
     }
 
     public function simpan()
@@ -1687,7 +1690,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
 
         if (!$transactionPrimarys && !$transactionPrimarys->snomed_code) {
-            return AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+            AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+            return true;
         }
 
         $error = $this->validateTransactionSecondary();
@@ -1868,7 +1872,6 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function validateRecipes()
     {
-
         $recipes = $this->transaction
             ->transactionRecipes()
             ->with(['transactionDetail', 'medicineType'])
@@ -1879,15 +1882,18 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             // Validasi basic recipe
             if (!$recipe->medicine_type_id) {
-                return AlertHelper::error('Gagal', "Tipe resep /R {$index} belum dipilih.");
+                AlertHelper::error('Gagal', "Tipe resep /R {$index} belum dipilih.");
+                return true;
             }
 
             if ($recipe->numero_recipe <= 0) {
-                return AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
+                AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
+                return true;
             }
 
             if (!$recipe->medicineType) {
-                return AlertHelper::error('Gagal', "Tipe resep /R {$index} tidak ditemukan di database.");
+                AlertHelper::error('Gagal', "Tipe resep /R {$index} tidak ditemukan di database.");
+                return true;
             }
             // if (!$recipe->how_to_use_id && !$recipe->route_coding_code && !$recipe->description) {
             //     return AlertHelper::error('Gagal', "Cara penggunaan & rute pemberian & Deskripsi Aturan Pakai /R {$index} belum diisi.");
@@ -1906,7 +1912,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             // }
 
             if ($recipe->transactionDetail->isEmpty()) {
-                return AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
+                AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
+                return true;
             }
 
             // Validasi detail
@@ -1924,27 +1931,28 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         if (!$detail->product_id) {
             AlertHelper::error('Gagal', "Produk /R {$recipeIndex} belum dipilih.");
-            return false; // Return false to indicate error
+            return true;
         }
 
         $product = Product::find($detail->product_id);
 
-        if ($product->is_non_stock) {
-            return null;
-        }
         if (!$product) {
             AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
-            return true; // Return false to indicate error
+            return true;
+        }
+
+        if ($product->is_non_stock) {
+            return null;
         }
 
         if (!$detail->quantity_real) {
             AlertHelper::error('Gagal', "Dosis dokter/obat /R {$recipeIndex} belum diisi.");
-            return true; // Return false to indicate error
+            return true;
         }
 
         if ($detail->quantity <= 0) {
             AlertHelper::error('Gagal', "Quantity /R {$recipeIndex} belum diisi.");
-            return true; // Return false to indicate error
+            return true;
         }
 
         $productStock = ProductStock::where('product_id', $detail->product_id)
@@ -1952,7 +1960,6 @@ class AdminConsultationConsultationDetailIndex extends Component
             ->where('branch_id', $this->getBranchId())
             ->first();
 
-        // Hitung locked stock dari transaksi aktif lainnya
         $lockedStock = TransactionDetail::where('product_id', $detail->product_id)
             ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
             ->when(
@@ -1962,26 +1969,18 @@ class AdminConsultationConsultationDetailIndex extends Component
             )
             ->sum('quantity');
 
-        // Hitung locked stock dari resep aktif
         $lockedStockRecipe = TransactionRecipe::where('product_id', $detail->product_id)
             ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
             ->sum('quantity');
 
-        // Hitung stok tersedia
         $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
 
-        // Validasi stok
         if ($detail->quantity > $available) {
-            if ($detail) {
-                $detail->quantity = $available;
-                $detail->sub_total_price = $detail->price * $available;
-                $detail->save();
-            }
-
-            return AlertHelper::error(
+            AlertHelper::error(
                 'Gagal',
                 "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$detail->quantity}."
             );
+            return true;
         }
 
         return null;
@@ -1994,7 +1993,49 @@ class AdminConsultationConsultationDetailIndex extends Component
         $branch = Branch::where('company_id', $companyId)->first();
 
         if (!$branch) {
-            return AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
+            AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
+            return true;
+        }
+
+        // Validasi Diagnosa
+        $error = $this->validateDiagnosis();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $error = $this->validateTransactionPrimary();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
+
+        if (!$transactionPrimarys && !$transactionPrimarys->snomed_code) {
+            AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+            return true;
+        }
+
+        $error = $this->validateTransactionSecondary();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Jadwal Kontrol
+        $error = $this->validateScheduleControl();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Rujukan
+        $error = $this->validateReferral();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Resep
+        $error = $this->validateRecipes();
+        if ($error !== null) {
+            return $error;
         }
 
         $encounter = Encounter::where('transaction_id', $this->transaction_id)->first();
@@ -2004,7 +2045,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $transaction = Transaction::find($this->transaction_id);
             if (!$transaction) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+                AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+                return true;
             }
 
             // Cek dan ambil data yang diperlukan dengan validasi null
@@ -2135,9 +2177,16 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'company_id' => $companyId,
                 'branch_id' => $branch->id,
             ]);
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            return true;
         }
     }
+
+    public static function error($title, $message)
+    {
+        session()->flash('error', ['title' => $title, 'message' => $message]);
+    }
+
 
     private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
     {
@@ -2212,7 +2261,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $transactionRecipe = TransactionRecipe::find($this->transaction_recipe_id);
         if (!$transactionRecipe) {
-            return AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+            AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+            return true;
         }
 
         $transactionRecipe->how_to_use_id = HowToUse::create([
@@ -2226,7 +2276,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $this->closeModalHowToUse();
         $this->detailMedicine();
-        return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+        AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+        return true;
     }
 
     private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)

@@ -28,8 +28,9 @@ class AdminReportSaleProductIndex extends Component
 
     public function mount()
     {
-        $this->start_date = Carbon::now()->startOfMonth()->format('Y-m-d');
-        $this->end_date = Carbon::now()->endOfMonth()->format('Y-m-d');
+        $this->start_date = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+        $this->end_date   = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d');
+
         $this->products = Product::select('id', 'name', 'sku_number')
             ->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
