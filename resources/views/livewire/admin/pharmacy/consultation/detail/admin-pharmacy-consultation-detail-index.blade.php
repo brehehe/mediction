@@ -158,6 +158,12 @@
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         @endif
+                                    @else
+                                        <button class="text-red-600 hover:text-red-800 mx-1"
+                                            wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                            title="Hapus">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
                                     @endif
                                 </div>
                                 {{-- <div class="flex items-center gap-2">
@@ -251,13 +257,13 @@
                                     </td>
                                     <td class="py-2 text-right">
                                         Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
-                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+                                    {{-- @if (in_array($status, ['pharmacy', 'call_pharmacy']))
                                         <td class="py-2 text-center">
                                             <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')"
                                                 class="text-red-500 hover:text-red-700"><i
                                                     class="fas fa-trash"></i></button>
                                         </td>
-                                    @endif
+                                    @endif --}}
                                 </tr>
                             @endforeach
                         @endif

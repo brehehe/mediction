@@ -866,7 +866,7 @@ class AdminSalePosRecipeIndex extends Component
                                 'quantity_real'  => $detail->quantity_real,
                                 'quantity'       => $detail->quantity,
                                 'price'          => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $quantity,
+                                'sub_total_price' => $priceRecipe * $detail->quantity,
                             ])->save();
                         }
                     }

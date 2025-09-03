@@ -320,16 +320,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 // Validasi stok
                 if ($inputQuantity > $available) {
                     $this->medicines[$key]['quantity'] = $available;
-
-                    if ($currentTransactionDetail) {
-                        $currentTransactionDetail->quantity = $available;
-                        $currentTransactionDetail->save();
-                    }
-
-                    return AlertHelper::error(
+                    AlertHelper::error(
                         'Gagal',
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                     );
+                    return true;
                 }
             }
 
@@ -497,11 +492,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                             // Validasi stok
                             if ($quantity > $available) {
-                                if ($transactionRecipe) {
-                                    $transactionRecipe->quantity = $available;
-                                    $transactionRecipe->save();
-                                }
-
                                 return AlertHelper::error(
                                     'Gagal',
                                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantityRecip}."
@@ -631,7 +621,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                                 'quantity_real'  => $detail->quantity_real,
                                 'quantity'       => $detail->quantity,
                                 'price'          => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $quantity,
+                                'sub_total_price' => $priceRecipe * $detail->quantity,
                             ])->save();
                         }
                     }
@@ -639,6 +629,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
             }
 
             $this->getRecipes();
+            $this->updateTotal();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -719,16 +710,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                     // Validasi stok
                     if ($inputQuantity > $available) {
-                        if ($transactionItem) {
-                            $transactionItem->quantity = $available;
-                            $transactionItem->sub_total_price = $productPrice->price * $available;
-                            $transactionItem->save();
-                        }
-
-                        return AlertHelper::error(
+                        AlertHelper::error(
                             'Gagal',
                             "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                         );
+                        return true;
                     }
                 }
 
@@ -767,10 +753,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                 // Validasi stok
                 if ($inputQuantity > $available) {
-                    return AlertHelper::error(
+                    AlertHelper::error(
                         'Gagal',
                         "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                     );
+                    return true;
                 }
 
                 TransactionDetail::create([
@@ -1422,10 +1409,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantity > $available) {
-                return AlertHelper::error(
+                AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                 );
+                return true;
             }
 
             if ($recipe->transactionDetail()->count() <= 0) {
@@ -1481,10 +1469,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantityDetail > $available) {
-                return AlertHelper::error(
+                AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantityDetail}."
                 );
+                return true;
             }
         }
 
