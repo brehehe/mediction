@@ -188,6 +188,23 @@
                                         @break
 
                                         @case('process')
+                                            @if (Auth::user()->hasRole(['Super Admin', 'Kasir']))
+                                                <button class="text-blue-600 hover:text-blue-800 mx-1"
+                                                    wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-600 hover:text-red-800 mx-1"
+                                                    wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            @else
+                                                <button class="text-red-600 hover:text-red-800 mx-1"
+                                                    wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            @endif
+                                        @break
+
                                         @case('draft')
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
