@@ -95,8 +95,9 @@
                                                 @foreach ($supporting_products as $supporting_product)
                                                     <option value="{{ $supporting_product['id'] }}">
                                                         {{ $supporting_product['name'] }} -
-                                                        {{ $supporting_product['product_stock']['quantity'] }} - Rp
-                                                        {{ number_format($supporting_product['product_price']['price'], 0, ',', '.') }}
+                                                        {{ $supporting_product['product_stock']['quantity'] ?? 0 }} -
+                                                        Rp
+                                                        {{ number_format($supporting_product['product_price']['price'] ?? 0, 0, ',', '.') }}
                                                     </option>
                                                 @endforeach
                                             </select>

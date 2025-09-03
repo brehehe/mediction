@@ -295,7 +295,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     continue;
                 }
 
-
                 $currentTransactionDetail = TransactionDetail::find($value['id']);
                 $inputQuantity = intval($value['quantity'] ?? 1); // Ambil dari Livewire input
                 $productId = $currentTransactionDetail->product_id ?? $product->id;
@@ -475,7 +474,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                             $quantity = $numeroRecipe;
                         } elseif (!$productStock || !$product) {
                             $quantity = 1;
-                            AlertHelper::error('Gagal', "Stok produk '" . ($product?->name ?? 'Unknown') . "' tidak ditemukan.");
+                            AlertHelper::error('Gagal', "produk R/" . ($key + 1) . " '" . ($product?->name ?? 'Unknown') . "' tidak ditemukan.");
                         } else {
                             $quantity = $numeroRecipe;
 
@@ -1238,8 +1237,8 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
+                $totalAfterPromotion = (int) round($totalAfterPromotion);
                 $remainder = $totalAfterPromotion % 1000;
-
 
                 if ($remainder > 1 && $remainder <= 499) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 500;

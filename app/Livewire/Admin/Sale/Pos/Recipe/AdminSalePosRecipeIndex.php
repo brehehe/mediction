@@ -45,6 +45,7 @@ class AdminSalePosRecipeIndex extends Component
     ];
     public $searchProduct = '';
     public $perPageProduct = 5;
+    public $perPage = 5;
     public $transaction_id, $transaction;
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type, $medicine_types = [], $supporting_products = [];
@@ -102,9 +103,9 @@ class AdminSalePosRecipeIndex extends Component
                         $query->where('price', '>', 0)
                             ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
                     })
-                    ->whereHas('productStock', function ($query) {
-                        $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-                    })
+                    // ->whereHas('productStock', function ($query) {
+                    //     $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+                    // })
                     ->select('id', 'name')
                     ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
                     ->orderBy('name', 'asc')
@@ -1107,9 +1108,9 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item resep yang ditambahkan.');
         }
 
-        // if ((float)$transaction->remaining_bill > 0) {
-        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        // }
+        if ((float)$transaction->remaining_bill > 0) {
+            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+        }
 
         // Validasi stok pada TransactionRecipes dan detailnya
         foreach ($transaction->transactionRecipes as $key => $recipe) {
@@ -1474,13 +1475,16 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
 
+
             // 2. Hitung subtotal awal sebelum promosi dan diskon
             $subtotal = $transaction->embalage + $product_price;
 
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
             if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
-                $subtotal = $transaction->sub_total_price_before_rounding;
+                // dd($transaction->sub_total_price_before_rounding);
+                $subtotal = $subtotal;
             }
+            // dd($subtotal);
 
             // 3. Validasi dan terapkan promotion simplified
             if ($this->promotion_simplified_id) {
@@ -1513,6 +1517,7 @@ class AdminSalePosRecipeIndex extends Component
 
             // 4. Hitung total setelah promosi
             $totalAfterPromotion = $subtotal;
+            // dd($totalAfterPromotion);
             $totalPromotionDiscount = $transaction->promotion_real ?? 0;
             $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
 
@@ -1526,21 +1531,20 @@ class AdminSalePosRecipeIndex extends Component
                 $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
+                $totalAfterPromotion = (int) round($totalAfterPromotion);
                 $remainder = $totalAfterPromotion % 1000;
 
-                if ($remainder == 0) {
-                    // Sudah bulat ribuan, biarkan apa adanya
-                    $roundedTotal = $totalAfterPromotion;
-                    $rounding = 0;
-                } elseif ($remainder < 500) {
+                if ($remainder > 1 && $remainder <= 499) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
-                } else {
+                } elseif ($remainder >= 500 && $remainder < 1000) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
+                } else {
+                    $roundedTotal = $totalAfterPromotion;
+                    $rounding = 0;
                 }
             }
-
 
             // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
             $totalManualDiscount = 0;
@@ -1848,7 +1852,7 @@ class AdminSalePosRecipeIndex extends Component
         }
 
         return view('livewire.admin.sale.pos.recipe.admin-sale-pos-recipe-index', [
-            'products' => $products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct'),
+            'products' => $products->orderBy('name', 'asc')->paginate($this->perPage),
             'paymentMethods' => $paymentMethod->orderBy('name', 'asc')->get(),
             'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)
                 ->orderBy('created_at', 'desc')

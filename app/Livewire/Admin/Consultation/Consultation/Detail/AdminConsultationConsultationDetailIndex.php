@@ -423,6 +423,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
+                $totalAfterPromotion = (int) round($totalAfterPromotion);
                 $remainder = $totalAfterPromotion % 1000;
 
                 if ($remainder == 0) {
