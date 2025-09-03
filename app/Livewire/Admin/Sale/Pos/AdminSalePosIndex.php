@@ -48,8 +48,8 @@ class AdminSalePosIndex extends Component
     {
         app(PromotionQuantityService::class)->recalculateAllDiscounts();
 
-        $this->paperWidth = config('app.name') == 'Starkids' ? 64 : 48;
-        $this->cashDrawer = config('app.name') == 'Starkids' ? false : true;
+        $this->paperWidth = config('app.slug') == 'starkids' ? 64 : 48;
+        $this->cashDrawer = config('app.slug') == 'starkids' ? false : true;
 
         // $cashBank = Cash::where('company_id', Auth::user()->company_id)
         //     ->where('user_id', Auth::user()->id)
