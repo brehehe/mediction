@@ -28,7 +28,7 @@
                 </div>
 
                 <!-- Divider: MENU PEMBELIAN -->
-                @if (auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir', 'Perawat']))
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -86,7 +86,7 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasRole(['Dokter']))
+                @if (auth()->user()->hasRole(['Dokter', 'Perawat']))
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -124,13 +124,13 @@
                         </a>
                     </div>
                 @endif
-                <div>
-                    <div
-                        class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                        Logistik
-                    </div>
-                </div>
                 @if (auth()->user()->hasRole(['Super Admin', 'Apoteker']))
+                    <div>
+                        <div
+                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                            Logistik
+                        </div>
+                    </div>
                     <div>
                         <a href="/user/purchase/defecta"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/defecta') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
