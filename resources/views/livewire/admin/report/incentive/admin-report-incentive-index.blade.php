@@ -160,7 +160,6 @@
                 <canvas id="monthlyChart"></canvas>
             </div>
         </div>
-        ----------------------
         <!-- Transaction Types Chart -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Transaksi Tipe</h3>
