@@ -76,6 +76,9 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     Route::group(['namespace' => 'Logistic', 'prefix' => 'logistic'], function () {
         Route::get('/good-come', 'GoodCome\AdminLogisticGoodComeIndex')->name('user.logistic.good-come');
         Route::get('/good-come/detail', 'GoodCome\Detail\AdminLogisticGoodComeDetailIndex')->name('user.logistic.good-come.detail');
+
+        Route::get('/direct-purchase', 'DirectPurchase\AdminLogisticDirectPurchaseIndex')->name('user.logistic.direct-purchase');
+        Route::get('/direct-purchase/detail', 'DirectPurchase\Detail\AdminLogisticDirectPurchaseDetailIndex')->name('user.logistic.direct-purchase.detail');
         Route::get('/product-stock', 'ProductStock\AdminLogisticProductStockIndex')->name('user.logistic.product-stock');
         Route::get('/stock-in', 'StockIn\AdminLogisticStockInIndex')->name('user.logistic.stock-in');
         Route::get('/stock-out', 'StockOut\AdminLogisticStockOutIndex')->name('user.logistic.stock-out');

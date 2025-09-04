@@ -404,6 +404,10 @@ class AdminSalePosIndex extends Component
     {
         return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
     }
+    public function confirmDeleteTransaction($id)
+    {
+        return AlertHelper::confirmDelete('deleteTransaction', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
+    }
 
     public function delete($data)
     {
@@ -412,8 +416,30 @@ class AdminSalePosIndex extends Component
 
             $transaction = Transaction::find($data[0]);
             if ($transaction) {
-                $transaction->status = 'canceled';
-                $transaction->save();
+                $transaction->delete();
+                DB::commit();
+                return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
+            } else {
+                AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            }
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus transaksi.');
+        }
+    }
+
+    public function deleteTransaction($data)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = Transaction::find($data[0]);
+            if ($transaction) {
+                $transaction->delete();
                 DB::commit();
                 return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
             } else {

@@ -136,11 +136,29 @@ class AdminConsultationHistoryIndex extends Component
         }
     }
 
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus konsultasi ini?', $id);
+    }
+
+    public function delete($id)
+    {
+        $transaction = Transaction::find($id[0]);
+
+        if ($transaction) {
+            $transaction->delete();
+
+            return AlertHelper::success('Berhasil', 'Konsultasi pasien ' . $transaction->patient_name . ' berhasil dihapus.');
+        } else {
+            return AlertHelper::alertError('error', 'Data tidak ditemukan');
+        }
+    }
+
     public function render()
     {
         $transactions = Transaction::search($this->search)
             ->where('consultation', 'yes')
-            ->whereNotIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'])
+            // ->whereNotIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id)
             ->paginate($this->perPage);

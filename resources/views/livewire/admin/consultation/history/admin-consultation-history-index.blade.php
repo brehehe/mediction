@@ -63,17 +63,44 @@
                             </td>
 
                             <td>
-                                @if ($transaction->status == 'canceled')
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                        Dibatalkan
-                                    </span>
-                                @else
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                        Selesai
-                                    </span>
-                                @endif
+                                @php
+                                    $statusColors = [
+                                        'waiting_consultation' => 'bg-gray-100 text-gray-800',
+                                        'draft_consultation' => 'bg-gray-200 text-gray-900',
+                                        'call_consultation' => 'bg-blue-100 text-blue-800',
+                                        'confirmation_call' => 'bg-indigo-100 text-indigo-800',
+                                        'consultation' => 'bg-green-100 text-green-800',
+                                        'pharmacy' => 'bg-teal-100 text-teal-800',
+                                        'call_pharmacy' => 'bg-cyan-100 text-cyan-800',
+                                        'sale_pharmacy' => 'bg-purple-100 text-purple-800',
+                                        'draft' => 'bg-gray-100 text-gray-800',
+                                        'process' => 'bg-yellow-100 text-yellow-800',
+                                        'take_medicine' => 'bg-orange-100 text-orange-800',
+                                        'completed' => 'bg-green-200 text-green-900',
+                                        'canceled' => 'bg-red-100 text-red-800',
+                                    ];
+
+                                    $label = [
+                                        'waiting_consultation' => 'Menunggu Konsultasi',
+                                        'draft_consultation' => 'Draft Konsultasi',
+                                        'call_consultation' => 'Panggil Konsultasi',
+                                        'confirmation_call' => 'Konfirmasi Panggilan',
+                                        'consultation' => 'Konsultasi',
+                                        'pharmacy' => 'Farmasi',
+                                        'call_pharmacy' => 'Panggil Farmasi',
+                                        'sale_pharmacy' => 'Penjualan Farmasi',
+                                        'draft' => 'Draft',
+                                        'process' => 'Proses',
+                                        'take_medicine' => 'Ambil Obat',
+                                        'completed' => 'Selesai',
+                                        'canceled' => 'Dibatalkan',
+                                    ];
+                                @endphp
+
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColors[$transaction->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                    {{ $label[$transaction->status] ?? 'Selesai' }}
+                                </span>
                             </td>
                             <td class="center">
                                 <div class="flex items-center">
@@ -88,6 +115,18 @@
                                             class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
                                             wire:click="confirmDetail('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    @endif
+                                    @if (in_array($transaction->status, [
+                                            'waiting_consultation',
+                                            'draft_consultation',
+                                            'call_consultation',
+                                            'confirmation_call',
+                                        ]))
+                                        <button
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                            wire:click="confirmDelete('{{ $transaction->id }}')">
+                                            <i class="fa-solid fa-trash"></i>
                                         </button>
                                     @endif
                                 </div>
