@@ -249,6 +249,34 @@ class AdminLogisticGoodComeDetailIndex extends Component
         DB::beginTransaction();
         try {
             $this->createGoodCome();
+
+            $grand_total = 0;
+            foreach ($this->items as $item) {
+                $purchaseOrderItem = PurchaseOrderItem::find($item['id']);
+                if ($purchaseOrderItem) {
+                    $purchaseOrderItem->update([
+                        'hna' => intval(Str::replace('.', '', $item['hna'])),
+                        'hna_ppn' => intval(Str::replace('.', '', $item['hna_ppn'])),
+                        'price' => intval(Str::replace('.', '', $item['price'])),
+                        'sub_total' => intval(Str::replace('.', '', $item['sub_total'])),
+                        'total' => intval(Str::replace('.', '', $item['total'])),
+                        'ppn' => intval(Str::replace('.', '', $item['ppn'])),
+                        'ppn_total' => intval(Str::replace('.', '', $item['ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_ppn_total' => intval(Str::replace('.', '', $item['hna_ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_total' => intval(Str::replace('.', '', $item['hna'])) * $purchaseOrderItem->quantity,
+                        'discount' => intval(Str::replace('.', '', $item['discount'])),
+                        'discount_type' => $item['discount_type'],
+                        'discount_value' => intval(Str::replace('.', '', $item['discount_value'])),
+                    ]);
+                }
+                $grand_total += intval(Str::replace('.', '', $item['total']));
+            }
+            $purchaseOrder = PurchaseOrder::where('id', $this->purchase_order_id)->first();
+            $purchaseOrder->update([
+                'grand_total' => $grand_total,
+            ]);
+
+            $this->getDetails();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
