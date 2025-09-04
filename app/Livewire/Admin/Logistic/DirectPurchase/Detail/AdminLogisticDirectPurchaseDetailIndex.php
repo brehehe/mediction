@@ -5,7 +5,9 @@ namespace App\Livewire\Admin\Logistic\DirectPurchase\Detail;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Product\Product;
+use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
+use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use App\Models\Supplier\Supplier;
@@ -197,7 +199,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
 
     public function confirmSubmit()
     {
-        return AlertHelper::confirmSubmit('submit', 'Apakah Anda Yakin Ingin Membuat Purchase Order Ini?');
+        return AlertHelper::confirmSave('submit', 'Apakah Anda Yakin Ingin Membuat Purchase Order Ini?');
     }
 
     public function submit()
@@ -265,8 +267,68 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             ]
         );
 
-        // Hubungkan PR ke PO
         $purchase_requisition->purchase_order_id = $purchaseOrder->id;
+
+        // Simpan items
+        foreach ($this->details as $key => $detail) {
+            $quantity = $detail['quantity'] ? intval(Str::replace('.', '', $detail['quantity'])) : 0;
+            $hna = $detail['hna'] ? intval(Str::replace('.', '', $detail['hna'])) : 0;
+            $ppn = $detail['ppn'] ? intval(Str::replace('.', '', $detail['ppn'])) : 0;
+            $hna_ppn = $detail['hna_ppn'] ? intval(Str::replace('.', '', $detail['hna_ppn'])) : 0;
+            $price = $detail['price'] ? intval(Str::replace('.', '', $detail['price'])) : 0;
+            $discount = $detail['discount'] ? intval(Str::replace('.', '', $detail['discount'])) : 0;
+            $discount_type = $detail['discount_type'] ?? 'percentage';
+            $discount_value = $detail['discount_value'] ? intval(Str::replace('.', '', $detail['discount_value'])) : 0;
+            $sub_total = $detail['sub_total'] ? intval(Str::replace('.', '', $detail['sub_total'])) : 0;
+            $total = $detail['total'] ? intval(Str::replace('.', '', $detail['total'])) : 0;
+
+            $purchase_requisition_item = PurchaseRequisitionItem::updateOrCreate(
+                ['id' => $detail['id']],
+                [
+                    'purchase_requisition_id' => $purchase_requisition->id,
+                    'product_id'              => $detail['product_id'],
+                    'product_name'               => $detail['product_name'] ?? '-',
+                    'quantity'                => $quantity,
+                    'quantity_real'           => $quantity,
+                    'company_id'              => Auth::user()->company_id,
+                ]
+            );
+
+            $productUnit = ProductUnit::where('company_id', Auth::user()->company_id)->where('product_id', $detail['product_id'])->first();
+
+            if (!$productUnit) {
+                $productUnit = ProductUnit::create([
+                    'product_id' => $detail['product_id'],
+                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where,
+                    'quantity'   => 1,
+                    'company_id' => Auth::user()->company_id,
+                ]);
+            }
+
+            PurchaseOrderItem::updateOrCreate(
+                ['purchase_requisition_item_id' => $purchase_requisition_item->id],
+                [
+                    'purchase_order_id'          => $purchaseOrder->id,
+                    'purchase_requisition_item_id' => $purchase_requisition_item->id,
+                    'product_unit_id'            => ProductUnit::where('company_id', Auth::user()->company_id)->where('product_id', $detail['product_id'])->first()?->id,
+                    'product_id'                 => $detail['product_id'],
+                    'product_name'               => $detail['product_name'] ?? '-',
+                    'quantity'                   => $quantity,
+                    'quantity_accepted'          => $quantity,
+                    'price'                      => $price,
+                    'hna'                        => $hna,
+                    'ppn'                        => $ppn,
+                    'hna_ppn'                    => $hna_ppn,
+                    'sub_total'                  => $sub_total,
+                    'discount'                   => $discount,
+                    'discount_type'              => $discount_type,
+                    'discount_value'             => $discount_value,
+                    'total'                      => $total,
+                    'company_id'                 => Auth::user()->company_id,
+                ]
+            );
+        }
+
         $purchase_requisition->save();
     }
 

@@ -26,7 +26,6 @@ trait PurchaseOrderTrait
 
     public function createGoodCome()
     {
-
         $quantity_arrival = $this->quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
 
         $quantity_arrival = $quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
