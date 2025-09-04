@@ -1427,11 +1427,12 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
             if ($detail->product_id == null) {
                 if ($detail->name != "Biaya Konsultasi") {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pada /R' . ($key_detail + 1) . ' belum dipilih.');
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk belum dipilih.');
                 } else {
                     continue;
                 }
             }
+
 
             $product = Product::find($detail->product_id);
 
@@ -1440,7 +1441,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
             }
 
             if ($detail->quantity <= 0) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena Quantity pada /R' . ($key_detail + 1) . ' belum diisi.');
+                AlertHelper::warning('Perhatian', "Quantity pada {$product->name} masih kosong (0).");
+                return true;
+                // tidak ada return → proses tetap lanjut
             }
 
             $productStockDetail = ProductStock::where('product_id', $detail->product_id)
