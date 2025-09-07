@@ -546,7 +546,7 @@
                 top: 40%;
                 left: 42%;
                 transform: translate(-50%, -50%);
-                opacity: 0.06;
+                opacity: 0.2;
                 z-index: 0;
                 width: 450px;
                 height: auto;

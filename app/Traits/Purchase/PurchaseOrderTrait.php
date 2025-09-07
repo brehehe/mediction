@@ -39,7 +39,6 @@ trait PurchaseOrderTrait
 
         $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity_arrival, $purchaseOrderItem->product_unit_quantity);
 
-
         $purchaseOrderItem->price = $this->price ? intval(Str::replace('.', '', $this->price)) : 0;
         $purchaseOrderItem->hna = $this->hna ? intval(Str::replace('.', '', $this->hna)) : 0;
         $purchaseOrderItem->hna_ppn = $this->hna_ppn ? intval(Str::replace('.', '', $this->hna_ppn)) : 0;

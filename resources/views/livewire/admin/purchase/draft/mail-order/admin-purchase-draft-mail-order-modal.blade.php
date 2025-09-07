@@ -776,6 +776,8 @@
                                     <th>Sku Number</th>
                                     <th>Nama Produk</th>
                                     <th>Deskripsi</th>
+                                    <th>Stok</th>
+                                    <th>Harga</th>
                                     <th class="w-1 center">Aksi</th>
                                 </tr>
                             </thead>
@@ -786,6 +788,10 @@
                                         <td>{{ $product->sku_number }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ $product->description ?? '-' }}</td>
+                                        <td>{{ number_format($product?->productStock?->quantity_now ?? 0, 0, ',', '.') }}
+                                        </td>
+                                        <td>Rp {{ number_format($product?->productPrice?->price ?? 0, 0, ',', '.') }}
+                                        </td>
                                         <td class="center">
                                             <div class="flex items-center">
                                                 <button

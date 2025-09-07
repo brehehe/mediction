@@ -69,7 +69,7 @@
                                     <div class="product-details">{{ $item->product->description }}</div>
                                 </td>
                                 <td class="qty-col">{{ $item->quantity }}</td>
-                                <td class="qty-col">{{ $item->productUnit->unit->name }}</td>
+                                <td class="qty-col">{{ $item?->productUnit?->unit?->name }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -94,7 +94,7 @@
 
             <!-- Bottom Section -->
             <div class="bottom-section">
-                <<<<<<< Updated upstream======={{-- <div class="signature-section">
+                {{-- <div class="signature-section">
                     <div class="signature-location"></div>
                     <div class="signature-line"></div>
                     <div class="signature-line"></div>
@@ -111,20 +111,20 @@
                     <div class="signature-line-bottom"></div>
                     <div class="signature-name">----------------------</div>
                     <div class="signature-position">Supervisor</div>
-                </div> --}}>>>>>>> Stashed changes
-                    <div class="signature-section">
-                        <div class="signature-location">Surabaya,
-                            {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
-                        </div>
-                        {{-- <div class="signature-title">Hormat Kami,</div> --}}
-                        <div class="signature-line"></div>
-                        <div class="signature-line"></div>
-                        <div class="signature-line"></div>
-                        <div class="signature-line"></div>
-                        <div class="signature-line"></div>
-                        <div class="signature-name">----------------------------------------------------</div>
-                        <div class="signature-position">Manager Pembelian</div>
+                </div> --}}
+                <div class="signature-section">
+                    <div class="signature-location">Surabaya,
+                        {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}
                     </div>
+                    {{-- <div class="signature-title">Hormat Kami,</div> --}}
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-line"></div>
+                    <div class="signature-name">----------------------------------------------------</div>
+                    <div class="signature-position">Manager Pembelian</div>
+                </div>
             </div>
         </div>
     </div>
