@@ -88,9 +88,17 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/return', 'Return\AdminLogisticReturnIndex')->name('user.purchase.return');
         Route::get('/dead-stock', 'DeadStock\AdminLogisticDeadStockIndex')->name('user.purchase.dead-stock');
         Route::get('/expired-date', 'ExpiredDate\AdminLogisticExpiredDateIndex')->name('user.purchase.expired-date');
+
+        Route::get('/replace-product', 'ReplaceProduct\AdminLogisticReplaceProductIndex')->name('user.purchase.replace-product');
         Route::get('/return/detail', 'Return\Detail\AdminLogisticReturnDetailIndex')->name('user.purchase.return.detail');
         Route::get('/stock-mutation', 'StockMutation\AdminLogisticStockMutationIndex')->name('user.logistic.stock-mutation');
         Route::get('/stock-mutation/detail', 'StockMutation\Detail\AdminLogisticStockMutationDetailIndex')->name('user.logistic.stock-mutation.detail');
+    });
+
+    // Excel Import Routes
+    Route::group(['prefix' => 'import'], function () {
+        Route::post('/replace-product', [App\Http\Controllers\Import\ReplaceProductImportController::class, 'import'])->name('user.import.replace-product');
+        Route::get('/replace-product/progress/{key}', [App\Http\Controllers\Import\ReplaceProductImportController::class, 'getProgress'])->name('user.import.replace-product.progress');
     });
 
     Route::group(['prefix' => 'pharmacy'], function () {

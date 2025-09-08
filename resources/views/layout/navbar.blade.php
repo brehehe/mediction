@@ -159,6 +159,11 @@
                                 <i class="fas fa-lock w-4"></i>
                                 <span>Rubah Password</span>
                             </a>
+                            <a href="/user/change-password/change-password"
+                                class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A] rounded-lg transition-all duration-200">
+                                <i class="fas fa-lock w-4"></i>
+                                <span>Rubah Password</span>
+                            </a>
                             <hr class="my-1 border-gray-100">
                             <a href="/logout"
                                 class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200">
