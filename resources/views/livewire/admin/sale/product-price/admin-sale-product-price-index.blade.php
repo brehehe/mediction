@@ -21,7 +21,8 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
+                wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -36,12 +37,12 @@
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
                         <th>Tipe Produk</th>
+                        <th>Stok</th>
                         <th>HNA</th>
                         <th>Harga</th>
-
                         {{-- <th>Harga Resep</th> --}}
                         @if (Auth::user()->is_head)
-                        <th>Aksi</th>
+                            <th>Aksi</th>
                         @endif
                     </tr>
                 </thead>
@@ -52,20 +53,25 @@
                             <td>{{ $productPrice->product?->sku_number ?? '-' }}</td>
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>
                             <td>{{ $productPrice->product?->productType?->name ?? '-' }}</td>
+                            <td>@number($productPrice?->product?->productStock?->quantity ?? 0)</td>
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price)</td>
                             {{-- <td>Rp @number($productPrice->recipe)</td> --}}
-                          @if (Auth::user()->is_head)
+                            @if (Auth::user()->is_head)
                                 <td class="center">
-                                <div class="flex items-center">
-                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </td>
-                          @endif
+                                    <div class="flex items-center">
+                                        <button
+                                            class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                            wire:click="edit('{{ $productPrice->id }}')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
@@ -80,7 +86,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $productPrices->firstItem() }}</span> sampai <span class="font-medium">{{ $productPrices->lastItem() }}</span> dari <span class="font-medium">{{ $productPrices->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $productPrices->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $productPrices->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $productPrices->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
