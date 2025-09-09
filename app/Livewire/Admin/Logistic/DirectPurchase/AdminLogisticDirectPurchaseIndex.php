@@ -46,7 +46,7 @@ class AdminLogisticDirectPurchaseIndex extends Component
     {
         Session::put('purchase_requisition_id', $id);
 
-        return redirect()->route('user.purchase.mail-order.detail');
+        return redirect()->route('user.logistic.direct-purchase.detail');
     }
 
     public function confirmDelete($id)

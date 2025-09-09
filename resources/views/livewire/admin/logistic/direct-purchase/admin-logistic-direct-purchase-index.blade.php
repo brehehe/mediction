@@ -123,6 +123,7 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>No SP</th>
+                        <th>No Invoice</th>
                         <th>Supplier</th>
                         <th>Status</th>
                         <th>Grand Total</th>
@@ -134,6 +135,7 @@
                         <tr>
                             <td class="w-1 center">{{ $purchaseRequisitions->firstItem() + $index }}</td>
                             <td>{{ $purchaseRequisition->number }}</td>
+                            <td>{{ $purchaseRequisition->purchaseOrder->number }}</td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
                             <td>
                                 @if ($purchaseRequisition->purchaseOrder)

@@ -60,25 +60,25 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
 
     public function getDetails()
     {
-        $purchase_requisition = PurchaseRequisition::with('purchaseRequisitionItems')->find($this->purchase_requisition_id);
+        $purchase_requisition = PurchaseRequisitionItem::where('purchase_requisition_id', $this->purchase_requisition_id)->get();
         if ($purchase_requisition) {
-            foreach ($purchase_requisition->purchaseRequisitionItems as $item) {
+            foreach ($purchase_requisition as $item) {
                 $this->details[] = [
                     'id' => $item->id,
                     'product_id' => $item->product_id,
                     'product_name' => $item?->product?->name,
                     'quantity' => $item->quantity,
-                    'hna' => $item?->purchaseOrderItem?->hna,
-                    'hna_old' => $item?->purchaseOrderItem?->hna,
-                    'ppn' => $item?->purchaseOrderItem?->ppn,
-                    'ppn_old' => $item?->purchaseOrderItem?->ppn,
-                    'hna_ppn' => $item?->purchaseOrderItem?->hna_ppn,
-                    'hna_ppn_old' => $item?->purchaseOrderItem?->hna_ppn,
-                    'price' => $item?->purchaseOrderItem?->price,
-                    'price_old' => $item?->purchaseOrderItem?->price,
-                    'discount' => $item?->purchaseOrderItem?->discount,
+                    'hna' => number_format($item?->purchaseOrderItem?->hna, 0, ',', '.'),
+                    'hna_old' => number_format($item?->purchaseOrderItem?->hna, 0, ',', '.'),
+                    'ppn' => number_format($item?->purchaseOrderItem?->ppn, 0, ',', '.'),
+                    'ppn_old' => number_format($item?->purchaseOrderItem?->ppn, 0, ',', '.'),
+                    'hna_ppn' => number_format($item?->purchaseOrderItem?->hna_ppn, 0, ',', '.'),
+                    'hna_ppn_old' => number_format($item?->purchaseOrderItem?->hna_ppn, 0, ',', '.'),
+                    'price' => number_format($item?->purchaseOrderItem?->price, 0, ',', '.'),
+                    'price_old' => number_format($item?->purchaseOrderItem?->price, 0, ',', '.'),
+                    'discount' => number_format($item?->purchaseOrderItem?->discount, 0, ',', '.'),
                     'discount_type' => $item?->purchaseOrderItem?->discount_type,
-                    'discount_value' => $item?->purchaseOrderItem?->discount_value,
+                    'discount_value' => number_format($item?->purchaseOrderItem?->discount_value, 0, ',', '.'),
                     'sub_total' => $item?->purchaseOrderItem?->sub_total,
                     'total' => $item?->purchaseOrderItem?->total,
                 ];
