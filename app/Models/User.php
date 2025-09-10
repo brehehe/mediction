@@ -20,6 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
+use Carbon\Carbon;
 
 class User extends Authenticatable
 {
@@ -257,14 +258,51 @@ class User extends Authenticatable
 
     public function scopeSearch($query, $search)
     {
-        return $query->where(function ($q) use ($search) {
+        // Coba parsing input sebagai tanggal
+        $parsedDate = null;
+        $parsedMonth = null;
+        $parsedYear = null;
+
+        try {
+            // Carbon otomatis bisa parse "08 Maret 2002", "Maret 2002", "2002"
+            $parsed = Carbon::parse($search, 'id');
+            $parsedDate  = $parsed->format('Y-m-d');
+            $parsedMonth = $parsed->month;
+            $parsedYear  = $parsed->year;
+        } catch (\Exception $e) {
+            // kalau bukan format tanggal → biarin null
+        }
+
+        return $query->where(function ($q) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
             $q->where('name', 'ilike', "%{$search}%")
                 ->orWhere('email', 'ilike', "%{$search}%")
                 ->orWhere('phone', 'ilike', "%{$search}%")
-                ->orWhereHas('userDetail', function ($qd) use ($search) {
+                ->orWhereHas('userDetail', function ($qd) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
                     $qd->where('identity_card', 'ilike', "%{$search}%")
-                        ->orWhere('address', 'ilike', "%{$search}%")
-                        ->orWhere('birth_date', 'ilike', "%{$search}%");
+                        ->orWhere('address', 'ilike', "%{$search}%");
+
+                    // 🔹 Jika input valid tanggal lengkap
+                    if ($parsedDate) {
+                        $qd->orWhereDate('birth_date', $parsedDate);
+                    }
+
+                    // 🔹 Jika hanya ada tahun
+                    if ($parsedYear && !$parsedDate) {
+                        $qd->orWhereYear('birth_date', $parsedYear);
+                    }
+
+                    // 🔹 Jika ada bulan + tahun
+                    if ($parsedYear && $parsedMonth && !$parsedDate) {
+                        $qd->orWhere(function ($q2) use ($parsedYear, $parsedMonth) {
+                            $q2->whereYear('birth_date', $parsedYear)
+                                ->whereMonth('birth_date', $parsedMonth);
+                        });
+                    }
+
+                    // 🔹 Fallback: coba cocokkan dengan format string tanggal di DB (butuh lc_time=id_ID biar bulan Indo)
+                    $qd->orWhereRaw("to_char(birth_date, 'DD FMMonth YYYY') ILIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("to_char(birth_date, 'FMMonth YYYY') ILIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("to_char(birth_date, 'YYYY') ILIKE ?", ["%{$search}%"]);
                 });
         });
     }

@@ -16,6 +16,18 @@
             </div>
         </div>
     </div>
+    <div class="space-y-6 mb-6">
+        <!-- SECTION 1: Informasi Umum Produk -->
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
+                    <input type="date" class="mt-1 form-control" wire:model.live='filterBirthDate'
+                        placeholder="Pilih Tanggal">
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Table Controls -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
@@ -67,7 +79,10 @@
                             <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
                             <td>{{ $patient->userDetail->address ?? '-' }}</td>
-                            <td>{{ $patient?->userDetail?->birth_date ? Carbon\Carbon::parse($patient->userDetail->birth_date)->format('d F Y') : '-' }}
+                            <td>
+                                {{ $patient?->userDetail?->birth_date
+                                    ? \Carbon\Carbon::parse($patient->userDetail->birth_date)->locale('id')->translatedFormat('d F Y')
+                                    : '-' }}
                             </td>
                             {{-- <td>
                                 @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first())

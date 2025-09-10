@@ -108,6 +108,7 @@ class AdminConsultationPatientIndex extends Component
     public $availableDeposits = [];
     public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
+    public $filterBirthDate;
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
     // ];
@@ -1319,6 +1320,12 @@ class AdminConsultationPatientIndex extends Component
     public function render()
     {
         $patients = User::query()->search($this->search)->companyRole('Pasien', Auth::user()->company_id);
+
+        if ($this->filterBirthDate) {
+            $patients->whereHas('userDetail', function ($q) {
+                $q->whereDate('birth_date', $this->filterBirthDate);
+            });
+        }
 
         return view('livewire.admin.consultation.patient.admin-consultation-patient-index', [
             'patients' => $patients->paginate($this->perPage),

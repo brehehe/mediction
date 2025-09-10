@@ -23,6 +23,7 @@ return new class extends Migration
             $table->foreignUuid('supplier_id')->nullable();
             $table->decimal('grand_total', 15, 2)->default(0);
             $table->string('type')->default('pending');
+            $table->longText('notes')->nullable();
             $table->timestamps();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
