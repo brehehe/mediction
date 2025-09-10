@@ -67,6 +67,15 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
+            <div>
+                <label for="notes" class="block text-sm font-medium text-gray-700">Catatan <span
+                        class="text-red-600">*</span></label>
+                <textarea name="notes" id="notes" wire:model.defer="notes" class="mt-1 form-control"
+                    placeholder="Masukkan catatan..."></textarea>
+                @error('notes')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
         </div>
     </div>
     <div class="mb-4">

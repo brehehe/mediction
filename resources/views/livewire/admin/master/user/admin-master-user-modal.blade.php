@@ -74,15 +74,25 @@
                     @enderror
                 </div>
                 <div class="mb-4 md:col-span-2">
-                    <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span
+                    <label for="role_ids" class="block text-sm font-medium text-gray-700">Role <span
                             class="text-red-600">*</span></label>
-                    <select id="role_id" wire:model.lazy="role_id" class="mt-1 form-control">
-                        <option value="">Pilih Role</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
-                        @endforeach
-                    </select>
-                    @error('role_id')
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('role_ids', e ? e : null);
+                            }
+                        });"
+                            wire:model.lazy="role_ids" id="role_ids" multiple>
+                            <option value="">-- Pilih Role --</option>
+                            @foreach ($roles as $role)
+                                <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('role_ids')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

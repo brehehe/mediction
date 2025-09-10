@@ -36,6 +36,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
     public $details = [];
     public $products = [];
     public $suppliers = [];
+    public $notes = null;
 
     public function mount()
     {
@@ -49,6 +50,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                 $this->supplier_id = $purchase_requisition->supplier_id;
                 $this->number_purchase_order = $purchase_requisition->number;
                 $this->grand_total = $purchase_requisition->grand_total;
+                $this->notes = $purchase_requisition->notes;
                 $this->getDetails();
             } else {
                 return redirect()->route('admin.logistic.direct-purchase');
@@ -220,6 +222,10 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
         if (count($this->details) == 0) {
             return AlertHelper::error('Gagal', 'Item Harus Diisi');
         }
+
+        if (!$this->notes) {
+            return AlertHelper::error('Gagal', 'Catatan Harus Diisi');
+        }
         foreach ($this->details as $key => $detail) {
             $hna = $detail['hna'] ? intval(Str::replace('.', '', $detail['hna'])) : 0;
             $hna_ppn = $detail['hna_ppn'] ? intval(Str::replace('.', '', $detail['hna_ppn'])) : 0;
@@ -260,6 +266,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                 'company_id'  => Auth::user()->company_id,
                 'branch_id'   => Branch::where('company_id', Auth::user()->company_id)->first()?->id,
                 'status'      => 'success',
+                'notes'       => $this->notes,
             ]
         );
 

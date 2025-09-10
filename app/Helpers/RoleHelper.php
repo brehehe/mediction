@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 class RoleHelper
 {
 
-    public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null, $is_head = null, $is_active = null)
+    public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null, $is_head = null, $is_active = null, $getRoleName = null)
     {
         $is_head = $is_head ?? false;
         $is_active = $is_active ?? true;
@@ -24,41 +24,45 @@ class RoleHelper
         // Cari role global dulu
         $role = Role::where('name', $roleName)->first();
 
-        $user->syncRoles($role->name);
-
-        // Cari mapping role_company sesuai role_id dan company_id
-        $roleCompany = RoleCompany::where('role_id', $role->uuid)
-            ->where('company_id', $companyId)
-            ->first();
-
-        if (!$roleCompany) {
-            $roleCompany = RoleCompany::create([
-                'role_id' => $role->uuid,
-                'company_id' => $companyId,
-            ]);
+        if (!empty($getRoleName)) {
+            $user->syncRoles($getRoleName);
+        } else {
+            $user->syncRoles($role->name);
         }
-
-        // Cek apakah user sudah punya role di company ini
-        $userCompanyRole = UserCompanyRole::where('user_id', $user->id)
-            ->where('company_id', $companyId)
-            ->where('role_company_id', $roleCompany->id)  // pastikan pakai role_company_id
-            ->first();
-
-        UserCompanyRole::updateOrCreate([
-            'user_id' => $user->id,
+        // Cari mapping role_company sesuai role_id dan company_id
+        $roleCompany = RoleCompany::firstOrCreate([
+            'role_id'    => $role->uuid,
             'company_id' => $companyId,
-            'role_id' => $role->uuid,
+        ]);
+
+        // 🔹 Ambil MRN lama kalau user sebelumnya sudah pernah jadi pasien
+        $oldMrn = UserCompanyRole::where('user_id', $user->id)
+            ->where('company_id', $companyId)
+            ->where('role_id', function ($q) {
+                $q->select('uuid')->from('roles')->where('name', 'Pasien')->limit(1);
+            })
+            ->value('medical_record_number');
+
+        // 🔄 Buat mapping baru
+        UserCompanyRole::updateOrCreate([
+            'user_id'        => $user->id,
+            'company_id'     => $companyId,
+            'role_id'        => $role->uuid,
             'role_company_id' => $roleCompany->id,
         ], [
-            'medical_record_number' => $userCompanyRole
-                ? $userCompanyRole->medical_record_number
-                : ($medicalRecordNumber
-                    ? $medicalRecordNumber
-                    : ($role->name == 'Pasien'
-                        ? 'PMR' . date('ymd') . str_pad(UserCompanyRole::where('company_id', $companyId)
-                            ->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT)
+            'medical_record_number' => $oldMrn // gunakan MRN lama kalau ada
+                ?? ($medicalRecordNumber // kalau input manual ada, pakai itu
+                    ?? ($role->name == 'Pasien'
+                        ? 'PMR' . date('ymd') . str_pad(
+                            UserCompanyRole::where('company_id', $companyId)
+                                ->whereDate('created_at', Carbon::now())
+                                ->count() + 1,
+                            5,
+                            '0',
+                            STR_PAD_LEFT
+                        )
                         : null)),
-            'is_head' => $is_head,
+            'is_head'   => $is_head,
             'is_active' => $is_active,
         ]);
     }
