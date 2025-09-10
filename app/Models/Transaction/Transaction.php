@@ -72,7 +72,7 @@ class Transaction extends Model
 
     public function transactionPrimary()
     {
-        return $this->belongsTo(TransactionPrimary::class);
+        return $this->belongsTo(TransactionPrimary::class, 'id', 'transaction_id');
     }
 
     public function doctor()
