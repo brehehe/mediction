@@ -125,6 +125,7 @@
                         <th>No SP</th>
                         <th>No Invoice</th>
                         <th>Supplier</th>
+                        <th>Deskripsi</th>
                         <th>Status</th>
                         <th>Grand Total</th>
                         <th class="w-1 center">Aksi</th>
@@ -137,6 +138,7 @@
                             <td>{{ $purchaseRequisition->number }}</td>
                             <td>{{ $purchaseRequisition->purchaseOrder->number }}</td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
+                            <td>{{ $purchaseRequisition->notes ?? '-' }}</td>
                             <td>
                                 @if ($purchaseRequisition->purchaseOrder)
                                     @if ($purchaseRequisition->purchaseOrder->status === 'pending')
