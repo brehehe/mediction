@@ -9,6 +9,7 @@ use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
 use App\Models\Transaction\TransactionPayment;
+use App\Models\Transaction\TransactionPhysicalExamination;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
@@ -33,7 +34,7 @@ class AdminConsultationPatientDetailIndex extends Component
     public $user_id;
     public $user;
 
-    public $get_tabs = ['diagnosa', 'alergi', 'icd-10', 'icd-9', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan', 'penjualan', 'terima-bayar', 'laba-rugi'];
+    public $get_tabs = ['diagnosa', 'alergi', 'icd-10', 'icd-9', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan', 'penjualan', 'terima-bayar', 'laba-rugi', 'observasi'];
     public $tab;
     public $transactions = [];
 
@@ -89,9 +90,32 @@ class AdminConsultationPatientDetailIndex extends Component
             'products' => $this->getProducts(),
             'payments' => $this->getPayments(),
             'profits' => $this->getProfits(),
+            'physicalexaminations' => $this->getPhysicalExaminations(),
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    public function getPhysicalExaminations()
+    {
+        if ($this->tab !== 'observasi') {
+            return collect();
+        }
+
+        return TransactionPhysicalExamination::select('id', 'transaction_id', 'heart_rate', 'breathing', 'blood_pressure_sistole', 'blood_pressure_diastole', 'body_temperature', 'height', 'weight', 'created_at')
+            ->whereIn('transaction_id', $this->transactions)
+            ->where('company_id', auth()->user()->company_id)
+            ->when($this->search, function ($query) {
+                $query->where('heart_rate', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('breathing', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('blood_pressure_sistole', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('blood_pressure_diastole', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('body_temperature', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('height', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('weight', 'ilike', '%' . $this->search . '%');
+            })
+            ->orderBy('order', 'desc')
+            ->paginate($this->perPage);
     }
 
     // Method untuk setiap tab

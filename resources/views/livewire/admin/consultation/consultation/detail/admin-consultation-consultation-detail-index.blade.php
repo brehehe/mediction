@@ -809,6 +809,109 @@
                 </div>
             </div>
         </div>
+    @elseif('observasi')
+        <div class="px-6 py-4 text-gray-600" style="max-height: 70vh; overflow-y: auto;">
+            <div class="mb-4">
+                <label for="heart_rate" class="block text-sm font-medium text-gray-700">Detak Jantung</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="heart_rate" wire:model.defer="heart_rate"
+                        placeholder="Masukkan Detak Jantung" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        bpm
+                    </span>
+                </div>
+                @error('heart_rate')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="breathing" class="block text-sm font-medium text-gray-700">Pernafasan</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="breathing" wire:model.defer="breathing"
+                        placeholder="Masukkan Pernafasan" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        /menit
+                    </span>
+                </div>
+                @error('breathing')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="blood_pressure_sistole" class="block text-sm font-medium text-gray-700">Tekanan Darah
+                    Sistolik</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="blood_pressure_sistole" wire:model.defer="blood_pressure_sistole"
+                        placeholder="Masukkan Tekanan Darah Sistolik" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        mmHg
+                    </span>
+                </div>
+                @error('blood_pressure_sistole')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="blood_pressure_diastole" class="block text-sm font-medium text-gray-700">Tekanan Darah
+                    Diastolik</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="blood_pressure_diastole" wire:model.defer="blood_pressure_diastole"
+                        placeholder="Masukkan Tekanan Darah Diastolik" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        mmHg
+                    </span>
+                </div>
+                @error('blood_pressure_diastole')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="body_temperature" class="block text-sm font-medium text-gray-700">Suhu Tubuh</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="body_temperature" wire:model.defer="body_temperature"
+                        placeholder="Masukkan Suhu Tubuh" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        °C
+                    </span>
+                </div>
+                @error('body_temperature')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="height" class="block text-sm font-medium text-gray-700">Tinggi Badan</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="height" wire:model.defer="height"
+                        placeholder="Masukkan Tinggi Badan" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        cm
+                    </span>
+                </div>
+                @error('height')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
+                <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input disabled type="text" id="weight" wire:model.defer="weight"
+                        placeholder="Masukkan Berat Badan" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        kg
+                    </span>
+                </div>
+                @error('weight')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
     @endif
 
     <!-- Card Total Biaya -->

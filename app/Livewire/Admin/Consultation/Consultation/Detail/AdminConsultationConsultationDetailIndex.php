@@ -41,6 +41,7 @@ use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
 use App\Models\Transaction\TransactionNurse;
+use App\Models\Transaction\TransactionPhysicalExamination;
 use App\Models\Transaction\TransactionPrimary;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
@@ -77,7 +78,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     ];
     public $transaction_id, $transaction, $remaining_queue, $promotion_simplified_id;
 
-    public $get_tabs = ['diagnosa', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
+    public $get_tabs = ['diagnosa', 'observasi', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
 
     public $tab;
 
@@ -91,6 +92,15 @@ class AdminConsultationConsultationDetailIndex extends Component
         $return_recommendation,
         $transaction_nurses = [],
         $transaction_icd9s = [];
+
+    // Observasi
+    public $heart_rate;
+    public $breathing;
+    public $blood_pressure_sistole;
+    public $blood_pressure_diastole;
+    public $body_temperature;
+    public $height;
+    public $weight;
 
     // Diagnosa Keluhan Utama
     public $description_primary,
@@ -320,6 +330,15 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             if ($tab == 'tindakan') {
                 $this->detailAction();
+            } elseif ($tab == 'observasi') {
+                $transactionPhysicalExam = TransactionPhysicalExamination::where('transaction_id', $this->transaction_id)->first();
+                $this->heart_rate = $transactionPhysicalExam ? $transactionPhysicalExam->heart_rate : null;
+                $this->breathing = $transactionPhysicalExam ? $transactionPhysicalExam->breathing : null;
+                $this->blood_pressure_sistole = $transactionPhysicalExam ? $transactionPhysicalExam->blood_pressure_sistole : null;
+                $this->blood_pressure_diastole = $transactionPhysicalExam ? $transactionPhysicalExam->blood_pressure_diastole : null;
+                $this->body_temperature = $transactionPhysicalExam ? $transactionPhysicalExam->body_temperature : null;
+                $this->height = $transactionPhysicalExam ? $transactionPhysicalExam->height : null;
+                $this->weight = $transactionPhysicalExam ? $transactionPhysicalExam->weight : null;
             } elseif ($tab == 'diagnosa') {
                 $this->detail();
                 $this->detailPrimary();
@@ -340,7 +359,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             } elseif ($tab == 'rujukan') {
                 $this->detailReference();
             } else {
-                $this->reset(['transaction_actions', 'subjective', 'return_recommendation', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s']);
+                $this->reset(['transaction_actions', 'subjective', 'return_recommendation', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s', 'heart_rate', 'breathing', 'blood_pressure_sistole', 'blood_pressure_diastole', 'body_temperature', 'height', 'weight']);
             }
         } else {
             $this->tab = 'diagnosa';
