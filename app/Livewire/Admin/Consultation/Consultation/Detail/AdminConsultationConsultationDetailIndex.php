@@ -1214,8 +1214,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         if (!$productPrice) {
             AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
-            $productPrice->price = 0;
         }
+        $price = $productPrice?->price ?? 0;
 
         // Get or create transaction recipe
         $transactionRecipe = $this->transaction_recipe_id
@@ -1232,8 +1232,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             'transaction_id' => $this->transaction_id,
             'product_id' => $product->id,
             'quantity' => 1,
-            'price' => $productPrice?->price,
-            'sub_total_price' => $productPrice?->price,
+            'price' => $price,
+            'sub_total_price' => $price,
             'dosage_drug' => $product->medicine_dosage ?? 0,
             'type_transaction' => 'recipe',
         ]);
