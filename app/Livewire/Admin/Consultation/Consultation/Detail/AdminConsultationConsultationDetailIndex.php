@@ -1213,6 +1213,19 @@ class AdminConsultationConsultationDetailIndex extends Component
         $productPrice = $product->productPrice()->where('company_id', $companyId)->where('branch_id', $branchId)->where('is_updated', true)->first();
 
         if (!$productPrice) {
+
+            $productPrice = ProductPrice::where('product_id', $id)
+                ->where('company_id', $companyId)
+                ->where('is_updated', false)
+                ->first();
+
+            $productPrice?->update(['is_updated' => true]);
+            $productPrice = ProductPrice::where('product_id', $id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->where('is_updated', true)
+                ->first();
+
             AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
         }
         $price = $productPrice?->price ?? 0;
