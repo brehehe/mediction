@@ -1216,7 +1216,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $productPrice = ProductPrice::where('product_id', $id)
                 ->where('company_id', $companyId)
-                ->where('is_updated', false)
+                // ->where('is_updated', false)
                 ->first();
 
             $productPrice?->update(['is_updated' => true]);
