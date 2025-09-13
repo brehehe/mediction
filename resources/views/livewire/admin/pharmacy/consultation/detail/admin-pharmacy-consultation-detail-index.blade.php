@@ -67,6 +67,11 @@
                     class="fa-solid fa-plus"></i> Tambahkan Obat</button>
         </div>
     @endif --}}
+    <div class="md:col-span-2 mb-4">
+        <button wire:click="createMedicine()"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
+                class="fa-solid fa-plus"></i> Tambahkan Resep</button>
+    </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
         <div class="table-container">
             <table class="table">
@@ -104,8 +109,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-blue-600"
                                         style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
-                                    <select disabled
-                                        class="bg-gray-100 cursor-not-allowed text-sm border rounded px-2 py-1"
+                                    <select class="text-sm border rounded px-2 py-1"
                                         wire:model.lazy='recipes.{{ $key_recipe }}.medicine_type_id'
                                         style="width: 50%;">
                                         <option value="">Jenis Resep</option>
@@ -152,6 +156,10 @@
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
                                         @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-blue-500 hover:text-blue-700"
+                                                wire:click="addDetail('{{ $recipe['id'] }}')">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
                                                 title="Hapus">
@@ -257,13 +265,13 @@
                                     </td>
                                     <td class="py-2 text-right">
                                         Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
-                                    {{-- @if (in_array($status, ['pharmacy', 'call_pharmacy']))
+                                    @if (in_array($status, ['pharmacy', 'call_pharmacy']))
                                         <td class="py-2 text-center">
                                             <button wire:click="confirmDeleteMedicine('{{ $item['id'] }}')"
                                                 class="text-red-500 hover:text-red-700"><i
                                                     class="fas fa-trash"></i></button>
                                         </td>
-                                    @endif --}}
+                                    @endif
                                 </tr>
                             @endforeach
                         @endif

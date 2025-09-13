@@ -58,15 +58,21 @@
                 <p class="mt-1 text-red-600 font-medium">{{ $remaining_queue ?? 10 }} pasien</p>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Status</label>
-                @if ($transaction->status == 'consultation')
-                    <span class="inline-block px-3 py-1 text-sm font-semibold text-white bg-blue-600 rounded-full">Dalam
-                        Konsultasi</span>
-                @else
-                    <span
-                        class="inline-block px-3 py-1 text-sm font-semibold text-white bg-green-600 rounded-full">Selesai
-                        Konsultasi</span>
-                @endif
+                <label class="block text-sm font-medium text-gray-700">Umur</label>
+                <p class="mt-1 text-gray-900">
+                    @php
+                        use Carbon\Carbon;
+
+                        $birthDate = Carbon::parse($transaction->patient->userDetail->birth_date);
+                        $now = Carbon::now();
+
+                        $years = $birthDate->diff($now)->y;
+                        $months = $birthDate->diff($now)->m;
+                        $days = $birthDate->diff($now)->d;
+                    @endphp
+
+                    {{ $years }} tahun {{ $months }} bulan {{ $days }} hari
+                </p>
             </div>
         </div>
     </div>
@@ -843,8 +849,9 @@
                 <label for="blood_pressure_sistole" class="block text-sm font-medium text-gray-700">Tekanan Darah
                     Sistolik</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input disabled type="text" id="blood_pressure_sistole" wire:model.defer="blood_pressure_sistole"
-                        placeholder="Masukkan Tekanan Darah Sistolik" class="form-control rounded-r-none">
+                    <input disabled type="text" id="blood_pressure_sistole"
+                        wire:model.defer="blood_pressure_sistole" placeholder="Masukkan Tekanan Darah Sistolik"
+                        class="form-control rounded-r-none">
                     <span
                         class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         mmHg
@@ -858,8 +865,9 @@
                 <label for="blood_pressure_diastole" class="block text-sm font-medium text-gray-700">Tekanan Darah
                     Diastolik</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input disabled type="text" id="blood_pressure_diastole" wire:model.defer="blood_pressure_diastole"
-                        placeholder="Masukkan Tekanan Darah Diastolik" class="form-control rounded-r-none">
+                    <input disabled type="text" id="blood_pressure_diastole"
+                        wire:model.defer="blood_pressure_diastole" placeholder="Masukkan Tekanan Darah Diastolik"
+                        class="form-control rounded-r-none">
                     <span
                         class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         mmHg
