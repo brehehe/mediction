@@ -349,10 +349,10 @@ class AdminLogisticStockProductDetailIndex extends Component
             'code' => 'required',
             'date' => 'required',
             'description' => 'required',
-            'detailOpnames.*.quantity' => 'required|gt:0',
+            // 'detailOpnames.*.quantity' => 'required|gt:0',
         ], [
             'detailOpnames.*.quantity.required' => 'Field Quantity harus diisi.',
-            'detailOpnames.*.quantity.gt' => 'Field Quantity harus lebih besar dari 0.',
+            // 'detailOpnames.*.quantity.gt' => 'Field Quantity harus lebih besar dari 0.',
         ]);
 
         $authUser = Auth::user();
