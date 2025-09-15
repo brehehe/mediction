@@ -408,7 +408,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             ],
             [
                 'hpp_average' => $hppAverage,
-                'selling_price' => $sellingPrice,
+                'price' => $sellingPrice,
                 'is_active' => true,
                 'is_updated' => true,
             ]

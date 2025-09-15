@@ -303,7 +303,7 @@ class AdminConsultationPatientIndex extends Component
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
                 ->where(function ($query) {
-                    // Check if days JSONB contains the current day
+                    // Check if days JSONB contains the current day 
                     $query->whereJsonContains('days', $this->days)
                         ->orWhere('is_unlimited', true);
                 })
