@@ -7,6 +7,8 @@ use App\Models\Transaction\Transaction;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminPharmacyTakeMedicineIndex extends Component
 {
