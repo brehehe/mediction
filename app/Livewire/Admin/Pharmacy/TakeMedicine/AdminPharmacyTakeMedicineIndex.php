@@ -40,7 +40,37 @@ class AdminPharmacyTakeMedicineIndex extends Component
         return AlertHelper::confirmInfo('detail', 'Apakah Anda Yakin Mengkonfirmasi Pengambilan Obat?', $id);
     }
 
-    public function detail($id) {
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
+    }
+
+    public function delete($data)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = Transaction::find($data[0]);
+            if ($transaction) {
+                $transaction->delete();
+                DB::commit();
+                return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
+            } else {
+                AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            }
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus transaksi.');
+        }
+    }
+
+
+    public function detail($id)
+    {
         $transaction = Transaction::find($id[0]);
         if ($transaction) {
             Session::put('transaction_id', $transaction->id);
@@ -53,14 +83,14 @@ class AdminPharmacyTakeMedicineIndex extends Component
     public function render()
     {
         $transactions = Transaction::search($this->search)
-        // ->where('consultation', 'yes')
-        ->whereIn('status', ['take_medicine', 'completed'])
-        ->where('is_take_medicine', true)
-        ->orderBy('created_at', 'desc')
-        ->where('company_id', auth()->user()->company_id)
-        ->paginate($this->perPage);
+            // ->where('consultation', 'yes')
+            ->whereIn('status', ['take_medicine', 'completed'])
+            ->where('is_take_medicine', true)
+            ->orderBy('created_at', 'desc')
+            ->where('company_id', auth()->user()->company_id)
+            ->paginate($this->perPage);
 
-        return view('livewire.admin.pharmacy.take-medicine.admin-pharmacy-take-medicine-index',[
+        return view('livewire.admin.pharmacy.take-medicine.admin-pharmacy-take-medicine-index', [
             'transactions' => $transactions
         ])
             ->extends('layout.app')

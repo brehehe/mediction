@@ -1283,15 +1283,27 @@ class AdminSalePosDetailIndex extends Component
                 }
             }
 
-            $productPrice = ProductPrice::where('product_id', $product->id)
-                ->where('company_id', auth()->user()->company_id)
-                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-                ->where('is_updated', true)
-                ->first();
+            $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
+
+            $productPrice = $product->productPrice()->where('company_id', Auth::user()->company_id)->where('branch_id', $branchId)->where('is_updated', true)->first();
 
             if (!$productPrice) {
-                return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+
+                $productPrice = ProductPrice::where('product_id', $product->id)
+                    ->where('company_id', Auth::user()->company_id)
+                    // ->where('is_updated', false)
+                    ->first();
+
+                $productPrice?->update(['is_updated' => true]);
+                $productPrice = ProductPrice::where('product_id', $product->id)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', $branchId)
+                    ->where('is_updated', true)
+                    ->first();
+
+                AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
+            $price = $productPrice?->price ?? 0;
 
             $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->where('product_id', $product->id)

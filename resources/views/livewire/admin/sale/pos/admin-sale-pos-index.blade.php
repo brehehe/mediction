@@ -55,6 +55,7 @@
                     class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua Status</option>
                     <option value="completed">Selesai</option>
+                    <option value="take_medicine">Pengambilan Obat</option>
                     <option value="process">Proses</option>
                     <option value="draft">Draft</option>
                     <option value="cancelled">Dibatalkan</option>
@@ -138,7 +139,6 @@
                                     {{ number_format($transaction->grand_total_price ?? 0, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4">
                                     @switch($transaction->status)
-                                        @case('take_medicine')
                                         @case('completed')
                                             <span
                                                 class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
@@ -154,6 +154,12 @@
                                                 class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
                                         @break
 
+                                        @case('take_medicine')
+                                            <span
+                                                class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Pengambilan
+                                                Obat</span>
+                                        @break
+
                                         @default
                                             <span
                                                 class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Dibatalkan</span>
@@ -161,7 +167,6 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     @switch($transaction->status)
-                                        @case('take_medicine')
                                         @case('completed')
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
@@ -209,6 +214,17 @@
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
                                                 <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @break
+
+                                        @case('take_medicine')
+                                            <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
+                                                wire:click="openDetail('{{ $transaction->id }}')">
+                                                <i class="fas fa-eye"></i>
                                             </button>
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">

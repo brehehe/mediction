@@ -35,9 +35,9 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Nomor Antrian</th>
+                        <th>Nomor Transaksi</th>
                         <th>Pasien</th>
                         <th>Dokter</th>
-                        <th>Poli</th>
                         <th>Tanggal</th>
                         <th>Tipe</th>
                         <th>Status</th>
@@ -58,9 +58,9 @@
                                     </span>
                                 @endif
                             </td>
+                            <td>{{ $transaction->code ?? '-' }}</td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
                             <td>{{ $transaction->doctor_name ?? '-' }}</td>
-                            <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
                                 {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
                             </td>
@@ -101,6 +101,13 @@
                                         wire:click="confirmDetail('{{ $transaction->id }}')">
                                         <i class="fa-solid fa-eye"></i>
                                     </button>
+                                    @if ($transaction->status === 'take_medicine')
+                                        <button
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                            wire:click="confirmDelete('{{ $transaction->id }}')">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
