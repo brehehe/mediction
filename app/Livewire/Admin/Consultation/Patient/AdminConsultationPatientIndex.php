@@ -1247,7 +1247,7 @@ class AdminConsultationPatientIndex extends Component
 
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,
-                'transaction_code' => $transactionCode,
+                'transaction_code' => $transaction->code,
                 'patient_id' => $user->id
             ]);
         } catch (\Exception $e) {
