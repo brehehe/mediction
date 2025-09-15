@@ -1126,13 +1126,25 @@ class AdminConsultationPatientIndex extends Component
                 ->where('role_id', $patientRole->uuid)
                 ->first();
 
-            // Generate transaction code
-            $transactionCode = 'TRX' . date('ymd') . str_pad(
-                Transaction::whereDate('created_at', Carbon::now())->count() + 1,
-                4,
-                '0',
-                STR_PAD_LEFT
-            );
+            $lastTransaction = Transaction::withTrashed() // penting, cek termasuk yang soft delete
+                ->whereDate('created_at', now())
+                ->orderByDesc('code')
+                ->lockForUpdate()
+                ->first();
+
+            $lastNumber = $lastTransaction
+                ? (int) substr($lastTransaction->code, -4)
+                : 0;
+
+            $newNumber = $lastNumber + 1;
+
+            $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+
+            // double check sebelum create (antisipasi softDeletes & race condition)
+            while (Transaction::withTrashed()->where('code', $code)->exists()) {
+                $newNumber++;
+                $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+            }
 
             // Generate consultation code
             $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
@@ -1145,7 +1157,7 @@ class AdminConsultationPatientIndex extends Component
             $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
             // Create transaction
             $transactionData = [
-                'code' => $transactionCode,
+                'code' => $code,
                 'code_consultation' => $codeConsultation,
                 'doctor_id' => $this->doctor_id,
                 'doctor_name' => $doctor->name,
