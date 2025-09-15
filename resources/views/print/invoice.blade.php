@@ -86,10 +86,10 @@
 
     <!-- Summary Section -->
     <div class="summary-section">
-        <div class="summary-row">
+        {{-- <div class="summary-row">
             <span class="label">Total</span>
             <span class="value">{{ number_format($transaction->sub_total_price_before_rounding, 0, ',', '.') }}</span>
-        </div>
+        </div> --}}
         <div class="summary-row">
             <span class="label">Pembulatan</span>
             <span class="value">{{ number_format($transaction->rounding, 0, ',', '.') }}</span>
