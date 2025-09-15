@@ -308,6 +308,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             'product_factory_id' => $productFactory?->id,
             'description' => null,
             'is_active' => true,
+            'is_non_stock' => false,
         ];
 
         $product = Product::create($productData);
@@ -406,7 +407,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
                 'branch_id' => $this->branch->id,
             ],
             [
-                'cost_price' => $hppAverage,
+                'hpp_average' => $hppAverage,
                 'selling_price' => $sellingPrice,
                 'is_active' => true,
                 'is_updated' => true,
