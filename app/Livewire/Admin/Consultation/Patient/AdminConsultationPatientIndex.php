@@ -1158,7 +1158,7 @@ class AdminConsultationPatientIndex extends Component
             // Create transaction
             $transactionData = [
                 'code' => $code . rand(100, 999),
-                'code_consultation' => $codeConsultation . rand(100, 999),
+                'code_consultation' => $codeConsultation,
                 'doctor_id' => $this->doctor_id,
                 'doctor_name' => $doctor->name,
                 'location_id' => $this->location_id,
