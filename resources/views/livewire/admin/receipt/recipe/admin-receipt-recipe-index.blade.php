@@ -154,14 +154,15 @@
                     </div>
                     <div class="signature-position">{{ $transaction->doctor?->userDetail?->specialization ?? '-' }}
                     </div>
-                    <div class="signature-license">SIP: {{ $transaction->doctor?->sip ?? '-' }}</div>
+                    <div class="signature-license">SIP: {{ $transaction->doctor?->userDetail?->sip_number ?? '-' }}
+                    </div>
                 </div>
 
                 <div class="signature-section">
                     <div class="signature-location">Apoteker Penanggung Jawab</div>
                     <div class="signature-title">Menyetujui</div>
                     <div class="signature-line"></div>
-                    <div class="signature-name">{{ Auth::user()->name }}</div>
+                    <div class="signature-name">{{ $user->name ?? '-' }}</div>
                     <div class="signature-position">Apoteker</div>
                     <div class="signature-license">SIA: {{ Auth::user()->userDetail->license_number ?? '-' }}</div>
                 </div>

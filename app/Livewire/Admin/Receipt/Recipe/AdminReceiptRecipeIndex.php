@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Receipt\Recipe;
 
 use App\Models\Transaction\Transaction;
+use App\Models\User;
 use Livewire\Component;
 
 class AdminReceiptRecipeIndex extends Component
@@ -21,7 +22,15 @@ class AdminReceiptRecipeIndex extends Component
 
     public function render()
     {
-        return view('livewire.admin.receipt.recipe.admin-receipt-recipe-index')
+        $user = User::role(['Apoteker'])->where('is_head', true)->first();
+
+        if (!$user) {
+            $user = User::find(Auth::user()->id);
+        }
+
+        return view('livewire.admin.receipt.recipe.admin-receipt-recipe-index', [
+            'user' => $user,
+        ])
             ->extends('layout.receipt.prescription')
             ->section('content');
     }
