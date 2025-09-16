@@ -43,7 +43,7 @@
                 <div class="doctor-card">
                     <div class="doctor-title">Poli/Klinik</div>
                     <div class="doctor-details">
-                        <div><strong>Poli {{ $transaction?->location?->name }}</strong></div>
+                        <div><strong>{{ $transaction?->location?->name }}</strong></div>
                         <div>Starkids Medical Center</div>
                         <div>{{ Auth::user()->company->companyDetail->address }}</div>
                         <div>{{ Auth::user()->company->companyDetail->city }},
