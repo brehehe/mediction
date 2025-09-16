@@ -58,7 +58,7 @@
                     <div class="info-row">
                         <div class="info-label">Untuk Pembayaran</div>
                         <div class="info-colon">:</div>
-                        <div class="info-value">Pembayaran Untuk Pemeriksaan</div>
+                        <div class="info-value">{{ $description }}</div>
                     </div>
 
                     <div class="info-row">

@@ -7,12 +7,14 @@ use Livewire\Component;
 
 class AdminReceiptReceiptIndex extends Component
 {
-    public $transaction_id, $transaction;
+    public $transaction_id, $transaction, $description;
 
     public function mount($transaction_id)
     {
         $this->transaction_id = $transaction_id;
         $this->transaction = Transaction::find($transaction_id);
+
+        $this->description = $this->transaction->type == 'konsultasi' ? ($this->transaction->transactionDetails->count() > 0 ? 'Pembayaran Untuk Pemeriksaan dan Obat' : 'Pembayaran Untuk Pemeriksaan') : ($this->transaction->type == 'resep' ? 'Pembayaran Untuk Resep' : 'Pembayaran Untuk Obat');
 
         if (!$this->transaction) {
             abort(404, 'Transaction not found');
