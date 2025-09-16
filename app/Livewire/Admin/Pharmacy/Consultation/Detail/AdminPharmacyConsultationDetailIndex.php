@@ -367,7 +367,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                     $transactionDetail->product_id = $detail['product_id'];
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
-                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
+                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity_real']);
                     $transactionDetail->price = $this->parseFloatValue($detail['price']);
                     $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
                     $transactionDetail->save(); // Observer akan validasi stok
@@ -453,14 +453,14 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     ])->first();
 
                     $priceRecipe    = $productPriceRecipe?->price ?? 0;
-                    $quantityRecipe = $numeroRecipe > 0 ? $numeroRecipe : 1;
+                    $quantityRecipe = $detail->quantity_real;
 
                     $detail->fill([
                         'type'            => $medicineType->is_single ? 'single' : ($detail->type ?? 'single'),
                         'dosage_doctor'   => 0,
                         'dosage_drug'     => 0,
                         'quantity_real'   => $quantityRecipe,
-                        'quantity'        => $quantityRecipe,
+                        'quantity'        => $detail->quantity_real,
                         'price'           => $priceRecipe,
                         'sub_total_price' => $priceRecipe * $quantityRecipe,
                     ])->save();
