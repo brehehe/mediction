@@ -65,34 +65,36 @@
                 @endforeach
             @endforeach
 
-            @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['recipe']) as $item)
-                <div class="transaction-item">
-                    <span class="item-name">{{ $item->product->name ?? $item->name }}</span>
-                    <span class="item-total">{{ number_format($item->sub_total_price, 0, ',', '.') }}</span>
-                </div>
-
-                @php
-                    $transactionDetails = App\Models\Transaction\TransactionDetail::where(
-                        'transaction_id',
-                        $transaction->id,
-                    )
-                        ->where('transaction_detail_id', $item->id)
-                        ->get();
-                @endphp
-
-                @foreach ($transactionDetails as $detail)
-                    <div class="transaction-item sub-item">
-                        <span class="item-name">- {{ $detail->product->name ?? $detail->name }}</span>
-                        <span class="item-total">{{ number_format($detail->sub_total_price, 0, ',', '.') }}</span>
-                    </div>
-                @endforeach
-            @endforeach
-
             @php
                 $totalPriveService = App\Models\Transaction\TransactionRecipe::where('transaction_id', $transaction->id)
                     ->selectRaw('COALESCE(SUM(price_service_one + price_service_other + sub_total_price), 0) as total')
                     ->value('total');
+                $transactionRecipes = App\Models\Transaction\TransactionRecipe::where(
+                    'transaction_id',
+                    $transaction->id,
+                )->get();
             @endphp
+
+            @foreach ($transactionRecipes as $index => $recipe)
+                <div class="transaction-item font-bold">
+                    Racikan {{ $index + 1 }}
+                </div>
+
+                @foreach ($recipe->transactionDetail as $i => $detail)
+                    <div class="transaction-item sub-item">
+                        <span class="item-name">
+                            {{ $detail->product->name ?? $detail->name }}
+                        </span>
+
+                        {{-- Tampilkan total harga hanya di item terakhir --}}
+                        @if ($i == $recipe->transactionDetail->count() - 1)
+                            <span class="item-total">
+                                {{ number_format($recipe->transactionDetail->sum('sub_total_price'), 0, ',', '.') }}
+                            </span>
+                        @endif
+                    </div>
+                @endforeach
+            @endforeach
 
             <div class="transaction-item">
                 <span class="item-name">Biaya Jasa</span>
