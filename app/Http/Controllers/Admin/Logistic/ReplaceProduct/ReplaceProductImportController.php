@@ -26,7 +26,7 @@ class ReplaceProductImportController extends Controller
             ]);
 
             $file = $request->file('import');
-            
+
             // Log the import attempt
             Log::info('Replace Product Import started', [
                 'file_name' => $file->getClientOriginalName(),
@@ -52,7 +52,6 @@ class ReplaceProductImportController extends Controller
                 'message' => 'Import berhasil!',
                 'data' => $results
             ]);
-
         } catch (Exception $e) {
             // Log the error
             Log::error('Replace Product Import failed', [
@@ -78,14 +77,13 @@ class ReplaceProductImportController extends Controller
     {
         try {
             $templatePath = storage_path('app/templates/replace_product_template.xlsx');
-            
+
             if (!file_exists($templatePath)) {
                 // Create template if not exists
                 $this->createTemplate();
             }
 
             return response()->download($templatePath, 'template_replace_product.xlsx');
-
         } catch (Exception $e) {
             Log::error('Failed to download replace product template', [
                 'error' => $e->getMessage(),
@@ -106,7 +104,7 @@ class ReplaceProductImportController extends Controller
         // Sample data for template
         $headers = [
             'SKU Number',
-            'Product Name', 
+            'Product Name',
             'Old Stock',
             'New Stock',
             'Reason',
@@ -129,7 +127,7 @@ class ReplaceProductImportController extends Controller
                 'Obat'
             ],
             [
-                'SKU002', 
+                'SKU002',
                 'Amoxicillin 250mg',
                 '50',
                 '45',
@@ -191,7 +189,6 @@ class ReplaceProductImportController extends Controller
                 'data' => [],
                 'message' => 'Import history retrieved successfully'
             ]);
-
         } catch (Exception $e) {
             Log::error('Failed to get import history', [
                 'error' => $e->getMessage(),

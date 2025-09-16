@@ -134,7 +134,6 @@ class ProcessReplaceProductImport implements ShouldQueue
                 'results' => $results,
                 'progress_key' => $this->progressKey
             ]);
-
         } catch (Exception $e) {
             $this->handleFailure($e);
         }

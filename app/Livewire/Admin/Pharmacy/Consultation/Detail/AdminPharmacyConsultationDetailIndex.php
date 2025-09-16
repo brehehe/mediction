@@ -286,41 +286,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     ->first();
 
                 if (!$productStock) {
-                    $this->medicines[$key]['quantity'] = 1;
+                    $this->medicines[$key]['quantity'] = 0;
                     AlertHelper::error('Gagal', "Stok untuk produk {$product->name} tidak ditemukan.");
                     continue;
-                }
-
-                $currentTransactionDetail = TransactionDetail::find($value['id']);
-                $inputQuantity = intval($value['quantity'] ?? 1); // Ambil dari Livewire input
-                $productId = $currentTransactionDetail->product_id ?? $product->id;
-
-                // Hitung locked stock dari transaksi aktif lainnya
-                $lockedStock = TransactionDetail::where('product_id', $productId)
-                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                    ->when(
-                        $currentTransactionDetail,
-                        fn($query) =>
-                        $query->where('id', '!=', $currentTransactionDetail->id)
-                    )
-                    ->sum('quantity');
-
-                // Hitung locked stock dari resep aktif
-                $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
-                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                    ->sum('quantity');
-
-                // Hitung stok tersedia
-                $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
-
-                // Validasi stok
-                if ($inputQuantity > $available) {
-                    $this->medicines[$key]['quantity'] = $available;
-                    AlertHelper::error(
-                        'Gagal',
-                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
-                    );
-                    return true;
                 }
             }
 
@@ -433,194 +401,69 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     continue;
                 }
 
-                $inputQuantityRecip = $transactionRecipe->quantity ?? 0;
-
-                $product = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
-
-                $productStock = $product ? ProductStock::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id' => $branchId
-                ])->first() : null;
+                $product = $transactionRecipe->product_id
+                    ? Product::find($transactionRecipe->product_id)
+                    : null;
 
                 $productPrice = $product ? ProductPrice::where([
                     'product_id' => $product->id,
                     'company_id' => $companyId,
-                    'branch_id' => $branchId,
+                    'branch_id'  => $branchId,
                     'is_updated' => true
                 ])->first() : null;
 
-                $quantity = 0;
-                $price = 0;
+                $quantity = $numeroRecipe > 0 ? $numeroRecipe : 0;
+                $price    = $productPrice?->price ?? 0;
 
-                if ($numeroRecipe > 0) {
-                    if ($medicineType->is_single) {
-                        $transactionRecipe->product_id = null;
-                        $transactionRecipe->quantity = 0;
-                        $transactionRecipe->price = 0;
-                        $transactionRecipe->sub_total_price = 0;
-                        $transactionRecipe->save();
-                    } else {
-                        if ($product && $product->is_non_stock) {
-                            $quantity = $numeroRecipe;
-                        } elseif (!$productStock || !$product) {
-                            $quantity = 1;
-                            AlertHelper::error('Gagal', "produk R/" . ($key + 1) . " '" . ($product?->name ?? 'Unknown') . "' tidak ditemukan.");
-                        } else {
-                            $quantity = $numeroRecipe;
-
-                            $lockedStock = TransactionDetail::where('product_id', $product->id)
-                                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                ->sum('quantity');
-
-                            // Hitung locked stock dari resep aktif
-                            $lockedStockRecipe = TransactionRecipe::where('product_id', $product->id)
-                                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                ->when(
-                                    $transactionRecipe,
-                                    fn($query) =>
-                                    $query->where('id', '!=', $transactionRecipe->id)
-                                )
-                                ->sum('quantity');
-
-                            // Hitung stok tersedia
-                            $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
-
-                            // Validasi stok
-                            if ($quantity > $available) {
-                                return AlertHelper::error(
-                                    'Gagal',
-                                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantityRecip}."
-                                );
-                            }
-                        }
-
-                        $price = $productPrice?->price ?? 0;
-                    }
-
-
+                // === Update TransactionRecipe utama ===
+                if ($medicineType->is_single && $numeroRecipe > 0) {
+                    // Jika single, reset ke 0
                     $transactionRecipe->fill([
-                        'medicine_type_id' => $transactionRecipe->medicine_type_id,
-                        'price_service_one' => $medicineType->service_price ?? 0,
-                        'price_service_other' => $medicineType->price_other ?? 0,
-                        'numero_recipe' => $numeroRecipe,
-                        'quantity' => $quantity,
-                        'price' => $price,
-                        'sub_total_price' => $price * $quantity,
-                        'description' => $transactionRecipe->description ?? null,
+                        'product_id'       => null,
+                        'quantity'         => 0,
+                        'price'            => 0,
+                        'sub_total_price'  => 0,
                     ])->save();
+                } else {
+                    $transactionRecipe->fill([
+                        'medicine_type_id'   => $transactionRecipe->medicine_type_id,
+                        'price_service_one'  => $medicineType->service_price ?? 0,
+                        'price_service_other' => $medicineType->price_other ?? 0,
+                        'numero_recipe'      => $numeroRecipe,
+                        'quantity'           => $quantity,
+                        'price'              => $price,
+                        'sub_total_price'    => $price * $quantity,
+                        'description'        => $transactionRecipe->description ?? null,
+                    ])->save();
+                }
 
-                    // === UPDATE RECIPE DETAILS ===
-                    foreach ($transactionRecipe->transactionDetail as $detail) {
-                        $productRecipe = Product::find($detail->product_id);
-
-                        if (!$productRecipe) {
-                            AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
-                            continue;
-                        }
-
-                        $productStockRecipe = ProductStock::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId
-                        ])->first();
-
-                        $productPriceRecipe = ProductPrice::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId,
-                            'is_updated' => true
-                        ])->first();
-
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
-
-                        if ($medicineType->is_single) {
-                            // === SINGLE ===
-                            if ($productRecipe->is_non_stock) {
-                                $quantityRecipe = $numeroRecipe;
-                            } elseif (!$productStockRecipe) {
-                                $quantityRecipe = 1;
-                                AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
-                            } else {
-                                $lockedStock = TransactionDetail::where('product_id', $productRecipe->id)
-                                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                    ->when(
-                                        $detail,
-                                        fn($query) =>
-                                        $query->where('id', '!=', $detail->id)
-                                    )
-                                    ->sum('quantity');
-
-                                // Hitung locked stock dari resep aktif
-                                $lockedStockRecipe = TransactionRecipe::where('product_id', $productRecipe->id)
-                                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                    ->sum('quantity');
-
-                                // Hitung stok tersedia
-                                $availableStockDetail = $productStockRecipe->quantity - $lockedStock - $lockedStockRecipe;
-
-                                if ($numeroRecipe > $availableStockDetail) {
-                                    $quantityRecipe = $availableStockDetail;
-
-                                    if ($detail) {
-                                        $detail->quantity = $availableStockDetail;
-                                        $detail->sub_total_price = $priceRecipe * $availableStockDetail;
-                                        $detail->save();
-                                    }
-
-                                    return AlertHelper::error(
-                                        'Gagal',
-                                        "Stok produk '{$productRecipe->name}' tidak mencukupi. Tersedia: {$availableStockDetail}, Diminta: {$numeroRecipe}."
-                                    );
-                                } else {
-                                    $quantityRecipe = $numeroRecipe;
-                                }
-                            }
-
-                            $detail->fill([
-                                'type' => 'single',
-                                'dosage_doctor' => 0,
-                                'dosage_drug' => 0,
-                                'quantity_real' => $quantityRecipe,
-                                'quantity' => $quantityRecipe,
-                                'price' => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $quantityRecipe,
-                            ])->save();
-                        } else {
-                            $totalLockedDetail = TransactionDetail::where('product_id', $productRecipe->id)
-                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                ->when($detail->id, fn($q) => $q->where('id', '!=', $detail->id))
-                                ->sum('quantity');
-
-                            $totalLockedRecipe = TransactionRecipe::where('product_id', $productRecipe->id)
-                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                ->sum('quantity');
-
-                            $detail->quantity = ceil($detail->quantity_real) ?? 1;
-
-                            $availableStock = $productStockRecipe->quantity - $totalLockedDetail - $totalLockedRecipe;
-
-                            if ($detail->quantity > $availableStock) {
-                                $detail->quantity_real = $availableStock;
-                                $detail->quantity = $availableStock;
-                                AlertHelper::error(
-                                    'Gagal',
-                                    "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
-                                        "' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$detail->quantity}."
-                                );
-                            }
-
-                            $detail->fill([
-                                'type'           => $detail->type ?? 'single',
-                                'dosage_doctor'  => 0,
-                                'dosage_drug'    => 0,
-                                'quantity_real'  => $detail->quantity_real,
-                                'quantity'       => $detail->quantity,
-                                'price'          => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $detail->quantity,
-                            ])->save();
-                        }
+                // === Update detail resep ===
+                foreach ($transactionRecipe->transactionDetail as $detail) {
+                    $productRecipe = Product::find($detail->product_id);
+                    if (!$productRecipe) {
+                        AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
+                        continue;
                     }
+
+                    $productPriceRecipe = ProductPrice::where([
+                        'product_id' => $productRecipe->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true
+                    ])->first();
+
+                    $priceRecipe    = $productPriceRecipe?->price ?? 0;
+                    $quantityRecipe = $numeroRecipe > 0 ? $numeroRecipe : 1;
+
+                    $detail->fill([
+                        'type'            => $medicineType->is_single ? 'single' : ($detail->type ?? 'single'),
+                        'dosage_doctor'   => 0,
+                        'dosage_drug'     => 0,
+                        'quantity_real'   => $quantityRecipe,
+                        'quantity'        => $quantityRecipe,
+                        'price'           => $priceRecipe,
+                        'sub_total_price' => $priceRecipe * $quantityRecipe,
+                    ])->save();
                 }
             }
 
@@ -634,6 +477,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
         }
     }
 
+
     public function changeProduct($detailId = null)
     {
         $this->transaction_detail_id = $detailId;
@@ -644,68 +488,48 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
     public function choiceProduct($id)
     {
-        // Get authenticated user's company and branch once
         $companyId = auth()->user()->company_id;
         $branchId = Branch::where('company_id', $companyId)->value('id');
 
-        // Find product with related data in one query
-        $product = Product::with(['productStock', 'productPrice'])
-            ->where('id', $id)
-            // ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
-            ->first();
+        // Ambil produk langsung
+        $product = Product::find($id);
 
         if (!$product) {
-            // $this->reset('search_sku');
-            AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
-            return true;
+            return false;
         }
 
-        // Check stock
-        if ($product->is_non_stock == false) {
-            $productStock = $product->productStock()->where('company_id', $companyId)->where('branch_id', $branchId)->first();
+        // Ambil harga produk (opsional, default 0)
+        $productPrice = ProductPrice::where([
+            'product_id' => $product->id,
+            'company_id' => $companyId,
+            'branch_id'  => $branchId,
+            'is_updated' => true,
+        ])->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
-                AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
-                return true;
-            }
-        }
-
-        if ($productStock?->quantity_now <= 0) {
-            AlertHelper::error('Gagal', 'Stok produk tidak mencukupi.');
-            return true;
-        }
-
-        $productPrice = $product->productPrice()->where('company_id', $companyId)->where('branch_id', $branchId)->where('is_updated', true)->first();
-
-        if (!$productPrice) {
-            AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
-            $productPrice->price = 0;
-        }
-
-        // Get or create transaction recipe
+        // Ambil atau buat transaction recipe
         $transactionRecipe = $this->transaction_recipe_id
             ? TransactionRecipe::find($this->transaction_recipe_id)
             : TransactionRecipe::create([
                 'transaction_id' => $this->transaction_id,
-                'company_id' => $companyId,
-                'branch_id' => $branchId,
+                'company_id'     => $companyId,
+                'branch_id'      => $branchId,
             ]);
 
-        // Create transaction detail
+        // Buat detail resep
         TransactionDetail::create([
             'transaction_recipe_id' => $transactionRecipe->id,
-            'transaction_id' => $this->transaction_id,
-            'product_id' => $product->id,
-            'quantity' => 1,
-            'price' => $productPrice?->price,
-            'sub_total_price' => $productPrice?->price,
-            'dosage_drug' => $product->medicine_dosage ?? 0,
-            'type_transaction' => 'recipe',
+            'transaction_id'        => $this->transaction_id,
+            'product_id'            => $product->id,
+            'quantity'              => 1,
+            'price'                 => $productPrice?->price ?? 0,
+            'sub_total_price'       => $productPrice?->price ?? 0,
+            'dosage_drug'           => $product->medicine_dosage ?? 0,
+            'type_transaction'      => 'recipe',
         ]);
 
         $this->closeModalProduct();
         $this->getRecipes();
-        AlertHelper::success('Berhasil', 'Obat berhasil ditambahkan ke resep.');
+
         return true;
     }
 
@@ -1210,11 +1034,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
-        $transaction = Transaction::find($this->transaction_id);
-
-        // if ($transaction->transactionRecipes()->count() <= 0) {
-        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item yang ditambahkan.');
-        // }
         $recipes = $transaction->transactionRecipes;
 
         foreach ($recipes as $key_recipe => $recipe) {
@@ -1232,51 +1051,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . ($key_recipe + 1) . ' belum dipilih.');
             }
 
-            if ($medicine_type->is_single == true) {
-                continue;
-            } elseif ($medicine_type->is_single == false && $recipe->product_id == null) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk pendukung pada /R' . ($key_recipe + 1) . ' belum dipilih.');
-            }
-
-            $product = Product::find($recipe->product_id);
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
-            $productStock = ProductStock::where('product_id', $recipe->product_id)
-                ->where('company_id', auth()->user()->company_id)
-                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-                ->first();
-
-            $inputQuantity = intval($recipe->numero_recipe ?? 1);
-
-            $lockedStock = TransactionDetail::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockRecipe = TransactionRecipe::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $recipe,
-                    fn($query) =>
-                    $query->where('id', '!=', $recipe->id)
-                )
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
-
-            // Validasi stok
-            if ($inputQuantity > $available) {
-                AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
-                );
-                return true;
-            }
-
             if ($recipe->transactionDetail()->count() <= 0) {
                 return AlertHelper::error('Gagal', 'Detail Obat /R' . ($key_recipe + 1) . ' belum diisi.');
             }
@@ -1285,7 +1059,6 @@ class AdminPharmacyConsultationDetailIndex extends Component
         $details = $transaction->transactionDetails;
 
         foreach ($details as $key_detail => $detail) {
-
             if ($detail->product_id == null) {
                 if ($detail->name != "Biaya Konsultasi") {
                     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk belum dipilih.');
@@ -1294,65 +1067,22 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 }
             }
 
-
-            $product = Product::find($detail->product_id);
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
             if ($detail->quantity <= 0) {
-                AlertHelper::warning('Perhatian', "Quantity pada {$product->name} masih kosong (0).");
-                return true;
-                // tidak ada return → proses tetap lanjut
-            }
-
-            $productStockDetail = ProductStock::where('product_id', $detail->product_id)
-                ->where('company_id', auth()->user()->company_id)
-                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-                ->first();
-
-            $inputQuantityDetail = intval($detail->quantity ?? 1);
-
-            $lockedStockDetail = TransactionDetail::where('product_id', $detail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $detail,
-                    fn($query) =>
-                    $query->where('id', '!=', $detail->id)
-                )
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockDetailRecipe = TransactionRecipe::where('product_id', $detail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStockDetail->quantity - $lockedStockDetail - $lockedStockDetailRecipe;
-
-            // Validasi stok
-            if ($inputQuantityDetail > $available) {
-                AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantityDetail}."
-                );
+                AlertHelper::warning('Perhatian', "Quantity pada produk masih kosong (0).");
                 return true;
             }
         }
 
-        // $this->updateServiceTransactionRecipe($transaction);
-
-        // Lakukan penyimpanan data transaksi
+        // Simpan transaksi
         $transaction->update([
-            'status' => 'process',
-            'pharmacy_id' => auth()->user()->id,
+            'status'        => 'process',
+            'pharmacy_id'   => auth()->user()->id,
             'pharmacy_name' => auth()->user()->name,
         ]);
 
         session()->flash('saved', [
             'title' => 'Simpan Berhasil!',
-            'text' => 'Data transaksi berhasil disimpan!',
+            'text'  => 'Data transaksi berhasil disimpan!',
         ]);
 
         return redirect()->route('user.pharmacy.consultation');

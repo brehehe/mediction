@@ -51,7 +51,7 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
                         'data' => $row->toArray()
                     ];
                     $this->results['skipped']++;
-                    
+
                     Log::error('Error processing row in replace product import', [
                         'row' => $index + 2,
                         'error' => $e->getMessage(),
@@ -131,7 +131,7 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
     private function validateRowData(array $row, int $rowNumber)
     {
         $requiredFields = ['sku_number', 'product_name', 'new_stock'];
-        
+
         foreach ($requiredFields as $field) {
             if (empty($row[$field])) {
                 throw new Exception("Baris {$rowNumber}: Field '{$field}' wajib diisi");
@@ -207,7 +207,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
             ]);
 
             return $product;
-
         } catch (Exception $e) {
             Log::error('Failed to create new product in replace product import', [
                 'error' => $e->getMessage(),
@@ -263,7 +262,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
             ]);
 
             $this->results['updated_stocks']++;
-
         } catch (Exception $e) {
             throw new Exception("Gagal mengupdate stock produk: " . $e->getMessage());
         }
