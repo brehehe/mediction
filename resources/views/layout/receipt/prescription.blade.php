@@ -495,7 +495,7 @@
                 };
 
                 const textToCopy = `
-RESEP OBAT
+COPY RESEP
 ${prescriptionData.number}
 Dokter: ${prescriptionData.doctor}
 Pasien: ${prescriptionData.patient}

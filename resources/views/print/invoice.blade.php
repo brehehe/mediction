@@ -90,7 +90,6 @@
 
             @php
                 $totalPriveService = App\Models\Transaction\TransactionRecipe::where('transaction_id', $transaction->id)
-                    ->where('transaction_detail_id', $item->id)
                     ->selectRaw('COALESCE(SUM(price_service_one + price_service_other + sub_total_price), 0) as total')
                     ->value('total');
             @endphp

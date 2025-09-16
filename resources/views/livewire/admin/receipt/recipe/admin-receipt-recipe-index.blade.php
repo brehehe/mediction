@@ -1,6 +1,6 @@
 <div>
     <div class="prescription-container">
-        <div class="watermark">RESEP OBAT</div>
+        <div class="watermark">COPY RESEP</div>
 
         <!-- Copy Indicator (Hidden by default, shown when needed) -->
         <div class="copy-indicator" style="display: none;">
@@ -16,7 +16,7 @@
                 </div>
 
                 <div class="title-section">
-                    <div class="prescription-title">RESEP OBAT</div>
+                    <div class="prescription-title">COPY RESEP</div>
                     <div class="document-type">Medical Prescription</div>
                 </div>
 
@@ -148,7 +148,7 @@
             <div class="bottom-section">
                 <div class="signature-section">
                     <div class="signature-location">Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }}</div>
-                    <div class="signature-title">Dokter Pemeriksa</div>
+                    <br>
                     <div class="signature-line"></div>
                     <div class="signature-name">{{ $transaction->doctor?->name ?? ($transaction->doctor_name ?? '-') }}
                     </div>
@@ -160,7 +160,7 @@
 
                 <div class="signature-section">
                     <div class="signature-location">Apoteker Penanggung Jawab</div>
-                    <div class="signature-title">Menyetujui</div>
+                    <br>
                     <div class="signature-line"></div>
                     <div class="signature-name">{{ $user->name ?? '-' }}</div>
                     <div class="signature-position">Apoteker</div>
