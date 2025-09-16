@@ -226,6 +226,25 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')">
                                                 <i class="fas fa-eye"></i>
                                             </button>
+                                            @if ($transaction->transactionRecipes->count() > 0)
+                                                <a target="_blank"
+                                                    href="{{ route('user.receipt.recipe', $transaction->id) }}"
+                                                    class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @endif
+                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </button>
+                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </button>
+                                            <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
+                                                class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </a>
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
                                                 <i class="fas fa-trash"></i>

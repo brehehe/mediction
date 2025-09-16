@@ -732,13 +732,14 @@ class AdminSalePosRecipeIndex extends Component
                             // Simplified stock check - just check available stock
                             if ($numeroRecipe > $productStock->quantity) {
                                 $quantity = max(1, $productStock->quantity);
-                                AlertHelper::error(
-                                    'Gagal',
-                                    "Stok produk '" . ($product?->name ?? 'Unknown') .
-                                        "' tidak mencukupi. Tersedia: {$productStock->quantity}, Diminta: {$numeroRecipe}."
-                                );
+                                // $quantity = max(1, $productStock->quantity);
+                                // AlertHelper::error(
+                                //     'Gagal',
+                                //     "Stok produk '" . ($product?->name ?? 'Unknown') .
+                                //         "' tidak mencukupi. Tersedia: {$productStock->quantity}, Diminta: {$numeroRecipe}."
+                                // );
 
-                                return true;
+                                // return true;
                             } else {
                                 $quantity = $numeroRecipe;
                             }
@@ -793,13 +794,13 @@ class AdminSalePosRecipeIndex extends Component
                                 // Simplified stock check
                                 if ($numeroRecipe > $productStockRecipe->quantity) {
                                     $quantityRecipe = max(1, $productStockRecipe->quantity);
-                                    AlertHelper::error(
-                                        'Gagal',
-                                        "Stok produk '{$productRecipe->name}' tidak mencukupi. " .
-                                            "Tersedia: {$productStockRecipe->quantity}, Diminta: {$numeroRecipe}."
-                                    );
+                                    // AlertHelper::error(
+                                    //     'Gagal',
+                                    //     "Stok produk '{$productRecipe->name}' tidak mencukupi. " .
+                                    //         "Tersedia: {$productStockRecipe->quantity}, Diminta: {$numeroRecipe}."
+                                    // );
 
-                                    return true;
+                                    // return true;
                                 } else {
                                     $quantityRecipe = $numeroRecipe;
                                 }
@@ -932,7 +933,7 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
-        // Validasi stok pada TransactionRecipes dan detailnya
+        // Validasi data dasar TransactionRecipes (tanpa kunci stok)
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
@@ -954,34 +955,15 @@ class AdminSalePosRecipeIndex extends Component
             if (!$recipeProduct) {
                 continue;
             }
-            if ($recipeProduct->is_non_stock) {
-                continue;
-            }
-
-            $productStockRecipe = ProductStock::where('product_id', $recipe->product_id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
-
-            // Simplified stock validation - just check against available stock
-            if ($recipeQuantity > $productStockRecipe->quantity) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$recipeProduct->name}' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Dibutuhkan: {$recipeQuantity}."
-                );
-            }
 
             if ($recipe->transactionDetail->count() <= 0) {
                 return AlertHelper::error('Gagal', "Detail resep /R{$no} belum diisi.");
             }
         }
 
-        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
-            ->get();
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)->get();
 
-        // Validasi stok pada TransactionDetails
+        // Validasi data dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
             if (!$transactionDetail->product_id) {
                 continue;
@@ -991,42 +973,19 @@ class AdminSalePosRecipeIndex extends Component
             if (!$product) {
                 continue;
             }
-
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
-            $productStockDetail = ProductStock::where('product_id', $transactionDetail->product_id)
-                ->where('company_id', $transaction->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            if (!$productStockDetail) {
-                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada transaksi.");
-            }
-
-            $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
-
-            // Simplified stock validation
-            if ($transactionDetailQuantity > $productStockDetail->quantity) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$productStockDetail->quantity}, Dibutuhkan: {$transactionDetailQuantity}."
-                );
-            }
         }
 
         $transaction->status = 'process';
         $transaction->save();
 
         session()->flash('saved', [
-            'title' => 'Login Berhasil!',
-            'text' => 'Anda berhasil login ke sistem!',
+            'title' => 'Berhasil!',
+            'text'  => 'Transaksi berhasil diproses!',
         ]);
 
         return redirect()->route('user.sale.pos');
     }
+
 
     public function confirmDeleteTransaction()
     {
@@ -1061,7 +1020,9 @@ class AdminSalePosRecipeIndex extends Component
 
     public function saveSuccessTransaction()
     {
-        $transaction = Transaction::with(['transactionDetails', 'transactionRecipes.transactionDetail'])->find($this->transaction_id);
+        $transaction = Transaction::with(['transactionDetails', 'transactionRecipes.transactionDetail'])
+            ->find($this->transaction_id);
+
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         if (!$transaction) {
@@ -1076,7 +1037,7 @@ class AdminSalePosRecipeIndex extends Component
         //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
         // }
 
-        // Validasi stok pada TransactionRecipes dan detailnya
+        // Validasi dasar TransactionRecipes (tanpa kunci stok)
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
@@ -1098,36 +1059,15 @@ class AdminSalePosRecipeIndex extends Component
             if (!$recipeProduct) {
                 continue;
             }
-            if ($recipeProduct->is_non_stock) {
-                continue;
-            }
-
-            $productStockRecipe = ProductStock::where('product_id', $recipe->product_id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
-
-            // Simplified stock validation
-            if ($recipeQuantity > $productStockRecipe->quantity) {
-                AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$recipeProduct->name}' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Dibutuhkan: {$recipeQuantity}."
-                );
-                return true;
-            }
 
             if ($recipe->transactionDetail->count() <= 0) {
                 return AlertHelper::error('Gagal', "Detail resep /R{$no} belum diisi.");
             }
         }
 
-        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
-            // ->whereNull('transaction_recipe_id')
-            ->get();
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)->get();
 
-        // Validasi stok pada TransactionDetails
+        // Validasi dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
             if (!$transactionDetail->product_id) {
                 continue;
@@ -1136,30 +1076,6 @@ class AdminSalePosRecipeIndex extends Component
             $product = Product::find($transactionDetail->product_id);
             if (!$product) {
                 continue;
-            }
-
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
-            $productStockDetail = ProductStock::where('product_id', $transactionDetail->product_id)
-                ->where('company_id', $transaction->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            if (!$productStockDetail) {
-                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada transaksi.");
-            }
-
-            $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
-
-            // Simplified stock validation
-            if ($transactionDetailQuantity > $productStockDetail->quantity) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$productStockDetail->quantity}, Dibutuhkan: {$transactionDetailQuantity}."
-                );
             }
         }
 
@@ -1250,6 +1166,7 @@ class AdminSalePosRecipeIndex extends Component
             return $this->handleError($e);
         }
     }
+
 
     private function processTransactionDetails($transaction)
     {

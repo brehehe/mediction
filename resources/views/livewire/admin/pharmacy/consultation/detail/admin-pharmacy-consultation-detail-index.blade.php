@@ -109,9 +109,11 @@
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-blue-600"
                                         style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
-                                    <select class="text-sm border rounded px-2 py-1"
+                                    <select
+                                        class="{{ in_array($transaction->status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                         wire:model.lazy='recipes.{{ $key_recipe }}.medicine_type_id'
-                                        style="width: 50%;">
+                                        style="width: 50%;"
+                                        {{ in_array($transaction->status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}>
                                         <option value="">Jenis Resep</option>
                                         @foreach ($medicine_types as $medicine_type)
                                             <option value="{{ $medicine_type['id'] }}">{{ $medicine_type['name'] }}
@@ -167,11 +169,13 @@
                                             </button>
                                         @endif
                                     @else
-                                        <button class="text-red-600 hover:text-red-800 mx-1"
-                                            wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
-                                            title="Hapus">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                                        @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @endif
                                     @endif
                                 </div>
                                 {{-- <div class="flex items-center gap-2">
