@@ -1808,7 +1808,7 @@ class AdminSalePosRecipeIndex extends Component
         // Jika hanya ada titik → biarkan, karena bisa jadi desimal
         // (tidak dihapus, biar 2.5 tetap jadi 2.5)
 
-        return $isFloat ? floatval($value) : intval($value);
+        return $isFloat ? floatval($value) : (int)ceil($value);
     }
 
     /**

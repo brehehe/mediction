@@ -194,7 +194,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         // Jika hanya ada titik → biarkan, karena bisa jadi desimal
         // (tidak dihapus, biar 2.5 tetap jadi 2.5)
 
-        return $isFloat ? floatval($value) : intval($value);
+        return $isFloat ? floatval($value) : (int)ceil($value);
     }
 
     /**
@@ -1284,17 +1284,20 @@ class AdminConsultationConsultationDetailIndex extends Component
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
+                $quantity_real = $this->parseFloatValue($detail->quantity_real ?? 0);
+                $quantity = $medicine_type ? $medicine_type->is_single ? $transactionDetail->numero_recipe : $this->parseIntValue($quantity_real) : 0;
                 $this->recipes[$key]['details'][] = [
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
-                    'quantity_real' => $detail->quantity_real,
-                    'quantity' => $detail->quantity,
+                    'quantity_real' => $quantity_real,
+                    'quantity' => $quantity,
                     'price' => $detail->price,
-                    'sub_total_price' => $detail->sub_total_price,
+                    'sub_total_price' => $detail->price * $quantity,
                 ];
             }
         }
+        $this->updateTotal();
         // $this->updateTransactionRecipe();
     }
 

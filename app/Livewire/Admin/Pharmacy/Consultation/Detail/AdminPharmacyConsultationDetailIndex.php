@@ -153,15 +153,18 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 'notes' => $transactionDetail->notes ?? '',
             ];
 
+
             foreach ($transactionDetail->transactionDetail as $detail) {
+                $quantity_real = $this->parseFloatValue($detail->quantity_real ?? 0);
+                $quantity = $medicine_type ? $medicine_type->is_single ? $transactionDetail->numero_recipe : $this->parseIntValue($quantity_real) : 0;
                 $this->recipes[$key]['details'][] = [
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
                     'quantity_real' => $detail->quantity_real,
-                    'quantity' => $detail->quantity,
+                    'quantity' => $quantity,
                     'price' => $detail->price,
-                    'sub_total_price' => $detail->sub_total_price,
+                    'sub_total_price' => $detail->price * $quantity,
                 ];
             }
         }
@@ -456,15 +459,16 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
                     $priceRecipe    = $productPriceRecipe?->price ?? 0;
                     $quantityRecipe = $medicineType->is_single ? $numeroRecipe : $detail->quantity_real;
+                    $quantity = $this->parseIntValue($quantityRecipe);
 
                     $detail->fill([
                         'type'            => $medicineType->is_single ? 'single' : ($detail->type ?? 'single'),
                         'dosage_doctor'   => 0,
                         'dosage_drug'     => 0,
                         'quantity_real'   => $quantityRecipe,
-                        'quantity'        => $this->parseFloatValue($quantityRecipe),
+                        'quantity'        => $quantity,
                         'price'           => $priceRecipe,
-                        'sub_total_price' => $priceRecipe * $quantityRecipe,
+                        'sub_total_price' => $priceRecipe * $quantity,
                     ])->save();
                 }
             }
@@ -1278,7 +1282,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
         // Jika hanya ada titik → biarkan, karena bisa jadi desimal
         // (tidak dihapus, biar 2.5 tetap jadi 2.5)
 
-        return $isFloat ? floatval($value) : intval($value);
+        return $isFloat ? floatval($value) : (int)ceil($value);
     }
 
     /**
