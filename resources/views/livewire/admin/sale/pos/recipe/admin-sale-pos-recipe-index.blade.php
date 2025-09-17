@@ -131,6 +131,13 @@
                                             placeholder="Aturan Pakai"
                                             class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
+                                    <div class="mt-2 text-sm text-gray-600">
+                                        <input type="text"
+                                            {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
+                                            wire:model.lazy='transaction_details.{{ $key }}.notes'
+                                            placeholder="Catatan Resep"
+                                            class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                    </div>
                                 </td>
                             </tr>
                             @if (!empty($transaction_detail['details']))

@@ -213,6 +213,12 @@
                                         {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
                                         class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                 </div>
+                                <div class="mt-2 text-sm text-gray-600">
+                                    <input type="text" wire:model.lazy='recipes.{{ $key_recipe }}.notes'
+                                        placeholder="Catatan Resep"
+                                        {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
+                                        class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                </div>
                                 {{-- <div class="mt-2 text-sm text-gray-600">
                                     <div wire:key="select-{{ rand() }}">
                                         <select

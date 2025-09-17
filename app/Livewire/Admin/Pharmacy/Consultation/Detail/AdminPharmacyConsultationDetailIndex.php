@@ -150,6 +150,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 'description' => $transactionDetail->description,
                 'how_to_use_id' => $transactionDetail->how_to_use_id,
                 'route_coding_code' => $transactionDetail->route_coding_code,
+                'notes' => $transactionDetail->notes ?? '',
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
@@ -352,6 +353,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
             $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
             $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
             $transactionRecipe->description = $value['description'] ?? null;
+            $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
             if (!empty($value['details'])) {

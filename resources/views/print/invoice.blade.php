@@ -76,34 +76,39 @@
             @endphp
 
             @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
-                <div class="transaction-item">
-                    <span class="item-name">/R{{ $key_recipe + 1 }}</span>
-                    {{-- <span class="item-total">
-                        {{ number_format(
-                            $recipe->price_service_one +
-                                $recipe->price_service_other +
-                                $recipe->sub_total_price +
-                                $recipe->transactionDetail->sum('sub_total_price'),
-                            0,
-                            ',',
-                            '.',
-                        ) }}
-                    </span> --}}
-                </div>
-                <div class="transaction-item">
-                    <span class="item-name">......................</span>
-                    <span class="item-total">
-                        {{ number_format(
-                            $recipe->price_service_one +
-                                $recipe->price_service_other +
-                                $recipe->sub_total_price +
-                                $recipe->transactionDetail->sum('sub_total_price'),
-                            0,
-                            ',',
-                            '.',
-                        ) }}
-                    </span>
-                </div>
+                @if ($recipe->transactionDetail->count() > 1)
+                    <div class="transaction-item">
+                        <span class="item-name">/R{{ $key_recipe + 1 }}</span>
+                    </div>
+                    <div class="transaction-item">
+                        <span class="item-name">{{ $recipe->notes ?? '...........................' }}</span>
+                        <span class="item-total">
+                            {{ number_format(
+                                $recipe->price_service_one +
+                                    $recipe->price_service_other +
+                                    $recipe->sub_total_price +
+                                    $recipe->transactionDetail->sum('sub_total_price'),
+                                0,
+                                ',',
+                                '.',
+                            ) }}
+                        </span>
+                    </div>
+                @else
+                    @foreach ($recipe->transactionDetail as $i => $detail)
+                        <div class="transaction-item">
+                            <span class="item-name">{{ $detail->product->name ?? $detail->name }}</span>
+                            <span class="item-total">
+                                {{ number_format(
+                                    $recipe->price_service_one + $recipe->price_service_other + $recipe->sub_total_price + $detail->sub_total_price,
+                                    0,
+                                    ',',
+                                    '.',
+                                ) }}
+                            </span>
+                        </div>
+                    @endforeach
+                @endif
             @endforeach
 
             {{-- @foreach ($transactionRecipes as $index => $recipe)

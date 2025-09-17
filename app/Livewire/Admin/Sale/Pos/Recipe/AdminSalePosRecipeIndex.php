@@ -615,6 +615,7 @@ class AdminSalePosRecipeIndex extends Component
                 'price' => number_format($transactionDetail->price, 0, ',', '.'),
                 'sub_total_price' => number_format($transactionDetail->sub_total_price, 0, ',', '.'),
                 'description' => $transactionDetail->description,
+                'notes' => $transactionDetail->notes,
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
@@ -652,6 +653,7 @@ class AdminSalePosRecipeIndex extends Component
             $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
             $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
             $transactionRecipe->description = $value['description'] ?? null;
+            $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
             if (!empty($value['details'])) {
