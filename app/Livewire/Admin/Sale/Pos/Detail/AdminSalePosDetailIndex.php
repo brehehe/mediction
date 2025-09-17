@@ -458,9 +458,8 @@ class AdminSalePosDetailIndex extends Component
 
             // Validasi quantity minimal
             if ($value['quantity'] <= 0) {
-                $this->transaction_details[$key]['quantity'] = 1;
+                $value['quantity'] = 1;
                 AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
-                continue;
             }
 
             if (!$product) {
@@ -468,13 +467,15 @@ class AdminSalePosDetailIndex extends Component
                 continue;
             }
 
+            $value['quantity'] = ceil($value['quantity']);
+
             // ❌ Hapus semua validasi kunci stok (productStock, lockedStock, available, dsb)
 
             // Proses update ke DB (biarkan Observer handle sub_total_price dsb)
             $transactionDetail = TransactionDetail::find($value['id']);
 
             if ($transactionDetail) {
-                $transactionDetail->quantity       = $this->transaction_details[$key]['quantity'];
+                $transactionDetail->quantity       = $value['quantity'];
                 $transactionDetail->price          = $value['price'];
                 $transactionDetail->price_discount = $value['price_discount'] ?? 0;
                 $transactionDetail->sub_total_price = $transactionDetail->price * $value['quantity'];
@@ -512,7 +513,7 @@ class AdminSalePosDetailIndex extends Component
                 'quantity' => $parentDetail->quantity,
                 'price' => $parentDetail->price,
                 'price_discount' => $parentDetail->price_discount ?? 0,
-                'sub_total_price' => $parentDetail->sub_total_price,
+                'sub_total_price' => $parentDetail->price * $parentDetail->quantity,
                 'is_parent' => true,
                 'is_free_item' => false,
                 'parent_id' => null,
@@ -529,7 +530,7 @@ class AdminSalePosDetailIndex extends Component
                     'quantity' => $childDetail->quantity,
                     'price' => $childDetail->price,
                     'price_discount' => $childDetail->price_discount ?? 0,
-                    'sub_total_price' => $childDetail->sub_total_price,
+                    'sub_total_price' => $childDetail->price * $childDetail->quantity,
                     'is_parent' => false,
                     'is_free_item' => true,
                     'parent_id' => $parentDetail->id,
@@ -537,6 +538,7 @@ class AdminSalePosDetailIndex extends Component
                 ];
             }
         }
+        $this->updateTotal();
     }
 
     /**
