@@ -32,10 +32,10 @@ class AdminPharmacyTakeMedicineIndex extends Component
         }
     }
 
-    public function hydrate()
-    {
-        $this->resetPage();
-    }
+    // public function hydrate()
+    // {
+    //     $this->resetPage();
+    // }
 
     public function confirmDetail($id)
     {
