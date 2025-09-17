@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Pharmacy\TakeMedicine;
 
 use App\Helpers\AlertHelper;
+use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
@@ -61,9 +62,13 @@ class AdminPharmacyTakeMedicineIndex extends Component
             $transaction = Transaction::find($data[0]);
             if ($transaction) {
                 if ($transaction->status === 'completed') {
+                    $productWithStock = Product::where('is_non_stock', false)
+                        ->where('company_id', Auth::user()->company_id)
+                        ->pluck('id')
+                        ->toArray();
                     $productService = new ProductService();
 
-                    $transactionRecipes = TransactionRecipe::where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
+                    $transactionRecipes = TransactionRecipe::whereIn('product_id', $productWithStock)->where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
                     foreach ($transactionRecipes as $recipe) {
                         $productPrice = ProductPrice::where('product_id', $recipe->product_id)
                             ->where('company_id', Auth::user()->company_id)
@@ -71,7 +76,7 @@ class AdminPharmacyTakeMedicineIndex extends Component
                         $productService->createProductIncrement($recipe->product_id, $recipe->quantity, null, null, $productPrice->hpp_average, null, null, null, null, null);
                     }
 
-                    $transactionDetails = TransactionDetail::where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
+                    $transactionDetails = TransactionDetail::whereIn('product_id', $productWithStock)->where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
                     foreach ($transactionDetails as $detail) {
                         $productPrice = ProductPrice::where('product_id', $detail->product_id)
                             ->where('company_id', Auth::user()->company_id)
