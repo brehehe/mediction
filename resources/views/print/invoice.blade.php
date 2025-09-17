@@ -77,7 +77,7 @@
 
             @foreach ($transactionRecipes as $index => $recipe)
                 <div class="transaction-item font-bold">
-                    Racikan {{ $index + 1 }}
+                    <span class="item-name">Racikan {{ $index + 1 }}</span>
                 </div>
 
                 @foreach ($recipe->transactionDetail as $i => $detail)
