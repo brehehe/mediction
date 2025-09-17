@@ -453,14 +453,14 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     ])->first();
 
                     $priceRecipe    = $productPriceRecipe?->price ?? 0;
-                    $quantityRecipe = $detail->quantity_real;
+                    $quantityRecipe = $medicineType->is_single ? $numeroRecipe : $detail->quantity_real;
 
                     $detail->fill([
                         'type'            => $medicineType->is_single ? 'single' : ($detail->type ?? 'single'),
                         'dosage_doctor'   => 0,
                         'dosage_drug'     => 0,
                         'quantity_real'   => $quantityRecipe,
-                        'quantity'        => $transactionRecipe->is_single ? $numeroRecipe : $this->parseFloatValue($detail->quantity_real),
+                        'quantity'        => $this->parseFloatValue($quantityRecipe),
                         'price'           => $priceRecipe,
                         'sub_total_price' => $priceRecipe * $quantityRecipe,
                     ])->save();
