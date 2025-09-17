@@ -101,13 +101,13 @@
                                         wire:click="confirmDetail('{{ $transaction->id }}')">
                                         <i class="fa-solid fa-eye"></i>
                                     </button>
-                                    @if ($transaction->status === 'take_medicine')
-                                        <button
-                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
-                                            wire:click="confirmDelete('{{ $transaction->id }}')">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </button>
-                                    @endif
+                                    {{-- @if ($transaction->status === 'take_medicine') --}}
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                        wire:click="confirmDelete('{{ $transaction->id }}')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                    {{-- @endif --}}
                                 </div>
                             </td>
                         </tr>

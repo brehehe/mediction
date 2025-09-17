@@ -3,12 +3,18 @@
 namespace App\Livewire\Admin\Pharmacy\TakeMedicine;
 
 use App\Helpers\AlertHelper;
+use App\Models\Product\ProductPrice;
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionProduct;
+use App\Models\Transaction\TransactionRecipe;
+use App\Services\Product\ProductService;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class AdminPharmacyTakeMedicineIndex extends Component
 {
@@ -54,6 +60,31 @@ class AdminPharmacyTakeMedicineIndex extends Component
 
             $transaction = Transaction::find($data[0]);
             if ($transaction) {
+                if ($transaction->status === 'completed') {
+                    $productService = new ProductService();
+
+                    $transactionRecipes = TransactionRecipe::where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
+                    foreach ($transactionRecipes as $recipe) {
+                        $productPrice = ProductPrice::where('product_id', $recipe->product_id)
+                            ->where('company_id', Auth::user()->company_id)
+                            ->first();
+                        $productService->createProductIncrement($recipe->product_id, $recipe->quantity, null, null, $productPrice->hpp_average, null, null, null, null, null);
+                    }
+
+                    $transactionDetails = TransactionDetail::where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
+                    foreach ($transactionDetails as $detail) {
+                        $productPrice = ProductPrice::where('product_id', $detail->product_id)
+                            ->where('company_id', Auth::user()->company_id)
+                            ->first();
+                        $productService->createProductIncrement($detail->product_id, $detail->quantity, null, null, $productPrice->hpp_average, null, null, null, null, null);
+                    }
+
+                    TransactionRecipe::where('transaction_id', $transaction->id)->delete();
+                    TransactionDetail::where('transaction_id', $transaction->id)->delete();
+                    TransactionProduct::where('transaction_id', $transaction->id)->delete();
+                }
+
+
                 $transaction->delete();
                 DB::commit();
                 return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
