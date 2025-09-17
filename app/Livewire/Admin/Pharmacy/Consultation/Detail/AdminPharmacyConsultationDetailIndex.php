@@ -460,7 +460,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                         'dosage_doctor'   => 0,
                         'dosage_drug'     => 0,
                         'quantity_real'   => $quantityRecipe,
-                        'quantity'        => $this->parseFloatValue($detail->quantity_real),
+                        'quantity'        => $transactionRecipe->is_single ? $numeroRecipe : $this->parseFloatValue($detail->quantity_real),
                         'price'           => $priceRecipe,
                         'sub_total_price' => $priceRecipe * $quantityRecipe,
                     ])->save();
