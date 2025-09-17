@@ -5,7 +5,7 @@
             <div class="store-info-line">{{ Auth::user()->company->companyDetail->address }}</div>
             <div class="store-info-line">{{ Auth::user()->company->companyDetail->city }}</div>
             <div class="store-info-line">{{ Auth::user()->company->companyDetail->province }}</div>
-            <div class="store-info-line">Telp: {{ Auth::user()->company->phone }}</div>
+            {{-- <div class="store-info-line">Telp: {{ Auth::user()->company->phone }}</div> --}}
         </div>
     </div>
     <!-- Info Section -->

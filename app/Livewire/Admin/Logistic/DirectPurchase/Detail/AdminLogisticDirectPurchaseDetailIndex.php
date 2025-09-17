@@ -480,7 +480,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $productPrice->price_generate = 0;
             $productPrice->recipe_generate = 0;
             $productPrice->hpp_average = 0;
-            $productPrice->is_updated = false;
+            $productPrice->is_updated = true;
             $productPrice->save();
         } else {
             $productPrice = new ProductPrice();
@@ -490,7 +490,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $productPrice->price_generate = 0;
             $productPrice->recipe_generate = 0;
             $productPrice->hpp_average = 0;
-            $productPrice->is_updated = false;
+            $productPrice->is_updated = true;
             $productPrice->save();
         }
 
@@ -503,7 +503,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             'quantity' => $productUnitQuantity,
             'sub_total_price' => $productUnitPrice * $productUnitQuantity,
             'hpp_average' => ($productUnitPrice * $productUnitQuantity) / $productUnitQuantity,
-            'is_updated' => false,
+            'is_updated' => true,
             'user_id' => Auth::user()->id,
         ]);
 
