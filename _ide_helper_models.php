@@ -8097,7 +8097,7 @@ namespace App\Models\Product{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
- * @property-read mixed $quantity_now
+ * @property-read mixed $quantity
  * @property-read \App\Models\Product\Product|null $product
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product\ProductStockHistory> $productStockHistories
  * @property-read int|null $product_stock_histories_count
@@ -11435,4 +11435,3 @@ namespace App\Models\User{
  */
 	class UserTypeIncentive extends \Eloquent {}
 }
-

@@ -788,7 +788,7 @@
                                         <td>{{ $product->sku_number }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ $product->description ?? '-' }}</td>
-                                        <td>{{ number_format($product?->productStock?->quantity_now ?? 0, 0, ',', '.') }}
+                                        <td>{{ number_format($product?->productStock?->quantity ?? 0, 0, ',', '.') }}
                                         </td>
                                         <td>Rp {{ number_format($product?->productPrice?->price ?? 0, 0, ',', '.') }}
                                         </td>
