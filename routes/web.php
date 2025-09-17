@@ -337,3 +337,7 @@ Route::post('/proxy/select', function (\Illuminate\Http\Request $request) {
         ->post('https://127.0.0.1:5054/select', $request->all())
         ->json();
 });
+
+Route::get('/check-time', function () {
+    return ini_get('max_execution_time');
+});

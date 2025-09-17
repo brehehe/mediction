@@ -75,7 +75,38 @@
                 )->get();
             @endphp
 
-            @foreach ($transactionRecipes as $index => $recipe)
+            @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
+                <div class="transaction-item">
+                    <span class="item-name">/R{{ $key_recipe + 1 }}</span>
+                    {{-- <span class="item-total">
+                        {{ number_format(
+                            $recipe->price_service_one +
+                                $recipe->price_service_other +
+                                $recipe->sub_total_price +
+                                $recipe->transactionDetail->sum('sub_total_price'),
+                            0,
+                            ',',
+                            '.',
+                        ) }}
+                    </span> --}}
+                </div>
+                <div class="transaction-item">
+                    <span class="item-name">......................</span>
+                    <span class="item-total">
+                        {{ number_format(
+                            $recipe->price_service_one +
+                                $recipe->price_service_other +
+                                $recipe->sub_total_price +
+                                $recipe->transactionDetail->sum('sub_total_price'),
+                            0,
+                            ',',
+                            '.',
+                        ) }}
+                    </span>
+                </div>
+            @endforeach
+
+            {{-- @foreach ($transactionRecipes as $index => $recipe)
                 <div class="transaction-item font-bold">
                     <span class="item-name">Racikan {{ $index + 1 }}</span>
                 </div>
@@ -86,7 +117,6 @@
                             {{ $detail->product->name ?? $detail->name }}
                         </span>
 
-                        {{-- Tampilkan total harga hanya di item terakhir --}}
                         @if ($i == $recipe->transactionDetail->count() - 1)
                             <span class="item-total">
                                 {{ number_format($recipe->transactionDetail->sum('sub_total_price'), 0, ',', '.') }}
@@ -99,7 +129,7 @@
             <div class="transaction-item">
                 <span class="item-name">Biaya Jasa</span>
                 <span class="item-total">{{ number_format($totalPriveService, 0, ',', '.') }}</span>
-            </div>
+            </div> --}}
         </div>
     </div>
 

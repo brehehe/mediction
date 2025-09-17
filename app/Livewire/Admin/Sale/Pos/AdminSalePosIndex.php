@@ -560,7 +560,7 @@ class AdminSalePosIndex extends Component
 
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
             'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
-            'printers' => Printer::select('device_id', 'device_name')->get()->toArray(),
+            // 'printers' => Printer::select('device_id', 'device_name')->get()->toArray(),
         ])
             ->extends('layout.pos.app')
             ->section('content');
