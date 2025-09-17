@@ -1,4 +1,5 @@
 <div>
+    @include('livewire.admin.sale.price.admin-sale-price-modal')
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -11,6 +12,15 @@
                 </button>
             </div>
         </div>
+    </div>
+    <div class="mb-4">
+        <label for="margin" class="block text-sm font-medium text-gray-700">Margin <span
+                class="text-red-600">*</span></label>
+        <input type="text" id="margin" wire:model.live="margin" placeholder="Masukkan margin"
+            class="mt-1 form-control">
+        @error('margin')
+            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+        @enderror
     </div>
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
@@ -41,10 +51,11 @@
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
+                        <th>Margin</th>
                         <th>HNA</th>
                         <th>Harga Jual</th>
                         {{-- <th>Harga Resep</th> --}}
-                        {{-- <th class="w-1 center">Aksi</th> --}}
+                        <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -53,23 +64,23 @@
                             <td class="center">{{ $productPrices->firstItem() + $index }}</td>
                             <td>{{ $productPrice->product?->sku_number ?? '-' }}</td>
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>
+                            <td>{{ $productPrice->product?->margin ?? 0 }} %</td>
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price_generate)</td>
                             {{-- <td>Rp @number($productPrice->recipe_generate)</td> --}}
-                            {{-- <td class="center">
+                            <td class="center">
                                 <div class="flex items-center">
-                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('{{ $productPrice->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </button>
-                                    <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $productPrice->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    <button
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                        wire:click="openModal('{{ $productPrice->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
                                 </div>
-                            </td> --}}
+                            </td>
                         </tr>
                     @empty
                         <tr>

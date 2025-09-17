@@ -3,12 +3,15 @@
 namespace App\Livewire\Admin\Sale\Price;
 
 use App\Helpers\AlertHelper;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
 use App\Traits\Product\ProductPriceTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Str;
 
 class AdminSalePriceIndex extends Component
 {
@@ -19,22 +22,34 @@ class AdminSalePriceIndex extends Component
     ];
     public $search = '';
     public $perPage = 5;
+    public $productPriceId;
+    public $productSkuNumber = '';
+    public $productName = '';
+    public $margin = 0;
+    public $hpp_average;
+    public $price_generate;
 
-    public function generate(){
+    public function generate()
+    {
+        $this->validate([
+            'margin' => 'required|numeric|gt:0',
+        ]);
+
         DB::beginTransaction();
         try {
-            $this->generatePrice();
+            $this->generatePrice($this->margin);
 
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal generate product price: '.$e->getMessage());
-            return AlertHelper::error('Gagal','Gagal generate product price', $e->getMessage());
+            Log::error('Gagal generate product price: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Gagal generate product price', $e->getMessage());
         }
-        return AlertHelper::success('Berhasil','Berhasil Generate Harga Jual');
+        return AlertHelper::success('Berhasil', 'Berhasil Generate Harga Jual');
     }
 
-    public function updatePrice(){
+    public function updatePrice()
+    {
         DB::beginTransaction();
         try {
             $this->generateFixedPrice();
@@ -42,14 +57,15 @@ class AdminSalePriceIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal generate product price: '.$e->getMessage());
-            return AlertHelper::error('Gagal','Gagal generate product price', $e->getMessage());
+            Log::error('Gagal generate product price: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Gagal generate product price', $e->getMessage());
         }
 
-        return AlertHelper::success('Berhasil','Berhasil Menyimpan Harga Jual');
+        return AlertHelper::success('Berhasil', 'Berhasil Menyimpan Harga Jual');
     }
 
-    public function confirmUpdatePrice() {
+    public function confirmUpdatePrice()
+    {
         LivewireAlert::title('Simpan Harga Jual?')
             ->text('Apakah Anda yakin ingin menyimpan harga jual ini?')
             ->withConfirmButton('Simpan', '#1E3A8A')
@@ -67,12 +83,64 @@ class AdminSalePriceIndex extends Component
             ->show();
     }
 
+    public function openModal($productPriceId)
+    {
+        $this->productPriceId = $productPriceId;
+        $product = ProductPrice::with('product')->find($productPriceId);
+        if ($product) {
+            $this->hpp_average = number_format($product->hpp_average, 0, ',', '.');
+            $this->price_generate = number_format($product->price_generate, 0, ',', '.');
+            $this->productSkuNumber = $product->product->sku_number;
+            $this->productName = $product->product->name;
+        }
+        $this->dispatch('open-modal', ['id' => 'modal']);
+    }
+
+    public function closeModal()
+    {
+        $this->reset(['productPriceId', 'hpp_average', 'price_generate', 'productSkuNumber', 'productName']);
+        $this->dispatch('close-modal', ['id' => 'modal']);
+    }
+
+    public function save()
+    {
+        $this->hpp_average = $this->hpp_average ? intval(Str::replace('.', '', $this->hpp_average)) : 0;
+        $this->price_generate = $this->price_generate ? intval(Str::replace('.', '', $this->price_generate)) : 0;
+
+        $this->validate([
+            'price_generate' => 'required|numeric|min:0|gte:hpp_average',
+        ]);
+
+        try {
+            DB::beginTransaction();
+            ProductPrice::updateOrCreate(
+                ['id' => $this->productPriceId],
+                [
+                    'hpp_average' => $this->hpp_average,
+                    'price_generate' => $this->price_generate,
+                ]
+            );
+            DB::commit();
+            $this->closeModal();
+            return AlertHelper::success('Berhasil', 'Berhasil menyimpan harga jual');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Gagal menyimpan harga jual: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Gagal menyimpan harga jual', $e->getMessage());
+        }
+    }
+
+    public function updatedMargin()
+    {
+        $this->margin = $this->margin > 100 ? 100 : ($this->margin < 0 ? 0 : $this->margin);
+    }
+
     public function render()
     {
-        return view('livewire.admin.sale.price.admin-sale-price-index',[
+        return view('livewire.admin.sale.price.admin-sale-price-index', [
             'productPrices' => $this->getProductPrices()->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }
