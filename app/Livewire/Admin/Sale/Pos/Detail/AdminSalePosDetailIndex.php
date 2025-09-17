@@ -477,6 +477,7 @@ class AdminSalePosDetailIndex extends Component
                 $transactionDetail->quantity       = $this->transaction_details[$key]['quantity'];
                 $transactionDetail->price          = $value['price'];
                 $transactionDetail->price_discount = $value['price_discount'] ?? 0;
+                $transactionDetail->sub_total_price = $transactionDetail->price * $value['quantity'];
                 $transactionDetail->save();
             }
         }
