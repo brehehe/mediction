@@ -30,7 +30,7 @@
                     </div>
                 </div>
                 <div>
-                    <label for="filterPatient" class="block text-sm font-medium text-gray-700">Dokter</label>
+                    <label for="filterPatient" class="block text-sm font-medium text-gray-700">Pasien</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',

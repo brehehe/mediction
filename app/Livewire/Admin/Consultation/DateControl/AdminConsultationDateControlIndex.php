@@ -13,7 +13,7 @@ class AdminConsultationDateControlIndex extends Component
     use WithPagination;
     public $perPage = 5, $search = '';
     public $doctors = [], $patients = [], $locations = [];
-    public $filterDoctor = null, $filterPatient = null, $filterLocations = null, $filterStartDate = null, $filterEndDate = null;
+    public $filterDoctor = null, $filterPatient = null, $filterLocation = null, $filterStartDate = null, $filterEndDate = null;
 
     public function mount()
     {
@@ -36,8 +36,8 @@ class AdminConsultationDateControlIndex extends Component
             $userControlDoctors->where('patient_id', $this->filterPatient);
         }
 
-        if ($this->filterLocations) {
-            $userControlDoctors->where('location_id', $this->filterLocations);
+        if ($this->filterLocation) {
+            $userControlDoctors->where('location_id', $this->filterLocation);
         }
 
         // if ($this->filterStartDate) {
