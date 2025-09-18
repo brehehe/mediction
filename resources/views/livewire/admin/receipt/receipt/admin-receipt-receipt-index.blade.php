@@ -52,7 +52,9 @@
                     <div class="info-row">
                         <div class="info-label">Sejumlah Uang</div>
                         <div class="info-colon">:</div>
-                        <div class="info-value">{{ Str::title(Terbilang::make($transaction->payment_amount)) }}</div>
+                        <div class="info-value">
+                            {{ Str::title(Terbilang::make($transaction->payment_amount ?? $transaction->grand_total_price)) }}
+                        </div>
                     </div>
 
                     <div class="info-row">
@@ -83,7 +85,9 @@
                 <div class="amount-section">
                     <div class="amount-label">Nominal</div>
                     <div class="info-colon">:</div>
-                    <div class="amount-value">Rp. {{ number_format($transaction->payment_amount, 0, ',', '.') }}</div>
+                    <div class="amount-value">Rp.
+                        {{ $transaction->payment_amount ? number_format($transaction->payment_amount, 0, ',', '.') : number_format($transaction->grand_total_price, 0, ',', '.') }}
+                    </div>
                 </div>
 
                 <div class="signature-section">
