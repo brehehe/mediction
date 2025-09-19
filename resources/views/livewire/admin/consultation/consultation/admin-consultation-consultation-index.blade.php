@@ -7,6 +7,28 @@
             </div>
         </div>
     </div>
+
+    <div class="space-y-6 mb-6">
+        <!-- SECTION 1: Informasi Umum Produk -->
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="flex gap-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Tanggal Konsultasi</label>
+                    <input type="date" class="mt-1 form-control w-full" wire:model.live='date'
+                        placeholder="Pilih Tanggal">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Lokasi</label>
+                    <select class="mt-1 form-control w-full" wire:model.live='location_id'>
+                        <option value="">Semua Lokasi</option>
+                        @foreach ($locations as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>
@@ -46,7 +68,8 @@
                 </thead>
                 <tbody>
                     @forelse ($transactions as $index => $transaction)
-                        <tr>
+                        <tr
+                            class="hover:bg-green-50 {{ in_array($transaction->status, ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation']) ? '' : ($transaction->status == 'canceled' ? 'bg-red-100' : 'bg-green-100') }}">
                             <td class="center">{{ $transactions->firstItem() + $index }}</td>
                             <td>
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>

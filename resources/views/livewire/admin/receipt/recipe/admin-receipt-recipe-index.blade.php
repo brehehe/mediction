@@ -145,21 +145,12 @@
             </table>
 
             <!-- Bottom Section -->
-            <div class="bottom-section">
-                <div class="signature-section">
-                    <div class="signature-location">Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }}</div>
-                    <br>
-                    <div class="signature-line"></div>
-                    <div class="signature-name">{{ $transaction->doctor?->name ?? ($transaction->doctor_name ?? '-') }}
+            <div class="bottom-section" style="justify:end">
+                <div class="signature-section text-right">
+                    <div class="signature-location">
+                        Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }} <br>
+                        Apoteker Penanggung Jawab
                     </div>
-                    <div class="signature-position">{{ $transaction->doctor?->userDetail?->specialization ?? '-' }}
-                    </div>
-                    <div class="signature-license">SIP: {{ $transaction->doctor?->userDetail?->sip_number ?? '-' }}
-                    </div>
-                </div>
-
-                <div class="signature-section">
-                    <div class="signature-location">Apoteker Penanggung Jawab</div>
                     <br>
                     <div class="signature-line"></div>
                     <div class="signature-name">{{ $user->name ?? '-' }}</div>

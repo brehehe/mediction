@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Consultation\Consultation;
 
 use App\Helpers\AlertHelper;
 use App\Models\Encounter\Encounter;
+use App\Models\Location\Location;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Transaction\Transaction;
@@ -29,6 +30,9 @@ class AdminConsultationConsultationIndex extends Component
         'search' => ['except' => ''],
     ];
 
+    public $date, $location_id;
+    public $locations = [];
+
     public $data_id;
     public $patient_name;
     public $doctor_name;
@@ -39,9 +43,13 @@ class AdminConsultationConsultationIndex extends Component
     public $body_temperature;
     public $height;
     public $weight;
+    public $head_circumference;
 
     public function mount()
     {
+        $this->date = date('Y-m-d');
+        $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
+
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -219,6 +227,7 @@ class AdminConsultationConsultationIndex extends Component
         $this->blood_pressure_diastole = null;
         $this->body_temperature = null;
         $this->height = null;
+        $this->head_circumference = null;
         $this->weight = null;
 
         return $this->dispatch('close-modal', ['id' => 'physical-exam-modal']);
@@ -239,6 +248,7 @@ class AdminConsultationConsultationIndex extends Component
             'body_temperature' => 'nullable|string|max:255',
             'height' => 'nullable|string|max:255',
             'weight' => 'nullable|string|max:255',
+            'head_circumference' => 'nullable|string|max:255',
         ]);
 
         $transaction = Transaction::find($this->data_id);
@@ -260,6 +270,7 @@ class AdminConsultationConsultationIndex extends Component
                     'company_id' => $transaction->company_id,
                 ],
                 [
+                    'head_circumference' => $this->head_circumference,
                     'heart_rate' => $this->heart_rate,
                     'breathing' => $this->breathing,
                     'blood_pressure_sistole' => $this->blood_pressure_sistole,
@@ -320,12 +331,32 @@ class AdminConsultationConsultationIndex extends Component
     {
         $transactions = Transaction::search($this->search)
             ->where('consultation', 'yes')
-            ->whereIn('status', ['draft_consultation', 'confirmation_call', 'consultation'])
+            ->whereIn('status', [
+                'draft_consultation',
+                'confirmation_call',
+                'consultation',
+                'pharmacy',
+                'call_pharmacy',
+                'sale_pharmacy',
+                'draft',
+                'process',
+                'take_medicine',
+                'completed',
+                'canceled'
+            ])
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id);
 
         if (Auth::user()->hasRole('Dokter')) {
             $transactions->where('doctor_id', Auth::user()->id);
+        }
+
+        if ($this->date) {
+            $transactions->whereDate('date', $this->date);
+        }
+
+        if ($this->location_id) {
+            $transactions->where('location_id', $this->location_id);
         }
 
         return view('livewire.admin.consultation.consultation.admin-consultation-consultation-index', [

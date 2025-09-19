@@ -37,6 +37,7 @@ class AdminConsultationQueueIndex extends Component
     public $body_temperature;
     public $height;
     public $weight;
+    public $head_circumference;
 
     public function mount()
     {
@@ -259,6 +260,7 @@ class AdminConsultationQueueIndex extends Component
         $this->body_temperature = null;
         $this->height = null;
         $this->weight = null;
+        $this->head_circumference = null;
 
         return $this->dispatch('close-modal', ['id' => 'physical-exam-modal']);
     }
@@ -278,6 +280,7 @@ class AdminConsultationQueueIndex extends Component
             'body_temperature' => 'nullable|string|max:255',
             'height' => 'nullable|string|max:255',
             'weight' => 'nullable|string|max:255',
+            'head_circumference' => 'nullable|string|max:255',
         ]);
 
         $transaction = Transaction::find($this->data_id);
@@ -300,6 +303,7 @@ class AdminConsultationQueueIndex extends Component
                     'company_id' => $transaction->company_id,
                 ],
                 [
+                    'head_circumference' => $this->head_circumference,
                     'heart_rate' => $this->heart_rate,
                     'breathing' => $this->breathing,
                     'blood_pressure_sistole' => $this->blood_pressure_sistole,

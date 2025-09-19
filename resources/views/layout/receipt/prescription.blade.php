@@ -308,10 +308,9 @@
             /* Bottom Section */
             .bottom-section {
                 margin-top: 30px;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 40px;
-                align-items: end;
+                display: flex;
+                justify-content: flex-end;
+                /* dorong ke kanan */
                 padding-top: 20px;
                 border-top: 2px solid #e0e0e0;
             }
@@ -323,7 +322,15 @@
                 border-radius: 6px;
                 border: 1px solid #dee2e6;
                 min-height: 100px;
+
+                /* tambahin ini */
+                width: 250px;
+                /* fix width */
+                /* atau */
+                min-width: 220px;
+                /* biar minimal segini */
             }
+
 
             .signature-location {
                 font-size: 10px;

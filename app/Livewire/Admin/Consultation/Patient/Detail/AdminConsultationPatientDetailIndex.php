@@ -20,6 +20,7 @@ use App\Models\User\UserControlSchedule;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
+use Illuminate\Support\Str;
 
 class AdminConsultationPatientDetailIndex extends Component
 {
@@ -38,10 +39,16 @@ class AdminConsultationPatientDetailIndex extends Component
     public $tab;
     public $transactions = [];
 
-    public function mount()
+    public function mount($id = null)
     {
-        $this->user_id = Session::get('patient_id');
+        $this->user_id = $id ?? Session::get('patient_id');
         if (!$this->user_id) {
+            return redirect()->route('user.consultation.patient');
+        }
+
+        // cek valid UUID
+        if (!Str::isUuid($this->user_id)) {
+            AlertHelper::error('Gagal', 'ID pasien tidak valid.');
             return redirect()->route('user.consultation.patient');
         }
 

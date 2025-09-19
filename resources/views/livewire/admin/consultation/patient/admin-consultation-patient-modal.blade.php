@@ -267,6 +267,34 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                @if ($data_id)
+                    <div class="mb-4 md:col-span-2">
+                        <label for="user_control_schedule_id" class="block text-sm font-medium text-gray-700">Cek
+                            Jadwal
+                            Kontrol</label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('user_control_schedule_id', e ? e : null);
+                                }
+                            });"
+                                wire:model.lazy="user_control_schedule_id" id="user_control_schedule_id">
+                                <option value="">-- Pilih Cek Jadwal Kontrol --</option>
+                                @foreach ($user_control_schedules as $key_user_control_schedule => $schedule)
+                                    <option value="{{ $schedule['id'] }}">{{ $schedule['description'] }} -
+                                        {{ $schedule['date'] ? \Carbon\Carbon::parse($schedule['date'])->translatedFormat('d F Y') : '-' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('user_control_schedule_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
                 <div class="mb-4">
                     <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter <span
                             class="text-red-600">*</span></label>

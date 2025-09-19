@@ -40,6 +40,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     Route::group(['namespace' => 'Consultation', 'prefix' => 'consultation'], function () {
         Route::get('/patient', 'Patient\AdminConsultationPatientIndex')->name('user.consultation.patient');
+        Route::get('/patient/detail/{id}', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail.id');
         Route::get('/patient/detail', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail');
         Route::get('/queue', 'Queue\AdminConsultationQueueIndex')->name('user.consultation.queue');
         Route::get('/consultation', 'Consultation\AdminConsultationConsultationIndex')->name('user.consultation.consultation');

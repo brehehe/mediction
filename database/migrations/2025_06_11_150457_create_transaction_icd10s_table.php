@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignUuid('icd10_id');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
+            $table->string('type')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

@@ -3,10 +3,12 @@
 namespace App\Livewire\Admin\Consultation\History;
 
 use App\Helpers\AlertHelper;
+use App\Models\Location\Location;
 use App\Models\Transaction\Transaction;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
+use Illuminate\Support\Facades\Auth;
 
 class AdminConsultationHistoryIndex extends Component
 {
@@ -18,8 +20,15 @@ class AdminConsultationHistoryIndex extends Component
         'search' => ['except' => ''],
     ];
 
+    public $date;
+    public $location_id;
+    public $locations = [];
+
     public function mount()
     {
+        $this->date = date('Y-m-d');
+        $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
+
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -160,13 +169,24 @@ class AdminConsultationHistoryIndex extends Component
             ->where('consultation', 'yes')
             // ->whereNotIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate($this->perPage);
+            ->where('company_id', auth()->user()->company_id);
+
+        if (Auth::user()->hasRole('Dokter')) {
+            $transactions->where('doctor_id', Auth::user()->id);
+        }
+
+        if ($this->date) {
+            $transactions = $transactions->whereDate('date', $this->date);
+        }
+
+        if ($this->location_id) {
+            $transactions = $transactions->where('location_id', $this->location_id);
+        }
 
         return view(
             'livewire.admin.consultation.history.admin-consultation-history-index',
             [
-                'transactions' => $transactions,
+                'transactions' => $transactions->paginate($this->perPage),
             ]
         )
             ->extends('layout.app')

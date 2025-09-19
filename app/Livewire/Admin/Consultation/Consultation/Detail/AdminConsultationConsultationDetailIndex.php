@@ -91,9 +91,13 @@ class AdminConsultationConsultationDetailIndex extends Component
         $type,
         $return_recommendation,
         $transaction_nurses = [],
+        $transaction_icd10_tops = [],
         $transaction_icd9s = [];
 
+    public $patient_id;
+
     // Observasi
+    public $head_circumference;
     public $heart_rate;
     public $breathing;
     public $blood_pressure_sistole;
@@ -104,8 +108,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     // Diagnosa Keluhan Utama
     public $description_primary,
-        $verification_status,
-        $clinical_status,
+        $verification_status = 'confirmed',
+        $clinical_status = 'active',
         $snomed_code = [],
         $onset_datetime,
         $transaction_icd10s = [];
@@ -221,7 +225,9 @@ class AdminConsultationConsultationDetailIndex extends Component
             return redirect()->route('user.consultation.consultation');
         }
 
+
         $this->transaction = Transaction::find($this->transaction_id);
+        $this->patient_id = User::find($this->transaction->patient_id)->id;
         $this->product_types = Cache::remember('product_types_tindakan_paket', 3600, function () {
             return ProductType::whereIn('name', ['Tindakan', 'Paket', 'Jasa'])
                 ->pluck('id')
@@ -332,6 +338,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $this->detailAction();
             } elseif ($tab == 'observasi') {
                 $transactionPhysicalExam = TransactionPhysicalExamination::where('transaction_id', $this->transaction_id)->first();
+                $this->head_circumference = $transactionPhysicalExam ? $transactionPhysicalExam->head_circumference : null;
                 $this->heart_rate = $transactionPhysicalExam ? $transactionPhysicalExam->heart_rate : null;
                 $this->breathing = $transactionPhysicalExam ? $transactionPhysicalExam->breathing : null;
                 $this->blood_pressure_sistole = $transactionPhysicalExam ? $transactionPhysicalExam->blood_pressure_sistole : null;
@@ -521,18 +528,18 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function detailPrimary()
     {
-        $this->description_primary = '';
-        $this->verification_status = '';
-        $this->clinical_status = '';
+        $this->description_primary = $this->subjective;
+        $this->verification_status = 'confirmed';
+        $this->clinical_status = 'active';
         $this->snomed_code = '';
         $this->onset_datetime = '';
 
         $transactionPrimary = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
 
         if ($transactionPrimary) {
-            $this->description_primary = $transactionPrimary->description_primary ?? '';
-            $this->verification_status = $transactionPrimary->verification_status ?? '';
-            $this->clinical_status = $transactionPrimary->clinical_status ?? '';
+            $this->description_primary = $transactionPrimary->description_primary ?? $this->subjective;
+            $this->verification_status = $transactionPrimary->verification_status ?? 'confirmed';
+            $this->clinical_status = $transactionPrimary->clinical_status ?? 'active';
             $this->snomed_code = json_decode($transactionPrimary->snomed_code) ?? [];
             $this->onset_datetime = $transactionPrimary->onset_datetime ?? '';
         }
@@ -562,7 +569,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $this->transaction_icd10s = [];
 
-        $transaction_icd10s = TransactionIcd10::where('transaction_id', $this->transaction_id)->get();
+        $transaction_icd10s = TransactionIcd10::where('transaction_id', $this->transaction_id)->where('type', 'non-top')->get();
         foreach ($transaction_icd10s as $key => $value) {
             $this->transaction_icd10s[] = [
                 'id' => $value->id,
@@ -570,6 +577,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'icd10_code' => $value->icd10->code ?? '',
                 'icd10_display' => $value->icd10->display ?? '',
             ];
+        }
+
+        $transaction_icd10_tops = TransactionIcd10::where('transaction_id', $this->transaction_id)->where('type', 'top')->get();
+        foreach ($transaction_icd10_tops as $key => $value) {
+            $this->transaction_icd10_tops[] = $value->icd10_id;
         }
     }
 
@@ -670,6 +682,21 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'return_recommendation' => empty($this->return_recommendation) ? null : $this->return_recommendation,
                 ],
             );
+
+            TransactionPrimary::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                ],
+                [
+                    'description_primary' => empty($this->subjective) ? null : $this->subjective,
+                    'verification_status' => empty($this->verification_status) ? 'confirmed' : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? 'active' : $this->clinical_status,
+                    'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
+                    'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
+                ],
+            );
+
+            $this->description_primary = $this->subjective;
         } elseif ($propertyName === 'date' || $propertyName === 'description_control' || $propertyName === 'doctor_id' || $propertyName === 'location_id') {
             UserControlSchedule::updateOrCreate(
                 [
@@ -733,15 +760,15 @@ class AdminConsultationConsultationDetailIndex extends Component
                     ]
                 );
             }
-        } elseif ($propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
+        } elseif ($propertyName === 'subjective' || $propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
             TransactionPrimary::updateOrCreate(
                 [
                     'transaction_id' => $this->transaction_id,
                 ],
                 [
-                    'description_primary' => empty($this->description_primary) ? null : $this->description_primary,
-                    'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
-                    'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
+                    'description_primary' => empty($this->subjective) ? null : $this->subjective,
+                    'verification_status' => empty($this->verification_status) ? 'confirmed' : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? 'active' : $this->clinical_status,
                     'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
                     'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
                 ],
@@ -773,6 +800,19 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'supporting_onset_datetime' => empty($this->supporting_onset_datetime) ? null : $this->supporting_onset_datetime,
                 ],
             );
+        } elseif ($propertyName === 'transaction_icd10_tops') {
+            TransactionIcd10::where('transaction_id', $this->transaction_id)
+                ->where('type', 'top')
+                ->delete();
+
+            foreach ($this->transaction_icd10_tops as $transaction_icd10_top) {
+                TransactionIcd10::create([
+                    'transaction_id' => $this->transaction_id,
+                    'icd10_id' => $transaction_icd10_top,
+                    'user_id' => $this->transaction->patient_id,
+                    'type' => 'top',
+                ]);
+            }
         }
     }
 
@@ -889,6 +929,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         AlertHelper::success('Berhasil', 'Tindakan berhasil ditambahkan.');
         $this->closeModalAction();
         $this->detailAction();
+        $this->updateTotal();
     }
 
     public function closeModalAction()
@@ -918,6 +959,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'sub_total_price' => number_format($action->sub_total_price, 0, ',', '.'),
             ];
         }
+        $this->updateTotal();
     }
 
     public function detailProofOfAction()
@@ -1502,9 +1544,9 @@ class AdminConsultationConsultationDetailIndex extends Component
             'actions' => $this->getActions(),
             'master_consultation_body_sites' => $this->MasterConsultationBodySite(),
             'master_consultation_categories' => $this->MasterConsultationCategory(),
-            'master_consultation_clinic_statuses' => $this->MasterConsultationClinicStatus(),
+            // 'master_consultation_clinic_statuses' => $this->MasterConsultationClinicStatus(),
             'master_consultation_severities' => $this->MasterConsultationSeverity(),
-            'master_consultation_verification_statuses' => $this->MasterConsultationVerificationStatus(),
+            // 'master_consultation_verification_statuses' => $this->MasterConsultationVerificationStatus(),
             'master_consultation_snomed_cts' => $this->MasterConsultationSnomedCT(),
             'master_consultation_terminologies' => $this->MasterConsultationTerminology(),
             'medicines' => $this->getMedicines(),
@@ -1513,6 +1555,17 @@ class AdminConsultationConsultationDetailIndex extends Component
             'how_to_uses' => $this->howToUses(),
             'productGets' => $this->getAllProducts(),
             'allergiMedicines' => AllergyMedicine::search($this->search)->where('user_id', $this->transaction->patient_id)->get(),
+            'topICD10s' => TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
+                ->whereHas(
+                    'transaction',
+                    fn($query) =>
+                    $query->where('company_id', Auth::user()->company_id)
+                )
+                ->with('icd10:id,code,display') // join ICD10 biar langsung dapat detailnya
+                ->groupBy('icd10_id')
+                ->orderByDesc('total')
+                ->limit(20)
+                ->get()->toArray(),
         ])
             ->extends('layout.app')
             ->section('content');
@@ -1565,13 +1618,28 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function getIcds()
     {
-        if ($this->type !== 'icd10' && $this->type !== 'icd9' && $this->type !== 'supporting_icd10') {
+        if (!in_array($this->type, ['icd10', 'icd9', 'supporting_icd10'])) {
             return [];
         }
 
+        $transactionICD10 = TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
+            ->whereHas(
+                'transaction',
+                fn($query) =>
+                $query->where('company_id', Auth::user()->company_id)
+            )
+            ->with('icd10:id,code,display')
+            ->groupBy('icd10_id')
+            ->orderByDesc('total')
+            ->limit(20)
+            ->pluck('icd10_id');
+
         $model = in_array($this->type, ['icd10', 'supporting_icd10']) ? Icd10::class : Icd9::class;
 
-        return $model::select('id', 'code', 'display')->search($this->search)->paginate($this->perPage);
+        return $model::select('id', 'code', 'display')
+            ->whereNotIn('id', $transactionICD10)
+            ->search($this->search)   // pastikan scopeSearch ada di model
+            ->paginate($this->perPage);
     }
 
     private function getActions()
@@ -2086,8 +2154,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                 app(apiservice::class)->createTransaction($dataEncounter);
             }
 
+            $status = $transaction->status == 'consultation' ? 'pharmacy' : $transaction->status;
+
             // Update transaction status
-            $transaction->update(['status' => 'pharmacy']);
+            $transaction->update(['status' => $status]);
             // if ($transaction->transactionRecipes()->count() <= 0) {
             // } else {
             //     $this->updateServiceTransactionRecipe($transaction);

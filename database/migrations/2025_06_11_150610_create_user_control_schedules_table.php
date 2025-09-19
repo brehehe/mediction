@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('user_control_schedules', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
+            $table->foreignUuid('transaction_arrival_id')->nullable();
             $table->foreignUuid('user_id');
             $table->date('date')->nullable();
             $table->foreignUuid('doctor_id')->nullable();

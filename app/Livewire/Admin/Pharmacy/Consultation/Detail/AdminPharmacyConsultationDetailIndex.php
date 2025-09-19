@@ -354,7 +354,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
             $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
             $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
-            $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
+            $transactionRecipe->sub_total_price = $transactionRecipe->quantity * $transactionRecipe->price;
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
@@ -374,7 +374,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
                     $transactionDetail->quantity = $this->parseIntValue($detail['quantity_real']);
                     $transactionDetail->price = $this->parseFloatValue($detail['price']);
-                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
+                    $transactionDetail->sub_total_price = $this->parseIntValue($detail['quantity_real']) * $this->parseFloatValue($detail['price']);
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }

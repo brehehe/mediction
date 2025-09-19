@@ -74,6 +74,7 @@ return new class extends Migration
             $table->longText('diagnosas')->nullable();
             $table->longText('immunization')->nullable();
             $table->boolean('is_process_finance')->default(false);
+            $table->foreignUuid('use_control_schedule_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

@@ -11,39 +11,39 @@
         <div class="p-6 bg-white shadow rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label for="filterDoctor" class="block text-sm font-medium text-gray-700">Dokter</label>
+                    <label for="selectedMonth" class="block text-sm font-medium text-gray-700">Bulan</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('filterDoctor', e ? e : null);
+                                @this.set('selectedMonth', e ? e : null);
                             }
                         });"
-                            wire:model.lazy="filterDoctor" id="filterDoctor">
-                            <option value="">-- Pilih Dokter --</option>
-                            @foreach ($doctors as $key_doctor => $doctor)
-                                <option value="{{ $key_doctor }}">{{ $doctor }}</option>
+                            wire:model.lazy="selectedMonth" id="selectedMonth">
+                            <option value="">-- Pilih Bulan --</option>
+                            @foreach ($months as $key_month => $month)
+                                <option value="{{ $key_month }}">{{ $month }}</option>
                             @endforeach
                         </select>
                     </div>
                 </div>
                 <div>
-                    <label for="filterPatient" class="block text-sm font-medium text-gray-700">Pasien</label>
+                    <label for="selectedYear" class="block text-sm font-medium text-gray-700">Tahun</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
                             onChange: function(e) {
-                                @this.set('filterPatient', e ? e : null);
+                                @this.set('selectedYear', e ? e : null);
                             }
                         });"
-                            wire:model.lazy="filterPatient" id="filterPatient">
-                            <option value="">-- Pilih Pasien --</option>
-                            @foreach ($patients as $key_patient => $patient)
-                                <option value="{{ $key_patient }}">{{ $patient }}</option>
+                            wire:model.lazy="selectedYear" id="selectedYear">
+                            <option value="">-- Pilih Tahun --</option>
+                            @foreach ($years as $year)
+                                <option value="{{ $year }}">{{ $year }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -104,11 +104,12 @@
                         <th>Tanggal</th>
                         <th>Deskripsi</th>
                         <th>Tindakan</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($userControlDoctors as $index => $transaction)
-                        <tr>
+                        <tr class="{{ $transaction->status == 'completed' ? 'bg-green-50' : '' }}">
                             <td class="center">{{ $userControlDoctors->firstItem() + $index }}</td>
                             <td>
                                 <p>{{ $transaction?->user?->name ?? '-' }}</p>
@@ -120,7 +121,9 @@
                                 <p>{{ $transaction?->location?->name ?? '-' }}</p>
                             </td>
                             <td>
-                                <p>{{ $transaction?->date ?? '-' }}</p>
+                                <p>
+                                    {{ $transaction?->date ? \Carbon\Carbon::parse($transaction->date)->translatedFormat('d F Y') : '-' }}
+                                </p>
                             </td>
                             <td>
                                 <p>{{ $transaction?->description ?? '-' }}</p>
@@ -132,6 +135,21 @@
                                     @endforeach
                                 @else
                                     <p>-</p>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($transaction->status == 'draft')
+                                    <button
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
+                                        wire:click="confirmDetail('{{ $transaction->id }}')">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </button>
+                                @else
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                        wire:click="confirmBack('{{ $transaction->id }}')">
+                                        <i class="fa-solid fa-circle-xmark"></i>
+                                    </button>
                                 @endif
                             </td>
                         </tr>
@@ -161,4 +179,32 @@
             </div>
         </div>
     </div>
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <h3 class="px-5 py-3 font-semibold text-gray-700 bg-gray-100 border-b">Total Obat / Vaksin Dibutuhkan</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>Produk</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($productTotals as $product => $total)
+                        <tr>
+                            <td class="center">{{ $loop->iteration }}</td>
+                            <td>{{ $product }}</td>
+                            <td>{{ $total }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="no-data">Tidak ada produk</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>

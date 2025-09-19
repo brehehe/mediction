@@ -26,6 +26,7 @@ use App\Models\User\UserType;
 use App\Models\Deposit\Deposit;
 use App\Models\Deposit\DepositItem;
 use App\Models\Product\Product;
+use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
@@ -109,6 +110,8 @@ class AdminConsultationPatientIndex extends Component
     public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
     public $filterBirthDate;
+    public $user_control_schedules  = [];
+    public $user_control_schedule_id;
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
     // ];
@@ -260,6 +263,8 @@ class AdminConsultationPatientIndex extends Component
             'deposit_id',
             'selectedDepositId',
             'availableDeposits',
+            'user_control_schedule_id',
+            'user_control_schedules',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -303,7 +308,7 @@ class AdminConsultationPatientIndex extends Component
             $this->controlDoctors = ControlDoctor::where('location_id', $this->location_id)
                 ->where('user_id', $this->doctor_id)
                 ->where(function ($query) {
-                    // Check if days JSONB contains the current day 
+                    // Check if days JSONB contains the current day
                     $query->whereJsonContains('days', $this->days)
                         ->orWhere('is_unlimited', true);
                 })
@@ -396,6 +401,13 @@ class AdminConsultationPatientIndex extends Component
                 $this->districts = $this->getDistrictTrait($this->city_code);
                 $this->subDistricts = $this->getSubDistrictTrait($this->district_code);
             }
+
+            $this->user_control_schedules = UserControlSchedule::where('user_id', $user->id)
+                ->select('id', 'description', 'date')
+                ->where('company_id', Auth::user()->company_id)
+                ->whereIn('status', ['draft', null])
+                ->get()
+                ->toArray();
 
             Log::info('Edit method completed successfully');
             $this->openModal();
@@ -1178,10 +1190,14 @@ class AdminConsultationPatientIndex extends Component
                 'status' => 'draft_consultation',
                 'consultation' => 'yes',
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
+                'user_control_schedule_id' => $this->user_control_schedule_id ?? null,
             ];
 
             $transaction = Transaction::create($transactionData);
+
+            UserControlSchedule::where('id', $this->user_control_schedule_id)
+                ->update(['status' => 'completed', 'transaction_arrival_id' => $transaction->id]);
 
             // Use deposit quantity if selected and create TransactionDetails from DepositItems
             if ($this->selectedDepositId) {
