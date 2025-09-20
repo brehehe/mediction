@@ -75,6 +75,11 @@ class Transaction extends Model
         return $this->belongsTo(TransactionPrimary::class, 'id', 'transaction_id');
     }
 
+    public function transactionDiagnosis()
+    {
+        return $this->hasOne(TransactionDiagnosis::class, 'transaction_id', 'id');
+    }
+
     public function doctor()
     {
         return $this->belongsTo(User::class, 'doctor_id');

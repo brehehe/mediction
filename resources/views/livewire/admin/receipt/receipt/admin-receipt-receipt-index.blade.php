@@ -67,7 +67,7 @@
                         <div class="info-label">Diagnosa</div>
                         <div class="info-colon">:</div>
                         <div class="info-value">
-                            {{ $transaction?->transactionPrimary?->description_primary ?? ($transaction->diagnosis ?? '-') }}
+                            {{ $transactionDiagnosas?->assessment ?? ($transaction->diagnosis ?? '-') }}
                         </div>
                     </div>
 
