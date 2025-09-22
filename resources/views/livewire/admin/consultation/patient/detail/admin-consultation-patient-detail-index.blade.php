@@ -1017,6 +1017,7 @@
                             <th>Body Temperature</th>
                             <th>Height</th>
                             <th>Weight</th>
+                            <th>Lingkar Kepala</th>
 
                         </tr>
                     </thead>
@@ -1033,6 +1034,7 @@
                                 <td>{{ $physicalexamination->body_temperature ?? '-' }}</td>
                                 <td>{{ $physicalexamination->height ?? '-' }}</td>
                                 <td>{{ $physicalexamination->weight ?? '-' }}</td>
+                                <td>{{ $physicalexamination->head_ci ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>
