@@ -1279,10 +1279,12 @@ class AdminPharmacyConsultationDetailIndex extends Component
         elseif (strpos($value, ',') !== false) {
             $value = str_replace(',', '.', $value);
         }
-        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
-        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
+        // Jika hanya ada titik → biarkan
 
-        return $isFloat ? floatval($value) : (int)ceil($value);
+        // ✅ pastikan konversi ke float dulu
+        $numericValue = floatval($value);
+
+        return $isFloat ? $numericValue : (int)ceil($numericValue);
     }
 
     /**
