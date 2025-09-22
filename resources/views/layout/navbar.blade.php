@@ -14,7 +14,7 @@
             <!-- Right Section: Actions -->
             <div class="flex items-center gap-2 sm:gap-4">
                 <!-- Mobile Company Info Button -->
-                <div class="xl:hidden flex items-center">
+                {{-- <div class="xl:hidden flex items-center">
                     <div x-data="{ open: false }" class="relative"
                         @mouseenter="if(window.innerWidth>=1280){ open = true }"
                         @mouseleave="if(window.innerWidth>=1280){ open = false }">
@@ -67,7 +67,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> --}}
 
                 <!-- Notifications -->
                 {{-- <div x-data="{
