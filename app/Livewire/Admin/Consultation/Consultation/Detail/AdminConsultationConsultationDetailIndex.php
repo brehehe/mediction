@@ -815,6 +815,32 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'type' => 'top',
                 ]);
             }
+        } elseif (in_array($propertyName, ['head_circumference', 'heart_rate', 'breathing', 'blood_pressure_sistole', 'blood_pressure_diastole', 'body_temperature', 'height', 'weight'])) {
+            TransactionPhysicalExamination::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                    'company_id' => Auth::user()->company_id,
+                ],
+                [
+                    'head_circumference' => empty($this->head_circumference) ? null : $this->head_circumference,
+                    'heart_rate' => empty($this->heart_rate) ? null : $this->heart_rate,
+                    'breathing' => empty($this->breathing) ? null : $this->breathing,
+                    'blood_pressure_sistole' => empty($this->blood_pressure_sistole) ? null : $this->blood_pressure_sistole,
+                    'blood_pressure_diastole' => empty($this->blood_pressure_diastole) ? null : $this->blood_pressure_diastole,
+                    'body_temperature' => empty($this->body_temperature) ? null : $this->body_temperature,
+                    'height' => empty($this->height) ? null : $this->height,
+                    'weight' => empty($this->weight) ? null : $this->weight,
+                ],
+            );
+
+            $this->head_circumference = $this->head_circumference;
+            $this->heart_rate = $this->heart_rate;
+            $this->breathing = $this->breathing;
+            $this->blood_pressure_sistole = $this->blood_pressure_sistole;
+            $this->blood_pressure_diastole = $this->blood_pressure_diastole;
+            $this->body_temperature = $this->body_temperature;
+            $this->height = $this->height;
+            $this->weight = $this->weight;
         }
     }
 
