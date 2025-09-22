@@ -54,7 +54,6 @@
                     {{ $diff->y }} Tahun {{ $diff->m }} Bulan {{ $diff->d }} Hari
                 </p>
             </div>
-
         </div>
     </div>
     <div class="mb-4">
@@ -1034,7 +1033,7 @@
                                 <td>{{ $physicalexamination->body_temperature ?? '-' }}</td>
                                 <td>{{ $physicalexamination->height ?? '-' }}</td>
                                 <td>{{ $physicalexamination->weight ?? '-' }}</td>
-                                <td>{{ $physicalexamination->head_ci ?? '-' }}</td>
+                                <td>{{ $physicalexamination->head_circumference ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>

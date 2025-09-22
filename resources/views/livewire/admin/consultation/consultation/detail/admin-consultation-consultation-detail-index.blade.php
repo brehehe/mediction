@@ -76,6 +76,10 @@
                     {{ $years }} tahun {{ $months }} bulan {{ $days }} hari
                 </p>
             </div>
+            <div class="md:col-span-4">
+                <label class="block text-sm font-medium text-gray-700">Alamat</label>
+                <p class="mt-1 text-gray-900">{{ $transaction->patient->userDetail->address ?? '-' }}</p>
+            </div>
         </div>
     </div>
 
@@ -811,7 +815,7 @@
                         Kepala</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="head_circumference" wire:model.defer="head_circumference"
+                            id="head_circumference" wire:model.lazy="head_circumference"
                             placeholder="Masukkan Lingkar Kepala" class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -826,7 +830,7 @@
                     <label for="height" class="block text-sm font-medium text-gray-700">Tinggi Badan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="height" wire:model.defer="height" placeholder="Masukkan Tinggi Badan"
+                            id="height" wire:model.lazy="height" placeholder="Masukkan Tinggi Badan"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -841,7 +845,7 @@
                     <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="weight" wire:model.defer="weight" placeholder="Masukkan Berat Badan"
+                            id="weight" wire:model.lazy="weight" placeholder="Masukkan Berat Badan"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -856,7 +860,7 @@
                     <label for="body_temperature" class="block text-sm font-medium text-gray-700">Suhu Tubuh</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="body_temperature" wire:model.defer="body_temperature"
+                            id="body_temperature" wire:model.lazy="body_temperature"
                             placeholder="Masukkan Suhu Tubuh" class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -871,7 +875,7 @@
                     <label for="heart_rate" class="block text-sm font-medium text-gray-700">Detak Jantung</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="heart_rate" wire:model.defer="heart_rate" placeholder="Masukkan Detak Jantung"
+                            id="heart_rate" wire:model.lazy="heart_rate" placeholder="Masukkan Detak Jantung"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -886,7 +890,7 @@
                     <label for="breathing" class="block text-sm font-medium text-gray-700">Pernafasan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="breathing" wire:model.defer="breathing" placeholder="Masukkan Pernafasan"
+                            id="breathing" wire:model.lazy="breathing" placeholder="Masukkan Pernafasan"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -902,7 +906,7 @@
                         Sistolik</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="blood_pressure_sistole" wire:model.defer="blood_pressure_sistole"
+                            id="blood_pressure_sistole" wire:model.lazy="blood_pressure_sistole"
                             placeholder="Masukkan Tekanan Darah Sistolik" class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -918,7 +922,7 @@
                         Diastolik</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="blood_pressure_diastole" wire:model.defer="blood_pressure_diastole"
+                            id="blood_pressure_diastole" wire:model.lazy="blood_pressure_diastole"
                             placeholder="Masukkan Tekanan Darah Diastolik" class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
