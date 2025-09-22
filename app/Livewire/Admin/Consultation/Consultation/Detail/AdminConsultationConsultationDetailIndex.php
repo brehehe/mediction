@@ -195,10 +195,12 @@ class AdminConsultationConsultationDetailIndex extends Component
         elseif (strpos($value, ',') !== false) {
             $value = str_replace(',', '.', $value);
         }
-        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
-        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
+        // Jika hanya ada titik → biarkan
 
-        return $isFloat ? floatval($value) : (int)ceil($value);
+        // ✅ pastikan konversi ke float dulu
+        $numericValue = floatval($value);
+
+        return $isFloat ? $numericValue : (int)ceil($numericValue);
     }
 
     /**
@@ -1693,10 +1695,10 @@ class AdminConsultationConsultationDetailIndex extends Component
         $query->with([
             'company:id,name',
             'productStock' => function ($q) use ($branchId) {
-                $q->select('id', 'product_id', 'quantity')->where('branch_id', $branchId);
+                $q->select('id', 'product_id', 'quantity');
             },
             'productPrice' => function ($q) use ($branchId) {
-                $q->select('id', 'product_id', 'price', 'recipe')->where('branch_id', $branchId);
+                $q->select('id', 'product_id', 'price', 'recipe');
             },
         ]);
 
