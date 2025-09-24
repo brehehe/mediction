@@ -67,7 +67,7 @@
                         <div class="patient-colon">:</div>
                         <div class="patient-value">
                             @php
-                                $birthDate = Carbon\Carbon::parse($transaction->patient->userDetail->birth_date);
+                                $birthDate = Carbon\Carbon::parse($transaction?->patient?->userDetail?->birth_date);
                                 $now = Carbon\Carbon::now();
 
                                 $years = $birthDate->diff($now)->y;

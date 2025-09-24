@@ -811,18 +811,17 @@
         <div class="px-6 py-4 text-gray-600" style="max-height: 70vh; overflow-y: auto;">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="mb-4">
-                    <label for="head_circumference" class="block text-sm font-medium text-gray-700">Lingkar
-                        Kepala</label>
+                    <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="head_circumference" wire:model.lazy="head_circumference"
-                            placeholder="Masukkan Lingkar Kepala" class="form-control rounded-r-none">
+                            id="weight" wire:model.lazy="weight" placeholder="Masukkan Berat Badan"
+                            class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
-                            cm
+                            kg
                         </span>
                     </div>
-                    @error('head_circumference')
+                    @error('weight')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -842,17 +841,18 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
+                    <label for="head_circumference" class="block text-sm font-medium text-gray-700">Lingkar
+                        Kepala</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="weight" wire:model.lazy="weight" placeholder="Masukkan Berat Badan"
-                            class="form-control rounded-r-none">
+                            id="head_circumference" wire:model.lazy="head_circumference"
+                            placeholder="Masukkan Lingkar Kepala" class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
-                            kg
+                            cm
                         </span>
                     </div>
-                    @error('weight')
+                    @error('head_circumference')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -863,7 +863,7 @@
                             id="body_temperature" wire:model.lazy="body_temperature"
                             placeholder="Masukkan Suhu Tubuh" class="form-control rounded-r-none">
                         <span
-                            class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                            class="inline-flex items-center rounded-r-md border bgiorder-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                             °C
                         </span>
                     </div>
