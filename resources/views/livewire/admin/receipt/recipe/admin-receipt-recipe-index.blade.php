@@ -98,7 +98,7 @@
                         <div class="patient-label">Diagnosis</div>
                         <div class="patient-colon">:</div>
                         <div class="patient-value">
-                            {{ $transaction?->transactionPrimary?->description_primary ?? ($transaction->diagnosis ?? '-') }}
+                            {{ $transactionDiagnosas?->assessment ?? ($transaction->diagnosis ?? '-') }}
                         </div>
                     </div>
                 </div>

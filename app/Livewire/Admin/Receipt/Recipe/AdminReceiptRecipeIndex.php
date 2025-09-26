@@ -3,17 +3,19 @@
 namespace App\Livewire\Admin\Receipt\Recipe;
 
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\User;
 use Livewire\Component;
 
 class AdminReceiptRecipeIndex extends Component
 {
-    public $transaction_id, $transaction;
+    public $transaction_id, $transaction, $transactionDiagnosas;
 
     public function mount($transaction_id)
     {
         $this->transaction_id = $transaction_id;
         $this->transaction = Transaction::find($transaction_id);
+        $this->transactionDiagnosas = TransactionDiagnosis::where('transaction_id', $transaction_id)->first();
 
         if (!$this->transaction) {
             abort(404, 'Transaction not found');
