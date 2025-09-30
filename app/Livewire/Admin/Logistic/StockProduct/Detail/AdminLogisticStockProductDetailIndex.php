@@ -341,6 +341,117 @@ class AdminLogisticStockProductDetailIndex extends Component
 
     public function save($data)
     {
+    foreach ($this->detailOpnames as $key => $value) {
+        $this->detailOpnames[$key]['quantity'] = intval(Str::replace('.', '', $value['quantity']));
+    }
+
+    $this->validate([
+        'code' => 'required',
+        'date' => 'required',
+        'description' => 'required',
+        // 'detailOpnames.*.quantity' => 'required|gt:0',
+    ], [
+        'detailOpnames.*.quantity.required' => 'Field Quantity harus diisi.',
+        // 'detailOpnames.*.quantity.gt' => 'Field Quantity harus lebih besar dari 0.',
+    ]);
+
+    $authUser = Auth::user();
+    $branch = Branch::where('company_id', $authUser->company_id)->first();
+    $branchId = $branch ? $branch->id : null;
+
+    if (!$branchId) {
+        throw new \Exception("Branch untuk company {$authUser->company_id} tidak ditemukan");
+    }
+
+    $totalLossValue = $this->stock_opname_id
+        ? StockOpnameItem::where('stock_opname_id', $this->stock_opname_id)->sum('loss_value')
+        : HistoryStockOpnameItem::whereNull('stock_opname_item_id')
+            ->where('company_id', $authUser->company_id)
+            ->where('branch_id', $branchId)
+            ->sum('loss_value');
+
+    $totalExcessValue = $this->stock_opname_id
+        ? StockOpnameItem::where('stock_opname_id', $this->stock_opname_id)->sum('excess_value')
+        : HistoryStockOpnameItem::whereNull('stock_opname_item_id')
+            ->where('company_id', $authUser->company_id)
+            ->where('branch_id', $branchId)
+            ->sum('excess_value');
+
+    $dataStock = [
+        'code' => $this->code,
+        'date' => $this->date,
+        'description' => $this->description,
+        'total_loss_value' => $totalLossValue,
+        'total_excess_value' => $totalExcessValue,
+        'user_id' => $authUser->id,
+        'status' => $data['type'],
+    ];
+
+    if ($this->stock_opname_id) {
+        \Log::info("🔍 Update Stock Opname ID: {$this->stock_opname_id}");
+
+        // Gunakan findOrFail agar error lebih jelas jika tidak ketemu
+        $stockOpname = StockOpname::findOrFail($this->stock_opname_id);
+        $stockOpname->update($dataStock);
+
+        foreach ($this->detailOpnames as $item) {
+            $productStock = ProductStock::where('product_id', $item['product_id'])
+                ->where('company_id', $authUser->company_id)
+                ->where('branch_id', $branchId)
+                ->first();
+
+            StockOpnameItem::where('id', $item['id'])->first()?->update([
+                'quantity' => intval(Str::replace('.', '', $item['quantity'])),
+                'quantity_system' => $productStock ? intval($productStock->quantity) : 0,
+                'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
+                'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
+                'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
+                'excess_value' => intval(Str::replace('.', '', $item['excess_value'])),
+                'description' => $item['description'],
+            ]);
+        }
+    } else {
+        $dataStock += [
+            'company_id' => $authUser->company_id,
+            'branch_id' => $branchId,
+        ];
+
+        $stockOpname = StockOpname::create($dataStock);
+
+        foreach ($this->detailOpnames as $item) {
+            $productStock = ProductStock::where('product_id', $item['product_id'])
+                ->where('company_id', $authUser->company_id)
+                ->where('branch_id', $branchId)
+                ->first();
+
+            $newItem = StockOpnameItem::create([
+                'stock_opname_id' => $stockOpname->id,
+                'product_id' => $item['product_id'],
+                'quantity' => intval(Str::replace('.', '', $item['quantity'])),
+                'quantity_system' => $productStock ? intval($productStock->quantity) : 0,
+                'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
+                'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
+                'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
+                'excess_value' => intval(Str::replace('.', '', $item['excess_value'])),
+                'description' => $item['description'],
+                'company_id' => $authUser->company_id,
+                'branch_id' => $branchId,
+            ]);
+
+            HistoryStockOpnameItem::where('id', $item['id'])->update([
+                'stock_opname_item_id' => $newItem->id,
+            ]);
+        }
+    }
+
+    session()->flash('saved', [
+        'title' => 'Stok Opname Berhasil!',
+        'text' => 'Anda berhasil menyimpan Stok Opname!',
+    ]);
+
+    return redirect()->route('user.logistic.stock-product');
+}
+);
         foreach ($this->detailOpnames as $key => $value) {
             $this->detailOpnames[$key]['quantity'] = intval(Str::replace('.', '', $value['quantity']));
         }
@@ -356,12 +467,7 @@ class AdminLogisticStockProductDetailIndex extends Component
         ]);
 
         $authUser = Auth::user();
-        $branch = Branch::where('company_id', $authUser->company_id)->first();
-        $branchId = $branch ? $branch->id : null;
-
-        if (!$branchId) {
-            throw new \Exception("Branch untuk company {$authUser->company_id} tidak ditemukan");
-        }
+        $branchId = Branch::where('company_id', $authUser->company_id)->first()->id;
 
         $totalLossValue = $this->stock_opname_id
             ? StockOpnameItem::where('stock_opname_id', $this->stock_opname_id)->sum('loss_value')
@@ -388,21 +494,18 @@ class AdminLogisticStockProductDetailIndex extends Component
         ];
 
         if ($this->stock_opname_id) {
-            \Log::info("🔍 Update Stock Opname ID: {$this->stock_opname_id}");
-
-            // Gunakan findOrFail agar error lebih jelas jika tidak ketemu
-            $stockOpname = StockOpname::findOrFail($this->stock_opname_id);
+            $stockOpname = StockOpname::find($this->stock_opname_id);
             $stockOpname->update($dataStock);
 
             foreach ($this->detailOpnames as $item) {
                 $productStock = ProductStock::where('product_id', $item['product_id'])
-                    ->where('company_id', $authUser->company_id)
-                    ->where('branch_id', $branchId)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
                     ->first();
 
                 StockOpnameItem::where('id', $item['id'])->update([
                     'quantity' => intval(Str::replace('.', '', $item['quantity'])),
-                    'quantity_system' => $productStock ? intval($productStock->quantity) : 0,
+                    'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
                     'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
                     'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
                     'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
@@ -420,15 +523,15 @@ class AdminLogisticStockProductDetailIndex extends Component
 
             foreach ($this->detailOpnames as $item) {
                 $productStock = ProductStock::where('product_id', $item['product_id'])
-                    ->where('company_id', $authUser->company_id)
-                    ->where('branch_id', $branchId)
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
                     ->first();
 
                 $newItem = StockOpnameItem::create([
                     'stock_opname_id' => $stockOpname->id,
                     'product_id' => $item['product_id'],
                     'quantity' => intval(Str::replace('.', '', $item['quantity'])),
-                    'quantity_system' => $productStock ? intval($productStock->quantity) : 0,
+                    'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
                     'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
                     'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
                     'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
@@ -444,11 +547,11 @@ class AdminLogisticStockProductDetailIndex extends Component
             }
         }
 
+
         session()->flash('saved', [
             'title' => 'Stok Opname Berhasil!',
             'text' => 'Anda berhasil menyimpan Stok Opname!',
         ]);
-
         return redirect()->route('user.logistic.stock-product');
     }
 
