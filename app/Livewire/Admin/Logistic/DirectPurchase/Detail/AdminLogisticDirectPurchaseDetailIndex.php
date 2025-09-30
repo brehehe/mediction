@@ -318,7 +318,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             if (!$productUnit) {
                 $productUnit = ProductUnit::create([
                     'product_id' => $detail['product_id'],
-                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where('company_id', Auth::user()->company_id)->first()?->id,
+                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where('name', 'Pcs')->first()?->id,
                     'quantity'   => 1,
                     'company_id' => Auth::user()->company_id,
                 ]);
