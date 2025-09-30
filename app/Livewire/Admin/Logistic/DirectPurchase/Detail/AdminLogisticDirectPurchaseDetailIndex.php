@@ -17,6 +17,7 @@ use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
 use App\Models\Supplier\Supplier;
 use App\Models\SystemSetting\SystemSetting;
+use App\Models\Unit\Unit;
 use App\Traits\Branch\BranchTrait;
 use App\Traits\Product\ProductTrait;
 use Livewire\Component;
@@ -317,7 +318,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             if (!$productUnit) {
                 $productUnit = ProductUnit::create([
                     'product_id' => $detail['product_id'],
-                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where,
+                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where('company_id', Auth::user()->company_id)->first()?->id,
                     'quantity'   => 1,
                     'company_id' => Auth::user()->company_id,
                 ]);
