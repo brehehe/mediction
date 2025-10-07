@@ -2,30 +2,30 @@
 
 namespace App\Livewire\Admin\Logistic\DirectPurchase\Detail;
 
+use Log;
+use Auth;
+use Exception;
+use Carbon\Carbon;
+use Livewire\Component;
+use App\Models\Unit\Unit;
+use Illuminate\Support\Str;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Product\Product;
-use App\Models\Product\ProductExpiredDate;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductPriceHistory;
-use App\Models\Product\ProductStock;
-use App\Models\Product\ProductStockHistory;
+use App\Models\Supplier\Supplier;
+use App\Traits\Branch\BranchTrait;
 use App\Models\Product\ProductUnit;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductStock;
+use App\Traits\Product\ProductTrait;
+use App\Models\Product\ProductExpiredDate;
+use App\Models\Product\ProductPriceHistory;
+use App\Models\Product\ProductStockHistory;
 use App\Models\PurchaseOrder\PurchaseOrder;
+use App\Models\SystemSetting\SystemSetting;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
-use App\Models\Supplier\Supplier;
-use App\Models\SystemSetting\SystemSetting;
-use App\Models\Unit\Unit;
-use App\Traits\Branch\BranchTrait;
-use App\Traits\Product\ProductTrait;
-use Livewire\Component;
-use Illuminate\Support\Str;
-use Auth;
-use Exception;
-use Log;
-use Carbon\Carbon;
 
 class AdminLogisticDirectPurchaseDetailIndex extends Component
 {
@@ -341,7 +341,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                     'sub_total'                  => $sub_total,
                     'discount'                   => $discount,
                     'discount_type'              => $discount_type,
-                    'discount_value'             => $discount_value,
+                    'discount_value'                 => $discount_value,
                     'total'                      => $total,
                     'company_id'                 => Auth::user()->company_id,
                 ]

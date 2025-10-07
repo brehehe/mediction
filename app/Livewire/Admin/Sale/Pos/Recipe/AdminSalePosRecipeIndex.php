@@ -284,24 +284,33 @@ class AdminSalePosRecipeIndex extends Component
         $branchId = Branch::where('company_id', $companyId)->value('id');
 
         // Find product with related data in one query
-        $product = Product::with(['productStock', 'productPrice'])
-            ->where('sku_number', $this->search_sku)
-            ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
-            ->first();
+        $getProduct = Product::with(['productStock', 'productPrice']);
+
+        if ($this->search_sku) {
+            $getProduct->where('sku_number', $this->search_sku);
+        }
+
+        if ($this->product_id) {
+            $getProduct->where('id', $this->product_id);
+        }
+
+        $product = $getProduct->first();
 
         if (!$product) {
             $this->reset('search_sku');
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
 
-        // Check stock
-        $productStock = $product->productStock()
-            ->where('company_id', $companyId)
-            ->where('branch_id', $branchId)
-            ->first();
+        if (!$product->is_non_stock) {
+            // Check stock
+            $productStock = $product->productStock()
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
 
-        if (!$productStock || $productStock->quantity <= 0) {
-            return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            if (!$productStock || $productStock->quantity <= 0) {
+                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            }
         }
 
         // Check price
@@ -350,7 +359,7 @@ class AdminSalePosRecipeIndex extends Component
         // Clean up and return success
         $this->details();
         $this->updateTotal();
-        $this->reset('search_sku');
+        $this->reset('search_sku', 'product_id');
         $this->closeModal();
 
         return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
@@ -819,27 +828,38 @@ class AdminSalePosRecipeIndex extends Component
                             ])->save();
                         } else {
                             $detail->quantity = ceil($detail->quantity_real) ?? 1;
+                            if (!$productRecipe->is_non_stock) {
+                                // Simplified stock check
+                                if ($detail->quantity > $productStockRecipe->quantity) {
+                                    $detail->quantity_real = $productStockRecipe->quantity;
+                                    $detail->quantity = $productStockRecipe->quantity;
+                                    AlertHelper::error(
+                                        'Gagal',
+                                        "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
+                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity}."
+                                    );
+                                }
 
-                            // Simplified stock check
-                            if ($detail->quantity > $productStockRecipe->quantity) {
-                                $detail->quantity_real = $productStockRecipe->quantity;
-                                $detail->quantity = $productStockRecipe->quantity;
-                                AlertHelper::error(
-                                    'Gagal',
-                                    "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
-                                        "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity}."
-                                );
+                                $detail->fill([
+                                    'type'           => $detail->type ?? 'single',
+                                    'dosage_doctor'  => 0,
+                                    'dosage_drug'    => 0,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => $detail->quantity,
+                                    'price'          => $priceRecipe,
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
+                                ])->save();
+                            } else {
+                                $detail->fill([
+                                    'type'           => $detail->type ?? 'single',
+                                    'dosage_doctor'  => 0,
+                                    'dosage_drug'    => 0,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => $detail->quantity,
+                                    'price'          => $priceRecipe,
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
+                                ])->save();
                             }
-
-                            $detail->fill([
-                                'type'           => $detail->type ?? 'single',
-                                'dosage_doctor'  => 0,
-                                'dosage_drug'    => 0,
-                                'quantity_real'  => $detail->quantity_real,
-                                'quantity'       => $detail->quantity,
-                                'price'          => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $detail->quantity,
-                            ])->save();
                         }
                     }
                 }
@@ -1550,6 +1570,7 @@ class AdminSalePosRecipeIndex extends Component
     public function getProduct($product_id)
     {
         $product = Product::find($product_id);
+        $this->product_id = $product->id;
         $this->search_sku = $product->sku_number;
         $this->barcode = true;
         $this->choiceProductChange();
@@ -1689,9 +1710,9 @@ class AdminSalePosRecipeIndex extends Component
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->whereHas('productType', function ($query) {
-                $query->where('name', 'Obat'); // atau 'Supporting Product' sesuai isi database
-            })
+            // ->whereHas('productType', function ($query) {
+            //     $query->where('name', 'Obat'); // atau 'Supporting Product' sesuai isi database
+            // })
             ->with('company:id,name', 'productStock:id,product_id,quantity,quantity_lock', 'productPrice:id,product_id,price,recipe', 'productType:id,name')
             ->where('company_id', Auth::user()->company_id);
         $paymentMethod = PaymentMethod::where('company_id', Auth::user()->company_id);
