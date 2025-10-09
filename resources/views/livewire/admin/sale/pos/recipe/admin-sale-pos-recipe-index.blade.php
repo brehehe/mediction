@@ -9,7 +9,7 @@
                 <h2 class="font-semibold text-lg">
                     <i class="fas fa-shopping-cart mr-2"></i>Keranjang
                 </h2>
-                @if (in_array($transaction->status, ['draft']))
+                @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                     <div class="text-sm text-gray-500 flex flex-col items-end">
                         <div class="flex gap-2 w-full">
                             <div class="relative flex-1 md:w-94">
@@ -40,7 +40,7 @@
                             <th class="py-2 text-left">Quantity Request</th>
                             <th class="py-2 text-center">Quantity</th>
                             <th class="py-2 text-right">Subtotal</th>
-                            @if (in_array($transaction->status, ['draft']))
+                            @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                 <th class="py-2 w-8"></th>
                             @endif
                         </tr>
@@ -65,8 +65,9 @@
                                 <td colspan="3" class="py-3 px-2">
                                     <div class="flex items-center gap-2">
                                         <span class="font-medium text-blue-600">/R-{{ $key + 1 }}</span>
-                                        <select {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
-                                            class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                        <select
+                                            {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
+                                            class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                             wire:model.lazy='transaction_details.{{ $key }}.medicine_type_id'>
                                             <option value="">Jenis Resep</option>
                                             @foreach ($medicine_types as $medicine_type)
@@ -83,13 +84,14 @@
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
                                         <input type="text"
-                                            {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
+                                            {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                             wire:model.lazy='transaction_details.{{ $key }}.numero_recipe'
                                             placeholder="Numero Resep"
-                                            class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-30">
+                                            class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-30">
                                         @if (!$transaction_detail['is_single'])
-                                            <select {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
-                                                class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
+                                            <select
+                                                {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
+                                                class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                                 wire:model.lazy='transaction_details.{{ $key }}.product_id'>
                                                 <option value="">Jenis Produk Pendukung</option>
                                                 @foreach ($supporting_products as $supporting_product)
@@ -109,14 +111,14 @@
                                                     placeholder="Jasa 1"
                                                     class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                             </div>
-                                            @if (in_array($transaction->status, ['draft']))
+                                            @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                                 <button class="text-blue-500 hover:text-blue-700"
                                                     wire:click="addDetail('{{ $transaction_detail['id'] }}')">
                                                     <i class="fas fa-plus"></i>
                                                 </button>
                                             @endif
                                         @endif
-                                        @if (in_array($transaction->status, ['draft']))
+                                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDeleteTransactionRecipe('{{ $transaction_detail['id'] }}')"
                                                 title="Hapus">
@@ -126,17 +128,17 @@
                                     </div>
                                     <div class="mt-2 text-sm text-gray-600">
                                         <input type="text"
-                                            {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
+                                            {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                             wire:model.lazy='transaction_details.{{ $key }}.description'
                                             placeholder="Aturan Pakai"
-                                            class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                            class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
                                     <div class="mt-2 text-sm text-gray-600">
                                         <input type="text"
-                                            {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
+                                            {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                             wire:model.lazy='transaction_details.{{ $key }}.notes'
                                             placeholder="Catatan Resep"
-                                            class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                            class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                     </div>
                                 </td>
                             </tr>
@@ -153,8 +155,8 @@
                                                 <input
                                                     wire:model.lazy="transaction_details.{{ $key }}.details.{{ $index }}.quantity_real"
                                                     type="text" placeholder="Quantity Permintaan"
-                                                    {{ in_array($transaction->status, ['draft']) ? null : 'disabled' }}
-                                                    class="{{ in_array($transaction->status, ['draft']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-48">
+                                                    {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
+                                                    class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-48">
                                             </td>
                                             </td>
                                         @endif
@@ -163,7 +165,7 @@
                                         </td>
                                         <td class="py-2 text-right">
                                             Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
-                                        @if (in_array($transaction->status, ['draft']))
+                                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                             <td class="py-2 text-center">
                                                 <button
                                                     wire:click="confirmDeleteTransactionDetail('{{ $item['id'] }}')"
@@ -340,7 +342,7 @@
                         </div>
                     </div>
                     <!-- Promotion Selection -->
-                    @if (in_array($transaction->status, ['draft', 'process']))
+                    @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                         <div>
                             <label class="block text-sm font-medium mb-1">
                                 Promosi Diskon
@@ -432,7 +434,7 @@
                         </div>
                     @endif
                     <div>
-                        @if (in_array($transaction->status, ['draft', 'process']))
+                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                             <label class="block text-sm font-medium mb-1">
                                 Diskon
                                 @if ($has_deposit)
@@ -482,7 +484,7 @@
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
                         <label class="block text-sm font-medium">Metode Pembayaran</label>
-                        @if (in_array($transaction->status, ['draft', 'process']))
+                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                             @if ((float) $transaction->remaining_bill > 0)
                                 <button class="text-sm text-blue-600 hover:text-blue-800"
                                     wire:click="openModalPayment()">
@@ -557,7 +559,7 @@
                             <span class="text-sm text-gray-600">{{ $transactionPayment->paymentMethod->name }}</span>
                             <span class="text-sm font-semibold text-[#1E3A8A]">Rp
                                 {{ number_format($transactionPayment->payment_amount, 0, ',', '.') }}
-                                @if (in_array($transaction->status, ['draft', 'process']))
+                                @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                     <button
                                         wire:click="confirmDeleteTransactionPayment('{{ $transactionPayment->id }}')"
                                         class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
@@ -615,7 +617,7 @@
                         <span>Proses</span>
                     </button>
                 </div>
-            @elseif ($transaction->status == 'process')
+            @elseif (in_array($transaction->status, ['process', 'take_medicine', 'completed']))
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     <button wire:click="confirmDeleteTransaction()" type="button"
                         class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center justify-center gap-2">
@@ -628,7 +630,7 @@
                         <span>Selesai</span>
                     </button>
                 </div>
-            @elseif ($transaction->status == 'completed')
+                {{-- @elseif ($transaction->status == 'completed')
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     <button wire:click="printInvoice()" type="button"
                         class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center justify-center gap-2">
@@ -640,7 +642,7 @@
                         <i class="fas fa-file-lines"></i>
                         <span>Struk</span>
                     </button>
-                </div>
+                </div> --}}
             @endif
         </div>
     </main>

@@ -1165,10 +1165,12 @@ class AdminSalePosRecipeIndex extends Component
                         app(apiservice::class)->createTransaction($data);
                     }
 
-                    $transaction->update(array_merge(['status' => 'completed'], $statusData));
+                $transaction->update(array_merge(['status' => 'completed'], $statusData));
                 } else {
+                    $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
+
                     $transaction->update(array_merge([
-                        'status' => 'take_medicine',
+                        'status' => $status,
                         'is_take_medicine' => true,
                         'date_prepare' => now()->format('Y-m-d')
                     ], $statusData));
