@@ -793,7 +793,6 @@ class AdminSalePosRecipeIndex extends Component
                         ])->first();
 
                         $priceRecipe = $productPriceRecipe?->price ?? 0;
-
                         if ($medicineType->is_single) {
                             // === SINGLE ===
                             if ($productRecipe->is_non_stock) {
@@ -803,18 +802,7 @@ class AdminSalePosRecipeIndex extends Component
                                 AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
                             } else {
                                 // Simplified stock check
-                                if ($numeroRecipe > $productStockRecipe->quantity) {
-                                    $quantityRecipe = max(1, $productStockRecipe->quantity);
-                                    // AlertHelper::error(
-                                    //     'Gagal',
-                                    //     "Stok produk '{$productRecipe->name}' tidak mencukupi. " .
-                                    //         "Tersedia: {$productStockRecipe->quantity}, Diminta: {$numeroRecipe}."
-                                    // );
-
-                                    // return true;
-                                } else {
-                                    $quantityRecipe = $numeroRecipe;
-                                }
+                                $quantityRecipe = $numeroRecipe;
                             }
 
                             $detail->fill([
@@ -1165,7 +1153,7 @@ class AdminSalePosRecipeIndex extends Component
                         app(apiservice::class)->createTransaction($data);
                     }
 
-                $transaction->update(array_merge(['status' => 'completed'], $statusData));
+                    $transaction->update(array_merge(['status' => 'completed'], $statusData));
                 } else {
                     $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
 

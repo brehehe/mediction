@@ -145,7 +145,7 @@
                             @if (!empty($transaction_detail['details']))
                                 @foreach ($transaction_detail['details'] as $index => $item)
                                     <tr class="border-b">
-                                        <td class="py-2" colspan="{{ !$transaction_detail['is_single'] ? 1 : 5 }}">
+                                        <td class="py-2" colspan="{{ !$transaction_detail['is_single'] ? 1 : 2 }}">
                                             <p class="font-medium">{{ $item['product_name'] }}</p>
                                             <p class="text-xs text-gray-500">
                                                 @Rp{{ number_format($item['price'], 0, ',', '.') }}</p>
