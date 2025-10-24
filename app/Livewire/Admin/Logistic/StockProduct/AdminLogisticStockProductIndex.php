@@ -19,7 +19,8 @@ class AdminLogisticStockProductIndex extends Component
     public $search = '';
     public $perPage = 5;
 
-    public function mount() {
+    public function mount()
+    {
         Session::put('stock_opname_id', null);
 
         if (session()->has('saved')) {
@@ -43,15 +44,33 @@ class AdminLogisticStockProductIndex extends Component
 
         return redirect()->route('user.logistic.stock-product.detail');
     }
+
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin Menghapus Data?', $id);
+    }
+
+    public function delete($id)
+    {
+        $stockOpname = StockOpname::find($id[0]);
+        if ($stockOpname) {
+            $stockOpname->stockOpnameItems()->delete();
+
+            $stockOpname->delete();
+        }
+
+        return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
+    }
+
     public function render()
     {
-        return view('livewire.admin.logistic.stock-product.admin-logistic-stock-product-index',[
-            'stockOpnames'=> StockOpname::with(['user', 'branch', 'approvedBy', 'company'])
+        return view('livewire.admin.logistic.stock-product.admin-logistic-stock-product-index', [
+            'stockOpnames' => StockOpname::with(['user', 'branch', 'approvedBy', 'company'])
                 ->search($this->search)
                 ->latest()
                 ->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

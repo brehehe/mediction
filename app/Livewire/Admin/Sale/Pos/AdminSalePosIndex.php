@@ -12,6 +12,7 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Patient\Patient;
 use App\Models\Patient\PatientCompany;
 use App\Models\Poly\Poly;
+use App\Models\Printer\Printer;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
@@ -58,7 +59,10 @@ class AdminSalePosIndex extends Component
         $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
             ->get();
 
-        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
         $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id', 'name', 'type', 'specialization')->get()->toArray();
         Session::forget('transaction_id');
         // $this->date = Carbon::now()->format('Y-m-d'); // Comment out default date filter
@@ -446,6 +450,7 @@ class AdminSalePosIndex extends Component
 
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
             'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
+            'printers' => Printer::select('device_id', 'device_name')->get()->toArray(),
         ])
             ->extends('layout.pos.app')
             ->section('content');

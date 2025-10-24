@@ -6,7 +6,7 @@
     <!-- Logo Section -->
     <div class="flex-shrink-0 h-16 flex items-center gap-3 px-6 border-b border-gray-100">
         <div>
-            <h2 class="text-lg font-bold text-[#1E3A8A]">Mediction</h2>
+            <h2 class="text-lg font-bold text-[#1E3A8A]">Starkids Medical Center</h2>
             <p class="text-xs text-gray-500">Healthcare System</p>
         </div>
     </div>
@@ -216,7 +216,7 @@
                         </a>
                     </div>
 
-                    <div>
+                    {{-- <div>
                         <a href="/user/logistic/stock-mutation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-mutation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -225,7 +225,7 @@
                                 <span class="sidebar-text">Mutasi Stok</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -561,6 +561,17 @@
                     </div>
 
                     <div>
+                        <a href="/user/report/type-recipe"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/type-recipe') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-tablets mr-2 text-lg {{ Request::is('user/report/type-recipe') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Jenis Resep</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
                         <a href="/user/report/product-sale"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -627,7 +638,6 @@
                     </div>
                 @endif
                 @if (auth()->user()->hasRole(['Super Admin']))
-
                     <!-- Divider: Master -->
                     <div>
                         <div
@@ -696,7 +706,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    {{-- <div>
                         <a href="/user/master/deposit"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/deposit*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -705,9 +715,9 @@
                                 <span class="sidebar-text">Deposit</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
 
-                     <div>
+                    <div>
                         <a href="/user/master/action"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -789,7 +799,7 @@
                             </div>
                         </a>
                     </div>
-                    <div>
+                    {{-- <div>
                         <a href="/user/master/how-to-use"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/how-to-use') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -798,7 +808,7 @@
                                 <span class="sidebar-text">Aturan Pakai</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
                         <a href="/user/master/supplier"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/supplier') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -853,7 +863,7 @@
                             </div>
                         </a>
                     </div>
-                    @if (Auth::user()->company->is_main)
+                    {{-- @if (Auth::user()->company->is_main)
                         <div>
                             <a href="/user/master/service-month"
                                 class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service-month') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -864,7 +874,7 @@
                                 </div>
                             </a>
                         </div>
-                    @endif
+                    @endif --}}
                     <div>
                         <a href="/user/master/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/patient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
@@ -899,12 +909,12 @@
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/user-type') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Tipe Pasien
                             </a>
-                            <a href="/user/master/user-type/incentive"
+                            {{-- <a href="/user/master/user-type/incentive"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/incentive') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/incentive') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Insentif
-                            </a>
+                            </a> --}}
                         </div>
                     </div>
 
@@ -928,7 +938,7 @@
                             </div>
                         </a>
                     </div>
-                    <div>
+                    {{-- <div>
                         <a href="/user/master/role"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/role') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -937,8 +947,18 @@
                                 <span class="sidebar-text">Role</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
+                        <a href="/user/master/print"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/print*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-print mr-2 text-lg {{ Request::is('user/master/print*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Print</span>
+                            </div>
+                        </a>
+                    </div>
+                    {{-- <div>
                         <a href="/user/master/company"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/company*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -947,7 +967,7 @@
                                 <span class="sidebar-text">Cabang</span>
                             </div>
                         </a>
-                    </div>
+                    </div> --}}
                     <div>
                         <a href="/user/master/setting"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/setting') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">

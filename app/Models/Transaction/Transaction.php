@@ -107,13 +107,7 @@ class Transaction extends Model
                     ->orWhere('code_consultation', 'ilike', "%{$search}%")
                     ->orWhereHas('patient', function ($query) use ($search) {
                         $query->where('name', 'ilike', "%{$search}%");
-                    })
-                    ->orWhereHas('patientCompanyRole', function ($query) use ($search) {
-                        $query->where('name', 'ilike', "%{$search}%");
                     })->orWhereHas('doctor', function ($query) use ($search) {
-                        $query->where('name', 'ilike', "%{$search}%");
-                    })
-                    ->orWhereHas('poly', function ($query) use ($search) {
                         $query->where('name', 'ilike', "%{$search}%");
                     });
             });

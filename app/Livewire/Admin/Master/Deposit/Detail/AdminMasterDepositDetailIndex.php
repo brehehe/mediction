@@ -495,10 +495,10 @@ class AdminMasterDepositDetailIndex extends Component
 
         // Check if deposit is editable (allow payment even for completed deposits to record overpayments or corrections)
         // But only allow editing existing payments if deposit is still editable
-        if ($this->isEditPayment && !$this->isDepositEditable) {
-            AlertHelper::error('error', 'Pembayaran pada deposit yang sudah lunas tidak dapat diubah');
-            return;
-        }
+        // if ($this->isEditPayment && !$this->isDepositEditable) {
+        //     AlertHelper::error('error', 'Pembayaran pada deposit yang sudah lunas tidak dapat diubah');
+        //     return;
+        // }
 
         $this->validate([
             'payment_method_id' => 'required|exists:payment_methods,id',
@@ -516,7 +516,7 @@ class AdminMasterDepositDetailIndex extends Component
                 'payment_real' => $this->payment_real,
                 'admin_fee' => $this->admin_fee ?? 0,
                 'description' => $this->payment_description,
-                'is_single' => $this->is_single_payment,
+                'is_single_payment' => $this->is_single_payment ?? false,
                 'company_id' => Auth::user()->company_id,
             ];
 
@@ -544,10 +544,10 @@ class AdminMasterDepositDetailIndex extends Component
     public function deletePayment($paymentId)
     {
         // Check if deposit is editable
-        if (!$this->isDepositEditable) {
-            AlertHelper::error('error', 'Pembayaran pada deposit yang sudah lunas tidak dapat dihapus');
-            return;
-        }
+        // if (!$this->isDepositEditable) {
+        //     AlertHelper::error('error', 'Pembayaran pada deposit yang sudah lunas tidak dapat dihapus');
+        //     return;
+        // }
 
         try {
             DepositPayment::where('id', $paymentId)->delete();
@@ -785,6 +785,10 @@ class AdminMasterDepositDetailIndex extends Component
             DB::commit();
             AlertHelper::success('success', 'Deposit berhasil dibuat');
 
+            sleep(2);
+
+            return redirect()->route('user.master.deposit.detail', ['id' => $this->deposit_id]);
+
             // Dispatch event to show success and allow navigation choices
             $this->dispatch('deposit-created-success', depositId: $this->deposit_id);
         } catch (\Exception $e) {
@@ -918,8 +922,15 @@ class AdminMasterDepositDetailIndex extends Component
         }
     }
 
+    public function confirmremoveTempItem($index)
+    {
+        return AlertHelper::confirmDelete('removeTempItem', 'Apakah Anda yakin ingin menghapus item ini?', $index);
+    }
+
     public function removeTempItem($index)
     {
+        $index = $index[0];
+
         if (isset($this->tempItems[$index])) {
             unset($this->tempItems[$index]);
             $this->tempItems = array_values($this->tempItems); // Re-index array

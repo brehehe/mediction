@@ -27,7 +27,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nama Dokter</label>
                 <p class="mt-1 text-gray-900 font-semibold">
-                    {{ $transaction->doctor->name ?? $transaction->doctor_name }}
+                    {{ $transaction?->doctor?->name ?? $transaction->doctor_name }}
                 </p>
             </div>
             <div>
@@ -37,7 +37,8 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ $transaction->controlDoctor->start_time_get }} - {{ $transaction->controlDoctor->end_time_get }}
+                    {{ $transaction?->controlDoctor?->start_time_get }} -
+                    {{ $transaction?->controlDoctor?->end_time_get }}
                     WIB
                 </p>
             </div>
@@ -222,7 +223,7 @@
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
                         <div wire:key="snomed-{{ rand() }}">
-                            <select {{ $transaction->status == 'consultation' ? null : 'disabled' }}
+                            <select multiple {{ $transaction->status == 'consultation' ? null : 'disabled' }}
                                 class="{{ $transaction->status == 'consultation' ? null : 'bg-gray-100 cursor-not-allowed' }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -573,7 +574,7 @@
                     <tbody>
                         @forelse ($recipes as $key_recipe => $recipe)
                             <tr class="border-t-4">
-                                <td colspan="8" class="py-3 px-2">
+                                <td colspan="4" class="py-3 px-2">
                                     <div class="flex items-center gap-2">
                                         <span class="font-medium text-blue-600"
                                             style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
@@ -632,7 +633,7 @@
                             @if (!empty($recipe['details']))
                                 @forelse ($recipe['details'] as $index_detail => $item)
                                     <tr class="border-b">
-                                        <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 5 }}">
+                                        <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 2 }}">
                                             <p class="font-medium">{{ $item['product_name'] }}</p>
                                             <p class="text-xs text-gray-500">
                                                 @Rp{{ number_format($item['price'], 0, ',', '.') }}</p>

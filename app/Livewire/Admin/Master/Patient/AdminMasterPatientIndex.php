@@ -32,6 +32,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Carbon\Carbon;
 
 class AdminMasterPatientIndex extends Component
 {
@@ -98,7 +99,10 @@ class AdminMasterPatientIndex extends Component
             ];
         });
 
-        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')->get()->toArray();
+        $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
 
         $this->user_types = UserType::select('id', 'name')->get()->pluck('name', 'id')->toArray();
 
@@ -332,6 +336,24 @@ class AdminMasterPatientIndex extends Component
             $this->validate();
             \Log::info('Validation passed successfully');
 
+            if (strlen($this->phone) > 15) {
+                return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+            }
+
+            if ($this->identity_card_mother && $this->birth_date) {
+                $birthDate = Carbon::parse($this->birth_date);
+
+                // hitung selisih hari dari sekarang
+                $diffInDays = $birthDate->diffInDays(now());
+
+                if ($diffInDays > 60) {
+                    return AlertHelper::error(
+                        'Gagal',
+                        'Tidak bisa menambahkan dengan NIK ibu karena tanggal lahir lebih dari 60 hari.'
+                    );
+                }
+            }
+
             // Handle user creation/update
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
@@ -529,11 +551,12 @@ class AdminMasterPatientIndex extends Component
         ]);
 
         // Cari semua user dengan NIK yang sama dalam company
+        // ❌ Hapus ->withTrashed(), hanya validasi ke user aktif
         $query = User::whereHas('userDetail', function ($q) {
-            // Filter akan dilakukan di loop karena perlu decrypt
-        })->where('company_id', $companyId)
-            ->where('type_user', 'patient')
-            ->withTrashed();
+            // Filter dilakukan di loop karena perlu decrypt
+        })
+            ->where('company_id', $companyId)
+            ->where('type_user', 'patient');
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -561,10 +584,6 @@ class AdminMasterPatientIndex extends Component
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
 
-                        if ($user->deleted_at) {
-                            $errorMessage .= " (pasien tersebut sudah dihapus). Silakan gunakan kombinasi yang berbeda.";
-                        }
-
                         Log::warning("Identity card validation failed", [
                             'identity_card' => $identityCard,
                             'name' => $this->name,
@@ -572,7 +591,6 @@ class AdminMasterPatientIndex extends Component
                             'existing_user_id' => $user->id,
                             'existing_user_name' => $user->name,
                             'existing_identity_card_mother' => $existingIdentityCardMother,
-                            'is_soft_deleted' => !is_null($user->deleted_at),
                             'conflict_type' => 'exact_duplicate'
                         ]);
 
@@ -918,11 +936,10 @@ class AdminMasterPatientIndex extends Component
         ]);
 
         // Cek duplikasi untuk patient dalam company yang sama
-        // Termasuk yang soft deleted untuk menghindari konflik
+        // Hanya cari yang masih aktif (tidak termasuk soft deleted)
         $query = User::where($field, $value)
             ->where('type_user', 'patient')
-            ->where('company_id', $companyId)
-            ->withTrashed(); // Include soft deleted records
+            ->where('company_id', $companyId);
 
         // Exclude current user jika sedang update
         if ($this->data_id) {
@@ -934,12 +951,8 @@ class AdminMasterPatientIndex extends Component
         if ($existingPatient) {
             $fieldName = $this->getFieldDisplayName($field);
 
-            // Jika user yang ditemukan sudah di-soft delete, beri opsi restore
-            if ($existingPatient->deleted_at) {
-                $errorMessage = "{$fieldName} '{$value}' sudah pernah digunakan oleh pasien yang dihapus: {$existingPatient->name}. Silakan gunakan {$fieldName} yang berbeda.";
-            } else {
-                $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
-            }
+            // Langsung gagal, karena existing aktif
+            $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain: {$existingPatient->name}";
 
             Log::warning("Patient validation failed", [
                 'field' => $field,

@@ -13,8 +13,6 @@
 
 namespace App\Models\Account{
 /**
- * 
- *
  * @property string $id
  * @property string $category_account_id
  * @property string $name
@@ -42,7 +40,7 @@ namespace App\Models\Account{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Account whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Account withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Account withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Account withoutTrashed()
  */
 	class Account extends \Eloquent {}
@@ -50,8 +48,6 @@ namespace App\Models\Account{
 
 namespace App\Models\Account{
 /**
- * 
- *
  * @property string $id
  * @property string $finance_id
  * @property string|null $finance_item_id
@@ -99,7 +95,7 @@ namespace App\Models\Account{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AccountTransaction withoutTrashed()
  */
 	class AccountTransaction extends \Eloquent {}
@@ -107,8 +103,6 @@ namespace App\Models\Account{
 
 namespace App\Models\Account{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $detail_category_account_id
@@ -136,7 +130,7 @@ namespace App\Models\Account{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CategoryAccount withoutTrashed()
  */
 	class CategoryAccount extends \Eloquent {}
@@ -144,8 +138,6 @@ namespace App\Models\Account{
 
 namespace App\Models\Account{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $type
@@ -169,7 +161,7 @@ namespace App\Models\Account{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DetailCategoryAccount withoutTrashed()
  */
 	class DetailCategoryAccount extends \Eloquent {}
@@ -177,8 +169,6 @@ namespace App\Models\Account{
 
 namespace App\Models\Api{
 /**
- * 
- *
  * @property string $id
  * @property string $model_class Untuk menyimpan class model
  * @property string $model_id Untuk menyimpan id model
@@ -209,7 +199,7 @@ namespace App\Models\Api{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereServiceMethod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ApiOutboxTask withoutTrashed()
  */
 	class ApiOutboxTask extends \Eloquent {}
@@ -217,8 +207,6 @@ namespace App\Models\Api{
 
 namespace App\Models\Branch{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -239,7 +227,7 @@ namespace App\Models\Branch{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Branch withoutTrashed()
  */
 	class Branch extends \Eloquent {}
@@ -247,8 +235,6 @@ namespace App\Models\Branch{
 
 namespace App\Models\Cash{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $description
@@ -282,7 +268,7 @@ namespace App\Models\Cash{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash whereStartDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cash withoutTrashed()
  */
 	class Cash extends \Eloquent {}
@@ -290,8 +276,6 @@ namespace App\Models\Cash{
 
 namespace App\Models\Company{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string|null $service_id
@@ -343,6 +327,8 @@ namespace App\Models\Company{
  * @property-read int|null $performer_medication_dispenses_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationRequest\MedicationRequest> $requestMedicationReqs
  * @property-read int|null $request_medication_reqs_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\Transaction> $transactions
+ * @property-read int|null $transactions_count
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company newQuery()
@@ -377,7 +363,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereTaxId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWebsite($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withoutTrashed()
  */
 	class Company extends \Eloquent {}
@@ -385,8 +371,6 @@ namespace App\Models\Company{
 
 namespace App\Models\Company{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string|null $one_health_code Kode satusehat
@@ -442,7 +426,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail whereSubDistrict($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail whereSubDistrictCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyDetail withoutTrashed()
  */
 	class CompanyDetail extends \Eloquent {}
@@ -450,8 +434,6 @@ namespace App\Models\Company{
 
 namespace App\Models\Company{
 /**
- * 
- *
  * @property string $id
  * @property string $company_id
  * @property string $service_month_id
@@ -485,7 +467,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService whereServiceMonthId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService whereStartDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyService withoutTrashed()
  */
 	class CompanyService extends \Eloquent {}
@@ -493,8 +475,6 @@ namespace App\Models\Company{
 
 namespace App\Models\Company{
 /**
- * 
- *
  * @property string $id
  * @property string $company_service_id
  * @property string $service_month_id
@@ -524,7 +504,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth whereServiceMonthId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth whereStartDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompanyServiceMonth withoutTrashed()
  */
 	class CompanyServiceMonth extends \Eloquent {}
@@ -532,8 +512,6 @@ namespace App\Models\Company{
 
 namespace App\Models\Company\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string|null $id_organization ID organisasi dari satu sehat
@@ -590,7 +568,7 @@ namespace App\Models\Company\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization whereTypeCodingDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization whereTypeCodingSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganization withoutTrashed()
  */
 	class OneHealthOrganization extends \Eloquent {}
@@ -598,8 +576,6 @@ namespace App\Models\Company\OneHealth{
 
 namespace App\Models\Company\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_organization_id
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
@@ -633,7 +609,7 @@ namespace App\Models\Company\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress whereUse($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddress withoutTrashed()
  */
 	class OneHealthOrganizationAddress extends \Eloquent {}
@@ -641,8 +617,6 @@ namespace App\Models\Company\OneHealth{
 
 namespace App\Models\Company\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_organization_address_id
  * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
@@ -664,7 +638,7 @@ namespace App\Models\Company\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention whereValueCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationAddressExtention withoutTrashed()
  */
 	class OneHealthOrganizationAddressExtention extends \Eloquent {}
@@ -672,8 +646,6 @@ namespace App\Models\Company\OneHealth{
 
 namespace App\Models\Company\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_organization_id
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationIndentifierUse|null $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse
@@ -697,7 +669,7 @@ namespace App\Models\Company\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationIdentifier withoutTrashed()
  */
 	class OneHealthOrganizationIdentifier extends \Eloquent {}
@@ -705,8 +677,6 @@ namespace App\Models\Company\OneHealth{
 
 namespace App\Models\Company\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_organization_id
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationContactPointSystem|null $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
@@ -730,7 +700,7 @@ namespace App\Models\Company\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthOrganizationTelecom withoutTrashed()
  */
 	class OneHealthOrganizationTelecom extends \Eloquent {}
@@ -738,13 +708,11 @@ namespace App\Models\Company\OneHealth{
 
 namespace App\Models\Company{
 /**
- * 
- *
  * @property string $id
  * @property string $company_id
- * @property mixed|null $organization_id
- * @property mixed|null $client_id
- * @property mixed|null $client_secret
+ * @property string|null $organization_id
+ * @property string|null $client_id
+ * @property string|null $client_secret
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -763,7 +731,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy whereOrganizationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthy withoutTrashed()
  */
 	class OneHealthy extends \Eloquent {}
@@ -771,8 +739,6 @@ namespace App\Models\Company{
 
 namespace App\Models\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_condition_id
  * @property string|null $company_id
@@ -813,7 +779,7 @@ namespace App\Models\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereRecordedDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereTransactionConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition withoutTrashed()
  */
 	class Condition extends \Eloquent {}
@@ -821,8 +787,6 @@ namespace App\Models\Condition{
 
 namespace App\Models\Condition\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $condition_id
  * @property string|null $id_condition
@@ -868,7 +832,7 @@ namespace App\Models\Condition\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition whereSubjectDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition whereSubjectReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthCondition withoutTrashed()
  */
 	class OneHealthCondition extends \Eloquent {}
@@ -876,8 +840,6 @@ namespace App\Models\Condition\OneHealth{
 
 namespace App\Models\Condition\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_condition_id
  * @property string $coding_system Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
@@ -902,7 +864,7 @@ namespace App\Models\Condition\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory whereOneHealthConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCategory withoutTrashed()
  */
 	class OneHealthConditionCategory extends \Eloquent {}
@@ -910,8 +872,6 @@ namespace App\Models\Condition\OneHealth{
 
 namespace App\Models\Condition\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_condition_id
  * @property string $coding_system Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
@@ -936,7 +896,7 @@ namespace App\Models\Condition\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus whereOneHealthConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionClinicalStatus withoutTrashed()
  */
 	class OneHealthConditionClinicalStatus extends \Eloquent {}
@@ -944,8 +904,6 @@ namespace App\Models\Condition\OneHealth{
 
 namespace App\Models\Condition\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_condition_id
  * @property string $coding_system Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
@@ -972,7 +930,7 @@ namespace App\Models\Condition\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode whereOneHealthConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionCode withoutTrashed()
  */
 	class OneHealthConditionCode extends \Eloquent {}
@@ -980,8 +938,6 @@ namespace App\Models\Condition\OneHealth{
 
 namespace App\Models\Condition\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_condition_id
  * @property string $text Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit
@@ -1001,7 +957,7 @@ namespace App\Models\Condition\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote whereText($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthConditionNote withoutTrashed()
  */
 	class OneHealthConditionNote extends \Eloquent {}
@@ -1009,8 +965,6 @@ namespace App\Models\Condition\OneHealth{
 
 namespace App\Models\Country{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $code
@@ -1029,7 +983,7 @@ namespace App\Models\Country{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Country whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Country whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Country whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Country withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Country withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Country withoutTrashed()
  */
 	class Country extends \Eloquent {}
@@ -1037,8 +991,6 @@ namespace App\Models\Country{
 
 namespace App\Models\DeadStock{
 /**
- * 
- *
  * @property string $id
  * @property string|null $branch_id
  * @property string $product_id
@@ -1076,7 +1028,7 @@ namespace App\Models\DeadStock{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DeadStock withoutTrashed()
  */
 	class DeadStock extends \Eloquent {}
@@ -1084,8 +1036,6 @@ namespace App\Models\DeadStock{
 
 namespace App\Models\Defecta{
 /**
- * 
- *
  * @property string $id
  * @property string $product_stock_id
  * @property string $product_id
@@ -1119,16 +1069,282 @@ namespace App\Models\Defecta{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta whereProductStockId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Defecta withoutTrashed()
  */
 	class Defecta extends \Eloquent {}
 }
 
+namespace App\Models\Deposit{
+/**
+ * @property string $id
+ * @property string $code
+ * @property string|null $patient_id
+ * @property string|null $user_type_id
+ * @property string|null $patient_company_role_id
+ * @property string|null $text
+ * @property string|null $description
+ * @property numeric $quantity_request
+ * @property numeric $quantity_free
+ * @property numeric $quantity
+ * @property numeric $remaining_quantity
+ * @property numeric $sub_total_price
+ * @property string|null $rounding
+ * @property numeric $grand_total_price
+ * @property numeric $remaining_bill
+ * @property numeric $payment_change
+ * @property string $status
+ * @property string|null $created_by
+ * @property string|null $branch_id
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Branch\Branch|null $branch
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\User|null $createdBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Deposit\DepositItem> $depositItems
+ * @property-read int|null $deposit_items_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Deposit\DepositPayment> $depositPayments
+ * @property-read int|null $deposit_payments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Deposit\DepositRecipe> $depositRecipes
+ * @property-read int|null $deposit_recipes_count
+ * @property-read mixed $status_badge
+ * @property-read mixed $status_label
+ * @property-read \App\Models\User|null $patient
+ * @property-read \App\Models\User\UserCompanyRole|null $patientCompanyRole
+ * @property-read \App\Models\User\UserType|null $userType
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit byCompany($companyId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit byPatient($patientId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit byStatus($status)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereBranchId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereGrandTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit wherePatientCompanyRoleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit wherePatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit wherePaymentChange($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereQuantityFree($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereQuantityRequest($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingBill($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRounding($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereSubTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereUserTypeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit withoutTrashed()
+ */
+	class Deposit extends \Eloquent {}
+}
+
+namespace App\Models\Deposit{
+/**
+ * @property string $id
+ * @property string|null $deposit_id
+ * @property string|null $deposit_item_id
+ * @property string|null $deposit_recipe_id
+ * @property string|null $branch_id
+ * @property string|null $user_id
+ * @property string $type
+ * @property numeric $dosage_doctor
+ * @property numeric $doctor_dosage_gram
+ * @property int $dosage_drug
+ * @property string|null $name
+ * @property string|null $product_id
+ * @property string|null $product_package_id
+ * @property string|null $company_id
+ * @property numeric $quantity_real
+ * @property numeric $price
+ * @property numeric $price_discount
+ * @property numeric $price_hpp
+ * @property int $quantity
+ * @property numeric $discount
+ * @property numeric $sub_total_price
+ * @property numeric $sub_total_price_hpp
+ * @property bool $is_narcotic
+ * @property bool $is_free_item
+ * @property string|null $user_asign_narcotic_id
+ * @property string $type_transaction
+ * @property bool $is_outside_pharmacy
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Branch\Branch|null $branch
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Deposit\Deposit|null $deposit
+ * @property-read DepositItem|null $depositItem
+ * @property-read \App\Models\Deposit\DepositRecipe|null $depositRecipe
+ * @property-read mixed $type_label
+ * @property-read mixed $type_transaction_label
+ * @property-read \App\Models\Product\Product|null $product
+ * @property-read \App\Models\Product\ProductPackage|null $productPackage
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $userAssignNarcotic
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereBranchId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDepositId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDepositItemId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDepositRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDoctorDosageGram($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDosageDoctor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereDosageDrug($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereIsFreeItem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereIsNarcotic($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereIsOutsidePharmacy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem wherePriceDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem wherePriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereProductPackageId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereQuantityReal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereSubTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereSubTotalPriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereTypeTransaction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereUserAsignNarcoticId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositItem withoutTrashed()
+ */
+	class DepositItem extends \Eloquent {}
+}
+
+namespace App\Models\Deposit{
+/**
+ * @property string $id
+ * @property string $deposit_id
+ * @property string|null $user_id
+ * @property string $payment_method_id
+ * @property string|null $description
+ * @property numeric $admin_fee
+ * @property numeric $payment_amount
+ * @property numeric $payment_real
+ * @property bool $is_single_payment
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Deposit\Deposit|null $deposit
+ * @property-read \App\Models\PaymentMethod\PaymentMethod|null $paymentMethod
+ * @property-read \App\Models\User|null $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereAdminFee($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereDepositId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereIsSinglePayment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment wherePaymentAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment wherePaymentMethodId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment wherePaymentReal($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositPayment withoutTrashed()
+ */
+	class DepositPayment extends \Eloquent {}
+}
+
+namespace App\Models\Deposit{
+/**
+ * @property string $id
+ * @property string|null $recipe_id
+ * @property string|null $medicine_type_id
+ * @property string|null $branch_id
+ * @property int $numero_recipe
+ * @property numeric $price_service_one
+ * @property numeric $price_service_other
+ * @property string|null $product_id
+ * @property int $quantity
+ * @property numeric $price
+ * @property numeric $price_discount
+ * @property numeric $price_hpp
+ * @property numeric $sub_total_price
+ * @property numeric $sub_total_price_hpp
+ * @property string|null $how_to_use_id
+ * @property string|null $description
+ * @property string|null $route_coding_code
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Branch\Branch|null $branch
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Deposit\Deposit|null $deposit
+ * @property-read \App\Models\HowToUse\HowToUse|null $howToUse
+ * @property-read \App\Models\MedicineType\MedicineType|null $medicineType
+ * @property-read \App\Models\Product\Product|null $product
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereBranchId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereHowToUseId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereMedicineTypeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereNumeroRecipe($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe wherePriceDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe wherePriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe wherePriceServiceOne($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe wherePriceServiceOther($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereRecipeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereRouteCodingCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereSubTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereSubTotalPriceHpp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DepositRecipe withoutTrashed()
+ */
+	class DepositRecipe extends \Eloquent {}
+}
+
 namespace App\Models\Discount{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -1159,7 +1375,7 @@ namespace App\Models\Discount{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount whereStartDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Discount withoutTrashed()
  */
 	class Discount extends \Eloquent {}
@@ -1167,8 +1383,6 @@ namespace App\Models\Discount{
 
 namespace App\Models\Doctor{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $specialization
@@ -1196,7 +1410,7 @@ namespace App\Models\Doctor{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor withoutTrashed()
  */
 	class Doctor extends \Eloquent {}
@@ -1204,8 +1418,6 @@ namespace App\Models\Doctor{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $company_id
@@ -1259,7 +1471,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Encounter withoutTrashed()
  */
 	class Encounter extends \Eloquent {}
@@ -1267,8 +1479,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string|null $encounter_id
  * @property string $class_code Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
@@ -1293,7 +1503,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory wherePeriodEnd($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory wherePeriodStart($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterClassHistory withoutTrashed()
  */
 	class EncounterClassHistory extends \Eloquent {}
@@ -1301,8 +1511,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $encounter_id
  * @property string|null $transaction_id
@@ -1337,7 +1545,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition whereTransactionPrimaryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition whereVerificationStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterCondition withoutTrashed()
  */
 	class EncounterCondition extends \Eloquent {}
@@ -1345,8 +1553,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $encounter_id
  * @property string $encounter_condition_id
@@ -1372,7 +1578,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 whereTransactionIcd10Id($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterConditionIcd10 withoutTrashed()
  */
 	class EncounterConditionIcd10 extends \Eloquent {}
@@ -1380,8 +1586,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string|null $encounter_id
  * @property string|null $practitioner_id
@@ -1404,7 +1608,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont wherePractitionerId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont whereTypeCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterPractitiont withoutTrashed()
  */
 	class EncounterPractitiont extends \Eloquent {}
@@ -1412,8 +1616,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string|null $encounter_id
  * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status Berisi data status tahapan dari pertemuan pasien dengan tipe data code, yang nilainya mengacu pada data terminologi EncounterStatus
@@ -1437,7 +1639,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory wherePeriodStart($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatusHistory withoutTrashed()
  */
 	class EncounterStatusHistory extends \Eloquent {}
@@ -1445,8 +1647,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $encounter_id
  * @property string|null $transaction_id
@@ -1480,7 +1680,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition whereTransactionSecondaryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition whereVerificationStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportCondition withoutTrashed()
  */
 	class EncounterSupportCondition extends \Eloquent {}
@@ -1488,8 +1688,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $encounter_id
  * @property string $encounter_support_condition_id
@@ -1515,7 +1713,7 @@ namespace App\Models\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 whereSupportingTransactionIcd10Id($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterSupportConditionIcd10 withoutTrashed()
  */
 	class EncounterSupportConditionIcd10 extends \Eloquent {}
@@ -1523,8 +1721,6 @@ namespace App\Models\Encounter{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string|null $one_health_practitioner_id id lokal untuk data practitiont
@@ -1556,7 +1752,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereTypeCodingSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEnconterParticipant withoutTrashed()
  */
 	class OneHealthEnconterParticipant extends \Eloquent {}
@@ -1564,8 +1760,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $encounter_id
  * @property string|null $id_encounter id yang di peroleh dari satu sehat
@@ -1624,7 +1818,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter whereSubjectDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter whereSubjectReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounter withoutTrashed()
  */
 	class OneHealthEncounter extends \Eloquent {}
@@ -1632,8 +1826,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_encounter_id
  * @property string|null $encounter_condition_id
@@ -1660,7 +1852,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCategory withoutTrashed()
  */
 	class OneHealthEncounterCategory extends \Eloquent {}
@@ -1668,8 +1860,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_encounter_id
  * @property string|null $encounter_condition_id
@@ -1696,7 +1886,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterClinicalStatus withoutTrashed()
  */
 	class OneHealthEncounterClinicalStatus extends \Eloquent {}
@@ -1704,8 +1894,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string $one_health_encounter_id
  * @property string|null $encounter_condition_id
@@ -1736,7 +1924,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterCode withoutTrashed()
  */
 	class OneHealthEncounterCode extends \Eloquent {}
@@ -1744,8 +1932,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string $coding_system
@@ -1771,7 +1957,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge whereText($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterHospitalDischarge withoutTrashed()
  */
 	class OneHealthEncounterHospitalDischarge extends \Eloquent {}
@@ -1779,8 +1965,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
@@ -1804,7 +1988,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterIdentifier withoutTrashed()
  */
 	class OneHealthEncounterIdentifier extends \Eloquent {}
@@ -1812,8 +1996,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string|null $one_health_location_id
@@ -1838,7 +2020,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation whereOneHealthLocationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterLocation withoutTrashed()
  */
 	class OneHealthEncounterLocation extends \Eloquent {}
@@ -1846,8 +2028,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Encounter\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string|null $encounter_condition_id
@@ -1868,7 +2048,7 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereOneHealthEncounterId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote withoutTrashed()
  */
 	class OneHealthEncounterNote extends \Eloquent {}
@@ -1876,8 +2056,6 @@ namespace App\Models\Encounter\OneHealth{
 
 namespace App\Models\Finance{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $transaction_id
@@ -1942,7 +2120,7 @@ namespace App\Models\Finance{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Finance withoutTrashed()
  */
 	class Finance extends \Eloquent {}
@@ -1950,8 +2128,6 @@ namespace App\Models\Finance{
 
 namespace App\Models\Finance{
 /**
- * 
- *
  * @property string $id
  * @property string|null $finance_id
  * @property string|null $finance_recipe_id
@@ -2017,7 +2193,7 @@ namespace App\Models\Finance{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereTransactionRecipeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceItem withoutTrashed()
  */
 	class FinanceItem extends \Eloquent {}
@@ -2025,8 +2201,6 @@ namespace App\Models\Finance{
 
 namespace App\Models\Finance{
 /**
- * 
- *
  * @property string $id
  * @property string $finance_id
  * @property string $name
@@ -2058,7 +2232,7 @@ namespace App\Models\Finance{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther whereTypeFinance($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceOther withoutTrashed()
  */
 	class FinanceOther extends \Eloquent {}
@@ -2066,8 +2240,6 @@ namespace App\Models\Finance{
 
 namespace App\Models\Finance{
 /**
- * 
- *
  * @property string $id
  * @property string $finance_id
  * @property string|null $transaction_payment_id
@@ -2106,7 +2278,7 @@ namespace App\Models\Finance{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereTotalLossValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereTransactionPaymentId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancePayment withoutTrashed()
  */
 	class FinancePayment extends \Eloquent {}
@@ -2114,8 +2286,6 @@ namespace App\Models\Finance{
 
 namespace App\Models\Finance{
 /**
- * 
- *
  * @property string $id
  * @property string|null $finance_id
  * @property string|null $transaction_recipe_id
@@ -2167,7 +2337,7 @@ namespace App\Models\Finance{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereSubTotalPricePpn($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereTransactionRecipeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinanceRecipe withoutTrashed()
  */
 	class FinanceRecipe extends \Eloquent {}
@@ -2175,8 +2345,6 @@ namespace App\Models\Finance{
 
 namespace App\Models\HowToUse{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -2204,7 +2372,7 @@ namespace App\Models\HowToUse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse whereTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HowToUse withoutTrashed()
  */
 	class HowToUse extends \Eloquent {}
@@ -2212,8 +2380,6 @@ namespace App\Models\HowToUse{
 
 namespace App\Models\Icd{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $display
@@ -2242,7 +2408,7 @@ namespace App\Models\Icd{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 whereVersion($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd10 withoutTrashed()
  */
 	class Icd10 extends \Eloquent {}
@@ -2250,8 +2416,6 @@ namespace App\Models\Icd{
 
 namespace App\Models\Icd{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $display
@@ -2274,7 +2438,7 @@ namespace App\Models\Icd{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 whereVersion($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Icd9 withoutTrashed()
  */
 	class Icd9 extends \Eloquent {}
@@ -2282,8 +2446,6 @@ namespace App\Models\Icd{
 
 namespace App\Models\Journal{
 /**
- * 
- *
  * @property string $id
  * @property string $finance_id
  * @property string $code
@@ -2312,7 +2474,7 @@ namespace App\Models\Journal{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Journal withoutTrashed()
  */
 	class Journal extends \Eloquent {}
@@ -2320,8 +2482,6 @@ namespace App\Models\Journal{
 
 namespace App\Models\Journal{
 /**
- * 
- *
  * @property string $id
  * @property string $journal_id
  * @property string $finance_id
@@ -2360,7 +2520,7 @@ namespace App\Models\Journal{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|JournalItem withoutTrashed()
  */
 	class JournalItem extends \Eloquent {}
@@ -2368,8 +2528,6 @@ namespace App\Models\Journal{
 
 namespace App\Models\Location{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string|null $location_id
@@ -2392,6 +2550,8 @@ namespace App\Models\Location{
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MedicationDispense\MedicationDispense> $medicationDispenses
  * @property-read int|null $medication_dispenses_count
  * @property-read \App\Models\Master\CodeSystem\Location\MasterLocationType|null $physicalType
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\Transaction> $transactions
+ * @property-read int|null $transactions_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location onlyTrashed()
@@ -2411,7 +2571,7 @@ namespace App\Models\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location whereSlug($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Location withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Location withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Location withoutTrashed()
  */
 	class Location extends \Eloquent {}
@@ -2419,8 +2579,6 @@ namespace App\Models\Location{
 
 namespace App\Models\Location\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_organization_id
  * @property string|null $location_id
@@ -2476,7 +2634,7 @@ namespace App\Models\Location\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation wherePositionLongitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocation withoutTrashed()
  */
 	class OneHealthLocation extends \Eloquent {}
@@ -2484,8 +2642,6 @@ namespace App\Models\Location\OneHealth{
 
 namespace App\Models\Location\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_location_id
  * @property \App\Models\Master\CodeSystem\Location\MasterLocationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
@@ -2517,7 +2673,7 @@ namespace App\Models\Location\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress whereUse($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddress withoutTrashed()
  */
 	class OneHealthLocationAddress extends \Eloquent {}
@@ -2525,8 +2681,6 @@ namespace App\Models\Location\OneHealth{
 
 namespace App\Models\Location\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_location_address_id
  * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
@@ -2547,7 +2701,7 @@ namespace App\Models\Location\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention whereValueCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationAddressExtention withoutTrashed()
  */
 	class OneHealthLocationAddressExtention extends \Eloquent {}
@@ -2555,8 +2709,6 @@ namespace App\Models\Location\OneHealth{
 
 namespace App\Models\Location\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_location_id
  * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
@@ -2580,7 +2732,7 @@ namespace App\Models\Location\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationIdentifier withoutTrashed()
  */
 	class OneHealthLocationIdentifier extends \Eloquent {}
@@ -2588,8 +2740,6 @@ namespace App\Models\Location\OneHealth{
 
 namespace App\Models\Location\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_location_id
  * @property string $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
@@ -2613,7 +2763,7 @@ namespace App\Models\Location\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthLocationTelecom withoutTrashed()
  */
 	class OneHealthLocationTelecom extends \Eloquent {}
@@ -2621,8 +2771,6 @@ namespace App\Models\Location\OneHealth{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2645,7 +2793,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionBodySite withoutTrashed()
  */
 	class MasterConditionBodySite extends \Eloquent {}
@@ -2653,8 +2801,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2679,7 +2825,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCategory withoutTrashed()
  */
 	class MasterConditionCategory extends \Eloquent {}
@@ -2687,8 +2833,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string|null $master_condition_clinical_status_id
  * @property string $code
@@ -2715,7 +2859,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus whereMasterConditionClinicalStatusId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionClinicalStatus withoutTrashed()
  */
 	class MasterConditionClinicalStatus extends \Eloquent {}
@@ -2723,8 +2867,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2749,7 +2891,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodeChiefComplaint withoutTrashed()
  */
 	class MasterConditionCodeChiefComplaint extends \Eloquent {}
@@ -2757,8 +2899,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2783,7 +2923,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionCodePreviousCondition withoutTrashed()
  */
 	class MasterConditionCodePreviousCondition extends \Eloquent {}
@@ -2791,8 +2931,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2815,7 +2953,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionSeverity withoutTrashed()
  */
 	class MasterConditionSeverity extends \Eloquent {}
@@ -2823,8 +2961,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Condition{
 /**
- * 
- *
  * @property string $id
  * @property string|null $master_condition_verification_status_id
  * @property string $code
@@ -2849,7 +2985,7 @@ namespace App\Models\Master\CodeSystem\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus whereMasterConditionVerificationStatusId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConditionVerificationStatus withoutTrashed()
  */
 	class MasterConditionVerificationStatus extends \Eloquent {}
@@ -2857,8 +2993,6 @@ namespace App\Models\Master\CodeSystem\Condition{
 
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2882,7 +3016,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationCategoryCondition withoutTrashed()
  */
 	class MasterConsultationCategoryCondition extends \Eloquent {}
@@ -2890,8 +3024,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2915,7 +3047,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionClinical withoutTrashed()
  */
 	class MasterConsultationConditionClinical extends \Eloquent {}
@@ -2923,8 +3055,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2948,7 +3078,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationConditionVerStatus withoutTrashed()
  */
 	class MasterConsultationConditionVerStatus extends \Eloquent {}
@@ -2956,8 +3086,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -2982,7 +3110,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationSnomedCT withoutTrashed()
  */
 	class MasterConsultationSnomedCT extends \Eloquent {}
@@ -2990,8 +3118,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 
 namespace App\Models\Master\CodeSystem\Consultation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3014,7 +3140,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereKeterangan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterConsultationTerminology withoutTrashed()
  */
 	class MasterConsultationTerminology extends \Eloquent {}
@@ -3022,8 +3148,6 @@ namespace App\Models\Master\CodeSystem\Consultation{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string|null $code
  * @property string|null $display
@@ -3046,7 +3170,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActCode withoutTrashed()
  */
 	class ActCode extends \Eloquent {}
@@ -3054,8 +3178,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3078,7 +3200,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ActPriority withoutTrashed()
  */
 	class ActPriority extends \Eloquent {}
@@ -3086,8 +3208,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3110,7 +3230,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterStatus withoutTrashed()
  */
 	class EncounterStatus extends \Eloquent {}
@@ -3118,8 +3238,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3142,7 +3260,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EncounterType withoutTrashed()
  */
 	class EncounterType extends \Eloquent {}
@@ -3150,8 +3268,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $display
@@ -3178,7 +3294,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActCode withoutTrashed()
  */
 	class MasterEncounterActCode extends \Eloquent {}
@@ -3186,8 +3302,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3210,7 +3324,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterActPriority withoutTrashed()
  */
 	class MasterEncounterActPriority extends \Eloquent {}
@@ -3218,8 +3332,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3242,7 +3354,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterDiagnosisRole withoutTrashed()
  */
 	class MasterEncounterDiagnosisRole extends \Eloquent {}
@@ -3250,8 +3362,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3274,7 +3384,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterIdentifierUse withoutTrashed()
  */
 	class MasterEncounterIdentifierUse extends \Eloquent {}
@@ -3282,8 +3392,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3308,7 +3416,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterParticipationType withoutTrashed()
  */
 	class MasterEncounterParticipationType extends \Eloquent {}
@@ -3316,8 +3424,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3340,7 +3446,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterServiceType withoutTrashed()
  */
 	class MasterEncounterServiceType extends \Eloquent {}
@@ -3348,8 +3454,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3378,7 +3482,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterStatus withoutTrashed()
  */
 	class MasterEncounterStatus extends \Eloquent {}
@@ -3386,8 +3490,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3410,7 +3512,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterEncounterType withoutTrashed()
  */
 	class MasterEncounterType extends \Eloquent {}
@@ -3418,8 +3520,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3442,7 +3542,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ParticipationType withoutTrashed()
  */
 	class ParticipationType extends \Eloquent {}
@@ -3450,8 +3550,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Encounter{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3474,7 +3572,7 @@ namespace App\Models\Master\CodeSystem\Encounter{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceType withoutTrashed()
  */
 	class ServiceType extends \Eloquent {}
@@ -3482,8 +3580,6 @@ namespace App\Models\Master\CodeSystem\Encounter{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3508,7 +3604,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationAddressUse withoutTrashed()
  */
 	class MasterLocationAddressUse extends \Eloquent {}
@@ -3516,8 +3612,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3540,7 +3634,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointSystem withoutTrashed()
  */
 	class MasterLocationContactPointSystem extends \Eloquent {}
@@ -3548,8 +3642,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3572,7 +3664,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationContactPointUse withoutTrashed()
  */
 	class MasterLocationContactPointUse extends \Eloquent {}
@@ -3580,8 +3672,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3604,7 +3694,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationIdentifierUse withoutTrashed()
  */
 	class MasterLocationIdentifierUse extends \Eloquent {}
@@ -3612,8 +3702,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3638,7 +3726,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationMode withoutTrashed()
  */
 	class MasterLocationMode extends \Eloquent {}
@@ -3646,8 +3734,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3672,7 +3758,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationStatus withoutTrashed()
  */
 	class MasterLocationStatus extends \Eloquent {}
@@ -3680,8 +3766,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\Location{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3706,7 +3790,7 @@ namespace App\Models\Master\CodeSystem\Location{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterLocationType withoutTrashed()
  */
 	class MasterLocationType extends \Eloquent {}
@@ -3714,8 +3798,6 @@ namespace App\Models\Master\CodeSystem\Location{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3740,7 +3822,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseCategory withoutTrashed()
  */
 	class MasterMedicationDispenseCategory extends \Eloquent {}
@@ -3748,8 +3830,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3774,7 +3854,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDaysSupply withoutTrashed()
  */
 	class MasterMedicationDispenseDaysSupply extends \Eloquent {}
@@ -3782,8 +3862,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3808,7 +3886,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosageDoseRate withoutTrashed()
  */
 	class MasterMedicationDispenseDosageDoseRate extends \Eloquent {}
@@ -3816,8 +3894,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3840,7 +3916,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseDosagePeriodUnit withoutTrashed()
  */
 	class MasterMedicationDispenseDosagePeriodUnit extends \Eloquent {}
@@ -3848,8 +3924,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3874,7 +3948,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseIdentifierUse withoutTrashed()
  */
 	class MasterMedicationDispenseIdentifierUse extends \Eloquent {}
@@ -3882,8 +3956,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3906,7 +3978,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseOrderableDrugForm withoutTrashed()
  */
 	class MasterMedicationDispenseOrderableDrugForm extends \Eloquent {}
@@ -3914,8 +3986,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3942,7 +4012,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseStatus withoutTrashed()
  */
 	class MasterMedicationDispenseStatus extends \Eloquent {}
@@ -3950,8 +4020,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationDispanse{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -3974,7 +4042,7 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationDispenseValueQuantity withoutTrashed()
  */
 	class MasterMedicationDispenseValueQuantity extends \Eloquent {}
@@ -3982,8 +4050,6 @@ namespace App\Models\Master\CodeSystem\MedicationDispanse{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4006,7 +4072,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCategory withoutTrashed()
  */
 	class MasterMedicationRequestCategory extends \Eloquent {}
@@ -4014,8 +4080,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4039,7 +4103,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestCourseOfTherapy withoutTrashed()
  */
 	class MasterMedicationRequestCourseOfTherapy extends \Eloquent {}
@@ -4047,8 +4111,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4073,7 +4135,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseExpect withoutTrashed()
  */
 	class MasterMedicationRequestDispenseExpect extends \Eloquent {}
@@ -4081,8 +4143,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4109,7 +4169,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDispenseInterval withoutTrashed()
  */
 	class MasterMedicationRequestDispenseInterval extends \Eloquent {}
@@ -4117,8 +4177,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4145,7 +4203,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDoseRate withoutTrashed()
  */
 	class MasterMedicationRequestDosageDoseRate extends \Eloquent {}
@@ -4153,8 +4211,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4177,7 +4233,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageDurationUnit withoutTrashed()
  */
 	class MasterMedicationRequestDosageDurationUnit extends \Eloquent {}
@@ -4185,8 +4241,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4211,7 +4265,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosagePeriodUnit withoutTrashed()
  */
 	class MasterMedicationRequestDosagePeriodUnit extends \Eloquent {}
@@ -4219,8 +4273,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4248,7 +4300,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestDosageRoute withoutTrashed()
  */
 	class MasterMedicationRequestDosageRoute extends \Eloquent {}
@@ -4256,8 +4308,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4280,7 +4330,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIdentifierUse withoutTrashed()
  */
 	class MasterMedicationRequestIdentifierUse extends \Eloquent {}
@@ -4288,8 +4338,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4316,7 +4364,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestIntent withoutTrashed()
  */
 	class MasterMedicationRequestIntent extends \Eloquent {}
@@ -4324,8 +4372,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4351,7 +4397,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestOrderableDrugForm withoutTrashed()
  */
 	class MasterMedicationRequestOrderableDrugForm extends \Eloquent {}
@@ -4359,8 +4405,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4387,7 +4431,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestPriority withoutTrashed()
  */
 	class MasterMedicationRequestPriority extends \Eloquent {}
@@ -4395,8 +4439,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4423,7 +4465,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestStatus withoutTrashed()
  */
 	class MasterMedicationRequestStatus extends \Eloquent {}
@@ -4431,8 +4473,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4458,7 +4498,7 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationRequestValueQuantity withoutTrashed()
  */
 	class MasterMedicationRequestValueQuantity extends \Eloquent {}
@@ -4466,8 +4506,6 @@ namespace App\Models\Master\CodeSystem\MedicationRequest{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4493,7 +4531,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationForm withoutTrashed()
  */
 	class MasterMedicationForm extends \Eloquent {}
@@ -4501,8 +4539,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4525,7 +4561,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationIdentifierUse withoutTrashed()
  */
 	class MasterMedicationIdentifierUse extends \Eloquent {}
@@ -4533,8 +4569,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4557,7 +4591,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationOrderableDrugForm withoutTrashed()
  */
 	class MasterMedicationOrderableDrugForm extends \Eloquent {}
@@ -4565,8 +4599,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4593,7 +4625,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationStatus withoutTrashed()
  */
 	class MasterMedicationStatus extends \Eloquent {}
@@ -4601,8 +4633,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4627,7 +4657,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationType withoutTrashed()
  */
 	class MasterMedicationType extends \Eloquent {}
@@ -4635,8 +4665,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4659,7 +4687,7 @@ namespace App\Models\Master\CodeSystem\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterMedicationValueQuantity withoutTrashed()
  */
 	class MasterMedicationValueQuantity extends \Eloquent {}
@@ -4667,8 +4695,6 @@ namespace App\Models\Master\CodeSystem\Medication{
 
 namespace App\Models\Master\CodeSystem\Observation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4693,7 +4719,7 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCategory withoutTrashed()
  */
 	class MasterObservationCategory extends \Eloquent {}
@@ -4701,8 +4727,6 @@ namespace App\Models\Master\CodeSystem\Observation{
 
 namespace App\Models\Master\CodeSystem\Observation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4727,7 +4751,7 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationCode withoutTrashed()
  */
 	class MasterObservationCode extends \Eloquent {}
@@ -4735,8 +4759,6 @@ namespace App\Models\Master\CodeSystem\Observation{
 
 namespace App\Models\Master\CodeSystem\Observation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4759,7 +4781,7 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationStatus withoutTrashed()
  */
 	class MasterObservationStatus extends \Eloquent {}
@@ -4767,8 +4789,6 @@ namespace App\Models\Master\CodeSystem\Observation{
 
 namespace App\Models\Master\CodeSystem\Observation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4793,7 +4813,7 @@ namespace App\Models\Master\CodeSystem\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterObservationValueQuantity withoutTrashed()
  */
 	class MasterObservationValueQuantity extends \Eloquent {}
@@ -4801,8 +4821,6 @@ namespace App\Models\Master\CodeSystem\Observation{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4825,7 +4843,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressType withoutTrashed()
  */
 	class MasterOrganizationAddressType extends \Eloquent {}
@@ -4833,8 +4851,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4857,7 +4873,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationAddressUse withoutTrashed()
  */
 	class MasterOrganizationAddressUse extends \Eloquent {}
@@ -4865,8 +4881,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4889,7 +4903,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointSystem withoutTrashed()
  */
 	class MasterOrganizationContactPointSystem extends \Eloquent {}
@@ -4897,8 +4911,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4923,7 +4935,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationContactPointUse withoutTrashed()
  */
 	class MasterOrganizationContactPointUse extends \Eloquent {}
@@ -4931,8 +4943,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4957,7 +4967,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationIndentifierUse withoutTrashed()
  */
 	class MasterOrganizationIndentifierUse extends \Eloquent {}
@@ -4965,8 +4975,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Organization{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -4991,7 +4999,7 @@ namespace App\Models\Master\CodeSystem\Organization{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterOrganizationType withoutTrashed()
  */
 	class MasterOrganizationType extends \Eloquent {}
@@ -4999,8 +5007,6 @@ namespace App\Models\Master\CodeSystem\Organization{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5023,7 +5029,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAddressUse withoutTrashed()
  */
 	class MasterPatientAddressUse extends \Eloquent {}
@@ -5031,8 +5037,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5059,7 +5063,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientAdministrativeGender withoutTrashed()
  */
 	class MasterPatientAdministrativeGender extends \Eloquent {}
@@ -5067,8 +5071,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5091,7 +5093,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointSystem withoutTrashed()
  */
 	class MasterPatientContactPointSystem extends \Eloquent {}
@@ -5099,8 +5101,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5123,7 +5123,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactPointUse withoutTrashed()
  */
 	class MasterPatientContactPointUse extends \Eloquent {}
@@ -5131,8 +5131,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5157,7 +5155,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientContactRelationship withoutTrashed()
  */
 	class MasterPatientContactRelationship extends \Eloquent {}
@@ -5165,8 +5163,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5189,7 +5185,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientIdentifierUse withoutTrashed()
  */
 	class MasterPatientIdentifierUse extends \Eloquent {}
@@ -5197,8 +5193,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\CodeSystem\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $display
@@ -5226,7 +5220,7 @@ namespace App\Models\Master\CodeSystem\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MasterPatientMaritalStatus withoutTrashed()
  */
 	class MasterPatientMaritalStatus extends \Eloquent {}
@@ -5234,8 +5228,6 @@ namespace App\Models\Master\CodeSystem\Patient{
 
 namespace App\Models\Master\Region{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $parent_code
@@ -5266,8 +5258,6 @@ namespace App\Models\Master\Region{
 
 namespace App\Models\Master\Region{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $parent_code
@@ -5298,8 +5288,6 @@ namespace App\Models\Master\Region{
 
 namespace App\Models\Master\Region{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $parent_code
@@ -5329,8 +5317,6 @@ namespace App\Models\Master\Region{
 
 namespace App\Models\Master\Region{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $parent_code
@@ -5359,8 +5345,6 @@ namespace App\Models\Master\Region{
 
 namespace App\Models\MedicationDispense{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_detail_id
  * @property string|null $company_id
@@ -5422,7 +5406,7 @@ namespace App\Models\MedicationDispense{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense whereWhenHandOver($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense whereWhenPrepare($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispense withoutTrashed()
  */
 	class MedicationDispense extends \Eloquent {}
@@ -5430,8 +5414,6 @@ namespace App\Models\MedicationDispense{
 
 namespace App\Models\MedicationDispense{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_dispense_id
  * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
@@ -5465,7 +5447,7 @@ namespace App\Models\MedicationDispense{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction whereTimingRepeatPeriod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction whereTimingRepeatPeriodUnit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationDispenseDosageInstruction withoutTrashed()
  */
 	class MedicationDispenseDosageInstruction extends \Eloquent {}
@@ -5473,8 +5455,6 @@ namespace App\Models\MedicationDispense{
 
 namespace App\Models\MedicationDispense\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_dispense_id
  * @property string|null $id_medication_dispense
@@ -5558,7 +5538,7 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense whereWhenHandOver($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense whereWhenPrepare($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispense withoutTrashed()
  */
 	class OneHealthMedicationDispense extends \Eloquent {}
@@ -5566,8 +5546,6 @@ namespace App\Models\MedicationDispense\OneHealth{
 
 namespace App\Models\MedicationDispense\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
  * @property string $coding_system
@@ -5592,7 +5570,7 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory whereOneHealthMedicationDispenseId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseCategory withoutTrashed()
  */
 	class OneHealthMedicationDispenseCategory extends \Eloquent {}
@@ -5600,8 +5578,6 @@ namespace App\Models\MedicationDispense\OneHealth{
 
 namespace App\Models\MedicationDispense\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
  * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
@@ -5644,7 +5620,7 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction whereTimingRepeatPeriod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction whereTimingRepeatPeriodUnit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseDosageInstruction withoutTrashed()
  */
 	class OneHealthMedicationDispenseDosageInstruction extends \Eloquent {}
@@ -5652,8 +5628,6 @@ namespace App\Models\MedicationDispense\OneHealth{
 
 namespace App\Models\MedicationDispense\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
  * @property string|null $one_health_organization_id
@@ -5681,7 +5655,7 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispenseIdentifier withoutTrashed()
  */
 	class OneHealthMedicationDispenseIdentifier extends \Eloquent {}
@@ -5689,8 +5663,6 @@ namespace App\Models\MedicationDispense\OneHealth{
 
 namespace App\Models\MedicationDispense\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
  * @property string $performerable_type
@@ -5718,7 +5690,7 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer wherePerformerableId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer wherePerformerableType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationDispensePerformer withoutTrashed()
  */
 	class OneHealthMedicationDispensePerformer extends \Eloquent {}
@@ -5726,8 +5698,6 @@ namespace App\Models\MedicationDispense\OneHealth{
 
 namespace App\Models\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_detail_id
  * @property string|null $company_id
@@ -5782,7 +5752,7 @@ namespace App\Models\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequest withoutTrashed()
  */
 	class MedicationRequest extends \Eloquent {}
@@ -5790,8 +5760,6 @@ namespace App\Models\MedicationRequest{
 
 namespace App\Models\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_request_id
  * @property string|null $company_id
@@ -5831,7 +5799,7 @@ namespace App\Models\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereValidityEnd($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest whereValidityStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDispenseRequest withoutTrashed()
  */
 	class MedicationRequestDispenseRequest extends \Eloquent {}
@@ -5839,8 +5807,6 @@ namespace App\Models\MedicationRequest{
 
 namespace App\Models\MedicationRequest{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_request_id
  * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
@@ -5885,7 +5851,7 @@ namespace App\Models\MedicationRequest{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereTimingRepeatPeriod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereTimingRepeatPeriodUnit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationRequestDosageInstruction withoutTrashed()
  */
 	class MedicationRequestDosageInstruction extends \Eloquent {}
@@ -5893,8 +5859,6 @@ namespace App\Models\MedicationRequest{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_request_id
  * @property string|null $one_health_organization_id
@@ -5955,7 +5919,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereSubjectDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereSubjectReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequest withoutTrashed()
  */
 	class OneHealthMedicationRequest extends \Eloquent {}
@@ -5963,8 +5927,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string $coding_system
@@ -5989,7 +5951,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereOneHealthMedicationRequestId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCategory withoutTrashed()
  */
 	class OneHealthMedicationRequestCategory extends \Eloquent {}
@@ -5997,8 +5959,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string $coding_system Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
@@ -6023,7 +5983,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereOneHealthMedicationRequestId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestCourseTherapy withoutTrashed()
  */
 	class OneHealthMedicationRequestCourseTherapy extends \Eloquent {}
@@ -6031,8 +5991,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string|null $one_health_organization_id
@@ -6088,7 +6046,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereValidityEnd($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest whereValidityStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDispenseRequest withoutTrashed()
  */
 	class OneHealthMedicationRequestDispenseRequest extends \Eloquent {}
@@ -6096,8 +6054,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
@@ -6151,7 +6107,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereTimingRepeatPeriod($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereTimingRepeatPeriodUnit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestDosageInstruction withoutTrashed()
  */
 	class OneHealthMedicationRequestDosageInstruction extends \Eloquent {}
@@ -6159,8 +6115,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string|null $one_health_organization_id
@@ -6187,7 +6141,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestIdentifier withoutTrashed()
  */
 	class OneHealthMedicationRequestIdentifier extends \Eloquent {}
@@ -6195,8 +6149,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string $coding_system Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
@@ -6221,7 +6173,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereOneHealthMedicationRequestId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestReasonCode withoutTrashed()
  */
 	class OneHealthMedicationRequestReasonCode extends \Eloquent {}
@@ -6229,8 +6181,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\MedicationRequest\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string $requestable_type
@@ -6258,7 +6208,7 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereRequestableId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereRequestableType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationRequestRequester withoutTrashed()
  */
 	class OneHealthMedicationRequestRequester extends \Eloquent {}
@@ -6266,8 +6216,6 @@ namespace App\Models\MedicationRequest\OneHealth{
 
 namespace App\Models\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string|null $product_id
  * @property string|null $company_id
@@ -6312,7 +6260,7 @@ namespace App\Models\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Medication withoutTrashed()
  */
 	class Medication extends \Eloquent {}
@@ -6320,8 +6268,6 @@ namespace App\Models\Medication{
 
 namespace App\Models\Medication{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_id
  * @property string|null $product_id
@@ -6356,7 +6302,7 @@ namespace App\Models\Medication{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereStrengthNumeratorCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereStrengthNumeratorValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicationIngredient withoutTrashed()
  */
 	class MedicationIngredient extends \Eloquent {}
@@ -6364,8 +6310,6 @@ namespace App\Models\Medication{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $medication_id
  * @property string|null $id_medication
@@ -6401,7 +6345,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedication withoutTrashed()
  */
 	class OneHealthMedication extends \Eloquent {}
@@ -6409,8 +6353,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string $coding_system
@@ -6434,7 +6376,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode whereOneHealthMedicationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationCode withoutTrashed()
  */
 	class OneHealthMedicationCode extends \Eloquent {}
@@ -6442,8 +6384,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string $url
@@ -6469,7 +6409,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension whereValueCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension whereValueCodingDisplay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension whereValueCodingSystem($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationExtension withoutTrashed()
  */
 	class OneHealthMedicationExtension extends \Eloquent {}
@@ -6477,8 +6417,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string $system
@@ -6503,7 +6441,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationForm withoutTrashed()
  */
 	class OneHealthMedicationForm extends \Eloquent {}
@@ -6511,8 +6449,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string|null $one_health_organization_id
@@ -6539,7 +6475,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIdentifier withoutTrashed()
  */
 	class OneHealthMedicationIdentifier extends \Eloquent {}
@@ -6547,8 +6483,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\Medication\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string|null $medication_ingredient_id
@@ -6589,7 +6523,7 @@ namespace App\Models\Medication\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient whereStrengthNumeratorSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient whereStrengthNumeratorValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthMedicationIngredient withoutTrashed()
  */
 	class OneHealthMedicationIngredient extends \Eloquent {}
@@ -6597,8 +6531,6 @@ namespace App\Models\Medication\OneHealth{
 
 namespace App\Models\MedicineType{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $service_price
@@ -6624,7 +6556,7 @@ namespace App\Models\MedicineType{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType wherePriceOther($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType whereServicePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MedicineType withoutTrashed()
  */
 	class MedicineType extends \Eloquent {}
@@ -6632,8 +6564,6 @@ namespace App\Models\MedicineType{
 
 namespace App\Models\Notification{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -6663,7 +6593,7 @@ namespace App\Models\Notification{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification whereUsers($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Notification withoutTrashed()
  */
 	class Notification extends \Eloquent {}
@@ -6671,8 +6601,6 @@ namespace App\Models\Notification{
 
 namespace App\Models\Observation{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string|null $practitioner_id
@@ -6714,7 +6642,7 @@ namespace App\Models\Observation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereValueCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation whereValueValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Observation withoutTrashed()
  */
 	class Observation extends \Eloquent {}
@@ -6722,8 +6650,6 @@ namespace App\Models\Observation{
 
 namespace App\Models\Observation\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $observation_id
  * @property string|null $id_observation
@@ -6770,7 +6696,7 @@ namespace App\Models\Observation\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereSubjectReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservation withoutTrashed()
  */
 	class OneHealthObservation extends \Eloquent {}
@@ -6778,8 +6704,6 @@ namespace App\Models\Observation\OneHealth{
 
 namespace App\Models\Observation\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_observation_id
  * @property string $coding_system Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
@@ -6804,7 +6728,7 @@ namespace App\Models\Observation\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereOneHealthObservationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCategory withoutTrashed()
  */
 	class OneHealthObservationCategory extends \Eloquent {}
@@ -6812,8 +6736,6 @@ namespace App\Models\Observation\OneHealth{
 
 namespace App\Models\Observation\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_observation_id
  * @property string $coding_system Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
@@ -6838,7 +6760,7 @@ namespace App\Models\Observation\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereOneHealthObservationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationCode withoutTrashed()
  */
 	class OneHealthObservationCode extends \Eloquent {}
@@ -6846,8 +6768,6 @@ namespace App\Models\Observation\OneHealth{
 
 namespace App\Models\Observation\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_observation_id Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
  * @property string $system Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
@@ -6874,7 +6794,7 @@ namespace App\Models\Observation\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereUnit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthObservationValueQuantity withoutTrashed()
  */
 	class OneHealthObservationValueQuantity extends \Eloquent {}
@@ -6882,8 +6802,6 @@ namespace App\Models\Observation\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $patient_id
  * @property string|null $id_patient id yang dapat dari respon satu sehat
@@ -6940,7 +6858,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient wherePatientId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatient withoutTrashed()
  */
 	class OneHealthPatient extends \Eloquent {}
@@ -6948,8 +6866,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_patient_id
  * @property string $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
@@ -6981,7 +6897,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress whereUse($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddress withoutTrashed()
  */
 	class OneHealthPatientAddress extends \Eloquent {}
@@ -6989,8 +6905,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_patient_address_id
  * @property string|null $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village/rt/rw
@@ -7012,7 +6926,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension whereValueCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientAddressExtension withoutTrashed()
  */
 	class OneHealthPatientAddressExtension extends \Eloquent {}
@@ -7020,8 +6934,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_patient_id
  * @property string $name_use Berisi data nama penjamin dengan tipe data code.
@@ -7049,7 +6961,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship whereRelationshipCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship whereRelationshipCodingSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactRelationship withoutTrashed()
  */
 	class OneHealthPatientContactRelationship extends \Eloquent {}
@@ -7057,8 +6969,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_patient_contact_relationship_id
  * @property string|null $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
@@ -7082,7 +6992,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientContactTelecom withoutTrashed()
  */
 	class OneHealthPatientContactTelecom extends \Eloquent {}
@@ -7090,8 +7000,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_patient_id
  * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
@@ -7115,7 +7023,7 @@ namespace App\Models\Patient\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPatientIdentifier withoutTrashed()
  */
 	class OneHealthPatientIdentifier extends \Eloquent {}
@@ -7123,8 +7031,6 @@ namespace App\Models\Patient\OneHealth{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string|null $user_id
  * @property string|null $ihs_number
@@ -7133,9 +7039,10 @@ namespace App\Models\Patient{
  * @property \Illuminate\Support\Carbon|null $birth_date Berisi data tanggal lahir pasien.
  * @property \App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender|null $gender Jenis kelamin
  * @property \Illuminate\Support\Carbon|null $deceased_date Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak.
- * @property mixed|null $identity_card Nomor NIK
- * @property mixed|null $passport_number Nomor Pasport
- * @property mixed|null $family_card_number Nomor Kartu keluarga
+ * @property bool $identity_card_mother Nomor NIK Ibu
+ * @property string|null $identity_card Nomor NIK
+ * @property string|null $passport_number Nomor Pasport
+ * @property string|null $family_card_number Nomor Kartu keluarga
  * @property string|null $marital_status Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes.
  * @property string $status
  * @property string|null $phone
@@ -7179,6 +7086,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereGender($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIdentityCard($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIdentityCardMother($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIhsNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereMaritalStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereName($value)
@@ -7188,7 +7096,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient withoutTrashed()
  */
 	class Patient extends \Eloquent {}
@@ -7196,8 +7104,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $patient_id
  * @property string $use Berisi data penggunaan alamat pasien dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse
@@ -7237,7 +7143,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress whereSubDistrictCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress whereUse($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddress withoutTrashed()
  */
 	class PatientAddress extends \Eloquent {}
@@ -7245,8 +7151,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $patient_id
  * @property string $company_id
@@ -7269,7 +7173,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany wherePatientId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientCompany withoutTrashed()
  */
 	class PatientCompany extends \Eloquent {}
@@ -7277,8 +7181,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $patient_id
  * @property string $name_use Berisi data nama penjamin dengan tipe data code.
@@ -7307,7 +7209,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact wherePhone($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact whereRelationshipCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContact withoutTrashed()
  */
 	class PatientContact extends \Eloquent {}
@@ -7315,8 +7217,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $patient_id
  * @property string|null $name Berisi data nama penjamin dengan tipe data string.
@@ -7343,7 +7243,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship wherePhone($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship whereRelationshipCodingCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientContactRelationship withoutTrashed()
  */
 	class PatientContactRelationship extends \Eloquent {}
@@ -7351,8 +7251,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string|null $patient_id
  * @property string|null $province_code Kode provinsi by one health
@@ -7402,7 +7300,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail whereSubDistrict($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail whereSubDistrictCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientDetail withoutTrashed()
  */
 	class PatientDetail extends \Eloquent {}
@@ -7410,8 +7308,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\Patient{
 /**
- * 
- *
  * @property string $id
  * @property string $patient_id
  * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse
@@ -7435,7 +7331,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientIdentifier withoutTrashed()
  */
 	class PatientIdentifier extends \Eloquent {}
@@ -7443,8 +7339,6 @@ namespace App\Models\Patient{
 
 namespace App\Models\PaymentMethod{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $code
@@ -7484,7 +7378,7 @@ namespace App\Models\PaymentMethod{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod whereValueAdminFee($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PaymentMethod withoutTrashed()
  */
 	class PaymentMethod extends \Eloquent {}
@@ -7492,8 +7386,6 @@ namespace App\Models\PaymentMethod{
 
 namespace App\Models\Poly{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $slug
@@ -7520,7 +7412,7 @@ namespace App\Models\Poly{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly whereSlug($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Poly withoutTrashed()
  */
 	class Poly extends \Eloquent {}
@@ -7528,8 +7420,6 @@ namespace App\Models\Poly{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $practitioner_id
  * @property string|null $id_practitiont ID practitiont dari satu sehat
@@ -7572,7 +7462,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner wherePractitionerId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitioner withoutTrashed()
  */
 	class OneHealthPractitioner extends \Eloquent {}
@@ -7580,8 +7470,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_practitiont_id
  * @property string $use Berisi data penggunaan alamat dengan tipe data code.
@@ -7613,7 +7501,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress whereUse($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddress withoutTrashed()
  */
 	class OneHealthPractitiontAddress extends \Eloquent {}
@@ -7621,8 +7509,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_practitiont_address_id
  * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
@@ -7644,7 +7530,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension whereValueCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontAddressExtension withoutTrashed()
  */
 	class OneHealthPractitiontAddressExtension extends \Eloquent {}
@@ -7652,8 +7538,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_practitiont_id
  * @property string|null $system Di mana isi dari parameter
@@ -7677,7 +7561,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier whereUse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontIdentifier withoutTrashed()
  */
 	class OneHealthPractitiontIdentifier extends \Eloquent {}
@@ -7685,8 +7569,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_practitiont_id
  * @property string|null $code
@@ -7710,7 +7592,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationCodeCoding withoutTrashed()
  */
 	class OneHealthPractitiontQualificationCodeCoding extends \Eloquent {}
@@ -7718,8 +7600,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont\OneHealth{
 /**
- * 
- *
  * @property string $id
  * @property string|null $one_health_practitiont_id
  * @property string|null $system
@@ -7741,7 +7621,7 @@ namespace App\Models\Practitiont\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier whereSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthPractitiontQualificationIndentifier withoutTrashed()
  */
 	class OneHealthPractitiontQualificationIndentifier extends \Eloquent {}
@@ -7749,8 +7629,6 @@ namespace App\Models\Practitiont\OneHealth{
 
 namespace App\Models\Practitiont{
 /**
- * 
- *
  * @property string $id
  * @property string|null $user_id
  * @property int $order
@@ -7778,7 +7656,7 @@ namespace App\Models\Practitiont{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Practitioner withoutTrashed()
  */
 	class Practitioner extends \Eloquent {}
@@ -7786,8 +7664,6 @@ namespace App\Models\Practitiont{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string|null $product_id
  * @property string|null $sku_number
@@ -7880,7 +7756,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereSkuNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUnitId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Product withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product withoutTrashed()
  */
 	class Product extends \Eloquent {}
@@ -7888,8 +7764,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -7918,7 +7792,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory wherePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory whereRecipe($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductCategory withoutTrashed()
  */
 	class ProductCategory extends \Eloquent {}
@@ -7926,8 +7800,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_stock_id
  * @property string $product_id
@@ -7962,7 +7834,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductExpiredDate withoutTrashed()
  */
 	class ProductExpiredDate extends \Eloquent {}
@@ -7970,8 +7842,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -7994,7 +7864,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductFactory withoutTrashed()
  */
 	class ProductFactory extends \Eloquent {}
@@ -8002,8 +7872,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string $product_type_id
@@ -8042,7 +7910,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereSellingPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereSellingPriceRecipe($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImportStock withoutTrashed()
  */
 	class ProductImportStock extends \Eloquent {}
@@ -8050,8 +7918,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string|null $product_id
  * @property string|null $product_child_id
@@ -8079,7 +7945,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage whereQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPackage withoutTrashed()
  */
 	class ProductPackage extends \Eloquent {}
@@ -8087,8 +7953,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string $branch_id
@@ -8132,7 +7996,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereRecipe($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereRecipeGenerate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPrice withoutTrashed()
  */
 	class ProductPrice extends \Eloquent {}
@@ -8140,8 +8004,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string|null $product_price_id
@@ -8184,7 +8046,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductPriceHistory withoutTrashed()
  */
 	class ProductPriceHistory extends \Eloquent {}
@@ -8192,8 +8054,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -8216,7 +8076,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductRack withoutTrashed()
  */
 	class ProductRack extends \Eloquent {}
@@ -8224,8 +8084,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string $branch_id
@@ -8259,7 +8117,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereQuantityLock($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereQuantityReal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStock withoutTrashed()
  */
 	class ProductStock extends \Eloquent {}
@@ -8267,8 +8125,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string|null $product_stock_id
@@ -8329,7 +8185,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductStockHistory withoutTrashed()
  */
 	class ProductStockHistory extends \Eloquent {}
@@ -8337,8 +8193,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $type
@@ -8359,7 +8213,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductType withoutTrashed()
  */
 	class ProductType extends \Eloquent {}
@@ -8367,8 +8221,6 @@ namespace App\Models\Product{
 
 namespace App\Models\Product{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string $unit_id
@@ -8395,7 +8247,7 @@ namespace App\Models\Product{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit whereQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit whereUnitId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductUnit withoutTrashed()
  */
 	class ProductUnit extends \Eloquent {}
@@ -8403,8 +8255,6 @@ namespace App\Models\Product{
 
 namespace App\Models{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $code
@@ -8565,7 +8415,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereUserIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereUserTypes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereVolumeTiers($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withoutTrashed()
  */
 	class Promotion extends \Eloquent {}
@@ -8573,8 +8423,6 @@ namespace App\Models{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $code
@@ -8742,7 +8590,7 @@ namespace App\Models\Promotion{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereUserIds($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereUserTypes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion whereVolumeTiers($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion withoutTrashed()
  */
 	class Promotion extends \Eloquent {}
@@ -8750,14 +8598,12 @@ namespace App\Models\Promotion{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property-read \App\Models\Company\Company|null $company
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionDetail withoutTrashed()
  */
 	class PromotionDetail extends \Eloquent {}
@@ -8765,8 +8611,6 @@ namespace App\Models\Promotion{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $code
@@ -8946,8 +8790,6 @@ namespace App\Models\Promotion{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property string $id
  * @property string|null $company_id
  * @property string $name
@@ -9055,7 +8897,7 @@ namespace App\Models\Promotion{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified whereUsedCount($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PromotionSimplified withoutTrashed()
  */
 	class PromotionSimplified extends \Eloquent {}
@@ -9063,8 +8905,6 @@ namespace App\Models\Promotion{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property string $id
  * @property string $promotion_id
  * @property string|null $user_id
@@ -9112,8 +8952,6 @@ namespace App\Models\Promotion{
 
 namespace App\Models\Promotion{
 /**
- * 
- *
  * @property string $id
  * @property string $promotion_id
  * @property string $customer_id
@@ -9148,8 +8986,6 @@ namespace App\Models\Promotion{
 
 namespace App\Models\PurchaseOrder{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $purchase_return_id
@@ -9202,7 +9038,7 @@ namespace App\Models\PurchaseOrder{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereTaxTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrder withoutTrashed()
  */
 	class PurchaseOrder extends \Eloquent {}
@@ -9210,8 +9046,6 @@ namespace App\Models\PurchaseOrder{
 
 namespace App\Models\PurchaseOrder{
 /**
- * 
- *
  * @property string $id
  * @property string $purchase_order_id
  * @property string $purchase_requisition_item_id
@@ -9288,7 +9122,7 @@ namespace App\Models\PurchaseOrder{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereSubTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseOrderItem withoutTrashed()
  */
 	class PurchaseOrderItem extends \Eloquent {}
@@ -9296,8 +9130,6 @@ namespace App\Models\PurchaseOrder{
 
 namespace App\Models\PurchaseRequisition{
 /**
- * 
- *
  * @property string $id
  * @property string|null $purchase_order_id
  * @property string|null $purchase_return_id
@@ -9336,7 +9168,7 @@ namespace App\Models\PurchaseRequisition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition whereSupplierId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisition withoutTrashed()
  */
 	class PurchaseRequisition extends \Eloquent {}
@@ -9344,8 +9176,6 @@ namespace App\Models\PurchaseRequisition{
 
 namespace App\Models\PurchaseRequisition{
 /**
- * 
- *
  * @property string $id
  * @property string|null $purchase_requisition_id
  * @property string|null $branch_id
@@ -9388,7 +9218,7 @@ namespace App\Models\PurchaseRequisition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem whereUnitId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseRequisitionItem withoutTrashed()
  */
 	class PurchaseRequisitionItem extends \Eloquent {}
@@ -9396,8 +9226,6 @@ namespace App\Models\PurchaseRequisition{
 
 namespace App\Models\PurchaseReturn{
 /**
- * 
- *
  * @property string $id
  * @property string $purchase_order_id
  * @property string $supplier_id
@@ -9441,7 +9269,7 @@ namespace App\Models\PurchaseReturn{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn whereSupplierId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturn withoutTrashed()
  */
 	class PurchaseReturn extends \Eloquent {}
@@ -9449,8 +9277,6 @@ namespace App\Models\PurchaseReturn{
 
 namespace App\Models\PurchaseReturn{
 /**
- * 
- *
  * @property string $id
  * @property string $purchase_return_id
  * @property string $purchase_order_item_id
@@ -9490,7 +9316,7 @@ namespace App\Models\PurchaseReturn{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex whereQuantity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex whereSubTotal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PurchaseReturnIndex withoutTrashed()
  */
 	class PurchaseReturnIndex extends \Eloquent {}
@@ -9498,8 +9324,6 @@ namespace App\Models\PurchaseReturn{
 
 namespace App\Models\Role{
 /**
- * 
- *
  * @property string $id
  * @property string $role_id
  * @property string|null $company_id
@@ -9521,7 +9345,7 @@ namespace App\Models\Role{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany whereRoleId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RoleCompany withoutTrashed()
  */
 	class RoleCompany extends \Eloquent {}
@@ -9529,8 +9353,6 @@ namespace App\Models\Role{
 
 namespace App\Models\Service{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $description
@@ -9551,7 +9373,7 @@ namespace App\Models\Service{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Service withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service withoutTrashed()
  */
 	class Service extends \Eloquent {}
@@ -9559,8 +9381,6 @@ namespace App\Models\Service{
 
 namespace App\Models\Service{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string $description
@@ -9592,7 +9412,7 @@ namespace App\Models\Service{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth wherePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonth withoutTrashed()
  */
 	class ServiceMonth extends \Eloquent {}
@@ -9600,8 +9420,6 @@ namespace App\Models\Service{
 
 namespace App\Models\Service{
 /**
- * 
- *
  * @property string $id
  * @property string $service_month_id
  * @property string $service_id
@@ -9623,7 +9441,7 @@ namespace App\Models\Service{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail whereServiceMonthId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ServiceMonthDetail withoutTrashed()
  */
 	class ServiceMonthDetail extends \Eloquent {}
@@ -9631,8 +9449,6 @@ namespace App\Models\Service{
 
 namespace App\Models\Spatie{
 /**
- * 
- *
  * @property string $uuid
  * @property string $name
  * @property string $guard_name
@@ -9659,7 +9475,7 @@ namespace App\Models\Spatie{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission whereUuid($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission withoutPermission($permissions)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission withoutRole($roles, $guard = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Permission withoutTrashed()
@@ -9669,8 +9485,6 @@ namespace App\Models\Spatie{
 
 namespace App\Models\Spatie{
 /**
- * 
- *
  * @property string $uuid
  * @property string $name
  * @property string|null $company_id
@@ -9696,7 +9510,7 @@ namespace App\Models\Spatie{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereUuid($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Role withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Role withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role withoutPermission($permissions)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role withoutTrashed()
  */
@@ -9705,8 +9519,6 @@ namespace App\Models\Spatie{
 
 namespace App\Models\StockMutation{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string $name
@@ -9737,7 +9549,7 @@ namespace App\Models\StockMutation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutation withoutTrashed()
  */
 	class StockMutation extends \Eloquent {}
@@ -9745,8 +9557,6 @@ namespace App\Models\StockMutation{
 
 namespace App\Models\StockMutation{
 /**
- * 
- *
  * @property string $id
  * @property string $stock_mutation_id
  * @property string $product_id
@@ -9776,7 +9586,7 @@ namespace App\Models\StockMutation{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail whereQuantitySystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail whereStockMutationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMutationDetail withoutTrashed()
  */
 	class StockMutationDetail extends \Eloquent {}
@@ -9784,8 +9594,6 @@ namespace App\Models\StockMutation{
 
 namespace App\Models\StockOpname{
 /**
- * 
- *
  * @property string $id
  * @property string $product_id
  * @property string|null $stock_opname_item_id
@@ -9827,7 +9635,7 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem whereQuantitySystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem whereStockOpnameItemId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|HistoryStockOpnameItem withoutTrashed()
  */
 	class HistoryStockOpnameItem extends \Eloquent {}
@@ -9835,8 +9643,6 @@ namespace App\Models\StockOpname{
 
 namespace App\Models\StockOpname{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property \Illuminate\Support\Carbon $date
@@ -9882,7 +9688,7 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereTotalLossValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpname withoutTrashed()
  */
 	class StockOpname extends \Eloquent {}
@@ -9890,8 +9696,6 @@ namespace App\Models\StockOpname{
 
 namespace App\Models\StockOpname{
 /**
- * 
- *
  * @property string $id
  * @property string $stock_opname_id
  * @property string $product_id
@@ -9936,7 +9740,7 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem whereQuantitySystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem whereStockOpnameId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItem withoutTrashed()
  */
 	class StockOpnameItem extends \Eloquent {}
@@ -9944,8 +9748,6 @@ namespace App\Models\StockOpname{
 
 namespace App\Models\StockOpname{
 /**
- * 
- *
  * @property string $id
  * @property string $stock_opname_id
  * @property string $stock_opname_item_id
@@ -9987,7 +9789,7 @@ namespace App\Models\StockOpname{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail whereStockOpnameId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail whereStockOpnameItemId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockOpnameItemDetail withoutTrashed()
  */
 	class StockOpnameItemDetail extends \Eloquent {}
@@ -9995,8 +9797,6 @@ namespace App\Models\StockOpname{
 
 namespace App\Models\Supplier{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $email
@@ -10031,7 +9831,7 @@ namespace App\Models\Supplier{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier whereProvince($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier whereSubDistrict($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Supplier withoutTrashed()
  */
 	class Supplier extends \Eloquent {}
@@ -10039,8 +9839,6 @@ namespace App\Models\Supplier{
 
 namespace App\Models\SystemSetting{
 /**
- * 
- *
  * @property string $id
  * @property int $tax
  * @property string|null $company_id
@@ -10059,7 +9857,7 @@ namespace App\Models\SystemSetting{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting whereTax($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SystemSetting withoutTrashed()
  */
 	class SystemSetting extends \Eloquent {}
@@ -10067,8 +9865,6 @@ namespace App\Models\SystemSetting{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10094,7 +9890,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportingTransactionIcd10 withoutTrashed()
  */
 	class SupportingTransactionIcd10 extends \Eloquent {}
@@ -10102,8 +9898,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $code
  * @property string|null $code_consultation
@@ -10174,10 +9968,12 @@ namespace App\Models\Transaction{
  * @property string $promotion
  * @property string $promotion_type
  * @property string $promotion_value
+ * @property string|null $deposit_id
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
  * @property-read \App\Models\User|null $createdBy
+ * @property-read \App\Models\Deposit\Deposit|null $deposit
  * @property-read \App\Models\User|null $doctor
  * @property-read \App\Models\Location\Location|null $location
  * @property-read \App\Models\User|null $patient
@@ -10214,6 +10010,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDatePrepare($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDay($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDepositId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDiagnosas($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDiscountId($value)
@@ -10270,7 +10067,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereTypeDoctor($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereUserTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction withoutTrashed()
  */
 	class Transaction extends \Eloquent {}
@@ -10278,8 +10075,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $product_id
@@ -10313,7 +10108,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction whereSubTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionAction withoutTrashed()
  */
 	class TransactionAction extends \Eloquent {}
@@ -10321,8 +10116,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_action_id
  * @property string $transaction_id
@@ -10352,7 +10145,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail whereTransactionActionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionActionDetail withoutTrashed()
  */
 	class TransactionActionDetail extends \Eloquent {}
@@ -10360,8 +10153,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $description
@@ -10393,7 +10184,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition whereVerificationStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionCondition withoutTrashed()
  */
 	class TransactionCondition extends \Eloquent {}
@@ -10401,11 +10192,10 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $transaction_detail_id
+ * @property string|null $deposit_item_id
  * @property string|null $transaction_recipe_id
  * @property string|null $branch_id
  * @property string|null $user_id
@@ -10449,6 +10239,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDepositItemId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDiscount($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDoctorDosageGram($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereDosageDoctor($value)
@@ -10476,7 +10267,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereUserAsignNarcoticId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail withoutTrashed()
  */
 	class TransactionDetail extends \Eloquent {}
@@ -10484,8 +10275,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_detail_id
  * @property string $transaction_id
@@ -10518,7 +10307,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetailPackage withoutTrashed()
  */
 	class TransactionDetailPackage extends \Eloquent {}
@@ -10526,8 +10315,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10559,7 +10346,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDiagnosis withoutTrashed()
  */
 	class TransactionDiagnosis extends \Eloquent {}
@@ -10567,8 +10354,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10594,7 +10379,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd10 withoutTrashed()
  */
 	class TransactionIcd10 extends \Eloquent {}
@@ -10602,8 +10387,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10629,7 +10412,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionIcd9 withoutTrashed()
  */
 	class TransactionIcd9 extends \Eloquent {}
@@ -10637,8 +10420,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id ID transaksi yang terkait dengan perawat ini
  * @property string|null $nurse_id ID perawat yang terkait dengan transaksi ini
@@ -10664,7 +10445,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionNurse withoutTrashed()
  */
 	class TransactionNurse extends \Eloquent {}
@@ -10672,8 +10453,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10710,7 +10489,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPayment withoutTrashed()
  */
 	class TransactionPayment extends \Eloquent {}
@@ -10718,8 +10497,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $heart_rate
@@ -10753,7 +10530,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination whereWeight($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination withoutTrashed()
  */
 	class TransactionPhysicalExamination extends \Eloquent {}
@@ -10761,8 +10538,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $description_primary
@@ -10792,7 +10567,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary whereVerificationStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPrimary withoutTrashed()
  */
 	class TransactionPrimary extends \Eloquent {}
@@ -10800,8 +10575,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10852,7 +10625,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct whereUserName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProduct withoutTrashed()
  */
 	class TransactionProduct extends \Eloquent {}
@@ -10860,8 +10633,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $user_id
@@ -10891,7 +10662,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction withoutTrashed()
  */
 	class TransactionProofOfAction extends \Eloquent {}
@@ -10899,8 +10670,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $medicine_type_id
@@ -10957,7 +10726,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe whereSubTotalPriceHpp($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipe withoutTrashed()
  */
 	class TransactionRecipe extends \Eloquent {}
@@ -10965,8 +10734,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string|null $transaction_recipe_id
@@ -10998,7 +10765,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereTransactionRecipeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeReal withoutTrashed()
  */
 	class TransactionRecipeReal extends \Eloquent {}
@@ -11006,8 +10773,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_recipe_real_id
  * @property string|null $transaction_id
@@ -11035,7 +10800,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereTransactionRecipeRealId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionRecipeRealDetail withoutTrashed()
  */
 	class TransactionRecipeRealDetail extends \Eloquent {}
@@ -11043,8 +10808,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string $user_id
@@ -11074,7 +10837,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionReference withoutTrashed()
  */
 	class TransactionReference extends \Eloquent {}
@@ -11082,8 +10845,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Transaction{
 /**
- * 
- *
  * @property string $id
  * @property string $transaction_id
  * @property string|null $description_secondary
@@ -11113,7 +10874,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary whereSupportingVerificationStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionSecondary withoutTrashed()
  */
 	class TransactionSecondary extends \Eloquent {}
@@ -11121,8 +10882,6 @@ namespace App\Models\Transaction{
 
 namespace App\Models\Unit{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $code
@@ -11143,7 +10902,7 @@ namespace App\Models\Unit{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Unit withoutTrashed()
  */
 	class Unit extends \Eloquent {}
@@ -11151,9 +10910,9 @@ namespace App\Models\Unit{
 
 namespace App\Models{
 /**
- * 
- *
  * @property string $id
+ * @property string|null $identity_card Nomor KTP / NIK
+ * @property bool $identity_card_mother Apakah KTP ini adalah KTP Ibu?
  * @property string $name
  * @property string|null $email
  * @property string|null $username
@@ -11209,6 +10968,8 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmailVerifiedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIdentityCard($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIdentityCardMother($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsHead($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereName($value)
@@ -11222,7 +10983,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUserTypeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUsername($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|User withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, $guard = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutTrashed()
@@ -11232,8 +10993,6 @@ namespace App\Models{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $product_id
@@ -11259,7 +11018,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AllergyMedicine withoutTrashed()
  */
 	class AllergyMedicine extends \Eloquent {}
@@ -11267,8 +11026,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $location_id
@@ -11305,7 +11062,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereStartTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ControlDoctor withoutTrashed()
  */
 	class ControlDoctor extends \Eloquent {}
@@ -11313,8 +11070,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string $role_id
@@ -11347,7 +11102,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole whereRoleId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserCompanyRole withoutTrashed()
  */
 	class UserCompanyRole extends \Eloquent {}
@@ -11355,8 +11110,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string|null $transaction_id
  * @property string $user_id
@@ -11390,7 +11143,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule withoutTrashed()
  */
 	class UserControlSchedule extends \Eloquent {}
@@ -11398,8 +11151,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $doctor_id ID dokter, jika pengguna adalah dokter
@@ -11436,6 +11187,8 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read mixed $identity_card_display
+ * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail onlyTrashed()
@@ -11476,7 +11229,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail withoutTrashed()
  */
 	class UserDetail extends \Eloquent {}
@@ -11484,8 +11237,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $transaction_id ID transaksi yang terkait dengan insentif ini
@@ -11517,7 +11268,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereYear($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive withoutTrashed()
  */
 	class UserIncentive extends \Eloquent {}
@@ -11525,8 +11276,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $insurance_number Nomor asuransi pasien (jika ada)
@@ -11558,7 +11307,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserInsurance withoutTrashed()
  */
 	class UserInsurance extends \Eloquent {}
@@ -11566,8 +11315,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_id
  * @property string|null $price_doctor Harga untuk dokter, bisa kosong jika tidak ada harga
@@ -11605,7 +11352,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice whereTypeIncentivePharmacy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserPrice withoutTrashed()
  */
 	class UserPrice extends \Eloquent {}
@@ -11613,8 +11360,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $name
  * @property string|null $description
@@ -11639,7 +11384,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserType withoutTrashed()
  */
 	class UserType extends \Eloquent {}
@@ -11647,8 +11392,6 @@ namespace App\Models\User{
 
 namespace App\Models\User{
 /**
- * 
- *
  * @property string $id
  * @property string $user_type_id
  * @property numeric $price_min
@@ -11687,7 +11430,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive wherePriceMin($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive whereUserTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserTypeIncentive withoutTrashed()
  */
 	class UserTypeIncentive extends \Eloquent {}

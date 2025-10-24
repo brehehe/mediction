@@ -19,12 +19,14 @@ use Crypt;
 use Auth;
 use DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class AdminMasterCompanyDetailIndex extends Component
 {
     use WithFileUploads, RegionTrait;
     // General
     public $company_id;
+    public $company_main_id;
 
     public $getProvinces = [];
 
@@ -97,6 +99,7 @@ class AdminMasterCompanyDetailIndex extends Component
 
         if ($company) {
             $this->company_id = $company->id;
+            $this->company_main_id = $company->company_id;
             $this->code = $company->code;
             $this->name = $company->name;
             $this->email_company = $company->email;
@@ -130,6 +133,15 @@ class AdminMasterCompanyDetailIndex extends Component
             $this->pic_position = $company->pic_position;
             $this->pic_phone = $company->pic_phone;
             $this->pic_email = $company->pic_email;
+        } else {
+            $this->company_main_id = null;
+
+            $oneHealth = OneHealthy::where('company_id', Auth::user()->company_id)->first();
+            if ($oneHealth) {
+                $this->organization_id = Crypt::decryptString($oneHealth->organization_id);
+                $this->client_id = Crypt::decryptString($oneHealth->client_id);
+                $this->client_secret = Crypt::decryptString($oneHealth->client_secret);
+            }
         }
 
         $oneHealth = OneHealthy::where('company_id', $this->company_id)->first();
@@ -208,11 +220,9 @@ class AdminMasterCompanyDetailIndex extends Component
                 $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
             }
 
-            $getCompany = Company::where('id', $this->company_id)->first();
-
             $company = Company::updateOrCreate([
                 'id' => $this->company_id,
-                'company_id' => $getCompany ? $getCompany->id : Auth::user()->company_id,
+                'company_id' => $this->company_main_id ? $this->company_main_id : Auth::user()->company_id,
             ], [
                 'code' => $this->code,
                 'name' => $this->name,
@@ -228,6 +238,7 @@ class AdminMasterCompanyDetailIndex extends Component
                 'pic_position' => $this->pic_position,
                 'pic_phone' => $this->pic_phone,
                 'pic_email' => $this->pic_email,
+                'is_main' => false,
                 'start_date' => now(),
                 'service_id' => Auth::user()->company->service_id,
                 'is_lifetime' => Auth::user()->company->is_lifetime,

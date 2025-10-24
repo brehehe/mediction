@@ -54,53 +54,51 @@
                     @enderror
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Supplier <span
                             class="text-red-600">*</span></label>
-                    <div>
-                        @if ($status)
-                            <div wire:key="select-{{ rand() }}">
-                                <select disabled x-data x-ref="input" x-init="$($refs.input).selectize({
-                                    dropdownParent: 'body',
-                                    allowClear: true,
-                                    {{-- plugins: ['clear_button'], --}}
-                                    onChange: function(e) {
-                                        @this.set('supplier_id', e ? e : null);
-                                    }
-                                });"
-                                    wire:model.live="supplier_id" id="supplier_id">
-                                    <option value="">-- Pilih Produk --</option>
-                                    @foreach ($suppliers as $supplier)
-                                        <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            @error('supplier_id')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        @else
-                            <div wire:key="select-{{ rand() }}">
-                                <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                                    dropdownParent: 'body',
-                                    allowClear: true,
-                                    plugins: ['clear_button'],
-                                    onChange: function(e) {
-                                        @this.set('supplier_id', e ? e : null);
-                                    }
-                                });"
-                                    wire:model.live="supplier_id" id="supplier_id">
-                                    <option value="">-- Pilih Produk --</option>
-                                    @foreach ($suppliers as $supplier)
-                                        <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            @error('supplier_id')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        @endif
-                    </div>
+                    @if ($status)
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                {{-- plugins: ['clear_button'], --}}
+                                onChange: function(e) {
+                                    @this.set('supplier_id', e ? e : null);
+                                }
+                            });"
+                                wire:model.live="supplier_id" id="supplier_id">
+                                <option value="">-- Pilih Produk --</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('supplier_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    @else
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('supplier_id', e ? e : null);
+                                }
+                            });"
+                                wire:model.live="supplier_id" id="supplier_id">
+                                <option value="">-- Pilih Produk --</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier['id'] }}">{{ $supplier['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('supplier_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    @endif
                 </div>
 
                 <div>
@@ -109,7 +107,7 @@
                     <div>
                         <div wire:key="select-{{ rand() }}">
                             @if ($status)
-                                <select disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                                <select disabled class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
                                     allowClear: true,
                                     onChange: function(e) {
@@ -124,15 +122,16 @@
                                     @endforeach
                                 </select>
                             @else
-                                <select {{ !$status ? null : 'disabled' }} x-data x-ref="input"
-                                    x-init="$($refs.input).selectize({
+                                <select {{ !$status ? null : 'disabled' }} class="mt-1 form-control" x-data
+                                    x-ref="input" x-init="$($refs.input).selectize({
                                         dropdownParent: 'body',
                                         allowClear: true,
                                         plugins: ['clear_button'],
                                         onChange: function(e) {
                                             @this.set('purchase_order_id', e ? e : null);
                                         }
-                                    });" wire:model.live="purchase_order_id" id="purchase_order_id">
+                                    });" wire:model.live="purchase_order_id"
+                                    id="purchase_order_id">
                                     <option value="">-- Pilih Produk --</option>
                                     @foreach ($purchaseOrders as $purchaseOrder)
                                         <option value="{{ $purchaseOrder['id'] }}">{{ $purchaseOrder['number'] }}
@@ -146,11 +145,10 @@
                         @enderror
                     </div>
                 </div>
-                <div>
+                <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Tipe <span
                             class="text-red-600">*</span></label>
-                    <select wire:model="type" {{ !$status ? null : 'disabled' }} class="mt-1 form-control"
-                        style="height: 40px;">
+                    <select wire:model="type" {{ !$status ? null : 'disabled' }} class="mt-1 form-control">
                         <option value="">-- Pilih Tipe --</option>
                         <option value="return">Pengembalian Barang</option>
                         <option value="exchange">Penukaran Barang</option>

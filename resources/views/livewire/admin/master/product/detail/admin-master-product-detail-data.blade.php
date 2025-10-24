@@ -276,10 +276,10 @@
                 <!-- Deviasi Harga -->
                 <div class="md:col-span-2">
                     <label for="normal" class="block text-sm font-medium text-gray-700">
-                        Normal
+                        Margin
                     </label>
                     <div class="relative mt-1">
-                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Normal"
+                        <input type="number" id="normal" wire:model.defer="normal" placeholder="Margin"
                             min="0" max="100"
                             oninput="this.value = this.value.slice(0, 3); if (this.value > 100) this.value = 100;"
                             class="mt-1 form-control" />
@@ -306,7 +306,7 @@
                 <!-- Is Non Stock -->
                 <div>
                     <div class="flex items-center mt-6">
-                        <input type="checkbox" wire:model="is_non_stock"
+                        <input type="checkbox" wire:model.lazy="is_non_stock"
                             class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         <label class="ml-2 block text-sm text-gray-700">Is Non Stock</label>
                     </div>
@@ -316,7 +316,38 @@
                 </div>
 
             </div>
-
+            @if ($is_non_stock)
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="hpp_average" class="block text-sm font-medium text-gray-700">
+                            Hpp Average
+                        </label>
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <span
+                                class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                            <input type="text" onkeyup="convertToRupiah(this);" wire:model.lazy='hpp_average'
+                                class="form-control rounded-l-none" placeholder="0" />
+                        </div>
+                        @error('hpp_average')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="selling_price" class="block text-sm font-medium text-gray-700">
+                            Harga Jual
+                        </label>
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <span
+                                class="inline-flex items-center rounded-l-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
+                            <input type="text" onkeyup="convertToRupiah(this);" wire:model.lazy='selling_price'
+                                class="form-control rounded-l-none" placeholder="0" />
+                        </div>
+                        @error('selling_price')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            @endif
             <!-- Narkotika -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Minimum - Safety - Maximum Stock -->

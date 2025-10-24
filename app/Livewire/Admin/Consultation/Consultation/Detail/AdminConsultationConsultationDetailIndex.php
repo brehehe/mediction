@@ -75,7 +75,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     ];
     public $transaction_id, $transaction, $remaining_queue;
 
-    public $get_tabs = ['diagnosa', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan', 'odontogram'];
+    public $get_tabs = ['diagnosa', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
 
     public $tab;
 
@@ -94,7 +94,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     public $description_primary,
         $verification_status,
         $clinical_status,
-        $snomed_code,
+        $snomed_code = [],
         $onset_datetime,
         $transaction_icd10s = [];
 
@@ -167,20 +167,22 @@ class AdminConsultationConsultationDetailIndex extends Component
             return 0;
         }
 
-        // Convert to string if not already
+        // Convert to string
         $value = (string) $value;
 
-        // Remove thousands separators (dots) and convert decimal comma to dot
-        $cleaned = str_replace(['.', ','], ['', '.'], $value);
-
-        // If the value contains multiple dots after replacement, it means it was malformed
-        if (substr_count($cleaned, '.') > 1) {
-            // Take only the first part if multiple dots exist
-            $parts = explode('.', $cleaned);
-            $cleaned = $parts[0] . '.' . $parts[1];
+        // Jika ada koma dan titik, asumsikan titik = ribuan, koma = desimal
+        if (strpos($value, ',') !== false && strpos($value, '.') !== false) {
+            $value = str_replace('.', '', $value); // hapus pemisah ribuan
+            $value = str_replace(',', '.', $value); // ubah desimal ke dot
         }
+        // Jika hanya ada koma → anggap itu desimal
+        elseif (strpos($value, ',') !== false) {
+            $value = str_replace(',', '.', $value);
+        }
+        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
+        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
 
-        return $isFloat ? floatval($cleaned) : intval($cleaned);
+        return $isFloat ? floatval($value) : intval($value);
     }
 
     /**
@@ -833,6 +835,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $transaction_actions = TransactionDetail::where('transaction_id', $this->transaction_id)
             // ->where('type_transaction', 'action')
+            ->whereNull('transaction_recipe_id')
             ->with('product:id,sku_number,name,description,company_id')->orderBy('order', 'asc')->get();
         // dd($transaction_actions);
         foreach ($transaction_actions as $action) {
@@ -1622,6 +1625,12 @@ class AdminConsultationConsultationDetailIndex extends Component
             return $error;
         }
 
+        $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
+
+        if (!$transactionPrimarys && !$transactionPrimarys->snomed_code) {
+            return AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+        }
+
         $error = $this->validateTransactionSecondary();
         if ($error !== null) {
             return $error;
@@ -1682,7 +1691,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'description_primary' => 'Deskripsi Utama',
             'verification_status' => 'Status Verifikasi',
             'clinical_status' => 'Status Klinik',
-            'snomed_code' => 'Snomed Code',
+            // 'snomed_code' => 'Snomed Code',
             'onset_datetime' => 'Onset Datetime'
         ];
 
@@ -1940,8 +1949,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             }
 
             // Cek dan ambil data yang diperlukan dengan validasi null
-            $transactionCondition = TransactionCondition::where('transaction_id', $this->transaction_id)
-                ->where('type', 'keluhan-utama')
+            $transactionCondition = TransactionPrimary::where('transaction_id', $this->transaction_id)
                 ->first();
 
             $patient = Patient::where('user_id', $transaction->patient_id)->select('id')->first();

@@ -25,7 +25,7 @@ class AdminConsultationPatientDetailIndex extends Component
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
     protected $queryString = [
-        'search'=> ['except' => ''],
+        'search' => ['except' => ''],
     ];
 
     public $search = '';
@@ -33,11 +33,12 @@ class AdminConsultationPatientDetailIndex extends Component
     public $user_id;
     public $user;
 
-    public $get_tabs = ['diagnosa','alergi','icd-10','icd-9','tindakan','bukti-tindakan','resep','jadwal-kontrol','rujukan','penjualan','terima-bayar','laba-rugi'];
+    public $get_tabs = ['diagnosa', 'alergi', 'icd-10', 'icd-9', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan', 'penjualan', 'terima-bayar', 'laba-rugi'];
     public $tab;
     public $transactions = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->user_id = Session::get('patient_id');
         if (!$this->user_id) {
             return redirect()->route('user.consultation.patient');
@@ -57,7 +58,8 @@ class AdminConsultationPatientDetailIndex extends Component
         $this->changeTab('diagnosa');
     }
 
-    public function changeTab($tab) {
+    public function changeTab($tab)
+    {
         if (!in_array($tab, $this->get_tabs)) {
             AlertHelper::error('Gagal', 'Tab yang dipilih tidak valid.');
             return;
@@ -66,7 +68,8 @@ class AdminConsultationPatientDetailIndex extends Component
         $this->tab = $tab;
     }
 
-    public function hydrate() {
+    public function hydrate()
+    {
         $this->resetPage();
         $this->reset('search');
     }
@@ -83,12 +86,12 @@ class AdminConsultationPatientDetailIndex extends Component
             'userControls' => $this->getUserControls(),
             'references' => $this->getReferences(),
             'recipes' => $this->getRecipes(),
-            'products'=>$this->getProducts(),
-            'payments'=>$this->getPayments(),
-            'profits'=>$this->getProfits(),
+            'products' => $this->getProducts(),
+            'payments' => $this->getPayments(),
+            'profits' => $this->getProfits(),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 
     // Method untuk setiap tab
@@ -102,14 +105,14 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('user_id', $this->user_id)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where(function($q) {
-                    $q->where('subjective', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('objective', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('assessment', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('plan', 'ilike', '%'.$this->search.'%');
+                $query->where(function ($q) {
+                    $q->where('subjective', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('objective', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('assessment', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('plan', 'ilike', '%' . $this->search . '%');
                 });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -123,9 +126,9 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('user_id', $this->user_id)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('description', 'ilike', '%'.$this->search.'%');
+                $query->where('description', 'ilike', '%' . $this->search . '%');
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -140,13 +143,13 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->with('icd10:id,code,display,version')
             ->when($this->search, function ($query) {
-                $query->whereHas('icd10', function($q) {
-                    $q->where('code', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('display', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('version', 'ilike', '%'.$this->search.'%');
+                $query->whereHas('icd10', function ($q) {
+                    $q->where('code', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('display', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('version', 'ilike', '%' . $this->search . '%');
                 });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -161,13 +164,13 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->with('icd9:id,code,display,version')
             ->when($this->search, function ($query) {
-                $query->whereHas('icd9', function($q) {
-                    $q->where('code', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('display', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('version', 'ilike', '%'.$this->search.'%');
+                $query->whereHas('icd9', function ($q) {
+                    $q->where('code', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('display', 'ilike', '%' . $this->search . '%')
+                        ->orWhere('version', 'ilike', '%' . $this->search . '%');
                 });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -186,11 +189,11 @@ class AdminConsultationPatientDetailIndex extends Component
                 'product.productType:id,name',
             ])
             ->when($this->search, function ($query) {
-                $query->whereHas('product', function($q) {
-                    $q->where('name', 'ilike', '%'.$this->search.'%');
+                $query->whereHas('product', function ($q) {
+                    $q->where('name', 'ilike', '%' . $this->search . '%');
                 });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -204,11 +207,11 @@ class AdminConsultationPatientDetailIndex extends Component
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('description', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('before_photo', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('after_photo', 'ilike', '%'.$this->search.'%');
+                $query->where('description', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('before_photo', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('after_photo', 'ilike', '%' . $this->search . '%');
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -226,15 +229,15 @@ class AdminConsultationPatientDetailIndex extends Component
                 'poly:id,name'
             ])
             ->when($this->search, function ($query) {
-                $query->where('description', 'ilike', '%'.$this->search.'%')
-                    ->orWhereHas('doctor', function($q) {
-                        $q->where('name', 'ilike', '%'.$this->search.'%');
+                $query->where('description', 'ilike', '%' . $this->search . '%')
+                    ->orWhereHas('doctor', function ($q) {
+                        $q->where('name', 'ilike', '%' . $this->search . '%');
                     })
-                    ->orWhereHas('poly', function($q) {
-                        $q->where('name', 'ilike', '%'.$this->search.'%');
+                    ->orWhereHas('location', function ($q) {
+                        $q->where('name', 'ilike', '%' . $this->search . '%');
                     });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -248,11 +251,11 @@ class AdminConsultationPatientDetailIndex extends Component
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('description', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('doctor_name', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('hospital', 'ilike', '%'.$this->search.'%');
+                $query->where('description', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('doctor_name', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('hospital', 'ilike', '%' . $this->search . '%');
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -269,12 +272,12 @@ class AdminConsultationPatientDetailIndex extends Component
                 'product:id,name,sku_number,product_type_id',
                 'medicineType:id,name,is_single',
                 'transaction:id,patient_id',
-                'transactionDetail' => function($query) {
-                    $query->select('id', 'transaction_recipe_id', 'type', 'dosage_doctor', 'doctor_dosage_gram', 'dosage_drug', 'product_id', 'quantity', 'price', 'sub_total_price')
+                'transactionDetail' => function ($query) {
+                    $query->select('id', 'transaction_recipe_id', 'type', 'dosage_doctor', 'doctor_dosage_gram', 'dosage_drug', 'product_id', 'quantity', 'price', 'sub_total_price', 'quantity_real')
                         ->with('product:id,name,sku_number,product_type_id');
                 },
             ])
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -284,19 +287,19 @@ class AdminConsultationPatientDetailIndex extends Component
             return collect();
         }
 
-        return TransactionPayment::select('id', 'transaction_id', 'payment_method_id', 'payment_amount', 'payment_real','admin_fee', 'created_at')
+        return TransactionPayment::select('id', 'transaction_id', 'payment_method_id', 'payment_amount', 'payment_real', 'admin_fee', 'created_at')
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('payment_real', 'ilike', '%'.$this->search.'%')
-                    ->orWhere('payment_amount', 'ilike', '%'.$this->search.'%')
+                $query->where('payment_real', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('payment_amount', 'ilike', '%' . $this->search . '%')
                     ->orWhereHas('transaction', function ($query) {
-                        $query->where('code', 'ilike', '%'.$this->search.'%');
+                        $query->where('code', 'ilike', '%' . $this->search . '%');
                     })->orWhereHas('paymentMethod', function ($query) {
-                        $query->where('name', 'ilike', '%'.$this->search.'%');
+                        $query->where('name', 'ilike', '%' . $this->search . '%');
                     });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -311,11 +314,11 @@ class AdminConsultationPatientDetailIndex extends Component
             ->where('company_id', auth()->user()->company_id)
             ->with(['product:id,name,sku_number,product_type_id', 'product.productType:id,name'])
             ->when($this->search, function ($query) {
-                $query->whereHas('product', function($q) {
-                    $q->where('name', 'ilike', '%'.$this->search.'%');
+                $query->whereHas('product', function ($q) {
+                    $q->where('name', 'ilike', '%' . $this->search . '%');
                 });
             })
-            ->orderBy('order','desc')
+            ->orderBy('order', 'desc')
             ->paginate($this->perPage);
     }
 
@@ -337,27 +340,27 @@ class AdminConsultationPatientDetailIndex extends Component
                 SUM(profit) as total_profit,
                 AVG(margin) as average_margin
         ')
-        ->whereIn('transaction_id', $this->transactions)
-        ->where('company_id', auth()->user()->company_id)
-        ->with('product:id,name,sku_number,product_type_id','product.productType:id,name')
-        ->whereHas('transaction', function ($query) {
-            $query->where('status', 'completed');
+            ->whereIn('transaction_id', $this->transactions)
+            ->where('company_id', auth()->user()->company_id)
+            ->with('product:id,name,sku_number,product_type_id', 'product.productType:id,name')
+            ->whereHas('transaction', function ($query) {
+                $query->where('status', 'completed');
 
-            // if ($this->type) {
-            //     $query->where('type', $this->type);
-            // }
-        })
-        // ->when($this->start_date && $this->end_date, function ($query) {
-        //     $query->whereBetween('created_at', [
-        //         $this->start_date . ' 00:00:00',
-        //         $this->end_date . ' 23:59:59'
-        //     ]);
-        // })
-        // ->when($this->product_id, function ($query) {
-        //     $query->where('product_id', $this->product_id);
-        // })
-        ->groupBy('product_id', 'product_name')
-        ->orderBy('total_quantity', 'desc')
-        ->paginate($this->perPage);
+                // if ($this->type) {
+                //     $query->where('type', $this->type);
+                // }
+            })
+            // ->when($this->start_date && $this->end_date, function ($query) {
+            //     $query->whereBetween('created_at', [
+            //         $this->start_date . ' 00:00:00',
+            //         $this->end_date . ' 23:59:59'
+            //     ]);
+            // })
+            // ->when($this->product_id, function ($query) {
+            //     $query->where('product_id', $this->product_id);
+            // })
+            ->groupBy('product_id', 'product_name')
+            ->orderBy('total_quantity', 'desc')
+            ->paginate($this->perPage);
     }
 }

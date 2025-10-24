@@ -18,7 +18,7 @@ class ControlDoctor extends Model
     protected $casts = [
         'day' => 'json',
         'start_time' => 'datetime:H:i',
-        'end_time' => 'datetime:H:i',
+        'end_time'   => 'datetime:H:i',
     ];
 
     public function company()
@@ -67,11 +67,15 @@ class ControlDoctor extends Model
 
     public function getStartTimeGetAttribute()
     {
-        return $this->start_time ? $this->start_time->format('H:i') : null;
+        return $this->start_time
+            ? \Carbon\Carbon::parse($this->start_time)->format('H:i')
+            : null;
     }
 
     public function getEndTimeGetAttribute()
     {
-        return $this->end_time ? $this->end_time->format('H:i') : null;
+        return $this->end_time
+            ? \Carbon\Carbon::parse($this->end_time)->format('H:i')
+            : null;
     }
 }

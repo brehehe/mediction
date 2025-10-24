@@ -15,6 +15,8 @@ use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Auth;
+
 use Illuminate\Support\Facades\Log;
 
 class AdminConsultationConsultationIndex extends Component
@@ -139,7 +141,7 @@ class AdminConsultationConsultationIndex extends Component
                 'status' => 'confirmation_call',
             ]);
 
-            // $text = 'Pasien atas nama '.$transaction->patient_name.', silahkan masuk ke '.$transaction->location_name.' bertemu '.$transaction->doctor->name.'.';
+            // $text = 'Pasien atas nama '.$transaction->patient_name.', silahkan masuk ke '.$transaction->location_name.' bertemu '.$transaction?->doctor?->name.'.';
 
             // $this->dispatch('callPasienAlert', $text);
         } else {
@@ -268,33 +270,33 @@ class AdminConsultationConsultationIndex extends Component
                 ]
             );
 
-            if ($transactionPhysicalExam->heart_rate) {
-                app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->heart_rate) {
+            //     app(PhysicalExamService::class)->createHeartRate($transactionPhysicalExam->heart_rate, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->breathing) {
-                app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->breathing) {
+            //     app(PhysicalExamService::class)->createBreathing($transactionPhysicalExam->breathing, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_sistole) {
-                app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_sistole) {
+            //     app(PhysicalExamService::class)->createBloodPressureSistole($transactionPhysicalExam->blood_pressure_sistole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->blood_pressure_diastole) {
-                app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->blood_pressure_diastole) {
+            //     app(PhysicalExamService::class)->createBloodPressureDiastole($transactionPhysicalExam->blood_pressure_diastole, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->body_temperature) {
-                app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->body_temperature) {
+            //     app(PhysicalExamService::class)->createBodyTemperature($transactionPhysicalExam->body_temperature, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->height) {
-                app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->height) {
+            //     app(PhysicalExamService::class)->createHeight($transactionPhysicalExam->height, $transaction->id);
+            // }
 
-            if ($transactionPhysicalExam->weight) {
-                app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
-            }
+            // if ($transactionPhysicalExam->weight) {
+            //     app(PhysicalExamService::class)->createWeight($transactionPhysicalExam->weight, $transaction->id);
+            // }
 
             DB::commit();
             $this->closeModalPhysicalExam();
@@ -320,11 +322,14 @@ class AdminConsultationConsultationIndex extends Component
             ->where('consultation', 'yes')
             ->whereIn('status', ['draft_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate($this->perPage);
+            ->where('company_id', auth()->user()->company_id);
+
+        if (Auth::user()->hasRole('Dokter')) {
+            $transactions->where('doctor_id', Auth::user()->id);
+        }
 
         return view('livewire.admin.consultation.consultation.admin-consultation-consultation-index', [
-            'transactions' => $transactions,
+            'transactions' => Auth::user()->role(['Dokter', 'Super Admin']) ? $transactions->paginate($this->perPage) : [],
         ])
             ->extends('layout.app')
             ->section('content');

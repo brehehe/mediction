@@ -182,7 +182,7 @@ class apiservice
     public function syncLocation($location)
     {
         $data = [
-            "pending" => true,
+            // "pending" => true,
             'id' => $location->id,
             'company_id' => $location->company_id,
             'location_id' => null,

@@ -48,7 +48,7 @@
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
-                        <th>Biaya</th>
+                        <th>HNA</th>
                         <th>Quantity</th>
                         <th>Total Persediaan</th>
                     </tr>

@@ -50,13 +50,13 @@
                             <td>
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>
                                 <span class="text-xs text-gray-500">
-                                    {{ $transaction->controlDoctor->start_time_now }}
+                                    {{ $transaction?->controlDoctor?->start_time_get }}
                                     -
-                                    {{ $transaction->controlDoctor->end_time_now }}
+                                    {{ $transaction?->controlDoctor?->end_time_get }}
                                 </span>
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
-                            <td>{{ $transaction->doctor->name ?? '-' }}</td>
+                            <td>{{ $transaction?->doctor?->name ?? '-' }}</td>
                             <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
                                 {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}

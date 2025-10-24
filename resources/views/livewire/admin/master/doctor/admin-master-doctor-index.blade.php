@@ -68,11 +68,6 @@
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
-                                        class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
-                                        wire:click="price('{{ $user->id }}')">
-                                        <i class="fa-solid fa-tags"></i>
-                                    </button>
-                                    <button
                                         class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
                                         wire:click="edit('{{ $user->id }}')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"

@@ -30,7 +30,7 @@ return new class extends Migration
 
             // Bundle promotion fields
             $table->decimal('bundle_price', 12, 2)->nullable();
-            $table->json('bundle_products')->nullable();
+            $table->jsonb('bundle_products')->nullable();
 
             // Special promotion fields
             $table->enum('special_type', ['cashback', 'free_shipping', 'loyalty_points'])->nullable();
@@ -50,20 +50,35 @@ return new class extends Migration
             $table->dateTime('end_date')->nullable();
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
-            $table->json('applicable_days')->nullable(); // ['monday', 'tuesday', etc]
+            $table->jsonb('applicable_days')->nullable(); // ['monday', 'tuesday', etc]
 
             // Targeting
-            $table->json('applicable_products')->nullable();
-            $table->json('applicable_users')->nullable();
-            $table->json('applicable_user_types')->nullable();
-            $table->json('applicable_companies')->nullable();
+            $table->jsonb('applicable_products')->nullable();
+            $table->jsonb('applicable_users')->nullable();
+            $table->jsonb('applicable_user_types')->nullable();
+            $table->jsonb('applicable_companies')->nullable();
 
             // Terms and conditions
-            $table->json('terms_conditions')->nullable();
+            $table->jsonb('terms_conditions')->nullable();
 
             // Additional settings
             $table->boolean('is_featured')->default(false);
             $table->boolean('can_combine_with_other')->default(false);
+
+            $table->enum('schedule_type', [
+                'always',
+                'specific_days',
+                'days_only',
+                'time_only',
+                'days_and_time'
+            ])->default('always');
+            $table->jsonb('specific_days')->nullable();
+            $table->time('specific_start_time')->nullable();
+            $table->time('specific_end_time')->nullable();
+            $table->boolean('apply_time_to_days')->default(false);
+
+            $table->jsonb('buy_x_get_y_rules')->nullable();
+            $table->jsonb('discount_products')->nullable();
 
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

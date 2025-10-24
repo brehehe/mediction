@@ -454,7 +454,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'price_category' => 'nullable',
         ], [
             'name_category.required' => 'Nama wajib diisi',
-            'normal_category.required' => 'Normal wajib diisi',
+            'normal_category.required' => 'Margin wajib diisi',
             'recipe_category.required' => 'Recipe wajib diisi',
         ]);
 
@@ -618,8 +618,6 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
     public function saveProduct()
     {
-        dd(Unit::find($this->unit_id));
-
         $this->denominator_code = $this->unit_id ? Unit::find($this->unit_id)->code : null;
         $this->numerator_value = $this->medicine_dosage;
         $this->dosage_unit = $this->numerator_code ? MasterMedicationRequestValueQuantity::where('code', $this->numerator_code)->first()?->code : null;

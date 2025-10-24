@@ -19,6 +19,7 @@ use App\Models\Patient\PatientIdentifier;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Patient\PatientRelationshipContact;
+use App\Models\User\UserCompanyRole;
 use App\Traits\Encryption;
 use Exception;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -224,5 +225,10 @@ class Patient extends Model
     public function observations(): HasMany
     {
         return $this->hasMany(Observation::class, 'patient_id', 'id');
+    }
+
+    public function userCompanyRole()
+    {
+        return $this->belongsTo(UserCompanyRole::class, 'user_company_role_id', 'id');
     }
 }

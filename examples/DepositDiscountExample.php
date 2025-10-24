@@ -4,7 +4,7 @@
  * Contoh penggunaan fitur Deposit Discount
  *
  * File ini menunjukkan cara menggunakan fitur diskon otomatis dari deposit
- * di sistem Mediction.
+ * di sistem Starkids Medical Center.
  */
 
 // Contoh 1: Membuat transaksi dengan deposit

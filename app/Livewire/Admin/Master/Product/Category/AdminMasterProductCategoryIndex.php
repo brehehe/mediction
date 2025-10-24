@@ -30,7 +30,8 @@ class AdminMasterProductCategoryIndex extends Component
     public $recipe;
     public $price;
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $productCategory = ProductCategory::findOrFail($id);
         $this->data_id = $productCategory->id;
         $this->name = $productCategory->name;
@@ -54,25 +55,25 @@ class AdminMasterProductCategoryIndex extends Component
         $this->resetPage();
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required',
             'description' => 'nullable',
-            'normal' => 'required|numeric|min:1|max:100',
             // 'recipe' => 'required|numeric|min:1|max:100',
-            'price'=>'nullable'
-        ],[
+            'price' => 'nullable'
+        ], [
             'name.required' => 'Nama wajib diisi',
-            'normal.required' => 'Normal wajib diisi',
+            'normal.required' => 'Margin wajib diisi',
             'recipe.required' => 'Recipe wajib diisi',
         ]);
 
         try {
             DB::beginTransaction();
 
-            $price = intval(Str::replace('.','',$this->price));
-            $normal = intval(Str::replace('.','',$this->normal));
-            $recipe = intval(Str::replace('.','',$this->recipe));
+            $price = intval(Str::replace('.', '', $this->price));
+            $normal = intval(Str::replace('.', '', $this->normal));
+            $recipe = intval(Str::replace('.', '', $this->recipe));
 
             ProductCategory::updateOrCreate(
                 ['id' => $this->data_id],
@@ -88,7 +89,7 @@ class AdminMasterProductCategoryIndex extends Component
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
-            $this->reset(['data_id','name','description','normal','recipe','price']);
+            $this->reset(['data_id', 'name', 'description', 'normal', 'recipe', 'price']);
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -101,26 +102,14 @@ class AdminMasterProductCategoryIndex extends Component
         }
     }
 
-    public function confirmDelete($id) {
-        LivewireAlert::title('Delete?')
-        ->text('Apakah Anda yakin ingin menghapus data ini?')
-        ->withConfirmButton('Delete', '#1E3A8A')
-        ->withCancelButton('Batal')
-        ->confirmButtonColor('#1E3A8A')
-        ->denyButtonColor('#dc3545')
-        ->withOptions([
-            'customClass' => [
-                'title' => 'text-lg font-bold text-start',
-                'content' => 'text-start text-sm',
-                'popup' => 'text-left',
-            ],
-        ])
-        ->onConfirm('delete', ['id' => $id])
-        ->show();
+    public function confirmDelete($id)
+    {
+        return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus data ini?', $id);
     }
 
-    public function delete($data) {
-        $itemId = $data['id'];
+    public function delete($data)
+    {
+        $itemId = $data[0];
 
         try {
             DB::beginTransaction();
@@ -136,7 +125,6 @@ class AdminMasterProductCategoryIndex extends Component
             DB::rollBack();
             Log::error('Product category not found for deletion', ['id' => $itemId]);
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product category', [
@@ -151,7 +139,7 @@ class AdminMasterProductCategoryIndex extends Component
     public function closeModal($modalId)
     {
         $this->resetValidation();
-        $this->reset(['data_id','name','description','normal','recipe','price']);
+        $this->reset(['data_id', 'name', 'description', 'normal', 'recipe', 'price']);
         $this->dispatch('close-modal', ['id' => $modalId]);
     }
 
@@ -163,14 +151,14 @@ class AdminMasterProductCategoryIndex extends Component
     public function render()
     {
         $products = ProductCategory::search($this->search)
-        ->select('id','name','description','normal','recipe','price','company_id')
-        ->where('company_id', auth()->user()->company_id)
-        ->with('company:id,name');
+            ->select('id', 'name', 'description', 'normal', 'recipe', 'price', 'company_id')
+            ->where('company_id', auth()->user()->company_id)
+            ->with('company:id,name');
 
-        return view('livewire.admin.master.product.category.admin-master-product-category-index',[
-            'products'=> $products->paginate($this->perPage),
+        return view('livewire.admin.master.product.category.admin-master-product-category-index', [
+            'products' => $products->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

@@ -148,13 +148,18 @@ class AdminLogisticStockProductDetailIndex extends Component
                 ->toArray();
 
             foreach ($stockOpnameItems as $stockOpnameItem) {
+                $productStock = ProductStock::where('product_id', $stockOpnameItem['product_id'])
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
                 $this->detailOpnames[] = [
                     'id' => $stockOpnameItem['id'],
                     'product_id' => $stockOpnameItem['product_id'],
                     'sku_number' => Product::find($stockOpnameItem['product_id'])->sku_number,
                     'product_name' => Product::find($stockOpnameItem['product_id'])->name,
                     'quantity' => number_format($stockOpnameItem['quantity'], 0, ',', '.'),
-                    'quantity_system' => number_format($stockOpnameItem['quantity_system'], 0, ',', '.'),
+                    'quantity_system' => number_format($productStock->quantity, 0, ',', '.'),
                     'quantity_difference' => number_format($stockOpnameItem['quantity_difference'], 0, ',', '.'),
                     'hpp_average' => number_format($stockOpnameItem['hpp_average'], 0, ',', '.'),
                     'loss_value' => number_format($stockOpnameItem['loss_value'], 0, ',', '.'),
@@ -170,13 +175,18 @@ class AdminLogisticStockProductDetailIndex extends Component
                 ->toArray();
 
             foreach ($historyStockOpnameItems as $historyStockOpnameItem) {
+                $productStock = ProductStock::where('product_id', $historyStockOpnameItem['product_id'])
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
                 $this->detailOpnames[] = [
                     'id' => $historyStockOpnameItem['id'],
                     'product_id' => $historyStockOpnameItem['product_id'],
                     'sku_number' => Product::find($historyStockOpnameItem['product_id'])->sku_number,
                     'product_name' => Product::find($historyStockOpnameItem['product_id'])->name,
                     'quantity' => number_format($historyStockOpnameItem['quantity'], 0, ',', '.'),
-                    'quantity_system' => number_format($historyStockOpnameItem['quantity_system'], 0, ',', '.'),
+                    'quantity_system' => number_format($productStock->quantity, 0, ',', '.'),
                     'quantity_difference' => number_format($historyStockOpnameItem['quantity_difference'], 0, ',', '.'),
                     'hpp_average' => number_format($historyStockOpnameItem['hpp_average'], 0, ',', '.'),
                     'loss_value' => number_format($historyStockOpnameItem['loss_value'], 0, ',', '.'),
@@ -343,9 +353,14 @@ class AdminLogisticStockProductDetailIndex extends Component
             $stockOpname->update($dataStock);
 
             foreach ($this->detailOpnames as $item) {
+                $productStock = ProductStock::where('product_id', $item['product_id'])
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
                 StockOpnameItem::where('id', $item['id'])->update([
                     'quantity' => intval(Str::replace('.', '', $item['quantity'])),
-                    'quantity_system' => intval(Str::replace('.', '', $item['quantity_system'])),
+                    'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
                     'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
                     'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
                     'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
@@ -362,11 +377,16 @@ class AdminLogisticStockProductDetailIndex extends Component
             $stockOpname = StockOpname::create($dataStock);
 
             foreach ($this->detailOpnames as $item) {
+                $productStock = ProductStock::where('product_id', $item['product_id'])
+                    ->where('company_id', Auth::user()->company_id)
+                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                    ->first();
+
                 $newItem = StockOpnameItem::create([
                     'stock_opname_id' => $stockOpname->id,
                     'product_id' => $item['product_id'],
                     'quantity' => intval(Str::replace('.', '', $item['quantity'])),
-                    'quantity_system' => intval(Str::replace('.', '', $item['quantity_system'])),
+                    'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
                     'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
                     'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
                     'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
