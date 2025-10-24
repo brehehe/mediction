@@ -12,9 +12,9 @@ use App\Models\Practitiont\Practitioner;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
 use Exception;
-use Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Class PhysicalExamService.
@@ -108,9 +108,10 @@ class PhysicalExamService
         }
 
         return [
+            "pending"      => true,
             "resourceType" => "Observation",
-            "status" => "final",
-            "category" => [
+            "status"       => "final",
+            "category"     => [
                 [
                     "coding" => [
                         [

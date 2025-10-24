@@ -6,8 +6,8 @@ use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\Practitiont\Practitioner;
 use Auth;
-use Crypt;
-use Http;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class apiservice
