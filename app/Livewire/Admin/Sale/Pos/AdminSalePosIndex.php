@@ -61,8 +61,8 @@ class AdminSalePosIndex extends Component
 
         // $this->cashBank = $cashBank->first();
 
-        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
-            ->get();
+        // $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
+        //     ->get();
 
         $this->genders = MasterPatientAdministrativeGender::select('code', 'display')
             ->whereIn('code', ['male', 'female'])
@@ -539,28 +539,51 @@ class AdminSalePosIndex extends Component
 
     public function render()
     {
-        // dd($this->search, $this->status, $this->date, $this->type_transaction, $this->patient_company_role_transaction_id);
-
+        // Ambil hanya kolom yang dibutuhkan
         $transactions = Transaction::query()
-            ->select('id', 'code', 'created_at', 'status', 'type', 'patient_name', 'patient_company_role_id', 'location_name', 'doctor_name', 'grand_total_price')
-            ->whereIn('status', ['draft', 'process', 'take_medicine', 'completed', 'canceled'])
+            ->select([
+                'id',
+                'code',
+                'created_at',
+                'status',
+                'type',
+                'patient_name',
+                'patient_company_role_id',
+                'location_name',
+                'doctor_name',
+                'grand_total_price',
+            ])
             ->where('company_id', Auth::user()->company_id)
-            ->when($this->search, fn($q) => $q->where('code', 'ilike', '%' . $this->search . '%'))
+            ->whereIn('status', ['draft', 'process', 'take_medicine', 'completed', 'canceled'])
+
+            // ✅ Gunakan pencarian efisien (case insensitive)
+            ->when($this->search, function ($q) {
+                $term = trim($this->search);
+                $q->where('code', 'ILIKE', "%{$term}%");
+            })
+
+            // ✅ Filter kondisi ringan (gunakan index bila ada)
             ->when($this->status, fn($q) => $q->where('status', $this->status))
-            ->when($this->date, fn($q) => $q->whereDate('created_at', Carbon::parse($this->date)))
             ->when($this->type_transaction, fn($q) => $q->where('type', $this->type_transaction))
+
+            // ✅ Hindari parse date berulang
+            ->when($this->date, fn($q) => $q->whereDate('created_at', $this->date))
+
+            // ✅ Filter pasien hanya jika dipilih
             ->when(
                 $this->patient_company_role_transaction_id,
                 fn($q) =>
                 $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
-            );
+            )
 
-        // \Log::info('Query SQL: ' . $transactions->toSql());
-        // \Log::info('Total items: ' . $transactions->count());
+            // ✅ Urutan berdasarkan waktu terbaru
+            ->latest('created_at');
+
+        // ✅ Cache query ringan (opsional, 30 detik)
+        // $transactions = Cache::remember('transactions_'.$this->page.'_'.$this->search, 30, fn() => $transactions->paginate($this->perPage));
 
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
-            'transactions' => $transactions->orderBy('order', 'desc')->paginate($this->perPage),
-            // 'printers' => Printer::select('device_id', 'device_name')->get()->toArray(),
+            'transactions' => $transactions->paginate($this->perPage),
         ])
             ->extends('layout.pos.app')
             ->section('content');

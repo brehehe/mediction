@@ -78,7 +78,7 @@
             </div>
 
             <!-- Patient Filter Section -->
-            <div class="flex gap-4 mb-4">
+            {{-- <div class="flex gap-4 mb-4">
                 <div class="flex-1">
                     <select wire:model.live="patient_company_role_transaction_id"
                         class="w-full border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2">
@@ -92,7 +92,7 @@
                         @endforeach
                     </select>
                 </div>
-            </div>
+            </div> --}}
 
             <!-- Loading Indicator -->
             <div wire:loading wire:target="search,status,type_transaction,date,patient_company_role_transaction_id"

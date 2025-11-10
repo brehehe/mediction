@@ -216,7 +216,7 @@ class AdminPharmacySaleRecipeIndex extends Component
         $productPrice = $product->productPrice()
             ->where('company_id', $companyId)
             ->where('branch_id', $branchId)
-            ->where('is_updated', true)
+            // ->where('is_updated', true)
             ->first();
 
         if (!$productPrice) {

@@ -1,3 +1,5 @@
+kenapa bagian nominal rupiah tidak mau muncul ya?
+
 <div id="invoice">
     <div class="logo-section">
         <div class="store-name">{{ Auth::user()->company->name }}</div>
@@ -81,7 +83,9 @@
                         <span class="item-name">/R{{ $key_recipe + 1 }}</span>
                     </div>
                     <div class="transaction-item">
-                        <span class="item-name">{{ $recipe->notes ?? '...........................' }}</span>
+                        <span class="item-name">
+                            {{ $recipe?->notes && trim($recipe->notes) !== '' ? $recipe->notes : '.............................' }}
+                        </span>
                         <span class="item-total">
                             {{ number_format(
                                 $recipe->price_service_one +
