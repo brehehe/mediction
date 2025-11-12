@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignUuid('transaction_id')->nullable();
             $table->string('head_circumference')->nullable();
             $table->string('heart_rate')->nullable();
-            $table->string('heart_rate')->nullable();
+            // $table->string('heart_rate')->nullable();
             $table->string('breathing')->nullable();
             $table->string('blood_pressure_sistole')->nullable();
             $table->string('blood_pressure_diastole')->nullable();
