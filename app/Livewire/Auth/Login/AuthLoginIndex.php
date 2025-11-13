@@ -25,6 +25,10 @@ class AuthLoginIndex extends Component
 
     public function mount()
     {
+        if (Auth::check()) {
+            return redirect()->route('admin.dashboard'); // ubah 'dashboard' sesuai nama route kamu
+        }
+
         $this->generateCaptcha();
 
         if (config('app.env') === 'local' || config('app.env') === 'development') {
