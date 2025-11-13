@@ -1683,6 +1683,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $products = Product::where('company_id', Auth::user()->company_id)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->orderBy('name', 'asc')
             ->get();
         return $this->tab == 'jadwal-kontrol' ? $products : [];
     }
@@ -1713,6 +1714,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $query = Product::search($this->search)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->orderBy('name', 'asc')
             ->where('company_id', Auth::user()->company_id);
 
         // Optimasi: constraint dengan branch_id untuk relations
