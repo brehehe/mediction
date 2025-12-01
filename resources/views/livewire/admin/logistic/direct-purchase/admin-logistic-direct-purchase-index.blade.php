@@ -52,7 +52,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-            
+
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -210,6 +210,11 @@
                                             </div>
                                         </button>
                                     @endif
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                        wire:click="confirmDelete('{{ $purchaseRequisition->id }}')" aria-label="Lihat Hapus">
+                                        <i class="fas fa-trash text-red-600 text-lg"></i> <!-- FontAwesome Eye Icon -->
+                                    </button>
                                 </div>
                             </td>
                         </tr>

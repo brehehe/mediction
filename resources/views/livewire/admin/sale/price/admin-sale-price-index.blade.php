@@ -16,7 +16,7 @@
     <div class="mb-4">
         <label for="margin" class="block text-sm font-medium text-gray-700">Margin <span
                 class="text-red-600">*</span></label>
-        <input type="text" id="margin" wire:model.live="margin" placeholder="Masukkan margin"
+        <input type="text" id="margin" wire:model.live="margin" {{ empty($selectedProducts) ? 'disabled' : '' }} placeholder="Masukkan margin"
             class="mt-1 form-control">
         @error('margin')
             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -48,6 +48,9 @@
             <table class="table">
                 <thead>
                     <tr>
+                        <th class="w-1 center">
+                            <input type="checkbox" wire:model.live="selectAll">
+                        </th>
                         <th class="w-1 center">No</th>
                         <th>Sku Number</th>
                         <th>Nama Produk</th>
@@ -61,6 +64,12 @@
                 <tbody>
                     @forelse ($productPrices as $index => $productPrice)
                         <tr>
+                            <td class="center">
+                                <input type="checkbox"
+                                    wire:model.live="selectedProducts"
+                                    value="{{ $productPrice->id }}"
+                                    class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                            </td>
                             <td class="center">{{ $productPrices->firstItem() + $index }}</td>
                             <td>{{ $productPrice->product?->sku_number ?? '-' }}</td>
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>

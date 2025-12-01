@@ -29,6 +29,18 @@ class AdminSalePriceIndex extends Component
     public $margin_normal = 0;
     public $hpp_average;
     public $price_generate;
+    public $selectedProducts = []; // array id productPrice yg dicentang
+
+    public $selectAll = false;
+
+    public function updatedSelectAll($value)
+    {
+        if ($value) {
+            $this->selectedProducts = ProductPrice::pluck('id')->toArray();
+        } else {
+            $this->selectedProducts = [];
+        }
+    }
 
     public function generate()
     {
@@ -36,17 +48,40 @@ class AdminSalePriceIndex extends Component
             'margin' => 'required|numeric|gt:0',
         ]);
 
+        if (empty($this->selectedProducts)) {
+            return AlertHelper::warning('Peringatan', 'Pilih minimal 1 produk terlebih dahulu.');
+        }
+
         DB::beginTransaction();
         try {
-            $this->generatePrice($this->margin);
+
+            foreach ($this->selectedProducts as $id) {
+                $this->generatePriceById($id, $this->margin);
+            }
+
+            $this->reset(['margin', 'selectedProducts', 'selectAll']);
 
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal generate product price: ' . $e->getMessage());
-            return AlertHelper::error('Gagal', 'Gagal generate product price', $e->getMessage());
+            Log::error('Generate gagal: ' . $e->getMessage());
+            return AlertHelper::error('Gagal', 'Gagal generate harga', $e->getMessage());
         }
-        return AlertHelper::success('Berhasil', 'Berhasil Generate Harga Jual');
+
+        return AlertHelper::success('Berhasil', 'Generate harga selesai');
+    }
+
+    public function generatePriceById($productPriceId, $margin)
+    {
+        $productPrice = ProductPrice::find($productPriceId);
+        if (!$productPrice) return;
+
+        $price = $productPrice->hpp_average + ($productPrice->hpp_average * $margin / 100);
+
+        $productPrice->update([
+            // 'margin_normal' => $margin,
+            'price_generate' => $price,
+        ]);
     }
 
     public function updatePrice()
