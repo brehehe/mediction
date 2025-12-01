@@ -26,6 +26,7 @@ class AdminSalePriceIndex extends Component
     public $productSkuNumber = '';
     public $productName = '';
     public $margin = 0;
+    public $margin_normal = 0;
     public $hpp_average;
     public $price_generate;
 
@@ -105,10 +106,12 @@ class AdminSalePriceIndex extends Component
     public function save()
     {
         $this->hpp_average = $this->hpp_average ? intval(Str::replace('.', '', $this->hpp_average)) : 0;
+        $this->margin_normal = $this->margin_normal ? intval(Str::replace('.', '', $this->margin_normal)) : 0;
         $this->price_generate = $this->price_generate ? intval(Str::replace('.', '', $this->price_generate)) : 0;
 
         $this->validate([
             'price_generate' => 'required|numeric|min:0|gte:hpp_average',
+            'margin_normal' => 'required|numeric|min:0|lte:100',
         ]);
 
         try {
@@ -117,7 +120,8 @@ class AdminSalePriceIndex extends Component
                 ['id' => $this->productPriceId],
                 [
                     'hpp_average' => $this->hpp_average,
-                    'price_generate' => $this->price_generate,
+                    'margin_normal' => $this->margin_normal,
+                    'price_generate' => $this->hpp_average + ($this->hpp_average * $this->margin_normal / 100),
                 ]
             );
             DB::commit();
@@ -133,6 +137,11 @@ class AdminSalePriceIndex extends Component
     public function updatedMargin()
     {
         $this->margin = $this->margin > 100 ? 100 : ($this->margin < 0 ? 0 : $this->margin);
+    }
+
+    public function updatedMarginNormal()
+    {
+        $this->margin_normal = $this->margin_normal > 100 ? 100 : ($this->margin_normal < 0 ? 0 : $this->margin_normal);
     }
 
     public function render()

@@ -36,10 +36,20 @@
                         class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         Rp
                     </span>
-                    <input type="text" onkeyup="convertToRupiah(this);" id="hpp_average"
+                    <input type="text" onkeyup="convertToRupiah(this);" id="hpp_average" disabled
                         wire:model.defer="hpp_average" placeholder="XXXXXXXXX" class="form-control rounded-l-none" />
                 </div>
                 @error('hpp_average')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-4">
+                <label for="margin_normal" class="block text-sm font-medium text-gray-700">Margin <span
+                        class="text-red-600">*</span></label>
+                <input type="text" id="margin_normal" wire:model.live="margin_normal" placeholder="Masukkan margin_normal"
+                    class="mt-1 form-control">
+                @error('margin_normal')
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>

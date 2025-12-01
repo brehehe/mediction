@@ -64,7 +64,7 @@
                             <td class="center">{{ $productPrices->firstItem() + $index }}</td>
                             <td>{{ $productPrice->product?->sku_number ?? '-' }}</td>
                             <td>{{ $productPrice->product?->name ?? '-' }}</td>
-                            <td>{{ $productPrice->product?->margin ?? 0 }} %</td>
+                            <td>{{ $productPrice->product?->normal ?? 0 }} %</td>
                             <td>Rp @number($productPrice->hpp_average)</td>
                             <td>Rp @number($productPrice->price_generate)</td>
                             {{-- <td>Rp @number($productPrice->recipe_generate)</td> --}}
