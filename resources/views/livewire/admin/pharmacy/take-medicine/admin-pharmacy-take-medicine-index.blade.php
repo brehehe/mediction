@@ -52,9 +52,9 @@
                                 <p>{{ $transaction->code_consultation ?? '-' }}</p>
                                 @if ($transaction->type == 'konsultasi')
                                     <span class="text-xs text-gray-500">
-                                        {{ $transaction->controlDoctor->start_time_get }}
+                                        {{ $transaction?->controlDoctor?->start_time_get }}
                                         -
-                                        {{ $transaction->controlDoctor->end_time_get }}
+                                        {{ $transaction?->controlDoctor?->end_time_get }}
                                     </span>
                                 @endif
                             </td>
