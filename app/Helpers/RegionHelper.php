@@ -2,7 +2,7 @@
 
 namespace App\Helpers;
 
-use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
 use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;

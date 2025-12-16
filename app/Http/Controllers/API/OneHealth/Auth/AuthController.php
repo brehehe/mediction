@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\API\OneHealth\Auth;
+namespace App\Http\Controllers\Api\OneHealth\Auth;
 
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\Api\BaseController;
 use App\Http\Controllers\Controller;
 use App\Models\Company\Company;
 use App\Models\Company\OneHealthy;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API\OneHealth\Deployment;
+namespace App\Http\Controllers\Api\OneHealth\Deployment;
 
 use Exception;
 use Throwable;
@@ -14,8 +14,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
-use App\Http\Controllers\API\BaseController;
-use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use App\Http\Controllers\Api\BaseController;
+use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
 use App\Models\Master\CodeSystem\Patient\IdentifierUse;
 use App\Models\Patient\Patient;
 use App\Services\System\Deployment\PatientService as System_PatientService;

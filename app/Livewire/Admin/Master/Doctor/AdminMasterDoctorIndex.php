@@ -4,7 +4,7 @@ namespace App\Livewire\Admin\Master\Doctor;
 
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
-use App\Http\Controllers\API\TestingController;
+use App\Http\Controllers\Api\TestingController;
 use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;

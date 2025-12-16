@@ -17,7 +17,7 @@
             <nav class="space-y-1">
                 <!-- Dashboard -->
                 <div>
-                    <a href="/user"
+                    <a wire:navigate href="/user"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -36,7 +36,7 @@
                         </div>
                     </div>
                     <div>
-                        <a href="/user/consultation/patient"
+                        <a wire:navigate href="/user/consultation/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/patient*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -46,7 +46,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/queue"
+                        <a wire:navigate href="/user/consultation/queue"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/queue*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -56,7 +56,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/consultation"
+                        <a wire:navigate href="/user/consultation/consultation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -66,7 +66,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/history"
+                        <a wire:navigate href="/user/consultation/history"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -76,7 +76,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/date-control"
+                        <a wire:navigate href="/user/consultation/date-control"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/date-control*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -94,7 +94,7 @@
                         </div>
                     </div>
                     <div>
-                        <a href="/user/consultation/consultation"
+                        <a wire:navigate href="/user/consultation/consultation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -104,7 +104,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/history"
+                        <a wire:navigate href="/user/consultation/history"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -114,7 +114,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/consultation/date-control"
+                        <a wire:navigate href="/user/consultation/date-control"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/date-control*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -132,7 +132,7 @@
                         </div>
                     </div>
                     <div>
-                        <a href="/user/purchase/defecta"
+                        <a wire:navigate href="/user/purchase/defecta"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/defecta') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -143,7 +143,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/purchase/draft-mail-order"
+                        <a wire:navigate href="/user/purchase/draft-mail-order"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/draft-mail-order') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -154,7 +154,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/purchase/mail-order"
+                        <a wire:navigate href="/user/purchase/mail-order"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/mail-order*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -165,7 +165,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/direct-purchase"
+                        <a wire:navigate href="/user/logistic/direct-purchase"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/direct-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -176,7 +176,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/good-come"
+                        <a wire:navigate href="/user/logistic/good-come"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/good-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -187,7 +187,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/return"
+                        <a wire:navigate href="/user/logistic/return"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/return*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -198,7 +198,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/product-stock"
+                        <a wire:navigate href="/user/logistic/product-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -209,7 +209,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/stock-in"
+                        <a wire:navigate href="/user/logistic/stock-in"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-in*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -220,7 +220,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/stock-out"
+                        <a wire:navigate href="/user/logistic/stock-out"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-out*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -231,7 +231,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/import-stock-product"
+                        <a wire:navigate href="/user/logistic/import-stock-product"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/import-stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -241,7 +241,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/logistic/stock-product"
+                        <a wire:navigate href="/user/logistic/stock-product"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -252,7 +252,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/dead-stock"
+                        <a wire:navigate href="/user/logistic/dead-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -263,7 +263,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/expired-date"
+                        <a wire:navigate href="/user/logistic/expired-date"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/expired-date*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -274,7 +274,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/logistic/replace-product"
+                        <a wire:navigate href="/user/logistic/replace-product"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/replace-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -285,7 +285,7 @@
                     </div>
 
                     {{-- <div>
-                        <a href="/user/logistic/stock-mutation"
+                        <a wire:navigate href="/user/logistic/stock-mutation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-mutation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -303,7 +303,7 @@
 
 
                     <div>
-                        <a href="/user/pharmacy/price"
+                        <a wire:navigate href="/user/pharmacy/price"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -314,7 +314,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/pharmacy/product-price"
+                        <a wire:navigate href="/user/pharmacy/product-price"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/product-price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -325,7 +325,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/pharmacy/consultation"
+                        <a wire:navigate href="/user/pharmacy/consultation"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -336,7 +336,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/pos"
+                        <a wire:navigate href="/user/sale/pos"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -347,7 +347,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/pharmacy/take-medicine"
+                        <a wire:navigate href="/user/pharmacy/take-medicine"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -367,7 +367,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/price"
+                        <a wire:navigate href="/user/sale/price"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -378,7 +378,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/product-price"
+                        <a wire:navigate href="/user/sale/product-price"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/product-price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -389,7 +389,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/sale/pos"
+                        <a wire:navigate href="/user/sale/pos"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -407,7 +407,7 @@
                 </div>
 
                 {{-- <div>
-                    <a href="/user/finance/cost"
+                    <a wire:navigate href="/user/finance/cost"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/cost*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -417,7 +417,7 @@
                     </a>
                 </div> --}}
                 <div>
-                    <a href="/user/finance/sale"
+                    <a wire:navigate href="/user/finance/sale"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -427,7 +427,7 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/finance/purchase"
+                    <a wire:navigate href="/user/finance/purchase"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -437,7 +437,7 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/finance/dead-stock"
+                    <a wire:navigate href="/user/finance/dead-stock"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -447,7 +447,7 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/finance/stock-opname"
+                    <a wire:navigate href="/user/finance/stock-opname"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/stock-opname*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -457,7 +457,7 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/finance/finance"
+                    <a wire:navigate href="/user/finance/finance"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/finance*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -467,7 +467,7 @@
                     </a>
                 </div>
                 <div>
-                    <a href="/user/finance/balance-sheet"
+                    <a wire:navigate href="/user/finance/balance-sheet"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/balance-sheet*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -478,7 +478,7 @@
                 </div>
 
                 <div>
-                    <a href="/user/finance/profit-loss"
+                    <a wire:navigate href="/user/finance/profit-loss"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -489,7 +489,7 @@
                 </div>
 
                 <div>
-                    <a href="/user/finance/cash-flow"
+                    <a wire:navigate href="/user/finance/cash-flow"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/cash-flow*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -500,7 +500,7 @@
                 </div>
 
                 <div>
-                    <a href="/user/finance/ledger"
+                    <a wire:navigate href="/user/finance/ledger"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/ledger*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -511,7 +511,7 @@
                 </div>
 
                 <div>
-                    <a href="/user/finance/journal"
+                    <a wire:navigate href="/user/finance/journal"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/journal*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -530,7 +530,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/incentive"
+                        <a wire:navigate href="/user/report/incentive"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/incentive*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -541,7 +541,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/stock"
+                        <a wire:navigate href="/user/report/stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -552,7 +552,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/in-stock"
+                        <a wire:navigate href="/user/report/in-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/in-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -563,7 +563,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/out-stock"
+                        <a wire:navigate href="/user/report/out-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/out-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -574,7 +574,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/purchase"
+                        <a wire:navigate href="/user/report/purchase"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -585,7 +585,7 @@
                     </div>
 
                     {{-- <div>
-                    <a href="/user/report/return-purchase"
+                    <a wire:navigate href="/user/report/return-purchase"
                         class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/return-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                         <div class="flex items-center gap-3">
                             <i
@@ -596,7 +596,7 @@
                 </div> --}}
 
                     <div>
-                        <a href="/user/report/product-purchase"
+                        <a wire:navigate href="/user/report/product-purchase"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -607,7 +607,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/goods-come"
+                        <a wire:navigate href="/user/report/goods-come"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/goods-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -618,7 +618,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/sale"
+                        <a wire:navigate href="/user/report/sale"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -629,7 +629,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/type-recipe"
+                        <a wire:navigate href="/user/report/type-recipe"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/type-recipe') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -640,7 +640,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/product-sale"
+                        <a wire:navigate href="/user/report/product-sale"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-sale*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -651,7 +651,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/payment"
+                        <a wire:navigate href="/user/report/payment"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/payment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -662,7 +662,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/profit-loss"
+                        <a wire:navigate href="/user/report/profit-loss"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -673,7 +673,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/dead-stock"
+                        <a wire:navigate href="/user/report/dead-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -684,7 +684,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/opname-stock"
+                        <a wire:navigate href="/user/report/opname-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/opname-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -695,7 +695,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/report/product-stock-opname"
+                        <a wire:navigate href="/user/report/product-stock-opname"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/product-stock-opname*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -735,37 +735,37 @@
 
                         <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/master/product*') ? 'open' : '' }}"
                             id="master-product">
-                            <a href="/user/master/product/detail"
+                            <a wire:navigate href="/user/master/product/detail"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/detail', 'user/master/product/detail/data') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/detail', 'user/master/product/detail/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Detail Produk
                             </a>
-                            <a href="/user/master/product/package"
+                            <a wire:navigate href="/user/master/product/package"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/package', 'user/master/product/package/data') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Paket Produk
                             </a>
-                            <a href="/user/master/product/category"
+                            <a wire:navigate href="/user/master/product/category"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/category') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/category') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Kategori Produk
                             </a>
-                            <a href="/user/master/product/factory"
+                            <a wire:navigate href="/user/master/product/factory"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/factory') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/factory') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Pabrik Produk
                             </a>
-                            <a href="/user/master/product/rack"
+                            <a wire:navigate href="/user/master/product/rack"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/rack') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/rack') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Rak Produk
                             </a>
-                            <a href="/user/master/product/unit"
+                            <a wire:navigate href="/user/master/product/unit"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/product/unit') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/product/unit') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
@@ -775,7 +775,7 @@
                     </div>
 
                     {{-- <div>
-                        <a href="/user/master/deposit"
+                        <a wire:navigate href="/user/master/deposit"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/deposit*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -786,7 +786,7 @@
                     </div> --}}
 
                     <div>
-                        <a href="/user/master/action"
+                        <a wire:navigate href="/user/master/action"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -796,7 +796,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/service"
+                        <a wire:navigate href="/user/master/service"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -806,7 +806,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/medicine-type"
+                        <a wire:navigate href="/user/master/medicine-type"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/medicine-type*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -833,13 +833,13 @@
 
                         <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/master/account*') ? 'open' : '' }}"
                             id="master-account">
-                            <a href="/user/master/account/account"
+                            <a wire:navigate href="/user/master/account/account"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/account/account') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/account/account') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Akun Biaya
                             </a>
-                            <a href="/user/master/account/category-account"
+                            <a wire:navigate href="/user/master/account/category-account"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/account/category-account') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/account/category-account') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
@@ -848,7 +848,7 @@
                         </div>
                     </div>
                     <div>
-                        <a href="/user/master/poly"
+                        <a wire:navigate href="/user/master/poly"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/poly*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -858,7 +858,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/doctor-control"
+                        <a wire:navigate href="/user/master/doctor-control"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/doctor-control') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -868,7 +868,7 @@
                         </a>
                     </div>
                     {{-- <div>
-                        <a href="/user/master/how-to-use"
+                        <a wire:navigate href="/user/master/how-to-use"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/how-to-use') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -878,7 +878,7 @@
                         </a>
                     </div> --}}
                     <div>
-                        <a href="/user/master/supplier"
+                        <a wire:navigate href="/user/master/supplier"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/supplier') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <!-- Users Icon -->
@@ -892,7 +892,7 @@
                         </a>
                     </div>
                     {{-- <div>
-                        <a href="/user/master/discount"
+                        <a wire:navigate href="/user/master/discount"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/discount') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -902,7 +902,7 @@
                         </a>
                     </div> --}}
                     <div>
-                        <a href="/user/promotion"
+                        <a wire:navigate href="/user/promotion"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/promotion*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -912,7 +912,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/icd"
+                        <a wire:navigate href="/user/master/icd"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/icd') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -922,7 +922,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/payment-method"
+                        <a wire:navigate href="/user/master/payment-method"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/payment-method') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -933,7 +933,7 @@
                     </div>
                     {{-- @if (Auth::user()->company->is_main)
                         <div>
-                            <a href="/user/master/service-month"
+                            <a wire:navigate href="/user/master/service-month"
                                 class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/service-month') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <div class="flex items-center gap-3">
                                     <i
@@ -944,7 +944,7 @@
                         </div>
                     @endif --}}
                     <div>
-                        <a href="/user/master/patient"
+                        <a wire:navigate href="/user/master/patient"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/patient') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -971,13 +971,13 @@
 
                         <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/master/user-type*') ? 'open' : '' }}"
                             id="user-type">
-                            <a href="/user/master/user-type/user-type"
+                            <a wire:navigate href="/user/master/user-type/user-type"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/user-type') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/user-type') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Tipe Pasien
                             </a>
-                            {{-- <a href="/user/master/user-type/incentive"
+                            {{-- <a wire:navigate href="/user/master/user-type/incentive"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/incentive') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/incentive') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
@@ -987,7 +987,7 @@
                     </div>
 
                     <div>
-                        <a href="/user/master/doctor"
+                        <a wire:navigate href="/user/master/doctor"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/doctor') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -997,7 +997,7 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/user/master/user"
+                        <a wire:navigate href="/user/master/user"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/user') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -1007,7 +1007,7 @@
                         </a>
                     </div>
                     {{-- <div>
-                        <a href="/user/master/role"
+                        <a wire:navigate href="/user/master/role"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/role') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -1017,7 +1017,7 @@
                         </a>
                     </div> --}}
                     <div>
-                        <a href="/user/master/print"
+                        <a wire:navigate href="/user/master/print"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/print*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -1027,7 +1027,7 @@
                         </a>
                     </div>
                     {{-- <div>
-                        <a href="/user/master/company"
+                        <a wire:navigate href="/user/master/company"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/company*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
@@ -1037,7 +1037,7 @@
                         </a>
                     </div> --}}
                     <div>
-                        <a href="/user/master/setting"
+                        <a wire:navigate href="/user/master/setting"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/master/setting') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <svg class="w-5 h-5 mr-2 {{ Request::is('user/master/setting') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }} shrink-0"

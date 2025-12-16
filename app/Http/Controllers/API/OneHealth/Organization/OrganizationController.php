@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\API\OneHealth\Organization;
+namespace App\Http\Controllers\Api\OneHealth\Organization;
 
-use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\Api\BaseController;
 use App\Http\Controllers\Controller;
 use App\Models\Company\Company;
 use App\Services\Onehealth\Organizaion\OneHealthOrganizationService as Onehealth_Organizaion_OrganizationService;

@@ -57,8 +57,8 @@ namespace App\Models\Account{
  * @property string|null $journal_id
  * @property string|null $journal_item_id
  * @property string $account_id
- * @property string $debit
- * @property string $credit
+ * @property numeric $debit
+ * @property numeric $credit
  * @property string|null $description
  * @property string|null $date
  * @property string $type
@@ -240,9 +240,9 @@ namespace App\Models\Cash{
  * @property string $id
  * @property string $user_id
  * @property string|null $description
- * @property string $amount
- * @property string $amount_real
- * @property string $remaining_bill
+ * @property numeric $amount
+ * @property numeric $amount_real
+ * @property numeric $remaining_bill
  * @property string|null $company_id
  * @property string $start_date
  * @property string|null $end_date
@@ -583,7 +583,7 @@ namespace App\Models\Company\OneHealth{
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressType|null $type Berisi data jenis alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressType
  * @property string $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data string.
- * @property string|null $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
+ * @property string $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
  * @property string|null $postal_code Berisi data kode pos dengan tipe data string.
  * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan dengan tipe data string.
  * @property string $extention_url
@@ -749,7 +749,7 @@ namespace App\Models\Condition{
  * @property string|null $encounter_id
  * @property string $clinical_status Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
  * @property string $category Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
- * @property string $codes Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
+ * @property string $code Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
  * @property string|null $onset_date_time Berisi data mengenai kapan kondisi dimulai menurut pendapat dokter
  * @property string|null $recorded_date Berisi data kondisi yang menunjukkan kapan Kondisi/keluhan ini tercatat dalam sistem
  * @property array<array-key, mixed>|null $notes Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit
@@ -767,7 +767,7 @@ namespace App\Models\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereClinicalStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCodes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCreatedAt($value)
@@ -1000,8 +1000,8 @@ namespace App\Models\DeadStock{
  * @property string $name
  * @property int $quantity_old
  * @property int $quantity
- * @property string $price
- * @property string $total
+ * @property numeric $price
+ * @property numeric $total
  * @property string $status
  * @property string|null $company_id
  * @property bool $is_process_finance
@@ -1092,7 +1092,6 @@ namespace App\Models\Deposit{
  * @property numeric $quantity
  * @property numeric $remaining_quantity
  * @property numeric $sub_total_price
- * @property string|null $rounding
  * @property numeric $grand_total_price
  * @property numeric $remaining_bill
  * @property numeric $payment_change
@@ -1143,7 +1142,6 @@ namespace App\Models\Deposit{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereQuantityRequest($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingBill($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingQuantity($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRounding($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereSubTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereText($value)
@@ -1354,7 +1352,7 @@ namespace App\Models\Discount{
  * @property string|null $start_date
  * @property string|null $end_date
  * @property string $discount_type
- * @property string $discount_value
+ * @property numeric $discount_value
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -2067,18 +2065,18 @@ namespace App\Models\Finance{
  * @property string $type
  * @property string|null $description
  * @property string|null $date
- * @property string $sub_total
- * @property string $discount
- * @property string $tax
- * @property string $single_payment_admin_fee
- * @property string $first_service_price
- * @property string $second_service_price
- * @property string $embalage
- * @property string $rounding
- * @property string $grand_total
- * @property string $payment_change
- * @property string $total_loss_value
- * @property string $total_excess_value
+ * @property numeric $sub_total
+ * @property numeric $discount
+ * @property numeric $tax
+ * @property numeric $single_payment_admin_fee
+ * @property numeric $first_service_price
+ * @property numeric $second_service_price
+ * @property numeric $embalage
+ * @property numeric $rounding
+ * @property numeric $grand_total
+ * @property numeric $payment_change
+ * @property numeric $total_loss_value
+ * @property numeric $total_excess_value
  * @property string $status
  * @property string|null $company_id
  * @property int $order
@@ -2143,17 +2141,17 @@ namespace App\Models\Finance{
  * @property string|null $account_id
  * @property string|null $product_id
  * @property string|null $description
- * @property string $quantity
- * @property string $price
- * @property string $price_hpp
- * @property string $tax
- * @property string $discount
- * @property string $sub_total
- * @property string $sub_total_hpp
- * @property string $sub_total_ppn
- * @property string $sub_total_dpp
- * @property string $loss_value
- * @property string $excess_value
+ * @property numeric $quantity
+ * @property numeric $price
+ * @property numeric $price_hpp
+ * @property numeric $tax
+ * @property numeric $discount
+ * @property numeric $sub_total
+ * @property numeric $sub_total_hpp
+ * @property numeric $sub_total_ppn
+ * @property numeric $sub_total_dpp
+ * @property numeric $loss_value
+ * @property numeric $excess_value
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -2209,7 +2207,7 @@ namespace App\Models\Finance{
  * @property string $name
  * @property string|null $account_id
  * @property string|null $description
- * @property string $amount
+ * @property numeric $amount
  * @property string $type
  * @property string $type_finance
  * @property string|null $company_id
@@ -2248,10 +2246,10 @@ namespace App\Models\Finance{
  * @property string|null $transaction_payment_id
  * @property string|null $account_payment_id
  * @property string|null $account_debt_id
- * @property string $amount
- * @property string $payment_real
- * @property string $total_loss_value
- * @property string $total_excess_value
+ * @property numeric $amount
+ * @property numeric $payment_real
+ * @property numeric $total_loss_value
+ * @property numeric $total_excess_value
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -2294,16 +2292,16 @@ namespace App\Models\Finance{
  * @property string|null $transaction_recipe_id
  * @property string|null $product_id
  * @property string|null $medicine_type_id
- * @property string $price_service_one
+ * @property numeric $price_service_one
  * @property string|null $product_name
- * @property string $numero_recipe
- * @property string $quantity
- * @property string $price
- * @property string $price_hpp
- * @property string $sub_total_price
- * @property string $sub_total_price_hpp
- * @property string $sub_total_price_ppn
- * @property string $sub_total_price_dpp
+ * @property numeric $numero_recipe
+ * @property numeric $quantity
+ * @property numeric $price
+ * @property numeric $price_hpp
+ * @property numeric $sub_total_price
+ * @property numeric $sub_total_price_hpp
+ * @property numeric $sub_total_price_ppn
+ * @property numeric $sub_total_price_dpp
  * @property string|null $description
  * @property string|null $company_id
  * @property int $order
@@ -6277,9 +6275,9 @@ namespace App\Models\Medication{
  * @property string $item_coding_code Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
  * @property string|null $item_coding_display Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
  * @property bool $is_active Berisi data informasi apakah komposisi obat tersebut merupakan zat aktif dengan tipe data boolean.
- * @property string $strength_numerator_value
+ * @property numeric $strength_numerator_value
  * @property string $strength_numerator_code Berisi dari data master_value_quantities
- * @property string $strength_denominator_value
+ * @property numeric $strength_denominator_value
  * @property string $strength_denominator_code Berisi dari data master_value_quantities, master_orderable_drug_forms
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -6536,8 +6534,8 @@ namespace App\Models\MedicineType{
 /**
  * @property string $id
  * @property string $name
- * @property string $service_price
- * @property string $price_other
+ * @property numeric $service_price
+ * @property numeric $price_other
  * @property bool $is_single
  * @property string|null $company_id
  * @property int $order
@@ -7803,7 +7801,7 @@ namespace App\Models\Product{
  * @property string|null $description
  * @property int $normal
  * @property int $recipe
- * @property string $price
+ * @property numeric $price
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -7912,9 +7910,9 @@ namespace App\Models\Product{
  * @property string|null $batch_number
  * @property string|null $expired_date
  * @property int $quantity
- * @property string $hpp_average
- * @property string $selling_price
- * @property string $selling_price_recipe
+ * @property numeric $hpp_average
+ * @property numeric $selling_price
+ * @property numeric $selling_price_recipe
  * @property string|null $branch_id
  * @property string|null $company_id
  * @property bool $is_process_finance
@@ -7996,7 +7994,7 @@ namespace App\Models\Product{
  * @property numeric $price
  * @property numeric $recipe_generate
  * @property numeric $recipe
- * @property string $price_discount
+ * @property numeric $price_discount
  * @property bool $is_updated
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8047,10 +8045,10 @@ namespace App\Models\Product{
  * @property string|null $purchase_order_item_id
  * @property string|null $transaction_detail_id
  * @property string|null $product_import_stock_id
- * @property string $price
- * @property string $quantity
- * @property string $sub_total_price
- * @property string $hpp_average
+ * @property numeric $price
+ * @property numeric $quantity
+ * @property numeric $sub_total_price
+ * @property numeric $hpp_average
  * @property bool $is_updated
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8177,8 +8175,8 @@ namespace App\Models\Product{
  * @property string $date
  * @property int $quantity
  * @property string $type
- * @property string $price
- * @property string $sub_total_price
+ * @property numeric $price
+ * @property numeric $sub_total_price
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -8296,10 +8294,10 @@ namespace App\Models{
  * @property string $promotion_scope
  * @property string $type
  * @property string $promotion_type
- * @property string|null $promotion_value
+ * @property numeric|null $promotion_value
  * @property numeric|null $max_discount
- * @property string $minimum_purchase
- * @property string|null $maximum_purchase
+ * @property numeric $minimum_purchase
+ * @property numeric|null $maximum_purchase
  * @property int|null $buy_quantity
  * @property int|null $get_quantity
  * @property \Illuminate\Support\Carbon|null $start_date
@@ -8360,11 +8358,11 @@ namespace App\Models{
  * @property bool $allow_combination
  * @property string|null $combination_rules
  * @property int|null $max_discount_per_item
- * @property string|null $max_total_discount
+ * @property numeric|null $max_total_discount
  * @property bool $requires_code
  * @property string|null $promo_code_pattern
  * @property string|null $test_group
- * @property string|null $test_percentage
+ * @property numeric|null $test_percentage
  * @property string|null $performance_metrics
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion active()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Promotion byType($type)
@@ -8652,10 +8650,10 @@ namespace App\Models\Promotion{
  * @property string $promotion_scope
  * @property string $type
  * @property string $promotion_type
- * @property string|null $promotion_value
- * @property string|null $max_discount
+ * @property numeric|null $promotion_value
+ * @property numeric|null $max_discount
  * @property numeric $minimum_purchase
- * @property string|null $maximum_purchase
+ * @property numeric|null $maximum_purchase
  * @property int|null $buy_quantity
  * @property int|null $get_quantity
  * @property \Illuminate\Support\Carbon|null $start_date
@@ -8691,14 +8689,14 @@ namespace App\Models\Promotion{
  * @property string|null $buy_get_mode
  * @property array<array-key, mixed>|null $bundle_products
  * @property numeric|null $bundle_price
- * @property string|null $bundle_discount
+ * @property numeric|null $bundle_discount
  * @property string|null $discount_tiers
  * @property string|null $product_discounts
- * @property string|null $cashback_percentage
- * @property string|null $max_cashback
+ * @property numeric|null $cashback_percentage
+ * @property numeric|null $max_cashback
  * @property string|null $cashback_type
- * @property string|null $free_shipping_threshold
- * @property string|null $points_multiplier
+ * @property numeric|null $free_shipping_threshold
+ * @property numeric|null $points_multiplier
  * @property int|null $bonus_points
  * @property int|null $max_usage
  * @property int $current_usage
@@ -8716,11 +8714,11 @@ namespace App\Models\Promotion{
  * @property bool $allow_combination
  * @property string|null $combination_rules
  * @property int|null $max_discount_per_item
- * @property string|null $max_total_discount
+ * @property numeric|null $max_total_discount
  * @property bool $requires_code
  * @property string|null $promo_code_pattern
  * @property string|null $test_group
- * @property string|null $test_percentage
+ * @property numeric|null $test_percentage
  * @property string|null $performance_metrics
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $creator
@@ -9027,13 +9025,13 @@ namespace App\Models\PurchaseOrder{
  * @property string|null $branch_id
  * @property string|null $number
  * @property string $status
- * @property string $price
- * @property string $discount
- * @property string $grand_total
- * @property string $grand_total_real
- * @property string $price_total
- * @property string $tax_total
- * @property string $price_tax_total
+ * @property numeric $price
+ * @property numeric $discount
+ * @property numeric $grand_total
+ * @property numeric $grand_total_real
+ * @property numeric $price_total
+ * @property numeric $tax_total
+ * @property numeric $price_tax_total
  * @property string|null $note
  * @property bool $is_process_finance
  * @property string $company_id
@@ -9097,18 +9095,18 @@ namespace App\Models\PurchaseOrder{
  * @property int $quantity_detail
  * @property int $quantity_real
  * @property int $quantity_return_accepted
- * @property string $price
- * @property string $hna
- * @property string $ppn
- * @property string $hna_ppn
- * @property string $sub_total
- * @property string $discount
+ * @property numeric $price
+ * @property numeric $hna
+ * @property numeric $ppn
+ * @property numeric $hna_ppn
+ * @property numeric $sub_total
+ * @property numeric $discount
  * @property string|null $discount_type
- * @property string $discount_value
- * @property string $total
- * @property string $hna_total
- * @property string $hna_ppn_total
- * @property string $ppn_total
+ * @property numeric $discount_value
+ * @property numeric $total
+ * @property numeric $hna_total
+ * @property numeric $hna_ppn_total
+ * @property numeric $ppn_total
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -9173,13 +9171,13 @@ namespace App\Models\PurchaseRequisition{
  * @property string $company_id
  * @property string|null $branch_id
  * @property string|null $supplier_id
- * @property string $grand_total
- * @property string $type
- * @property string|null $notes
+ * @property numeric $grand_total
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $type
+ * @property string|null $notes
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\PurchaseOrder\PurchaseOrder|null $purchaseOrder
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PurchaseRequisition\PurchaseRequisitionItem> $purchaseRequisitionItems
@@ -9271,8 +9269,8 @@ namespace App\Models\PurchaseReturn{
  * @property string $branch_id
  * @property string $return_number
  * @property string $date
- * @property string $price
- * @property string $grand_total
+ * @property numeric $price
+ * @property numeric $grand_total
  * @property string $type
  * @property string|null $description
  * @property string $status
@@ -9322,11 +9320,11 @@ namespace App\Models\PurchaseReturn{
  * @property string $product_unit_id
  * @property string $product_id
  * @property int $quantity
- * @property string $price
- * @property string $hna
- * @property string $ppn
- * @property string $hna_ppn
- * @property string $sub_total
+ * @property numeric $price
+ * @property numeric $hna
+ * @property numeric $ppn
+ * @property numeric $hna_ppn
+ * @property numeric $sub_total
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -9424,7 +9422,7 @@ namespace App\Models\Service{
  * @property string $name
  * @property string $description
  * @property int $duration_days
- * @property string $price
+ * @property numeric $price
  * @property bool $is_trial
  * @property bool $is_lifetime
  * @property bool $is_active
@@ -9601,8 +9599,8 @@ namespace App\Models\StockMutation{
  * @property string $product_id
  * @property string $product_branch_id
  * @property string $product_name
- * @property string $quantity_system
- * @property string $quantity
+ * @property numeric $quantity_system
+ * @property numeric $quantity
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -9640,9 +9638,9 @@ namespace App\Models\StockOpname{
  * @property int $quantity
  * @property int $quantity_system
  * @property int $quantity_difference
- * @property string $hpp_average
- * @property string $loss_value
- * @property string $excess_value
+ * @property numeric $hpp_average
+ * @property numeric $loss_value
+ * @property numeric $excess_value
  * @property string|null $description
  * @property string|null $branch_id
  * @property string|null $company_id
@@ -9742,9 +9740,9 @@ namespace App\Models\StockOpname{
  * @property int $quantity
  * @property int $quantity_system
  * @property int $quantity_difference
- * @property string $hpp_average
- * @property string $loss_value
- * @property string $excess_value
+ * @property numeric $hpp_average
+ * @property numeric $loss_value
+ * @property numeric $excess_value
  * @property string|null $description
  * @property string|null $branch_id
  * @property string|null $company_id
@@ -9795,9 +9793,9 @@ namespace App\Models\StockOpname{
  * @property int $quantity
  * @property int $quantity_system
  * @property int $quantity_difference
- * @property string $hpp_average
- * @property string $loss_value
- * @property string $excess_value
+ * @property numeric $hpp_average
+ * @property numeric $loss_value
+ * @property numeric $excess_value
  * @property string|null $description
  * @property string|null $branch_id
  * @property string|null $company_id
@@ -9952,35 +9950,35 @@ namespace App\Models\Transaction{
  * @property string|null $user_type_id
  * @property string|null $patient_company_role_id
  * @property string|null $payment_method_single_payment_id
- * @property string $single_payment_admin_fee
- * @property string $single_payment_payment_amount
- * @property string $single_payment_payment_real
+ * @property numeric $single_payment_admin_fee
+ * @property numeric $single_payment_payment_amount
+ * @property numeric $single_payment_payment_real
  * @property bool $is_single_payment
  * @property string|null $branch_id
  * @property string $type_customer
  * @property string $type_doctor
  * @property string|null $patient_name
- * @property string $first_service_price
- * @property string $service_other_price
- * @property string $price_product_price
- * @property string $product_price
- * @property string $second_service_price
- * @property string $embalage
- * @property string $sub_total_price_embalage
- * @property string $sub_total_price
+ * @property numeric $first_service_price
+ * @property numeric $service_other_price
+ * @property numeric $price_product_price
+ * @property numeric $product_price
+ * @property numeric $second_service_price
+ * @property numeric $embalage
+ * @property numeric $sub_total_price_embalage
+ * @property numeric $sub_total_price
  * @property string|null $discount_id
- * @property string $discount_real
- * @property string $discount
+ * @property numeric $discount_real
+ * @property numeric $discount
  * @property string $discount_type
- * @property string $discount_value
- * @property string $sub_total_price_before_rounding
- * @property string $rounding
- * @property string $rounding_remainder
- * @property string $grand_total_price
- * @property string $grand_total_price_admin_fee
- * @property string $payment_amount
- * @property string $payment_change
- * @property string $remaining_bill
+ * @property numeric $discount_value
+ * @property numeric $sub_total_price_before_rounding
+ * @property numeric $rounding
+ * @property numeric $rounding_remainder
+ * @property numeric $grand_total_price
+ * @property numeric $grand_total_price_admin_fee
+ * @property numeric $payment_amount
+ * @property numeric $payment_change
+ * @property numeric $remaining_bill
  * @property string|null $pharmacy_id
  * @property string|null $pharmacy_name
  * @property string|null $cashier_id
@@ -9998,17 +9996,17 @@ namespace App\Models\Transaction{
  * @property string|null $diagnosas
  * @property string|null $immunization
  * @property bool $is_process_finance
- * @property string|null $use_control_schedule_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $promotion_simplified_id
- * @property string $promotion_real
- * @property string $promotion
+ * @property numeric $promotion_real
+ * @property numeric $promotion
  * @property string $promotion_type
- * @property string $promotion_value
+ * @property numeric $promotion_value
  * @property string|null $deposit_id
+ * @property string|null $use_control_schedule_id
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -10122,8 +10120,8 @@ namespace App\Models\Transaction{
  * @property string|null $product_id
  * @property string|null $name
  * @property int $quantity
- * @property string $price
- * @property string $sub_total_price
+ * @property numeric $price
+ * @property numeric $sub_total_price
  * @property string|null $description
  * @property string|null $company_id
  * @property int $order
@@ -10242,21 +10240,21 @@ namespace App\Models\Transaction{
  * @property string|null $branch_id
  * @property string|null $user_id
  * @property string $type
- * @property string $dosage_doctor
- * @property string $doctor_dosage_gram
+ * @property numeric $dosage_doctor
+ * @property numeric $doctor_dosage_gram
  * @property int $dosage_drug
  * @property string|null $name
  * @property string|null $product_id
  * @property string|null $product_package_id
  * @property string|null $company_id
- * @property string $quantity_real
- * @property string $price
- * @property string $price_discount
- * @property string $price_hpp
+ * @property numeric $quantity_real
+ * @property numeric $price
+ * @property numeric $price_discount
+ * @property numeric $price_hpp
  * @property int $quantity
- * @property string $discount
- * @property string $sub_total_price
- * @property string $sub_total_price_hpp
+ * @property numeric $discount
+ * @property numeric $sub_total_price
+ * @property numeric $sub_total_price_hpp
  * @property bool $is_narcotic
  * @property bool $is_free_item
  * @property string|null $user_asign_narcotic_id
@@ -10402,10 +10400,10 @@ namespace App\Models\Transaction{
  * @property string $icd10_id
  * @property string|null $company_id
  * @property int $order
- * @property string|null $type
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $type
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\Icd\Icd10|null $icd10
  * @property-read \App\Models\Transaction\Transaction|null $transaction
@@ -10543,7 +10541,6 @@ namespace App\Models\Transaction{
 /**
  * @property string $id
  * @property string|null $transaction_id
- * @property string|null $head_circumference
  * @property string|null $heart_rate
  * @property string|null $breathing
  * @property string|null $blood_pressure_sistole
@@ -10556,6 +10553,7 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $head_circumference
  * @property-read \App\Models\Company\Company|null $company
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newQuery()
@@ -10630,12 +10628,12 @@ namespace App\Models\Transaction{
  * @property string $product_id
  * @property string $product_name
  * @property int $quantity
- * @property string $price
- * @property string $total
- * @property string $hpp_average
- * @property string $hpp_total
- * @property string $profit
- * @property string $margin
+ * @property numeric $price
+ * @property numeric $total
+ * @property numeric $hpp_average
+ * @property numeric $hpp_total
+ * @property numeric $profit
+ * @property numeric $margin
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -10721,24 +10719,24 @@ namespace App\Models\Transaction{
  * @property string|null $medicine_type_id
  * @property string|null $branch_id
  * @property int $numero_recipe
- * @property string $price_service_one
- * @property string $price_service_other
+ * @property numeric $price_service_one
+ * @property numeric $price_service_other
  * @property string|null $product_id
  * @property int $quantity
- * @property string $price
- * @property string $price_discount
- * @property string $price_hpp
- * @property string $sub_total_price
- * @property string $sub_total_price_hpp
+ * @property numeric $price
+ * @property numeric $price_discount
+ * @property numeric $price_hpp
+ * @property numeric $sub_total_price
+ * @property numeric $sub_total_price_hpp
  * @property string|null $how_to_use_id
  * @property string|null $description
- * @property string|null $notes
  * @property string|null $route_coding_code
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $notes
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\HowToUse\HowToUse|null $howToUse
  * @property-read \App\Models\MedicineType\MedicineType|null $medicineType
@@ -10959,8 +10957,6 @@ namespace App\Models\Unit{
 namespace App\Models{
 /**
  * @property string $id
- * @property string|null $identity_card Nomor KTP / NIK
- * @property bool $identity_card_mother Apakah KTP ini adalah KTP Ibu?
  * @property string $name
  * @property string|null $email
  * @property string|null $username
@@ -10980,6 +10976,8 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $identity_card
+ * @property bool|null $identity_card_mother
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Company\Company> $companies
  * @property-read int|null $companies_count
  * @property-read \App\Models\Company\Company|null $company
@@ -11161,7 +11159,6 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string|null $transaction_id
- * @property string|null $transaction_arrival_id
  * @property string $user_id
  * @property string|null $date
  * @property string|null $doctor_id
@@ -11173,6 +11170,8 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $transaction_arrival_id
+ * @property string|null $status
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $doctor
  * @property-read \App\Models\Location\Location|null $location
@@ -11193,6 +11192,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereLocationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereProducts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereTransactionArrivalId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereUpdatedAt($value)
@@ -11294,7 +11294,7 @@ namespace App\Models\User{
  * @property string $id
  * @property string $user_id
  * @property string|null $transaction_id ID transaksi yang terkait dengan insentif ini
- * @property string|null $amount Jumlah insentif, bisa kosong jika tidak ada insentif
+ * @property numeric|null $amount Jumlah insentif, bisa kosong jika tidak ada insentif
  * @property string|null $month Bulan insentif, bisa kosong jika tidak ada insentif
  * @property string|null $year Tahun insentif, bisa kosong jika tidak ada insentif
  * @property string $status Status perawat dalam transaksi ini
@@ -11371,15 +11371,15 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string $user_id
- * @property string|null $price_doctor Harga untuk dokter, bisa kosong jika tidak ada harga
+ * @property numeric|null $price_doctor Harga untuk dokter, bisa kosong jika tidak ada harga
  * @property string $type_incentive_doctor Tipe insentif untuk dokter, bisa berupa rupiah atau persen
  * @property string $type_incentive_nurse Tipe insentif untuk perawat/terapis, bisa berupa rupiah atau persen
  * @property string $type_incentive_pharmacy Tipe insentif untuk apoteker, bisa berupa rupiah atau persen
  * @property string $type_incentive_cashier Tipe insentif untuk kasir, bisa berupa rupiah atau persen
- * @property string|null $incentive_doctor Incentive untuk dokter, bisa kosong jika tidak ada harga
- * @property string|null $incentive_nurse Incentive untuk Perawat / Terapis, bisa kosong jika tidak ada harga
- * @property string|null $incentive_pharmacy Incentive untuk Apoteker, bisa kosong jika tidak ada
- * @property string|null $incentive_cashier Incentive untuk Kasir, bisa kosong jika tidak ada
+ * @property numeric|null $incentive_doctor Incentive untuk dokter, bisa kosong jika tidak ada harga
+ * @property numeric|null $incentive_nurse Incentive untuk Perawat / Terapis, bisa kosong jika tidak ada harga
+ * @property numeric|null $incentive_pharmacy Incentive untuk Apoteker, bisa kosong jika tidak ada
+ * @property numeric|null $incentive_cashier Incentive untuk Kasir, bisa kosong jika tidak ada
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at

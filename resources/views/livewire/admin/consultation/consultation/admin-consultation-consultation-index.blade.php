@@ -59,6 +59,7 @@
                         <th class="w-1 center">No</th>
                         <th>Nomor Antrian</th>
                         <th>Pasien</th>
+                        <th>Nomer HP</th>
                         <th>Dokter</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
@@ -80,6 +81,7 @@
                                 </span>
                             </td>
                             <td>{{ $transaction->patient_name ?? '-' }}</td>
+                            <td>{{ $transaction?->patient?->phone ?? '-' }}</td>
                             <td>{{ $transaction?->doctor?->name ?? '-' }}</td>
                             <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
