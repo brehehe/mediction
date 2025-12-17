@@ -14,7 +14,7 @@
             <!-- Right Section: Actions -->
             <div class="flex items-center gap-2 sm:gap-4">
                 <!-- Mobile Company Info Button -->
-                {{-- <div class="xl:hidden flex items-center">
+                <div class="xl:hidden flex items-center">
                     <div x-data="{ open: false }" class="relative"
                         @mouseenter="if(window.innerWidth>=1280){ open = true }"
                         @mouseleave="if(window.innerWidth>=1280){ open = false }">
@@ -67,23 +67,45 @@
                             </div>
                         </div>
                     </div>
-                </div> --}}
+                </div>
 
                 <!-- Notifications -->
-                {{-- <div x-data="{
+                <div x-data="{
                     open: false,
                     notifications: [],
                     unreadCount: 0,
                     fetchNotifications() {
-                        fetch('/notifications')
+                        fetch('/api/notifications',{
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                             .then(response => response.json())
                             .then(data => {
                                 this.notifications = data.notifications;
                                 this.unreadCount = data.unreadCount;
-                            });
+                            })
+                            .catch(err => console.error('Error fetching notifications:', err));
+                    },
+                    markAsRead(id) {
+                        fetch(`/api/notifications/${id}/read`, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                            }
+                        })
+                        .then(() => this.fetchNotifications())
+                        .catch(err => console.error('Error marking as read:', err));
+                    },
+                    formatDate(dateStr) {
+                        const date = new Date(dateStr);
+                        return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                     }
                 }" x-init="fetchNotifications();
-                setInterval(fetchNotifications, 5000)" class="relative"
+                setInterval(() => fetchNotifications(), 30000)" class="relative"
                     @mouseenter="if(window.innerWidth >= 1280){ open = true }"
                     @mouseleave="if(window.innerWidth >= 1280){ open = false }">
                     <button @click="open = !open"
@@ -97,24 +119,34 @@
                     </button>
 
                     <div x-show="open" x-transition @click.away="open = false"
-                        class="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
+                        class="absolute right-0 mt-2 w-72 sm:w-96 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
                         <div class="p-4 font-semibold text-gray-700 border-b">Notifikasi</div>
-                        <ul id="notif-list" class="max-h-60 overflow-y-auto divide-y divide-gray-100">
+                        <ul id="notif-list" class="max-h-96 overflow-y-auto divide-y divide-gray-100">
                             <template x-for="notif in notifications" :key="notif.id">
-                                <li class="p-3 hover:bg-gray-100 cursor-pointer">
-                                    <div class="font-semibold text-sm" x-text="notif.name"></div>
-                                    <div class="text-xs text-gray-500" x-text="notif.description"></div>
+                                <li @click="markAsRead(notif.id)" class="p-3 hover:bg-gray-100 cursor-pointer">
+                                    <div class="flex items-start gap-2">
+                                        <i class="fas fa-circle text-blue-500 text-xs mt-1"
+                                           x-show="notif.type === 'product_expiry'"></i>
+                                        <i class="fas fa-exclamation-triangle text-orange-500 text-xs mt-1"
+                                           x-show="notif.type === 'defecta'"></i>
+                                        <div class="flex-1">
+                                            <div class="font-semibold text-sm" x-text="notif.title"></div>
+                                            <div class="text-xs text-gray-600 mt-1" x-text="notif.message"></div>
+                                            <div class="text-xs text-gray-400 mt-1" x-text="formatDate(notif.created_at)"></div>
+                                        </div>
+                                    </div>
                                 </li>
                             </template>
                             <template x-if="notifications.length === 0">
-                                <li class="p-3 text-gray-500 text-sm text-center">Tidak ada notifikasi</li>
+                                <li class="p-6 text-gray-500 text-sm text-center">
+                                    <i class="fas fa-bell-slash text-3xl text-gray-300 mb-2"></i>
+                                    <p>Tidak ada notifikasi</p>
+                                </li>
                             </template>
                         </ul>
-                        <div class="text-center p-2 text-sm text-blue-600 hover:underline cursor-pointer">
-                            Lihat semua notifikasi
-                        </div>
                     </div>
-                </div> --}}
+                </div>
+
 
                 <!-- Profile Dropdown -->
                 <div x-data="{ open: false }" class="relative cursor-pointer"
