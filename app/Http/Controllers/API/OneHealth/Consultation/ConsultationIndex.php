@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Api\OneHealth\Consultation;
+namespace App\Http\Controllers\API\OneHealth\Consultation;
 
-use App\Http\Controllers\Api\BaseController;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Encounter\UpdateCreateEncounterCondition;
 use App\Models\Company\Company;

@@ -46,6 +46,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/consultation', 'Consultation\AdminConsultationConsultationIndex')->name('user.consultation.consultation');
         Route::get('/consultation/detail', 'Consultation\Detail\AdminConsultationConsultationDetailIndex')->name('user.consultation.consultation.detail');
         Route::get('/history', 'History\AdminConsultationHistoryIndex')->name('user.consultation.history');
+        Route::get('/claim-insurance', 'ClaimInsurance\AdminConsultationClaimInsuranceIndex')->name('user.consultation.claim-insurance');
         Route::get('/history/detail', 'History\Detail\AdminConsultationHistoryDetailIndex')->name('user.consultation.history.detail');
         Route::get('/date-control', 'DateControl\AdminConsultationDateControlIndex')->name('user.consultation.date-control');
     });
@@ -203,6 +204,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/category-account', 'CategoryAccount\AdminMasterAccountCategoryAccountIndex')->name('user.master.account.category-account');
         });
         Route::get('/recipe', 'Recipe\AdminMasterRecipeIndex')->name('user.master.recipe');
+        Route::get('/insurance', 'Insurance\AdminMasterInsuranceIndex')->name('user.master.insurance');
         Route::get('/how-to-use', 'HowToUse\AdminMasterHowToUseIndex')->name('user.master.how-to-use');
         Route::get('/recipe/detail', 'Recipe\Detail\AdminMasterRecipeDetailIndex')->name('user.master.recipe.detail');
         Route::get('/supplier', 'Supplier\AdminMasterSupplierIndex')->name('user.master.supplier');

@@ -79,35 +79,6 @@
                 @enderror
             </div>
 
-            <!-- Captcha -->
-            <div>
-                <div class="flex gap-3">
-                    <!-- Input Captcha -->
-                    <input autocomplete="off" type="text" name="captcha" wire:model='captchaInput'
-                        class="input-style flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]/20 focus:border-[#1E3A8A] transition-all bg-white/50"
-                        placeholder="Captcha">
-
-                    <!-- Captcha Display with Refresh -->
-                    <div class="flex items-center px-3 py-2 border border-[#1E3A8A]/30 rounded-xl bg-white shadow-sm"
-                        wire:ignore>
-                        @foreach (str_split($captchaCode) as $char)
-                            @php
-                                $randomColor =
-                                    '#' .
-                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) .
-                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT) .
-                                    str_pad(dechex(rand(0, 255)), 2, '0', STR_PAD_LEFT);
-                            @endphp
-                            <span class="font-bold tracking-wider select-none" style="color: {{ $randomColor }};"
-                                oncontextmenu="return false" onselectstart="return false">{{ $char }}</span>
-                        @endforeach
-                    </div>
-                </div>
-                @error('captchaInput')
-                    <span class="text-sm text-red-500">{{ $message }}</span>
-                @enderror
-            </div>
-
             <!-- Ingat Saya -->
             <div class="flex items-center justify-between">
                 <label class="flex items-center">

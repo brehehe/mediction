@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Api\OneHealth\OutPatient;
+namespace App\Http\Controllers\API\OneHealth\OutPatient;
 
-use App\Http\Controllers\Api\BaseController;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OutPatient\Encounter\CreateRequest as Encounter_CreateRequest;
 use App\Models\Company\Company;

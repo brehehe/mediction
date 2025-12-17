@@ -338,6 +338,9 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
     public function updatedRecipes()
     {
+        $companyId = auth()->user()->company_id;
+        $branchId = Branch::where('company_id', $companyId)->first()?->id;
+
         foreach ($this->recipes as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
@@ -346,14 +349,33 @@ class AdminPharmacyConsultationDetailIndex extends Component
                 continue;
             }
 
+            // Check if product_id is changing (before we save)
+            $newProductId = !empty($value['product_id']) ? $value['product_id'] : null;
+            $productIdChanged = $transactionRecipe->product_id != $newProductId;
+
+            // If product changed, fetch new price
+            $price = intval(Str::replace('.', '', $value['price']));
+            if ($productIdChanged && $newProductId) {
+                $product = Product::find($newProductId);
+                if ($product) {
+                    $productPrice = ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true
+                    ])->first();
+                    $price = $productPrice?->price ?? $price;
+                }
+            }
+
             // Validasi dan assign field
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'] ?? null;
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
             $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
-            $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
+            $transactionRecipe->product_id = $newProductId;
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
             $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
-            $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
+            $transactionRecipe->price = $price;
             $transactionRecipe->sub_total_price = $transactionRecipe->quantity * $transactionRecipe->price;
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->notes = $value['notes'] ?? null;
@@ -367,14 +389,30 @@ class AdminPharmacyConsultationDetailIndex extends Component
                         continue;
                     }
 
-                    $productRecipe = Product::find($detail['product_id']);
-                    if (!$productRecipe) continue;
+                    // Check if detail product_id is changing
+                    $newDetailProductId = $detail['product_id'];
+                    $detailProductIdChanged = $transactionDetail->product_id != $newDetailProductId;
 
-                    $transactionDetail->product_id = $detail['product_id'];
+                    // If product changed, fetch new price
+                    $detailPrice = $this->parseFloatValue($detail['price']);
+                    if ($detailProductIdChanged) {
+                        $productRecipe = Product::find($newDetailProductId);
+                        if ($productRecipe) {
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id'  => $branchId,
+                                'is_updated' => true
+                            ])->first();
+                            $detailPrice = $productPriceRecipe?->price ?? $detailPrice;
+                        }
+                    }
+
+                    $transactionDetail->product_id = $newDetailProductId;
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
                     $transactionDetail->quantity = $this->parseIntValue($detail['quantity_real']);
-                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
-                    $transactionDetail->sub_total_price = $this->parseIntValue($detail['quantity_real']) * $this->parseFloatValue($detail['price']);
+                    $transactionDetail->price = $detailPrice;
+                    $transactionDetail->sub_total_price = $this->parseIntValue($detail['quantity_real']) * $detailPrice;
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -410,15 +448,23 @@ class AdminPharmacyConsultationDetailIndex extends Component
                     ? Product::find($transactionRecipe->product_id)
                     : null;
 
-                $productPrice = $product ? ProductPrice::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id'  => $branchId,
-                    'is_updated' => true
-                ])->first() : null;
+                // Use existing price if available, otherwise fetch from database
+                $price = 0;
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
+                    $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    $productPrice = $product ? ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true
+                    ])->first() : null;
+                    $price = $productPrice?->price ?? 0;
+                }
 
                 $quantity = $numeroRecipe > 0 ? $numeroRecipe : 0;
-                $price    = $productPrice?->price ?? 0;
 
                 // === Update TransactionRecipe utama ===
                 if ($medicineType->is_single && $numeroRecipe > 0) {
@@ -450,14 +496,22 @@ class AdminPharmacyConsultationDetailIndex extends Component
                         continue;
                     }
 
-                    $productPriceRecipe = ProductPrice::where([
-                        'product_id' => $productRecipe->id,
-                        'company_id' => $companyId,
-                        'branch_id'  => $branchId,
-                        'is_updated' => true
-                    ])->first();
+                    // Use existing price if available, otherwise fetch from database
+                    $priceRecipe = 0;
+                    if ($detail->price > 0) {
+                        // Use existing stored price to preserve historical data
+                        $priceRecipe = $detail->price;
+                    } else {
+                        // Only fetch from database if price is not set (new record)
+                        $productPriceRecipe = ProductPrice::where([
+                            'product_id' => $productRecipe->id,
+                            'company_id' => $companyId,
+                            'branch_id'  => $branchId,
+                            'is_updated' => true
+                        ])->first();
+                        $priceRecipe = $productPriceRecipe?->price ?? 0;
+                    }
 
-                    $priceRecipe    = $productPriceRecipe?->price ?? 0;
                     $quantityRecipe = $medicineType->is_single ? $numeroRecipe : $detail->quantity_real;
                     $quantity = $this->parseIntValue($quantityRecipe);
 

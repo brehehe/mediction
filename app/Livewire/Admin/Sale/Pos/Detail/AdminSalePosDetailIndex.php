@@ -164,11 +164,11 @@ class AdminSalePosDetailIndex extends Component
                 ->first();
 
             if ($transactionItem) {
+                // Item already exists - increment quantity and preserve existing price
                 $transactionItem->increment('quantity', 1);
-                $transactionItem->price = $productPrice->price;
-                $transactionItem->price_discount = $productPrice->price_discount ?? 0;
+                // Do NOT update price here - preserve the original price
+                // Only recalculate subtotal with existing price
                 $transactionItem->sub_total_price = $transactionItem->price * $transactionItem->quantity;
-
                 $transactionItem->save();
             } else {
 
@@ -1037,11 +1037,11 @@ class AdminSalePosDetailIndex extends Component
                 ->first();
 
             if ($transactionItem) {
+                // Item already exists - increment quantity and preserve existing price
                 $transactionItem->increment('quantity', 1);
-                $transactionItem->price = $productPrice->price;
-                $transactionItem->price_discount = $productPrice->price_discount ?? 0;
+                // Do NOT update price here - preserve the original price
+                // Only recalculate subtotal with existing price
                 $transactionItem->sub_total_price = $transactionItem->price * $transactionItem->quantity;
-
                 $transactionItem->save();
             } else {
                 if ($product->is_narcotic) {

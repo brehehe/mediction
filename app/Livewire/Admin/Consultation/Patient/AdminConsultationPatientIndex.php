@@ -31,6 +31,7 @@ use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
+use App\Models\Insurance\Insurance;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -83,6 +84,8 @@ class AdminConsultationPatientIndex extends Component
     public $rt_code;
     public $rw_code;
     public $postal_code;
+    public $insurance_id;
+    public $insurance_number;
 
     // Konsultasi
     public $doctor_id;
@@ -106,6 +109,7 @@ class AdminConsultationPatientIndex extends Component
     public $districts = [];
     public $subDistricts = [];
     public $user_types = [];
+    public $insurances = [];
     public $availableDeposits = [];
     public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
@@ -127,6 +131,8 @@ class AdminConsultationPatientIndex extends Component
                 'display_ind' => $item->display_ind,     // otomatis dari accessor
             ];
         });
+
+        $this->insurances = Insurance::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
 
         $this->administrativeGenderDetails = MasterPatientAdministrativeGender::select('code', 'display')
             ->whereIn('code', ['male', 'female'])
@@ -1177,6 +1183,8 @@ class AdminConsultationPatientIndex extends Component
                 'location_name' => $location->name,
                 'control_doctor_id' => $this->control_doctor_id,
                 'patient_id' => $user->id,
+                'insurance_id' => $this->insurance_id,
+                'insurance_number' => $this->insurance_number,
                 'patient_name' => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
                 'user_type_id' => $user->user_type_id,

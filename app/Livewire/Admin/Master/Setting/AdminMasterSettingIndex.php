@@ -3,7 +3,7 @@
 namespace App\Livewire\Admin\Master\Setting;
 
 use App\Helpers\AlertHelper;
-use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;

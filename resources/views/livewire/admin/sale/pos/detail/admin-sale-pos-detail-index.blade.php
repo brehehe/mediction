@@ -444,7 +444,7 @@
             </div>
 
             <!-- Action Buttons -->
-            @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
+            @if ($transaction->status == 'draft')
                 <div class="grid grid-cols-3 gap-3 mt-4">
                     <button wire:click='confirmResetTransaction()' type="button"
                         class="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
@@ -462,7 +462,7 @@
                         <span>Proses</span>
                     </button>
                 </div>
-            @elseif (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
+            @elseif (in_array($transaction->status, ['process', 'take_medicine', 'completed']))
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     <button wire:click="confirmDeleteTransaction()" type="button"
                         class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center justify-center gap-2">

@@ -124,6 +124,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     // Action
     public $transaction_actions = [];
+    public $is_insurance_claim = false;
 
     // Proof of Action
     public $proof_of_actions = [],
@@ -148,6 +149,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $supporting_products = [],
         $locations = [],
         $doctors = [],
+        $perawats = [],
         $product_types = [];
 
     // Aturan Pakai
@@ -337,6 +339,14 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->tab = $tab;
 
             if ($tab == 'tindakan') {
+                $this->doctors = [];
+                $this->getDoctors();
+                $this->perawats = [];
+                $this->perawats = User::role(['Terapis', 'Perawat', 'Super Admin'])
+            ->select('id', 'name')
+            ->where('type_user', 'employee')
+            ->get()
+            ->toArray();
                 $this->detailAction();
             } elseif ($tab == 'observasi') {
                 $transactionPhysicalExam = TransactionPhysicalExamination::where('transaction_id', $this->transaction_id)->first();
@@ -975,7 +985,6 @@ class AdminConsultationConsultationDetailIndex extends Component
             // ->where('type_transaction', 'action')
             ->whereNull('transaction_recipe_id')
             ->with('product:id,sku_number,name,description,company_id')->orderBy('order', 'asc')->get();
-        // dd($transaction_actions);
         foreach ($transaction_actions as $action) {
             $this->transaction_actions[] = [
                 'id' => $action->id,
@@ -985,6 +994,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'quantity' => $action->quantity,
                 'price' => number_format($action->price, 0, ',', '.'),
                 'sub_total_price' => number_format($action->sub_total_price, 0, ',', '.'),
+                'nurse_id'=>$action->nurse_id,
+                'doctor_id'=>$action->doctor_id,
             ];
         }
         $this->updateTotal();
@@ -1016,6 +1027,14 @@ class AdminConsultationConsultationDetailIndex extends Component
             $quantity = intval(str_replace('.', '', $action['quantity'] ?? '1'));
             $quantity = max($quantity, 1); // minimal 1
 
+            $transactionAction = TransactionDetail::where('id', $action['id'])
+                ->where('transaction_id', $this->transaction_id)
+                ->first();
+
+            $transactionAction->nurse_id = $action['nurse_id'] ?? null;
+            $transactionAction->doctor_id = $action['doctor_id'] ?? null;
+            $transactionAction->save();
+
             $product = Product::find($action['product_id']);
 
             if (!$product) {
@@ -1033,7 +1052,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $transactionAction->price = $price;
                 $transactionAction->sub_total_price = $price * $quantity;
                 $transactionAction->name = $action['description'] ?? '';
+                $transactionAction->nurse_id = $action['nurse_id'] ?? null;
+                $transactionAction->doctor_id = $action['doctor_id'] ?? null;
                 $transactionAction->save();
+
+
                 // Jika non-stok biasa (bukan paket), lanjut tanpa validasi stok
             } else {
                 $inputQuantity = $quantity;
@@ -1083,6 +1106,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'name' => $action['description'] ?? '',
                     'sub_total_price' => $price * $quantity ?? 0,
                     'description' => $action['description'] ?? '',
+                    'nurse_id' => $action['nurse_id'] ?? null,
+                    'doctor_id' => $action['doctor_id'] ?? null,
                 ]);
             }
         }
@@ -1486,14 +1511,21 @@ class AdminConsultationConsultationDetailIndex extends Component
 
                 $product = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
 
-                $productPrice = $product ? ProductPrice::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id'  => $branchId,
-                    'is_updated' => true
-                ])->first() : null;
-
-                $price = $productPrice?->price ?? 0;
+                // Use existing price if available, otherwise fetch from database
+                $price = 0;
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
+                    $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    $productPrice = $product ? ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true
+                    ])->first() : null;
+                    $price = $productPrice?->price ?? 0;
+                }
                 $quantity = $transactionRecipe->quantity ?? 0;
 
                 if ($numeroRecipe > 0) {
@@ -1523,14 +1555,21 @@ class AdminConsultationConsultationDetailIndex extends Component
                             continue; // skip tanpa validasi
                         }
 
-                        $productPriceRecipe = ProductPrice::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id'  => $branchId,
-                            'is_updated' => true
-                        ])->first();
-
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        // Use existing price if available, otherwise fetch from database
+                        $priceRecipe = 0;
+                        if ($detail->price > 0) {
+                            // Use existing stored price to preserve historical data
+                            $priceRecipe = $detail->price;
+                        } else {
+                            // Only fetch from database if price is not set (new record)
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id'  => $branchId,
+                                'is_updated' => true
+                            ])->first();
+                            $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        }
 
                         $quantityReal = $medicineType->is_single ? $detail->quantity_real ?? $numeroRecipe > 0 ? $numeroRecipe : ($detail->quantity_real ?? 1) : ($detail->quantity_real ?? 0);
 

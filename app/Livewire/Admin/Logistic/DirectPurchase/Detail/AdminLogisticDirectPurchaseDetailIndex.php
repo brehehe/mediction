@@ -109,6 +109,13 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             'discount_value' => null,
             'sub_total' => null,
             'total' => null,
+            'expired_dates' => [
+                [
+                    'expired_date' => null,
+                    'batch_number' => null,
+                    'stok' => null,
+                ],
+            ],
         ];
     }
 
@@ -210,6 +217,51 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
         return AlertHelper::success('Berhasil', 'Item Berhasil Dihapus');
     }
 
+    public function addExpiredDate($detailIndex)
+    {
+        if (!isset($this->details[$detailIndex]['expired_dates'])) {
+            $this->details[$detailIndex]['expired_dates'] = [];
+        }
+
+        $this->details[$detailIndex]['expired_dates'][] = [
+            'expired_date' => null,
+            'batch_number' => null,
+            'stok' => null,
+        ];
+    }
+
+    public function removeExpiredDate($detailIndex, $expiredIndex)
+    {
+        if (isset($this->details[$detailIndex]['expired_dates'][$expiredIndex])) {
+            unset($this->details[$detailIndex]['expired_dates'][$expiredIndex]);
+            $this->details[$detailIndex]['expired_dates'] = array_values($this->details[$detailIndex]['expired_dates']);
+        }
+    }
+
+    public function validateExpiredDates()
+    {
+        foreach ($this->details as $index => $detail) {
+            if (!isset($detail['expired_dates']) || empty($detail['expired_dates'])) {
+                continue;
+            }
+
+            $productQuantity = $detail['quantity'] ? intval(Str::replace('.', '', $detail['quantity'])) : 0;
+            $totalExpiredQty = 0;
+
+            foreach ($detail['expired_dates'] as $expired) {
+                $expiredQty = $expired['stok'] ? intval(Str::replace('.', '', $expired['stok'])) : 0;
+                $totalExpiredQty += $expiredQty;
+            }
+
+            if ($totalExpiredQty > $productQuantity) {
+                return AlertHelper::error('Gagal', "Total kuantitas expired date (" . number_format($totalExpiredQty, 0, ',', '.') . ") melebihi kuantitas produk (" . number_format($productQuantity, 0, ',', '.') . ") pada item #" . ($index + 1));
+            }
+        }
+
+        return true;
+    }
+
+
     public function confirmSubmit()
     {
         return AlertHelper::confirmSave('submit', 'Apakah Anda Yakin Ingin Membuat Purchase Order Ini?');
@@ -240,6 +292,12 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             if ($hna <= 0 || $hna_ppn <= 0) {
                 return AlertHelper::error('Gagal', 'HNA Harus Diisi dan Lebih dari 0');
             }
+        }
+
+        // Validate expired dates
+        $validation = $this->validateExpiredDates();
+        if ($validation !== true) {
+            return $validation; // Return error message
         }
 
         try {
@@ -347,7 +405,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                 ]
             );
 
-            $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, [], $quantity, $price, $purchaseOrderItem->id, null, $quantity);
+            $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $detail['expired_dates'] ?? [], $quantity, $price, $purchaseOrderItem->id, null, $quantity);
             $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity, $quantity);
         }
 

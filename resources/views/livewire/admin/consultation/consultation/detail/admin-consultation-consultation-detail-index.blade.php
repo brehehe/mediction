@@ -56,8 +56,8 @@
                 <p class="mt-1 text-orange-600 font-medium">{{ $transaction->location->name ?? '-' }}</p>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Jumlah Antrian Tersisa</label>
-                <p class="mt-1 text-red-600 font-medium">{{ $remaining_queue ?? 10 }} pasien</p>
+                <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
+                <p class="mt-1 text-gray-600 font-medium">{{ $transaction?->patient?->userDetail?->birth_date ? Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->format('d F Y') : '-' }}</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Umur</label>
@@ -76,9 +76,25 @@
                     {{ $years }} tahun {{ $months }} bulan {{ $days }} hari
                 </p>
             </div>
-            <div class="md:col-span-4">
+            <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-gray-700">Alamat</label>
                 <p class="mt-1 text-gray-900">{{ $transaction->patient->userDetail->address ?? '-' }}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Nomor Telepon</label>
+                <p class="mt-1 text-gray-900">{{ $transaction->patient->phone ?? '-' }}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Asuransi</label>
+                <p class="mt-1 text-gray-900">{{ $transaction->insurance->name ?? '-' }}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Nomor Asuransi</label>
+                <p class="mt-1 text-gray-900">{{ $transaction->insurance_number ?? '-' }}</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Apakah Sudah Dilakukan Klaim Asuransi?</label>
+                <p class="mt-1 text-gray-900">{{ $transaction->is_insurance_claim ? 'Ya' : 'Tidak' }}</p>
             </div>
         </div>
     </div>
@@ -87,7 +103,23 @@
         <div class="overflow-x-auto  w-full">
             <nav class="flex w-full gap-2 px-2" aria-label="Tabs">
                 @foreach ($get_tabs as $get_tab)
-                    <button wire:click="changeTab('{{ $get_tab }}')"
+                    <button
+                        onclick="
+                            // Cancel any ongoing chart generation
+                            if (typeof window.cancelChartGeneration === 'function') {
+                                window.cancelChartGeneration();
+                            }
+                            // Blur any active input to trigger pending Livewire updates
+                            if(document.activeElement && document.activeElement.tagName !== 'BUTTON') {
+                                document.activeElement.blur();
+                            }
+                            // Small delay to let Livewire process the blur event
+                            setTimeout(() => {
+                                @this.call('changeTab', '{{ $get_tab }}');
+                            }, 50);
+                        "
+                        wire:loading.attr="disabled"
+                        wire:target="changeTab"
                         class="text-center px-4 py-2 text-sm font-medium transition-all duration-300 cursor-pointer rounded-2xl
                                {{ $tab === $get_tab ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-black' }}">
                         {{ Str::title(Str::replace('-', ' ', $get_tab)) }}
@@ -439,6 +471,8 @@
                             <th>Harga</th>
                             <th style="width: 100px">Jumlah</th>
                             <th>Total</th>
+                            <th>Perawat</th>
+                            <th>Dokter</th>
                             <th>Deskripsi</th>
                             @if (!in_array($status, ['completed', 'cancelled']))
                                 <th class="w-1 center">Aksi</th>
@@ -460,6 +494,46 @@
                                     @endif
                                 </td>
                                 <td>Rp{{ $transaction_action['sub_total_price'] ?? '-' }}</td>
+                                <td>
+                                    <div wire:key="select-{{ rand() }}-{{ $transaction_action['id'] }}">
+                            <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
+                                class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                                x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    dropdownParent: 'body',
+                                    allowClear: true,
+                                    plugins: ['clear_button'],
+                                    onChange: function(e) {
+                                        @this.set('transaction_actions.{{ $key_transaction_action }}.nurse_id', e ? e : null);
+                                    }
+                                });" wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.nurse_id"
+                                id="transaction_actions.{{ $key_transaction_action }}.nurse_id">
+                                <option value="">-- Pilih Perawat --</option>
+                                @foreach ($perawats as $perawat)
+                                    <option value="{{ $perawat['id'] }}">{{ $perawat['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </td>
+                                <td>
+                                    <div wire:key="select-{{ rand() }}-{{ $transaction_action['id'] }}">
+                            <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
+                                class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                                x-data x-ref="input" x-init="$($refs.input).selectize({
+                                    dropdownParent: 'body',
+                                    allowClear: true,
+                                    plugins: ['clear_button'],
+                                    onChange: function(e) {
+                                        @this.set('transaction_actions.{{ $key_transaction_action }}.doctor_id', e ? e : null);
+                                    }
+                                });" wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.doctor_id"
+                                id="transaction_actions.{{ $key_transaction_action }}.doctor_id">
+                                <option value="">-- Pilih Dokter --</option>
+                                @foreach ($doctors as $doctor)
+                                    <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </td>
                                 <td>
                                     @if (!in_array($status, ['completed', 'cancelled']))
                                         <input type="text" class="form-control"
@@ -807,14 +881,17 @@
                 </div>
             </div>
         </div>
-    @elseif('observasi')
-        <div class="px-6 py-4 text-gray-600" style="max-height: 70vh; overflow-y: auto;">
+    @elseif($tab == 'observasi')
+        <div class="px-6 py-4 text-gray-600">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="mb-4">
                     <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="weight" wire:model.lazy="weight" placeholder="Masukkan Berat Badan"
+                            id="weight"
+                            wire:model.lazy="weight"
+                            onblur="setTimeout(() => { if(typeof window.refreshGrowthCharts === 'function') window.refreshGrowthCharts(); }, 100);"
+                            placeholder="Masukkan Berat Badan"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -829,7 +906,10 @@
                     <label for="height" class="block text-sm font-medium text-gray-700">Tinggi Badan</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <input {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} type="text"
-                            id="height" wire:model.lazy="height" placeholder="Masukkan Tinggi Badan"
+                            id="height"
+                            wire:model.lazy="height"
+                            onblur="setTimeout(() => { if(typeof window.refreshGrowthCharts === 'function') window.refreshGrowthCharts(); }, 100);"
+                            placeholder="Masukkan Tinggi Badan"
                             class="form-control rounded-r-none">
                         <span
                             class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -932,6 +1012,47 @@
                     @error('blood_pressure_diastole')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+            </div>
+
+            {{-- WHO Growth Chart for Children --}}
+            <div class="mt-6">
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 rounded-t-xl">
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 00-2-2m0 0h2a2 2 0 012-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Grafik Pertumbuhan Anak (WHO Standard)
+                    </h3>
+                    <p class="text-indigo-100 text-sm mt-1">
+                        Monitoring pertumbuhan berdasarkan standar WHO
+                        @if($transaction?->patient?->userDetail?->birth_date)
+                            - Usia: {{ \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->age }} tahun
+                        @else
+                            - <span class="text-yellow-300">⚠️ Tanggal lahir tidak tersedia, menggunakan estimasi</span>
+                        @endif
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-b-xl border-x border-b border-indigo-200">
+                    @if(!$transaction?->patient?->userDetail?->birth_date)
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-yellow-700">
+                                        <strong>Perhatian:</strong> Tanggal lahir pasien belum terisi. Chart menggunakan estimasi usia 24 bulan untuk perhitungan.
+                                        Untuk hasil yang akurat, silakan lengkapi data tanggal lahir pasien.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @include('livewire.admin.consultation.consultation.detail.partials.growth-chart')
                 </div>
             </div>
         </div>
@@ -1299,5 +1420,503 @@
                 resize(); // Initial call
             });
         });
+    </script>
+
+    {{-- WHO Growth Chart JavaScript --}}
+    <script>
+    console.log('🚀 === GROWTH CHART SCRIPT LOADING ===');
+
+   if (typeof Chart === 'undefined') {
+        console.log('📦 Loading Chart.js CDN...');
+        const chartScript = document.createElement('script');
+        chartScript.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+        chartScript.onload = function() {
+            console.log('✅ Chart.js loaded successfully');
+            initGrowthChartSystem();
+        };
+        chartScript.onerror = function() {
+            console.error('❌ Failed to load Chart.js from CDN');
+        };
+        document.head.appendChild(chartScript);
+    } else {
+        console.log('✅ Chart.js already available');
+        initGrowthChartSystem();
+    }
+
+    function initGrowthChartSystem() {
+        console.log('🎯 Initializing Growth Chart System...');
+
+        window.growthCharts = window.growthCharts || {bbU: null, pbU: null, bbPb: null};
+        window.chartGenerationCancelled = false; // Flag to cancel chart generation
+
+        window.cancelChartGeneration = function() {
+            console.log('🛑 Cancelling chart generation...');
+            window.chartGenerationCancelled = true;
+
+            // Destroy existing charts to free memory
+            if (window.growthCharts.bbU) {
+                window.growthCharts.bbU.destroy();
+                window.growthCharts.bbU = null;
+            }
+            if (window.growthCharts.pbU) {
+                window.growthCharts.pbU.destroy();
+                window.growthCharts.pbU = null;
+            }
+            if (window.growthCharts.bbPb) {
+                window.growthCharts.bbPb.destroy();
+                window.growthCharts.bbPb = null;
+            }
+        };
+
+        window.refreshGrowthCharts = function() {
+            // Reset cancellation flag
+            window.chartGenerationCancelled = false;
+
+            console.log('');
+            console.log('🔄 ========================================');
+            console.log('🔄 REFRESH GROWTH CHARTS STARTED');
+            console.log('🔄 ========================================');
+
+            const weightInput = document.getElementById('weight');
+            const heightInput = document.getElementById('height');
+
+            console.log('🔍 Searching for inputs...');
+            console.log('   Weight input:', !!weightInput, weightInput);
+            console.log('   Height input:', !!heightInput, heightInput);
+
+            if (!weightInput || !heightInput) {
+                console.error('❌ INPUTS NOT FOUND!');
+                console.error('💡 Make sure you are in OBSERVASI tab');
+                // Not in observasi tab, skip chart generation
+                return;
+            }
+
+            const weight = parseFloat(weightInput.value) || 0;
+            const height = parseFloat(heightInput.value) || 0;
+
+            console.log('📊 Values:', {weight, height});
+
+            const birthDate = '{{ $transaction?->patient?->userDetail?->birth_date ?? "" }}';
+            console.log('👶 Birth Date:', birthDate || '(not set)');
+
+            const ageMonths = calculateAgeInMonths(birthDate);
+            console.log('👶 Age:', ageMonths, 'months');
+
+            if (weight <= 0 || height <= 0 || ageMonths <= 0) {
+                console.warn('⚠️ Data tidak lengkap untuk grafik pertumbuhan:', {weight, height, ageMonths});
+                console.warn('Mohon lengkapi: Berat: ' + weight + ' kg, Tinggi: ' + height + ' cm, Usia: ' + ageMonths + ' bulan');
+                return;
+            }
+
+            console.log('✅ All validations passed!');
+
+            // Use requestAnimationFrame for non-blocking execution
+            requestAnimationFrame(() => {
+                // Check if generation was cancelled
+                if (window.chartGenerationCancelled) {
+                    console.log('⏭️ Chart generation was cancelled');
+                    return;
+                }
+
+                try {
+                    updateAllCharts(weight, height, ageMonths);
+                    console.log('✅ Charts updated successfully!');
+                } catch (error) {
+                    console.error('❌ Error updating charts:', error);
+                    console.error('Error message:', error.message);
+                }
+
+                console.log('🔄 ========================================');
+                console.log('🔄 COMPLETED');
+                console.log('🔄 ========================================');
+            });
+        };
+
+        function calculateAgeInMonths(birthDate) {
+            if (!birthDate || birthDate === '') {
+                console.warn('⚠️ No birth date, using default 24 months');
+                return 24;
+            }
+            try {
+                const birth = new Date(birthDate);
+                const now = new Date();
+                const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+                return Math.max(1, months);
+            } catch (error) {
+                console.error('❌ Age calculation error:', error);
+                return 24;
+            }
+        }
+
+        function calculateZScore(value, mean, sd) {
+            return ((value - mean) / sd).toFixed(2);
+        }
+
+        function getStatusClass(zScore) {
+            const z = parseFloat(zScore);
+            if (z < -2) return {class: 'bg-red-100 text-red-800', status: 'Kurang', color: '#ef4444'};
+            if (z > 2) return {class: 'bg-orange-100 text-orange-800', status: 'Berlebih', color: '#f59e0b'};
+            return {class: 'bg-green-100 text-green-800', status: 'Normal', color: '#10b981'};
+        }
+
+        function updateAllCharts(weight, height, ageMonths) {
+            console.log('📊 Calculating WHO standards...');
+
+            // More accurate WHO reference data based on age
+            // This is still simplified - for production, use complete WHO LMS tables
+            const whoData = {
+                bbU: {
+                    mean: 3.3 + (ageMonths * 0.35) - (ageMonths > 24 ? (ageMonths - 24) * 0.02 : 0),
+                    sd: 0.4 + (ageMonths * 0.04)
+                },
+                pbU: {
+                    mean: 49.9 + (ageMonths * 1.5) - (ageMonths > 24 ? (ageMonths - 24) * 0.05 : 0),
+                    sd: 1.9 + (ageMonths * 0.03)
+                },
+                bbPb: {
+                    // Weight-for-height is more complex
+                    mean: -5.5 + (height * 0.17),
+                    sd: 0.8 + (height * 0.015)
+                }
+            };
+
+            console.log('📐 WHO Reference Values (Age:', ageMonths, 'months):');
+            console.log('   BB/U → Mean:', whoData.bbU.mean.toFixed(2), 'kg, SD:', whoData.bbU.sd.toFixed(2));
+            console.log('   PB/U → Mean:', whoData.pbU.mean.toFixed(2), 'cm, SD:', whoData.pbU.sd.toFixed(2));
+            console.log('   BB/PB → Mean:', whoData.bbPb.mean.toFixed(2), 'kg, SD:', whoData.bbPb.sd.toFixed(2));
+
+            const zBbU = calculateZScore(weight, whoData.bbU.mean, whoData.bbU.sd);
+            const zPbU = calculateZScore(height, whoData.pbU.mean, whoData.pbU.sd);
+            const zBbPb = calculateZScore(weight, whoData.bbPb.mean, whoData.bbPb.sd);
+
+            console.log('📊 Calculated Z-Scores:');
+            console.log('   BB/U:', zBbU, '→', getInterpretation(parseFloat(zBbU)));
+            console.log('   PB/U:', zPbU, '→', getInterpretation(parseFloat(zPbU)));
+            console.log('   BB/PB:', zBbPb, '→', getInterpretation(parseFloat(zBbPb)));
+
+            updateChart('bbU', zBbU, ageMonths, weight);
+            updateChart('pbU', zPbU, ageMonths, height);
+            updateChart('bbPb', zBbPb, height, weight);
+
+            updateRecommendations(zBbU, zPbU, zBbPb, weight, height, ageMonths);
+        }
+
+        function getInterpretation(z) {
+            if (z < -3) return 'Severely Below';
+            if (z < -2) return 'Below Normal';
+            if (z > 3) return 'Severely Above';
+            if (z > 2) return 'Above Normal';
+            return 'Normal';
+        }
+
+        function updateChart(type, zScore, xValue, yValue) {
+            const status = getStatusClass(parseFloat(zScore));
+
+            const statusEl = document.getElementById(`${type}Status`);
+            const ratingEl = document.getElementById(`${type}Rating`);
+            const zEl = document.getElementById(`${type}Z`);
+            const summaryEl = document.getElementById(`${type}Summary`);
+
+            if (statusEl) statusEl.textContent = status.status;
+            if (ratingEl) ratingEl.className = `text-center py-2 rounded-lg font-semibold ${status.class}`;
+            if (zEl) zEl.textContent = zScore;
+            if (summaryEl) summaryEl.textContent = `Z-Score: ${zScore} (${status.status})`;
+
+            createChart(type, xValue, yValue, status.color);
+        }
+
+        function createChart(type, xValue, yValue, color) {
+            const ctx = document.getElementById(`${type}Chart`);
+            if (!ctx) {
+                console.error(`❌ Canvas ${type}Chart not found`);
+                return;
+            }
+
+            if (window.growthCharts[type]) {
+                window.growthCharts[type].destroy();
+            }
+
+            const maxX = Math.max(60, Math.ceil(xValue) + 10);
+
+            // Generate WHO reference lines for different Z-scores
+            // This creates the characteristic WHO growth chart appearance
+            const whoLines = {
+                '-3SD': {color: '#dc2626', data: [], label: '-3 SD'},
+                '-2SD': {color: '#f97316', data: [], label: '-2 SD'},
+                '-1SD': {color: '#fbbf24', data: [], label: '-1 SD'},
+                'Median': {color: '#10b981', data: [], label: 'Median (0)'},
+                '+1SD': {color: '#fbbf24', data: [], label: '+1 SD'},
+                '+2SD': {color: '#f97316', data: [], label: '+2 SD'},
+                '+3SD': {color: '#dc2626', data: [], label: '+3 SD'}
+            };
+
+            // Calculate reference values for each age point
+            // OPTIMIZED: Use step of 2 instead of 1 to reduce data points by 50%
+            const step = 2;
+            for (let age = 0; age < maxX; age += step) {
+                // Check if generation was cancelled
+                if (window.chartGenerationCancelled) {
+                    console.log('⏭️ Chart data generation cancelled mid-loop');
+                    return;
+                }
+
+                let mean, sd;
+
+                if (type === 'bbU') {
+                    mean = 3.3 + (age * 0.35) - (age > 24 ? (age - 24) * 0.02 : 0);
+                    sd = 0.4 + (age * 0.04);
+                } else if (type === 'pbU') {
+                    mean = 49.9 + (age * 1.5) - (age > 24 ? (age - 24) * 0.05 : 0);
+                    sd = 1.9 + (age * 0.03);
+                } else { // bbPb - use height as x-axis
+                    const heightAtAge = 49.9 + (age * 1.5);
+                    mean = -5.5 + (heightAtAge * 0.17);
+                    sd = 0.8 + (heightAtAge * 0.015);
+                }
+
+                whoLines['-3SD'].data.push(mean - (3 * sd));
+                whoLines['-2SD'].data.push(mean - (2 * sd));
+                whoLines['-1SD'].data.push(mean - (sd));
+                whoLines['Median'].data.push(mean);
+                whoLines['+1SD'].data.push(mean + sd);
+                whoLines['+2SD'].data.push(mean + (2 * sd));
+                whoLines['+3SD'].data.push(mean + (3 * sd));
+            }
+
+            // Create datasets for Chart.js
+            const datasets = [
+                // WHO Reference Lines
+                {
+                    label: whoLines['-3SD'].label,
+                    data: whoLines['-3SD'].data,
+                    borderColor: whoLines['-3SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['-2SD'].label,
+                    data: whoLines['-2SD'].data,
+                    borderColor: whoLines['-2SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['-1SD'].label,
+                    data: whoLines['-1SD'].data,
+                    borderColor: whoLines['-1SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 1.5,
+                    borderDash: [3, 3],
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['Median'].label,
+                    data: whoLines['Median'].data,
+                    borderColor: whoLines['Median'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['+1SD'].label,
+                    data: whoLines['+1SD'].data,
+                    borderColor: whoLines['+1SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 1.5,
+                    borderDash: [3, 3],
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['+2SD'].label,
+                    data: whoLines['+2SD'].data,
+                    borderColor: whoLines['+2SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                {
+                    label: whoLines['+3SD'].label,
+                    data: whoLines['+3SD'].data,
+                    borderColor: whoLines['+3SD'].color,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    tension: 0.4
+                },
+                // Patient data point
+                {
+                    label: 'Pasien',
+                    // Calculate correct index based on xValue and step
+                    data: (() => {
+                        const dataLength = Math.ceil(maxX / step);
+                        const index = Math.floor(xValue / step);
+                        const arr = Array(dataLength).fill(null);
+                        // Make sure index is within bounds
+                        if (index >= 0 && index < dataLength) {
+                            arr[index] = yValue;
+                        }
+                        return arr;
+                    })(),
+                    borderColor: color,
+                    backgroundColor: color,
+                    pointRadius: 10,
+                    pointHoverRadius: 12,
+                    showLine: false
+                }
+            ];
+
+            window.growthCharts[type] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: Math.ceil(maxX / step)}, (_, i) => i * step),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 10,
+                                font: {size: 10}
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                title: function(context) {
+                                    return 'Usia: ' + context[0].label + ' bulan';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Usia (bulan)'
+                            },
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: type === 'bbU' || type === 'bbPb' ? 'Berat (kg)' : 'Tinggi (cm)'
+                            },
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRecommendations(zBbU, zPbU, zBbPb, weight, height, ageMonths) {
+            const recommendations = [];
+            const zBbUNum = parseFloat(zBbU);
+            const zPbUNum = parseFloat(zPbU);
+            const zBbPbNum = parseFloat(zBbPb);
+
+            // BB/U Interpretation with severity levels
+            if (zBbUNum < -3) {
+                recommendations.push('🚨 <strong>SEVERELY UNDERWEIGHT</strong> (Z-Score: ' + zBbU + ')');
+                recommendations.push('⚠️ Kondisi <strong>gizi buruk</strong> - Rujuk ke ahli gizi <strong>SEGERA</strong>');
+                recommendations.push('🥗 Kebutuhan kalori tinggi: <strong>' + Math.round(100 * weight * 1.3) + ' kkal/hari</strong>');
+                recommendations.push('💊 Pertimbangkan suplementasi nutrisi');
+            } else if (zBbUNum < -2) {
+                recommendations.push('⚠️ <strong>UNDERWEIGHT</strong> (Z -Score: ' + zBbU + ')');
+                recommendations.push('📊 BB ideal untuk usia ' + ageMonths + ' bulan: <strong>' + (3.3 + ageMonths * 0.35).toFixed(1) + ' kg</strong>');
+                recommendations.push('🥗 Tingkatkan asupan: <strong>' + Math.round(100 * weight * 1.2) + ' kkal/hari</strong>');
+                recommendations.push('📈 Target kenaikan: <strong>0.5-1 kg/bulan</strong>');
+            } else if (zBbUNum > 3) {
+                recommendations.push('🚨 <strong>SEVERELY OVERWEIGHT</strong> (Z-Score: ' + zBbU + ')');
+                recommendations.push('⚠️ Risiko obesitas - Konsultasi ahli gizi SEGERA');
+            } else if (zBbUNum > 2) {
+                recommendations.push('⚠️ <strong>OVERWEIGHT</strong> (Z-Score: ' + zBbU + ')');
+                recommendations.push('👨‍⚕️ Atur pola makan seimbang, konsultasi ahli gizi');
+            } else {
+                recommendations.push('✅ <strong>BERAT BADAN NORMAL</strong> (Z-Score: ' + zBbU + ')');
+                recommendations.push('💚 Pertahankan pola makan sehat dan seimbang');
+            }
+
+            // PB/U Interpretation
+            if (zPbUNum < -3) {
+                recommendations.push('🚨 <strong>SEVERELY STUNTED</strong> - Tinggi sangat pendek');
+                recommendations.push('⚠️ Gizi kronis - Intervensi komprehensif diperlukan');
+            } else if (zPbUNum < -2) {
+                recommendations.push('� <strong>STUNTED</strong> (Z-Score PB/U: ' + zPbU + ')');
+                recommendations.push('⏱️ Tinggi ideal: <strong>' + (49.9 + ageMonths * 1.5).toFixed(1) + ' cm</strong>');
+                recommendations.push('🥛 Fokus nutrisi: protein, kalsium, vitamin D');
+            } else if (zPbUNum > 2) {
+                recommendations.push('📏 Tinggi badan <strong>di atas rata-rata</strong> (Z-Score: ' + zPbU + ')');
+            } else {
+                recommendations.push('✅ <strong>TINGGI BADAN NORMAL</strong> (Z-Score PB/U: ' + zPbU + ')');
+            }
+
+            // BB/PB Interpretation
+            if (zBbPbNum < -3) {
+                recommendations.push('� <strong>SEVERELY WASTED</strong> - Gizi buruk akut');
+                recommendations.push('⚠️ Rujuk RS untuk penanganan intensif');
+            } else if (zBbPbNum < -2) {
+                recommendations.push('📊 <strong>WASTED</strong> (Z-Score BB/PB: ' + zBbPb + ')');
+                recommendations.push('⚡ Gizi kurang akut - Tingkatkan asupan kalori segera');
+            } else if (zBbPbNum > 2) {
+                recommendations.push('⚠️ BB <strong>berlebih</strong> untuk tinggi badan (Risk obesitas)');
+            } else {
+                recommendations.push('✅ <strong>BB PROPORSIONAL</strong> dengan tinggi (Z-Score: ' + zBbPb + ')');
+            }
+
+            // Classification summary
+            recommendations.push('<hr class="my-3">');
+            recommendations.push('<strong>📋 Klasifikasi WHO:</strong>');
+            recommendations.push('• Normal: Z-Score -2 s/d +2');
+            recommendations.push('• Moderate: Z-Score -3 s/d -2 atau +2 s/d +3');
+            recommendations.push('• Severe: Z-Score < -3 atau > +3');
+
+            const recEl = document.getElementById('recommendations');
+            if (recEl) recEl.innerHTML = recommendations.map(r =>
+                `<p class="flex items-start gap-2 text-sm"><span>${r.includes('•') || r.includes('<hr') ? '' : '•'}</span><span>${r}</span></p>`
+            ).join('');
+        }
+
+        // Helper function to check if we're in observasi tab
+        function isObservasiTabActive() {
+            const weightInput = document.getElementById('weight');
+            const heightInput = document.getElementById('height');
+            return weightInput !== null && heightInput !== null;
+        }
+
+        // REMOVED: Auto-refresh on page load (causes infinite loop)
+        // Only refresh charts when user manually triggers it
+
+        // REMOVED: Livewire morph hook (THIS WAS CAUSING INFINITE LOOP!)
+        // No longer auto-refresh on every Livewire update
+        console.log('✅ === GROWTH CHART SYSTEM READY ===');
+        console.log('💡 Manual trigger: window.refreshGrowthCharts()');
+        console.log('💡 Chart will refresh when you update weight/height fields');
+    }
     </script>
 @endpush

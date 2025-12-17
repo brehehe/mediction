@@ -61,8 +61,9 @@ class AdminSalePosIndex extends Component
 
         // $this->cashBank = $cashBank->first();
 
-        // $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
-        //     ->get();
+        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
+        ->with('user:id,name')  // Eager load hanya kolom yang dibutuhkan
+        ->get();
 
         $this->genders = MasterPatientAdministrativeGender::select('code', 'display')
             ->whereIn('code', ['male', 'female'])

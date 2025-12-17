@@ -45,7 +45,7 @@
                             this.$refs.endInput._flatpickr.set('minDate', dateStr);
                         }
                     });
-            
+
                     flatpickr(this.$refs.endInput, {
                         dateFormat: 'Y-m-d',
                         defaultDate: this.endDate,
@@ -126,26 +126,41 @@
                 </thead>
                 <tbody>
                     @forelse ($productExpiredDates as $index => $productExpiredDate)
-                        <tr>
-                            <td class="center">{{ $productExpiredDates->firstItem() + $index }}</td>
-                            <td>{{ $productExpiredDate?->product?->sku_number ?? '-' }}</td>
-                            <td>{{ $productExpiredDate?->product?->name ?? '-' }}</td>
-                            <td>{{ $productExpiredDate?->expired_date }}</td>
-                            <td>{{ $productExpiredDate?->batch_number }}</td>
-                            <td>
-                                <div class="flex items-center gap-1">
-                                    <span>@number($productExpiredDate?->quantity ?? 0)</span>
-                                    <span
-                                        class="text-gray-500 text-sm">/{{ $productExpiredDate->product->unit->name ?? '-' }}</span>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="no-data">Tidak ada data
-                            </td>
-                        </tr>
-                    @endforelse
+                    @php
+                        $today = \Carbon\Carbon::now();
+                        $expiredDate = $productExpiredDate?->expired_date ? \Carbon\Carbon::parse($productExpiredDate->expired_date) : null;
+                        $rowClass = '';
+
+                        if ($expiredDate) {
+                            if ($expiredDate->isPast()) {
+                                // Sudah kadaluarsa - MERAH
+                                $rowClass = 'bg-red-100 hover:bg-red-200';
+                            } elseif ($expiredDate->diffInMonths($today) <= 3 && !$expiredDate->isPast()) { // Added check for not past to avoid yellow on already expired
+                                // Hampir kadaluarsa (3 bulan) - KUNING
+                                $rowClass = 'bg-yellow-100 hover:bg-yellow-200';
+                            }
+                        }
+                    @endphp
+                    <tr class="{{ $rowClass }}">
+                        <td class="center">{{ $productExpiredDates->firstItem() + $index }}</td>
+                        <td>{{ $productExpiredDate?->product?->sku_number ?? '-' }}</td>
+                        <td>{{ $productExpiredDate?->product?->name ?? '-' }}</td>
+                        <td>{{ $productExpiredDate?->expired_date ? \Carbon\Carbon::parse($productExpiredDate?->expired_date)->format('d F Y') : '-' }}</td>
+                        <td>{{ $productExpiredDate?->batch_number }}</td>
+                        <td>
+                            <div class="flex items-center gap-1">
+                                <span>@number($productExpiredDate?->quantity ?? 0)</span>
+                                <span
+                                    class="text-gray-500 text-sm">/{{ $productExpiredDate->product->unit->name ?? '-' }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="no-data">Tidak ada data
+                        </td>
+                    </tr>
+                @endforelse
                 </tbody>
             </table>
         </div>

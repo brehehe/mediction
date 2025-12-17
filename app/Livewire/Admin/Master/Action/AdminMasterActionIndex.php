@@ -26,6 +26,11 @@ class AdminMasterActionIndex extends Component
     public $hpp_average;
     public $product_type_id;
     public $price;
+    public $type_incentive_nurse;
+    public $type_incentive_doctor;
+    public $incentive_nurse;
+    public $incentive_doctor;
+
 
     public function mount()
     {
@@ -45,6 +50,10 @@ class AdminMasterActionIndex extends Component
             'description',
             'hpp_average',
             'price',
+            'type_incentive_nurse',
+            'type_incentive_doctor',
+            'incentive_nurse',
+            'incentive_doctor',
         ]);
         return $this->dispatch('close-modal', ['id' => $modal]);
     }
@@ -57,6 +66,10 @@ class AdminMasterActionIndex extends Component
             $this->name = $product->name;
             $this->description = $product->description;
             $this->product_type_id = $product->product_type_id;
+            $this->type_incentive_nurse = $product->type_incentive_nurse;
+            $this->type_incentive_doctor = $product->type_incentive_doctor;
+            $this->incentive_doctor = $product->incentive_doctor;
+            $this->incentive_nurse = $product->incentive_nurse;
 
             $productPrice = ProductPrice::where('product_id', $id)->where('company_id', auth()->user()->company_id)->where('is_updated', true)->first();
             if ($productPrice) {
@@ -74,6 +87,10 @@ class AdminMasterActionIndex extends Component
             'description' => 'nullable|string|max:1000',
             'hpp_average' => 'required',
             'price' => 'required',
+            'type_incentive_nurse' => 'required|in:percentage,rupiah',
+            'type_incentive_doctor' => 'required|in:percentage,rupiah',
+            'incentive_nurse' => 'nullable',
+            'incentive_doctor' => 'nullable',
         ]);
 
         $product = Product::updateOrCreate(
@@ -85,6 +102,10 @@ class AdminMasterActionIndex extends Component
                 'company_id' => auth()->user()->company_id,
                 'is_non_stock' => true,
                 'branch_id' => Branch::where('company_id', auth()->user()->company_id)->first()->id ?? null,
+                'type_incentive_nurse' => $this->type_incentive_nurse,
+                'type_incentive_doctor' => $this->type_incentive_doctor,
+                'incentive_nurse' => intval(Str::replace('.', '', $this->incentive_nurse)),
+                'incentive_doctor' => intval(Str::replace('.', '', $this->incentive_doctor)),
             ]
         );
 
@@ -134,5 +155,37 @@ class AdminMasterActionIndex extends Component
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    public function updatedTypeIncentiveDoctor()
+    {
+        $this->incentive_doctor = 0; // Reset to 0 if switching to percentage
+    }
+
+    public function updatedTypeIncentiveNurse()
+    {
+        $this->incentive_nurse = 0; // Reset to 0 if switching to percentage
+    }
+
+    public function updatedIncentiveDoctor()
+    {
+        $incentive_doctor = intval(Str::replace('.', '', $this->incentive_doctor));
+        // Jika tipe insentif adalah percentage, pastikan nilainya tidak lebih dari 100
+        if ($this->type_incentive_doctor == 'percentage' && $incentive_doctor > 100) {
+            $this->incentive_doctor = 100;
+        } else {
+            $this->incentive_doctor = number_format($incentive_doctor, 0, ',', '.');
+        }
+    }
+
+    public function updatedIncentiveNurse()
+    {
+        $incentive_nurse = intval(Str::replace('.', '', $this->incentive_nurse));
+        // Jika tipe insentif adalah percentage, pastikan nilainya tidak lebih dari 100
+        if ($this->type_incentive_nurse == 'percentage' && $incentive_nurse > 100) {
+            $this->incentive_nurse = 100;
+        } else {
+            $this->incentive_nurse = number_format($incentive_nurse, 0, ',', '.');
+        }
     }
 }

@@ -296,6 +296,37 @@
                     </div>
                 @endif
                 <div class="mb-4">
+                    <label for="insurance_id" class="block text-sm font-medium text-gray-700">Asuransi</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('insurance_id', e ? e : null);
+                            }
+                        });"
+                            wire:model.lazy="insurance_id" id="insurance_id">
+                            <option value="">-- Pilih Asuransi --</option>
+                            @foreach ($insurances as $insurance)
+                                <option value="{{ $insurance['id'] }}">{{ $insurance['name'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('insurance_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="insurance_number" class="block text-sm font-medium text-gray-700">Nomor Asuransi</label>
+                    <input autocomplete="false" id="insurance_number" type="text" wire:model.defer="insurance_number"
+                        placeholder="Contoh : 1234567890" class="mt-1 form-control">
+                    @error('insurance_number')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
                     <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter <span
                             class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">

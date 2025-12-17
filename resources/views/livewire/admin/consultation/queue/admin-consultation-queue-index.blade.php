@@ -36,9 +36,12 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Nomor Antrian</th>
+                        <th>Tgl Lahir</th>
                         <th>Pasien</th>
+                        <th>Nomer Hp</th>
                         <th>Dokter</th>
                         <th>Poli</th>
+                        <th>Asuransi</th>
                         <th>Tanggal</th>
                         <th>Status</th>
                         <th class="w-1 center">Aksi</th>
@@ -56,11 +59,18 @@
                                     {{ $transaction?->controlDoctor?->end_time_get }}
                                 </span>
                             </td>
-                            <td>{{ $transaction->patient_name ?? '-' }}</td>
+                            <td>
+                                {{ $transaction->patient->userDetail->birth_date ? \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
+                            </td>
+                            <td>{{ $transaction->patient->name ?? '-' }}</td>
+                            <td>{{ $transaction->patient->phone ?? '-' }}</td>
                             <td>{{ $transaction?->doctor?->name ?? '-' }}</td>
                             <td>{{ $transaction->location_name ?? '-' }}</td>
                             <td>
-                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
+                                {{ $transaction?->insurance?->name ?? '-' }}
+                            </td>
+                            <td>
+                                {{ $transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('D MMMM Y') : '-' }}
                             </td>
                             <td>
                                 @if ($transaction->status == 'waiting_consultation')

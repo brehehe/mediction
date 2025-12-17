@@ -2,7 +2,7 @@
 
 namespace App\Traits\Region;
 
-use App\Http\Controllers\Api\OneHealth\MasterData\RegionController;
+use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
 use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;
 use App\Models\Master\Region\Province;

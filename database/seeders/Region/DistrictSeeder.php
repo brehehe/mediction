@@ -2,7 +2,7 @@
 
 namespace Database\Seeders\Region;
 
-use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;

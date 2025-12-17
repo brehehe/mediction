@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\OneHealth\MasterData;
+namespace App\Http\Controllers\API\OneHealth\MasterData;
 
-use App\Http\Controllers\Api\BaseController;
-use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
+use App\Http\Controllers\API\BaseController;
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Http\Controllers\Controller;
 use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;

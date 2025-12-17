@@ -53,6 +53,62 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="mb-4">
+                    <label for="type_incentive_nurse" class="block text-sm font-medium text-gray-700">Tipe Insentif
+                        Perawat </label>
+                    <select id="type_incentive_nurse" wire:model.lazy="type_incentive_nurse"
+                        class="mt-1 form-control">
+                        <option value="rupiah">Rupiah</option>
+                        <option value="percentage">Persen</option>
+                    </select>
+                    @error('type_incentive_nurse')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="incentive_nurse" class="block text-sm font-medium text-gray-700">Insentif Perawat /
+                        Terapis </label>
+                    @if ($type_incentive_nurse == 'rupiah')
+                        <input id="incentive_nurse" onkeyup="convertToRupiah(this);" type="text"
+                            wire:model.lazy="incentive_nurse" placeholder="Contoh : 100000"
+                            class="mt-1 form-control">
+                    @else
+                        <input id="incentive_nurse" type="number" wire:model.lazy="incentive_nurse"
+                            placeholder="Contoh : 10" class="mt-1 form-control">
+                    @endif
+                    @error('incentive_nurse')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="type_incentive_doctor" class="block text-sm font-medium text-gray-700">Tipe Insentif
+                        Dokter </label>
+                    <select id="type_incentive_doctor" wire:model.lazy="type_incentive_doctor"
+                        class="mt-1 form-control">
+                        <option value="rupiah">Rupiah</option>
+                        <option value="percentage">Persen</option>
+                    </select>
+                    @error('type_incentive_doctor')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="incentive_doctor" class="block text-sm font-medium text-gray-700">Insentif Dokter
+                    </label>
+                    @if ($type_incentive_doctor == 'rupiah')
+                        <input id="incentive_doctor" onkeyup="convertToRupiah(this);" type="text"
+                            wire:model.lazy="incentive_doctor" placeholder="Contoh : 100000"
+                            class="mt-1 form-control">
+                    @else
+                        <input id="incentive_doctor" type="number" wire:model.lazy="incentive_doctor"
+                            placeholder="Contoh : 10" class="mt-1 form-control">
+                    @endif
+                    @error('incentive_doctor')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
         </div>
 
         <!-- Footer -->

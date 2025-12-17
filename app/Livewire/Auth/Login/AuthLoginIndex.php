@@ -39,6 +39,7 @@ class AuthLoginIndex extends Component
 
             // $this->login();
         } else {
+            $this->captchaInput = $this->captchaCode;
             $this->code = 'Strkds';
         }
     }

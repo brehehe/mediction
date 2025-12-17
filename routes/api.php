@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\Api\OneHealth\Auth\AuthController;
-use App\Http\Controllers\Api\OneHealth\Consultation\ConsultationIndex;
-use App\Http\Controllers\Api\OneHealth\Deployment\PatientController;
-use App\Http\Controllers\Api\OneHealth\MasterData\RegionController;
-use App\Http\Controllers\Api\Onehealth\Organization\OrganizationController;
-use App\Http\Controllers\Api\OneHealth\OutPatient\EncounterController;
-use App\Http\Controllers\Api\TestingController;
-use App\Http\Controllers\Api\Promotion\PromotionController;
+use App\Http\Controllers\API\OneHealth\Auth\AuthController;
+use App\Http\Controllers\API\OneHealth\Consultation\ConsultationIndex;
+use App\Http\Controllers\API\OneHealth\Deployment\PatientController;
+use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
+use App\Http\Controllers\API\Onehealth\Organization\OrganizationController;
+use App\Http\Controllers\API\OneHealth\OutPatient\EncounterController;
+use App\Http\Controllers\API\TestingController;
+use App\Http\Controllers\API\Promotion\PromotionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

@@ -56,36 +56,50 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="w-1 center">No</th>
-                        <th>Nomor Antrian</th>
-                        <th>Pasien</th>
-                        <th>Nomer HP</th>
-                        <th>Dokter</th>
-                        <th>Poli</th>
-                        <th>Tanggal</th>
-                        <th>Status</th>
-                        <th class="w-1 center">Aksi</th>
+                        <th class="w-12 text-center">No</th>
+                        <th class="min-w-[140px]">Nomor Antrian</th>
+                        <th class="min-w-[110px]">Tgl Daftar</th>
+                        <th class="min-w-[110px]">Asuransi</th>
+                        <th class="min-w-[150px]">Pasien</th>
+                        <th class="min-w-[110px]">Tgl Lahir</th>
+                        <th class="min-w-[130px]">Nomer HP</th>
+                        <th class="min-w-[150px]">Dokter</th>
+                        <th class="min-w-[100px]">Poli</th>
+                        <th class="min-w-[110px]">Tanggal</th>
+                        <th class="min-w-[100px]">Status</th>
+                        <th class="w-24 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($transactions as $index => $transaction)
                         <tr
                             class="hover:bg-green-50 {{ in_array($transaction->status, ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation']) ? '' : ($transaction->status == 'canceled' ? 'bg-red-100' : 'bg-green-100') }}">
-                            <td class="center">{{ $transactions->firstItem() + $index }}</td>
+                            <td class="text-center">{{ $transactions->firstItem() + $index }}</td>
                             <td>
-                                <p>{{ $transaction->code_consultation ?? '-' }}</p>
-                                <span class="text-xs text-gray-500">
-                                    {{ $transaction?->controlDoctor?->start_time_get }}
-                                    -
-                                    {{ $transaction?->controlDoctor?->end_time_get }}
-                                </span>
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-gray-900">{{ $transaction->code_consultation ?? '-' }}</span>
+                                    <span class="text-xs text-gray-500 mt-0.5">
+                                        {{ $transaction?->controlDoctor?->start_time_get }}
+                                        -
+                                        {{ $transaction?->controlDoctor?->end_time_get }}
+                                    </span>
+                                </div>
                             </td>
-                            <td>{{ $transaction->patient_name ?? '-' }}</td>
-                            <td>{{ $transaction?->patient?->phone ?? '-' }}</td>
-                            <td>{{ $transaction?->doctor?->name ?? '-' }}</td>
-                            <td>{{ $transaction->location_name ?? '-' }}</td>
-                            <td>
-                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
+                            <td class="text-sm">
+                                {{ $transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMM YY') : '-' }}
+                            </td>
+                            <td class="text-sm">
+                                {{ $transaction?->insurance?->name ?? '-' }}
+                            </td>
+                            <td class="font-medium text-gray-900">{{ $transaction->patient_name ?? '-' }}</td>
+                            <td class="text-sm">
+                                {{ $transaction?->patient?->userDetail?->birth_date ? \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('DD MMM YY') : '-' }}
+                            </td>
+                            <td class="text-sm">{{ $transaction?->patient?->phone ?? '-' }}</td>
+                            <td class="text-sm">{{ $transaction?->doctor?->name ?? '-' }}</td>
+                            <td class="text-sm">{{ $transaction->location_name ?? '-' }}</td>
+                            <td class="text-sm">
+                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('DD MMM YY') : '-' }}
                             </td>
                             <td>
                                 @if ($transaction->status == 'draft_consultation')
@@ -115,8 +129,8 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="center">
-                                <div class="flex items-center">
+                            <td class="text-center">
+                                <div class="flex items-center justify-center gap-1">
                                     @if (!$transaction->transactionPhysicalExamination)
                                         <button
                                             class="btn btn-icon text-green-600 hover:text-green-800 transition-colors edit-btn"
@@ -130,9 +144,6 @@
                                             wire:click="confirmCallPatient('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-user-check"></i>
                                         </button>
-                                        {{-- <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="konsultasi('{{ $transaction->id }}')">
-                                            <i class="fa-solid fa-stethoscope"></i>
-                                        </button> --}}
                                         <button
                                             class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
                                             wire:click="confirmCancelled('{{ $transaction->id }}')">
@@ -144,9 +155,6 @@
                                             wire:click="confirmCall('{{ $transaction->id }}')">
                                             <i class="fa-solid fa-phone"></i>
                                         </button>
-                                        {{-- <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="konsultasi('{{ $transaction->id }}')">
-                                            <i class="fa-solid fa-stethoscope"></i>
-                                        </button> --}}
                                         <button
                                             class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
                                             wire:click="confirmCancelled('{{ $transaction->id }}')">
@@ -186,7 +194,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="no-data">Tidak ada data
+                            <td colspan="11" class="no-data">Tidak ada data
                             </td>
                         </tr>
                     @endforelse

@@ -18,7 +18,7 @@
         </div>
     </div>
     <div class="p-6 bg-white shadow rounded-lg mb-4">
-        <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
                 <label for="number_purchase_order" class="block text-sm font-medium text-gray-700">Invoice Supplier
                     <span class="text-red-600">*</span></label>
@@ -67,7 +67,7 @@
                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
-            <div>
+            <div class="md:col-span-3">
                 <label for="notes" class="block text-sm font-medium text-gray-700">Catatan <span
                         class="text-red-600">*</span></label>
                 <textarea name="notes" id="notes" wire:model="notes" class="mt-1 form-control" placeholder="Masukkan catatan..."
@@ -212,6 +212,110 @@
                                 </td>
                             @endif
                         </tr>
+                        {{-- Expired Date Section --}}
+                        @if (!$purchase_requisition_id)
+                            <tr class="bg-gray-50">
+                                <td colspan="9" class="p-4">
+                                    <div class="border-l-4 border-blue-500 pl-4">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h4 class="font-semibold text-gray-700 flex items-center gap-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                Expired Date Management
+                                            </h4>
+                                            <button type="button" wire:click="addExpiredDate({{ $index }})"
+                                                    class="btn btn-sm btn-primary">
+                                                <i class="fa-solid fa-plus mr-1"></i> Tambah Expired Date
+                                            </button>
+                                        </div>
+
+                                        @if (isset($detail['expired_dates']) && count($detail['expired_dates']) > 0)
+                                            {{-- Summary Badge --}}
+                                            @php
+                                                $productQty = $detail['quantity'] ? intval(Str::replace('.', '', $detail['quantity'])) : 0;
+                                                $totalExpiredQty = 0;
+                                                foreach ($detail['expired_dates'] as $exp) {
+                                                    $totalExpiredQty += isset($exp['stok']) && $exp['stok'] ? intval(Str::replace('.', '', $exp['stok'])) : 0;
+                                                }
+                                                $isValid = $totalExpiredQty <= $productQty;
+                                                $badgeClass = $isValid ? 'bg-green-100 text-green-800 border-green-300' : 'bg-red-100 text-red-800 border-red-300';
+                                            @endphp
+                                            <div class="mb-3 p-2 border rounded {{ $badgeClass }}">
+                                                <div class="flex items-center justify-between text-sm">
+                                                    <span class="font-medium">
+                                                        @if ($isValid)
+                                                            <i class="fa-solid fa-check-circle mr-1"></i> Valid
+                                                        @else
+                                                            <i class="fa-solid fa-exclamation-triangle mr-1"></i> Melebihi Kuantitas!
+                                                        @endif
+                                                    </span>
+                                                    <span>
+                                                        Total: <strong>{{ number_format($totalExpiredQty, 0, ',', '.') }}</strong> /
+                                                        {{ number_format($productQty, 0, ',', '.') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {{-- Expired Dates Table --}}
+                                            <div class="overflow-x-auto">
+                                                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                                    <thead class="bg-gray-100">
+                                                        <tr>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700">No</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700">Batch Number</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700">Expired Date</th>
+                                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-700">Quantity</th>
+                                                            <th class="px-3 py-2 text-center text-xs font-medium text-gray-700">Aksi</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="bg-white divide-y divide-gray-200">
+                                                        @foreach ($detail['expired_dates'] as $expIndex => $expiredDate)
+                                                            <tr class="hover:bg-gray-50">
+                                                                <td class="px-3 py-2">{{ $expIndex + 1 }}</td>
+                                                                <td class="px-3 py-2">
+                                                                    <input type="text"
+                                                                           wire:model.lazy="details.{{ $index }}.expired_dates.{{ $expIndex }}.batch_number"
+                                                                           class="form-control form-control-sm"
+                                                                           placeholder="BATCH001"
+                                                                           style="width: 150px;">
+                                                                </td>
+                                                                <td class="px-3 py-2">
+                                                                    <input type="date"
+                                                                           wire:model.lazy="details.{{ $index }}.expired_dates.{{ $expIndex }}.expired_date"
+                                                                           class="form-control form-control-sm"
+                                                                           style="width: 180px;">
+                                                                </td>
+                                                                <td class="px-3 py-2">
+                                                                    <input type="text"
+                                                                           wire:model.lazy="details.{{ $index }}.expired_dates.{{ $expIndex }}.stok"
+                                                                           onkeyup="convertToRupiah(this)"
+                                                                           class="form-control form-control-sm"
+                                                                           placeholder="0"
+                                                                           style="width: 120px;">
+                                                                </td>
+                                                                <td class="px-3 py-2 text-center">
+                                                                    <button type="button"
+                                                                            wire:click="removeExpiredDate({{ $index }}, {{ $expIndex }})"
+                                                                            class="btn btn-sm btn-icon text-red-600 hover:text-red-800">
+                                                                        <i class="fa-solid fa-trash"></i>
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        @else
+                                            <div class="text-center py-4 text-gray-500">
+                                                <i class="fa-solid fa-inbox text-3xl mb-2"></i>
+                                                <p>Belum ada expired date. Klik tombol "Tambah Expired Date" untuk menambahkan.</p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
                     @empty
                         <tr>
                             <td colspan="6" class="text-center">Tidak ada data paket.</td>

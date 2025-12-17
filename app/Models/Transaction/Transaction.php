@@ -15,6 +15,7 @@ use App\Models\User\UserDetail;
 use App\Models\User\UserIncentive;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
+use App\Models\Insurance\Insurance;
 // use App\Observers\Transaction\TransactionDetailObserver;
 // use App\Observers\Transaction\TransactionRecipeObserver;
 // use App\Observers\TransactionObserver;
@@ -198,6 +199,10 @@ class Transaction extends Model
                     } else {
                         \Log::warning('No nurses found for this transaction');
                     }
+
+                    // Process product-based incentives for transaction details
+                    \Log::info('Processing product-based incentives for transaction details...');
+                    $modelUpdate->updateProductBasedIncentives($modelUpdate, $modelUpdate->company_id);
                 } else {
                     \Log::info('Transaction status is not completed: ' . $modelUpdate->status);
                 }
@@ -527,6 +532,166 @@ class Transaction extends Model
         }
     }
 
+    function updateProductBasedIncentives($modelUpdate, $companyId)
+    {
+        \Log::info('updateProductBasedIncentives START', [
+            'transaction_id' => $modelUpdate->id,
+            'companyId' => $companyId
+        ]);
+
+        // Load transaction details with product relationship
+        $transactionDetails = $modelUpdate->transactionDetails()
+            ->whereNotNull('product_id')
+            ->with('product')
+            ->get();
+
+        \Log::info('updateProductBasedIncentives - Transaction details count', [
+            'count' => $transactionDetails->count()
+        ]);
+
+        foreach ($transactionDetails as $detail) {
+            if (!$detail->product) {
+                \Log::warning('updateProductBasedIncentives - Product not found for detail', [
+                    'detail_id' => $detail->id
+                ]);
+                continue;
+            }
+
+            $product = $detail->product;
+            $subTotalPrice = $detail->sub_total_price ?? 0;
+            $quantity = $detail->quantity ?? 1;
+
+            \Log::info('updateProductBasedIncentives - Processing detail', [
+                'detail_id' => $detail->id,
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'sub_total_price' => $subTotalPrice,
+                'quantity' => $quantity,
+                'nurse_id' => $detail->nurse_id,
+                'doctor_id' => $detail->doctor_id
+            ]);
+
+            // Calculate Nurse Incentive
+            if ($detail->nurse_id && $product->incentive_nurse > 0) {
+                $nurseIncentive = 0;
+
+                if ($product->type_incentive_nurse === 'percentage') {
+                    $percentage = min($product->incentive_nurse, 100);
+                    $nurseIncentive = ($subTotalPrice * $percentage) / 100;
+                } else {
+                    $nurseIncentive = $product->incentive_nurse * $quantity;
+                }
+
+                \Log::info('updateProductBasedIncentives - Nurse incentive calculated', [
+                    'detail_id' => $detail->id,
+                    'nurse_id' => $detail->nurse_id,
+                    'type' => $product->type_incentive_nurse,
+                    'incentive_value' => $product->incentive_nurse,
+                    'calculated_amount' => $nurseIncentive
+                ]);
+
+                // Update transaction detail
+                $detail->incentive_nurse = $nurseIncentive;
+
+                // Create/Update user incentive record
+                try {
+                    $result = UserIncentive::updateOrCreate(
+                        [
+                            'user_id' => $detail->nurse_id,
+                            'transaction_id' => $modelUpdate->id,
+                            'transaction_detail_id' => $detail->id,
+                            'status' => 'perawat_produk',
+                        ],
+                        [
+                            'amount' => $nurseIncentive,
+                            'month' => date('m'),
+                            'year' => date('Y'),
+                        ]
+                    );
+
+                    \Log::info('updateProductBasedIncentives - Nurse incentive saved', [
+                        'user_incentive_id' => $result->id,
+                        'was_recently_created' => $result->wasRecentlyCreated
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('updateProductBasedIncentives - Nurse incentive save FAILED', [
+                        'error' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                }
+            }
+
+            // Calculate Doctor Incentive
+            if ($detail->doctor_id && $product->incentive_doctor > 0) {
+                $doctorIncentive = 0;
+
+                if ($product->type_incentive_doctor === 'percentage') {
+                    $percentage = min($product->incentive_doctor, 100);
+                    $doctorIncentive = ($subTotalPrice * $percentage) / 100;
+                } else {
+                    $doctorIncentive = $product->incentive_doctor * $quantity;
+                }
+
+                \Log::info('updateProductBasedIncentives - Doctor incentive calculated', [
+                    'detail_id' => $detail->id,
+                    'doctor_id' => $detail->doctor_id,
+                    'type' => $product->type_incentive_doctor,
+                    'incentive_value' => $product->incentive_doctor,
+                    'calculated_amount' => $doctorIncentive
+                ]);
+
+                // Update transaction detail
+                $detail->incentive_doctor = $doctorIncentive;
+
+                // Create/Update user incentive record
+                try {
+                    $result = UserIncentive::updateOrCreate(
+                        [
+                            'user_id' => $detail->doctor_id,
+                            'transaction_id' => $modelUpdate->id,
+                            'transaction_detail_id' => $detail->id,
+                            'status' => 'dokter_produk',
+                        ],
+                        [
+                            'amount' => $doctorIncentive,
+                            'month' => date('m'),
+                            'year' => date('Y'),
+                        ]
+                    );
+
+                    \Log::info('updateProductBasedIncentives - Doctor incentive saved', [
+                        'user_incentive_id' => $result->id,
+                        'was_recently_created' => $result->wasRecentlyCreated
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('updateProductBasedIncentives - Doctor incentive save FAILED', [
+                        'error' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                }
+            }
+
+            // Save the transaction detail with updated incentives
+            try {
+                $detail->save();
+                \Log::info('updateProductBasedIncentives - Transaction detail updated', [
+                    'detail_id' => $detail->id,
+                    'incentive_nurse' => $detail->incentive_nurse,
+                    'incentive_doctor' => $detail->incentive_doctor
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('updateProductBasedIncentives - Transaction detail save FAILED', [
+                    'detail_id' => $detail->id,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+            }
+        }
+
+        \Log::info('updateProductBasedIncentives END');
+    }
+
+
     public function transactionPhysicalExamination()
     {
         return $this->hasOne(TransactionPhysicalExamination::class);
@@ -540,5 +705,9 @@ class Transaction extends Model
     public function deposit()
     {
         return $this->belongsTo(\App\Models\Deposit\Deposit::class, 'deposit_id');
+    }
+
+    public function insurance() {
+        return $this->belongsTo(insurance::class);
     }
 }
