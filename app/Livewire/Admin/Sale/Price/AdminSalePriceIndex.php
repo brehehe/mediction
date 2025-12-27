@@ -151,7 +151,7 @@ class AdminSalePriceIndex extends Component
 
         try {
             DB::beginTransaction();
-            ProductPrice::updateOrCreate(
+            $productPrice = ProductPrice::updateOrCreate(
                 ['id' => $this->productPriceId],
                 [
                     'hpp_average' => $this->hpp_average,
