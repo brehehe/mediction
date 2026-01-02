@@ -34,9 +34,22 @@ class AdminConsultationClaimInsuranceIndex extends Component
     public function mount()
     {
         // $this->date = date('Y-m-d');
-        $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
-        $this->insurances = Insurance::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
-        $this->patients = User::query()->select('id','name')->search($this->search)->companyRole('Pasien', Auth::user()->company_id)->get()->pluck('name','id')->toArray();
+        $this->locations = Location::where('company_id', auth()->user()->company_id)
+        ->pluck('name', 'id')
+        ->toArray();
+
+    $this->insurances = Insurance::where('company_id', auth()->user()->company_id)
+        ->pluck('name', 'id')
+        ->toArray();
+
+    $this->patients = User::query()
+        ->companyRole('Pasien', auth()->user()->company_id)
+        ->when($this->search, fn ($q) =>
+            $q->where('name', 'like', "%{$this->search}%")
+        )
+        ->pluck('name', 'id')
+        ->toArray();
+
 
         Session::forget('transaction_id');
 
