@@ -7,6 +7,7 @@ Schedule::command('run:defecta')->dailyAt('00:00')->withoutOverlapping();
 Schedule::command('check:defecta-stock')->dailyAt('00:10')->withoutOverlapping();
 Schedule::command('check:product-expiry')->dailyAt('00:20')->withoutOverlapping();
 
+Schedule::command('check:price-product-null')->everyMinute()->withoutOverlapping();
 Schedule::command('app:dead-stock-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:import-stock-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:purchase-command')->everyTwoHours()->withoutOverlapping();
