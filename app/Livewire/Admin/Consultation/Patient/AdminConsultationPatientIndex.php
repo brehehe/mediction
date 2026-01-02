@@ -415,6 +415,11 @@ class AdminConsultationPatientIndex extends Component
                 ->get()
                 ->toArray();
 
+            $this->insurances = [];
+            $this->insurances = Insurance::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
+
+            Log::info("insurance", $this->insurances);
+
             Log::info('Edit method completed successfully');
             $this->openModal();
         } catch (\Exception $e) {
