@@ -26,13 +26,12 @@ class CheckPriceProductNull extends Command
      */
     public function handle()
     {
-        $productPriceProductNull = ProductPrice::where('price', 0)->where('is_updated',true)->get();
-
-        foreach ($productPriceProductNull as $price) {
-            Log::info($price);
-            $price->update([
+        $affected = ProductPrice::where('price', 0)
+            ->where('is_updated', true)
+            ->update([
                 'is_updated' => false,
             ]);
-        }
+
+        Log::info("CheckPriceProductNull updated {$affected} rows");
     }
 }
