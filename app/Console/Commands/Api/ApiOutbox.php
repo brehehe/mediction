@@ -5,7 +5,7 @@ namespace App\Console\Commands\Api;
 use Exception;
 use Throwable;
 use Illuminate\Console\Command;
-use App\Models\API\ApiOutboxTask;
+use App\Models\Api\ApiOutboxTask;
 use Illuminate\Support\Facades\DB;
 use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use Illuminate\Support\Facades\Log;
