@@ -27,12 +27,20 @@ class CheckPriceProductNull extends Command
      */
     public function handle()
     {
-        $affected = ProductPrice::where('price', 0)
-            ->where('is_updated', true)
-            ->update([
-                'is_updated' => false,
-            ]);
+        $query = ProductPrice::where('price', 0)
+            ->where('is_updated', true);
 
-        Log::info("CheckPriceProductNull updated {$affected} rows");
+        // Jika tidak ada data → stop
+        if (! $query->exists()) {
+            return Command::SUCCESS;
+        }
+
+        // Jika ada → baru update
+        $affected = $query->update([
+            'is_updated' => false,
+        ]);
+
+        Log::info("CheckPriceProductNull: {$affected} rows updated");
     }
+
 }
