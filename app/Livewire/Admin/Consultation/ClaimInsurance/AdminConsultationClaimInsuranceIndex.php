@@ -9,6 +9,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Models\Insurance\Insurance;
 
 class AdminConsultationClaimInsuranceIndex extends Component
 {
@@ -24,11 +26,17 @@ class AdminConsultationClaimInsuranceIndex extends Component
     public $location_id;
     public $locations = [];
     public $is_insurance_claim;
+    public $patients = [];
+    public $insurances = [];
+    public $insurance_id;
+    public $patient_id;
 
     public function mount()
     {
-        $this->date = date('Y-m-d');
+        // $this->date = date('Y-m-d');
         $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
+        $this->insurances = Insurance::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
+        $this->patients = User::query()->select('id','name')->search($this->search)->companyRole('Pasien', Auth::user()->company_id)->get()->pluck('name','id')->toArray();
 
         Session::forget('transaction_id');
 
@@ -207,6 +215,14 @@ class AdminConsultationClaimInsuranceIndex extends Component
 
         if ($this->location_id) {
             $transactions = $transactions->where('location_id', $this->location_id);
+        }
+
+        if ($this->insurance_id) {
+            $transactions = $transactions->where('insurance_id', $this->insurance_id);
+        }
+
+        if ($this->patient_id) {
+            $transactions = $transactions->where('patient_id', $this->patient_id);
         }
 
         return view(

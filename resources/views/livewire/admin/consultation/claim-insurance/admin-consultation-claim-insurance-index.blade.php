@@ -25,6 +25,25 @@
                     </select>
                 </div>
                 <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Pasien</label>
+                    <select class="mt-1 form-control w-full" wire:model.live='patient_id'>
+                        <option value="">Semua Pasien</option>
+                        @foreach ($patients as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Asuransi</label>
+                    <select class="mt-1 form-control w-full" wire:model.live='insurance_id'>
+                        <option value="">Semua Asuransi</option>
+                        @foreach ($insurances as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="flex-1">
                     <label class="block text-sm font-medium text-gray-700">Klaim</label>
                     <select class="mt-1 form-control w-full" wire:model.live='is_insurance_claim'>
                         <option value="">Semua Klaim</option>
