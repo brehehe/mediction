@@ -119,6 +119,9 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         });
     });
 
+    Route::group(['namespace' => 'Consultation', 'prefix' => 'sale'], function () {
+        Route::get('/claim-insurance', 'ClaimInsurance\AdminConsultationClaimInsuranceIndex')->name('user.sale.claim-insurance');
+    });
     Route::group(['namespace' => 'Sale', 'prefix' => 'sale'], function () {
         Route::get('/price', 'Price\AdminSalePriceIndex')->name('user.sale.price');
         Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.sale.product-price');
@@ -141,6 +144,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     });
 
     Route::group(['namespace' => 'Report', 'prefix' => 'report'], function () {
+        Route::get('/activity', 'Activity\AdminReportActivityIndex')->name('user.report.activity');
         Route::get('/incentive', 'Incentive\AdminReportIncentiveIndex')->name('user.report.incentive');
         Route::get('/stock', 'Stock\AdminReportStockIndex')->name('user.report.stock');
         Route::get('/in-stock', 'StockIn\AdminReportStockInIndex')->name('user.report.in-stock');

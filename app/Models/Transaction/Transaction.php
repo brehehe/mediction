@@ -532,6 +532,10 @@ class Transaction extends Model
         }
     }
 
+    public function transactionIcd10() {
+        return $this->hasMany(TransactionIcd10::class);
+    }
+
     function updateProductBasedIncentives($modelUpdate, $companyId)
     {
         \Log::info('updateProductBasedIncentives START', [

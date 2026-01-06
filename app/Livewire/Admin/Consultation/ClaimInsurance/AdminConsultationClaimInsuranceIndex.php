@@ -209,7 +209,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
     {
         $transactions = Transaction::search($this->search)
             ->where('consultation', 'yes')
-            ->whereNotNull('insurance_id')
+            ->where('is_insurance', true)
             // ->whereNotIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'])
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id);

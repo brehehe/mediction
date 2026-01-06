@@ -480,6 +480,27 @@
                         @endif
                     </div>
                 </div>
+                <div>
+                    <div class="flex justify-between items-center">
+                        <label class="block text-sm font-medium">Asuransi</label>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <input type="checkbox" wire:model.live="is_insurance"
+                            class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <span class="ml-2 text-sm text-gray-600">{{ $is_insurance ? 'Ya' : 'Tidak' }} Asuransi</span>
+                    </div>
+                </div>
+                @if($is_insurance)
+                <div>
+                    <div class="flex justify-between items-center">
+                        <label class="block text-sm font-medium">Nomor Asuransi</label>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <input type="text" wire:model.live="insurance_number" placeholder="Nomor Asuransi"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none" />
+                    </div>
+                </div>
+                @endif
                 <!-- Payment Methods Section -->
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">

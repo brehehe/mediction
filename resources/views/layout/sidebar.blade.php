@@ -409,6 +409,16 @@
                             </div>
                         </a>
                     </div>
+                    <div>
+                        <a href="/user/sale/claim-insurance"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/claim-insurance*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-shield mr-2 text-lg {{ Request::is('user/sale/claim-insurance*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Klaim Asuransi</span>
+                            </div>
+                        </a>
+                    </div>
                 @endif
                 <div>
                     <div
@@ -540,6 +550,16 @@
                         </div>
                     </div>
 
+                    <div>
+                        <a href="/user/report/activity"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/activity*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-chart-line mr-2 text-lg {{ Request::is('user/report/activity*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Aktivitas</span>
+                            </div>
+                        </a>
+                    </div>
                     <div>
                         <a href="/user/report/incentive"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/incentive*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">

@@ -57,6 +57,15 @@
                                 @enderror
                             </div>
                             <div>
+                                <label class="block text-sm font-medium text-gray-700">Kode Klinik <span
+                                        class="text-red-600">*</span></label>
+                                <input type="text" wire:model="code_health_facility" placeholder="Contoh: KLN-001-JKT-2025"
+                                    class="mt-1 form-control" />
+                                @error('code_health_facility')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div>
                                 <label class="block text-sm font-medium text-gray-700">Email Resmi <span
                                         class="text-red-600">*</span></label>
                                 <input type="email" wire:model="email_company"

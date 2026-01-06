@@ -66,6 +66,9 @@ class AdminSalePosRecipeIndex extends Component
         'process',
         'take_medicine',
     ];
+    public $is_insurance_claim = false;
+    public $is_insurance = false;
+    public $insurance_number = '';
 
     public function mount()
     {
@@ -89,6 +92,9 @@ class AdminSalePosRecipeIndex extends Component
                 $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
                 $this->diagnosas = $transaction->diagnosas ?? '';
                 $this->immunization = $transaction->immunization ?? '';
+                $this->is_insurance_claim = $transaction->is_insurance_claim ?? false;
+                $this->is_insurance = $transaction->is_insurance ?? false;
+                $this->insurance_number = $transaction->insurance_number ?? '';
 
                 $this->medicine_types = MedicineType::where('company_id', Auth::user()->company_id)
                     ->select('id', 'name')
@@ -977,6 +983,8 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->status = 'draft';
             $transaction->diagnosas = $this->diagnosas;
             $transaction->immunization = $this->immunization;
+            $transaction->is_insurance = $this->is_insurance ? true : false;
+            $transaction->insurance_number = $this->insurance_number;
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
@@ -1038,6 +1046,8 @@ class AdminSalePosRecipeIndex extends Component
             }
         }
 
+        $transaction->is_insurance = $this->is_insurance ? true : false;
+        $transaction->insurance_number = $this->insurance_number;
         $transaction->status = 'process';
         $transaction->save();
 
@@ -1170,7 +1180,11 @@ class AdminSalePosRecipeIndex extends Component
                     app(apiservice::class)->createTransaction($data);
                 }
 
-                $transaction->update(['status' => 'completed']);
+                $transaction->update([
+                    'insurance_number' => $this->insurance_number,
+                    'is_insurance' => $this->is_insurance ? true : false,
+                    'status' => 'completed'
+                ]);
             } else {
                 $transactionDetailsCount = $transaction->transactionDetails()
                     ->whereIn('type_transaction', ['medicine', 'recipe'])
@@ -1211,6 +1225,8 @@ class AdminSalePosRecipeIndex extends Component
                     $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
 
                     $transaction->update(array_merge([
+                        'insurance_number' => $this->insurance_number,
+                        'is_insurance' => $this->is_insurance ? true : false,
                         'status' => $status,
                         'is_take_medicine' => true,
                         'date_prepare' => now()->format('Y-m-d')

@@ -49,6 +49,7 @@ class AdminMasterSettingIndex extends Component
     public $url;
 
     public $getCountrys = [];
+    public $code_health_facility;
 
     // Perusahaan
     public $code;
@@ -141,6 +142,7 @@ class AdminMasterSettingIndex extends Component
                 'pic_position',
                 'pic_phone',
                 'pic_email',
+                'code_health_facility'
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
@@ -150,6 +152,7 @@ class AdminMasterSettingIndex extends Component
                 $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
+                $this->code_health_facility = $company->code_health_facility;
                 if ($company->companyDetail->province_code) {
                     $this->province = $company->companyDetail->province_code;
                     $this->updatedProvince(); // Trigger the updatedProvince even
@@ -242,6 +245,7 @@ class AdminMasterSettingIndex extends Component
                 'organization_id' => 'required',
                 'client_id' => 'required',
                 'client_secret' => 'required',
+                'code_health_facility' => 'required',
             ]);
 
             try {
@@ -268,6 +272,7 @@ class AdminMasterSettingIndex extends Component
                     'website' => $this->website,
                     'logo' => $this->logo,
                     'tax_id' => $this->tax_id,
+                    'code_health_facility' => $this->code_health_facility,
                     'industry' => $this->industry,
                     'description' => $this->description,
                     'country' => $this->country,
