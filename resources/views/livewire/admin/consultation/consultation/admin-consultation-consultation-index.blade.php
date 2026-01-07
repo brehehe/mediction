@@ -51,22 +51,21 @@
         </div>
     </div>
     <!-- Table Section -->
-    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-        <div class="table-container">
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-x-auto scrollbar-thin mb-6">
+        <div class="table-container overflow-x-auto scrollbar-thin">
             <table class="table">
                 <thead>
                     <tr>
                         <th class="w-12 text-center">No</th>
-                        <th class="min-w-[140px]">Nomor Antrian</th>
-                        <th class="min-w-[110px]">Tgl Daftar</th>
-                        <th class="min-w-[110px]">Asuransi</th>
-                        <th class="min-w-[150px]">Pasien</th>
-                        <th class="min-w-[110px]">Tgl Lahir</th>
-                        <th class="min-w-[130px]">Nomer HP</th>
-                        <th class="min-w-[150px]">Dokter</th>
-                        <th class="min-w-[100px]">Poli</th>
-                        <th class="min-w-[110px]">Tanggal</th>
-                        <th class="min-w-[100px]">Status</th>
+                        <th class="whitespace-nowrap">Nomor Antrian</th>
+                        <th class="whitespace-nowrap">Tgl Daftar</th>
+                        <th class="whitespace-nowrap">Asuransi</th>
+                        <th class="whitespace-nowrap">Pasien</th>
+                        <th class="whitespace-nowrap">Tgl Lahir</th>
+                        <th class="whitespace-nowrap">Nomer HP</th>
+                        <th class="whitespace-nowrap">Dokter</th>
+                        <th class="whitespace-nowrap">Poli</th>
+                        <th class="whitespace-nowrap">Status</th>
                         <th class="w-24 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -78,29 +77,24 @@
                             <td>
                                 <div class="flex flex-col">
                                     <span class="font-medium text-gray-900">{{ $transaction->code_consultation ?? '-' }}</span>
-                                    <span class="text-xs text-gray-500 mt-0.5">
-                                        {{ $transaction?->controlDoctor?->start_time_get }}
-                                        -
-                                        {{ $transaction?->controlDoctor?->end_time_get }}
+                                    <span class="text-xs text-gray-500 ml-1">
+                                        {{ $transaction?->controlDoctor?->start_time_get }} - {{ $transaction?->controlDoctor?->end_time_get }}
                                     </span>
                                 </div>
                             </td>
-                            <td class="text-sm">
-                                {{ $transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMM YY') : '-' }}
+                            <td class="text-sm whitespace-nowrap">
+                                {{ $transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-' }}
                             </td>
-                            <td class="text-sm">
-                                {{ $transaction?->insurance?->name ?? '-' }}
+                            <td class="text-sm whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $transaction->is_insurance ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{$transaction->is_insurance ? 'Ya' : 'Tidak'}}</span>
                             </td>
-                            <td class="font-medium text-gray-900">{{ $transaction->patient_name ?? '-' }}</td>
-                            <td class="text-sm">
+                            <td class="font-medium text-gray-900 whitespace-nowrap">{{ $transaction->patient_name ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">
                                 {{ $transaction?->patient?->userDetail?->birth_date ? \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('DD MMM YY') : '-' }}
                             </td>
-                            <td class="text-sm">{{ $transaction?->patient?->phone ?? '-' }}</td>
-                            <td class="text-sm">{{ $transaction?->doctor?->name ?? '-' }}</td>
-                            <td class="text-sm">{{ $transaction->location_name ?? '-' }}</td>
-                            <td class="text-sm">
-                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('DD MMM YY') : '-' }}
-                            </td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction?->patient?->phone ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction?->doctor?->name ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction->location_name ?? '-' }}</td>
                             <td>
                                 @if ($transaction->status == 'draft_consultation')
                                     <span

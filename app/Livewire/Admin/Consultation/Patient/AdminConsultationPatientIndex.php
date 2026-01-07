@@ -116,6 +116,7 @@ class AdminConsultationPatientIndex extends Component
     public $filterBirthDate;
     public $user_control_schedules  = [];
     public $user_control_schedule_id;
+    public $is_insurance = false;
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
     // ];
@@ -271,6 +272,9 @@ class AdminConsultationPatientIndex extends Component
             'availableDeposits',
             'user_control_schedule_id',
             'user_control_schedules',
+            'is_insurance',
+            'insurance_id',
+            'insurance_number',
         ]);
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
@@ -297,6 +301,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function getControlDoctors()
     {
+
         if ($this->location_id && $this->doctor_id && $this->date) {
             $days = [
                 'Sunday'    => 'Minggu',
@@ -1205,6 +1210,7 @@ class AdminConsultationPatientIndex extends Component
                 'created_at' => now(),
                 'updated_at' => now(),
                 'user_control_schedule_id' => $this->user_control_schedule_id ?? null,
+                'is_insurance' => $this->is_insurance ? true : false,
             ];
 
             $transaction = Transaction::create($transactionData);

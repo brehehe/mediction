@@ -2223,6 +2223,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                 app(apiservice::class)->createTransaction($dataEncounter);
             }
 
+            $routeStatus = $transaction->status == 'consultation' ? 'user.consultation.consultation' : 'user.consultation.consultation.detail';
+
             $status = $transaction->status == 'consultation' ? 'pharmacy' : $transaction->status;
 
             // Update transaction status
@@ -2240,7 +2242,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'text' => 'Transaksi berhasil disimpan!',
             ]);
 
-            return redirect()->route('user.consultation.consultation');
+            return redirect()->route($routeStatus);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving transaction: ', [

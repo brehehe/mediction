@@ -8,7 +8,6 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Konsultasi Detail</h1>
             </div>
-            @if (!in_array($status, ['completed', 'cancelled']))
                 <div>
                     <a target="_blank" href="/user/consultation/patient/detail/{{ $transaction->patient_id }}"
                         class="btn btn-success">History Pasien</a>
@@ -19,7 +18,6 @@
                         Simpan
                     </button>
                 </div>
-            @endif
         </div>
     </div>
 
@@ -86,15 +84,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Asuransi</label>
-                <p class="mt-1 text-gray-900">{{ $transaction->insurance->name ?? '-' }}</p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Nomor Asuransi</label>
-                <p class="mt-1 text-gray-900">{{ $transaction->insurance_number ?? '-' }}</p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Apakah Sudah Dilakukan Klaim Asuransi?</label>
-                <p class="mt-1 text-gray-900">{{ $transaction->is_insurance_claim ? 'Ya' : 'Tidak' }}</p>
+                <span class="font-xl {{ $transaction->is_insurance ? 'text-green-600' : 'text-red-600' }}">{{ $transaction->is_insurance ? 'Ya' : 'Tidak' }}</span>
             </div>
         </div>
     </div>
@@ -141,7 +131,7 @@
                         <label class="block text-sm font-medium text-gray-700">Subjective <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="subjective" placeholder="Keluhan utama dan riwayat penyakit sekarang"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('subjective')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -151,7 +141,7 @@
                         <label class="block text-sm font-medium text-gray-700">Objective <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="objective" placeholder="Tanda vital, pemeriksaan fisik"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('objective')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -161,7 +151,7 @@
                         <label class="block text-sm font-medium text-gray-700">Assessment <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="assessment" placeholder="Diagnosis kerja dan diagnosis banding"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('assessment')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -171,7 +161,7 @@
                         <label class="block text-sm font-medium text-gray-700">Plan <span
                                 class="text-red-600">*</span></label>
                         <textarea wire:model.lazy="plan" placeholder="Rencana terapi, edukasi, dan tindak lanjut"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('plan')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -180,19 +170,18 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Anjuran Kembali Ke Klinik</label>
                         <textarea wire:model.lazy="return_recommendation" placeholder="Anjuran Kembali ke Klinik"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                     </div>
                     <!-- Alergi -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Alergi Obat</label>
                         <textarea wire:model.lazy="allergy_name" placeholder="Alergi terhadap obat tertentu (jika ada)"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }} class="mt-1 form-control h-20 auto-resize"></textarea>
+                            class="mt-1 form-control h-20 auto-resize"></textarea>
                     </div>
                     <div class="md:col-span-2">
                         <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
                         <div wire:key="select-{{ rand() }}">
-                            <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
-                                class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                            <select class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
                                     allowClear: true,
@@ -224,8 +213,7 @@
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
                         <div wire:key="snomed-{{ rand() }}">
-                            <select multiple {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
-                                class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                            <select multiple class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
                                     allowClear: true,
@@ -254,7 +242,6 @@
                         <label class="block text-sm font-medium text-gray-700">Onset Date Time <span
                                 class="text-red-600">*</span></label>
                         <input type="datetime-local" wire:model.lazy="onset_datetime"
-                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                             class="mt-1 form-control" />
                         @error('onset_datetime')
                             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -264,7 +251,6 @@
                     <!-- ICD-10 untuk Assessment -->
                     <div class="md:col-span-2 mt-4">
                         <h4 class="text-md font-medium text-gray-800 mb-2">ICD-10 Diagnosis (Optional)</h4>
-                        @if (!in_array($status, ['completed', 'cancelled']))
                             <div class="flex items-center justify-between bg-gray-100 rounded-lg mb-2">
                                 <div>
                                     <button wire:click="createTransactionIcd10()"
@@ -275,8 +261,7 @@
                                 <div>
                                     <div wire:key="transaction_icd10_tops-{{ rand() }}">
                                         <select multiple
-                                            {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
-                                            class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                                            class="mt-1 form-control"
                                             style="width: 800px;" x-data x-ref="input" x-init="$($refs.input).selectize({
                                                 dropdownParent: 'body',
                                                 allowClear: true,
@@ -300,7 +285,6 @@
                                     @enderror
                                 </div>
                             </div>
-                        @endif
 
                         @forelse ($transaction_icd10s as $key => $transaction_icd10)
                             <div class="flex items-center justify-between bg-gray-100 p-3 rounded-lg mb-2">
@@ -310,13 +294,11 @@
                                         {{ $transaction_icd10['icd10_display'] ?? '-' }}
                                     </p>
                                 </div>
-                                @if (!in_array($status, ['completed', 'cancelled']))
                                     <button
                                         wire:click="confirmDeleteTransactionIcd10('{{ $transaction_icd10['id'] }}')"
                                         class="text-red-600 hover:text-red-800">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
-                                @endif
                             </div>
                         @empty
                             <p class="text-sm text-gray-500">Tidak ada ICD-10 ditambahkan</p>
