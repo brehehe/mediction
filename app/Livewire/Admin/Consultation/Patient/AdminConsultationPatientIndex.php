@@ -396,7 +396,7 @@ class AdminConsultationPatientIndex extends Component
             if ($user->userDetail) {
 
                 $this->address = $user->userDetail->address;
-                $this->identity_card = $user->userDetail->identity_card ? Crypt::decryptString($user->userDetail->identity_card) : null;
+                $this->identity_card = $user->userDetail->identity_card;
                 $this->blood_group = $user->userDetail->blood_group;
                 $this->administrative_gender = $user->userDetail->administrative_gender;
                 $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : null;
