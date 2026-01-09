@@ -119,6 +119,21 @@ class AdminSalePriceIndex extends Component
             ->show();
     }
 
+    public function confirmDeleteProductPrice($productPriceId)
+    {
+        return AlertHelper::confirmDelete('deleteProductPrice', 'Apakah Anda yakin ingin menghapus harga jual ini?', $productPriceId);
+    }
+
+    public function deleteProductPrice($productPriceId)
+    {
+        $productPrice = ProductPrice::find($productPriceId[0]);
+        if ($productPrice) {
+            $productPrice->is_updated = true;
+            $productPrice->save();
+            return AlertHelper::success('Berhasil', 'Berhasil Menghapus Harga Jual');
+        }
+    }
+
     public function openModal($productPriceId)
     {
         $this->productPriceId = $productPriceId;
