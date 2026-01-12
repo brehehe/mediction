@@ -49,7 +49,7 @@
                             <td class="center">{{ $stockOpnames->firstItem() + $index }}</td>
                             <td>{{ $stockOpname->code }}</td>
                             <td>{{ date('Y/m/d', strtotime($stockOpname->date)) ?? '-' }}</td>
-                            <td>{{ $stockOpname->user->name }} </td>
+                            <td>{{ $stockOpname?->user?->name }} </td>
                             <td>{{ $stockOpname?->approvedBy?->name ?? '-' }} </td>
                             <td>Rp. {{ number_format($stockOpname->total_loss_value, 0, ',', '.') }}</td>
                             <td>Rp. {{ number_format($stockOpname->total_excess_value, 0, ',', '.') }}</td>
