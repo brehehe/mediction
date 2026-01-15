@@ -923,6 +923,11 @@ class AdminConsultationConsultationDetailIndex extends Component
             ->where('is_updated', true)
             ->first();
 
+        if ($productPrice->price == 0) {
+            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+            return;
+        }
+
         if (!$product->is_non_stock) {
             $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
@@ -1325,6 +1330,11 @@ class AdminConsultationConsultationDetailIndex extends Component
         }
         $price = $productPrice?->price ?? 0;
 
+        if ($price == 0) {
+            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+            return;
+        }
+
         // Get or create transaction recipe
         $transactionRecipe = $this->transaction_recipe_id
             ? TransactionRecipe::find($this->transaction_recipe_id)
@@ -1569,6 +1579,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                                 'is_updated' => true
                             ])->first();
                             $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        }
+
+                        if ($priceRecipe == 0) {
+                            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+                            return;
                         }
 
                         $quantityReal = $medicineType->is_single ? $detail->quantity_real ?? $numeroRecipe > 0 ? $numeroRecipe : ($detail->quantity_real ?? 1) : ($detail->quantity_real ?? 0);

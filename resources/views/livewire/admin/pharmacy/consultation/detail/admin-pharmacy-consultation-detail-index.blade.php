@@ -1,5 +1,10 @@
 <div>
     @include('livewire.admin.pharmacy.consultation.detail.admin-pharmacy-consultation-detail-modal')
+
+    {{-- Loading Indicator --}}
+    <div wire:loading>
+        @include('layout.loading')
+    </div>
     @php
         $status = $transaction->status;
     @endphp

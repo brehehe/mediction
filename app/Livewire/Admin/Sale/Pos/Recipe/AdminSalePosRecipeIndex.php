@@ -332,6 +332,10 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
         }
 
+        if ($productPrice?->price == 0) {
+            return AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+        }
+
         if ($product->is_narcotic) {
             if (!$this->user_asign_narcotic_id) {
                 $this->is_narcotic = true;
@@ -852,6 +856,12 @@ class AdminSalePosRecipeIndex extends Component
                             ])->first();
                             $priceRecipe = $productPriceRecipe?->price ?? 0;
                         }
+
+                        if ($priceRecipe == 0) {
+                            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+                            return;
+                        }
+
                         if ($medicineType->is_single) {
                             // === SINGLE ===
                             if ($productRecipe->is_non_stock) {

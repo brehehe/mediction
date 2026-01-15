@@ -158,6 +158,10 @@ class AdminSalePosDetailIndex extends Component
                 return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
 
+            if ($productPrice?->price == 0) {
+                return AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+            }
+
             $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->where('product_id', $product->id)
                 ->whereNull('transaction_detail_id') // Only main items, not free items
@@ -1030,6 +1034,11 @@ class AdminSalePosDetailIndex extends Component
                 AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
             $price = $productPrice?->price ?? 0;
+
+            if ($price == 0) {
+                AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+                return;
+            }
 
             $transactionItem = TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->where('product_id', $product->id)

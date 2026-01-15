@@ -566,6 +566,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
             'is_updated' => true,
         ])->first();
 
+        if ($productPrice?->price == 0) {
+            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+            return;
+        }
+
         // Ambil atau buat transaction recipe
         $transactionRecipe = $this->transaction_recipe_id
             ? TransactionRecipe::find($this->transaction_recipe_id)
