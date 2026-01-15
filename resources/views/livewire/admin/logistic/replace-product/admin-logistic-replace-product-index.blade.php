@@ -1,5 +1,6 @@
 <div>
     @include('livewire.admin.logistic.replace-product.admin-logistic-replace-product-modal')
+    @include('livewire.admin.logistic.replace-product.admin-logistic-replace-product-update-stock-modal')
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -55,6 +56,7 @@
                         <th>HNA</th>
                         <th>Quantity</th>
                         <th>Total Persediaan</th>
+                        <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -72,6 +74,12 @@
                             </td>
                             <td>Rp
                                 {{ number_format(($product?->productPrice?->hpp_average ?? 0) * ($product?->productStock?->quantity ?? 0), 0, ',', '.') }}
+                            </td>
+                            <td class="center">
+                                <button wire:click="openUpdateStockModal('{{ $product->id }}')"
+                                    class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors">
+                                    <i class="fa-solid fa-edit"></i>
+                                </button>
                             </td>
                         </tr>
                     @empty

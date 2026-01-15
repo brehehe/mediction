@@ -23,6 +23,11 @@ class AdminLogisticReplaceProductIndex extends Component
     public $perPage = 5;
     public $import;
 
+    // Stock update modal
+    public $selectedProductId;
+    public $newQuantity;
+    public $updateReason;
+
     public function openModal()
     {
         return $this->dispatch('open-modal', ['id' => 'modal']);
@@ -32,6 +37,86 @@ class AdminLogisticReplaceProductIndex extends Component
     {
         $this->reset(['import']);
         return $this->dispatch('close-modal', ['id' => 'modal']);
+    }
+
+    public function openUpdateStockModal($productId)
+    {
+        $this->reset(['newQuantity', 'updateReason']);
+        $this->selectedProductId = $productId;
+
+        // Load current product data
+        $product = \App\Models\Product\Product::with(['productStock'])->find($productId);
+        if ($product && $product->productStock) {
+            $this->newQuantity = $product->productStock->quantity;
+        }
+
+        return $this->dispatch('open-modal', ['id' => 'update-stock-modal']);
+    }
+
+    public function closeUpdateStockModal()
+    {
+        $this->reset(['selectedProductId', 'newQuantity', 'updateReason']);
+        return $this->dispatch('close-modal', ['id' => 'update-stock-modal']);
+    }
+
+    public function updateStock()
+    {
+        $this->validate([
+            'newQuantity' => 'required|numeric|min:0',
+            'updateReason' => 'nullable|string|min:5',
+        ], [
+            'newQuantity.required' => 'Kuantitas harus diisi',
+            'newQuantity.numeric' => 'Kuantitas harus berupa angka',
+            'newQuantity.min' => 'Kuantitas tidak boleh negatif',
+            'updateReason.required' => 'Alasan perubahan harus diisi',
+            'updateReason.min' => 'Alasan minimal 5 karakter',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $product = \App\Models\Product\Product::with(['productStock'])->find($this->selectedProductId);
+
+            if (!$product) {
+                throw new \Exception('Produk tidak ditemukan');
+            }
+
+            $oldQuantity = $product->productStock ? $product->productStock->quantity : 0;
+
+            // Update stock
+            if ($product->productStock) {
+                $product->productStock->update(['quantity' => $this->newQuantity]);
+            } else {
+                \App\Models\Product\ProductStock::create([
+                    'product_id' => $product->id,
+                    'quantity' => $this->newQuantity,
+                    'company_id' => auth()->user()->company_id,
+                ]);
+            }
+
+            // Log the stock update
+            Log::info('Stock updated manually', [
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'old_quantity' => $oldQuantity,
+                'new_quantity' => $this->newQuantity,
+                'reason' => $this->updateReason,
+                'user_id' => auth()->id(),
+            ]);
+
+            DB::commit();
+            $this->closeUpdateStockModal();
+            AlertHelper::success('Berhasil', 'Stok produk berhasil diperbarui!');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Stock update failed', [
+                'error' => $e->getMessage(),
+                'product_id' => $this->selectedProductId,
+                'user_id' => auth()->id(),
+            ]);
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui stok.');
+        }
     }
 
     public function saveImport()
