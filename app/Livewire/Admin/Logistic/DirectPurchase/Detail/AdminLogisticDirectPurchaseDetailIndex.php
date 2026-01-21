@@ -81,7 +81,9 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                     'price_old' => number_format($item?->purchaseOrderItem?->price, 0, ',', '.'),
                     'discount' => number_format($item?->purchaseOrderItem?->discount, 0, ',', '.'),
                     'discount_type' => $item?->purchaseOrderItem?->discount_type,
-                    'discount_value' => number_format($item?->purchaseOrderItem?->discount_value, 0, ',', '.'),
+                    'discount_value' => ($item?->purchaseOrderItem?->discount_type == 'percentage')
+                        ? number_format($item?->purchaseOrderItem?->discount_value, 2, '.', '')
+                        : number_format($item?->purchaseOrderItem?->discount_value, 0, ',', '.'),
                     'sub_total' => $item?->purchaseOrderItem?->sub_total,
                     'total' => $item?->purchaseOrderItem?->total,
                 ];
@@ -159,10 +161,15 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $sub_total = $price * $quantity;
             $this->details[$key]['sub_total'] = $sub_total;
 
-            // Diskon
             $discount = 0;
             $discount_type = $detail['discount_type'] ?? 'percentage';
-            $discount_value = intval(Str::replace('.', '', $detail['discount_value'] ?? 0));
+            $raw_discount_value = $detail['discount_value'] ?? 0;
+
+            if ($discount_type == 'percentage') {
+                $discount_value = floatval(str_replace(',', '.', $raw_discount_value));
+            } else {
+                $discount_value = intval(Str::replace('.', '', $raw_discount_value));
+            }
 
             if ($discount_type == 'percentage') {
                 if ($discount_value > 100) {
@@ -182,7 +189,12 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
 
             // Simpan hasil
             $this->details[$key]['discount_type']  = $discount_type;
-            $this->details[$key]['discount_value'] = number_format($discount_value, 0, ',', '.');
+            if ($discount_type == 'percentage') {
+                // Remove trailing zeros for cleaner display, or stick to 2 decimals
+                $this->details[$key]['discount_value'] = $discount_value; // Use raw float for number input
+            } else {
+                $this->details[$key]['discount_value'] = number_format($discount_value, 0, ',', '.');
+            }
             $this->details[$key]['discount']       = number_format($discount, 0, ',', '.');
             $this->details[$key]['total']          = $sub_total - $discount;
         }
@@ -354,7 +366,12 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $price = $detail['price'] ? intval(Str::replace('.', '', $detail['price'])) : 0;
             $discount = $detail['discount'] ? intval(Str::replace('.', '', $detail['discount'])) : 0;
             $discount_type = $detail['discount_type'] ?? 'percentage';
-            $discount_value = $detail['discount_value'] ? intval(Str::replace('.', '', $detail['discount_value'])) : 0;
+
+            if ($discount_type == 'percentage') {
+                $discount_value = $detail['discount_value'] ? floatval(str_replace(',', '.', $detail['discount_value'])) : 0;
+            } else {
+                $discount_value = $detail['discount_value'] ? intval(Str::replace('.', '', $detail['discount_value'])) : 0;
+            }
             $sub_total = $detail['sub_total'] ? intval(Str::replace('.', '', $detail['sub_total'])) : 0;
             $total = $detail['total'] ? intval(Str::replace('.', '', $detail['total'])) : 0;
 
