@@ -307,23 +307,12 @@
                 <div class="mb-4">
                     <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('doctor_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="doctor_id" id="doctor_id">
-                            <option value="">-- Pilih Dokter --</option>
-                            @foreach ($doctors as $doctor)
-                                <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="doctor_id" id="doctor_id">
+                        <option value="">-- Pilih Dokter --</option>
+                        @foreach ($doctors as $doctor)
+                            <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }}</option>
+                        @endforeach
+                    </select>
                     @error('doctor_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -331,23 +320,12 @@
                 <div class="mb-4">
                     <label for="location_id" class="block text-sm font-medium text-gray-700">Poli <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('location_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="location_id" id="location_id">
-                            <option value="">-- Pilih Poli --</option>
-                            @foreach ($locations as $location)
-                                <option value="{{ $location['id'] }}">{{ $location['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="location_id" id="location_id">
+                        <option value="">-- Pilih Poli --</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location['id'] }}">{{ $location['name'] }}</option>
+                        @endforeach
+                    </select>
                     @error('location_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -364,25 +342,15 @@
                 <div class="mb-4">
                     <label for="control_doctor_id" class="block text-sm font-medium text-gray-700">Jadwal Dokter <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('control_doctor_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="control_doctor_id" id="control_doctor_id">
-                            <option value="">-- Pilih Jadwal Dokter --</option>
-                            @foreach ($controlDoctors as $controlDoctor)
-                                <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['days'] }}:
-                                    {{ $controlDoctor['start_time'] }} - {{ $controlDoctor['end_time'] }} - Sisa
-                                    Kuota: {{ $controlDoctor['remaining_quota'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="control_doctor_id" id="control_doctor_id">
+                        <option value="">-- Pilih Jadwal Dokter --</option>
+                        @foreach ($controlDoctors as $controlDoctor)
+                            <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['days'] }}:
+                                {{ $controlDoctor['start_time'] }} - {{ $controlDoctor['end_time'] }} - Sisa
+                                Kuota: {{ $controlDoctor['remaining_quota'] }}
+                            </option>
+                        @endforeach
+                    </select>
                     @error('control_doctor_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
