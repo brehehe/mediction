@@ -51,6 +51,7 @@ class AdminSalePosRecipeIndex extends Component
     public $transaction_details = [], $discount, $discount_type, $medicine_types = [], $supporting_products = [];
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
+    public $is_pending_payment = false;
     public $diagnosas, $immunization;
     public $promotion_simplified_id;
     public $has_deposit = false, $deposit_discount_amount = 0;
@@ -87,6 +88,8 @@ class AdminSalePosRecipeIndex extends Component
                 }
 
                 $this->transaction = $transaction;
+                $this->is_insurance = $transaction->is_insurance ?? false;
+                $this->is_pending_payment = $transaction->is_pending_payment ?? false;
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
@@ -1007,6 +1010,11 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->immunization = $this->immunization;
             $transaction->is_insurance = $this->is_insurance ? true : false;
             $transaction->insurance_number = $this->insurance_number;
+
+            if ($this->is_pending_payment) {
+                $transaction->is_pending_payment = true;
+                $transaction->status_payment = 'draft';
+            }
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
@@ -1071,6 +1079,12 @@ class AdminSalePosRecipeIndex extends Component
         $transaction->is_insurance = $this->is_insurance ? true : false;
         $transaction->insurance_number = $this->insurance_number;
         $transaction->status = 'process';
+
+        if ($this->is_pending_payment) {
+            $transaction->is_pending_payment = true;
+            $transaction->status_payment = 'draft';
+        }
+
         $transaction->save();
 
         session()->flash('saved', [
@@ -1202,11 +1216,18 @@ class AdminSalePosRecipeIndex extends Component
                     app(apiservice::class)->createTransaction($data);
                 }
 
-                $transaction->update([
+                $updateData = [
                     'insurance_number' => $this->insurance_number,
                     'is_insurance' => $this->is_insurance ? true : false,
                     'status' => 'completed'
-                ]);
+                ];
+
+                if ($this->is_pending_payment) {
+                    $updateData['is_pending_payment'] = true;
+                    $updateData['status_payment'] = 'draft';
+                }
+
+                $transaction->update($updateData);
             } else {
                 $transactionDetailsCount = $transaction->transactionDetails()
                     ->whereIn('type_transaction', ['medicine', 'recipe'])
@@ -1242,17 +1263,29 @@ class AdminSalePosRecipeIndex extends Component
                         app(apiservice::class)->createTransaction($data);
                     }
 
-                    $transaction->update(array_merge(['status' => 'completed'], $statusData));
+                    $updateData = array_merge(['status' => 'completed'], $statusData);
+                    if ($this->is_pending_payment) {
+                        $updateData['is_pending_payment'] = true;
+                        $updateData['status_payment'] = 'draft';
+                    }
+                    $transaction->update($updateData);
                 } else {
                     $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
 
-                    $transaction->update(array_merge([
+                    $updateData = array_merge([
                         'insurance_number' => $this->insurance_number,
                         'is_insurance' => $this->is_insurance ? true : false,
                         'status' => $status,
                         'is_take_medicine' => true,
                         'date_prepare' => now()->format('Y-m-d')
-                    ], $statusData));
+                    ], $statusData);
+
+                    if ($this->is_pending_payment) {
+                        $updateData['is_pending_payment'] = true;
+                        $updateData['status_payment'] = 'draft';
+                    }
+
+                    $transaction->update($updateData);
                 }
             }
 

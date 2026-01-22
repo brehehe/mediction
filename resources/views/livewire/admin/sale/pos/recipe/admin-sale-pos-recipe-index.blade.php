@@ -480,30 +480,54 @@
                         @endif
                     </div>
                 </div>
-                <div>
-                    <div class="flex justify-between items-center">
-                        <label class="block text-sm font-medium">Asuransi</label>
+                <!-- Toggle Switches Section -->
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Insurance Toggle -->
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-shield-alt text-blue-600"></i>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700 cursor-pointer">Asuransi</label>
+                                <p class="text-xs text-gray-500">{{ $is_insurance ? 'Aktif' : 'Nonaktif' }}</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model.live="is_insurance" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
                     </div>
-                    <div class="flex justify-between items-center">
-                        <input type="checkbox" wire:model.live="is_insurance"
-                            class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                        <span class="ml-2 text-sm text-gray-600">{{ $is_insurance ? 'Ya' : 'Tidak' }} Asuransi</span>
+
+                    <!-- Pending Payment Toggle -->
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-orange-300 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-clock text-orange-600"></i>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700 cursor-pointer">Pending</label>
+                                <p class="text-xs text-gray-500">{{ $is_pending_payment ? 'Aktif' : 'Nonaktif' }}</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model.live="is_pending_payment" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-orange-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+                        </label>
                     </div>
                 </div>
                 <!-- Payment Methods Section -->
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                        <label class="block text-sm font-medium">Metode Pembayaran</label>
-                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
-                            @if ((float) $transaction->remaining_bill > 0)
-                                <button class="text-sm text-blue-600 hover:text-blue-800"
-                                    wire:click="openModalPayment()">
-                                    <i class="fas fa-plus-circle mr-1"></i>Tambah Metode
-                                </button>
+                @if (!$is_pending_payment)
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-medium">Metode Pembayaran</label>
+                            @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
+                                @if ((float) $transaction->remaining_bill > 0)
+                                    <button class="text-sm text-blue-600 hover:text-blue-800"
+                                        wire:click="openModalPayment()">
+                                        <i class="fas fa-plus-circle mr-1"></i>Tambah Metode
+                                    </button>
+                                @endif
                             @endif
-                        @endif
+                        </div>
                     </div>
-                </div>
+                @endif
                 <!-- Summary Section -->
                 <div class="bg-gray-50 rounded-lg p-3">
                     {{-- <div class="flex justify-between items-center">

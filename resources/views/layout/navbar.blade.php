@@ -80,29 +80,52 @@
                     notifications: [],
                     unreadCount: 0,
                     fetchNotifications() {
-                        fetch('/api/notifications',{
+                        fetch('{{ route('user.notifications.index') }}',{
+                            method: 'GET',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
-                                'X-Requested-With': 'XMLHttpRequest'
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || ''
                             }
                         })
-                            .then(response => response.json())
-                            .then(data => {
-                                this.notifications = data.notifications;
-                                this.unreadCount = data.unreadCount;
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error(`HTTP error! status: ${response.status}`);
+                                }
+                                return response.json();
                             })
-                            .catch(err => console.error('Error fetching notifications:', err));
+                            .then(data => {
+                                this.notifications = data.notifications || [];
+                                this.unreadCount = data.unreadCount || 0;
+                            })
+                            .catch(err => {
+                                console.error('Error fetching notifications:', err);
+                                this.notifications = [];
+                                this.unreadCount = 0;
+                            });
                     },
                     markAsRead(id) {
+                        const notification = this.notifications.find(n => n.id === id);
                         fetch(`/api/notifications/${id}/read`, {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: {
                                 'Accept': 'application/json',
+                                'Content-Type': 'application/json',
                                 'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || ''
                             }
                         })
-                        .then(() => this.fetchNotifications())
+                        .then(response => {
+                            if (response.ok) {
+                                this.fetchNotifications();
+                                if (notification?.data?.action_url) {
+                                    window.location.href = notification.data.action_url;
+                                }
+                            }
+                        })
                         .catch(err => console.error('Error marking as read:', err));
                     },
                     formatDate(dateStr) {
@@ -128,21 +151,25 @@
                         <div class="p-4 font-semibold text-gray-700 border-b">Notifikasi</div>
                         <ul id="notif-list" class="max-h-96 overflow-y-auto divide-y divide-gray-100">
                             <template x-for="notif in notifications" :key="notif.id">
-                                <li @click="markAsRead(notif.id)" class="p-3 hover:bg-gray-100 cursor-pointer">
-                                    <div class="flex items-start gap-2">
-                                        <i class="fas fa-circle text-blue-500 text-xs mt-1"
-                                           x-show="notif.type === 'product_expiry'"></i>
-                                        <i class="fas fa-exclamation-triangle text-orange-500 text-xs mt-1"
-                                           x-show="notif.type === 'defecta'"></i>
-                                        <div class="flex-1">
-                                            <div class="font-semibold text-sm" x-text="notif.title"></div>
-                                            <div class="text-xs text-gray-600 mt-1" x-text="notif.message"></div>
-                                            <div class="text-xs text-gray-400 mt-1" x-text="formatDate(notif.created_at)"></div>
+                                <li class="hover:bg-gray-100 cursor-pointer border-b last:border-0 relative">
+                                    <a @click="markAsRead(notif.id)" class="block p-3 w-full h-full text-left">
+                                        <div class="flex items-start gap-3">
+                                            <div class="flex-shrink-0 mt-1">
+                                                <i class="fas fa-box text-blue-500 text-sm"
+                                                   x-show="notif.type === 'product_expiry'"></i>
+                                                <i class="fas fa-exclamation-triangle text-orange-500 text-sm"
+                                                   x-show="notif.type === 'defecta'"></i>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="font-semibold text-sm text-gray-800" x-text="notif.title"></div>
+                                                <div class="text-xs text-gray-600 mt-1 line-clamp-2" x-text="notif.message"></div>
+                                                <div class="text-[10px] text-gray-400 mt-1" x-text="formatDate(notif.created_at)"></div>
+                                            </div>
                                         </div>
-                                    </div>
+                                    </a>
                                 </li>
                             </template>
-                            <template x-if="notifications.length === 0">
+                            <template x-if="!notifications || notifications.length === 0">
                                 <li class="p-6 text-gray-500 text-sm text-center">
                                     <i class="fas fa-bell-slash text-3xl text-gray-300 mb-2"></i>
                                     <p>Tidak ada notifikasi</p>

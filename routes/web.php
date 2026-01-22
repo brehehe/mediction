@@ -254,6 +254,13 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/create', 'Create\AdminPromotionCreateIndex')->name('user.promotion.create');
         Route::get('/edit/{id}', 'Create\AdminPromotionCreateIndex')->name('user.promotion.edit');
     });
+
+    // Notification Routes
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('user.notifications.index');
+        Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('user.notifications.read');
+        Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
+    });
 });
 
 // if (config('app.env') === 'local' || config('app.env') === 'development') {

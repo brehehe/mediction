@@ -36,13 +36,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [PromotionController::class, 'destroy']);
         Route::post('/{id}/clone', [PromotionController::class, 'clone']);
     });
+});
 
-    // Notification routes
-    Route::prefix('notifications')->group(function () {
-        Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index']);
-        Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
-        Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
-    });
+// Notification routes
+Route::prefix('notifications')->group(function () {
+    Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index']);
+    Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+    Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
 });
 
 Route::prefix('/master-data')->group(function () {
