@@ -95,10 +95,21 @@ class AdminLogisticStockProductDetailIndex extends Component
 
     public function choiceProductChange()
     {
-        $getSku = explode(' ', $this->search_sku);
-        $get_sku = $getSku[0];
-        $get_name = $getSku[1];
-        $product = Product::where('sku_number', $get_sku)->where('name', $get_name)->first();
+        // Check if search_sku contains a space
+        if (strpos($this->search_sku, ' ') !== false) {
+            // Split by space if it exists
+            $getSku = explode(' ', $this->search_sku, 2); // Limit to 2 parts
+            $get_sku = $getSku[0];
+            $get_name = $getSku[1] ?? ''; // Use null coalescing operator for safety
+
+            // Search by both SKU and name
+            $product = Product::where('sku_number', $get_sku)
+                ->where('name', $get_name)
+                ->first();
+        } else {
+            // If no space, search only by SKU
+            $product = Product::where('sku_number', $this->search_sku)->first();
+        }
 
         if ($product) {
             $this->reset('search_sku');
