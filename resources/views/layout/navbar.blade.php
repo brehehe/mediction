@@ -30,25 +30,25 @@
                                     <i class="fas fa-building text-blue-600"></i>
                                     <div>
                                         <p class="text-sm font-semibold text-gray-800">
-                                            {{ auth()->user()->company->name ?? 'Nama Perusahaan' }}
+                                            {{ auth()->user()?->company?->name ?? 'Nama Perusahaan' }}
                                         </p>
                                     </div>
                                 </div>
                                 <hr class="mb-3 border-gray-100">
                                 <div class="flex items-center gap-2">
-                                    @if (Auth::user()->company->is_lifetime)
+                                    @if (Auth::user()?->company?->is_lifetime)
                                         <i class="fas fa-infinity text-green-500"></i>
                                         <div>
                                             <p class="text-xs text-green-600 font-medium">Status: Seumur Hidup</p>
                                         </div>
-                                    @else
-                                        @if ($isExpired)
+                                    @elseif (Auth::user()?->company)
+                                        @if ($isExpired ?? false)
                                             <i class="fas fa-exclamation-triangle text-red-500"></i>
                                             <div>
                                                 <p class="text-xs text-red-600 font-medium">Status: EXPIRED</p>
                                                 <p class="text-xs text-red-500">{{ abs($daysLeft) }} hari yang lalu</p>
                                             </div>
-                                        @elseif($isExpiringSoon)
+                                        @elseif($isExpiringSoon ?? false)
                                             <i class="fas fa-clock text-orange-500"></i>
                                             <div>
                                                 <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
@@ -59,9 +59,14 @@
                                             <div>
                                                 <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
                                                 <p class="text-xs text-green-500">
-                                                    {{ \Carbon\Carbon::parse($expiredDate)->format('d M Y') }}</p>
+                                                    {{ isset($expiredDate) ? \Carbon\Carbon::parse($expiredDate)->format('d M Y') : 'N/A' }}</p>
                                             </div>
                                         @endif
+                                    @else
+                                        <i class="fas fa-exclamation-circle text-gray-500"></i>
+                                        <div>
+                                            <p class="text-xs text-gray-600 font-medium">Tidak ada perusahaan terkait</p>
+                                        </div>
                                     @endif
                                 </div>
                             </div>

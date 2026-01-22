@@ -44,7 +44,7 @@ class CheckPriceProductNull extends Command
                 ->where('branch_id', $productPrice->branch_id)
                 ->get();
 
-            Log::info("CheckPriceProductNull: {$productPriceHistorys->count()} rows updated");
+            Log::info("ProductPriceHistory: {$productPriceHistorys->count()} rows");
 
             if ($productPriceHistorys->count() > 0) {
                 $sumQuantity = $productPriceHistorys->sum('quantity');
