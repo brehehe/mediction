@@ -95,7 +95,10 @@ class AdminLogisticStockProductDetailIndex extends Component
 
     public function choiceProductChange()
     {
-        $product = Product::where('sku_number', $this->search_sku)->first();
+        $getSku = explode(' ', $this->search_sku);
+        $get_sku = $getSku[0];
+        $get_name = $getSku[1];
+        $product = Product::where('sku_number', $get_sku)->where('name', $get_name)->first();
 
         if ($product) {
             $this->reset('search_sku');
@@ -303,7 +306,7 @@ class AdminLogisticStockProductDetailIndex extends Component
     public function choiceProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number;
+        $this->search_sku = $product->sku_number . ' ' . $product->name;
 
         $this->choiceProductChange();
         $this->closeModal();
