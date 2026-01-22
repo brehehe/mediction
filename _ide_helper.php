@@ -25023,6 +25023,13 @@ namespace App\Livewire\Admin\Consultation\History {
             }
     }
 
+namespace App\Livewire\Admin\Consultation\ClaimInsurance {
+    /**
+     */
+    class AdminConsultationClaimInsuranceIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Consultation\History\Detail {
     /**
      */
@@ -25349,6 +25356,13 @@ namespace App\Livewire\Admin\ChangePassword {
     /**
      */
     class AdminChangePasswordIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Report\Activity {
+    /**
+     */
+    class AdminReportActivityIndex extends \Livewire\Component {
             }
     }
 
@@ -25679,6 +25693,13 @@ namespace App\Livewire\Admin\Master\Recipe {
     /**
      */
     class AdminMasterRecipeIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Insurance {
+    /**
+     */
+    class AdminMasterInsuranceIndex extends \Livewire\Component {
             }
     }
 
