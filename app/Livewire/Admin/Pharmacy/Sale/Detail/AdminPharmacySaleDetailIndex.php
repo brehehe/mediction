@@ -129,7 +129,15 @@ class AdminPharmacySaleDetailIndex extends Component
 
     public function choiceProductChange()
     {
-        $product = Product::where('sku_number', $this->search_sku)->first();
+        // Check if search_sku contains a space (format: "SKU NAME")
+        if (strpos($this->search_sku, ' ') !== false) {
+            $parts = explode(' ', $this->search_sku, 2);
+            $sku = $parts[0];
+            $name = $parts[1] ?? '';
+            $product = Product::where('sku_number', $sku)->where('name', $name)->first();
+        } else {
+            $product = Product::where('sku_number', $this->search_sku)->first();
+        }
 
         if ($product) {
 

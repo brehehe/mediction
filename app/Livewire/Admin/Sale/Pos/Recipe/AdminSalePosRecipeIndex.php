@@ -295,7 +295,19 @@ class AdminSalePosRecipeIndex extends Component
         $getProduct = Product::with(['productStock', 'productPrice']);
 
         if ($this->search_sku) {
-            $getProduct->where('sku_number', $this->search_sku);
+            // Check if search_sku contains a space (format: "SKU NAME")
+            if (strpos($this->search_sku, ' ') !== false) {
+                // Split by space if it exists
+                $parts = explode(' ', $this->search_sku, 2); // Limit to 2 parts
+                $sku = $parts[0];
+                $name = $parts[1] ?? '';
+
+                // Search by both SKU and name for more precise matching
+                $getProduct->where('sku_number', $sku)->where('name', $name);
+            } else {
+                // If no space, search only by SKU (backward compatibility)
+                $getProduct->where('sku_number', $this->search_sku);
+            }
         }
 
         if ($this->product_id) {
@@ -1656,7 +1668,7 @@ class AdminSalePosRecipeIndex extends Component
     {
         $product = Product::find($product_id);
         $this->product_id = $product->id;
-        $this->search_sku = $product->sku_number;
+        $this->search_sku = $product->sku_number . ' ' . $product->name;
         $this->barcode = true;
         $this->choiceProductChange();
     }
