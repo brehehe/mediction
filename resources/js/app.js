@@ -9,35 +9,41 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function hideSidebar() {
-        sidebar.classList.add('-translate-x-full');
-        sidebar.classList.remove('translate-x-0');
-        mainContent.classList.remove('ml-64');
-        mainContent.classList.add('ml-0');
-        // innerMainContent.classList.remove('mr-64');
+        if (sidebar) {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+        }
+        if (mainContent) {
+            mainContent.classList.remove('ml-64');
+            mainContent.classList.add('ml-0');
+        }
     }
 
     function showSidebar() {
-        sidebar.classList.remove('-translate-x-full');
-        sidebar.classList.add('translate-x-0');
-        if (!isMobile()) {
+        if (sidebar) {
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+        }
+        if (!isMobile() && mainContent) {
             mainContent.classList.remove('ml-0');
             mainContent.classList.add('ml-64');
-            // innerMainContent.classList.add('mr-64');
         }
     }
 
     // Initial check
-    if (isMobile()) {
-        hideSidebar();
-    } else {
-        if (localStorage.getItem('sidebarHidden') === 'true') {
+    if (sidebar) {
+        if (isMobile()) {
             hideSidebar();
         } else {
-            showSidebar();
+            if (localStorage.getItem('sidebarHidden') === 'true') {
+                hideSidebar();
+            } else {
+                showSidebar();
+            }
         }
     }
 
-    if (toggleButton) {
+    if (toggleButton && sidebar) {
         toggleButton.addEventListener('click', function () {
             const isHidden = sidebar.classList.contains('-translate-x-full');
             if (isHidden) {
@@ -55,30 +61,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.addEventListener('resize', function () {
-        if (isMobile()) {
-            hideSidebar();
-        } else {
-            if (localStorage.getItem('sidebarHidden') === 'true') {
+        if (sidebar) {
+            if (isMobile()) {
                 hideSidebar();
             } else {
-                showSidebar();
+                if (localStorage.getItem('sidebarHidden') === 'true') {
+                    hideSidebar();
+                } else {
+                    showSidebar();
+                }
             }
         }
     });
-});
-
-
-window.addEventListener('resize', function () {
-    const isMobileNow = window.innerWidth < 768;
-    if (isMobileNow) {
-        hideSidebar();
-    } else {
-        if (localStorage.getItem('sidebarHidden') === 'true') {
-            hideSidebar();
-        } else {
-            showSidebar();
-        }
-    }
 });
 
 
