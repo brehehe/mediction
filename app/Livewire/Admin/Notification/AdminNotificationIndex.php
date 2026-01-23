@@ -50,6 +50,7 @@ class AdminNotificationIndex extends Component
         // Call the artisan commands
         Artisan::call('check:product-expiry');
         Artisan::call('check:pending-payment');
+        Artisan::call('run:defecta');
 
         // You might want to display the output?
         // $output = Artisan::output();

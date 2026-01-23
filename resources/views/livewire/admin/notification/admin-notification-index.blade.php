@@ -66,6 +66,10 @@
                                 <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
                                     <i class="fas fa-file-invoice-dollar"></i>
                                 </div>
+                             @elseif($notification->type === 'defecta')
+                                <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
                              @else
                                 <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                                     <i class="fas fa-bell"></i>
