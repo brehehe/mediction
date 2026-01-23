@@ -70,100 +70,103 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {{-- Detail Produk Regular --}}
-                    @foreach ($details as $key_detail => $detail)
-                        <tr>
-                            <td class="py-2" colspan="5" style="width: 20%; border-top: 5px solid #0f357f;">
-                                <p class="font-medium">
-                                    {{ $detail['product_name'] }}
-                                </p>
-                                <p class="text-xs text-gray-500">
-                                    @Rp{{ $detail['price'] }}</p>
-                            </td>
-                            <td class="py-2 text-center" style="border-top: 5px solid #0f357f;">
-                                {{ $detail['quantity'] }}
-                            </td>
-                            <td class="py-2 text-right" style="border-top: 5px solid #0f357f;">
-                                Rp{{ $detail['sub_total'] }}</td>
-                        </tr>
-                    @endforeach
-
-                    {{-- Detail Resep --}}
-                    @foreach ($recipes as $key_recipe => $recipe)
-                        <tr>
-                            <td colspan="8" class="py-3 px-2" style="border-top: 5px solid #0f357f;">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-medium text-blue-600"
-                                        style="width: {{ $recipe['is_single'] ? '5%' : '10%' }};">/R-{{ $key_recipe + 1 }}</span>
-                                    <span class="font-medium text-blue-600">{{ $recipe['medicine_type'] }}</span>
-                                    <div class="flex items-center border rounded px-2 py-1 bg-gray-100 cursor-not-allowed"
-                                        style="width: 50%;">
-                                        <span class="text-gray-500 mr-2 select-none">Rp</span>
-                                        <input type="text" disabled
-                                            wire:model='recipes.{{ $key_recipe }}.price_service_one'
-                                            placeholder="Jasa 1"
-                                            class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
-                                    </div>
-                                    <input type="text" wire:model.lazy='recipes.{{ $key_recipe }}.numero_recipe'
-                                        placeholder="Numero Resep"
-                                        {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                        class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                        style="width: 50%;">
-                                    @if (!$recipe['is_single'])
-                                        <span class="font-medium text-blue-600">{{ $recipe['product_name'] }}</span>
-                                        <div class="flex items-center border rounded px-2 py-1 bg-gray-100 cursor-not-allowed"
-                                            style="width: 50%;">
-                                            <span class="text-gray-500 mr-2 select-none">Rp</span>
-                                            <input type="text" disabled
-                                                wire:model='recipes.{{ $key_recipe }}.sub_total_price'
-                                                placeholder="Jasa 1"
-                                                class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
+                    <tbody>
+                        {{-- Detail Produk Regular (Tanpa Resep) --}}
+                        @if (count($details) > 0)
+                            <tr class="bg-gray-50 border-b">
+                                <td colspan="7" class="py-2 px-4 font-semibold text-gray-700 bg-gray-100">
+                                    🛒 Produk / Item Satuan
+                                </td>
+                            </tr>
+                            @foreach ($details as $key_detail => $detail)
+                                <tr class="border-b transition hover:bg-gray-50">
+                                    <td class="py-3 px-4" colspan="5">
+                                        <div class="flex flex-col">
+                                            <span class="font-medium text-gray-900">{{ $detail['product_name'] }}</span>
+                                            <span class="text-xs text-gray-500">@Rp{{ $detail['price'] }}</span>
                                         </div>
-                                    @endif
-                                </div>
-                                <div class="flex items-center gap-2 mt-2">
-                                    {{ $recipe['how_to_use'] }}
-                                    <span class="text-gray-500">|</span>
-                                    {{ $recipe['description'] }}
-                                    <span class="text-gray-500">|</span>
-                                    {{ $recipe['route_coding_code'] }}
-                                </div>
-                            </td>
-                        </tr>
-                        @if (!empty($recipe['details']))
-                            @foreach ($recipe['details'] as $index_detail => $item)
-                                <tr class="border-b">
-                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 5 }}"
-                                        style="width: 20%;">
-                                        <p class="font-medium">
-                                            {{ $item['product_name'] }}
-                                        </p>
-                                        <p class="text-xs text-gray-500">
-                                            @Rp{{ $item['price'] }}</p>
                                     </td>
-                                    @if (!$recipe['is_single'])
-                                        <td class="py-2">
-                                            {{ $item['type'] }}
-                                        </td>
-                                        <td class="py-2">
-                                            {{ $item['dosage_doctor'] ?? 0 }}
-                                        </td>
-                                        <td class="py-2">
-                                            {{ $item['doctor_dosage_gram'] ?? 0 }}
-                                        </td>
-                                        <td class="py-2">
-                                            {{ $item['dosage_drug'] ?? 0 }}
-                                        </td>
-                                    @endif
-                                    <td class="py-2 text-center">
-                                        {{ $item['quantity'] }}
-                                    </td>
-                                    <td class="py-2 text-right">
-                                        Rp{{ $item['sub_total'] }}</td>
+                                    <td class="py-3 px-4 text-center font-medium">{{ $detail['quantity'] }}</td>
+                                    <td class="py-3 px-4 text-right font-medium">Rp{{ $detail['sub_total'] }}</td>
                                 </tr>
                             @endforeach
                         @endif
-                    @endforeach
+
+                        {{-- Detail Resep --}}
+                        @foreach ($recipes as $key_recipe => $recipe)
+                            {{-- Header Resep --}}
+                            <tr class="bg-blue-50 border-l-4 border-blue-600">
+                                <td colspan="7" class="py-3 px-4">
+                                    <div class="flex flex-col gap-2">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">
+                                                    R-{{ $key_recipe + 1 }}
+                                                </span>
+                                                <span class="font-semibold text-blue-800 text-sm uppercase">
+                                                    {{ $recipe['medicine_type'] }}
+                                                </span>
+                                                @if (!$recipe['is_single'])
+                                                    <span class="text-gray-400">|</span>
+                                                    <span class="font-medium text-gray-700 text-sm">
+                                                        {{ $recipe['product_name'] }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center gap-4 text-sm">
+                                                <div class="flex items-center gap-1">
+                                                    <span class="text-gray-500 text-xs">Jasa:</span>
+                                                    <span class="font-medium text-gray-700">Rp{{ $recipe['price_service_one'] }}</span>
+                                                </div>
+                                                @if (!$recipe['is_single'])
+                                                    <div class="flex items-center gap-1">
+                                                        <span class="text-gray-500 text-xs">Subtotal Resep:</span>
+                                                        <span class="font-medium text-gray-700">Rp{{ $recipe['sub_total'] }}</span>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3 text-xs text-gray-600 grid grid-cols-3">
+                                            <div class="flex items-center gap-1 bg-white/50 px-2 py-1 rounded">
+                                                <span class="font-semibold">Aturan Pakai:</span>
+                                                <span>{{ $recipe['how_to_use'] }}</span>
+                                            </div>
+                                            <div class="flex items-center gap-1 bg-white/50 px-2 py-1 rounded">
+                                                <span class="font-semibold">Ket:</span>
+                                                <span>{{ $recipe['description'] }}</span>
+                                            </div>
+                                            <div class="flex items-center gap-1 bg-white/50 px-2 py-1 rounded">
+                                                <span class="font-semibold">Rute:</span>
+                                                <span>{{ $recipe['route_coding_code'] }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {{-- Item dalam Resep --}}
+                            @if (!empty($recipe['details']))
+                                @foreach ($recipe['details'] as $index_detail => $item)
+                                    <tr class="border-b hover:bg-gray-50">
+                                        {{-- Indentasi visual untuk item resep --}}
+                                        <td class="py-2 px-4 pl-8" colspan="{{ !$recipe['is_single'] ? 1 : 5 }}">
+                                            <div class="flex flex-col border-l-2 border-gray-200 pl-3">
+                                                <span class="font-medium text-gray-800 text-sm">{{ $item['product_name'] }}</span>
+                                                <span class="text-xs text-gray-500">@Rp{{ $item['price'] }}</span>
+                                            </div>
+                                        </td>
+                                        @if (!$recipe['is_single'])
+                                            <td class="py-2 px-2 text-xs text-center text-gray-600">{{ $item['type'] }}</td>
+                                            <td class="py-2 px-2 text-xs text-center text-gray-600">{{ $item['dosage_doctor'] ?? 0 }}</td>
+                                            <td class="py-2 px-2 text-xs text-center text-gray-600">{{ $item['doctor_dosage_gram'] ?? 0 }}</td>
+                                            <td class="py-2 px-2 text-xs text-center text-gray-600">{{ $item['dosage_drug'] ?? 0 }}</td>
+                                        @endif
+                                        <td class="py-2 px-4 text-center text-sm font-medium">{{ $item['quantity'] }}</td>
+                                        <td class="py-2 px-4 text-right text-sm font-medium">Rp{{ $item['sub_total'] }}</td>
+                                    </tr>
+                                @endforeach
+                            @endif
+                        @endforeach
 
                     {{-- Detail Pembayaran --}}
                     @if (!empty($payments))
