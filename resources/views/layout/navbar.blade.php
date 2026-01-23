@@ -128,6 +128,24 @@
                         })
                         .catch(err => console.error('Error marking as read:', err));
                     },
+                    markAllAsRead() {
+                        fetch('{{ route('user.notifications.mark-all-read') }}', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || ''
+                            }
+                        })
+                        .then(response => {
+                            if (response.ok) {
+                                this.fetchNotifications();
+                            }
+                        })
+                        .catch(err => console.error('Error marking all as read:', err));
+                    },
                     formatDate(dateStr) {
                         const date = new Date(dateStr);
                         return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -176,6 +194,11 @@
                                 </li>
                             </template>
                         </ul>
+                        <div class="p-2 border-t bg-gray-50 rounded-b-xl">
+                            <button @click="markAllAsRead()" class="w-full py-2 text-sm text-center text-blue-600 font-medium hover:text-blue-800 transition-colors">
+                                Tandai Semua Dibaca
+                            </button>
+                        </div>
                     </div>
                 </div>
 

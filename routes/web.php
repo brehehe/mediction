@@ -108,6 +108,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/consultation', 'Consultation\AdminPharmacyConsultationIndex')->name('user.pharmacy.consultation');
             Route::get('/consultation/detail', 'Consultation\Detail\AdminPharmacyConsultationDetailIndex')->name('user.pharmacy.consultation.detail');
             Route::get('/sale', 'Sale\AdminPharmacySaleIndex')->name('user.pharmacy.sale');
+
             Route::get('/sale/detail', 'Sale\Detail\AdminPharmacySaleDetailIndex')->name('user.pharmacy.sale.detail');
             Route::get('/sale/recipe', 'Sale\Recipe\AdminPharmacySaleRecipeIndex')->name('user.pharmacy.sale.recipe');
             Route::get('/take-medicine', 'TakeMedicine\AdminPharmacyTakeMedicineIndex')->name('user.pharmacy.take-medicine');
@@ -128,6 +129,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
         Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
         Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
+        Route::get('/pending', 'Pending\AdminSalePendingIndex')->name('user.sale.pending');
         Route::get('/report-sale', 'Report\AdminSaleReportIndex')->name('user.sale.report-sale');
         Route::get('/report-sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.sale.report-sale.detail');
         Route::get('/report-product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.sale.report-product-sale');
@@ -258,6 +260,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     // Notification Routes
     Route::prefix('notifications')->group(function () {
         Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('user.notifications.index');
+        Route::get('/list', \App\Livewire\Admin\Notification\AdminNotificationIndex::class)->name('user.notifications.list'); // New Route
         Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('user.notifications.read');
         Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
     });

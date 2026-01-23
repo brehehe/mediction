@@ -68,7 +68,11 @@ class AdminSalePosDetailIndex extends Component
             session()->forget('saved');
         }
 
-        $transaction_id = Session::get('transaction_id');
+        $transaction_id = request()->query('id') ?? Session::get('transaction_id');
+
+        if (request()->query('id')) {
+            Session::put('transaction_id', $transaction_id);
+        }
 
         if ($transaction_id) {
             $transaction = Transaction::find($transaction_id);
