@@ -264,6 +264,12 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('user.notifications.read');
         Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
     });
+
+    // System Update Routes
+    Route::group(['namespace' => 'SystemUpdate', 'prefix' => 'system-updates'], function () {
+        Route::get('/', 'AdminSystemUpdateIndex')->name('admin.system-update.index');
+        Route::get('/detail', 'AdminSystemUpdateDetail')->name('admin.system-update.detail');
+    });
 });
 
 // if (config('app.env') === 'local' || config('app.env') === 'development') {

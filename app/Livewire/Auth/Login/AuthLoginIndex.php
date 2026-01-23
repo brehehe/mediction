@@ -4,10 +4,12 @@ namespace App\Livewire\Auth\Login;
 
 use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use App\Models\SystemUpdate\SystemUpdate;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 class AuthLoginIndex extends Component
 {
@@ -42,6 +44,15 @@ class AuthLoginIndex extends Component
             $this->captchaInput = $this->captchaCode;
             $this->code = 'Strkds';
         }
+    }
+
+    #[Computed]
+    public function systemUpdates()
+    {
+        return SystemUpdate::active()
+            ->orderBy('published_at', 'desc')
+            ->take(3)
+            ->get();
     }
 
     public function generateCaptcha()

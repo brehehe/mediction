@@ -113,4 +113,75 @@
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>
+
+    {{-- System Updates Popup - Bottom Left --}}
+    @if($this->systemUpdates->count() > 0)
+        <div x-data="{ expanded: false, show: true }"
+             x-show="show"
+             class="fixed bottom-4 left-4 z-50 max-w-sm">
+
+            {{-- Collapsed State - Notification Badge --}}
+            <div x-show="!expanded"
+                 @click="expanded = true"
+                 class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-full shadow-2xl px-5 py-3 cursor-pointer hover:shadow-xl transition-all duration-300 flex items-center gap-3 animate-bounce">
+                <div class="relative">
+                    <i class="fas fa-bullhorn text-xl"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                        {{ $this->systemUpdates->count() }}
+                    </span>
+                </div>
+                <span class="font-semibold">Update Sistem</span>
+            </div>
+
+            {{-- Expanded State - Updates List --}}
+            <div x-show="expanded"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform scale-95"
+                 x-transition:enter-end="opacity-100 transform scale-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 transform scale-100"
+                 x-transition:leave-end="opacity-0 transform scale-95"
+                 class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 w-96">
+
+                {{-- Header --}}
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-bullhorn"></i>
+                        <h3 class="font-semibold">Update Sistem</h3>
+                        <span class="bg-white/20 text-xs px-2 py-0.5 rounded-full">{{ $this->systemUpdates->count() }}</span>
+                    </div>
+                    <button @click="expanded = false" class="hover:bg-white/10 rounded-full p-1 transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                {{-- Updates List --}}
+                <div class="max-h-96 overflow-y-auto p-4 space-y-3">
+                    @foreach($this->systemUpdates as $update)
+                        <div class="bg-{{ $update->typeColor }}-50 border border-{{ $update->typeColor }}-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                            <div class="flex items-start gap-2">
+                                <i class="fas {{ $update->typeIcon }} text-{{ $update->typeColor }}-600 mt-0.5"></i>
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-{{ $update->typeColor }}-900 text-sm">{{ $update->title }}</h4>
+                                    <p class="text-{{ $update->typeColor }}-700 text-xs mt-1 leading-relaxed">{{ $update->content }}</p>
+                                    <p class="text-{{ $update->typeColor }}-600 text-xs mt-2 flex items-center gap-1">
+                                        <i class="far fa-clock"></i>
+                                        {{ $update->published_at->locale('id')->diffForHumans() }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Footer --}}
+                <div class="bg-gray-50 px-4 py-2 text-center">
+                    <button @click="show = false" class="text-xs text-gray-600 hover:text-gray-800">
+                        <i class="fas fa-times-circle mr-1"></i>
+                        Tutup Notifikasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
