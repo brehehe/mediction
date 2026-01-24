@@ -6,6 +6,7 @@ Schedule::command('run:defecta')->dailyAt('00:00')->withoutOverlapping();
 
 Schedule::command('check:defecta-stock')->dailyAt('00:10')->withoutOverlapping();
 Schedule::command('check:product-expiry')->dailyAt('00:20')->withoutOverlapping();
+Schedule::command('check:control-schedule')->dailyAt('00:00')->withoutOverlapping();
 Schedule::command('check:pending-payment')->lastDayOfMonth('00:30')->withoutOverlapping();
 
 Schedule::command('check:price-product-null')->everyMinute()->withoutOverlapping();
