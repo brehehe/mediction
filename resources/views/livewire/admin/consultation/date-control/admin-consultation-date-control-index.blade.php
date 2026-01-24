@@ -138,18 +138,16 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($transaction->status == 'draft')
+                                @if ($transaction->status == 'draft' || $transaction->status == null)
                                     <button
                                         class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
                                         wire:click="confirmDetail('{{ $transaction->id }}')">
                                         <i class="fa-solid fa-circle-check"></i>
                                     </button>
-                                @else
-                                    <button
-                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
-                                        wire:click="confirmBack('{{ $transaction->id }}')">
-                                        <i class="fa-solid fa-circle-xmark"></i>
-                                    </button>
+                                @elseif ($transaction->status == 'completed')
+                                    <span class="text-green-600 font-semibold text-sm">
+                                        <i class="fa-solid fa-check-circle mr-1"></i>Selesai
+                                    </span>
                                 @endif
                             </td>
                         </tr>

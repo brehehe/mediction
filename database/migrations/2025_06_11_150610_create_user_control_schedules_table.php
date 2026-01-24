@@ -21,6 +21,7 @@ return new class extends Migration
             $table->foreignUuid('location_id')->nullable();
             $table->longText('description')->nullable();
             $table->jsonb('products')->nullable();
+            $table->enum('status', ['draft', 'completed'])->default('draft');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
