@@ -12,13 +12,35 @@ use Livewire\WithPagination;
 class AdminConsultationDateControlIndex extends Component
 {
     use WithPagination;
-    public $perPage = 5, $search = '';
-    public $doctors = [], $patients = [], $locations = [];
-    public $filterDoctor = null, $filterPatient = null, $filterLocation = null, $filterStartDate = null, $filterEndDate = null;
+
+    public $perPage = 5;
+
+    public $search = '';
+
+    public $doctors = [];
+
+    public $patients = [];
+
+    public $locations = [];
+
+    public $filterDoctor = null;
+
+    public $filterPatient = null;
+
+    public $filterLocation = null;
+
+    public $filterStartDate = null;
+
+    public $filterEndDate = null;
+
     public $months = [];
+
     public $years = [];
+
     public $selectedMonth = null;
+
     public $selectedYear = null;
+
     public $statusFilter = 'all'; // all, draft, completed
 
     public function mount()
@@ -44,6 +66,24 @@ class AdminConsultationDateControlIndex extends Component
         $this->selectedYear = date('Y');
 
         $this->locations = Location::select('id', 'name')->get()->pluck('name', 'id')->toArray();
+
+        // Populate doctors (users with role doctor)
+        $this->doctors = User::where('company_id', auth()->user()->company_id)
+            ->companyRole('Dokter', auth()->user()->company_id)
+            ->select('id', 'name')
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
+
+        // Populate patients (users with role patient or all users who have control schedules)
+        $this->patients = User::where('company_id', auth()->user()->company_id)
+            ->companyRole('Pasien', auth()->user()->company_id)
+            ->select('id', 'name')
+            ->distinct()
+            ->orderBy('name')
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
     }
 
     private function getBaseQuery()
@@ -70,6 +110,14 @@ class AdminConsultationDateControlIndex extends Component
             $query->where('location_id', $this->filterLocation);
         }
 
+        if ($this->filterDoctor) {
+            $query->where('doctor_id', $this->filterDoctor);
+        }
+
+        if ($this->filterPatient) {
+            $query->where('user_id', $this->filterPatient);
+        }
+
         return $query->orderBy('date', 'desc');
     }
 
@@ -84,7 +132,7 @@ class AdminConsultationDateControlIndex extends Component
         foreach ($paginated as $userControlSchedule) {
             // Only count products for draft status
             if ($userControlSchedule->transaction && in_array($userControlSchedule->status, ['draft', null])) {
-                if (!empty($userControlSchedule->products)) {
+                if (! empty($userControlSchedule->products)) {
                     $allProducts = $allProducts->merge($userControlSchedule->products);
                 }
             }

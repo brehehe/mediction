@@ -33,7 +33,7 @@
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div>
                     <label for="selectedMonth" class="block text-sm font-medium text-gray-700">Bulan</label>
                     <div wire:key="select-{{ rand() }}">
@@ -87,6 +87,44 @@
                             <option value="">-- Pilih Lokasi --</option>
                             @foreach ($locations as $key_location => $location)
                                 <option value="{{ $key_location }}">{{ $location }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="filterDoctor" class="block text-sm font-medium text-gray-700">Dokter</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('filterDoctor', e ? e : null);
+                            }
+                        });"
+                            wire:model.lazy="filterDoctor" id="filterDoctor">
+                            <option value="">-- Pilih Dokter --</option>
+                            @foreach ($doctors as $key_doctor => $doctor)
+                                <option value="{{ $key_doctor }}">{{ $doctor }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="filterPatient" class="block text-sm font-medium text-gray-700">Pasien</label>
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('filterPatient', e ? e : null);
+                            }
+                        });"
+                            wire:model.lazy="filterPatient" id="filterPatient">
+                            <option value="">-- Pilih Pasien --</option>
+                            @foreach ($patients as $key_patient => $patient)
+                                <option value="{{ $key_patient }}">{{ $patient }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -12,6 +12,7 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -20,7 +21,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
-use Carbon\Carbon;
 
 class User extends Authenticatable
 {
@@ -65,7 +65,7 @@ class User extends Authenticatable
     {
         return Str::of($this->name)
             ->explode(' ')
-            ->map(fn(string $name) => Str::of($name)->substr(0, 1))
+            ->map(fn (string $name) => Str::of($name)->substr(0, 1))
             ->implode('');
     }
 
@@ -103,6 +103,7 @@ class User extends Authenticatable
                 return true;
             }
         }
+
         return false;
     }
 
@@ -132,7 +133,6 @@ class User extends Authenticatable
             $q->whereIn('company_id', (array) $companyIds);
         });
     }
-
 
     public function companyRoles()
     {
@@ -181,10 +181,11 @@ class User extends Authenticatable
             'value' => $value,
             'context' => $context, // company_id
             'reason' => $reason, // conflict_resolution, user_preference, etc
-            'added_at' => now()->toISOString()
+            'added_at' => now()->toISOString(),
         ];
 
         $this->update(['alternative_contacts' => $contacts]);
+
         return $this;
     }
 
@@ -266,9 +267,9 @@ class User extends Authenticatable
         try {
             // Carbon otomatis bisa parse "08 Maret 2002", "Maret 2002", "2002"
             $parsed = Carbon::parse($search, 'id');
-            $parsedDate  = $parsed->format('Y-m-d');
+            $parsedDate = $parsed->format('Y-m-d');
             $parsedMonth = $parsed->month;
-            $parsedYear  = $parsed->year;
+            $parsedYear = $parsed->year;
         } catch (\Exception $e) {
             // kalau bukan format tanggal → biarin null
         }
@@ -287,12 +288,12 @@ class User extends Authenticatable
                     }
 
                     // 🔹 Jika hanya ada tahun
-                    if ($parsedYear && !$parsedDate) {
+                    if ($parsedYear && ! $parsedDate) {
                         $qd->orWhereYear('birth_date', $parsedYear);
                     }
 
                     // 🔹 Jika ada bulan + tahun
-                    if ($parsedYear && $parsedMonth && !$parsedDate) {
+                    if ($parsedYear && $parsedMonth && ! $parsedDate) {
                         $qd->orWhere(function ($q2) use ($parsedYear, $parsedMonth) {
                             $q2->whereYear('birth_date', $parsedYear)
                                 ->whereMonth('birth_date', $parsedMonth);
@@ -320,5 +321,10 @@ class User extends Authenticatable
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
+    public function userControlSchedules()
+    {
+        return $this->hasMany(\App\Models\User\UserControlSchedule::class, 'user_id');
     }
 }
