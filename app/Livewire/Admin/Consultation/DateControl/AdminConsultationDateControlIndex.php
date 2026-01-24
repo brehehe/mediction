@@ -19,6 +19,7 @@ class AdminConsultationDateControlIndex extends Component
     public $years = [];
     public $selectedMonth = null;
     public $selectedYear = null;
+    public $statusFilter = 'all'; // all, draft, completed
 
     public function mount()
     {
@@ -45,26 +46,54 @@ class AdminConsultationDateControlIndex extends Component
         $this->locations = Location::select('id', 'name')->get()->pluck('name', 'id')->toArray();
     }
 
-    public function render()
+    private function getBaseQuery()
     {
-        $userControlDoctors = UserControlSchedule::search($this->search);
+        $query = UserControlSchedule::query()
+            ->search($this->search)
+            ->where('company_id', auth()->user()->company_id)
+            ->with(['user', 'doctor', 'location', 'transaction']);
 
-        if ($this->filterLocation) {
-            $userControlDoctors->where('location_id', $this->filterLocation);
+        // Filter by status
+        if ($this->statusFilter === 'draft') {
+            $query->whereHas('transaction', function ($q) {
+                $q->where(function ($subQ) {
+                    $subQ->where('status', 'draft')
+                         ->orWhereNull('status');
+                });
+            });
+        } elseif ($this->statusFilter === 'completed') {
+            $query->whereHas('transaction', function ($q) {
+                $q->where('status', 'completed');
+            });
         }
+        // 'all' doesn't need additional filter
 
         if ($this->selectedMonth && $this->selectedYear) {
-            $userControlDoctors->whereMonth('date', (int) $this->selectedMonth)
-                ->whereYear('date', (int) $this->selectedYear);
+            $query->whereMonth('date', $this->selectedMonth)
+                ->whereYear('date', $this->selectedYear);
         }
+
+        if ($this->filterLocation) {
+            $query->where('location_id', $this->filterLocation);
+        }
+
+        return $query->orderBy('date', 'desc');
+    }
+
+    public function render()
+    {
+        $userControlDoctors = $this->getBaseQuery();
 
         $paginated = $userControlDoctors->paginate($this->perPage);
 
         // hitung total produk dari hasil query
         $allProducts = collect();
-        foreach ($paginated->whereIn('status', ['draft', null]) as $transaction) {
-            if (!empty($transaction->products)) {
-                $allProducts = $allProducts->merge($transaction->products);
+        foreach ($paginated as $userControlSchedule) {
+            // Only count products for draft status
+            if ($userControlSchedule->transaction && in_array($userControlSchedule->transaction->status, ['draft', null])) {
+                if (!empty($userControlSchedule->products)) {
+                    $allProducts = $allProducts->merge($userControlSchedule->products);
+                }
             }
         }
 

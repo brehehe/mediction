@@ -6,6 +6,30 @@
             </div>
         </div>
     </div>
+
+    {{-- Status Filter Tabs --}}
+    <div class="mb-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-2">
+            <div class="flex gap-2">
+                <button wire:click="$set('statusFilter', 'all')"
+                    class="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {{ $statusFilter === 'all' ? 'bg-[#1E3A8A] text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' }}">
+                    <i class="fas fa-list mr-2"></i>
+                    Semua
+                </button>
+                <button wire:click="$set('statusFilter', 'draft')"
+                    class="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {{ $statusFilter === 'draft' ? 'bg-[#F59E0B] text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' }}">
+                    <i class="fas fa-clock mr-2"></i>
+                    Belum Datang
+                </button>
+                <button wire:click="$set('statusFilter', 'completed')"
+                    class="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {{ $statusFilter === 'completed' ? 'bg-[#4CAF50] text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' }}">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    Sudah Datang
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
