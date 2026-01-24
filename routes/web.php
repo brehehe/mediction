@@ -191,6 +191,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/cash-flow', 'CashFlow\AdminFinanceCashFlowIndex')->name('user.finance.cash-flow');
         Route::get('/ledger', 'Ledger\AdminFinanceLedgerIndex')->name('user.finance.ledger');
         Route::get('/journal', 'Journal\AdminFinanceJournalIndex')->name('user.finance.journal');
+        Route::get('/general-journal', 'GeneralJournal\AdminFinanceGeneralJournalIndex')->name('user.finance.general-journal');
+        Route::get('/general-journal/detail', 'GeneralJournal\Detail\AdminFinanceGeneralJournalDetailIndex')->name('user.finance.general-journal.detail');
+        Route::get('/adjustment-journal', 'AdjustmentJournal\AdminFinanceAdjustmentJournalIndex')->name('user.finance.adjustment-journal');
+        Route::get('/adjustment-journal/detail', 'AdjustmentJournal\Detail\AdminFinanceAdjustmentJournalDetailIndex')->name('user.finance.adjustment-journal.detail');
     });
 
     Route::group(['namespace' => 'Master', 'prefix' => 'master'], function () {
