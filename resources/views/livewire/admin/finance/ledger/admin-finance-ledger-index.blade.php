@@ -6,6 +6,96 @@
             </div>
         </div>
     </div>
+
+    {{-- Statistics Cards --}}
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Total Transaksi</p>
+                    <h3 class="text-3xl font-bold mt-2">{{ number_format($this->totalTransactions, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-list text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Total Debit</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalDebit, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-plus-circle text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Total Kredit</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalCredit, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-minus-circle text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Saldo</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->balance, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-balance-scale text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filters --}}
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Dari Tanggal</label>
+                <input type="date" wire:model.live="start_date" class="form-control" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Sampai Tanggal</label>
+                <input type="date" wire:model.live="end_date" class="form-control" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Akun Biaya</label>
+                <div wire:key="select-{{ rand() }}">
+                    <select class="form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                        dropdownParent: 'body',
+                        allowClear: true,
+                        plugins: ['clear_button'],
+                        onChange: function(e) {
+                            @this.set('account_id', e ? e : null);
+                        }
+                    });"
+                        wire:model.lazy="account_id" id="account_id">
+                        <option value="">-- Pilih Akun Biaya --</option>
+                        @foreach ($accounts as $key_account => $account)
+                            <option value="{{ $key_account }}">{{ $account }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-end">
+                <button wire:click="resetFilters" class="btn btn-secondary w-full">
+                    <i class="fas fa-redo mr-2"></i> Reset Filter
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>
@@ -24,42 +114,6 @@
                 wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
-            </div>
-        </div>
-    </div>
-    <div class="space-y-6 mb-6">
-        <!-- SECTION 1: Informasi Umum Produk -->
-        <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
-                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
-                        class="mt-1 form-control" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
-                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal"
-                        class="mt-1 form-control" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Akun Biaya</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('account_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="account_id" id="account_id">
-                            <option value="">-- Pilih Akun Biaya --</option>
-                            @foreach ($accounts as $key_account => $account)
-                                <option value="{{ $key_account }}">{{ $account }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

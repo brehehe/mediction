@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Finance\CashFlow;
 use App\Models\Account\AccountTransaction;
 use App\Models\Account\CategoryAccount;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 class AdminFinanceCashFlowIndex extends Component
 {
@@ -28,6 +29,37 @@ class AdminFinanceCashFlowIndex extends Component
     public function updatedEndDate(): void
     {
         $this->BalanceSheet();
+    }
+
+    public function resetFilters()
+    {
+        $this->start_date = now()->startOfMonth()->format('Y-m-d');
+        $this->end_date = now()->endOfMonth()->format('Y-m-d');
+        $this->BalanceSheet();
+    }
+
+    #[Computed]
+    public function operatingCashFlow()
+    {
+        return abs($this->cashFlowTotals['operasi']['total'] ?? 0);
+    }
+
+    #[Computed]
+    public function investingCashFlow()
+    {
+        return abs($this->cashFlowTotals['investasi']['total'] ?? 0);
+    }
+
+    #[Computed]
+    public function financingCashFlow()
+    {
+        return abs($this->cashFlowTotals['pendanaan']['total'] ?? 0);
+    }
+
+    #[Computed]
+    public function netCashFlow()
+    {
+        return $this->operatingCashFlow + $this->investingCashFlow + $this->financingCashFlow;
     }
 
     public function balanceSheet()

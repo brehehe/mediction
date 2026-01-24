@@ -7,9 +7,60 @@
         </div>
     </div>
 
+    {{-- Statistics Cards --}}
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Total Jurnal</p>
+                    <h3 class="text-3xl font-bold mt-2">{{ number_format($this->totalJournals, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-book text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Total Debit</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalDebit, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-plus-circle text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Total Kredit</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalCredit, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-minus-circle text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Saldo</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->balance, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-balance-scale text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Filter Section --}}
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4 mb-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Dari Tanggal</label>
                 <input type="date" wire:model.live="start_date" class="form-control" />
@@ -26,6 +77,11 @@
                         <i class="fas fa-search text-gray-400"></i>
                     </div>
                 </div>
+            </div>
+            <div class="flex items-end">
+                <button wire:click="resetFilters" class="btn btn-secondary w-full">
+                    <i class="fas fa-redo mr-2"></i> Reset Filter
+                </button>
             </div>
         </div>
     </div>
