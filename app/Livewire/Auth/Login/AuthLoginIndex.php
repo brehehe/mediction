@@ -28,7 +28,7 @@ class AuthLoginIndex extends Component
     public function mount()
     {
         if (Auth::check()) {
-            return $this->redirect(route('admin.dashboard'), navigate: true); // ubah 'dashboard' sesuai nama route kamu
+            return $this->redirect(route('admin.dashboard')); // ubah 'dashboard' sesuai nama route kamu
         }
 
         $this->generateCaptcha();
@@ -157,7 +157,7 @@ class AuthLoginIndex extends Component
                 'text' => 'Anda berhasil login ke sistem!',
             ]);
 
-            return $this->redirect(route('user.dashboard'), navigate: true);
+            return $this->redirect(route('user.dashboard'));
         }
 
         $this->showAlert('Email, username, atau password salah');
