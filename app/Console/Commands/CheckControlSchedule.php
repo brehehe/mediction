@@ -31,10 +31,11 @@ class CheckControlSchedule extends Command
     {
         $this->info("Checking control schedules for reminders...");
 
-        // Define notification periods: 7 days, 5 days, 1 day before, and same day
+        // Define notification periods: 7 days, 5 days, 2 days, 1 day before, and same day
         $periods = [
             ['days' => 7, 'label' => '7 hari'],
             ['days' => 5, 'label' => '5 hari'],
+            ['days' => 2, 'label' => '2 hari'],
             ['days' => 1, 'label' => 'besok'],
             ['days' => 0, 'label' => 'hari ini'],
         ];

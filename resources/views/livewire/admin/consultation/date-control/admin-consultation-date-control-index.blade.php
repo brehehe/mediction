@@ -111,24 +111,24 @@
                     @forelse ($userControlDoctors as $index => $transaction)
                         <tr class="{{ $transaction->status == 'completed' ? 'bg-green-50' : '' }}">
                             <td class="center">{{ $userControlDoctors->firstItem() + $index }}</td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 <p>{{ $transaction?->user?->name ?? '-' }}</p>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 <p>{{ $transaction?->doctor?->name ?? '-' }}</p>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 <p>{{ $transaction?->location?->name ?? '-' }}</p>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 <p>
                                     {{ $transaction?->date ? \Carbon\Carbon::parse($transaction->date)->translatedFormat('d F Y') : '-' }}
                                 </p>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 <p>{{ $transaction?->description ?? '-' }}</p>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap">
                                 @if (!empty($transaction->products))
                                     @foreach ($transaction?->products as $product)
                                         <p>- {{ $product ?? '-' }}</p>
