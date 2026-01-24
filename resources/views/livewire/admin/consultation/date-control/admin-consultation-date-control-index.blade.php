@@ -128,6 +128,7 @@
                         <th>Tanggal</th>
                         <th>Deskripsi</th>
                         <th>Tindakan</th>
+                        <th>Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -160,6 +161,9 @@
                                 @else
                                     <p>-</p>
                                 @endif
+                            </td>
+                            <td class="whitespace-nowrap">
+                                <p>{{ $transaction?->status ?? '-' }}</p>
                             </td>
                             <td>
                                 @if ($transaction->status == 'draft' || $transaction->status == null)

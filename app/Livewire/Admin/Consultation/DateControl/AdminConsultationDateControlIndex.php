@@ -55,16 +55,9 @@ class AdminConsultationDateControlIndex extends Component
 
         // Filter by status
         if ($this->statusFilter === 'draft') {
-            $query->whereHas('transaction', function ($q) {
-                $q->where(function ($subQ) {
-                    $subQ->where('status', 'draft')
-                         ->orWhereNull('status');
-                });
-            });
+            $query->where('status', 'draft');
         } elseif ($this->statusFilter === 'completed') {
-            $query->whereHas('transaction', function ($q) {
-                $q->where('status', 'completed');
-            });
+            $query->where('status', 'completed');
         }
         // 'all' doesn't need additional filter
 
@@ -90,7 +83,7 @@ class AdminConsultationDateControlIndex extends Component
         $allProducts = collect();
         foreach ($paginated as $userControlSchedule) {
             // Only count products for draft status
-            if ($userControlSchedule->transaction && in_array($userControlSchedule->transaction->status, ['draft', null])) {
+            if ($userControlSchedule->transaction && in_array($userControlSchedule->status, ['draft', null])) {
                 if (!empty($userControlSchedule->products)) {
                     $allProducts = $allProducts->merge($userControlSchedule->products);
                 }

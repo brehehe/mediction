@@ -60,13 +60,7 @@ class CheckControlSchedule extends Command
 
             // Query schedules for target date
             $schedules = UserControlSchedule::whereDate('date', $targetDate)
-                ->whereHas('transaction', function ($query) {
-                    // Only draft or null status (exclude completed)
-                    $query->where(function ($q) {
-                        $q->where('status', 'draft')
-                          ->orWhereNull('status');
-                    });
-                })
+                ->where('status', 'draft')
                 ->with([
                     'user:id,name',
                     'doctor:id,name',
@@ -114,7 +108,7 @@ class CheckControlSchedule extends Command
                             'location' => $locationName,
                             'scheduled_date' => $schedule->date,
                             'days_until' => $period['days'],
-                            'status' => $schedule->transaction->status ?? 'draft',
+                            'status' => $schedule->status,
                             'action_url' => route('user.consultation.date-control'),
                         ],
                         'is_read' => false,
