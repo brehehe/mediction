@@ -43,26 +43,33 @@ class AdminReportSaleIndex extends Component
 
     public function render()
     {
-        $transaction = Transaction::search($this->search)
-            ->select('id', 'code', 'branch_id', 'company_id', 'patient_name', 'sub_total_price', 'discount_value', 'grand_total_price', 'type', 'status')
+        $query = Transaction::search($this->search)
             ->where('company_id', auth()->user()->company_id)
-            ->with(['branch:id,name', 'company:id,name'])
-            ->where('status', 'completed')
-            ->orderBy('order', 'desc');
+            ->where('status', 'completed');
 
         if ($this->start_date && $this->end_date) {
-            $transaction->whereBetween('created_at', [
+            $query->whereBetween('created_at', [
                 $this->start_date . ' 00:00:00',
                 $this->end_date . ' 23:59:59'
             ]);
         }
 
         if ($this->type) {
-            $transaction->where('type', $this->type);
+            $query->where('type', $this->type);
         }
 
+        $total_transactions = $query->count();
+        $total_revenue = $query->sum('grand_total_price');
+
+        $transactions = $query->select('id', 'code', 'branch_id', 'company_id', 'patient_name', 'sub_total_price', 'discount_value', 'grand_total_price', 'type', 'status')
+            ->with(['branch:id,name', 'company:id,name'])
+            ->orderBy('order', 'desc')
+            ->paginate($this->perPage);
+
         return view('livewire.admin.report.sale.admin-report-sale-index', [
-            'transactions' => $transaction->paginate($this->perPage),
+            'transactions' => $transactions,
+            'total_transactions' => $total_transactions,
+            'total_revenue' => $total_revenue,
         ])
             ->extends('layout.app')
             ->section('content');
