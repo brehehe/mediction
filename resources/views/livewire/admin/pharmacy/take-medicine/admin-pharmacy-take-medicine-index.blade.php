@@ -6,6 +6,40 @@
             </div>
         </div>
     </div>
+    
+    <!-- Filter Section -->
+    <!-- Filter Section -->
+    <div class="mb-6 p-6 bg-white shadow rounded-lg border border-gray-100">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Tgl Mulai</label>
+                <input type="date" class="mt-1 form-control w-full" wire:model.live='start_date'
+                    placeholder="Pilih Tanggal">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Tgl Akhir</label>
+                <input type="date" class="mt-1 form-control w-full" wire:model.live='end_date'
+                    placeholder="Pilih Tanggal">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Dokter</label>
+                <select class="mt-1 form-control w-full" wire:model.live='doctor_id'>
+                    <option value="">Semua Dokter</option>
+                    @foreach ($doctors as $doctor)
+                        <option value="{{ $doctor->id }}">{{ $doctor->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Pasien</label>
+                 <div class="relative">
+                    <input type="text" class="mt-1 form-control w-full"
+                        wire:model.live.debounce.300ms="searchPatient"
+                        placeholder="Nama Pasien...">
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>

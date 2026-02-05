@@ -45,6 +45,14 @@ class AdminNotificationIndex extends Component
          $this->dispatch('notificationCheckRequired');
     }
 
+    public function deleteAll()
+    {
+         Notification::where('company_id', Auth::user()->company_id)->delete();
+
+         $this->dispatch('notificationCheckRequired');
+         session()->flash('message', 'Semua notifikasi berhasil dihapus.');
+    }
+
     public function runCheck()
     {
         // Call the artisan commands

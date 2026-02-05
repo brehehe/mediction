@@ -15,6 +15,12 @@
                 <i class="fas fa-check-double"></i>
                 Tandai Semua Dibaca
             </button>
+            <button wire:click="deleteAll"
+                wire:confirm="Apakah Anda yakin ingin menghapus semua notifikasi? Tindakan ini tidak dapat dibatalkan."
+                class="flex items-center gap-2 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors shadow-sm text-sm font-medium">
+                <i class="fas fa-trash-alt"></i>
+                Hapus Semua
+            </button>
         </div>
     </div>
 

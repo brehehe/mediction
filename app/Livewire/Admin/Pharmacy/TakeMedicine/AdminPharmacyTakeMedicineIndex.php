@@ -25,7 +25,16 @@ class AdminPharmacyTakeMedicineIndex extends Component
     public $perPage = 5;
     protected $queryString = [
         'search' => ['except' => ''],
+        'doctor_id' => ['except' => ''],
+        'searchPatient' => ['except' => ''],
+        'start_date' => ['except' => ''],
+        'end_date' => ['except' => ''],
     ];
+
+    public $doctor_id = '';
+    public $searchPatient = '';
+    public $start_date = '';
+    public $end_date = '';
 
     public function mount()
     {
@@ -37,12 +46,35 @@ class AdminPharmacyTakeMedicineIndex extends Component
 
             return;
         }
+
+        $this->start_date = date('Y-m-d');
+        $this->end_date = date('Y-m-d');
     }
 
     // public function hydrate()
     // {
     //     $this->resetPage();
     // }
+
+    public function updatingDoctorId()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSearchPatient()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStartDate()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingEndDate()
+    {
+        $this->resetPage();
+    }
 
     public function confirmDetail($id)
     {
@@ -132,16 +164,29 @@ class AdminPharmacyTakeMedicineIndex extends Component
 
     public function render()
     {
+        $doctors = \App\Models\User::companyRole('Dokter', auth()->user()->company_id)->get();
+
         $transactions = Transaction::search($this->search)
             // ->where('consultation', 'yes')
             ->whereIn('status', ['take_medicine', 'completed'])
             ->where('is_take_medicine', true)
+            ->when($this->doctor_id, function ($query) {
+                $query->where('doctor_id', $this->doctor_id);
+            })
+            ->when($this->searchPatient, function ($query) {
+                $query->where('patient_name', 'ilike', '%' . $this->searchPatient . '%');
+            })
+            ->when($this->start_date && $this->end_date, function ($query) {
+                $query->whereDate('created_at', '>=', $this->start_date)
+                      ->whereDate('created_at', '<=', $this->end_date);
+            })
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id)
             ->paginate($this->perPage);
 
         return view('livewire.admin.pharmacy.take-medicine.admin-pharmacy-take-medicine-index', [
-            'transactions' => $transactions
+            'transactions' => $transactions,
+            'doctors' => $doctors
         ])
             ->extends('layout.app')
             ->section('content');

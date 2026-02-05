@@ -282,7 +282,17 @@ class AdminConsultationPatientIndex extends Component
 
     public function hydrate()
     {
+        // $this->resetPage();
+        // $this->resetPage('pagePatient');
+    }
+
+    public function updatingSearch()
+    {
         $this->resetPage();
+    }
+
+    public function updatingSearchUser()
+    {
         $this->resetPage('pagePatient');
     }
 
