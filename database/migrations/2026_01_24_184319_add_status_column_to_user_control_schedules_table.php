@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_control_schedules', function (Blueprint $table) {
-            $table->enum('status', ['draft','completed'])->default('draft');
+            // $table->enum('status', ['draft','completed'])->default('draft');
         });
     }
 

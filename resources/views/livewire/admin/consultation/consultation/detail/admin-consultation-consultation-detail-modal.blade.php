@@ -41,7 +41,7 @@
                     </div>
                 </div>
             </div>
-            @if (in_array($type, ['action']))
+            @if (in_array($type, ['action', 'odontogram_action']))
                 <div
                     class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
                     <div class="table-container">
@@ -69,8 +69,8 @@
                                         </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
-                                                wire:click="choiceAction('{{ $action->id }}')" title="Edit">
-                                                <i class="fas fa-eye"></i>
+                                                wire:click="{{ $type == 'odontogram_action' ? 'choiceOdontogramAction' : 'choiceAction' }}('{{ $action->id }}')" title="Pilih">
+                                                <i class="fas {{ $type == 'odontogram_action' ? 'fa-check' : 'fa-eye' }}"></i>
                                             </button>
                                         </td>
                                     </tr>

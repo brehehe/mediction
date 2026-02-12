@@ -1125,8 +1125,11 @@ class AdminPharmacyConsultationDetailIndex extends Component
 
         foreach ($details as $key_detail => $detail) {
             if ($detail->product_id == null) {
-                if ($detail->name != "Biaya Konsultasi") {
-                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk belum dipilih.');
+                // Allow known non-product types (actions, others, odontogram) and specific names like "Biaya Konsultasi"
+                $allowedTypes = ['action', 'other', 'odontogram_action', 'service'];
+                
+                if ($detail->name != "Biaya Konsultasi" && !in_array($detail->type_transaction, $allowedTypes)) {
+                    return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena produk belum dipilih pada item: ' . $detail->name);
                 } else {
                     continue;
                 }
