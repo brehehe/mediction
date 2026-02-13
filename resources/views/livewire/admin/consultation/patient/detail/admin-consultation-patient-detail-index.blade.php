@@ -390,7 +390,7 @@
                             <tr>
                                 <td class="center">{{ $actions->firstItem() + $index }}</td>
                                 <td>{{ $action?->product?->sku_number ?? '-' }}</td>
-                                <td>{{ $action?->product?->name ?? '-' }}</td>
+                                <td>{{ $action?->product?->name ?? $action?->name ?? '-' }}</td>
                                 <td>Rp{{ number_format($action->price, 0, ',', '.') ?? 0 }}</td>
                                 <td>{{ $action->quantity ?? '-' }}</td>
                                 <td>Rp{{ number_format($action->sub_total_price, 0, ',', '.') ?? 0 }}</td>
@@ -1055,6 +1055,276 @@
                             aria-label="Pagination">
                             {{ $physicalexaminations->links('vendor.livewire.custom') }}
                             <!-- Menampilkan pagination -->
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @elseif ($tab == 'odontogram')
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <!-- Summary Stats -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Statistik Odontogram</h3>
+                @if($frequent_odontogram)
+                    <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <div>
+                            <p class="text-sm text-gray-600 mb-1">Kondisi Terbanyak</p>
+                            <div class="flex items-center gap-2">
+                                <span class="badge badge-lg badge-primary font-bold text-lg">{{ $frequent_odontogram->odontogram_code }}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600 mb-1">Total Kejadian</p>
+                            <p class="text-2xl font-bold text-blue-700">{{ $frequent_odontogram->total }}x</p>
+                        </div>
+                    </div>
+                @else
+                    <p class="text-gray-500 italic text-center py-4">Belum ada data odontogram.</p>
+                @endif
+            </div>
+
+            <!-- Odontogram Visual -->
+            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6 md:col-span-2 overflow-x-auto">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Visualisasi Gigi (Terakhir)</h3>
+                <div class="min-w-[700px]">
+                     <!-- SVG Content (Simplified/Copied from Detail) -->
+                     <svg version="1.1" height="250px" width="100%">
+                        <g transform="scale(1.2) translate(20,20)" id="gmain">
+                            @foreach(['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'] as $i => $tooth)
+                                <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},0)">
+                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    @foreach(['C','T','B','R','L'] as $part)
+                                        @php
+                                            $points = match($part) {
+                                                'C' => '5,5 15,5 15,15 5,15',
+                                                'T' => '0,0 20,0 15,5 5,5',
+                                                'B' => '5,15 15,15 20,20 0,20',
+                                                'R' => '15,5 20,0 20,20 15,15',
+                                                'L' => '0,0 5,5 5,15 0,20',
+                                            };
+                                        @endphp
+                                        <polygon points="{{ $points }}"
+                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                    @endforeach
+                                </g>
+                            @endforeach
+
+                            {{-- Lower Jaw --}}
+                            @foreach(['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'] as $i => $tooth)
+                                <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},40)">
+                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    @foreach(['C','T','B','R','L'] as $part)
+                                        @php
+                                            $points = match($part) {
+                                                'C' => '5,5 15,5 15,15 5,15',
+                                                'T' => '0,0 20,0 15,5 5,5',
+                                                'B' => '5,15 15,15 20,20 0,20',
+                                                'R' => '15,5 20,0 20,20 15,15',
+                                                'L' => '0,0 5,5 5,15 0,20',
+                                            };
+                                        @endphp
+                                        <polygon points="{{ $points }}"
+                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                    @endforeach
+                                </g>
+                            @endforeach
+                             {{-- Milk Teeth Upper --}}
+                             @foreach(['55','54','53','52','51','61','62','63','64','65'] as $i => $tooth)
+                                <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},80)">
+                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    @foreach(['C','T','B','R','L'] as $part)
+                                        @php
+                                            $points = match($part) {
+                                                'C' => '5,5 15,5 15,15 5,15',
+                                                'T' => '0,0 20,0 15,5 5,5',
+                                                'B' => '5,15 15,15 20,20 0,20',
+                                                'R' => '15,5 20,0 20,20 15,15',
+                                                'L' => '0,0 5,5 5,15 0,20',
+                                            };
+                                        @endphp
+                                        <polygon points="{{ $points }}"
+                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                    @endforeach
+                                </g>
+                            @endforeach
+
+                            {{-- Milk Teeth Lower --}}
+                            @foreach(['85','84','83','82','81','71','72','73','74','75'] as $i => $tooth)
+                                <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},120)">
+                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    @foreach(['C','T','B','R','L'] as $part)
+                                        @php
+                                            $points = match($part) {
+                                                'C' => '5,5 15,5 15,15 5,15',
+                                                'T' => '0,0 20,0 15,5 5,5',
+                                                'B' => '5,15 15,15 20,20 0,20',
+                                                'R' => '15,5 20,0 20,20 15,15',
+                                                'L' => '0,0 5,5 5,15 0,20',
+                                            };
+                                        @endphp
+                                        <polygon points="{{ $points }}"
+                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                    @endforeach
+                                </g>
+                            @endforeach
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+            <div class="flex items-center">
+                <span class="text-sm text-gray-700 mr-2">Tampil</span>
+                <select class="mt-1 form-control" wire:model.live='perPage'>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span class="text-sm text-gray-700 ml-2">data</span>
+            </div>
+        </div>
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="w-1 center">No</th>
+                            <th>Tanggal</th>
+                            <th>Dokter</th>
+                            <th>Kode Gigi</th>
+                            <th>Kondisi/Tindakan</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($historyOdontograms as $index => $odontogram)
+                            <tr>
+                                <td class="center">
+                                    {{ $historyOdontograms->firstItem() + $index }}
+                                </td>
+                                <td>{{ $odontogram->created_at ? \Carbon\Carbon::parse($odontogram->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-' }}</td>
+                                <td>{{ $odontogram->transaction->doctor->name ?? '-' }}</td>
+                                <td>
+                                    <span class="px-2 py-1 rounded text-white text-xs font-bold" style="background-color: {{ $odontogram->odontogram_color ?? '#000' }}">
+                                        {{ $odontogram->odontogram_code }}
+                                    </span>
+                                </td>
+                                <td>{{ $odontogram->product->name ?? $odontogram->name ?? '-' }}</td>
+                                <td>{{ $odontogram->description ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="no-data">Tidak ada data</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-700">
+                        Menampilkan <span class="font-medium">{{ $historyOdontograms->firstItem() }}</span> sampai
+                        <span class="font-medium">{{ $historyOdontograms->lastItem() }}</span> dari <span
+                            class="font-medium">{{ $historyOdontograms->total() }}</span> hasil
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                            aria-label="Pagination">
+                            {{ $historyOdontograms->links('vendor.livewire.custom') }}
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @elseif ($tab == 'konsultasi')
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+            <div class="flex items-center">
+                <span class="text-sm text-gray-700 mr-2">Tampil</span>
+                <select class="mt-1 form-control" wire:model.live='perPage'>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span class="text-sm text-gray-700 ml-2">data</span>
+            </div>
+        </div>
+
+        <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="w-1 center">No</th>
+                            <th>Tanggal</th>
+                            <th>Kode Konsultasi</th>
+                            <th>Dokter</th>
+                            <th>Poli</th>
+                            <th>Status</th>
+                            <!-- <th>Sub Total</th> -->
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($historyConsultations as $index => $consultation)
+                            <tr>
+                                <td class="center">
+                                    {{ $historyConsultations->firstItem() + $index }}
+                                </td>
+                                <td>{{ $consultation->created_at ? \Carbon\Carbon::parse($consultation->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-' }}</td>
+                                <td>{{ $consultation->code_consultation ?? '-' }}</td>
+                                <td>{{ $consultation->doctor->name ?? '-' }}</td>
+                                <td>{{ $consultation->poly->name ?? '-' }}</td>
+                                <td>
+                                    @php
+                                        $statusColors = [
+                                            'waiting_consultation' => 'bg-gray-100 text-gray-800',
+                                            'process' => 'bg-yellow-100 text-yellow-800',
+                                            'completed' => 'bg-green-200 text-green-900',
+                                            'canceled' => 'bg-red-100 text-red-800',
+                                        ];
+                                        $label = [
+                                            'waiting_consultation' => 'Menunggu',
+                                            'process' => 'Proses',
+                                            'completed' => 'Selesai',
+                                            'canceled' => 'Batal',
+                                        ];
+                                    @endphp
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColors[$consultation->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                        {{ $label[$consultation->status] ?? Str::title(str_replace('_', ' ', $consultation->status)) }}
+                                    </span>
+                                </td>
+                                <!-- <td>Rp {{ number_format($consultation->total_price ?? 0, 0, ',', '.') }}</td> -->
+                                <td>Rp {{ number_format($consultation->grand_total_price ?? 0, 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="no-data">Tidak ada data</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-700">
+                         Menampilkan <span class="font-medium">{{ $historyConsultations->firstItem() }}</span> sampai
+                        <span class="font-medium">{{ $historyConsultations->lastItem() }}</span> dari <span
+                            class="font-medium">{{ $historyConsultations->total() }}</span> hasil
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                            aria-label="Pagination">
+                            {{ $historyConsultations->links('vendor.livewire.custom') }}
                         </nav>
                     </div>
                 </div>

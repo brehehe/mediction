@@ -1464,6 +1464,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function deleteProofOfAction($id)
     {
+    
         $proof_of_action = TransactionProofOfAction::find($id[0]);
 
         if ($proof_of_action) {

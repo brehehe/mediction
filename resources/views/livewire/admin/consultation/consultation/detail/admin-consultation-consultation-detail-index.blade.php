@@ -1360,63 +1360,149 @@
             </div>
         </div>
     @elseif ($tab == 'bukti-tindakan')
-        @if (!in_array($status, ['completed', 'cancelled']))
-            <div class="md:col-span-2 mb-4">
-                <button wire:click="createProofOfAction()"
-                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
-                        class="fa-solid fa-plus"></i> Tambahkan Bukti Tindakan</button>
-            </div>
-        @endif
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-            <div class="table-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th class="w-1 center">No</th>
-                            <th>Deskripsi</th>
-                            <th>Sebelum Tindakan</th>
-                            <th>Setelah Tindakan</th>
-                            @if (!in_array($status, ['completed', 'cancelled']))
-                                <th class="w-1 center">Aksi</th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($proof_of_actions as $key_proof_of_action => $proof_of_action)
+        <div x-data="{
+            showModal: false,
+            imgSrc: '',
+            scale: 1,
+            panning: false,
+            pointX: 0,
+            pointY: 0,
+            startX: 0,
+            startY: 0,
+            openModal(src) {
+                this.imgSrc = src;
+                this.showModal = true;
+                this.scale = 1;
+                this.pointX = 0;
+                this.pointY = 0;
+            },
+            closeModal() {
+                this.showModal = false;
+            },
+            zoomIn() {
+                this.scale *= 1.2;
+            },
+            zoomOut() {
+                this.scale /= 1.2;
+            },
+            reset() {
+                this.scale = 1;
+                this.pointX = 0;
+                this.pointY = 0;
+            },
+            startDrag(e) {
+                e.preventDefault();
+                this.panning = true;
+                this.startX = e.clientX - this.pointX;
+                this.startY = e.clientY - this.pointY;
+            },
+            drag(e) {
+                if (!this.panning) return;
+                e.preventDefault();
+                this.pointX = e.clientX - this.startX;
+                this.pointY = e.clientY - this.startY;
+            },
+            stopDrag() {
+                this.panning = false;
+            }
+        }">
+            @if (!in_array($status, ['completed', 'cancelled']))
+                <div class="md:col-span-2 mb-4">
+                    <button wire:click="createProofOfAction()"
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
+                            class="fa-solid fa-plus"></i> Tambahkan Bukti Tindakan</button>
+                </div>
+            @endif
+            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
                             <tr>
-                                <td class="center">{{ $key_proof_of_action + 1 }}</td>
-                                <td>{{ $proof_of_action['description'] ?? '-' }}</td>
-                                <td>
-                                    <img src="{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
-                                        alt="Sebelum Tindakan" style="width: 250px; height: 250px;"
-                                        class=" object-cover rounded-lg cursor-pointer" data-easyzoom="true"
-                                        id="before-image-{{ $proof_of_action['id'] }}">
-                                </td>
-                                <td>
-                                    <img src="{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
-                                        alt="Setelah Tindakan" style="width: 250px; height: 250px;"
-                                        class=" object-cover rounded-lg cursor-pointer" data-easyzoom="true"
-                                        id="after-image-{{ $proof_of_action['id'] }}">
-                                </td>
+                                <th class="w-1 center">No</th>
+                                <th>Deskripsi</th>
+                                <th>Sebelum Tindakan</th>
+                                <th>Setelah Tindakan</th>
                                 @if (!in_array($status, ['completed', 'cancelled']))
-                                    <td class="center">
-                                        <div class="flex items-center">
-                                            <button
-                                                class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
-                                                wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                    <th class="w-1 center">Aksi</th>
                                 @endif
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="no-data">Tidak ada data</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse ($proof_of_actions as $key_proof_of_action => $proof_of_action)
+                                <tr>
+                                    <td class="center">{{ $key_proof_of_action + 1 }}</td>
+                                    <td>{{ $proof_of_action['description'] ?? '-' }}</td>
+                                    <td>
+                                        <img src="{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                            alt="Sebelum Tindakan" style="width: 250px; height: 250px;"
+                                            class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                            @click="openModal('{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')"
+                                            id="before-image-{{ $proof_of_action['id'] }}">
+                                    </td>
+                                    <td>
+                                        <img src="{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                            alt="Setelah Tindakan" style="width: 250px; height: 250px;"
+                                            class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                            @click="openModal('{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')"
+                                            id="after-image-{{ $proof_of_action['id'] }}">
+                                    </td>
+                                    @if (!in_array($status, ['completed', 'cancelled']))
+                                        <td class="center">
+                                            <div class="flex items-center justify-center gap-2">
+                                                <button
+                                                    wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')"
+                                                    class="btn btn-danger" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" title="Hapus">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    @endif
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="no-data">Tidak ada data</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Image Modal -->
+            <div x-show="showModal" style="display: none;"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90 transition-opacity"
+                x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200"
+                x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+
+                <div class="relative w-full h-full flex items-center justify-center overflow-hidden"
+                    @mousemove="drag" @mouseup="stopDrag" @mouseleave="stopDrag">
+
+                    <!-- Image -->
+                    <img :src="imgSrc" class="max-w-none transition-transform duration-75 ease-linear cursor-grab active:cursor-grabbing"
+                        :style="`transform: translate(${pointX}px, ${pointY}px) scale(${scale})`"
+                        @mousedown="startDrag"
+                        draggable="false">
+
+                    <!-- Controls -->
+                    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex gap-4 bg-white/20 backdrop-blur-md p-3 rounded-full shadow-lg">
+                        <button @click="zoomOut" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <button @click="reset" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition text-xs font-bold px-3">
+                            RESET
+                        </button>
+                        <button @click="zoomIn" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Close Button -->
+                    <button @click="closeModal" class="absolute top-5 right-5 text-white text-4xl hover:text-gray-300 z-50">
+                        &times;
+                    </button>
+                </div>
             </div>
         </div>
     @elseif ($tab == 'resep')
