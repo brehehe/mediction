@@ -21,11 +21,11 @@ class AdminFinanceLedgerIndex extends Component
     public $end_date;
     public $account_id;
 
-    public $accounts = [];
+    public $accountOptions = [];
 
     public function mount()
     {
-        $this->accounts = Account::where('company_id', auth()->user()->company_id)
+        $this->accountOptions = Account::where('company_id', auth()->user()->company_id)
             ->orderBy('code', 'asc')
             ->get()
             ->pluck('name', 'id')
@@ -49,22 +49,37 @@ class AdminFinanceLedgerIndex extends Component
         $this->resetPage();
     }
 
-    private function getBaseQuery()
+    private function getAccountsQuery()
     {
-        $query = AccountTransaction::where('company_id', auth()->user()->company_id)
-            ->search($this->search)
-            ->select([
-                'id',
-                'description',
-                'date',
-                'debit',
-                'credit',
-                'account_id',
-                'journal_id',
-                'journal_item_id'
-            ])
-            ->with(['account', 'journal', 'journalItem'])
-            ->orderBy('date', 'desc');
+        $query = Account::where('company_id', auth()->user()->company_id)
+            ->whereHas('accountTransactions', function ($q) {
+                if ($this->start_date && $this->end_date) {
+                    $q->whereBetween('date', [$this->start_date, $this->end_date]);
+                }
+                if ($this->search) {
+                    $q->search($this->search);
+                }
+            })
+            ->with(['accountTransactions' => function ($q) {
+                if ($this->start_date && $this->end_date) {
+                    $q->whereBetween('date', [$this->start_date, $this->end_date]);
+                }
+                if ($this->search) {
+                    $q->search($this->search);
+                }
+                $q->orderBy('date', 'desc');
+            }]);
+
+        if ($this->account_id) {
+            $query->where('id', $this->account_id);
+        }
+
+        return $query;
+    }
+
+    private function getGlobalStatsQuery()
+    {
+        $query = AccountTransaction::where('company_id', auth()->user()->company_id);
 
         if ($this->start_date && $this->end_date) {
             $query->whereBetween('date', [$this->start_date, $this->end_date]);
@@ -74,25 +89,29 @@ class AdminFinanceLedgerIndex extends Component
             $query->where('account_id', $this->account_id);
         }
 
+        if ($this->search) {
+            $query->search($this->search);
+        }
+
         return $query;
     }
 
     #[Computed]
     public function totalTransactions()
     {
-        return $this->getBaseQuery()->count();
+        return $this->getGlobalStatsQuery()->count();
     }
 
     #[Computed]
     public function totalDebit()
     {
-        return $this->getBaseQuery()->sum('debit') ?? 0;
+        return $this->getGlobalStatsQuery()->sum('debit') ?? 0;
     }
 
     #[Computed]
     public function totalCredit()
     {
-        return $this->getBaseQuery()->sum('credit') ?? 0;
+        return $this->getGlobalStatsQuery()->sum('credit') ?? 0;
     }
 
     #[Computed]
@@ -104,7 +123,7 @@ class AdminFinanceLedgerIndex extends Component
     public function render()
     {
         return view('livewire.admin.finance.ledger.admin-finance-ledger-index', [
-            'accountTransactions' => $this->getBaseQuery()->paginate($this->perPage),
+            'accounts' => $this->getAccountsQuery()->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

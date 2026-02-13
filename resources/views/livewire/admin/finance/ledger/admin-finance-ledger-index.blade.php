@@ -82,7 +82,7 @@
                     });"
                         wire:model.lazy="account_id" id="account_id">
                         <option value="">-- Pilih Akun Biaya --</option>
-                        @foreach ($accounts as $key_account => $account)
+                        @foreach ($accountOptions as $key_account => $account)
                             <option value="{{ $key_account }}">{{ $account }}</option>
                         @endforeach
                     </select>
@@ -118,54 +118,85 @@
         </div>
     </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th class="w-1 center">No</th>
-                        <th>Kode</th>
-                        <th>Akun Biaya</th>
-                        <th>Tanggal</th>
-                        <th>Deskripsi</th>
-                        <th style="width: 15%">Debit</th>
-                        <th style="width: 15%">Kredit</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($accountTransactions as $index => $accountTransaction)
-                        <tr>
-                            <td class="center">{{ $accountTransactions->firstItem() + $index }}</td>
-                            <td>{{ $accountTransaction->journalItem->code ?? '-' }}</td>
-                            <td>{{ $accountTransaction->account->name ?? '-' }}</td>
-                            <td>{{ $accountTransaction->date ? \Carbon\Carbon::parse($accountTransaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
-                            </td>
-                            <td>{{ $accountTransaction->description ?? '-' }}</td>
-                            <td>{{ $accountTransaction->debit ? 'Rp ' . number_format($accountTransaction->debit, 0, ',', '.') : '-' }}
-                            </td>
-                            <td>{{ $accountTransaction->credit ? 'Rp ' . number_format($accountTransaction->credit, 0, ',', '.') : '-' }}
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="10" class="no-data">Tidak ada data
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="space-y-4">
+            @forelse ($accounts as $account)
+                <div x-data="{ open: false }" class="bg-white border rounded-lg shadow-sm overflow-hidden">
+                    {{-- Account Header / Accordion Trigger --}}
+                    <div @click="open = !open" class="p-4 bg-gray-50 flex items-center justify-between cursor-pointer hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-blue-100 text-blue-600 rounded-full p-2">
+                                <i :class="open ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">{{ $account->code }} - {{ $account->name }}</h3>
+                                <p class="text-sm text-gray-500">{{ $account->accountTransactions->count() }} Transaksi</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-8">
+                            <div class="text-right">
+                                <p class="text-xs text-gray-500 uppercase">Total Debit</p>
+                                <p class="font-bold text-green-600">Rp {{ number_format($account->accountTransactions->sum('debit'), 0, ',', '.') }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-gray-500 uppercase">Total Kredit</p>
+                                <p class="font-bold text-red-600">Rp {{ number_format($account->accountTransactions->sum('credit'), 0, ',', '.') }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-gray-500 uppercase">Saldo</p>
+                                <p class="font-bold text-blue-600">Rp {{ number_format($account->accountTransactions->sum('debit') - $account->accountTransactions->sum('credit'), 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Accordion Body / Transactions Table --}}
+                    <div x-show="open" x-collapse class="border-t">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="w-1 center">No</th>
+                                        <th>Kode Jurnal</th>
+                                        <th>Tanggal</th>
+                                        <th>Deskripsi</th>
+                                        <th style="width: 15%">Debit</th>
+                                        <th style="width: 15%">Kredit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($account->accountTransactions as $index => $transaction)
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="center">{{ $index + 1 }}</td>
+                                            <td>{{ $transaction->journalItem->code ?? '-' }}</td>
+                                            <td>{{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}</td>
+                                            <td>{{ $transaction->description ?? '-' }}</td>
+                                            <td class="text-right">{{ $transaction->debit ? 'Rp ' . number_format($transaction->debit, 0, ',', '.') : '-' }}</td>
+                                            <td class="text-right">{{ $transaction->credit ? 'Rp ' . number_format($transaction->credit, 0, ',', '.') : '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center py-10 bg-white rounded-lg border border-gray-200">
+                    <p class="text-gray-500 text-lg">Tidak ada data akun yang ditemukan.</p>
+                </div>
+            @endforelse
         </div>
 
+        <!-- Pagination -->
         <!-- Pagination -->
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $accountTransactions->firstItem() }}</span> sampai <span
-                        class="font-medium">{{ $accountTransactions->lastItem() }}</span> dari <span
-                        class="font-medium">{{ $accountTransactions->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $accounts->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $accounts->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $accounts->total() }}</span> hasil
                 </div>
                 <div>
                     <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                        {{ $accountTransactions->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                        {{ $accounts->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
                     </nav>
                 </div>
             </div>

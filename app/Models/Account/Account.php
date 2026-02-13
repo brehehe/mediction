@@ -23,6 +23,11 @@ class Account extends Model
         return $this->belongsTo(CategoryAccount::class, 'category_account_id');
     }
 
+    public function accountTransactions()
+    {
+        return $this->hasMany(AccountTransaction::class, 'account_id');
+    }
+
     public function scopeSearch($query, $search)
     {
         if ($search) {
