@@ -1065,18 +1065,20 @@
             <!-- Summary Stats -->
             <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6">
                 <h3 class="text-lg font-bold text-gray-800 mb-4">Statistik Odontogram</h3>
-                @if($frequent_odontogram)
-                    <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-100">
-                        <div>
-                            <p class="text-sm text-gray-600 mb-1">Kondisi Terbanyak</p>
-                            <div class="flex items-center gap-2">
-                                <span class="badge badge-lg badge-primary font-bold text-lg">{{ $frequent_odontogram->odontogram_code }}</span>
+                @if($frequent_odontogram && $frequent_odontogram->count() > 0)
+                    <div class="space-y-3">
+                        @foreach($frequent_odontogram as $stat)
+                            <div class="flex items-center justify-between p-3 bg-blue-50/50 rounded-lg border border-blue-100 hover:bg-blue-50 transition-colors">
+                                <div>
+                                    <p class="text-xs text-gray-500 mb-1">Kondisi</p>
+                                    <span class="badge badge-lg badge-primary font-bold">{{ $stat->odontogram_code }}</span>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500 mb-1">Total</p>
+                                    <span class="text-xl font-bold text-blue-700">{{ $stat->total }}x</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm text-gray-600 mb-1">Total Kejadian</p>
-                            <p class="text-2xl font-bold text-blue-700">{{ $frequent_odontogram->total }}x</p>
-                        </div>
+                        @endforeach
                     </div>
                 @else
                     <p class="text-gray-500 italic text-center py-4">Belum ada data odontogram.</p>
@@ -1086,96 +1088,100 @@
             <!-- Odontogram Visual -->
             <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6 md:col-span-2 overflow-x-auto">
                 <h3 class="text-lg font-bold text-gray-800 mb-4">Visualisasi Gigi (Terakhir)</h3>
-                <div class="min-w-[700px]">
-                     <!-- SVG Content (Simplified/Copied from Detail) -->
-                     <svg version="1.1" height="250px" width="100%">
-                        <g transform="scale(1.2) translate(20,20)" id="gmain">
-                            @foreach(['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'] as $i => $tooth)
-                                <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},0)">
-                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
-                                    @foreach(['C','T','B','R','L'] as $part)
-                                        @php
-                                            $points = match($part) {
-                                                'C' => '5,5 15,5 15,15 5,15',
-                                                'T' => '0,0 20,0 15,5 5,5',
-                                                'B' => '5,15 15,15 20,20 0,20',
-                                                'R' => '15,5 20,0 20,20 15,15',
-                                                'L' => '0,0 5,5 5,15 0,20',
-                                            };
-                                        @endphp
-                                        <polygon points="{{ $points }}"
-                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
-                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
-                                    @endforeach
-                                </g>
-                            @endforeach
+                <div id="odontogram" class="overflow-x-auto">
+                    <div id="svgselect" class="min-w-[800px]">
+                        <svg version="1.1" height="250px" width="100%">
+                            <g transform="scale(1.5)" id="gmain">
+                                {{-- Copied exact structure from reference --}}
+                                @foreach(['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'] as $i => $tooth)
+                                    <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},0)">
+                                        @foreach(['C','T','B','R','L'] as $part)
+                                            @php
+                                                $points = match($part) {
+                                                    'C' => '5,5 15,5 15,15 5,15',
+                                                    'T' => '0,0 20,0 15,5 5,5',
+                                                    'B' => '5,15 15,15 20,20 0,20',
+                                                    'R' => '15,5 20,0 20,20 15,15',
+                                                    'L' => '0,0 5,5 5,15 0,20',
+                                                };
+                                            @endphp
+                                            <polygon points="{{ $points }}"
+                                                fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                                stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                        @endforeach
+                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    </g>
+                                @endforeach
 
-                            {{-- Lower Jaw --}}
-                            @foreach(['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'] as $i => $tooth)
-                                <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},40)">
-                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
-                                    @foreach(['C','T','B','R','L'] as $part)
-                                        @php
-                                            $points = match($part) {
-                                                'C' => '5,5 15,5 15,15 5,15',
-                                                'T' => '0,0 20,0 15,5 5,5',
-                                                'B' => '5,15 15,15 20,20 0,20',
-                                                'R' => '15,5 20,0 20,20 15,15',
-                                                'L' => '0,0 5,5 5,15 0,20',
-                                            };
-                                        @endphp
-                                        <polygon points="{{ $points }}"
-                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
-                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
-                                    @endforeach
-                                </g>
-                            @endforeach
-                             {{-- Milk Teeth Upper --}}
-                             @foreach(['55','54','53','52','51','61','62','63','64','65'] as $i => $tooth)
-                                <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},80)">
-                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
-                                    @foreach(['C','T','B','R','L'] as $part)
-                                        @php
-                                            $points = match($part) {
-                                                'C' => '5,5 15,5 15,15 5,15',
-                                                'T' => '0,0 20,0 15,5 5,5',
-                                                'B' => '5,15 15,15 20,20 0,20',
-                                                'R' => '15,5 20,0 20,20 15,15',
-                                                'L' => '0,0 5,5 5,15 0,20',
-                                            };
-                                        @endphp
-                                        <polygon points="{{ $points }}"
-                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
-                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
-                                    @endforeach
-                                </g>
-                            @endforeach
+                                {{-- Milk Teeth Upper --}}
+                                @foreach(['55','54','53','52','51','61','62','63','64','65'] as $i => $tooth)
+                                    <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},40)">
+                                        @foreach(['C','T','B','R','L'] as $part)
+                                            @php
+                                                $points = match($part) {
+                                                    'C' => '5,5 15,5 15,15 5,15',
+                                                    'T' => '0,0 20,0 15,5 5,5',
+                                                    'B' => '5,15 15,15 20,20 0,20',
+                                                    'R' => '15,5 20,0 20,20 15,15',
+                                                    'L' => '0,0 5,5 5,15 0,20',
+                                                };
+                                            @endphp
+                                            <polygon points="{{ $points }}"
+                                                fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                                stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                        @endforeach
+                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    </g>
+                                @endforeach
 
-                            {{-- Milk Teeth Lower --}}
-                            @foreach(['85','84','83','82','81','71','72','73','74','75'] as $i => $tooth)
-                                <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},120)">
-                                    <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
-                                    @foreach(['C','T','B','R','L'] as $part)
-                                        @php
-                                            $points = match($part) {
-                                                'C' => '5,5 15,5 15,15 5,15',
-                                                'T' => '0,0 20,0 15,5 5,5',
-                                                'B' => '5,15 15,15 20,20 0,20',
-                                                'R' => '15,5 20,0 20,20 15,15',
-                                                'L' => '0,0 5,5 5,15 0,20',
-                                            };
-                                        @endphp
-                                        <polygon points="{{ $points }}"
-                                            fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
-                                            stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
-                                    @endforeach
-                                </g>
-                            @endforeach
-                        </g>
-                    </svg>
+                                {{-- Milk Teeth Lower --}}
+                                @foreach(['85','84','83','82','81','71','72','73','74','75'] as $i => $tooth)
+                                    <g id="P{{ $tooth }}" transform="translate({{ ($i + 3) * 25 }},80)">
+                                        @foreach(['C','T','B','R','L'] as $part)
+                                            @php
+                                                $points = match($part) {
+                                                    'C' => '5,5 15,5 15,15 5,15',
+                                                    'T' => '0,0 20,0 15,5 5,5',
+                                                    'B' => '5,15 15,15 20,20 0,20',
+                                                    'R' => '15,5 20,0 20,20 15,15',
+                                                    'L' => '0,0 5,5 5,15 0,20',
+                                                };
+                                            @endphp
+                                            <polygon points="{{ $points }}"
+                                                fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                                stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                        @endforeach
+                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    </g>
+                                @endforeach
+
+                                {{-- Lower Jaw --}}
+                                @foreach(['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'] as $i => $tooth)
+                                    <g id="P{{ $tooth }}" transform="translate({{ $i * 25 }},120)">
+                                        @foreach(['C','T','B','R','L'] as $part)
+                                            @php
+                                                $points = match($part) {
+                                                    'C' => '5,5 15,5 15,15 5,15',
+                                                    'T' => '0,0 20,0 15,5 5,5',
+                                                    'B' => '5,15 15,15 20,20 0,20',
+                                                    'R' => '15,5 20,0 20,20 15,15',
+                                                    'L' => '0,0 5,5 5,15 0,20',
+                                                };
+                                            @endphp
+                                            <polygon points="{{ $points }}"
+                                                fill="{{ $odontogram_map[$tooth.$part] ?? 'white' }}"
+                                                stroke="black" stroke-width="0.5" id="{{ $part }}"></polygon>
+                                        @endforeach
+                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">{{ $tooth }}</text>
+                                    </g>
+                                @endforeach
+                            </g>
+                        </svg>
+                    </div>
                 </div>
             </div>
         </div>
+
 
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
             <div class="flex items-center">

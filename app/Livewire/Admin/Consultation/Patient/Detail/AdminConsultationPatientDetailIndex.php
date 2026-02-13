@@ -110,7 +110,8 @@ class AdminConsultationPatientDetailIndex extends Component
             ->select('odontogram_code', \DB::raw('count(*) as total'))
             ->groupBy('odontogram_code')
             ->orderByDesc('total')
-            ->first();
+            ->take(5)
+            ->get();
 
         $this->frequent_odontogram = $frequent;
     }
