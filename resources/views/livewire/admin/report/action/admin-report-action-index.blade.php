@@ -68,7 +68,7 @@
                             <td class="center">{{ $details->firstItem() + $index }}</td>
                             <td>{{ $detail->transaction ? \Carbon\Carbon::parse($detail->transaction->created_at)->locale('id')->isoFormat('D MMMM Y HH:mm') : '-' }}</td>
                             <td>{{ $detail->transaction->code ?? '-' }}</td>
-                            <td>{{ $detail->product->name ?? '-' }}</td>
+                            <td>{{ $detail->product->name ?? $detail->name }}</td>
                             <td>{{ $detail->nurse->name ?? '-' }}</td>
                             <td>{{ $detail->doctor->name ?? '-' }}</td>
                             <td>{{ number_format($detail->sub_total_price, 0, ',', '.') }}</td>
