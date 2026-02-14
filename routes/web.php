@@ -160,6 +160,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/sale', 'Sale\AdminReportSaleIndex')->name('user.report.sale');
         Route::get('/sale/detail', 'Sale\Detail\AdminReportSaleDetailIndex')->name('user.report.sale.detail');
         Route::get('/product-sale', 'SaleProduct\AdminReportSaleProductIndex')->name('user.report.sale.product-sale');
+        Route::get('/action', 'Action\AdminReportActionIndex')->name('user.report.action'); 
         Route::get('/payment', 'Payment\AdminReportPaymentIndex')->name('user.report.payment');
         Route::get('/profit-loss', 'ProfitLoss\AdminReportProfitLossIndex')->name('user.report.profit.loss');
         Route::get('/dead-stock', 'DeadStock\AdminReportDeadStockIndex')->name('user.report.dead-stock');
