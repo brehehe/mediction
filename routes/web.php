@@ -253,6 +253,17 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/deposit', 'Deposit\AdminMasterDepositIndex')->name('user.master.deposit');
         Route::get('/deposit/create', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.create');
         Route::get('/deposit/detail/{id}', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
+
+        // Article Routes
+        Route::group(['namespace' => 'Article', 'prefix' => 'article'], function () {
+            Route::get('/category', 'Category\AdminMasterArticleCategoryIndex')->name('user.master.article.category');
+            Route::get('/', 'Article\AdminMasterArticleIndex')->name('user.master.article.index');
+            Route::get('/create', 'Article\Create\AdminMasterArticleCreateIndex')->name('user.master.article.create');
+            Route::get('/edit/{id}', 'Article\Create\AdminMasterArticleCreateIndex')->name('user.master.article.edit');
+        });
+
+        // Banner
+        Route::get('/banner', 'Banner\AdminMasterBannerIndex')->name('user.master.banner.index');
     });
 
     // Promotion Management Routes
