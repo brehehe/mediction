@@ -141,6 +141,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/profile', 'AdminProfileIndex')->name('user.profile.profile');
     });
 
+    Route::group(['prefix' => 'family'], function () {
+        Route::get('/', \App\Livewire\Admin\Family\AdminFamilyIndex::class)->name('user.family.index');
+    });
+
     Route::group(['namespace' => 'ChangePassword', 'prefix' => 'change-password'], function () {
         Route::get('/change-password', 'AdminChangePasswordIndex')->name('user.change-password.change-password');
     });

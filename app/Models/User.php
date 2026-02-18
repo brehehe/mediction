@@ -327,4 +327,21 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\User\UserControlSchedule::class, 'user_id');
     }
+
+    public function familyMembers()
+    {
+        return $this->hasMany(\App\Models\Family\FamilyMember::class, 'user_id');
+    }
+
+    public function family()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Family\Family::class,
+            \App\Models\Family\FamilyMember::class,
+            'user_id', // Foreign key on family_members table...
+            'id', // Foreign key on families table...
+            'id', // Local key on users table...
+            'family_id' // Local key on family_members table...
+        );
+    }
 }
