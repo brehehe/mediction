@@ -1,0 +1,178 @@
+<div>
+    {{-- To attain knowledge, add things every day; To attain wisdom, subtract things every day. --}}
+    @php
+        $blue = 'from-sky-400 via-sky-500 to-sky-600';
+    @endphp
+
+    <div class="min-h-dvh bg-slate-100">
+        {{-- HERO TOP AREA --}}
+        <div class="relative overflow-hidden rounded-b-2xl bg-gradient-to-b {{ $blue }}">
+            {{-- safe padding top --}}
+            <div class="pt-[max(env(safe-area-inset-top),1.25rem)] sm:pt-2 md:pt-4"></div>
+
+            {{-- TOP BAR --}}
+            <div class="px-3 pt-2 pb-5">
+                <div class="flex items-center gap-3">
+                    {{-- Avatar --}}
+                    <img
+                        src="{{ asset('asset/img/mobile/profile.png') }}"
+                        alt="Avatar"
+                        class="w-10 h-10 rounded-full object-cover ring-2 ring-white/70"
+                        onerror="this.src='https://placehold.co/80x80/png';"
+                    />
+
+                    {{-- Search --}}
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input
+                                wire:model.live.debounce.300ms="search"
+                                placeholder="Cari Nama Dokter dan Pelayanan"
+                                class="w-full h-11 rounded-full bg-white/95 shadow
+                                    pl-5 pr-12 text-sm text-slate-700 placeholder:text-slate-400
+                                    outline-none focus:ring-4 focus:ring-sky-500/20"
+                            />
+                            <button type="button"
+                                    class="absolute right-1.5 top-1/2 -translate-y-1/2
+                                        w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center shadow">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Notification --}}
+                    {{-- <button type="button" class="relative w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 17H9c-1.7 0-3-1.3-3-3v-3a6 6 0 0 1 12 0v3c0 1.7-1.3 3-3 3Z"
+                                stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-[10px] font-bold
+                                    flex items-center justify-center">
+                            99+
+                        </span>
+                    </button> --}}
+                </div>
+
+                {{-- Hero title + illustration --}}
+                <div class="mt-8 flex items-end gap-4">
+                    <div class="flex-1 pb-2">
+                        <h1 class="text-white text-5xl sm:text-8xl font-extrabold leading-none tracking-tight">
+                            Yuk !
+                        </h1>
+                        <p class="mt-2 text-white/90 text-sm sm:text-lg">
+                            Periksakan Kesehatan Anda
+                        </p>
+                    </div>
+
+                    <img
+                        src="{{ asset('asset/img/mobile/header-home.png') }}"
+                        alt="Doctors"
+                        class="w-48 sm:w-64 drop-shadow-xl"
+                        onerror="this.src='https://placehold.co/400x300/png?text=Doctors';"
+                    />
+                </div>
+            </div>
+
+            {{-- decorative bubbles --}}
+            <div class="absolute -bottom-20 -right-28 w-72 h-72 rounded-full bg-white/10"></div>
+            <div class="absolute -top-24 -left-24 w-64 h-64 rounded-full bg-white/10"></div>
+        </div>
+
+        {{-- CONTENT --}}
+        <div class="py-5 px-2 space-y-4">
+            {{-- Banner "Selamat Pagi" --}}
+            {{-- <div class="relative overflow-hidden rounded-2xl shadow bg-white">
+                <img
+                    src="{{ asset('images/banner-morning.jpg') }}"
+                    alt="Banner"
+                    class="h-24 w-full object-cover"
+                    onerror="this.src='https://placehold.co/900x260/png?text=Banner';"
+                />
+                <div class="absolute right-3 bottom-3">
+                    <span class="inline-flex items-center rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold text-white">
+                        Selamat Pagi
+                    </span>
+                </div>
+            </div> --}}
+
+            {{-- Promo Banner --}}
+            {{-- <div class="overflow-hidden rounded-2xl shadow bg-white">
+                <img
+                    src="{{ asset('images/promo.jpg') }}"
+                    alt="Promo"
+                    class="h-28 w-full object-cover"
+                    onerror="this.src='https://placehold.co/900x300/png?text=Promo';"
+                />
+            </div> --}}
+
+            {{-- CTA Immunisasi --}}
+            {{-- <a href="#"
+            class="block rounded-2xl border border-orange-200 bg-orange-50 px-4 py-4 text-center shadow-sm">
+                <span class="text-sm font-semibold text-slate-800">
+                    Ingin Melihat Jadwal Imunisasi ?
+                </span>
+                <span class="text-sm font-extrabold text-sky-600"> Lihat Disini</span>
+            </a> --}}
+
+            {{-- Pelayanan --}}
+            <section class="">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-slate-900">Pelayanan</h2>
+                    <a href="#" class="text-sm font-semibold text-sky-600">Lihat Semua</a>
+                </div>
+
+                <div class="mt-4 grid grid-cols-4 gap-3">
+                    @foreach ([
+                        ['IGD', asset('asset/img/mobile/igd.png')],
+                        ['Dokter Gigi', asset('asset/img/mobile/gigi.png')],
+                        ['Spesialis', asset('asset/img/mobile/spesialis.png')],
+                        ['Instalasi Farmasi', asset('asset/img/mobile/farmasi.png')],
+                    ] as [$label, $img])
+                        <a href="#" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 text-center">
+                            <div class="mx-auto w-full aspect-square rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden">
+                                <img src="{{ $img }}" class="w-full h-full object-contain" alt="{{ $label }}">
+                            </div>
+                            <div class="mt-2 text-[11px] font-semibold text-slate-800 leading-tight">
+                                {{ $label }}
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+
+            {{-- Dokter Berpengalaman --}}
+            <section class="pt-2">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-slate-900">Dokter Berpengalaman</h2>
+                    <a href="#" class="text-sm font-semibold text-sky-600">Lihat Semua</a>
+                </div>
+
+                <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
+                    @foreach ([
+                        ['dr. Ana Sulastri', 'Dokter Anak', asset('asset/img/mobile/male-doctor.png')],
+                        ['dr. Sugiarto S...', 'Dokter Mata', asset('asset/img/mobile/male-doctor.png')],
+                        ['dr. Hendry Sul...', 'Dokter Bedah', asset('asset/img/mobile/male-doctor.png')],
+                        ['dr. Leny Susanti', 'Dokter Anak', asset('asset/img/mobile/male-doctor.png')],
+                    ] as [$name, $spec, $img])
+                        <a href="#" class="bg-white rounded-3xl shadow border border-slate-100 p-4">
+                            <div class="rounded-2xl bg-slate-50 overflow-hidden">
+                                <img src="{{ $img }}" alt="{{ $name }}" class="w-full h-28 object-contain">
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="text-sm font-extrabold text-sky-600 truncate">{{ $name }}</div>
+                                <div class="text-xs text-slate-500">{{ $spec }}</div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+
+            {{-- bottom spacer --}}
+            <div class="h-6"></div>
+        </div>
+    </div>
+</div>

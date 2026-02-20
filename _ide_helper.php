@@ -24639,6 +24639,69 @@ namespace Spatie\SignalAwareCommand\Facades {
             }
     }
 
+namespace TallStackUi\Facades {
+    /**
+     * @see \TallStackUi\TallStackUi
+     */
+    class TallStackUi {
+        /**
+         * Create an instance of the BladeSupport class.
+         *
+         * @static
+         */
+        public static function blade($attributes = null, $livewire = false)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->blade($attributes, $livewire);
+        }
+
+        /**
+         * Create an instance of the BladeDirectives class.
+         *
+         * @static
+         */
+        public static function directives()
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->directives();
+        }
+
+        /**
+         * Get the internal icon path.
+         *
+         * @static
+         */
+        public static function icon($key)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->icon($key);
+        }
+
+        /**
+         * Create an instance of the Personalization class.
+         *
+         * @static
+         */
+        public static function personalize($component = null, $scope = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->personalize($component, $scope);
+        }
+
+        /**
+         * Set the component prefix or get the ComponentPrefix instance when $name is null.
+         *
+         * @static
+         */
+        public static function prefix($name = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->prefix($name);
+        }
+
+            }
+    }
+
 namespace Illuminate\Support {
     /**
      * @template TKey of array-key
@@ -25310,6 +25373,13 @@ namespace App\Livewire\Admin\Sale\Pos\Recipe {
             }
     }
 
+namespace App\Livewire\Admin\Sale\Pending {
+    /**
+     */
+    class AdminSalePendingIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Sale\Report {
     /**
      */
@@ -25625,6 +25695,34 @@ namespace App\Livewire\Admin\Finance\Journal {
             }
     }
 
+namespace App\Livewire\Admin\Finance\GeneralJournal {
+    /**
+     */
+    class AdminFinanceGeneralJournalIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\GeneralJournal\Detail {
+    /**
+     */
+    class AdminFinanceGeneralJournalDetailIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\AdjustmentJournal {
+    /**
+     */
+    class AdminFinanceAdjustmentJournalIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\AdjustmentJournal\Detail {
+    /**
+     */
+    class AdminFinanceAdjustmentJournalDetailIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Master\Product\Detail {
     /**
      */
@@ -25892,6 +25990,24 @@ namespace App\Livewire\Admin\Promotion\Create {
             }
     }
 
+namespace App\Livewire\Admin\Notification {
+    /**
+     */
+    class AdminNotificationIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\SystemUpdate {
+    /**
+     */
+    class AdminSystemUpdateIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSystemUpdateDetail extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Queue {
     /**
      */
@@ -25900,6 +26016,17 @@ namespace App\Livewire\Queue {
     /**
      */
     class QueueRegister extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Mobile\Authenticate {
+    /**
+     */
+    class AuthenticateLoginIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AuthenticateRegisterIndex extends \Livewire\Component {
             }
     }
 
@@ -30836,6 +30963,7 @@ namespace  {
     class LogViewer extends \Opcodes\LogViewer\Facades\LogViewer {}
     class Terbilang extends \Riskihajar\Terbilang\Facades\Terbilang {}
     class Signal extends \Spatie\SignalAwareCommand\Facades\Signal {}
+    class TallStackUi extends \TallStackUi\Facades\TallStackUi {}
 }
 
 

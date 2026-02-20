@@ -1,5 +1,11 @@
 <?php
 
+use App\Livewire\Mobile\Authenticate\AuthenticateLoginIndex;
+use App\Livewire\Mobile\Authenticate\AuthenticateRegisterIndex;
+use App\Livewire\Mobile\Home\HomeIndex;
+use App\Livewire\Mobile\QueueRegister\QueueRegisterCreatePatient;
+use App\Livewire\Mobile\QueueRegister\QueueRegisterDetail;
+use App\Livewire\Mobile\QueueRegister\QueueRegisterIndex;
 use App\Livewire\Queue\QueueIndex;
 use App\Livewire\Queue\QueueRegister;
 use App\Models\Notification\Notification;
@@ -367,4 +373,18 @@ Route::post('/proxy/select', function (\Illuminate\Http\Request $request) {
 
 Route::get('/check-time', function () {
     return ini_get('max_execution_time');
+});
+
+Route::prefix('/mobile')->group(function () {
+    Route::get('/', AuthenticateLoginIndex::class)->name('mobile.login');
+    Route::get('/registrasi', AuthenticateRegisterIndex::class)->name('mobile.register');
+
+    Route::get('/beranda', HomeIndex::class)->name('mobile.home');
+
+    //Queue
+    Route::prefix('/antrian')->group(function () {
+        Route::get('/', QueueRegisterIndex::class)->name('mobile.queue.register');
+        Route::get('/detail', QueueRegisterDetail::class)->name('mobile.queue.register.detail');
+        Route::get('/tambah-pasien', QueueRegisterCreatePatient::class)->name('mobile.queue.register.create-patient');
+    });
 });
