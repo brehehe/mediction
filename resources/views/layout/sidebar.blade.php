@@ -711,6 +711,16 @@
                             </div>
                         </a>
                     </div>
+                    <div>
+                        <a href="/user/report/odontogram"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/odontogram') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-teeth mr-2 text-lg {{ Request::is('user/report/odontogram') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Odontogram</span>
+                            </div>
+                        </a>
+                    </div>
 
                     <div>
                         <a href="/user/report/product-sale"
@@ -719,6 +729,17 @@
                                 <i
                                     class="fa-solid fa-boxes mr-2 text-lg {{ Request::is('user/report/product-sale*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span class="sidebar-text">Penjualan Produk</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
+                        <a href="/user/report/action"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/action*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-heart-pulse mr-2 text-lg {{ Request::is('user/report/action*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Tindakan</span>
                             </div>
                         </a>
                     </div>
@@ -845,6 +866,55 @@
                                 Satuan Produk
                             </a>
                         </div>
+                    </div>
+
+                    <!-- Article Menu -->
+                    <div>
+                        <button type="button"
+                            class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/master/article*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                            onclick="togglemenu('master-article')">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 mr-2 {{ request()->is('user/master/article*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                                </svg>
+                                <span>Artikel</span>
+                            </div>
+                            <svg class="w-4 h-4 menu-arrow {{ request()->is('user/master/article*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                id="master-article-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/master/article*') ? 'open' : '' }}"
+                            id="master-article">
+                            <a href="{{ route('user.master.article.index') }}"
+                                class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->routeIs('user.master.article.index', 'user.master.article.create', 'user.master.article.edit') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->routeIs('user.master.article.index', 'user.master.article.create', 'user.master.article.edit') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Daftar Artikel
+                            </a>
+                            <a href="{{ route('user.master.article.category') }}"
+                                class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->routeIs('user.master.article.category') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->routeIs('user.master.article.category') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Kategori Artikel
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Banner Menu -->
+                    <div>
+                        <a href="{{ route('user.master.banner.index') }}"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ request()->routeIs('user.master.banner.index') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-flag mr-2 text-lg {{ request()->routeIs('user.master.banner.index') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Banner</span>
+                            </div>
+                        </a>
                     </div>
 
                     {{-- <div>
@@ -1033,6 +1103,16 @@
                                 <i
                                     class="fa-solid fa-user mr-2 text-lg {{ Request::is('user/master/patient') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span class="sidebar-text">Pasien</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
+                        <a href="/user/family"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/family*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-users mr-2 text-lg {{ Request::is('user/family*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Keluarga</span>
                             </div>
                         </a>
                     </div>

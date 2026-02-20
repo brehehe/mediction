@@ -55,7 +55,9 @@ class PurchaseOrderItem extends Model
                     $query->where('name', 'ilike', '%' . $search . '%');
                 })
                 ->orWhereHas('productUnit', function ($query) use ($search) {
-                    $query->where('name', 'ilike', '%' . $search . '%');
+                    $query->whereHas('unit', function ($q) use ($search) {
+                        $q->where('name', 'ilike', '%' . $search . '%');
+                    });
                 });
         }
     }

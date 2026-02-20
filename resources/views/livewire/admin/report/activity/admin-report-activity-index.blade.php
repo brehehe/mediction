@@ -1145,24 +1145,6 @@
             <li>Mohon tidak menambah baris baru agar tidak merusak rumus penghitungan, dan jika ada penambahan pelayanan atau tindakan bisa ditambahkan di kolom lain-lain dengan menuliskan tambahannya di dalam kurung</li>
         </ol>
     </div>
-
-    {{-- Export --}}
-    <div class="bg-white rounded-lg shadow-sm p-6">
-        <div class="flex justify-between items-center">
-            <div>
-                <h4 class="font-semibold text-gray-800">Export Laporan</h4>
-                <p class="text-sm text-gray-500 mt-1">Download laporan dalam format Excel atau PDF</p>
-            </div>
-            <div class="flex gap-2">
-                <button class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2">
-                    <i class="bi bi-file-earmark-excel"></i>Excel
-                </button>
-                <button class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2">
-                    <i class="bi bi-file-earmark-pdf"></i>PDF
-                </button>
-            </div>
-        </div>
-    </div>
 </div>
 
 @push('scripts')

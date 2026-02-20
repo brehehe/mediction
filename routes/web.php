@@ -147,6 +147,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/profile', 'AdminProfileIndex')->name('user.profile.profile');
     });
 
+    Route::group(['prefix' => 'family'], function () {
+        Route::get('/', \App\Livewire\Admin\Family\AdminFamilyIndex::class)->name('user.family.index');
+    });
+
     Route::group(['namespace' => 'ChangePassword', 'prefix' => 'change-password'], function () {
         Route::get('/change-password', 'AdminChangePasswordIndex')->name('user.change-password.change-password');
     });
@@ -166,6 +170,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/sale', 'Sale\AdminReportSaleIndex')->name('user.report.sale');
         Route::get('/sale/detail', 'Sale\Detail\AdminReportSaleDetailIndex')->name('user.report.sale.detail');
         Route::get('/product-sale', 'SaleProduct\AdminReportSaleProductIndex')->name('user.report.sale.product-sale');
+        Route::get('/action', 'Action\AdminReportActionIndex')->name('user.report.action'); 
         Route::get('/payment', 'Payment\AdminReportPaymentIndex')->name('user.report.payment');
         Route::get('/profit-loss', 'ProfitLoss\AdminReportProfitLossIndex')->name('user.report.profit.loss');
         Route::get('/dead-stock', 'DeadStock\AdminReportDeadStockIndex')->name('user.report.dead-stock');
@@ -173,6 +178,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/opname-stock/detail', 'StockOpname\Detail\AdminReportStockOpnameDetailIndex')->name('user.report.opname-stock.detail');
         Route::get('/product-stock-opname', 'StockOpnameProduct\AdminReportStockOpnameProductIndex')->name('user.report.product-stock-opname');
         Route::get('/type-recipe', 'TypeRecipe\AdminReportTypeRecipeIndex')->name('user.report.type-recipe');
+        Route::get('/odontogram', 'Odontogram\AdminReportOdontogramIndex')->name('user.report.odontogram');
         // Route::get('/sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.report.sale.detail');
         // Route::get('/product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.report.product.sale');
         // Route::get('/payment', 'ReportPayment\AdminSaleReportPaymentIndex')->name('user.report.payment');
@@ -254,6 +260,17 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/deposit', 'Deposit\AdminMasterDepositIndex')->name('user.master.deposit');
         Route::get('/deposit/create', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.create');
         Route::get('/deposit/detail/{id}', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
+
+        // Article Routes
+        Route::group(['namespace' => 'Article', 'prefix' => 'article'], function () {
+            Route::get('/category', 'Category\AdminMasterArticleCategoryIndex')->name('user.master.article.category');
+            Route::get('/', 'Article\AdminMasterArticleIndex')->name('user.master.article.index');
+            Route::get('/create', 'Article\Create\AdminMasterArticleCreateIndex')->name('user.master.article.create');
+            Route::get('/edit/{id}', 'Article\Create\AdminMasterArticleCreateIndex')->name('user.master.article.edit');
+        });
+
+        // Banner
+        Route::get('/banner', 'Banner\AdminMasterBannerIndex')->name('user.master.banner.index');
     });
 
     // Promotion Management Routes

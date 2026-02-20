@@ -96,9 +96,9 @@ class Transaction extends Model
         return $this->belongsTo(ControlDoctor::class, 'control_doctor_id');
     }
 
-    // public function poly() {
-    //     return $this->belongsTo(Poly::class,'poly_id');
-    // }
+    public function poly() {
+        return $this->belongsTo(Poly::class,'poly_id');
+    }
 
     public function location()
     {

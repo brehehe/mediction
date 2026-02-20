@@ -1241,6 +1241,40 @@ class AdminSalePosRecipeIndex extends Component
                 ];
 
                 if ($transactionDetailsCount <= 0) {
+                    // Start: Process products for Actions/Odontogram even if skipping Pharmacy
+                    $productService = new ProductService();
+                    $actionDetails = $transaction->transactionDetails()
+                        ->whereIn('type_transaction', ['action', 'other', 'odontogram_action']) // Include relevant types
+                        ->whereNotNull('product_id')
+                        ->get();
+
+                    foreach ($actionDetails as $detail) {
+                        $product = Product::find($detail->product_id);
+                        if ($product) {
+                            $productPrice = ProductPrice::where('product_id', $product->id)
+                                ->where('company_id', $transaction->company_id)
+                                ->where('branch_id', $branchId)
+                                ->first();
+
+                            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+                            $quantity = $detail->quantity;
+                            $sellingPrice = $detail->price; // Assuming price is already clean or needs cleaning? Typically clean in DB.
+                             
+                            // Update Detail with HPP
+                            $detail->update([
+                                'price_hpp' => $hppPrice,
+                                'sub_total_price_hpp' => $hppPrice * $quantity
+                            ]);
+
+                            // Create Transaction Product
+                            $this->createTransactionProduct($transaction, $detail, $product, $hppPrice, $quantity, $sellingPrice);
+
+                            // Decrement Stock
+                            $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, null, null);
+                        }
+                    }
+                    // End: Process products
+
                     if ($transaction->consultation === 'yes') {
                         $encounter = Encounter::firstOrNew(['transaction_id' => $transaction->id]);
 

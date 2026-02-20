@@ -118,6 +118,819 @@
             </nav>
         </div>
     </div>
+
+
+    @if ($tab == 'odontogram')
+        <div class="space-y-6 mb-6">
+            <div class="p-6 bg-white shadow rounded-lg">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Odontogram</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- SVG Odontogram -->
+                        <div id="odontogram" class="overflow-x-auto">
+                                        <div id="svgselect" class="min-w-[800px]">
+                                            <svg version="1.1" height="250px" width="100%">
+                                                <g transform="scale(1.5)" id="gmain">
+                                                    <g id="P18" transform="translate(0,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['18C'] ?? ($odontogram === '18C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '18C' ? '' : '18C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['18T'] ?? ($odontogram === '18T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '18T' ? '' : '18T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['18B'] ?? ($odontogram === '18B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '18B' ? '' : '18B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['18R'] ?? ($odontogram === '18R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '18R' ? '' : '18R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['18L'] ?? ($odontogram === '18L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '18L' ? '' : '18L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">18</text>
+                                                    </g>
+                                                    <g id="P17" transform="translate(25,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['17C'] ?? ($odontogram === '17C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '17C' ? '' : '17C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['17T'] ?? ($odontogram === '17T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '17T' ? '' : '17T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['17B'] ?? ($odontogram === '17B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '17B' ? '' : '17B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['17R'] ?? ($odontogram === '17R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '17R' ? '' : '17R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['17L'] ?? ($odontogram === '17L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '17L' ? '' : '17L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">17</text>
+                                                    </g>
+                                                    <g id="P16" transform="translate(50,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['16C'] ?? ($odontogram === '16C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '16C' ? '' : '16C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['16T'] ?? ($odontogram === '16T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '16T' ? '' : '16T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['16B'] ?? ($odontogram === '16B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '16B' ? '' : '16B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['16R'] ?? ($odontogram === '16R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '16R' ? '' : '16R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['16L'] ?? ($odontogram === '16L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '16L' ? '' : '16L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">16</text>
+                                                    </g>
+                                                    <g id="P15" transform="translate(75,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['15C'] ?? ($odontogram === '15C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '15C' ? '' : '15C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['15T'] ?? ($odontogram === '15T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '15T' ? '' : '15T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['15B'] ?? ($odontogram === '15B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '15B' ? '' : '15B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['15R'] ?? ($odontogram === '15R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '15R' ? '' : '15R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['15L'] ?? ($odontogram === '15L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '15L' ? '' : '15L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">15</text>
+                                                    </g>
+                                                    <g id="P14" transform="translate(100,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['14C'] ?? ($odontogram === '14C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '14C' ? '' : '14C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['14T'] ?? ($odontogram === '14T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '14T' ? '' : '14T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['14B'] ?? ($odontogram === '14B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '14B' ? '' : '14B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['14R'] ?? ($odontogram === '14R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '14R' ? '' : '14R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['14L'] ?? ($odontogram === '14L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '14L' ? '' : '14L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">14</text>
+                                                    </g>
+                                                    <g id="P13" transform="translate(125,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['13C'] ?? ($odontogram === '13C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '13C' ? '' : '13C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['13T'] ?? ($odontogram === '13T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '13T' ? '' : '13T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['13B'] ?? ($odontogram === '13B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '13B' ? '' : '13B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['13R'] ?? ($odontogram === '13R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '13R' ? '' : '13R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['13L'] ?? ($odontogram === '13L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '13L' ? '' : '13L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">13</text>
+                                                    </g>
+                                                    <g id="P12" transform="translate(150,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['12C'] ?? ($odontogram === '12C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '12C' ? '' : '12C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['12T'] ?? ($odontogram === '12T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '12T' ? '' : '12T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['12B'] ?? ($odontogram === '12B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '12B' ? '' : '12B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['12R'] ?? ($odontogram === '12R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '12R' ? '' : '12R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['12L'] ?? ($odontogram === '12L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '12L' ? '' : '12L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">12</text>
+                                                    </g>
+                                                    <g id="P11" transform="translate(175,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['11C'] ?? ($odontogram === '11C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '11C' ? '' : '11C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['11T'] ?? ($odontogram === '11T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '11T' ? '' : '11T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['11B'] ?? ($odontogram === '11B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '11B' ? '' : '11B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['11R'] ?? ($odontogram === '11R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '11R' ? '' : '11R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['11L'] ?? ($odontogram === '11L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '11L' ? '' : '11L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">11</text>
+                                                    </g>
+                                                     <g id="P55" transform="translate(75,40)" class="disabled">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['55C'] ?? ($odontogram === '55C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '55C' ? '' : '55C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['55T'] ?? ($odontogram === '55T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '55T' ? '' : '55T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['55B'] ?? ($odontogram === '55B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '55B' ? '' : '55B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['55R'] ?? ($odontogram === '55R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '55R' ? '' : '55R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['55L'] ?? ($odontogram === '55L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '55L' ? '' : '55L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">55</text>
+                                                    </g>
+                                                    <g id="P54" transform="translate(100,40)" class="disabled">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['54C'] ?? ($odontogram === '54C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '54C' ? '' : '54C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['54T'] ?? ($odontogram === '54T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '54T' ? '' : '54T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['54B'] ?? ($odontogram === '54B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '54B' ? '' : '54B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['54R'] ?? ($odontogram === '54R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '54R' ? '' : '54R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['54L'] ?? ($odontogram === '54L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '54L' ? '' : '54L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">54</text>
+                                                    </g>
+                                                    <g id="P53" transform="translate(125,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['53C'] ?? ($odontogram === '53C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '53C' ? '' : '53C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['53T'] ?? ($odontogram === '53T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '53T' ? '' : '53T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['53B'] ?? ($odontogram === '53B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '53B' ? '' : '53B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['53R'] ?? ($odontogram === '53R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '53R' ? '' : '53R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['53L'] ?? ($odontogram === '53L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '53L' ? '' : '53L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">53</text>
+                                                    </g>
+                                                    <g id="P52" transform="translate(150,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['52C'] ?? ($odontogram === '52C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '52C' ? '' : '52C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['52T'] ?? ($odontogram === '52T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '52T' ? '' : '52T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['52B'] ?? ($odontogram === '52B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '52B' ? '' : '52B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['52R'] ?? ($odontogram === '52R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '52R' ? '' : '52R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['52L'] ?? ($odontogram === '52L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '52L' ? '' : '52L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">52</text>
+                                                    </g>
+                                                    <g id="P51" transform="translate(175,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['51C'] ?? ($odontogram === '51C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '51C' ? '' : '51C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['51T'] ?? ($odontogram === '51T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '51T' ? '' : '51T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['51B'] ?? ($odontogram === '51B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '51B' ? '' : '51B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['51R'] ?? ($odontogram === '51R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '51R' ? '' : '51R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['51L'] ?? ($odontogram === '51L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '51L' ? '' : '51L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">51</text>
+                                                    </g>
+                                                    <g id="P85" transform="translate(75,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['85C'] ?? ($odontogram === '85C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '85C' ? '' : '85C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['85T'] ?? ($odontogram === '85T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '85T' ? '' : '85T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['85B'] ?? ($odontogram === '85B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '85B' ? '' : '85B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['85R'] ?? ($odontogram === '85R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '85R' ? '' : '85R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['85L'] ?? ($odontogram === '85L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '85L' ? '' : '85L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">85</text>
+                                                    </g>
+                                                    <g id="P84" transform="translate(100,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['84C'] ?? ($odontogram === '84C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '84C' ? '' : '84C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['84T'] ?? ($odontogram === '84T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '84T' ? '' : '84T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['84B'] ?? ($odontogram === '84B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '84B' ? '' : '84B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['84R'] ?? ($odontogram === '84R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '84R' ? '' : '84R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['84L'] ?? ($odontogram === '84L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '84L' ? '' : '84L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">84</text>
+                                                    </g>
+                                                    <g id="P83" transform="translate(125,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['83C'] ?? ($odontogram === '83C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '83C' ? '' : '83C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['83T'] ?? ($odontogram === '83T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '83T' ? '' : '83T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['83B'] ?? ($odontogram === '83B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '83B' ? '' : '83B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['83R'] ?? ($odontogram === '83R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '83R' ? '' : '83R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['83L'] ?? ($odontogram === '83L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '83L' ? '' : '83L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">83</text>
+                                                    </g>
+                                                    <g id="P82" transform="translate(150,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['82C'] ?? ($odontogram === '82C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '82C' ? '' : '82C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['82T'] ?? ($odontogram === '82T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '82T' ? '' : '82T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['82B'] ?? ($odontogram === '82B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '82B' ? '' : '82B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['82R'] ?? ($odontogram === '82R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '82R' ? '' : '82R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['82L'] ?? ($odontogram === '82L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '82L' ? '' : '82L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">82</text>
+                                                    </g>
+                                                    <g id="P81" transform="translate(175,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['81C'] ?? ($odontogram === '81C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '81C' ? '' : '81C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['81T'] ?? ($odontogram === '81T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '81T' ? '' : '81T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['81B'] ?? ($odontogram === '81B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '81B' ? '' : '81B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['81R'] ?? ($odontogram === '81R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '81R' ? '' : '81R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['81L'] ?? ($odontogram === '81L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '81L' ? '' : '81L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">81</text>
+                                                    </g>
+                                                    <g id="P48" transform="translate(0,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['48C'] ?? ($odontogram === '48C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '48C' ? '' : '48C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['48T'] ?? ($odontogram === '48T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '48T' ? '' : '48T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['48B'] ?? ($odontogram === '48B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '48B' ? '' : '48B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['48R'] ?? ($odontogram === '48R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '48R' ? '' : '48R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['48L'] ?? ($odontogram === '48L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '48L' ? '' : '48L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">48</text>
+                                                    </g>
+                                                    <g id="P47" transform="translate(25,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['47C'] ?? ($odontogram === '47C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '47C' ? '' : '47C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['47T'] ?? ($odontogram === '47T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '47T' ? '' : '47T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['47B'] ?? ($odontogram === '47B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '47B' ? '' : '47B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['47R'] ?? ($odontogram === '47R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '47R' ? '' : '47R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['47L'] ?? ($odontogram === '47L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '47L' ? '' : '47L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">47</text>
+                                                    </g>
+                                                    <g id="P46" transform="translate(50,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['46C'] ?? ($odontogram === '46C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '46C' ? '' : '46C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['46T'] ?? ($odontogram === '46T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '46T' ? '' : '46T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['46B'] ?? ($odontogram === '46B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '46B' ? '' : '46B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['46R'] ?? ($odontogram === '46R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '46R' ? '' : '46R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['46L'] ?? ($odontogram === '46L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '46L' ? '' : '46L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">46</text>
+                                                    </g>
+                                                    <g id="P45" transform="translate(75,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['45C'] ?? ($odontogram === '45C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '45C' ? '' : '45C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['45T'] ?? ($odontogram === '45T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '45T' ? '' : '45T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['45B'] ?? ($odontogram === '45B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '45B' ? '' : '45B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['45R'] ?? ($odontogram === '45R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '45R' ? '' : '45R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['45L'] ?? ($odontogram === '45L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '45L' ? '' : '45L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">45</text>
+                                                    </g>
+                                                    <g id="P44" transform="translate(100,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['44C'] ?? ($odontogram === '44C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '44C' ? '' : '44C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['44T'] ?? ($odontogram === '44T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '44T' ? '' : '44T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['44B'] ?? ($odontogram === '44B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '44B' ? '' : '44B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['44R'] ?? ($odontogram === '44R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '44R' ? '' : '44R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['44L'] ?? ($odontogram === '44L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '44L' ? '' : '44L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">44</text>
+                                                    </g>
+                                                    <g id="P43" transform="translate(125,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['43C'] ?? ($odontogram === '43C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '43C' ? '' : '43C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['43T'] ?? ($odontogram === '43T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '43T' ? '' : '43T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['43B'] ?? ($odontogram === '43B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '43B' ? '' : '43B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['43R'] ?? ($odontogram === '43R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '43R' ? '' : '43R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['43L'] ?? ($odontogram === '43L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '43L' ? '' : '43L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">43</text>
+                                                    </g>
+                                                    <g id="P42" transform="translate(150,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['42C'] ?? ($odontogram === '42C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '42C' ? '' : '42C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['42T'] ?? ($odontogram === '42T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '42T' ? '' : '42T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['42B'] ?? ($odontogram === '42B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '42B' ? '' : '42B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['42R'] ?? ($odontogram === '42R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '42R' ? '' : '42R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['42L'] ?? ($odontogram === '42L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '42L' ? '' : '42L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">42</text>
+                                                    </g>
+                                                    <g id="P41" transform="translate(175,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['41C'] ?? ($odontogram === '41C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '41C' ? '' : '41C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['41T'] ?? ($odontogram === '41T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '41T' ? '' : '41T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['41B'] ?? ($odontogram === '41B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '41B' ? '' : '41B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['41R'] ?? ($odontogram === '41R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '41R' ? '' : '41R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['41L'] ?? ($odontogram === '41L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '41L' ? '' : '41L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">41</text>
+                                                    </g>
+                                                    <g id="P21" transform="translate(210,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['21C'] ?? ($odontogram === '21C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '21C' ? '' : '21C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['21T'] ?? ($odontogram === '21T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '21T' ? '' : '21T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['21B'] ?? ($odontogram === '21B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '21B' ? '' : '21B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['21R'] ?? ($odontogram === '21R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '21R' ? '' : '21R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['21L'] ?? ($odontogram === '21L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '21L' ? '' : '21L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">21</text>
+                                                    </g>
+                                                    <g id="P22" transform="translate(235,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['22C'] ?? ($odontogram === '22C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '22C' ? '' : '22C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['22T'] ?? ($odontogram === '22T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '22T' ? '' : '22T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['22B'] ?? ($odontogram === '22B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '22B' ? '' : '22B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['22R'] ?? ($odontogram === '22R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '22R' ? '' : '22R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['22L'] ?? ($odontogram === '22L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '22L' ? '' : '22L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">22</text>
+                                                    </g>
+                                                    <g id="P23" transform="translate(260,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['23C'] ?? ($odontogram === '23C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '23C' ? '' : '23C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['23T'] ?? ($odontogram === '23T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '23T' ? '' : '23T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['23B'] ?? ($odontogram === '23B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '23B' ? '' : '23B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['23R'] ?? ($odontogram === '23R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '23R' ? '' : '23R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['23L'] ?? ($odontogram === '23L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '23L' ? '' : '23L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">23</text>
+                                                    </g>
+                                                    <g id="P24" transform="translate(285,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['24C'] ?? ($odontogram === '24C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '24C' ? '' : '24C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['24T'] ?? ($odontogram === '24T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '24T' ? '' : '24T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['24B'] ?? ($odontogram === '24B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '24B' ? '' : '24B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['24R'] ?? ($odontogram === '24R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '24R' ? '' : '24R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['24L'] ?? ($odontogram === '24L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '24L' ? '' : '24L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">24</text>
+                                                    </g>
+                                                    <g id="P25" transform="translate(310,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['25C'] ?? ($odontogram === '25C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '25C' ? '' : '25C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['25T'] ?? ($odontogram === '25T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '25T' ? '' : '25T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['25B'] ?? ($odontogram === '25B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '25B' ? '' : '25B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['25R'] ?? ($odontogram === '25R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '25R' ? '' : '25R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['25L'] ?? ($odontogram === '25L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '25L' ? '' : '25L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">25</text>
+                                                    </g>
+                                                    <g id="P26" transform="translate(335,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['26C'] ?? ($odontogram === '26C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '26C' ? '' : '26C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['26T'] ?? ($odontogram === '26T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '26T' ? '' : '26T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['26B'] ?? ($odontogram === '26B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '26B' ? '' : '26B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['26R'] ?? ($odontogram === '26R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '26R' ? '' : '26R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['26L'] ?? ($odontogram === '26L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '26L' ? '' : '26L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">26</text>
+                                                    </g>
+                                                    <g id="P27" transform="translate(360,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['27C'] ?? ($odontogram === '27C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '27C' ? '' : '27C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['27T'] ?? ($odontogram === '27T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '27T' ? '' : '27T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['27B'] ?? ($odontogram === '27B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '27B' ? '' : '27B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['27R'] ?? ($odontogram === '27R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '27R' ? '' : '27R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['27L'] ?? ($odontogram === '27L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '27L' ? '' : '27L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">27</text>
+                                                    </g>
+                                                    <g id="P28" transform="translate(385,0)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['28C'] ?? ($odontogram === '28C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '28C' ? '' : '28C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['28T'] ?? ($odontogram === '28T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '28T' ? '' : '28T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['28B'] ?? ($odontogram === '28B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '28B' ? '' : '28B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['28R'] ?? ($odontogram === '28R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '28R' ? '' : '28R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['28L'] ?? ($odontogram === '28L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '28L' ? '' : '28L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">28</text>
+                                                    </g>
+                                                    <g id="P61" transform="translate(210,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['61C'] ?? ($odontogram === '61C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '61C' ? '' : '61C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['61T'] ?? ($odontogram === '61T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '61T' ? '' : '61T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['61B'] ?? ($odontogram === '61B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '61B' ? '' : '61B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['61R'] ?? ($odontogram === '61R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '61R' ? '' : '61R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['61L'] ?? ($odontogram === '61L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '61L' ? '' : '61L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">61</text>
+                                                    </g>
+                                                    <g id="P62" transform="translate(235,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['62C'] ?? ($odontogram === '62C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '62C' ? '' : '62C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['62T'] ?? ($odontogram === '62T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '62T' ? '' : '62T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['62B'] ?? ($odontogram === '62B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '62B' ? '' : '62B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['62R'] ?? ($odontogram === '62R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '62R' ? '' : '62R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['62L'] ?? ($odontogram === '62L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '62L' ? '' : '62L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">62</text>
+                                                    </g>
+                                                    <g id="P63" transform="translate(260,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['63C'] ?? ($odontogram === '63C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '63C' ? '' : '63C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['63T'] ?? ($odontogram === '63T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '63T' ? '' : '63T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['63B'] ?? ($odontogram === '63B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '63B' ? '' : '63B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['63R'] ?? ($odontogram === '63R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '63R' ? '' : '63R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['63L'] ?? ($odontogram === '63L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '63L' ? '' : '63L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">63</text>
+                                                    </g>
+                                                    <g id="P64" transform="translate(285,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['64C'] ?? ($odontogram === '64C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '64C' ? '' : '64C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['64T'] ?? ($odontogram === '64T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '64T' ? '' : '64T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['64B'] ?? ($odontogram === '64B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '64B' ? '' : '64B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['64R'] ?? ($odontogram === '64R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '64R' ? '' : '64R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['64L'] ?? ($odontogram === '64L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '64L' ? '' : '64L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">64</text>
+                                                    </g>
+                                                    <g id="P65" transform="translate(310,40)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['65C'] ?? ($odontogram === '65C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '65C' ? '' : '65C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['65T'] ?? ($odontogram === '65T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '65T' ? '' : '65T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['65B'] ?? ($odontogram === '65B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '65B' ? '' : '65B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['65R'] ?? ($odontogram === '65R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '65R' ? '' : '65R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['65L'] ?? ($odontogram === '65L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '65L' ? '' : '65L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">65</text>
+                                                    </g>
+                                                    <g id="P71" transform="translate(210,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['71C'] ?? ($odontogram === '71C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '71C' ? '' : '71C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['71T'] ?? ($odontogram === '71T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '71T' ? '' : '71T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['71B'] ?? ($odontogram === '71B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '71B' ? '' : '71B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['71R'] ?? ($odontogram === '71R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '71R' ? '' : '71R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['71L'] ?? ($odontogram === '71L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '71L' ? '' : '71L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">71</text>
+                                                    </g>
+                                                    <g id="P72" transform="translate(235,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['72C'] ?? ($odontogram === '72C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '72C' ? '' : '72C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['72T'] ?? ($odontogram === '72T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '72T' ? '' : '72T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['72B'] ?? ($odontogram === '72B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '72B' ? '' : '72B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['72R'] ?? ($odontogram === '72R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '72R' ? '' : '72R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['72L'] ?? ($odontogram === '72L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '72L' ? '' : '72L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">72</text>
+                                                    </g>
+                                                    <g id="P73" transform="translate(260,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['73C'] ?? ($odontogram === '73C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '73C' ? '' : '73C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['73T'] ?? ($odontogram === '73T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '73T' ? '' : '73T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['73B'] ?? ($odontogram === '73B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '73B' ? '' : '73B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['73R'] ?? ($odontogram === '73R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '73R' ? '' : '73R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['73L'] ?? ($odontogram === '73L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '73L' ? '' : '73L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">73</text>
+                                                    </g>
+                                                    <g id="P74" transform="translate(285,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['74C'] ?? ($odontogram === '74C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '74C' ? '' : '74C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['74T'] ?? ($odontogram === '74T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '74T' ? '' : '74T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['74B'] ?? ($odontogram === '74B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '74B' ? '' : '74B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['74R'] ?? ($odontogram === '74R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '74R' ? '' : '74R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['74L'] ?? ($odontogram === '74L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '74L' ? '' : '74L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">74</text>
+                                                    </g>
+                                                    <g id="P75" transform="translate(310,80)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['75C'] ?? ($odontogram === '75C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '75C' ? '' : '75C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['75T'] ?? ($odontogram === '75T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '75T' ? '' : '75T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['75B'] ?? ($odontogram === '75B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '75B' ? '' : '75B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['75R'] ?? ($odontogram === '75R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '75R' ? '' : '75R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['75L'] ?? ($odontogram === '75L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '75L' ? '' : '75L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">75</text>
+                                                    </g>
+                                                    <g id="P31" transform="translate(210,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['31C'] ?? ($odontogram === '31C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '31C' ? '' : '31C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['31T'] ?? ($odontogram === '31T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '31T' ? '' : '31T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['31B'] ?? ($odontogram === '31B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '31B' ? '' : '31B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['31R'] ?? ($odontogram === '31R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '31R' ? '' : '31R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['31L'] ?? ($odontogram === '31L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '31L' ? '' : '31L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">31</text>
+                                                    </g>
+                                                    <g id="P32" transform="translate(235,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['32C'] ?? ($odontogram === '32C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '32C' ? '' : '32C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['32T'] ?? ($odontogram === '32T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '32T' ? '' : '32T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['32B'] ?? ($odontogram === '32B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '32B' ? '' : '32B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['32R'] ?? ($odontogram === '32R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '32R' ? '' : '32R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['32L'] ?? ($odontogram === '32L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '32L' ? '' : '32L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">32</text>
+                                                    </g>
+                                                    <g id="P33" transform="translate(260,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['33C'] ?? ($odontogram === '33C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '33C' ? '' : '33C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['33T'] ?? ($odontogram === '33T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '33T' ? '' : '33T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['33B'] ?? ($odontogram === '33B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '33B' ? '' : '33B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['33R'] ?? ($odontogram === '33R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '33R' ? '' : '33R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['33L'] ?? ($odontogram === '33L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '33L' ? '' : '33L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">33</text>
+                                                    </g>
+                                                    <g id="P34" transform="translate(285,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['34C'] ?? ($odontogram === '34C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '34C' ? '' : '34C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['34T'] ?? ($odontogram === '34T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '34T' ? '' : '34T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['34B'] ?? ($odontogram === '34B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '34B' ? '' : '34B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['34R'] ?? ($odontogram === '34R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '34R' ? '' : '34R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['34L'] ?? ($odontogram === '34L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '34L' ? '' : '34L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">34</text>
+                                                    </g>
+                                                    <g id="P35" transform="translate(310,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['35C'] ?? ($odontogram === '35C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '35C' ? '' : '35C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['35T'] ?? ($odontogram === '35T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '35T' ? '' : '35T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['35B'] ?? ($odontogram === '35B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '35B' ? '' : '35B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['35R'] ?? ($odontogram === '35R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '35R' ? '' : '35R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['35L'] ?? ($odontogram === '35L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '35L' ? '' : '35L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">35</text>
+                                                    </g>
+                                                    <g id="P36" transform="translate(335,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['36C'] ?? ($odontogram === '36C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '36C' ? '' : '36C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['36T'] ?? ($odontogram === '36T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '36T' ? '' : '36T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['36B'] ?? ($odontogram === '36B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '36B' ? '' : '36B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['36R'] ?? ($odontogram === '36R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '36R' ? '' : '36R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['36L'] ?? ($odontogram === '36L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '36L' ? '' : '36L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">36</text>
+                                                    </g>
+                                                    <g id="P37" transform="translate(360,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['37C'] ?? ($odontogram === '37C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '37C' ? '' : '37C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['37T'] ?? ($odontogram === '37T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '37T' ? '' : '37T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['37B'] ?? ($odontogram === '37B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '37B' ? '' : '37B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['37R'] ?? ($odontogram === '37R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '37R' ? '' : '37R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['37L'] ?? ($odontogram === '37L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '37L' ? '' : '37L' }}')">
+                                                        </polygon>
+
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">37</text>
+                                                    </g>
+                                                    <g id="P38" transform="translate(385,120)">
+                                                        <polygon class="cursor-pointer" points="5,5 15,5 15,15 5,15" fill="{{ $odontogram_map['38C'] ?? ($odontogram === '38C' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="C" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '38C' ? '' : '38C' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 20,0 15,5 5,5" fill="{{ $odontogram_map['38T'] ?? ($odontogram === '38T' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="T" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '38T' ? '' : '38T' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="5,15 15,15 20,20 0,20" fill="{{ $odontogram_map['38B'] ?? ($odontogram === '38B' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="B" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '38B' ? '' : '38B' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="15,5 20,0 20,20 15,15" fill="{{ $odontogram_map['38R'] ?? ($odontogram === '38R' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="R" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '38R' ? '' : '38R' }}')">
+                                                        </polygon>
+                                                        <polygon class="cursor-pointer" points="0,0 5,5 5,15 0,20" fill="{{ $odontogram_map['38L'] ?? ($odontogram === '38L' ? $odontogram_color : 'white') }}" stroke="black" stroke-width="0.5" id="L" opacity="1" wire:click="cekOdotogram('{{ $odontogram === '38L' ? '' : '38L' }}')">
+                                                        </polygon>
+                                                        <text x="6" y="30" stroke="black" fill="black" stroke-width="0.1" style="font-size: 6pt;font-weight:normal">38</text>
+                                                    </g>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                    <!-- Form Input -->
+                    <div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Gigi Terpilih</label>
+                            <input type="text" value="{{ $odontogram }}" readonly class="form-control bg-gray-100 text-gray-700">
+                        </div>
+
+                        <!-- Color Input -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Warna Penanda</label>
+                            <input type="color" wire:model="odontogram_color" class="mt-1 block h-10 w-20 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        </div>
+
+                        <!-- Mode Input -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Mode Input</label>
+                            <div class="mt-1 flex gap-4">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" wire:model.live="odontogram_mode" value="manual" class="form-radio text-blue-600">
+                                    <span class="ml-2">Manual</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" wire:model.live="odontogram_mode" value="product" class="form-radio text-blue-600">
+                                    <span class="ml-2">Produk/Tindakan</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Product Selection Button -->
+                        @if($odontogram_mode == 'product')
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700">Pilih Produk/Tindakan</label>
+                                <button wire:click="createOdontogramActions" class="w-full mt-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md flex justify-center items-center gap-2">
+                                    <i class="fas fa-plus"></i> Pilih Produk/Tindakan
+                                </button>
+                            </div>
+                        @endif
+
+                        <!-- Name -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Nama Tindakan <span class="text-red-600">*</span></label>
+                            <input type="text" wire:model="odontogram_name" class="form-control">
+                            @error('odontogram_name') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Harga <span class="text-red-600">*</span></label>
+                            <input type="text" wire:model="odontogram_price" class="form-control">
+                            @error('odontogram_price') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Keterangan</label>
+                            <textarea wire:model="odontogram_description" class="form-control"></textarea>
+                        </div>
+
+                        <button wire:click="saveOdontogram" class="w-full inline-flex justify-center rounded-md border border-transparent bg-blue-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Simpan ke Odontogram
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Odontogram -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gigi</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tindakan</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @forelse ($transaction_odontograms as $item)
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $item['odontogram_code'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item['name'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item['description'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">Rp {{ $item['price'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button wire:click="confirmDeleteOdontogram('{{ $item['id'] }}')" class="text-red-600 hover:text-red-900">Hapus</button>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">Belum ada data odontogram.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     @if ($tab == 'diagnosa')
         <div class="space-y-6 mb-6">
             <div class="p-6 bg-white shadow rounded-lg">
@@ -547,63 +1360,149 @@
             </div>
         </div>
     @elseif ($tab == 'bukti-tindakan')
-        @if (!in_array($status, ['completed', 'cancelled']))
-            <div class="md:col-span-2 mb-4">
-                <button wire:click="createProofOfAction()"
-                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
-                        class="fa-solid fa-plus"></i> Tambahkan Bukti Tindakan</button>
-            </div>
-        @endif
-        <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-            <div class="table-container">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th class="w-1 center">No</th>
-                            <th>Deskripsi</th>
-                            <th>Sebelum Tindakan</th>
-                            <th>Setelah Tindakan</th>
-                            @if (!in_array($status, ['completed', 'cancelled']))
-                                <th class="w-1 center">Aksi</th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($proof_of_actions as $key_proof_of_action => $proof_of_action)
+        <div x-data="{
+            showModal: false,
+            imgSrc: '',
+            scale: 1,
+            panning: false,
+            pointX: 0,
+            pointY: 0,
+            startX: 0,
+            startY: 0,
+            openModal(src) {
+                this.imgSrc = src;
+                this.showModal = true;
+                this.scale = 1;
+                this.pointX = 0;
+                this.pointY = 0;
+            },
+            closeModal() {
+                this.showModal = false;
+            },
+            zoomIn() {
+                this.scale *= 1.2;
+            },
+            zoomOut() {
+                this.scale /= 1.2;
+            },
+            reset() {
+                this.scale = 1;
+                this.pointX = 0;
+                this.pointY = 0;
+            },
+            startDrag(e) {
+                e.preventDefault();
+                this.panning = true;
+                this.startX = e.clientX - this.pointX;
+                this.startY = e.clientY - this.pointY;
+            },
+            drag(e) {
+                if (!this.panning) return;
+                e.preventDefault();
+                this.pointX = e.clientX - this.startX;
+                this.pointY = e.clientY - this.startY;
+            },
+            stopDrag() {
+                this.panning = false;
+            }
+        }">
+            @if (!in_array($status, ['completed', 'cancelled']))
+                <div class="md:col-span-2 mb-4">
+                    <button wire:click="createProofOfAction()"
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
+                            class="fa-solid fa-plus"></i> Tambahkan Bukti Tindakan</button>
+                </div>
+            @endif
+            <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
                             <tr>
-                                <td class="center">{{ $key_proof_of_action + 1 }}</td>
-                                <td>{{ $proof_of_action['description'] ?? '-' }}</td>
-                                <td>
-                                    <img src="{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
-                                        alt="Sebelum Tindakan" style="width: 250px; height: 250px;"
-                                        class=" object-cover rounded-lg cursor-pointer" data-easyzoom="true"
-                                        id="before-image-{{ $proof_of_action['id'] }}">
-                                </td>
-                                <td>
-                                    <img src="{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
-                                        alt="Setelah Tindakan" style="width: 250px; height: 250px;"
-                                        class=" object-cover rounded-lg cursor-pointer" data-easyzoom="true"
-                                        id="after-image-{{ $proof_of_action['id'] }}">
-                                </td>
+                                <th class="w-1 center">No</th>
+                                <th>Deskripsi</th>
+                                <th>Sebelum Tindakan</th>
+                                <th>Setelah Tindakan</th>
                                 @if (!in_array($status, ['completed', 'cancelled']))
-                                    <td class="center">
-                                        <div class="flex items-center">
-                                            <button
-                                                class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
-                                                wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                    <th class="w-1 center">Aksi</th>
                                 @endif
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="no-data">Tidak ada data</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse ($proof_of_actions as $key_proof_of_action => $proof_of_action)
+                                <tr>
+                                    <td class="center">{{ $key_proof_of_action + 1 }}</td>
+                                    <td>{{ $proof_of_action['description'] ?? '-' }}</td>
+                                    <td>
+                                        <img src="{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                            alt="Sebelum Tindakan" style="width: 250px; height: 250px;"
+                                            class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                            @click="openModal('{{ $proof_of_action['before_photo'] ? asset('storage/' . $proof_of_action['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')"
+                                            id="before-image-{{ $proof_of_action['id'] }}">
+                                    </td>
+                                    <td>
+                                        <img src="{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                            alt="Setelah Tindakan" style="width: 250px; height: 250px;"
+                                            class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                            @click="openModal('{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')"
+                                            id="after-image-{{ $proof_of_action['id'] }}">
+                                    </td>
+                                    @if (!in_array($status, ['completed', 'cancelled']))
+                                        <td class="center">
+                                            <div class="flex items-center justify-center gap-2">
+                                                <button
+                                                    wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')"
+                                                    class="btn btn-danger" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" title="Hapus">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    @endif
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="no-data">Tidak ada data</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Image Modal -->
+            <div x-show="showModal" style="display: none;"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90 transition-opacity"
+                x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200"
+                x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+
+                <div class="relative w-full h-full flex items-center justify-center overflow-hidden"
+                    @mousemove="drag" @mouseup="stopDrag" @mouseleave="stopDrag">
+
+                    <!-- Image -->
+                    <img :src="imgSrc" class="max-w-none transition-transform duration-75 ease-linear cursor-grab active:cursor-grabbing"
+                        :style="`transform: translate(${pointX}px, ${pointY}px) scale(${scale})`"
+                        @mousedown="startDrag"
+                        draggable="false">
+
+                    <!-- Controls -->
+                    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex gap-4 bg-white/20 backdrop-blur-md p-3 rounded-full shadow-lg">
+                        <button @click="zoomOut" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <button @click="reset" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition text-xs font-bold px-3">
+                            RESET
+                        </button>
+                        <button @click="zoomIn" class="p-2 rounded-full bg-white/10 hover:bg-white/30 text-white transition">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Close Button -->
+                    <button @click="closeModal" class="absolute top-5 right-5 text-white text-4xl hover:text-gray-300 z-50">
+                        &times;
+                    </button>
+                </div>
             </div>
         </div>
     @elseif ($tab == 'resep')

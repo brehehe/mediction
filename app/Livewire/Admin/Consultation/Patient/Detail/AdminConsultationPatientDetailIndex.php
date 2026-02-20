@@ -35,9 +35,14 @@ class AdminConsultationPatientDetailIndex extends Component
     public $user_id;
     public $user;
 
-    public $get_tabs = ['diagnosa', 'alergi', 'icd-10', 'icd-9', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan', 'penjualan', 'terima-bayar', 'laba-rugi', 'observasi'];
+    public $get_tabs = ['konsultasi','diagnosa', 'alergi', 'icd-10', 'icd-9', 'tindakan', 'bukti-tindakan','odontogram', 'resep', 'jadwal-kontrol', 'rujukan', 'penjualan', 'terima-bayar', 'laba-rugi', 'observasi'];
+
     public $tab;
     public $transactions = [];
+    public $odontogram_map = [];
+    public $frequent_odontogram = null;
+    public $odontogram = null; // Needed for blade compatibility if we share code
+    public $odontogram_color = '#3b82f6'; // Default color
 
     public function mount($id = null)
     {
@@ -63,7 +68,7 @@ class AdminConsultationPatientDetailIndex extends Component
             ->pluck('id')
             ->toArray();
 
-        $this->changeTab('diagnosa');
+        $this->changeTab('konsultasi');
     }
 
     public function changeTab($tab)
@@ -74,6 +79,41 @@ class AdminConsultationPatientDetailIndex extends Component
         }
 
         $this->tab = $tab;
+
+        if ($this->tab === 'odontogram') {
+            $this->loadOdontogramData();
+        }
+    }
+
+    public function loadOdontogramData()
+    {
+        // 1. Load Map (Current State)
+        $details = TransactionDetail::whereHas('transaction', function ($query) {
+            $query->where('patient_id', $this->user_id);
+        })
+            ->whereNotNull('odontogram_code')
+            ->orderBy('created_at', 'asc') // Replay history to get final state
+            ->get();
+
+        $this->odontogram_map = [];
+        foreach ($details as $detail) {
+            if ($detail->odontogram_code) {
+                $this->odontogram_map[$detail->odontogram_code] = $detail->odontogram_color ?? '#3b82f6';
+            }
+        }
+
+        // 2. Load Most Frequent
+        $frequent = TransactionDetail::whereHas('transaction', function ($query) {
+            $query->where('patient_id', $this->user_id);
+        })
+            ->whereNotNull('odontogram_code')
+            ->select('odontogram_code', \DB::raw('count(*) as total'))
+            ->groupBy('odontogram_code')
+            ->orderByDesc('total')
+            ->take(5)
+            ->get();
+
+        $this->frequent_odontogram = $frequent;
     }
 
     public function hydrate()
@@ -98,9 +138,30 @@ class AdminConsultationPatientDetailIndex extends Component
             'payments' => $this->getPayments(),
             'profits' => $this->getProfits(),
             'physicalexaminations' => $this->getPhysicalExaminations(),
+            'historyOdontograms' => $this->getHistoryOdontograms(),
+            'historyConsultations' => $this->getHistoryConsultations(),
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    public function getHistoryOdontograms()
+    {
+        return TransactionDetail::whereHas('transaction', function ($query) {
+            $query->where('patient_id', $this->user_id);
+        })
+            ->whereNotNull('odontogram_code')
+            ->with(['transaction.doctor', 'product'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->perPage);
+    }
+
+    public function getHistoryConsultations()
+    {
+        return Transaction::where('patient_id', $this->user_id)
+            ->with(['doctor', 'poly'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->perPage);
     }
 
     public function getPhysicalExaminations()
@@ -211,7 +272,8 @@ class AdminConsultationPatientDetailIndex extends Component
             return collect();
         }
 
-        return TransactionDetail::select('id', 'transaction_id', 'product_id', 'type_transaction', 'created_at', 'quantity', 'price', 'sub_total_price')
+        return TransactionDetail::select('id', 'transaction_id', 'product_id', 'type_transaction', 'created_at', 'quantity', 'price', 'sub_total_price','name')
+        ->whereNull('odontogram_code')
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)
             ->where('type_transaction', 'action')
