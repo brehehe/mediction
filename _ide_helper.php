@@ -25310,6 +25310,13 @@ namespace App\Livewire\Admin\Sale\Pos\Recipe {
             }
     }
 
+namespace App\Livewire\Admin\Sale\Pending {
+    /**
+     */
+    class AdminSalePendingIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Sale\Report {
     /**
      */
@@ -25349,6 +25356,13 @@ namespace App\Livewire\Admin\Profile {
     /**
      */
     class AdminProfileIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Family {
+    /**
+     */
+    class AdminFamilyIndex extends \Livewire\Component {
             }
     }
 
@@ -25457,6 +25471,13 @@ namespace App\Livewire\Admin\Report\SaleProduct {
             }
     }
 
+namespace App\Livewire\Admin\Report\Action {
+    /**
+     */
+    class AdminReportActionIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Report\Payment {
     /**
      */
@@ -25503,6 +25524,13 @@ namespace App\Livewire\Admin\Report\TypeRecipe {
     /**
      */
     class AdminReportTypeRecipeIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Report\Odontogram {
+    /**
+     */
+    class AdminReportOdontogramIndex extends \Livewire\Component {
             }
     }
 
@@ -25622,6 +25650,34 @@ namespace App\Livewire\Admin\Finance\Journal {
     /**
      */
     class AdminFinanceJournalIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\GeneralJournal {
+    /**
+     */
+    class AdminFinanceGeneralJournalIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\GeneralJournal\Detail {
+    /**
+     */
+    class AdminFinanceGeneralJournalDetailIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\AdjustmentJournal {
+    /**
+     */
+    class AdminFinanceAdjustmentJournalIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Finance\AdjustmentJournal\Detail {
+    /**
+     */
+    class AdminFinanceAdjustmentJournalDetailIndex extends \Livewire\Component {
             }
     }
 
@@ -25871,6 +25927,34 @@ namespace App\Livewire\Admin\Master\Deposit\Detail {
             }
     }
 
+namespace App\Livewire\Admin\Master\Article\Category {
+    /**
+     */
+    class AdminMasterArticleCategoryIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Article\Article {
+    /**
+     */
+    class AdminMasterArticleIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Article\Article\Create {
+    /**
+     */
+    class AdminMasterArticleCreateIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Master\Banner {
+    /**
+     */
+    class AdminMasterBannerIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Promotion\Dashboard {
     /**
      */
@@ -25889,6 +25973,24 @@ namespace App\Livewire\Admin\Promotion\Create {
     /**
      */
     class AdminPromotionCreateIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Notification {
+    /**
+     */
+    class AdminNotificationIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\SystemUpdate {
+    /**
+     */
+    class AdminSystemUpdateIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSystemUpdateDetail extends \Livewire\Component {
             }
     }
 

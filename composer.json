@@ -23,7 +23,7 @@
         "opcodesio/log-viewer": "^3.15",
         "predis/predis": "^3.0",
         "riskihajar/terbilang": "^2.0",
-        "spatie/laravel-backup": "^9.3",
+        "spatie/laravel-backup": "^9.4",
         "spatie/laravel-permission": "^6.16"
     },
     "require-dev": {
