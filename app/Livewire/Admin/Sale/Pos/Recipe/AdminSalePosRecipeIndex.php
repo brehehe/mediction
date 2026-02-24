@@ -894,20 +894,19 @@ class AdminSalePosRecipeIndex extends Component
                     'branch_id'  => $branchId,
                 ])->first() : null;
 
-                // Use existing price if available, otherwise fetch from database
+                // Always use current product price from ProductPrice when product is set.
+                // Fall back to the stored recipe price only if ProductPrice is not found.
                 $price = 0;
-                if ($transactionRecipe->price > 0) {
-                    // Use existing stored price to preserve historical data
-                    $price = $transactionRecipe->price;
-                } else {
-                    // Only fetch from database if price is not set (new record)
-                    $productPrice = $product ? ProductPrice::where([
+                if ($product) {
+                    $productPrice = ProductPrice::where([
                         'product_id' => $product->id,
                         'company_id' => $companyId,
                         'branch_id'  => $branchId,
                         'is_updated' => true,
-                    ])->first() : null;
-                    $price = $productPrice?->price ?? 0;
+                    ])->first();
+                    $price = $productPrice?->price ?? $transactionRecipe->price;
+                } elseif ($transactionRecipe->price > 0) {
+                    $price = $transactionRecipe->price;
                 }
 
                 $quantity = 0;
@@ -1044,16 +1043,8 @@ class AdminSalePosRecipeIndex extends Component
                         }
                     }
                     
-                    // After updating all children, re-calculate the parent's sub_total_price
-                    $totalChildSubPrice = 0;
-                    // Refresh the relation to ensure we have the calculated sub_totals
-                    $transactionRecipe->load('transactionDetail');
-                    foreach ($transactionRecipe->transactionDetail as $updatedDetail) {
-                        $totalChildSubPrice += floatval($updatedDetail->sub_total_price);
-                    }
-                    
-                    // Multiply the total ingredients cost by the Recipe's quantity (numero_recipe)
-                    $transactionRecipe->sub_total_price = $totalChildSubPrice * $transactionRecipe->quantity;
+                    // sub_total_price cukup dihitung dari price * quantity milik recipe itu sendiri
+                    $transactionRecipe->sub_total_price = $transactionRecipe->price * $transactionRecipe->quantity;
                     $transactionRecipe->save();
                 }
             }
@@ -1766,10 +1757,9 @@ class AdminSalePosRecipeIndex extends Component
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
-                ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
-                ->where('type_transaction', '!=', 'recipe')
-                ->sum('sub_total_price');
+            $product_price = $this->is_outside_pharmacy
+                ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)->sum('sub_total_price')
+                : TransactionDetail::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
 
             // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
