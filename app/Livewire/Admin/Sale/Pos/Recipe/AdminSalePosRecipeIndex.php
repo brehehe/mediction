@@ -654,8 +654,8 @@ class AdminSalePosRecipeIndex extends Component
                 'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
                 'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe,
-                'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
-                'price_service_other' => number_format($medicine_type ? $medicine_type->price_other : 0, 0, ',', '.'),
+                'price_service_one' => number_format($transactionDetail->price_service_one ?? 0, 0, ',', '.'),
+                'price_service_other' => number_format($transactionDetail->price_service_other ?? 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
                 'quantity' => $transactionDetail->quantity,
@@ -666,12 +666,17 @@ class AdminSalePosRecipeIndex extends Component
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
+                // Gunakan quantity_real sebagai tampilan karena quantity mungkin sudah terlanjur
+                // di-clamp ke 0 oleh stock check sebelumnya. quantity_real = permintaan asli dokter.
+                $displayQty = ($detail->quantity > 0)
+                    ? $detail->quantity
+                    : intval($detail->quantity_real);
                 $this->transaction_details[$key]['details'][] = [
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
                     'quantity_real' => $detail->quantity_real,
-                    'quantity' => $detail->quantity,
+                    'quantity' => $displayQty,
                     'price' => intval($detail->price),
                     'discount' => intval($detail->discount ?? 0),
                     'discount_input' => intval($detail->discount ?? 0),
@@ -680,11 +685,25 @@ class AdminSalePosRecipeIndex extends Component
                 ];
             }
         }
-        $this->updateTransactionRecipe();
+        // Jangan panggil updateTransactionRecipe() di sini — itu akan menimpa
+        // data historis (quantity, harga) dengan nilai sistem terkini setiap kali halaman dibuka.
+        // updateTransactionRecipe() hanya dipanggil saat user melakukan perubahan eksplisit.
+    }
+    /**
+     * Triggered by wire:blur on child detail inputs, AFTER wire:model.blur has already
+     * synced the new value into $this->transaction_details state. Reading from state here
+     * is safe because wire:model.blur and wire:blur merge into a single Livewire request.
+     */
+    public function changedDetailField(int|string $parentKey, int|string $childIndex, string $field, $value = null): void
+    {
+        // If value was not passed directly, read from already-synced state
+        $resolvedValue = $value ?? ($this->transaction_details[$parentKey]['details'][$childIndex][$field] ?? null);
+        $this->updatedTransactionDetails($resolvedValue, "{$parentKey}.details.{$childIndex}.{$field}");
     }
 
     public function updatedTransactionDetails($value = null, $key = null)
     {
+
         if ($key) {
             // $key pattern: "{key}.details.{index}.price", "{key}.details.{index}.discount_input", "{key}.details.{index}.discount_type"
             $parts = explode('.', $key);
@@ -868,6 +887,7 @@ class AdminSalePosRecipeIndex extends Component
 
     public function updateTransactionRecipe()
     {
+
         try {
             DB::beginTransaction();
 
@@ -1011,12 +1031,13 @@ class AdminSalePosRecipeIndex extends Component
                             if (!$productRecipe->is_non_stock) {
                                 // Simplified stock check
                                 if ($detail->quantity > $productStockRecipe->quantity) {
-                                    $detail->quantity_real = $productStockRecipe->quantity;
+                                    // Hanya clamp quantity (yang akan diambil), JANGAN timpa quantity_real
+                                    // (permintaan asli dokter) agar data historis tetap terjaga.
                                     $detail->quantity = $productStockRecipe->quantity;
                                     AlertHelper::error(
                                         'Gagal',
                                         "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
-                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity}."
+                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity_real}."
                                     );
                                 }
 
@@ -1025,9 +1046,9 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
-                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $detail->quantity) - $detail->discount : $priceRecipe * $detail->quantity,
+                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
                                 ])->save();
                             } else {
                                 $detail->fill([
@@ -1035,9 +1056,9 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
-                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $detail->quantity) - $detail->discount : $priceRecipe * $detail->quantity,
+                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
                                 ])->save();
                             }
                         }

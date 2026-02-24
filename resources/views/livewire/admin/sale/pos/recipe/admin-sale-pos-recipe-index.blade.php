@@ -182,21 +182,27 @@
                                                     <div class="flex items-center border rounded px-2 py-1 bg-white" title="Harga Awal">
                                                         <span class="text-gray-500 mr-1 text-xs select-none">Rp</span>
                                                         <input type="text" onkeyup="convertToRupiah(this)"
-                                                            wire:model.lazy='transaction_details.{{ $key }}.details.{{ $index }}.price'
+                                                            wire:model.blur='transaction_details.{{ $key }}.details.{{ $index }}.price'
+                                                            wire:blur="changedDetailField('{{ $key }}', '{{ $index }}', 'price')"
                                                             class="text-xs bg-transparent text-gray-700 focus:outline-none w-24" placeholder="Harga" />
                                                     </div>
                                                     <div class="flex items-center border rounded bg-white overflow-hidden" title="Tipe & Nominal Diskon">
-                                                        <select wire:model='transaction_details.{{ $key }}.details.{{ $index }}.discount_type' class="text-xs bg-gray-50 border-r py-1 px-1 focus:outline-none text-gray-600 appearance-none font-medium text-center cursor-pointer">
-                                                            <option value="nominal">Rp</option>
-                                                            <option value="percentage">%</option>
+                                                        <select
+                                                            wire:model.blur='transaction_details.{{ $key }}.details.{{ $index }}.discount_type'
+                                                            wire:blur="changedDetailField('{{ $key }}', '{{ $index }}', 'discount_type')"
+                                                            class="text-xs bg-gray-50 border-r py-1 px-1 focus:outline-none text-gray-600 appearance-none font-medium text-center cursor-pointer">
+                                                            <option value="nominal" {{ ($item['discount_type'] ?? 'nominal') == 'nominal' ? 'selected' : '' }}>Rp</option>
+                                                            <option value="percentage" {{ ($item['discount_type'] ?? 'nominal') == 'percentage' ? 'selected' : '' }}>%</option>
                                                         </select>
                                                         @if(($item['discount_type'] ?? 'nominal') == 'percentage')
                                                             <input type="text"
-                                                                wire:model.lazy='transaction_details.{{ $key }}.details.{{ $index }}.discount_input'
+                                                                wire:model.blur='transaction_details.{{ $key }}.details.{{ $index }}.discount_input'
+                                                                wire:blur="changedDetailField('{{ $key }}', '{{ $index }}', 'discount_input')"
                                                                 class="text-xs bg-transparent text-red-500 focus:outline-none w-24 px-2 py-1" placeholder="0" />
                                                         @else
                                                             <input type="text" onkeyup="convertToRupiah(this)"
-                                                                wire:model.lazy='transaction_details.{{ $key }}.details.{{ $index }}.discount_input'
+                                                                wire:model.blur='transaction_details.{{ $key }}.details.{{ $index }}.discount_input'
+                                                                wire:blur="changedDetailField('{{ $key }}', '{{ $index }}', 'discount_input')"
                                                                 class="text-xs bg-transparent text-red-500 focus:outline-none w-24 px-2 py-1" placeholder="0" />
                                                         @endif
                                                     </div>
@@ -226,11 +232,11 @@
                                         @if (!$transaction_detail['is_single'])
                                             <td class="py-2">
                                                 <input
-                                                    wire:model.lazy="transaction_details.{{ $key }}.details.{{ $index }}.quantity_real"
+                                                    wire:model.blur="transaction_details.{{ $key }}.details.{{ $index }}.quantity"
+                                                    wire:blur="changedDetailField('{{ $key }}', '{{ $index }}', 'quantity')"
                                                     type="text" placeholder="Quantity Permintaan"
                                                     {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
                                                     class="{{ in_array($transaction->status, ['draft', 'process']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-48">
-                                            </td>
                                             </td>
                                         @endif
                                         <td class="py-2 text-center">
