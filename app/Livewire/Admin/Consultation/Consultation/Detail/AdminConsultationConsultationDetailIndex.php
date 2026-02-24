@@ -167,6 +167,8 @@ class AdminConsultationConsultationDetailIndex extends Component
     // Proof of Action
     public $proof_of_actions = [];
 
+    public $patient_proof_of_actions = [];
+
     public $description;
 
     public $type_before_photo;
@@ -1227,17 +1229,44 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function detailProofOfAction()
     {
-        $this->reset(['proof_of_actions']);
-        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        $this->reset(['proof_of_actions', 'patient_proof_of_actions']);
 
-        foreach ($proof_of_actions as $key => $value) {
+        // Bukti tindakan untuk transaksi ini
+        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        foreach ($proof_of_actions as $value) {
             $this->proof_of_actions[] = [
-                'id' => $value->id,
+                'id'          => $value->id,
                 'transaction_id' => $value->transaction_id,
                 'description' => $value->description,
-                'before_photo' => $value->before_photo,
+                'before_photo'=> $value->before_photo,
                 'after_photo' => $value->after_photo,
             ];
+        }
+
+        // Riwayat bukti tindakan dari semua transaksi si pasien (kecuali transaksi ini)
+        $patient_id = $this->transaction->patient_id ?? null;
+        if ($patient_id) {
+            $other_transaction_ids = Transaction::where('patient_id', $patient_id)
+                ->where('id', '!=', $this->transaction_id)
+                ->pluck('id');
+
+            $patient_proofs = TransactionProofOfAction::whereIn('transaction_id', $other_transaction_ids)
+                ->with([
+                    'transaction' => fn($q) => $q->select('id', 'code', 'date'),
+                ])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            foreach ($patient_proofs as $value) {
+                $this->patient_proof_of_actions[] = [
+                    'id'               => $value->id,
+                    'transaction_code' => $value->transaction?->code ?? '-',
+                    'transaction_date' => $value->transaction?->date ? \Carbon\Carbon::parse($value->transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+                    'description'      => $value->description,
+                    'before_photo'     => $value->before_photo,
+                    'after_photo'      => $value->after_photo,
+                ];
+            }
         }
     }
 

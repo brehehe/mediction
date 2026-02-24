@@ -1469,6 +1469,63 @@
                 </div>
             </div>
 
+            {{-- ======= Riwayat Bukti Tindakan Pasien ======= --}}
+            @if(count($patient_proof_of_actions) > 0)
+            <div class="mt-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-amber-200 overflow-hidden mb-6"
+                 x-data="{ open: false }">
+                <div class="flex items-center justify-between px-4 py-3 bg-amber-50 border-b border-amber-200 cursor-pointer"
+                     @click="open = !open">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+                        <span class="font-semibold text-amber-700">Riwayat Bukti Tindakan Pasien Sebelumnya</span>
+                        <span class="ml-2 bg-amber-200 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">
+                            {{ count($patient_proof_of_actions) }} data
+                        </span>
+                    </div>
+                    <i class="fa-solid text-amber-600 transition-transform duration-200"
+                       :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </div>
+                <div x-show="open" x-transition style="display:none;">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th>Kode Transaksi</th>
+                                    <th>Tanggal Kunjungan</th>
+                                    <th>Deskripsi</th>
+                                    <th>Sebelum Tindakan</th>
+                                    <th>Setelah Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($patient_proof_of_actions as $i => $poa)
+                                    <tr>
+                                        <td class="center">{{ $i + 1 }}</td>
+                                        <td class="font-mono text-sm text-[#1E3A8A] font-semibold">{{ $poa['transaction_code'] }}</td>
+                                        <td class="whitespace-nowrap">{{ $poa['transaction_date'] }}</td>
+                                        <td>{{ $poa['description'] ?? '-' }}</td>
+                                        <td>
+                                            <img src="{{ $poa['before_photo'] ? asset('storage/' . $poa['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                                alt="Sebelum" style="width: 180px; height: 180px;"
+                                                class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                                @click="openModal('{{ $poa['before_photo'] ? asset('storage/' . $poa['before_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')">
+                                        </td>
+                                        <td>
+                                            <img src="{{ $poa['after_photo'] ? asset('storage/' . $poa['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
+                                                alt="Setelah" style="width: 180px; height: 180px;"
+                                                class="object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                                                @click="openModal('{{ $poa['after_photo'] ? asset('storage/' . $poa['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')">
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <!-- Image Modal -->
             <div x-show="showModal" style="display: none;"
                 class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90 transition-opacity"
