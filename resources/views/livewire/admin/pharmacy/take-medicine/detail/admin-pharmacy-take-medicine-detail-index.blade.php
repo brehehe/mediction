@@ -146,7 +146,7 @@
                         @if (!empty($recipe['details']))
                             @foreach ($recipe['details'] as $index_detail => $item)
                                 <tr class="border-b">
-                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 2 }}"
+                                    <td class="py-2" colspan="{{ !$recipe['is_single'] ? 2 : 2 }}"
                                         style="width: 20%;">
                                         <p class="font-medium">
                                             {{ $item['product_name'] }}
@@ -159,16 +159,6 @@
                                         <p class="text-xs text-gray-500">
                                             @Rp{{ number_format($item['price'], 0, ',', '.') }}</p>
                                     </td>
-                                    @if (!$recipe['is_single'])
-                                        <td class="py-2">
-                                            <input
-                                                wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.quantity_real"
-                                                type="text" placeholder="Dosis Obat"
-                                                {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
-                                                class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
-                                                style="width: 100%;">
-                                        </td>
-                                    @endif
                                     <td class="py-2 text-center">
                                         {{ $item['quantity'] }}
                                     </td>
