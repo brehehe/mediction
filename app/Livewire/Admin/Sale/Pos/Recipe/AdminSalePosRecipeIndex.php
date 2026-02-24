@@ -699,7 +699,22 @@ class AdminSalePosRecipeIndex extends Component
 
                     $transactionDetail = TransactionDetail::find($transactionDetailId);
                     if ($transactionDetail) {
-                        if ($field === 'price') {
+                        if ($field === 'quantity' || $field === 'quantity_real') {
+                            if ($field === 'quantity') {
+                                $newQty = max(1, intval(preg_replace('/[^0-9]/', '', strval($value))));
+                                $transactionDetail->quantity = $newQty;
+                            } else {
+                                $transactionDetail->quantity_real = floatval(preg_replace('/[^0-9.]/', '', strval($value)));
+                            }
+                            $currentPrice    = intval($transactionDetail->price);
+                            $currentQty      = intval($transactionDetail->quantity);
+                            $currentDiscount = floatval($transactionDetail->discount ?? 0);
+                            $transactionDetail->sub_total_price = max(0, ($currentPrice * $currentQty) - $currentDiscount);
+                            $transactionDetail->save();
+                            $this->details();
+                            $this->updateTotal();
+                            return;
+                        } elseif ($field === 'price') {
                             $transactionDetail->price = intval(preg_replace('/[^0-9]/', '', strval($value)));
                             if ($detail['discount_type'] === 'percentage') {
                                 $percentage = floatval(preg_replace('/,/', '.', strval($detail['discount_input'])));
