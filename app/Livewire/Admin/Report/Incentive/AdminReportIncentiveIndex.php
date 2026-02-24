@@ -82,7 +82,7 @@ class AdminReportIncentiveIndex extends Component
 
     private function getFilteredQuery()
     {
-        $userIncentive = UserIncentive::search($this->search)->with(['user:id,name', 'company:id,name']);
+        $userIncentive = UserIncentive::where('amount', '>', 0)->search($this->search)->with(['user:id,name', 'company:id,name']);
 
         if ($this->user_id) {
             $userIncentive->where('user_id', $this->user_id);
@@ -115,7 +115,7 @@ class AdminReportIncentiveIndex extends Component
     private function getMonthlyComparison()
     {
         // Menggunakan kolom month yang bertipe string, bukan EXTRACT dari created_at
-        $data = UserIncentive::selectRaw('month, SUM(amount) as total')
+        $data = UserIncentive::where('amount', '>', 0)->selectRaw('month, SUM(amount) as total')
             ->where('year', $this->year)
             ->when(Auth::user()->company_id, function ($query) {
                 $query->whereHas('user', function ($q) {
@@ -145,7 +145,7 @@ class AdminReportIncentiveIndex extends Component
 
     private function getTopPerformers()
     {
-        return UserIncentive::with('user:id,name')
+        return UserIncentive::where('amount', '>', 0)->with('user:id,name')
             ->selectRaw('user_id, SUM(amount) as total_incentive, COUNT(*) as total_transactions')
             ->where('year', $this->year)
             ->when($this->month, function ($query) {
@@ -165,7 +165,7 @@ class AdminReportIncentiveIndex extends Component
 
     private function getStatusBreakdown()
     {
-        return UserIncentive::selectRaw('status, COUNT(*) as count, SUM(amount) as total')
+        return UserIncentive::where('amount', '>', 0)->selectRaw('status, COUNT(*) as count, SUM(amount) as total')
             ->where('year', $this->year)
             ->when($this->month, function ($query) {
                 $month = sprintf('%02d', $this->month);
@@ -182,7 +182,7 @@ class AdminReportIncentiveIndex extends Component
 
     public function render()
     {
-        $userIncentive = UserIncentive::search($this->search)->with(['user:id,name', 'company:id,name']);
+        $userIncentive = UserIncentive::where('amount', '>', 0)->search($this->search)->with(['user:id,name', 'company:id,name']); // Sembunyikan insentif dengan nilai 0
 
         if ($this->user_id) {
             $userIncentive->where('user_id', $this->user_id);
