@@ -49,16 +49,23 @@ use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
+use App\Models\User\UserIncentive;
+use App\Models\User\UserPrice;
+use Carbon\Carbon;
 use App\Services\Promotion\PromotionSimplifiedService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
+use App\Models\Company\Company;
+use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class AdminConsultationConsultationDetailIndex extends Component
 {
@@ -80,7 +87,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public $promotion_simplified_id;
 
-    public $get_tabs = ['diagnosa', 'observasi', 'tindakan', 'odontogram', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
+    public $get_tabs = ['diagnosa', 'observasi', 'tindakan', 'persetujuan-tindakan', 'odontogram', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
 
     public $tab;
 
@@ -161,11 +168,18 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     // Action
     public $transaction_actions = [];
+    
+    // Consent Actions (Persetujuan Tindakan)
+    public $consent_actions = [];
+    public $consent_signee = [];
+    public $consent_document;
 
     public $is_insurance_claim = false;
 
     // Proof of Action
     public $proof_of_actions = [];
+
+    public $patient_proof_of_actions = [];
 
     public $description;
 
@@ -299,6 +313,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $this->transaction = Transaction::find($this->transaction_id);
         $this->patient_id = User::find($this->transaction->patient_id)->id;
+        $this->consent_actions = is_array($this->transaction->consent_actions) ? $this->transaction->consent_actions : [];
+        $this->consent_signee = is_array($this->transaction->consent_signee) ? $this->transaction->consent_signee : [];
         $this->product_types = Cache::remember('product_types_tindakan_paket', 3600, function () {
             return ProductType::whereIn('name', ['Tindakan', 'Paket', 'Jasa'])
                 ->pluck('id')
@@ -308,6 +324,185 @@ class AdminConsultationConsultationDetailIndex extends Component
         $this->changeTab('diagnosa');
     }
 
+    public function insurance() {
+        return $this->belongsTo(insurance::class);
+    }
+    
+    // Consent methods
+    public function addConsentAction()
+    {
+        $this->consent_actions[] = '';
+    }
+
+    public function removeConsentAction($index)
+    {
+        if (isset($this->consent_actions[$index])) {
+            unset($this->consent_actions[$index]);
+            $this->consent_actions = array_values($this->consent_actions); // re-index
+        }
+    }
+
+    public function saveConsentAction()
+    {
+        if ($this->transaction) {
+            $this->transaction->update([
+                'consent_actions' => $this->consent_actions,
+                'consent_signee' => $this->consent_signee
+            ]);
+            
+            AlertHelper::success('Berhasil', 'Persetujuan Tindakan berhasil disimpan.');
+        } else {
+            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+        }
+    }
+
+    public function extractConsentActions()
+    {
+        set_time_limit(120);
+
+        $this->validate([
+            'consent_document' => 'required|image|max:10240', // 10MB Max
+        ], [
+            'consent_document.required' => 'Pilih file dokumen/foto terlebih dahulu.',
+            'consent_document.image' => 'File harus berupa gambar (JPG, PNG).',
+            'consent_document.max' => 'Ukuran file maksimal 10MB.',
+        ]);
+
+        try {
+            $imagePath = $this->consent_document->getRealPath();
+
+            // Run Tesseract OCR with psm(6) to prevent column disjointing
+            // PSM 6 = Assume a single uniform block of text.
+            $ocrText = (new TesseractOCR($imagePath))
+                ->lang('ind', 'eng')
+                ->psm(6)
+                ->run();
+
+            if (empty($ocrText)) {
+                AlertHelper::warning('Peringatan', 'Tesseract OCR tidak menemukan teks apapun pada gambar.');
+                return;
+            }
+
+            // Refined Parsing Logic using line-by-line strict regex
+            $lines = explode("\n", $ocrText);
+            $extractedData = [
+                'signee' => [
+                    'name' => '',
+                    'age_or_dob' => '',
+                    'address' => '',
+                    'phone' => '',
+                    'relationship' => '',
+                ],
+                'actions' => []
+            ];
+
+            $parsingActions = false;
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if (empty($line)) continue;
+                
+                $lowerLine = strtolower($line);
+                
+                // --- Stop parsing actions when hitting declarations ---
+                if (strpos($lowerLine, 'saya menyatakan bahwa') !== false || strpos($lowerLine, 'telah menerima penjelasan') !== false) {
+                    $parsingActions = false;
+                }
+                
+                // 1. Nama (First instance is Signee)
+                if (preg_match('/^Nama\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['name'])) {
+                    $val = ltrim(trim($matches[1]), ':; ');
+                    $val = trim(preg_replace('/_+/', '', $val));
+                    if (strtolower($val) !== 'pasien') {
+                         $extractedData['signee']['name'] = $val;
+                    }
+                }
+                // 2. Tanggal Lahir/Usia (First instance is Signee)
+                elseif (preg_match('/(?:Tanggal Lahir|Usia)[\/\s]*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['age_or_dob'])) {
+                    $cleaned = preg_replace('/(?:Usia|Tahun)/i', '', $matches[1]);
+                    $cleaned = ltrim(trim($cleaned), ':; ');
+                    $cleaned = trim(preg_replace('/_+/', '', $cleaned));
+                    $cleaned = preg_replace('/\s+/', ' ', $cleaned); // remove extra spaces
+                    $cleaned = preg_replace('/\s+1\s+(\d+)/', ' / $1', $cleaned); // fix 1 -> /
+                    $extractedData['signee']['age_or_dob'] = $cleaned;
+                }
+                // 3. Alamat
+                elseif (preg_match('/^Alamat\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['address'])) {
+                    $val = ltrim(trim($matches[1]), ':; ');
+                    $val = trim(preg_replace('/_+/', '', ltrim(trim($val), ':')));
+                    if (!str_contains(strtolower($val), 'klinik')) { // Prevent grabbing "Alamat Klinik"
+                        $extractedData['signee']['address'] = $val;
+                    }
+                }
+                // 4. No Telepon / HP
+                elseif (preg_match('/(?:Telepon|HP)[\/\s]*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['phone'])) {
+                    $cleaned = preg_replace('/(?:HP|\/)/i', '', $matches[1]);
+                    $cleaned = ltrim(trim($cleaned), ':; ');
+                    $cleaned = trim(preg_replace('/_+/', '', $cleaned));
+                    
+                    // Regex find phone
+                    if (preg_match('/(?:1|\|)?\s*(08[0-9]+)/', $cleaned, $phoneMatches)) {
+                        $extractedData['signee']['phone'] = $phoneMatches[1];
+                    } else {
+                        $extractedData['signee']['phone'] = $cleaned;
+                    }
+                }
+                // 5. Hubungan dgn Pasien
+                elseif (preg_match('/(?:Hubungan dgn Pasien|Hubungan dengan Pasien)\s*[:;]?\s*.*Lainnya\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['relationship'])) {
+                    $extractedData['signee']['relationship'] = trim(preg_replace('/_+/', '', ltrim(trim($matches[1]), ':; ')));
+                }
+                // 6. Check for relation checkboxes [Ya] or [V] or [x] (Diri Sendiri/Suami/Istri/Orang Tua)
+                elseif (preg_match('/\[\s*(?:Ya|v|x|X|√|v)\s*\]\s*([^\[]+)/i', $line, $matches) && empty($extractedData['signee']['relationship'])) {
+                     $extractedData['signee']['relationship'] = trim($matches[1]);
+                }
+                
+                // Actions (Tindakan) extraction
+                elseif (strpos($lowerLine, 'tindakan medis yang akan dilakukan') !== false) {
+                    $parsingActions = true;
+                }
+                elseif ($parsingActions) {
+                    if (preg_match('/^\d+[\.\)]\s*(.+)/', $line, $matches)) {
+                        $act = trim(preg_replace('/_+/', '', $matches[1]));
+                        if (!empty($act)) {
+                            $extractedData['actions'][] = $act;
+                        }
+                    } elseif (preg_match('/^[-*]\s*(.+)/', $line, $matches)) {
+                        $act = trim(preg_replace('/_+/', '', $matches[1]));
+                        if (!empty($act)) {
+                            $extractedData['actions'][] = $act;
+                        }
+                    }
+                }
+            }
+            
+            // Fallback if no specific fields found but we have text
+            if (empty($extractedData['signee']['name']) && count($extractedData['actions']) == 0) {
+                $extractedData['actions'][] = "HASIL OCR MENTAH: " . substr($ocrText, 0, 800) . "...";
+            }
+
+            // Apply findings
+            foreach ($extractedData['signee'] as $key => $val) {
+                if (!empty($val)) {
+                    $this->consent_signee[$key] = $val;
+                }
+            }
+            
+            if (!empty($extractedData['actions'])) {
+                foreach ($extractedData['actions'] as $act) {
+                    $this->consent_actions[] = $act;
+                }
+            }
+
+            Log::info('OCR Extraction Result: ' . json_encode($extractedData));
+
+            $this->saveConsentAction();
+            $this->consent_document = null; // reset file
+            AlertHelper::success('Berhasil', 'Ekstraksi Tesseract OCR selesai.');
+
+        } catch (\Exception $e) {
+            Log::error('OCR Extraction Exception: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan sistem OCR: ' . $e->getMessage());
+        }
+    }
     public function hydrate()
     {
         $this->resetPage();
@@ -1227,17 +1422,44 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function detailProofOfAction()
     {
-        $this->reset(['proof_of_actions']);
-        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        $this->reset(['proof_of_actions', 'patient_proof_of_actions']);
 
-        foreach ($proof_of_actions as $key => $value) {
+        // Bukti tindakan untuk transaksi ini
+        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        foreach ($proof_of_actions as $value) {
             $this->proof_of_actions[] = [
-                'id' => $value->id,
+                'id'          => $value->id,
                 'transaction_id' => $value->transaction_id,
                 'description' => $value->description,
-                'before_photo' => $value->before_photo,
+                'before_photo'=> $value->before_photo,
                 'after_photo' => $value->after_photo,
             ];
+        }
+
+        // Riwayat bukti tindakan dari semua transaksi si pasien (kecuali transaksi ini)
+        $patient_id = $this->transaction->patient_id ?? null;
+        if ($patient_id) {
+            $other_transaction_ids = Transaction::where('patient_id', $patient_id)
+                ->where('id', '!=', $this->transaction_id)
+                ->pluck('id');
+
+            $patient_proofs = TransactionProofOfAction::whereIn('transaction_id', $other_transaction_ids)
+                ->with([
+                    'transaction' => fn($q) => $q->select('id', 'code', 'date'),
+                ])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            foreach ($patient_proofs as $value) {
+                $this->patient_proof_of_actions[] = [
+                    'id'               => $value->id,
+                    'transaction_code' => $value->transaction?->code ?? '-',
+                    'transaction_date' => $value->transaction?->date ? \Carbon\Carbon::parse($value->transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+                    'description'      => $value->description,
+                    'before_photo'     => $value->before_photo,
+                    'after_photo'      => $value->after_photo,
+                ];
+            }
         }
     }
 
@@ -2321,6 +2543,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $productService = new ProductService;
         $companyId = Auth::user()->company_id;
         $branch = Branch::where('company_id', $companyId)->first();
+        $company = Company::find($companyId);
 
         if (! $branch) {
             AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
@@ -2486,10 +2709,17 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $routeStatus = $transaction->status == 'consultation' ? 'user.consultation.consultation' : 'user.consultation.consultation.detail';
 
-            $status = $transaction->status == 'consultation' ? 'pharmacy' : $transaction->status;
+            if ($company->with_pharmacy) {
+                $status = 'process';
+            } else {
+                $status = $transaction->status == 'consultation' ? 'pharmacy' : $transaction->status;
+            }
 
-            // Update transaction status
-            $transaction->update(['status' => $status]);
+            // Update transaction status and consent actions
+            $transaction->update([
+                'status' => $status,
+                'consent_actions' => $this->consent_actions
+            ]);
             // if ($transaction->transactionRecipes()->count() <= 0) {
             // } else {
             //     $this->updateServiceTransactionRecipe($transaction);

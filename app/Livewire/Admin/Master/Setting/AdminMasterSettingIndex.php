@@ -94,6 +94,8 @@ class AdminMasterSettingIndex extends Component
 
     public $pic_email;
 
+    public $is_editable_price_pos = false;
+
     // Satu Sehat
     public $organization_id;
 
@@ -103,6 +105,8 @@ class AdminMasterSettingIndex extends Component
 
     // Service
     public $companyServices = [];
+
+    public $with_pharmacy = false;
 
     public function mount()
     {
@@ -142,7 +146,9 @@ class AdminMasterSettingIndex extends Component
                 'pic_position',
                 'pic_phone',
                 'pic_email',
-                'code_health_facility'
+                'code_health_facility',
+                'is_editable_price_pos',
+                'with_pharmacy'
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
@@ -153,6 +159,8 @@ class AdminMasterSettingIndex extends Component
                 $this->phone = $company->phone;
                 $this->website = $company->website;
                 $this->code_health_facility = $company->code_health_facility;
+                $this->is_editable_price_pos = (bool) $company->is_editable_price_pos;
+                $this->with_pharmacy = (bool) $company->with_pharmacy;
                 if ($company->companyDetail->province_code) {
                     $this->province = $company->companyDetail->province_code;
                     $this->updatedProvince(); // Trigger the updatedProvince even
@@ -246,6 +254,8 @@ class AdminMasterSettingIndex extends Component
                 'client_id' => 'required',
                 'client_secret' => 'required',
                 'code_health_facility' => 'required',
+                'is_editable_price_pos' => 'boolean',
+                'with_pharmacy' => 'boolean',
             ]);
 
             try {
@@ -280,6 +290,8 @@ class AdminMasterSettingIndex extends Component
                     'pic_position' => $this->pic_position,
                     'pic_phone' => $this->pic_phone,
                     'pic_email' => $this->pic_email,
+                    'is_editable_price_pos' => $this->is_editable_price_pos == true ? true : false,
+                    'with_pharmacy' => $this->with_pharmacy == true ? true : false,
                 ]);
 
                 CompanyDetail::updateOrCreate([

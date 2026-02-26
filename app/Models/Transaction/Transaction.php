@@ -22,6 +22,7 @@ use App\Models\Insurance\Insurance;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Services\DoctorIncentiveService;
 use Illuminate\Support\Facades\Log;
 
 class Transaction extends Model
@@ -30,6 +31,11 @@ class Transaction extends Model
     use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
+
+    protected $casts = [
+        'consent_actions' => 'array',
+        'consent_signee' => 'array',
+    ];
 
     public function company()
     {
@@ -172,7 +178,19 @@ class Transaction extends Model
 
                     if ($modelUpdate->doctor_id) {
                         \Log::info('Processing doctor incentive for doctor_id: ' . $modelUpdate->doctor_id);
+
+                        // (1) Insentif global berbasis UserPrice (existing)
                         $modelUpdate->updateDoctorIncentive($modelUpdate, $modelUpdate->doctor_id, $modelUpdate->company_id);
+
+                        // (2) Insentif per-tindakan berbasis DoctorActionIncentive (new)
+                        try {
+                            (new DoctorIncentiveService())->calculateForTransaction($modelUpdate);
+                        } catch (\Throwable $e) {
+                            \Log::error('DoctorIncentiveService gagal', [
+                                'transaction_id' => $modelUpdate->id,
+                                'error'          => $e->getMessage(),
+                            ]);
+                        }
                     } else {
                         \Log::warning('doctor_id is NULL or empty');
                     }

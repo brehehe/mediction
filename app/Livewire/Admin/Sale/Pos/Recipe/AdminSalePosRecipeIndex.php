@@ -742,7 +742,7 @@ class AdminSalePosRecipeIndex extends Component
                     }
 
                     $transactionDetail->product_id = $newDetailProductId;
-                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
+                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity'] ?? 0);
                     $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
                     $transactionDetail->price = $detailPrice;
                     $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
@@ -917,7 +917,7 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
                                     'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();
@@ -927,7 +927,7 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
                                     'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();

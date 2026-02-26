@@ -18,6 +18,11 @@ class TransactionProofOfAction extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
+    public function transaction()
+    {
+        return $this->belongsTo(\App\Models\Transaction\Transaction::class, 'transaction_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

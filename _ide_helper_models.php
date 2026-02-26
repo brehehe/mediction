@@ -23,6 +23,8 @@ namespace App\Models\Account{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Account\AccountTransaction> $accountTransactions
+ * @property-read int|null $account_transactions_count
  * @property-read \App\Models\Account\CategoryAccount|null $categoryAccount
  * @property-read \App\Models\Company\Company|null $company
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Account newModelQuery()
@@ -207,6 +209,108 @@ namespace App\Models\Api{
 	class ApiOutboxTask extends \Eloquent {}
 }
 
+namespace App\Models\Article{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string|null $article_category_id
+ * @property string $title
+ * @property string $slug
+ * @property string|null $content
+ * @property string|null $banner
+ * @property bool $is_published
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\Article\ArticleCategory|null $category
+ * @property-read \App\Models\Company\Company $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereArticleCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereBanner($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereContent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereIsPublished($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereSlug($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Article withoutTrashed()
+ */
+	class Article extends \Eloquent {}
+}
+
+namespace App\Models\Article{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $description
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Article\Article> $articles
+ * @property-read int|null $articles_count
+ * @property-read \App\Models\Company\Company $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereSlug($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ArticleCategory withoutTrashed()
+ */
+	class ArticleCategory extends \Eloquent {}
+}
+
+namespace App\Models\Banner{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $image
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\Company\Company $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Banner withoutTrashed()
+ */
+	class Banner extends \Eloquent {}
+}
+
 namespace App\Models\Branch{
 /**
  * @property string $id
@@ -282,7 +386,6 @@ namespace App\Models\Company{
  * @property string|null $company_id
  * @property string|null $service_id
  * @property string $code
- * @property string|null $code_health_facility
  * @property string $name
  * @property string $email
  * @property string $phone
@@ -307,6 +410,7 @@ namespace App\Models\Company{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
+ * @property string|null $code_health_facility
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -585,7 +689,7 @@ namespace App\Models\Company\OneHealth{
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
  * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressType|null $type Berisi data jenis alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressType
  * @property string $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data string.
- * @property string|null $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
+ * @property string $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
  * @property string|null $postal_code Berisi data kode pos dengan tipe data string.
  * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan dengan tipe data string.
  * @property string $extention_url
@@ -751,7 +855,7 @@ namespace App\Models\Condition{
  * @property string|null $encounter_id
  * @property string $clinical_status Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
  * @property string $category Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
- * @property string $codes Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
+ * @property string $code Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
  * @property string|null $onset_date_time Berisi data mengenai kapan kondisi dimulai menurut pendapat dokter
  * @property string|null $recorded_date Berisi data kondisi yang menunjukkan kapan Kondisi/keluhan ini tercatat dalam sistem
  * @property array<array-key, mixed>|null $notes Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit
@@ -769,7 +873,7 @@ namespace App\Models\Condition{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereClinicalStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCodes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereConditionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCreatedAt($value)
@@ -1094,7 +1198,6 @@ namespace App\Models\Deposit{
  * @property numeric $quantity
  * @property numeric $remaining_quantity
  * @property numeric $sub_total_price
- * @property numeric|null $rounding
  * @property numeric $grand_total_price
  * @property numeric $remaining_bill
  * @property numeric $payment_change
@@ -1145,7 +1248,6 @@ namespace App\Models\Deposit{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereQuantityRequest($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingBill($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRemainingQuantity($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereRounding($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereSubTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Deposit whereText($value)
@@ -1419,6 +1521,20 @@ namespace App\Models\Doctor{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Doctor withoutTrashed()
  */
 	class Doctor extends \Eloquent {}
+}
+
+namespace App\Models\Doctor{
+/**
+ * @property-read \App\Models\Product\Product|null $product
+ * @property-read \App\Models\User|null $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withoutTrashed()
+ */
+	class DoctorActionIncentive extends \Eloquent {}
 }
 
 namespace App\Models\Encounter{
@@ -2057,6 +2173,70 @@ namespace App\Models\Encounter\OneHealth{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OneHealthEncounterNote withoutTrashed()
  */
 	class OneHealthEncounterNote extends \Eloquent {}
+}
+
+namespace App\Models\Family{
+/**
+ * @property string $id
+ * @property string|null $name
+ * @property string|null $head_user_id
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\User|null $headUser
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Family\FamilyMember> $members
+ * @property-read int|null $members_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereHeadUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Family withoutTrashed()
+ */
+	class Family extends \Eloquent {}
+}
+
+namespace App\Models\Family{
+/**
+ * @property string $id
+ * @property string $family_id
+ * @property string $user_id
+ * @property string $relationship kepala_keluarga, istri, anak, ayah, ibu, kakek, nenek, lainnya
+ * @property string|null $company_id
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Family\Family $family
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereFamilyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereRelationship($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|FamilyMember withoutTrashed()
+ */
+	class FamilyMember extends \Eloquent {}
 }
 
 namespace App\Models\Finance{
@@ -7951,7 +8131,7 @@ namespace App\Models\Product{
  * @property string $branch_id
  * @property string $expired_date
  * @property string|null $batch_number
- * @property int $quantity
+ * @property int|null $quantity
  * @property string|null $user_id
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -9285,12 +9465,12 @@ namespace App\Models\PurchaseRequisition{
  * @property string|null $branch_id
  * @property string|null $supplier_id
  * @property numeric $grand_total
- * @property string $type
- * @property string|null $notes
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $type
+ * @property string|null $notes
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\PurchaseOrder\PurchaseOrder|null $purchaseOrder
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PurchaseRequisition\PurchaseRequisitionItem> $purchaseRequisitionItems
@@ -10145,7 +10325,6 @@ namespace App\Models\Transaction{
  * @property string|null $diagnosas
  * @property string|null $immunization
  * @property bool $is_process_finance
- * @property string|null $use_control_schedule_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -10156,6 +10335,7 @@ namespace App\Models\Transaction{
  * @property string $promotion_type
  * @property numeric $promotion_value
  * @property string|null $deposit_id
+ * @property string|null $use_control_schedule_id
  * @property string|null $insurance_id
  * @property bool $is_insurance
  * @property bool $is_insurance_claim
@@ -10172,6 +10352,7 @@ namespace App\Models\Transaction{
  * @property-read \App\Models\Location\Location|null $location
  * @property-read \App\Models\User|null $patient
  * @property-read \App\Models\User\UserCompanyRole|null $patientCompanyRole
+ * @property-read \App\Models\Poly\Poly|null $poly
  * @property-read \App\Models\Transaction\TransactionCondition|null $transactionCondition
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Transaction\TransactionDetailPackage> $transactionDetailPackages
  * @property-read int|null $transaction_detail_packages_count
@@ -10432,9 +10613,13 @@ namespace App\Models\Transaction{
  * @property string|null $doctor_id
  * @property numeric $incentive_nurse
  * @property numeric $incentive_doctor
+ * @property string|null $odontogram_code
+ * @property string|null $odontogram_color
  * @property-read \Illuminate\Database\Eloquent\Collection<int, TransactionDetail> $childDetails
  * @property-read int|null $child_details_count
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\User|null $doctor
+ * @property-read \App\Models\User|null $nurse
  * @property-read TransactionDetail|null $parentDetail
  * @property-read \App\Models\Product\Product|null $product
  * @property-read \App\Models\Transaction\Transaction|null $transaction
@@ -10461,6 +10646,8 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereIsOutsidePharmacy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereNurseId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereOdontogramCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereOdontogramColor($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail wherePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail wherePriceDiscount($value)
@@ -10572,10 +10759,10 @@ namespace App\Models\Transaction{
  * @property string $icd10_id
  * @property string|null $company_id
  * @property int $order
- * @property string|null $type
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $type
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\Icd\Icd10|null $icd10
  * @property-read \App\Models\Transaction\Transaction|null $transaction
@@ -10713,7 +10900,6 @@ namespace App\Models\Transaction{
 /**
  * @property string $id
  * @property string|null $transaction_id
- * @property string|null $head_circumference
  * @property string|null $heart_rate
  * @property string|null $breathing
  * @property string|null $blood_pressure_sistole
@@ -10726,6 +10912,7 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $head_circumference
  * @property-read \App\Models\Company\Company|null $company
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionPhysicalExamination newQuery()
@@ -10862,6 +11049,7 @@ namespace App\Models\Transaction{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
+ * @property-read \App\Models\Transaction\Transaction|null $transaction
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionProofOfAction onlyTrashed()
@@ -10902,13 +11090,13 @@ namespace App\Models\Transaction{
  * @property numeric $sub_total_price_hpp
  * @property string|null $how_to_use_id
  * @property string|null $description
- * @property string|null $notes
  * @property string|null $route_coding_code
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $notes
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\HowToUse\HowToUse|null $howToUse
  * @property-read \App\Models\MedicineType\MedicineType|null $medicineType
@@ -11129,8 +11317,6 @@ namespace App\Models\Unit{
 namespace App\Models{
 /**
  * @property string $id
- * @property string|null $identity_card Nomor KTP / NIK
- * @property bool $identity_card_mother Apakah KTP ini adalah KTP Ibu?
  * @property string $name
  * @property string|null $email
  * @property string|null $username
@@ -11150,6 +11336,8 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $identity_card
+ * @property bool|null $identity_card_mother
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Company\Company> $companies
  * @property-read int|null $companies_count
  * @property-read \App\Models\Company\Company|null $company
@@ -11157,11 +11345,15 @@ namespace App\Models{
  * @property-read int|null $company_roles_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User\ControlDoctor> $controlDoctors
  * @property-read int|null $control_doctors_count
+ * @property-read \App\Models\Family\Family|null $family
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Family\FamilyMember> $familyMembers
+ * @property-read int|null $family_members_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \App\Models\Patient\Patient|null $patient
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Spatie\Permission> $permissions
  * @property-read int|null $permissions_count
+ * @property-read \App\Models\Doctor\Doctor|null $roleDoctor
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Spatie\Role> $roles
  * @property-read int|null $roles_count
  * @property-read User|null $user
@@ -11333,7 +11525,6 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string|null $transaction_id
- * @property string|null $transaction_arrival_id
  * @property string $user_id
  * @property string|null $date
  * @property string|null $doctor_id
@@ -11345,7 +11536,8 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $status
+ * @property string|null $transaction_arrival_id
+ * @property string|null $status
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $doctor
  * @property-read \App\Models\Location\Location|null $location

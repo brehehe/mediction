@@ -133,6 +133,8 @@ return [
     ],
 
     'slug'         => env('APP_SLUG', 'mediction'),
-    'company_code' => 'Strkds'
+    'company_code' => 'Strkds',
+
+    'salerecipe' => env('SALERECIPE', false),
 
 ];

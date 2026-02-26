@@ -2,11 +2,11 @@
 
 namespace App\Models\Banner;
 
-use App\Models\Master\Company;
+use App\Models\Company\Company;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class Banner extends Model
 {

@@ -1,5 +1,3 @@
-kenapa bagian nominal rupiah tidak mau muncul ya?
-
 <div id="invoice">
     <div class="logo-section">
         <div class="store-name">{{ Auth::user()->company->name }}</div>
