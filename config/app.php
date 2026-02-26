@@ -132,4 +132,6 @@ return [
 
     'slug' => env('APP_SLUG', 'mediction'),
 
+    'salerecipe' => env('SALERECIPE', false),
+
 ];

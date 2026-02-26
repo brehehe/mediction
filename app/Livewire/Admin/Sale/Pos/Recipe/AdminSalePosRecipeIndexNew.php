@@ -36,7 +36,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Session;
 use Livewire\WithPagination;
 
-class AdminSalePosRecipeIndex extends Component
+class AdminSalePosRecipeIndexNew extends Component
 {
     use ProductTrait, WithPagination;
     protected $queryString = [
@@ -1012,16 +1012,16 @@ class AdminSalePosRecipeIndex extends Component
                                 'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $quantityRecipe) - $detail->discount : $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
-                            $detail->quantity = ceil($detail->quantity_real) ?? 1;
+                            $currentQty = $detail->quantity;
 
                             $detail->fill([
                                 'type'           => $detail->type ?? 'single',
                                 'dosage_doctor'  => 0,
                                 'dosage_drug'    => 0,
                                 'quantity_real'  => $detail->quantity_real,
-                                'quantity'       => intval($detail->quantity_real),
+                                'quantity'       => $currentQty,
                                 'price'          => $priceRecipe,
-                                'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
+                                'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $currentQty) - $detail->discount : $priceRecipe * $currentQty,
                             ])->save();
                         }
                     }
@@ -2121,7 +2121,7 @@ class AdminSalePosRecipeIndex extends Component
             $paymentMethod->where('is_single_payment', false);
         }
 
-        return view('livewire.admin.sale.pos.recipe.admin-sale-pos-recipe-index', [
+        return view('livewire.admin.sale.pos.recipe.admin-sale-pos-recipe-index-new', [
             'products' => $products->orderBy('name', 'asc')->paginate($this->perPage),
             'paymentMethods' => $paymentMethod->orderBy('name', 'asc')->get(),
             'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)

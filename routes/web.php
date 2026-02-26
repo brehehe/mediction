@@ -114,13 +114,17 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/sale', 'Sale\AdminPharmacySaleIndex')->name('user.pharmacy.sale');
 
             Route::get('/sale/detail', 'Sale\Detail\AdminPharmacySaleDetailIndex')->name('user.pharmacy.sale.detail');
-            Route::get('/sale/recipe', 'Sale\Recipe\AdminPharmacySaleRecipeIndex')->name('user.pharmacy.sale.recipe');
             Route::get('/take-medicine', 'TakeMedicine\AdminPharmacyTakeMedicineIndex')->name('user.pharmacy.take-medicine');
             Route::get('/take-medicine/detail', 'TakeMedicine\Detail\AdminPharmacyTakeMedicineDetailIndex')->name('user.pharmacy.take-medicine.detail');
         });
         Route::group(['namespace' => 'Sale'], function () {
             Route::get('/price', 'Price\AdminSalePriceIndex')->name('user.pharmacy.price');
             Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.pharmacy.product-price');
+            if (config('app.salerecipe')) {
+                Route::get('/sale/recipe', 'Pos\Recipe\AdminSalePosRecipeIndexNew')->name('user.pharmacy.sale.recipe');
+            } else {
+                Route::get('/sale/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.pharmacy.sale.recipe');
+            }
         });
     });
 
@@ -132,7 +136,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/product-price', 'ProductPrice\AdminSaleProductPriceIndex')->name('user.sale.product-price');
         Route::get('/pos', 'Pos\AdminSalePosIndex')->name('user.sale.pos');
         Route::get('/pos/detail', 'Pos\Detail\AdminSalePosDetailIndex')->name('user.sale.pos.detail');
-        Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
+        if (config('app.salerecipe')) {
+            Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndexNew')->name('user.sale.pos.recipe');
+        } else {
+            Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
+        }
         Route::get('/pending', 'Pending\AdminSalePendingIndex')->name('user.sale.pending');
         Route::get('/report-sale', 'Report\AdminSaleReportIndex')->name('user.sale.report-sale');
         Route::get('/report-sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.sale.report-sale.detail');
