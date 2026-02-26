@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 12.52.0.
+ * Generated for Laravel 12.53.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -3299,7 +3299,7 @@ namespace Illuminate\Support\Facades {
          * Register a handler for custom directives.
          *
          * @param string $name
-         * @param callable $handler
+         * @param ($bind is true ? \Closure : callable) $handler
          * @param bool $bind
          * @return void
          * @throws \InvalidArgumentException
@@ -4954,6 +4954,19 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Cache\Repository $instance */
             return $instance->withoutOverlapping($key, $callback, $lockFor, $waitFor, $owner);
+        }
+
+        /**
+         * Funnel a callback for a maximum number of simultaneous executions.
+         *
+         * @param \UnitEnum|string $name
+         * @return \Illuminate\Cache\Limiters\ConcurrencyLimiterBuilder
+         * @static
+         */
+        public static function funnel($name)
+        {
+            /** @var \Illuminate\Cache\Repository $instance */
+            return $instance->funnel($name);
         }
 
         /**
@@ -8667,7 +8680,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the database transaction manager resolver implementation.
          *
-         * @param (callable(): \Illuminate\Database\DatabaseTransactionsManager|null) $resolver
+         * @param (callable(): (\Illuminate\Database\DatabaseTransactionsManager|null)) $resolver
          * @return \Illuminate\Events\Dispatcher
          * @static
          */
@@ -14586,6 +14599,7 @@ namespace Illuminate\Support\Facades {
         /**
          * Gets the Session.
          *
+         * @throws \Symfony\Component\HttpFoundation\Exception\SessionNotFoundException
          * @throws SessionNotFoundException When session is not set properly
          * @static
          */
@@ -24994,6 +25008,69 @@ namespace Spatie\SignalAwareCommand\Facades {
             }
     }
 
+namespace TallStackUi\Facades {
+    /**
+     * @see \TallStackUi\TallStackUi
+     */
+    class TallStackUi {
+        /**
+         * Create an instance of the BladeSupport class.
+         *
+         * @static
+         */
+        public static function blade($attributes = null, $livewire = false)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->blade($attributes, $livewire);
+        }
+
+        /**
+         * Create an instance of the BladeDirectives class.
+         *
+         * @static
+         */
+        public static function directives()
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->directives();
+        }
+
+        /**
+         * Get the internal icon path.
+         *
+         * @static
+         */
+        public static function icon($key)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->icon($key);
+        }
+
+        /**
+         * Create an instance of the Personalization class.
+         *
+         * @static
+         */
+        public static function personalize($component = null, $scope = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->personalize($component, $scope);
+        }
+
+        /**
+         * Set the component prefix or get the ComponentPrefix instance when $name is null.
+         *
+         * @static
+         */
+        public static function prefix($name = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->prefix($name);
+        }
+
+            }
+    }
+
 namespace Illuminate\Support {
     /**
      * @template TKey of array-key
@@ -25686,7 +25763,7 @@ namespace App\Livewire\Admin\Sale\ProductPrice {
 namespace App\Livewire\Admin\Sale\Pos\Recipe {
     /**
      */
-    class AdminSalePosRecipeIndex extends \Livewire\Component {
+    class AdminSalePosRecipeIndexNew extends \Livewire\Component {
             }
     }
 
@@ -29097,6 +29174,35 @@ namespace  {
         }
 
         /**
+         * Add a "where null safe equals" clause to the query.
+         *
+         * @param \Illuminate\Contracts\Database\Query\Expression|string $column
+         * @param mixed $value
+         * @param string $boolean
+         * @return \Illuminate\Database\Eloquent\Builder<static>
+         * @static
+         */
+        public static function whereNullSafeEquals($column, $value, $boolean = 'and')
+        {
+            /** @var \Illuminate\Database\Query\Builder $instance */
+            return $instance->whereNullSafeEquals($column, $value, $boolean);
+        }
+
+        /**
+         * Add an "or where null safe equals" clause to the query.
+         *
+         * @param \Illuminate\Contracts\Database\Query\Expression|string $column
+         * @param mixed $value
+         * @return \Illuminate\Database\Eloquent\Builder<static>
+         * @static
+         */
+        public static function orWhereNullSafeEquals($column, $value)
+        {
+            /** @var \Illuminate\Database\Query\Builder $instance */
+            return $instance->orWhereNullSafeEquals($column, $value);
+        }
+
+        /**
          * Add a "where in" clause to the query.
          *
          * @param \Illuminate\Contracts\Database\Query\Expression|string $column
@@ -31528,6 +31634,7 @@ namespace  {
     class LogViewer extends \Opcodes\LogViewer\Facades\LogViewer {}
     class Terbilang extends \Riskihajar\Terbilang\Facades\Terbilang {}
     class Signal extends \Spatie\SignalAwareCommand\Facades\Signal {}
+    class TallStackUi extends \TallStackUi\Facades\TallStackUi {}
 }
 
 
