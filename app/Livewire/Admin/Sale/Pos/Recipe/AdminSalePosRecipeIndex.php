@@ -916,8 +916,8 @@ class AdminSalePosRecipeIndex extends Component
                                     'type'           => $detail->type ?? 'single',
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
-                                    'quantity_real'  => $detail->quantity,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
                                     'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();
@@ -926,8 +926,8 @@ class AdminSalePosRecipeIndex extends Component
                                     'type'           => $detail->type ?? 'single',
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
-                                    'quantity_real'  => $detail->quantity,
-                                    'quantity'       => $detail->quantity,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => intval($detail->quantity_real),
                                     'price'          => $priceRecipe,
                                     'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();
