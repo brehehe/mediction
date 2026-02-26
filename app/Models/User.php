@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Helpers\RoleHelper;
 use App\Models\Company\Company;
+use App\Models\Doctor\Doctor;
 use App\Models\Patient\Patient;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
@@ -343,5 +344,10 @@ class User extends Authenticatable
             'id', // Local key on users table...
             'family_id' // Local key on family_members table...
         );
+    }
+
+    public function roleDoctor()
+    {
+        return $this->hasOne(Doctor::class, 'user_id', 'id');
     }
 }

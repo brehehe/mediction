@@ -45,13 +45,13 @@
                     <form wire:submit="login" class="mt-6 space-y-6">
                         {{-- Email --}}
                         <div>
-                            <label class="sr-only" for="email">Email</label>
+                            <label class="sr-only" for="contect">Email atau No. RM</label>
                             <input
-                                id="email"
-                                type="email"
-                                wire:model.defer="email"
-                                placeholder="Email"
-                                autocomplete="email"
+                                id="contect"
+                                type="contect"
+                                wire:model.defer="contect"
+                                placeholder="Email atau No. RM"
+                                autocomplete="contect"
                                 class="w-full rounded-2xl bg-white px-4 py-3 text-slate-900
                                         border border-slate-200
                                         placeholder:text-slate-400
@@ -61,7 +61,7 @@
                                         focus:ring-4 focus:ring-sky-500/20
                                         focus:border-slate-200"
                             />
-                            @error('email')
+                            @error('contect')
                                 <p class="mt-2 text-xs text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
@@ -118,7 +118,7 @@
 
                         {{-- Button --}}
                         <button
-                            type="submit"
+                            type="login"
                             class="w-full rounded-full bg-sky-400 hover:bg-sky-500 active:bg-sky-600 text-white font-bold py-3.5 transition shadow-md"
                             wire:loading.attr="disabled"
                             wire:target="login"

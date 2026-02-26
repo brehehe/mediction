@@ -11,12 +11,13 @@
                 -ms-overflow-style: none;  /* IE/Edge lama */
                 scrollbar-width: none;     /* Firefox */
                 }
+
                 *::-webkit-scrollbar {
                 display: none;             /* Chrome/Safari */
                 }
         </style>
 
-        @yield('styles')
+        @stack('styles')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
@@ -82,7 +83,7 @@
 
             {{-- BOTTOM NAV --}}
             @if($showBottom)
-                <footer class="fixed left-0 right-0 bottom-0 z-[9999] pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+                <footer class="fixed left-0 right-0 bottom-0 z-[40] pb-[max(env(safe-area-inset-bottom),0.5rem)]">
                     <div class="px-2 sm:px-6">
                         {{-- nav max width biar tetap “mobile look” di tablet --}}
                         <div class="mx-auto w-full max-w-[520px] relative">
@@ -192,6 +193,7 @@
 
         <tallstackui:script />
         @livewireScripts
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         @stack('scripts')
     </body>
 </html>

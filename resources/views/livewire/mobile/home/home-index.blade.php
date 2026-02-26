@@ -117,6 +117,99 @@
                 <span class="text-sm font-extrabold text-sky-600"> Lihat Disini</span>
             </a> --}}
 
+            {{-- Queue Card Slider (INLINE, bukan modal) --}}
+<section class="-mt-2" x-data="queueSlider()" x-init="init()">
+    <div
+        x-ref="track"
+        @scroll.debounce.50ms="syncIndex"
+        class="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory scrollbar-hide px-1"
+    >
+        @foreach($queueSlides as $i => $q)
+            <div class="min-w-full snap-center" data-slide>
+                <div class="rounded-[28px] bg-white border border-slate-200 shadow-[0_10px_24px_rgba(15,23,42,0.08)] px-5 py-6">
+                    {{-- Header nama pasien --}}
+                    <div class="text-center">
+                        <div class="text-black font-extrabold text-[20px] leading-tight">
+                            Nama Pasien
+                        </div>
+                        <div class="mt-1 text-sky-400 font-extrabold text-[21px] sm:text-[24px] leading-tight truncate">
+                            {{ $q['patient_name'] }}
+                        </div>
+                    </div>
+
+                    {{-- Judul nomor antrian --}}
+                    <div class="mt-6 text-center">
+                        <span class="inline-block text-black font-extrabold text-[18px] sm:text-[20px] leading-tight border-b-[3px] border-sky-500 px-1">
+                            Nomor Antrian Anda
+                        </span>
+                    </div>
+
+                    {{-- Nomor antrian besar --}}
+                    <div class="mt-4 text-center text-sky-400 font-black tracking-tight text-[88px] sm:text-[110px] leading-none">
+                        {{ $q['queue_number'] }}
+                    </div>
+
+                    {{-- Info 3 kolom --}}
+                    <div class="mt-7 grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <div class="text-slate-400 text-[12px] sm:text-sm leading-tight">
+                                Jumlah Antrian
+                            </div>
+                            <div class="mt-2 text-sky-400 font-extrabold text-[32px] sm:text-[38px] leading-none">
+                                {{ $q['total_queue'] }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-slate-400 text-[12px] sm:text-sm leading-tight">
+                                Antrian Dilayani
+                            </div>
+                            <div class="mt-2 text-teal-400 font-extrabold text-[32px] sm:text-[38px] leading-none">
+                                {{ $q['current_queue'] }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-slate-400 text-[12px] sm:text-sm leading-tight">
+                                Tanggal Periksa
+                            </div>
+                            <div class="mt-2 text-sky-400 font-extrabold text-[32px] sm:text-[38px] leading-none">
+                                {{ $q['check_date'] }}
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Separator --}}
+                    <div class="mt-8 h-px bg-sky-300"></div>
+
+                    {{-- Status dokter --}}
+                    <div class="mt-5 text-center">
+                        <div class="text-slate-400 text-[13px] sm:text-sm">
+                            Status Kedatangan Dokter
+                        </div>
+                        <div class="mt-1 font-extrabold text-[24px] sm:text-[28px] leading-tight {{ $q['doctor_status_color'] }}">
+                            {{ $q['doctor_status'] }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Dots indicator --}}
+    <div class="mt-4 flex items-center justify-center gap-2">
+        @foreach($queueSlides as $i => $q)
+            <button
+                type="button"
+                @click="goTo({{ $i }})"
+                class="h-3 rounded-full transition-all duration-200"
+                :class="index === {{ $i }} ? 'w-10 bg-sky-400' : 'w-3 bg-slate-300'"
+                aria-label="Slide {{ $i + 1 }}"
+            ></button>
+        @endforeach
+    </div>
+</section>
+
             {{-- Pelayanan --}}
             <section class="">
                 <div class="flex items-center justify-between">
@@ -176,3 +269,64 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+    function queueSlider() {
+        return {
+            index: 0,
+
+            init() {
+                this.$nextTick(() => {
+                    this.syncIndex();
+                    window.addEventListener('resize', () => this.goTo(this.index, false));
+                });
+            },
+
+            goTo(i, smooth = true) {
+                const track = this.$refs.track;
+                if (!track) return;
+
+                const slides = track.querySelectorAll('[data-slide]');
+                if (!slides.length) return;
+
+                if (i < 0) i = 0;
+                if (i > slides.length - 1) i = slides.length - 1;
+
+                this.index = i;
+
+                const left = slides[i].offsetLeft - track.offsetLeft;
+
+                track.scrollTo({
+                    left,
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+            },
+
+            syncIndex() {
+                const track = this.$refs.track;
+                if (!track) return;
+
+                const slides = [...track.querySelectorAll('[data-slide]')];
+                if (!slides.length) return;
+
+                const center = track.scrollLeft + (track.clientWidth / 2);
+
+                let closestIndex = 0;
+                let minDistance = Infinity;
+
+                slides.forEach((slide, i) => {
+                    const slideCenter = slide.offsetLeft + (slide.clientWidth / 2);
+                    const distance = Math.abs(center - slideCenter);
+
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestIndex = i;
+                    }
+                });
+
+                this.index = closestIndex;
+            }
+        }
+    }
+</script>
+@endpush

@@ -1376,6 +1376,7 @@ class AdminConsultationPatientIndex extends Component
 
     public function render()
     {
+        // dd(Auth::user());
         $patients = User::query()->search($this->search)->companyRole('Pasien', Auth::user()->company_id);
 
         if ($this->filterBirthDate) {

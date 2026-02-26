@@ -23,7 +23,7 @@ class AdminFamilyIndex extends Component
     public $selected_user_id;
     public $selected_user;
     public $relationship;
-    
+
     public $is_modal_open = false;
 
     public $foundUser = null;
@@ -70,7 +70,7 @@ class AdminFamilyIndex extends Component
             $this->loadFamily($user);
         }
     }
-    
+
     public function updatedSearchMember()
     {
         if (strlen($this->search_member) < 3) {
@@ -99,7 +99,7 @@ class AdminFamilyIndex extends Component
         $this->selected_user = User::with(['companyRoles' => function($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'userDetail'])->find($userId);
-        
+
         $this->selected_user_id = $this->selected_user->id;
         $this->search_member = $this->selected_user->name;
         $this->user_results = [];
@@ -114,7 +114,7 @@ class AdminFamilyIndex extends Component
     {
         // Check if user has a family
         $familyMember = FamilyMember::where('user_id', $user->id)->first();
-        
+
         if ($familyMember) {
             $this->family = Family::with(['members.user.companyRoles' => function($q) {
                 $q->where('company_id', auth()->user()->company_id);
@@ -123,7 +123,7 @@ class AdminFamilyIndex extends Component
             $this->foundUser = null;
         } else {
             // User found but no family yet
-            $this->family = null; 
+            $this->family = null;
             $this->foundUser = $user;
         }
     }
@@ -146,7 +146,7 @@ class AdminFamilyIndex extends Component
                 'relationship' => 'kepala_keluarga',
                 'company_id' => $family->company_id,
             ]);
-            
+
             $this->family = $family->fresh(['members.user.companyRoles' => function($q) {
                 $q->where('company_id', auth()->user()->company_id);
             }, 'headUser']);
@@ -198,15 +198,15 @@ class AdminFamilyIndex extends Component
 
         DB::transaction(function () use ($member) {
             $this->family->update(['head_user_id' => $member->user_id]);
-            
+
             // Update relationships? Maybe not strictly necessary if just flagging head
             // But usually head is 'kepala_keluarga'
             $member->update(['relationship' => 'kepala_keluarga']);
-            
-            // Should we demote previous head? 
+
+            // Should we demote previous head?
             // For now, let's just set the head_user_id
         });
-        
+
         $this->family->load(['members.user.companyRoles' => function($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'headUser']);

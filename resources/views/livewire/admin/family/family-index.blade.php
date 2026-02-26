@@ -8,7 +8,7 @@
     <div class="py-4">
         <div class="max-w-full mx-auto sm:px-6 lg:px-8">
             <div class="bg-white shadow-xl sm:rounded-lg p-6">
-                
+
                 <!-- Search Section -->
                 <div class="mb-6 relative">
                     <label class="block text-sm font-medium text-gray-700">Cari Pasien (Nama / No. RM / NIK)</label>
@@ -149,7 +149,7 @@
                                 <!-- Search User to Add -->
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Cari User</label>
-                                    
+
                                     @if($selected_user)
                                         <div class="bg-indigo-50 border border-indigo-100 rounded-md p-3">
                                             <div class="flex justify-between items-start">
@@ -169,7 +169,7 @@
                                     @else
                                         <div class="relative">
                                             <input type="text" wire:model.live.debounce.300ms="search_member" class="form-control" placeholder="Masukan Nama / Email / RM / NIK">
-                                            
+
                                             @if(!empty($user_results))
                                                 <ul class="absolute z-50 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
                                                     @foreach($user_results as $result)

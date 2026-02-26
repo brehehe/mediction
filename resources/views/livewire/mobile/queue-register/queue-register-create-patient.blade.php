@@ -51,18 +51,21 @@
                     wire:model.defer="name"
                     class="{{ $inputBase }}"
                     placeholder="Masukkan Nama Lengkap">
+                    @error('name')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
             </div>
 
             {{-- NIK / NIK Ibu --}}
             <div class="space-y-2">
                 <div class="flex items-center justify-between">
                     <label class="{{ $label }}">
-                        {{ $use_mother_nik ? 'NIK Ibu' : 'NIK' }}
+                        {{ $identity_card_mother ? 'NIK Ibu' : 'NIK' }} {!! $req !!}
                     </label>
 
                     <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 select-none cursor-pointer">
                         <input type="checkbox"
-                            wire:model.live="use_mother_nik"
+                            wire:model.live="identity_card_mother"
                             class="sr-only peer">
 
                         <span class="relative w-11 h-6 rounded-full bg-slate-200 transition peer-checked:bg-sky-400
@@ -78,7 +81,10 @@
                 <input type="text"
                     wire:model.defer="identity_card"
                     class="{{ $inputBase }}"
-                    placeholder="{{ $use_mother_nik ? 'Masukkan NIK Ibu' : 'Masukkan No NIK' }}">
+                    placeholder="{{ $identity_card_mother ? 'Masukkan NIK Ibu' : 'Masukkan No NIK' }}">
+                @error('identity_card')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Email --}}
@@ -88,6 +94,9 @@
                     wire:model.defer="email"
                     class="{{ $inputBase }}"
                     placeholder="Masukkan Email">
+                @error('email')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- No. Handphone --}}
@@ -97,6 +106,9 @@
                     wire:model.defer="phone"
                     class="{{ $inputBase }}"
                     placeholder="Masukkan No. Handphone">
+                @error('phone')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Tanggal Lahir + Usia --}}
@@ -104,17 +116,34 @@
                 <div class="space-y-2">
                     <label class="{{ $label }}">Tanggal Lahir {!! $req !!}</label>
                     <input type="text"
-                        wire:model.defer="form.dob"
+                        wire:model.lazy="birth_date"
                         class="{{ $inputBase }}"
                         placeholder="dd/mm/yyyy">
+                    @error('birth_date')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Usia {!! $req !!}</label>
-                    <input type="number"
-                        wire:model.defer="form.age"
-                        class="{{ $inputBase }} {{ $inputBlue }}"
-                        placeholder="42 Tahun">
+                    <label class="{{ $label }}">Usia</label>
+
+                    <div class="relative">
+                        <input type="number"
+                            inputmode="numeric"
+                            wire:model.defer="age"
+                            class="{{ $inputBase }} pr-20 {{ $inputBlue }}"
+                            placeholder="42"
+                            min="0" readonly>
+
+                        {{-- suffix --}}
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2
+                                    text-sm font-bold text-slate-500">
+                            Tahun
+                        </span>
+                        @error('age')
+                            <p class="text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
@@ -126,10 +155,13 @@
                         wire:model.defer="family_status"
                         class="{{ $inputBase }}"
                         placeholder="cth: Suami / Istri / Anak ke-1 / Anak ke-2, dsb">
+                        @error('family_status')
+                            <p class="text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                 </div>
 
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Status Perkawinan {!! $req !!}</label>
+                    <label class="{{ $label }}">Status Perkawinan</label>
                     <div class="relative">
                         <select wire:model.defer="marital_status" class="{{ $inputBase }} pr-10 appearance-none">
                             <option value="" selected style="display: none">Pilih Salah Satu</option>
@@ -143,6 +175,9 @@
                                     stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </span>
+                        @error('age')
+                            <p class="text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>
@@ -152,10 +187,11 @@
                 <div class="space-y-2">
                     <label class="{{ $label }}">Jenis Kelamin {!! $req !!}</label>
                     <div class="relative">
-                        <select wire:model.defer="gender" class="{{ $inputBase }} pr-10 appearance-none">
+                        <select wire:model.defer="administrative_gender" class="{{ $inputBase }} pr-10 appearance-none">
                             <option value="" selected style="display: none">Pilih Salah Satu</option>
-                            <option value="L">Laki-laki</option>
-                            <option value="P">Perempuan</option>
+                            @foreach ($administrativeGenderDetails as $administrativeGenderDetail)
+                                <option value="{{ $administrativeGenderDetail['code'] }}">{{ $administrativeGenderDetail['display'] }}</option>
+                            @endforeach
                         </select>
                         <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -164,44 +200,15 @@
                             </svg>
                         </span>
                     </div>
+                    @error('administrative_gender')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
+                {{-- Golongan Darah --}}
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Agama {!! $req !!}</label>
+                    <label class="{{ $label }}">Golongan Darah</label>
                     <div class="relative">
-                        <select wire:model.defer="form.religion" class="{{ $inputBase }} pr-10 appearance-none">
-                            <option value="" selected style="display: none">Pilih Salah Satu</option>
-                            <option value="islam">Islam</option>
-                            <option value="kristen">Kristen</option>
-                            <option value="katolik">Katolik</option>
-                            <option value="hindu">Hindu</option>
-                            <option value="buddha">Buddha</option>
-                            <option value="konghucu">Konghucu</option>
-                            <option value="lainnya">Lainnya</option>
-                        </select>
-                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Alergi Obat --}}
-            <div class="space-y-2">
-                <label class="{{ $label }}">Alergi Obat {!! $req !!}</label>
-                <input type="text"
-                    wire:model.defer="drug_allergy"
-                    class="{{ $inputBase }}"
-                    placeholder="cth: Alergi Paracetamol">
-            </div>
-
-            {{-- Golongan Darah --}}
-            <div class="space-y-2">
-                <label class="{{ $label }}">Golongan Darah</label>
-                <div class="relative">
                         <select wire:model.defer="blood_group" class="{{ $inputBase }} pr-10 appearance-none">
                             <option value="" selected style="display: none">Pilih Salah Satu</option>
                             <option value="A">A</option>
@@ -216,15 +223,20 @@
                                     stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </span>
+                        @error('blood_group')
+                            <p class="text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
+                </div>
             </div>
+
 
             {{-- PROVINSI --}}
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Provinsi</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 {{ $inputBase }}" x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <label class="{{ $label }}">Provinsi {!! $req !!}</label>
+                    <div class="relative" wire:key="select-{{ rand() }}">
+                        <select class="{{ $inputBase }} pr-10 appearance-none" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -238,15 +250,21 @@
                                 <option value="{{ $province['code'] }}">{{ $province['name'] }}</option>
                             @endforeach
                         </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                     </div>
                     @error('province_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Kota/Kabupaten</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 {{ $inputBase }}" x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <label class="{{ $label }}">Kota/Kabupaten {!! $req !!}</label>
+                    <div class="relative" wire:key="select-{{ rand() }}">
+                        <select class="{{ $inputBase }} pr-10 appearance-none" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -260,15 +278,21 @@
                                 <option value="{{ $city['code'] }}">{{ $city['name'] }}</option>
                             @endforeach
                         </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                     </div>
                     @error('city_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Kecamatan</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 {{ $inputBase }}" x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <label class="{{ $label }}">Kecamatan {!! $req !!}</label>
+                    <div class="relative" wire:key="select-{{ rand() }}">
+                        <select class="{{ $inputBase }} pr-10 appearance-none" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -282,15 +306,21 @@
                                 <option value="{{ $district['code'] }}">{{ $district['name'] }}</option>
                             @endforeach
                         </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                     </div>
                     @error('district_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Kelurahan</label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 {{ $inputBase }}" x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <label class="{{ $label }}">Kelurahan {!! $req !!}</label>
+                    <div class="relative" wire:key="select-{{ rand() }}">
+                        <select class="{{ $inputBase }} pr-10 appearance-none" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             plugins: ['clear_button'],
@@ -304,9 +334,15 @@
                                 <option value="{{ $sub_district['code'] }}">{{ $sub_district['name'] }}</option>
                             @endforeach
                         </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                     </div>
                     @error('sub_district_code')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -314,36 +350,45 @@
             {{-- Alamat --}}
             <div class="space-y-2">
                 <label class="{{ $label }}">Alamat {!! $req !!}</label>
-                <input type="text"
-                    wire:model.defer="address"
-                    class="{{ $inputBase }}"
-                    placeholder="Masukkan Alamat">
+                <textarea rows="10" wire:model.defer="address" class="{{ $inputBase }} h-28 resize-none pt-2" placeholder="Contoh : Jl. Raya No. 123"></textarea>
+                @error('address')
+                    <p class="text-sm text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- RW + RT + kode pos--}}
             <div class="grid grid-cols-3 gap-4">
                 <div class="space-y-2">
-                    <label class="{{ $label }}">Kode Pos</label>
+                    <label class="{{ $label }}">Kode Pos {!! $req !!}</label>
                     <input type="number"
-                        wire:model.defer="postcode"
+                        wire:model.defer="postal_code"
                         class="{{ $inputBase }}"
                         placeholder="Masukkan Kode Pos">
+                    @error('postal_code')
+                        <p class="text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="space-y-2">
-                    <label class="{{ $label }}">RW</label>
+                    <label class="{{ $label }}">RT {!! $req !!}</label>
                     <input type="text"
-                        wire:model.defer="rw"
-                        class="{{ $inputBase }}"
-                        placeholder="Masukkan RW">
-                </div>
-
-                <div class="space-y-2">
-                    <label class="{{ $label }}">RT</label>
-                    <input type="text"
-                        wire:model.defer="rt"
+                        wire:model.defer="rt_code"
                         class="{{ $inputBase }}"
                         placeholder="Masukkan RT">
+                    @error('rt_code')
+                        <p class="text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-2">
+                    <label class="{{ $label }}">RW {!! $req !!}</label>
+                    <input type="text"
+                        wire:model.defer="rw_code"
+                        class="{{ $inputBase }}"
+                        placeholder="Masukkan RW">
+                    @error('rw_code')
+                        <p class="text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
         </div>
@@ -353,7 +398,7 @@
             <div class="pb-[max(env(safe-area-inset-bottom),0.75rem)]"></div>
             <div class="px-5 sm:px-6 py-3">
                 <button type="button"
-                        wire:click="save"
+                        wire:click="submit"
                         class="w-full h-12 rounded-2xl bg-sky-400 text-white font-extrabold
                             shadow-[0_18px_40px_rgba(14,165,233,0.25)]
                             active:scale-[0.99] transition">

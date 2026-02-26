@@ -261,15 +261,15 @@ class AdminMasterPatientIndex extends Component
                     }
                 },
             ],
-            'user_type_id' => 'required|exists:user_types,id',
-            'address' => 'required|string|max:500',
-            'postal_code' => 'nullable|string|max:20',
-            'blood_group' => 'nullable|string|max:10',
+            'user_type_id'          => 'required|exists:user_types,id',
+            'address'               => 'required|string|max:500',
+            'postal_code'           => 'nullable|string|max:20',
+            'blood_group'           => 'nullable|string|max:10',
             'administrative_gender' => 'nullable|in:male,female',
-            'birth_date' => 'required|date|before:today',
-            'marital_status' => 'nullable',
-            'rt_code' => 'nullable',
-            'rw_code' => 'nullable',
+            'birth_date'            => 'required|date|before:today',
+            'marital_status'        => 'nullable',
+            'rt_code'               => 'nullable',
+            'rw_code'               => 'nullable',
         ];
     }
 

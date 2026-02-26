@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateMobile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,17 +14,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
-        // $middleware
+        $middleware
             // ->redirectTo('/login')
             // ->api(prepend: [
             //     AcceptJson::class,
             // ])
-            // ->alias([
-            //     'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            //     'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            //     'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            //     'api.key'            => \App\Http\Middleware\ApiKeyMiddleware::class
-            // ]);
+            ->alias([
+                // 'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
+                // 'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+                // 'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+                // 'api.key'            => \App\Http\Middleware\ApiKeyMiddleware::class
+                'authenticate-mobile' => AuthenticateMobile::class
+            ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -170,7 +170,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/sale', 'Sale\AdminReportSaleIndex')->name('user.report.sale');
         Route::get('/sale/detail', 'Sale\Detail\AdminReportSaleDetailIndex')->name('user.report.sale.detail');
         Route::get('/product-sale', 'SaleProduct\AdminReportSaleProductIndex')->name('user.report.sale.product-sale');
-        Route::get('/action', 'Action\AdminReportActionIndex')->name('user.report.action'); 
+        Route::get('/action', 'Action\AdminReportActionIndex')->name('user.report.action');
         Route::get('/payment', 'Payment\AdminReportPaymentIndex')->name('user.report.payment');
         Route::get('/profit-loss', 'ProfitLoss\AdminReportProfitLossIndex')->name('user.report.profit.loss');
         Route::get('/dead-stock', 'DeadStock\AdminReportDeadStockIndex')->name('user.report.dead-stock');
@@ -396,12 +396,14 @@ Route::prefix('/mobile')->group(function () {
     Route::get('/', AuthenticateLoginIndex::class)->name('mobile.login');
     Route::get('/registrasi', AuthenticateRegisterIndex::class)->name('mobile.register');
 
-    Route::get('/beranda', HomeIndex::class)->name('mobile.home');
+    Route::middleware('authenticate-mobile')->group(function () {
+        Route::get('/beranda', HomeIndex::class)->name('mobile.home');
 
-    //Queue
-    Route::prefix('/antrian')->group(function () {
-        Route::get('/', QueueRegisterIndex::class)->name('mobile.queue.register');
-        Route::get('/detail', QueueRegisterDetail::class)->name('mobile.queue.register.detail');
-        Route::get('/tambah-pasien', QueueRegisterCreatePatient::class)->name('mobile.queue.register.create-patient');
+        //Queue
+        Route::prefix('/antrian')->group(function () {
+            Route::get('/', QueueRegisterIndex::class)->name('mobile.queue.register');
+            Route::get('/detail/{id}', QueueRegisterDetail::class)->name('mobile.queue.register.detail');
+            Route::get('/tambah-pasien', QueueRegisterCreatePatient::class)->name('mobile.queue.register.create-patient');
+        });
     });
 });

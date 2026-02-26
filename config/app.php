@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Company\Company;
+
 return [
 
     /*
@@ -130,6 +132,7 @@ return [
         'client_secret'   => env('CLIENT_SECRET'),
     ],
 
-    'slug' => env('APP_SLUG', 'mediction'),
+    'slug'         => env('APP_SLUG', 'mediction'),
+    'company_code' => 'Strkds'
 
 ];
