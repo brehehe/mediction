@@ -1250,11 +1250,11 @@
         </div>
     @elseif ($tab == 'tindakan')
         @if (!in_array($status, ['completed', 'cancelled']))
-            <div class="md:col-span-2 mb-4">
+            <div class="flex flex-col md:flex-row gap-2 mb-4 md:col-span-2">
                 <button wire:click="createActions()"
-                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full md:w-auto flex-1"><i
                         class="fa-solid fa-plus"></i> Tambahkan Tindakan</button>
-            </div>
+            </div>ß
         @endif
         <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
             <div class="table-container">
@@ -1562,6 +1562,69 @@
                 </div>
             </div>
         </div>
+    @elseif ($tab == 'persetujuan-tindakan')
+        <div class="space-y-6 mb-6">
+            <div class="p-6 bg-white shadow rounded-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900">Persetujuan Tindakan</h3>
+                        <p class="text-sm text-gray-500">Isi tindakan medis spesifik yang memerlukan persetujuan pasien.</p>
+                    </div>
+                    <button wire:click="addConsentAction" type="button"
+                        class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring focus:ring-blue-300">
+                        + Tambah Tindakan
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-2">
+                    <h4 class="font-medium text-gray-800">Daftar Tindakan Medis yang Disetujui:</h4>
+                </div>
+
+                @if(count($consent_actions) > 0)
+                    <div class="space-y-4 pt-4 border-t border-gray-100">
+                        @foreach($consent_actions as $index => $action)
+                            <div class="flex items-start gap-4" wire:key="consent-action-{{ $index }}">
+                                <div class="pt-2 font-medium text-gray-700">{{ $index + 1 }}.</div>
+                                <div class="flex-grow">
+                                    <input type="text" 
+                                           wire:model.live="consent_actions.{{ $index }}" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                                           placeholder="Jenis tindakan diagnostik / terapi..." />
+                                </div>
+                                <button wire:click="removeConsentAction({{ $index }})" type="button"
+                                        class="p-2 text-red-500 bg-red-50 hover:bg-red-100 rounded-md transition-colors" title="Hapus">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-8 bg-gray-50 rounded-lg mt-4 border-2 border-dashed border-gray-200">
+                        <p class="text-gray-500">Belum ada tindakan spesifik ditambahkan.</p>
+                        <p class="text-xs text-gray-400 mt-1">Klik "+ Tambah Tindakan" untuk memulai.</p>
+                    </div>
+                @endif
+                
+                <div class="mt-6 flex justify-end gap-3">
+                    <button wire:click="saveConsentAction" type="button" class="flex gap-2 bg-blue-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-700 mt-0 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                        </svg>
+                        Simpan Tindakan
+                    </button>
+
+                    <button onclick="window.open('{{ route('user.consultation.consent.print', ['transaction_id' => $transaction_id]) }}', '_blank')" type="button" class="flex gap-2 bg-gray-800 text-white font-medium py-2 px-4 rounded-lg hover:bg-gray-700 mt-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                            <path fill-rule="evenodd" d="M7.875 1.5C6.839 1.5 6 2.34 6 3.375v2.99c-.426.053-.851.11-1.274.174-1.454.218-2.476 1.483-2.476 2.917v6.294a3 3 0 0 0 3 3h.27l-.155 1.705A1.875 1.875 0 0 0 7.232 22.5h9.536a1.875 1.875 0 0 0 1.867-2.045l-.155-1.705h.27a3 3 0 0 0 3-3V9.456c0-1.434-1.022-2.7-2.476-2.917A48.716 48.716 0 0 0 18 6.366V3.375c0-1.036-.84-1.875-1.875-1.875h-8.25ZM16.5 6.205v-2.83A.375.375 0 0 0 16.125 3h-8.25a.375.375 0 0 0-.375.375v2.83a49.353 49.353 0 0 1 9 0Zm-.217 8.265c.178.018.317.16.333.337l.526 5.784a.375.375 0 0 1-.374.409H7.232a.375.375 0 0 1-.374-.409l.526-5.784a.373.373 0 0 1 .333-.337 41.741 41.741 0 0 1 8.566 0Zm.967-3.97a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H18a.75.75 0 0 1-.75-.75V10.5ZM15 16.5h-6a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5Z" clip-rule="evenodd"/>
+                        </svg>
+                        Cetak Persetujuan Tindakan
+                    </button>
+                </div>
+            </div>
+        </div>
+
     @elseif ($tab == 'resep')
         @if (!in_array($status, ['completed', 'cancelled']))
             <div class="md:col-span-2 mb-4">
@@ -1778,6 +1841,14 @@
         </div>
     @elseif ($tab == 'rujukan')
         <div class="space-y-6 mb-6">
+            <div class="flex justify-end gap-2 mb-4">
+                <a href="{{ route('user.consultation.referral.print', $transaction_id) }}" target="_blank" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md relative group">
+                    <i class="fa-solid fa-print"></i> Cetak Rujukan
+                    <div class="absolute bottom-full mb-2 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap z-10 w-48 text-center" style="left: 50%; transform: translateX(-50%);">
+                        Simpan transaksi terlebih dahulu sebelum mencetak
+                    </div>
+                </a>
+            </div>
             <!-- SECTION 1: Informasi Umum Produk -->
             <div class="p-6 bg-white shadow rounded-lg">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

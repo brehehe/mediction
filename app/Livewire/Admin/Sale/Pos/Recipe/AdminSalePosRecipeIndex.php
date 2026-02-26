@@ -70,7 +70,6 @@ class AdminSalePosRecipeIndex extends Component
     public $is_insurance_claim = false;
     public $is_insurance = false;
     public $insurance_number = '';
-    public $is_editable_price_pos = false;
 
     public function mount()
     {
@@ -99,7 +98,6 @@ class AdminSalePosRecipeIndex extends Component
                 $this->is_insurance_claim = $transaction->is_insurance_claim ?? false;
                 $this->is_insurance = $transaction->is_insurance ?? false;
                 $this->insurance_number = $transaction->insurance_number ?? '';
-                $this->is_editable_price_pos = Auth::user()->company->is_editable_price_pos ?? false;
 
                 $this->medicine_types = MedicineType::where('company_id', Auth::user()->company_id)
                     ->select('id', 'name')
@@ -223,10 +221,7 @@ class AdminSalePosRecipeIndex extends Component
                 'product_name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
-                'price' => intval($action->price),
-                'discount' => intval($action->discount ?? 0),
-                'discount_input' => intval($action->discount ?? 0),
-                'discount_type' => 'nominal',
+                'price' => $action->price,
                 'sub_total_price' => $action->sub_total_price,
             ];
         }
@@ -255,10 +250,7 @@ class AdminSalePosRecipeIndex extends Component
                 'product_id' => $parentDetail->product_id,
                 'product_name' => $parentDetail->product->name,
                 'quantity' => $parentDetail->quantity,
-                'price' => intval($parentDetail->price),
-                'discount' => intval($parentDetail->discount ?? 0),
-                'discount_input' => intval($parentDetail->discount ?? 0),
-                'discount_type' => 'nominal',
+                'price' => $parentDetail->price,
                 'price_discount' => $parentDetail->price_discount ?? 0,
                 'sub_total_price' => $parentDetail->sub_total_price,
                 'is_parent' => true,
@@ -275,10 +267,7 @@ class AdminSalePosRecipeIndex extends Component
                     'product_id' => $childDetail->product_id,
                     'product_name' => $childDetail->product->name,
                     'quantity' => $childDetail->quantity,
-                    'price' => intval($childDetail->price),
-                    'discount' => intval($childDetail->discount ?? 0),
-                    'discount_input' => intval($childDetail->discount ?? 0),
-                    'discount_type' => 'nominal',
+                    'price' => $childDetail->price,
                     'price_discount' => $childDetail->price_discount ?? 0,
                     'sub_total_price' => $childDetail->sub_total_price,
                     'is_parent' => false,
@@ -654,8 +643,8 @@ class AdminSalePosRecipeIndex extends Component
                 'medicine_type_name' => $medicine_type ? $medicine_type->name : null,
                 'is_single' => $medicine_type ? $medicine_type->is_single : false,
                 'numero_recipe' => $transactionDetail->numero_recipe,
-                'price_service_one' => number_format($transactionDetail->price_service_one ?? 0, 0, ',', '.'),
-                'price_service_other' => number_format($transactionDetail->price_service_other ?? 0, 0, ',', '.'),
+                'price_service_one' => number_format($medicine_type ? $medicine_type->service_price : 0, 0, ',', '.'),
+                'price_service_other' => number_format($medicine_type ? $medicine_type->price_other : 0, 0, ',', '.'),
                 'product_id' => $transactionDetail->product_id,
                 'product_name' => $transactionDetail->product->name ?? '',
                 'quantity' => $transactionDetail->quantity,
@@ -666,130 +655,22 @@ class AdminSalePosRecipeIndex extends Component
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
-                // Gunakan quantity_real sebagai tampilan karena quantity mungkin sudah terlanjur
-                // di-clamp ke 0 oleh stock check sebelumnya. quantity_real = permintaan asli dokter.
-                $displayQty = ($detail->quantity > 0)
-                    ? $detail->quantity
-                    : intval($detail->quantity_real);
                 $this->transaction_details[$key]['details'][] = [
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
                     'quantity_real' => $detail->quantity_real,
-                    'quantity' => $displayQty,
-                    'price' => intval($detail->price),
-                    'discount' => intval($detail->discount ?? 0),
-                    'discount_input' => intval($detail->discount ?? 0),
-                    'discount_type' => 'nominal',
+                    'quantity' => $detail->quantity,
+                    'price' => $detail->price,
                     'sub_total_price' => $detail->sub_total_price,
                 ];
             }
         }
-        // Jangan panggil updateTransactionRecipe() di sini — itu akan menimpa
-        // data historis (quantity, harga) dengan nilai sistem terkini setiap kali halaman dibuka.
-        // updateTransactionRecipe() hanya dipanggil saat user melakukan perubahan eksplisit.
-    }
-    /**
-     * Triggered by wire:blur on child detail inputs, AFTER wire:model.blur has already
-     * synced the new value into $this->transaction_details state. Reading from state here
-     * is safe because wire:model.blur and wire:blur merge into a single Livewire request.
-     */
-    public function changedDetailField(int|string $parentKey, int|string $childIndex, string $field, $value = null): void
-    {
-        // If value was not passed directly, read from already-synced state
-        $resolvedValue = $value ?? ($this->transaction_details[$parentKey]['details'][$childIndex][$field] ?? null);
-        $this->updatedTransactionDetails($resolvedValue, "{$parentKey}.details.{$childIndex}.{$field}");
+        $this->updateTransactionRecipe();
     }
 
-    public function updatedTransactionDetails($value = null, $key = null)
+    public function updatedTransactionDetails()
     {
-
-        if ($key) {
-            // $key pattern: "{key}.details.{index}.price", "{key}.details.{index}.discount_input", "{key}.details.{index}.discount_type"
-            $parts = explode('.', $key);
-            if (count($parts) == 4 && $parts[1] === 'details') {
-                $parentIndex = $parts[0];
-                $childIndex = $parts[2];
-                $field = $parts[3];
-
-                if (isset($this->transaction_details[$parentIndex]['details'][$childIndex])) {
-                    $detail = $this->transaction_details[$parentIndex]['details'][$childIndex];
-                    $transactionDetailId = $detail['id'];
-
-                    $transactionDetail = TransactionDetail::find($transactionDetailId);
-                    if ($transactionDetail) {
-                        if ($field === 'quantity' || $field === 'quantity_real') {
-                            if ($field === 'quantity') {
-                                $newQty = max(1, intval(preg_replace('/[^0-9]/', '', strval($value))));
-                                $transactionDetail->quantity = $newQty;
-                            } else {
-                                $transactionDetail->quantity_real = floatval(preg_replace('/[^0-9.]/', '', strval($value)));
-                            }
-                            $currentPrice    = intval($transactionDetail->price);
-                            $currentQty      = intval($transactionDetail->quantity);
-                            $currentDiscount = floatval($transactionDetail->discount ?? 0);
-                            $transactionDetail->sub_total_price = max(0, ($currentPrice * $currentQty) - $currentDiscount);
-                            $transactionDetail->save();
-                            $this->details();
-                            $this->updateTotal();
-                            return;
-                        } elseif ($field === 'price') {
-                            $transactionDetail->price = intval(preg_replace('/[^0-9]/', '', strval($value)));
-                            if ($detail['discount_type'] === 'percentage') {
-                                $percentage = floatval(preg_replace('/,/', '.', strval($detail['discount_input'])));
-                                $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                                $transactionDetail->discount = round((($transactionDetail->price * $transactionDetail->quantity) * $percentage) / 100);
-                            } else {
-                                $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($detail['discount_input'] ?? 0)));
-                                $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                                if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                    $transactionDetail->discount = $maxDiscountAllowed;
-                                }
-                            }
-                        } elseif ($field === 'discount_input' || $field === 'discount_type') {
-                            $inputType = $field === 'discount_type' ? $value : $detail['discount_type'];
-                            $inputValue = $field === 'discount_input' ? $value : $detail['discount_input'];
-
-                            if ($inputType === 'percentage') {
-                                $percentage = floatval(preg_replace('/,/', '.', strval($inputValue)));
-                                $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                                $transactionDetail->discount = round((($transactionDetail->price * $transactionDetail->quantity) * $percentage) / 100);
-                            } else {
-                                $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($inputValue ?? 0)));
-                                $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                                if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                    $transactionDetail->discount = $maxDiscountAllowed;
-                                }
-                            }
-                        }
-
-                        $currentPrice = intval($transactionDetail->price);
-                        $currentDiscount = floatval($transactionDetail->discount ?? 0);
-
-                        $transactionDetail->sub_total_price = ($currentPrice * $transactionDetail->quantity) - $currentDiscount;
-                        $transactionDetail->save();
-
-                        $this->details(); // re-runs details loader
-                        
-                        $inputType = $detail['discount_type'];
-                        if ($field === 'discount_type') {
-                            $inputType = $value;
-                        }
-                        if ($inputType === 'percentage') {
-                                $rowTotalBeforeDiscount = $transactionDetail->price * $transactionDetail->quantity;
-                                $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = ($rowTotalBeforeDiscount > 0 && $transactionDetail->discount > 0) ? (floatval($transactionDetail->discount) >= floatval($rowTotalBeforeDiscount) ? 100 : round(($transactionDetail->discount / $rowTotalBeforeDiscount) * 100, 2)) : 0;
-                            } else {
-                                $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = intval($transactionDetail->discount);
-                            }
-                            $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_type'] = $inputType;
-
-                        $this->updateTotal();
-                        return; // Stop blanket update
-                    }
-                }
-            }
-        }
-
         $companyId = auth()->user()->company_id;
         $branchId = Branch::where('company_id', $companyId)->first()?->id;
 
@@ -806,7 +687,7 @@ class AdminSalePosRecipeIndex extends Component
             $productIdChanged = $transactionRecipe->product_id != $newProductId;
 
             // If product changed, fetch new price
-            $price = intval(preg_replace('/[^0-9]/', '', strval($value['price'])));
+            $price = intval(Str::replace('.', '', $value['price']));
             if ($productIdChanged && $newProductId) {
                 $product = Product::find($newProductId);
                 if ($product) {
@@ -825,10 +706,10 @@ class AdminSalePosRecipeIndex extends Component
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
             $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
             $transactionRecipe->product_id = $newProductId;
-            $transactionRecipe->numero_recipe = intval(preg_replace('/[^0-9]/', '', strval($value['numero_recipe'])));
-            $transactionRecipe->quantity = intval(preg_replace('/[^0-9]/', '', strval($value['quantity'])));
+            $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
+            $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
             $transactionRecipe->price = $price;
-            $transactionRecipe->sub_total_price = intval(preg_replace('/[^0-9]/', '', strval($value['sub_total_price'])));
+            $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
@@ -864,16 +745,7 @@ class AdminSalePosRecipeIndex extends Component
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
                     $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
                     $transactionDetail->price = $detailPrice;
-                    // Keep the discount if nominal, or recalculate if it was percentage
-                    if (isset($transactionDetail->discount) && $transactionDetail->discount > 0) {
-                        $transactionDetail->sub_total_price = ($transactionDetail->price * $transactionDetail->quantity) - $transactionDetail->discount;
-                        // Prevent negative sub total just in case
-                        if ($transactionDetail->sub_total_price < 0) {
-                            $transactionDetail->sub_total_price = 0;
-                        }
-                    } else {
-                        $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
-                    }
+                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -887,7 +759,6 @@ class AdminSalePosRecipeIndex extends Component
 
     public function updateTransactionRecipe()
     {
-
         try {
             DB::beginTransaction();
 
@@ -900,7 +771,7 @@ class AdminSalePosRecipeIndex extends Component
 
             foreach ($transactionRecipes as $key => $transactionRecipe) {
                 $medicineType = MedicineType::find($transactionRecipe->medicine_type_id);
-                $numeroRecipe = intval(preg_replace('/[^0-9]/', '', strval($transactionRecipe->numero_recipe ?? 0)));
+                $numeroRecipe = intval(Str::replace('.', '', $transactionRecipe->numero_recipe ?? 0));
 
                 if (!$medicineType) {
                     AlertHelper::error('Gagal', "Tipe Resep pada /R" . ($key + 1) . " tidak ditemukan.");
@@ -914,19 +785,20 @@ class AdminSalePosRecipeIndex extends Component
                     'branch_id'  => $branchId,
                 ])->first() : null;
 
-                // Always use current product price from ProductPrice when product is set.
-                // Fall back to the stored recipe price only if ProductPrice is not found.
+                // Use existing price if available, otherwise fetch from database
                 $price = 0;
-                if ($product) {
-                    $productPrice = ProductPrice::where([
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
+                    $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    $productPrice = $product ? ProductPrice::where([
                         'product_id' => $product->id,
                         'company_id' => $companyId,
                         'branch_id'  => $branchId,
                         'is_updated' => true,
-                    ])->first();
-                    $price = $productPrice?->price ?? $transactionRecipe->price;
-                } elseif ($transactionRecipe->price > 0) {
-                    $price = $transactionRecipe->price;
+                    ])->first() : null;
+                    $price = $productPrice?->price ?? 0;
                 }
 
                 $quantity = 0;
@@ -1024,20 +896,19 @@ class AdminSalePosRecipeIndex extends Component
                                 'quantity_real'  => $quantityRecipe,
                                 'quantity'       => $quantityRecipe,
                                 'price'          => $priceRecipe,
-                                'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $quantityRecipe) - $detail->discount : $priceRecipe * $quantityRecipe,
+                                'sub_total_price' => $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
                             $detail->quantity = ceil($detail->quantity_real) ?? 1;
                             if (!$productRecipe->is_non_stock) {
                                 // Simplified stock check
                                 if ($detail->quantity > $productStockRecipe->quantity) {
-                                    // Hanya clamp quantity (yang akan diambil), JANGAN timpa quantity_real
-                                    // (permintaan asli dokter) agar data historis tetap terjaga.
+                                    $detail->quantity_real = $productStockRecipe->quantity;
                                     $detail->quantity = $productStockRecipe->quantity;
                                     AlertHelper::error(
                                         'Gagal',
                                         "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
-                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity_real}."
+                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity}."
                                     );
                                 }
 
@@ -1046,9 +917,9 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => intval($detail->quantity_real),
+                                    'quantity'       => $detail->quantity,
                                     'price'          => $priceRecipe,
-                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();
                             } else {
                                 $detail->fill([
@@ -1056,17 +927,13 @@ class AdminSalePosRecipeIndex extends Component
                                     'dosage_doctor'  => 0,
                                     'dosage_drug'    => 0,
                                     'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => intval($detail->quantity_real),
+                                    'quantity'       => $detail->quantity,
                                     'price'          => $priceRecipe,
-                                    'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
                                 ])->save();
                             }
                         }
                     }
-                    
-                    // sub_total_price cukup dihitung dari price * quantity milik recipe itu sendiri
-                    $transactionRecipe->sub_total_price = $transactionRecipe->price * $transactionRecipe->quantity;
-                    $transactionRecipe->save();
                 }
             }
 
@@ -1075,148 +942,6 @@ class AdminSalePosRecipeIndex extends Component
             DB::rollBack();
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui resep: ' . $e->getMessage());
             Log::error('Error updating transaction recipe: ' . $e->getMessage());
-        }
-    }
-
-    public function updatedActions($value, $key)
-    {
-        // $key pattern: "0.price", "0.discount_input", "0.discount_type"
-        $parts = explode('.', $key);
-        if (count($parts) == 2) {
-            $index = $parts[0];
-            $field = $parts[1];
-
-            if (isset($this->actions[$index])) {
-                $action = $this->actions[$index];
-                $transactionDetailId = $action['id'];
-
-                $transactionDetail = TransactionDetail::find($transactionDetailId);
-                if ($transactionDetail) {
-                    if ($field === 'price') {
-                        $transactionDetail->price = intval(preg_replace('/[^0-9]/', '', strval($value)));
-                        // recalculate discount based on new price and explicit previous input
-                        if ($action['discount_type'] === 'percentage') {
-                            $percentage = floatval(preg_replace('/,/', '.', strval($action['discount_input'])));
-                            $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                            $transactionDetail->discount = round(($transactionDetail->price * $percentage) / 100);
-                        } else {
-                            $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($action['discount_input'] ?? 0)));
-                            $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                            if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                $transactionDetail->discount = $maxDiscountAllowed;
-                            }
-                        }
-                    } elseif ($field === 'discount_input' || $field === 'discount_type') {
-                        $inputType = $field === 'discount_type' ? $value : $action['discount_type'];
-                        $inputValue = $field === 'discount_input' ? $value : $action['discount_input'];
-
-                        if ($inputType === 'percentage') {
-                            $percentage = floatval(preg_replace('/,/', '.', strval($inputValue)));
-                            $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                            $transactionDetail->discount = round((($transactionDetail->price * $transactionDetail->quantity) * $percentage) / 100);
-                        } else {
-                            $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($inputValue ?? 0)));
-                            $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                            if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                $transactionDetail->discount = $maxDiscountAllowed;
-                            }
-                        }
-                    }
-
-                    $currentPrice = intval($transactionDetail->price);
-                    $currentDiscount = floatval($transactionDetail->discount ?? 0);
-
-                    $transactionDetail->sub_total_price = ($currentPrice * $transactionDetail->quantity) - $currentDiscount;
-                    $transactionDetail->save();
-
-                    $this->getActions();
-                    
-                    $inputType = $action['discount_type'];
-                    if ($field === 'discount_type') {
-                        $inputType = $value;
-                    }
-                    if ($inputType === 'percentage') {
-                        $rowTotalBeforeDiscount = $transactionDetail->price * $transactionDetail->quantity;
-                        $this->actions[$index]['discount_input'] = ($rowTotalBeforeDiscount > 0 && $transactionDetail->discount > 0) ? (floatval($transactionDetail->discount) >= floatval($rowTotalBeforeDiscount) ? 100 : round(($transactionDetail->discount / $rowTotalBeforeDiscount) * 100, 2)) : 0;
-                    } else {
-                        $this->actions[$index]['discount_input'] = intval($transactionDetail->discount);
-                    }
-                    $this->actions[$index]['discount_type'] = $inputType;
-
-                    $this->updateTotal();
-                }
-            }
-        }
-    }
-
-    public function updatedMedicines($value, $key)
-    {
-        // $key pattern: "0.price", "0.discount_input", "0.discount_type"
-        $parts = explode('.', $key);
-        if (count($parts) == 2) {
-            $index = $parts[0];
-            $field = $parts[1];
-
-            if (isset($this->medicines[$index])) {
-                $medicine = $this->medicines[$index];
-                $transactionDetailId = $medicine['id'];
-
-                $transactionDetail = TransactionDetail::find($transactionDetailId);
-                if ($transactionDetail) {
-                    if ($field === 'price') {
-                        $transactionDetail->price = intval(preg_replace('/[^0-9]/', '', strval($value)));
-                        // recalculate discount based on new price and explicit previous input
-                        if ($medicine['discount_type'] === 'percentage') {
-                            $percentage = floatval(preg_replace('/,/', '.', strval($medicine['discount_input'])));
-                            $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                            $transactionDetail->discount = round((($transactionDetail->price * $transactionDetail->quantity) * $percentage) / 100);
-                        } else {
-                            $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($medicine['discount_input'] ?? 0)));
-                            $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                            if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                $transactionDetail->discount = $maxDiscountAllowed;
-                            }
-                        }
-                    } elseif ($field === 'discount_input' || $field === 'discount_type') {
-                        $inputType = $field === 'discount_type' ? $value : $medicine['discount_type'];
-                        $inputValue = $field === 'discount_input' ? $value : $medicine['discount_input'];
-
-                        if ($inputType === 'percentage') {
-                            $percentage = floatval(preg_replace('/,/', '.', strval($inputValue)));
-                            $percentage = $percentage > 100 ? 100 : ($percentage < 0 ? 0 : $percentage);
-                            $transactionDetail->discount = round((($transactionDetail->price * $transactionDetail->quantity) * $percentage) / 100);
-                        } else {
-                            $transactionDetail->discount = intval(preg_replace('/[^0-9]/', '', strval($inputValue ?? 0)));
-                            $maxDiscountAllowed = $transactionDetail->price * $transactionDetail->quantity;
-                            if ($transactionDetail->discount > $maxDiscountAllowed) {
-                                $transactionDetail->discount = $maxDiscountAllowed;
-                            }
-                        }
-                    }
-
-                    $currentPrice = intval($transactionDetail->price);
-                    $currentDiscount = floatval($transactionDetail->discount ?? 0);
-
-                    $transactionDetail->sub_total_price = ($currentPrice * $transactionDetail->quantity) - $currentDiscount;
-                    $transactionDetail->save();
-
-                    $this->getMedicines();
-                    
-                    $inputType = $medicine['discount_type'];
-                    if ($field === 'discount_type') {
-                        $inputType = $value;
-                    }
-                    if ($inputType === 'percentage') {
-                        $rowTotalBeforeDiscount = $transactionDetail->price * $transactionDetail->quantity;
-                        $this->medicines[$index]['discount_input'] = ($rowTotalBeforeDiscount > 0 && $transactionDetail->discount > 0) ? (floatval($transactionDetail->discount) >= floatval($rowTotalBeforeDiscount) ? 100 : round(($transactionDetail->discount / $rowTotalBeforeDiscount) * 100, 2)) : 0;
-                    } else {
-                        $this->medicines[$index]['discount_input'] = intval($transactionDetail->discount);
-                    }
-                    $this->medicines[$index]['discount_type'] = $inputType;
-
-                    $this->updateTotal();
-                }
-            }
         }
     }
 
@@ -1261,15 +986,7 @@ class AdminSalePosRecipeIndex extends Component
             }
         }
 
-        if (isset($transactionDetail->discount) && $transactionDetail->discount > 0) {
-            $transactionDetail->sub_total_price = ($transactionDetail->price * $transactionDetail->quantity) - $transactionDetail->discount;
-            // Prevent negative sub total just in case
-            if ($transactionDetail->sub_total_price < 0) {
-                $transactionDetail->sub_total_price = 0;
-            }
-        } else {
-            $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
-        }
+        $transactionDetail->sub_total_price = $transactionDetail->price * $transactionDetail->quantity;
         $transactionDetail->save();
 
         $this->details();
@@ -1539,7 +1256,7 @@ class AdminSalePosRecipeIndex extends Component
                                 ->where('branch_id', $branchId)
                                 ->first();
 
-                            $hppPrice = $productPrice ? intval(preg_replace('/[^0-9]/', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+                            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
                             $quantity = $detail->quantity;
                             $sellingPrice = $detail->price; // Assuming price is already clean or needs cleaning? Typically clean in DB.
                              
@@ -1649,12 +1366,11 @@ class AdminSalePosRecipeIndex extends Component
                 ->where('company_id', $companyId)
                 ->where('branch_id', $branchId)
                 ->first();
-            $hppPrice = $productPrice ? intval(preg_replace('/[^0-9]/', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
-            $data['hpp_price'] = $hppPrice;
+            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
         }
         $quantity = $data['quantity'];
-        $sellingPrice = intval(preg_replace('/[^0-9]/', '', strval($data['price'])));
-        $data['sub_total_price'] = intval(preg_replace('/[^0-9]/', '', strval($data['sub_total_price'])));
+        $sellingPrice = intval(Str::replace('.', '', $data['price']));
+        $data['sub_total_price'] = intval(Str::replace('.', '', $data['sub_total_price']));
         $transactionRecipe->update([
             'price_hpp' => $hppPrice,
             'sub_total_price_hpp' => $hppPrice * $quantity
@@ -1685,12 +1401,11 @@ class AdminSalePosRecipeIndex extends Component
                     ->where('company_id', $companyId)
                     ->where('branch_id', $branchId)
                     ->first();
-                $hppPrice = $productPriceRecipe ? intval(preg_replace('/[^0-9]/', '', number_format($productPriceRecipe->hpp_average, 0, ',', '.'))) : 0;
-                $detailData['hpp_price'] = $hppPrice;
+                $hppPrice = $productPriceRecipe ? intval(Str::replace('.', '', number_format($productPriceRecipe->hpp_average, 0, ',', '.'))) : 0;
             }
             $quantity = $detailData['quantity'];
-            $sellingPrice = intval(preg_replace('/[^0-9]/', '', number_format($detailData['price'], 0, ',', '.')));
-            $data['sub_total_price'] = intval(preg_replace('/[^0-9]/', '', number_format($data['sub_total_price'], 0, ',', '.')));
+            $sellingPrice = intval(Str::replace('.', '', number_format($detailData['price'], 0, ',', '.')));
+            $data['sub_total_price'] = intval(Str::replace('.', '', number_format($data['sub_total_price'], 0, ',', '.')));
 
             $transactionDetail->update([
                 'price_hpp' => $hppPrice,
@@ -1778,9 +1493,9 @@ class AdminSalePosRecipeIndex extends Component
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy
-                ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)->sum('sub_total_price')
-                : TransactionDetail::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
+                ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
+                ->sum('sub_total_price');
 
             // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
@@ -2053,19 +1768,13 @@ class AdminSalePosRecipeIndex extends Component
             'payment_amount' => 'required',
         ]);
 
-        $payment_amount = intval(preg_replace('/[^0-9]/', '', strval($this->payment_amount)));
-        $admin_fee = 0;
+        $payment_amount = intval(Str::replace('.', '', $this->payment_amount));
 
-        $paymentMethod = PaymentMethod::find($this->payment_method_id);
-        $payment_type = $paymentMethod ? $paymentMethod->type : null;
-
-        if ($payment_type == 'debit_card' || $payment_type == 'credit_card' || $payment_type == 'qris') {
-            if ($this->admin_fee == '') {
-                $this->addError('admin_fee', 'Biaya Admin harus diisi.');
-                return;
-            }
-            $admin_fee = intval(preg_replace('/[^0-9]/', '', strval($this->admin_fee)));
+        if ($payment_amount <= 0) {
+            return AlertHelper::error('Gagal', 'Jumlah pembayaran tidak boleh kurang dari 1.');
         }
+
+        $admin_fee = intval(Str::replace('.', '', $this->admin_fee));
 
         TransactionPayment::create([
             'user_id' => $this->transaction->patient_id,
@@ -2147,7 +1856,7 @@ class AdminSalePosRecipeIndex extends Component
 
     public function updatePaymentSinglePayment()
     {
-        $payment_amount = intval(preg_replace('/[^0-9]/', '', strval($this->payment_amount)));
+        $payment_amount = intval(Str::replace('.', '', $this->payment_amount));
         $this->payment_amount = number_format($payment_amount, 0, ',', '.');
         if ($this->is_single_payment) {
             $paymentMethod = PaymentMethod::find($this->payment_method_id);

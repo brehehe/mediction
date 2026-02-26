@@ -32,6 +32,11 @@ class Transaction extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'consent_actions' => 'array',
+        'consent_signee' => 'array',
+    ];
+
     public function company()
     {
         return $this->belongsTo(Company::class);
