@@ -153,7 +153,7 @@
                                         @if (!$transaction_detail['is_single'])
                                             <td class="py-2">
                                                 <input
-                                                    wire:model.lazy="transaction_details.{{ $key }}.details.{{ $index }}.quantity_real"
+                                                    wire:model.lazy="transaction_details.{{ $key }}.details.{{ $index }}.quantity"
                                                     type="text" placeholder="Quantity Permintaan"
                                                     {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                                     class="{{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1 w-48">

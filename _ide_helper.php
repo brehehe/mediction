@@ -25763,7 +25763,7 @@ namespace App\Livewire\Admin\Sale\ProductPrice {
 namespace App\Livewire\Admin\Sale\Pos\Recipe {
     /**
      */
-    class AdminSalePosRecipeIndexNew extends \Livewire\Component {
+    class AdminSalePosRecipeIndex extends \Livewire\Component {
             }
     }
 
