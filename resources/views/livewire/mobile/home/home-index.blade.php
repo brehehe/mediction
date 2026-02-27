@@ -157,7 +157,7 @@
                                                 <div class="text-slate-400 text-sm sm:text-sm leading-tight">
                                                     Jumlah Antrian
                                                 </div>
-                                                <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                <div class="mt-2 text-sky-400 font-extrabold text-xl sm:text-4xl leading-none">
                                                     {{ $q['total_queue'] }}
                                                 </div>
                                             </div>
@@ -166,7 +166,7 @@
                                                 <div class="text-slate-400 text-sm sm:text-sm leading-tight">
                                                     Antrian Dilayani
                                                 </div>
-                                                <div class="mt-2 text-teal-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                <div class="mt-2 text-teal-400 font-extrabold text-xl sm:text-4xl leading-none">
                                                     {{ $q['current_queue'] }}
                                                 </div>
                                             </div>
@@ -175,7 +175,7 @@
                                                 <div class="text-slate-400 text-sm sm:text-sm leading-tight">
                                                     Tanggal Periksa
                                                 </div>
-                                                <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                <div class="mt-2 text-sky-400 font-extrabold text-xl sm:text-4xl leading-none">
                                                     {{ $q['check_date'] }}
                                                 </div>
                                             </div>
