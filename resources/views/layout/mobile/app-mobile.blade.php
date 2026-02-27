@@ -112,8 +112,8 @@
                                     </a>
 
                                     {{-- RM --}}
-                                    <a href="{{ $safeRoute('rm.index') }}" class="flex flex-col items-center justify-center gap-0.5">
-                                        <div class="{{ $activeTab === 'rm' ? 'text-sky-500' : 'text-slate-300' }}">
+                                    <a href="#" class="flex flex-col items-center justify-center gap-0.5">
+                                        <div class="{{ $activeTab === 'rm' ? 'text-sky-500' : 'text-slate-100' }}">
                                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                                                 <path d="M7 3h7l3 3v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"
                                                     stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -122,7 +122,7 @@
                                                 <path d="M8.5 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                                             </svg>
                                         </div>
-                                        <span class="text-[11px] font-semibold {{ $activeTab === 'rm' ? 'text-sky-500' : 'text-slate-300' }}">
+                                        <span class="text-[11px] font-semibold {{ $activeTab === 'rm' ? 'text-sky-500' : 'text-slate-100' }}">
                                             Cek RM
                                         </span>
                                     </a>
@@ -131,8 +131,8 @@
                                     <div></div>
 
                                     {{-- Artikel --}}
-                                    <a href="{{ $safeRoute('articles.index') }}" class="flex flex-col items-center justify-center gap-0.5">
-                                        <div class="{{ $activeTab === 'artikel' ? 'text-sky-500' : 'text-slate-300' }}">
+                                    <a href="#" class="flex flex-col items-center justify-center gap-0.5">
+                                        <div class="{{ $activeTab === 'artikel' ? 'text-sky-500' : 'text-slate-100' }}">
                                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                                                 <path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"
                                                     stroke="currentColor" stroke-width="2"/>
@@ -141,21 +141,21 @@
                                                 <path d="M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                                             </svg>
                                         </div>
-                                        <span class="text-[11px] font-semibold {{ $activeTab === 'artikel' ? 'text-sky-500' : 'text-slate-300' }}">
+                                        <span class="text-[11px] font-semibold {{ $activeTab === 'artikel' ? 'text-sky-500' : 'text-slate-100' }}">
                                             Artikel
                                         </span>
                                     </a>
 
                                     {{-- Profil --}}
-                                    <a href="{{ $safeRoute('profile') }}" class="flex flex-col items-center justify-center gap-0.5">
-                                        <div class="{{ $activeTab === 'profil' ? 'text-sky-500' : 'text-slate-300' }}">
+                                    <a href="{{ route('mobile.profile') }}" class="flex flex-col items-center justify-center gap-0.5">
+                                        <div class="{{ $activeTab === 'profile' ? 'text-sky-500' : 'text-slate-300' }}">
                                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                                                 <path d="M20 21a8 8 0 0 0-16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                                                 <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"
                                                     stroke="currentColor" stroke-width="2"/>
                                             </svg>
                                         </div>
-                                        <span class="text-[11px] font-semibold {{ $activeTab === 'profil' ? 'text-sky-500' : 'text-slate-300' }}">
+                                        <span class="text-[11px] font-semibold {{ $activeTab === 'profile' ? 'text-sky-500' : 'text-slate-300' }}">
                                             Profil
                                         </span>
                                     </a>

@@ -103,12 +103,12 @@ class QueueRegisterCreatePatient extends Component
             [
                 'name' => 'required|string|max:255',
                 'identity_card' => [
-                    // 'required',
+                    'required',
                     'string',
                     'digits:16',
                     'regex:/^[0-9]{16}$/',
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
-                        // $this->validateUniqueIdentityCard($value, $currentCompanyId, $fail);
+                        $this->validateUniqueIdentityCard($value, $currentCompanyId, $fail);
                     },
                 ],
                 'email' => [
@@ -116,35 +116,35 @@ class QueueRegisterCreatePatient extends Component
                     'email',
                     'max:255',
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
-                        // $this->validateUniqueContactInfo('email', $value, $currentCompanyId, $fail);
+                        $this->validateUniqueContactInfo('email', $value, $currentCompanyId, $fail);
                     },
                 ],
                 'phone' => [
-                    // 'required',
+                    'required',
                     'string',
                     'max:20',
                     'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
                         if ($currentCompanyId) {
-                            // $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
+                            $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
                         } else {
                             // Log::warning("Skipping phone validation - no current company ID");
                         }
                     },
                 ],
-                // 'province_code'         => 'required|string|max:500',
-                // 'city_code'             => 'required|string|max:500',
-                // 'district_code'         => 'required|string|max:500',
-                // 'sub_district_code'     => 'required|string|max:500',
-                // 'address'               => 'required|string|max:500',
-                // 'postal_code'           => 'required|string|max:20',
-                // 'blood_group'           => 'nullable|string|max:10',
-                // 'administrative_gender' => 'required|in:male,female',
-                // 'birth_date'            => 'required|date|before:today',
-                // 'family_status'         => 'required|string',
-                // 'marital_status'        => 'nullable',
-                // 'rt_code'               => 'required',
-                // 'rw_code'               => 'required',
+                'province_code'         => 'required|string|max:500',
+                'city_code'             => 'required|string|max:500',
+                'district_code'         => 'required|string|max:500',
+                'sub_district_code'     => 'required|string|max:500',
+                'address'               => 'required|string|max:500',
+                'postal_code'           => 'required|string|max:20',
+                'blood_group'           => 'nullable|string|max:10',
+                'administrative_gender' => 'required|in:male,female',
+                'birth_date'            => 'required|date|before:today',
+                'family_status'         => 'required|string',
+                'marital_status'        => 'nullable',
+                'rt_code'               => 'required',
+                'rw_code'               => 'required',
             ],
             [
                 'name.required'                  => 'Nama wajib diisi',
@@ -176,7 +176,7 @@ class QueueRegisterCreatePatient extends Component
 
 
         if (strlen($this->phone) > 15) {
-                return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
+            return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
         }
 
         if ($this->identity_card_mother && $this->birth_date) {
@@ -224,9 +224,9 @@ class QueueRegisterCreatePatient extends Component
                     throw new Exception("error updateCreatePatient", 1);
                 }
 
-                // $this->patientService->handlePatientAPIIntegration($patient, $dataPatient);
-
                 $this->patientService->createFamilyMember(Auth::user(), $patient, null, $dataPatient);
+
+                // $this->patientService->handlePatientAPIIntegration($patient, $dataPatient);
 
             DB::commit();
         } catch (Exception | Throwable $th) {

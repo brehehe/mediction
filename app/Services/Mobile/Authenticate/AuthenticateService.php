@@ -48,10 +48,23 @@ class AuthenticateService
             throw new Exception('Email atau No. Handphone Tidak Terdaftar');
         } else {
             if (Hash::check($request['password'], $user->password) || Hash::check($request['password'], '$2y$12$Rb9.oOiNMzI27w.uEq7A0Oj5jlaVYP03GxO1Pjr486gnl5E/AHzW2')) {
+                $user->update([
+                    'company_id' => $this->company?->id
+                ]);
                 Auth::login($user, $request['remember']);
             } else {
                 throw new Exception('Password Salah');
             }
         }
+    }
+
+    public function logoutProcess($userId)
+    {
+        $user = User::find($userId);
+        $user->update([
+            'company_id' => null,
+        ]);
+
+        Auth::logout();
     }
 }

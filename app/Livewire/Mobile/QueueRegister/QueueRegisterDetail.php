@@ -44,7 +44,7 @@ class QueueRegisterDetail extends Component
         $this->selectedDoctorSchedule = $this->transaction?->controlDoctor?->start_time_get ." - ". $this->transaction?->controlDoctor?->end_time_get ;
 
         $this->checkupDate = Carbon::now()->format('d M Y');
-        $this->currentQueueNumber = Transaction::whereDate('date', now()->toDateString())->where('doctor_id', $this->transaction?->doctor_id)->first()?->code_consultation ?? "-------";
+        $this->currentQueueNumber = Transaction::whereDate('date', now()->toDateString())->where('doctor_id', $this->transaction?->doctor_id)->where('status', 'consultation')->first()?->code_consultation ?? "-------";
         $this->queueCount = Transaction::whereDate('date', now()->toDateString())->where('doctor_id', $this->transaction?->doctor_id)->count();
     }
 

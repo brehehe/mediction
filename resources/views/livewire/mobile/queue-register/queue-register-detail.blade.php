@@ -41,7 +41,7 @@
                             onerror="this.src='https://placehold.co/240x240/png?text=Doctor';" />
                     </div>
 
-                    <div class="mt-4 text-white font-bold text-2xl">
+                    <div class="mt-4 text-white font-bold text-xl sm:text-xl md:text-2xl leading-tight truncate">
                         {{ $doctorName }}
                     </div>
                 </div>
@@ -207,5 +207,4 @@
         {{-- safe bottom --}}
         {{-- <div class="pb-[max(env(safe-area-inset-bottom),0px)]"></div> --}}
     </div>
-
 </div>

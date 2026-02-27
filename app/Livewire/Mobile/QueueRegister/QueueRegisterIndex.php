@@ -49,7 +49,7 @@ class QueueRegisterIndex extends Component
         return view('livewire.mobile.queue-register.queue-register-index')->layout('layout.mobile.app-mobile', [
             'activeTab'  => 'queue-register',
             'title'      => 'Queue',
-            'showHeader' => false,              // login tanpa topbar
+            'showHeader' => false,     // login tanpa topbar
             'showBottom' => true,
         ]);
     }
@@ -65,7 +65,7 @@ class QueueRegisterIndex extends Component
         if (!empty($getFamilyMember)) {
             foreach ($getFamilyMember as $key => $member) {
                 $user = User::find($member?->user_id);
-                $this->patients[] = [   
+                $this->patients[] = [
                     'id'       => $user?->id,
                     'name'     => $user?->name,
                     'rm'       => $user?->companyRoles?->first()?->medical_record_number ?? '-',
@@ -187,19 +187,19 @@ class QueueRegisterIndex extends Component
         }
     }
 
-    public function openQueueModal(): void
+    public function openModal()
     {
-        $this->dispatch('ui-open-modal', id: 'modal-id');
+        $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeQueueModal(): void
+    public function closeModal()
     {
-        $this->dispatch('ui-close-modal', id: 'modal-id');
+        $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
     public function submit()
     {
-        $this->dispatch('ui-close-modal', id: 'modal-id');
+        $this->closeModal();
         try {
             //code...
             //doctor_id

@@ -118,97 +118,101 @@
             </a> --}}
 
             {{-- Queue Card Slider (INLINE, bukan modal) --}}
-            <section class="-mt-2" x-data="queueSlider()" x-init="init()">
-                <div
-                    x-ref="track"
-                    @scroll.debounce.50ms="syncIndex"
-                    class="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory scrollbar-hide px-1"
-                >
-                    @foreach($queueSlides as $i => $q)
-                        <div class="min-w-full snap-center" data-slide>
-                            <div class="rounded-[28px] bg-white border border-slate-200 shadow-[0_10px_24px_rgba(15,23,42,0.08)] px-5 py-6">
-                                {{-- Header nama pasien --}}
-                                <div class="text-center">
-                                    <div class="text-black font-extrabold text-[20px] leading-tight">
-                                        Nama Pasien
-                                    </div>
-                                    <div class="mt-1 text-sky-400 font-extrabold text-[21px] sm:text-[24px] leading-tight truncate">
-                                        {{ $q['patient_name'] }}
-                                    </div>
-                                </div>
-
-                                {{-- Judul nomor antrian --}}
-                                <div class="mt-6 text-center">
-                                    <span class="inline-block text-black font-extrabold text-[18px] sm:text-[20px] leading-tight border-b-[3px] border-sky-500 px-1">
-                                        Nomor Antrian Anda
-                                    </span>
-                                </div>
-
-                                {{-- Nomor antrian besar --}}
-                                <div class="mt-4 text-center text-sky-400 font-black tracking-tight text-[88px] sm:text-[110px] leading-none">
-                                    {{ $q['queue_number'] }}
-                                </div>
-
-                                {{-- Info 3 kolom --}}
-                                <div class="mt-7 grid grid-cols-3 gap-2 text-center">
-                                    <div>
-                                        <div class="text-slate-400 text-sm sm:text-sm leading-tight">
-                                            Jumlah Antrian
+            @if ($queueRegisters)
+                <section class="-mt-2" x-data="queueSlider()" x-init="init()">
+                    <div
+                        x-ref="track"
+                        @scroll.debounce.50ms="syncIndex"
+                        class="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory scrollbar-hide px-1"
+                    >
+                        @foreach($queueRegisters as $i => $q)
+                            <div class="min-w-full snap-center" data-slide>
+                                <a href="{{ route('mobile.queue.register.detail', $q['id']) }}">
+                                    <div class="rounded-[28px] bg-white border border-slate-200 shadow-[0_10px_24px_rgba(15,23,42,0.08)] px-5 py-6">
+                                        {{-- Header nama pasien --}}
+                                        <div class="text-center">
+                                            <div class="text-black font-extrabold text-[20px] leading-tight">
+                                                Nama Pasien
+                                            </div>
+                                            <div class="mt-1 text-sky-400 font-extrabold text-[21px] sm:text-[24px] leading-tight truncate">
+                                                {{ $q['patient_name'] }}
+                                            </div>
                                         </div>
-                                        <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
-                                            {{ $q['total_queue'] }}
-                                        </div>
-                                    </div>
 
-                                    <div>
-                                        <div class="text-slate-400 text-sm sm:text-sm leading-tight">
-                                            Antrian Dilayani
+                                        {{-- Judul nomor antrian --}}
+                                        <div class="mt-6 text-center">
+                                            <span class="inline-block text-black font-extrabold text-[18px] sm:text-[20px] leading-tight border-b-[3px] border-sky-500 px-1">
+                                                Nomor Antrian Anda
+                                            </span>
                                         </div>
-                                        <div class="mt-2 text-teal-400 font-extrabold text-2xl sm:text-4xl leading-none">
-                                            {{ $q['current_queue'] }}
-                                        </div>
-                                    </div>
 
-                                    <div>
-                                        <div class="text-slate-400 text-sm sm:text-sm leading-tight">
-                                            Tanggal Periksa
+                                        {{-- Nomor antrian besar --}}
+                                        <div class="mt-4 text-center text-sky-400 font-black tracking-tight text-[88px] sm:text-[110px] leading-none">
+                                            {{ $q['queue_number'] }}
                                         </div>
-                                        <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
-                                            {{ $q['check_date'] }}
+
+                                        {{-- Info 3 kolom --}}
+                                        <div class="mt-7 grid grid-cols-3 gap-2 text-center">
+                                            <div>
+                                                <div class="text-slate-400 text-sm sm:text-sm leading-tight">
+                                                    Jumlah Antrian
+                                                </div>
+                                                <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                    {{ $q['total_queue'] }}
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <div class="text-slate-400 text-sm sm:text-sm leading-tight">
+                                                    Antrian Dilayani
+                                                </div>
+                                                <div class="mt-2 text-teal-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                    {{ $q['current_queue'] }}
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <div class="text-slate-400 text-sm sm:text-sm leading-tight">
+                                                    Tanggal Periksa
+                                                </div>
+                                                <div class="mt-2 text-sky-400 font-extrabold text-2xl sm:text-4xl leading-none">
+                                                    {{ $q['check_date'] }}
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
 
-                                {{-- Separator --}}
-                                <div class="mt-8 h-px bg-sky-300"></div>
+                                        {{-- Separator --}}
+                                        <div class="mt-8 h-px bg-sky-300"></div>
 
-                                {{-- Status dokter --}}
-                                {{-- <div class="mt-5 text-center">
-                                    <div class="text-slate-400 text-[13px] sm:text-sm">
-                                        Status Kedatangan Dokter
+                                        {{-- Status dokter --}}
+                                        {{-- <div class="mt-5 text-center">
+                                            <div class="text-slate-400 text-[13px] sm:text-sm">
+                                                Status Kedatangan Dokter
+                                            </div>
+                                            <div class="mt-1 font-extrabold text-[24px] sm:text-[28px] leading-tight {{ $q['doctor_status_color'] }}">
+                                                {{ $q['doctor_status'] }}
+                                            </div>
+                                        </div> --}}
                                     </div>
-                                    <div class="mt-1 font-extrabold text-[24px] sm:text-[28px] leading-tight {{ $q['doctor_status_color'] }}">
-                                        {{ $q['doctor_status'] }}
-                                    </div>
-                                </div> --}}
+                                </a>
                             </div>
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
 
-                {{-- Dots indicator --}}
-                <div class="mt-4 flex items-center justify-center gap-2">
-                    @foreach($queueSlides as $i => $q)
-                        <button
-                            type="button"
-                            @click="goTo({{ $i }})"
-                            class="h-3 rounded-full transition-all duration-200"
-                            :class="index === {{ $i }} ? 'w-10 bg-sky-400' : 'w-3 bg-slate-300'"
-                            aria-label="Slide {{ $i + 1 }}"
-                        ></button>
-                    @endforeach
-                </div>
-            </section>
+                    {{-- Dots indicator --}}
+                    <div class="mt-4 flex items-center justify-center gap-2">
+                        @foreach($queueRegisters as $i => $q)
+                            <button
+                                type="button"
+                                @click="goTo({{ $i }})"
+                                class="h-3 rounded-full transition-all duration-200"
+                                :class="index === {{ $i }} ? 'w-10 bg-sky-400' : 'w-3 bg-slate-300'"
+                                aria-label="Slide {{ $i + 1 }}"
+                            ></button>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
 
             {{-- Pelayanan --}}
             <section class="">
@@ -217,22 +221,20 @@
                     <a href="#" class="text-sm font-semibold text-sky-600">Lihat Semua</a>
                 </div>
 
-                <div class="mt-4 grid grid-cols-4 gap-3">
-                    @foreach ([
-                        ['IGD', asset('asset/img/mobile/igd.png')],
-                        ['Dokter Gigi', asset('asset/img/mobile/gigi.png')],
-                        ['Spesialis', asset('asset/img/mobile/spesialis.png')],
-                        ['Instalasi Farmasi', asset('asset/img/mobile/farmasi.png')],
-                    ] as [$label, $img])
-                        <a href="#" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 text-center">
-                            <div class="mx-auto w-full aspect-square rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden">
-                                <img src="{{ $img }}" class="w-full h-full object-contain" alt="{{ $label }}">
-                            </div>
-                            <div class="mt-2 text-[11px] font-semibold text-slate-800 leading-tight">
-                                {{ $label }}
-                            </div>
-                        </a>
-                    @endforeach
+                <div class="mt-4 overflow-x-auto scrollbar-hide -mx-2 px-2 snap-x snap-mandatory">
+                    <div class="flex gap-3 min-w-max">
+                        @foreach ($polyclinics as $polyclinic)
+                            <a href="#"
+                            class="w-32 shrink-0 snap-start bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+                                <div class="mx-auto w-full aspect-square rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden">
+                                    <img src="{{ $polyclinic['icon'] }}" class="w-full h-full object-contain" alt="{{ $polyclinic['label'] }}">
+                                </div>
+                                <div class="mt-2 text-[11px] font-semibold text-slate-800 leading-tight">
+                                    {{ $polyclinic['label'] }}
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
             </section>
 
@@ -244,20 +246,15 @@
                 </div>
 
                 <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
-                    @foreach ([
-                        ['dr. Ana Sulastri', 'Dokter Anak', asset('asset/img/mobile/male-doctor.png')],
-                        ['dr. Sugiarto S...', 'Dokter Mata', asset('asset/img/mobile/male-doctor.png')],
-                        ['dr. Hendry Sul...', 'Dokter Bedah', asset('asset/img/mobile/male-doctor.png')],
-                        ['dr. Leny Susanti', 'Dokter Anak', asset('asset/img/mobile/male-doctor.png')],
-                    ] as [$name, $spec, $img])
+                    @foreach ($doctors as $doctor)
                         <a href="#" class="bg-white rounded-2xl shadow border border-slate-100 p-4">
                             <div class="rounded-2xl bg-slate-50 overflow-hidden">
-                                <img src="{{ $img }}" alt="{{ $name }}" class="w-full h-28 object-contain">
+                                <img src="{{ $doctor?->profile }}" alt="{{ $doctor?->name }}" class="w-full h-28 object-contain">
                             </div>
 
                             <div class="mt-3">
-                                <div class="text-sm font-extrabold text-sky-600 truncate">{{ $name }}</div>
-                                <div class="text-xs text-slate-500">{{ $spec }}</div>
+                                <div class="text-sm font-extrabold text-sky-600 truncate">{{ $doctor?->name }}</div>
+                                <div class="text-xs text-slate-500">{{ $doctor?->typeDoctor }}</div>
                             </div>
                         </a>
                     @endforeach

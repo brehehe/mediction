@@ -177,8 +177,12 @@ class QueueRegisterService
         return $transaction;
     }
 
-    public function getQueue()
+    public function getQueueRegisterFamilyMember($userIds = [], $data = [])
     {
-        
+        return Transaction::whereIn('patient_id', $userIds)
+            ->whereIn('status', $data['status'] ?? [])
+            ->where('company_id', $this->company?->id)
+            ->orderBy('date', 'ASC')
+            ->get();
     }
 }

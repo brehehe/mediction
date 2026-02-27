@@ -3,6 +3,7 @@
 use App\Livewire\Mobile\Authenticate\AuthenticateLoginIndex;
 use App\Livewire\Mobile\Authenticate\AuthenticateRegisterIndex;
 use App\Livewire\Mobile\Home\HomeIndex;
+use App\Livewire\Mobile\Profile\ProfileIndex;
 use App\Livewire\Mobile\QueueRegister\QueueRegisterCreatePatient;
 use App\Livewire\Mobile\QueueRegister\QueueRegisterDetail;
 use App\Livewire\Mobile\QueueRegister\QueueRegisterIndex;
@@ -55,7 +56,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/claim-insurance', 'ClaimInsurance\AdminConsultationClaimInsuranceIndex')->name('user.consultation.claim-insurance');
         Route::get('/history/detail', 'History\Detail\AdminConsultationHistoryDetailIndex')->name('user.consultation.history.detail');
         Route::get('/date-control', 'DateControl\AdminConsultationDateControlIndex')->name('user.consultation.date-control');
-        
+
         // Print Routes
         Route::get('/referral/print/{transaction_id}', [\App\Http\Controllers\Admin\Consultation\ConsultationPrintController::class, 'printReferral'])->name('user.consultation.referral.print');
         Route::get('/consent/print/{transaction_id}', [\App\Http\Controllers\Admin\Consultation\ConsultationPrintController::class, 'printConsent'])->name('user.consultation.consent.print');
@@ -411,7 +412,11 @@ Route::prefix('/mobile')->group(function () {
     Route::get('/registrasi', AuthenticateRegisterIndex::class)->name('mobile.register');
 
     Route::middleware('authenticate-mobile')->group(function () {
+        //Home
         Route::get('/beranda', HomeIndex::class)->name('mobile.home');
+
+        //profile
+        Route::get('/profil', ProfileIndex::class)->name('mobile.profile');
 
         //Queue
         Route::prefix('/antrian')->group(function () {

@@ -286,7 +286,7 @@ class AdminConsultationQueueIndex extends Component
         $transaction = Transaction::find($this->data_id);
 
         if (!$transaction) {
-            dd('test');
+            // dd('test');
             AlertHelper::error('Gagal', 'Data transaksi tidak ditemukan.');
             Log::error('Transaction not found', [
                 'transaction_id' => $this->data_id,

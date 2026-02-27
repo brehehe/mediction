@@ -56,9 +56,10 @@ class PatientService
             'members.user:id,name,email',
             // Batasi data companyRoles (tanpa load company relation)
             'members.user.companyRoles' => function ($q) {
-                $q->select(['id', 'user_id', 'company_id',  'medical_record_number'])
-                ->where('company_id', $this->company?->id);
-                },
+                // $q->select(['id', 'user_id', 'company_id', 'role', 'medical_record_number'])
+                $q->select(['id', 'user_id', 'company_id', 'medical_record_number'])
+                    ->where('company_id', $this->company?->id);
+                    },
                 ])
                 ->find($familyMember?->family_id);
 
@@ -67,12 +68,12 @@ class PatientService
         return $family?->members ?? [];
     }
 
-    public function updateCreatePatient($data = [], $userId = null,)
+    public function updateCreatePatient($data = [], $userId)
     {
         //user
         $patient = User::updateOrCreate(
             [
-                'id' => $userId
+                'id' => (string)$userId
             ],
             [
                 'name'         => $data['name'] ?? null,

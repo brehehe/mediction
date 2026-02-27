@@ -2,7 +2,9 @@
 
 namespace App\Services\Mobile\Doctor;
 
+use App\Models\Company\Company;
 use App\Models\Transaction\Transaction;
+use App\Models\User;
 use App\Models\User\ControlDoctor;
 use Carbon\Carbon;
 
@@ -11,9 +13,12 @@ class DoctorService
     /**
      * Create a new class instance.
      */
+
+    public $company;
     public function __construct()
     {
         //
+        $this->company = Company::where('code', config('app.company_code'))->first();
     }
 
     public function getDoctorSchedule($location_id, $date)
@@ -97,5 +102,13 @@ class DoctorService
         } else {
             return [];
         }
+    }
+
+    public function getDoctor()
+    {
+        return User::role('Dokter')
+            ->where('company_id', $this->company?->id)
+            ->where('type_user', 'employee')
+            ->orderBy('name', 'asc')->get();
     }
 }
