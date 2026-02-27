@@ -413,6 +413,7 @@ namespace App\Models\Company{
  * @property string|null $code_health_facility
  * @property bool $is_editable_price_pos
  * @property bool $with_pharmacy
+ * @property string|null $icon Path atau URL icon perusahaan
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -453,6 +454,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereDurationDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIcon($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIndustry($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsActive($value)

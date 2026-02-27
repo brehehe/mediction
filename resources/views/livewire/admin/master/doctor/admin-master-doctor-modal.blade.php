@@ -266,6 +266,14 @@
                     @enderror
                 </div>
                 <div class="mb-4">
+                    <label for="referral_percentage" class="block text-sm font-medium text-gray-700">Persentase Referral (%)</label>
+                    <input wire:model='referral_percentage' type="number" step="0.01" id="referral_percentage" class="mt-1 form-control"
+                        placeholder="Contoh : 10">
+                    @error('referral_percentage')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
                     <label for="doctor_type" class="block text-sm font-medium text-gray-700">Tipe Dokter <span
                             class="text-red-600">*</span></label>
                     <select id="doctor_type" wire:model.defer="doctor_type" class="mt-1 form-control">
@@ -361,6 +369,16 @@
                             placeholder="Contoh : 10" class="mt-1 form-control">
                     @endif
                     @error('incentive_doctor')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="referral_percentage" class="block text-sm font-medium text-gray-700">Refferal Dokter</label>
+                    <input id="referral_percentage" type="number" wire:model.lazy="referral_percentage"
+                        placeholder="Contoh : 10" class="mt-1 form-control">
+                    <span class="text-sm text-gray-500">Persentase insentif yang diberikan kepada dokter yang merujuk
+                        pasien</span>
+                    @error('referral_percentage')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

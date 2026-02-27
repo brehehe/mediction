@@ -195,6 +195,18 @@ class Transaction extends Model
                         \Log::warning('doctor_id is NULL or empty');
                     }
 
+                    if ($modelUpdate->doctor_referral_id) {
+                        \Log::info('Processing doctor referral incentive for: ' . $modelUpdate->doctor_referral_id);
+                        try {
+                            (new DoctorIncentiveService())->calculateReferralIncentive($modelUpdate);
+                        } catch (\Throwable $e) {
+                            \Log::error('DoctorIncentiveService calculateReferralIncentive gagal', [
+                                'transaction_id' => $modelUpdate->id,
+                                'error'          => $e->getMessage(),
+                            ]);
+                        }
+                    }
+
                     if ($modelUpdate->pharmacy_id) {
                         \Log::info('Processing pharmacy incentive for pharmacy_id: ' . $modelUpdate->pharmacy_id);
                         $modelUpdate->updatePharmacyIncentive($modelUpdate, $modelUpdate->pharmacy_id, $modelUpdate->company_id);
@@ -285,6 +297,7 @@ class Transaction extends Model
                     ],
                     [
                         'amount' => $jumlahInsentif,
+                        'description' => "Insentif Dokter Utama dari Transaksi #{$modelUpdate?->code}",
                         'month' => date('m'),
                         'year' => date('Y'),
                     ]
@@ -362,6 +375,7 @@ class Transaction extends Model
                     ],
                     [
                         'amount' => $jumlahInsentif,
+                        'description' => "Insentif Apoteker dari Transaksi #{$modelUpdate?->code}",
                         'month' => date('m'),
                         'year' => date('Y'),
                     ]
@@ -449,6 +463,7 @@ class Transaction extends Model
                     ],
                     [
                         'amount' => $jumlahInsentif,
+                        'description' => "Insentif Kasir dari Transaksi #{$modelUpdate?->code}",
                         'month' => date('m'),
                         'year' => date('Y'),
                     ]
@@ -527,6 +542,7 @@ class Transaction extends Model
                     ],
                     [
                         'amount' => $jumlahInsentif,
+                        'description' => "Insentif Perawat dari Transaksi #{$modelUpdate?->code}",
                         'month' => date('m'),
                         'year' => date('Y'),
                     ]
@@ -626,6 +642,7 @@ class Transaction extends Model
                         ],
                         [
                             'amount' => $nurseIncentive,
+                            'description' => "Insentif Perawat untuk Produk {$product?->name} dari Transaksi #{$modelUpdate?->code}",
                             'month' => date('m'),
                             'year' => date('Y'),
                         ]
@@ -676,6 +693,7 @@ class Transaction extends Model
                         ],
                         [
                             'amount' => $doctorIncentive,
+                            'description' => "Insentif Dokter untuk Produk {$product?->name} dari Transaksi #{$modelUpdate?->code}",
                             'month' => date('m'),
                             'year' => date('Y'),
                         ]

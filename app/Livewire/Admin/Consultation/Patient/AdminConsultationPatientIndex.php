@@ -89,6 +89,7 @@ class AdminConsultationPatientIndex extends Component
 
     // Konsultasi
     public $doctor_id;
+    public $doctor_referral_id;
     public $location_id;
     public $control_doctor_id;
     public $days;
@@ -102,6 +103,7 @@ class AdminConsultationPatientIndex extends Component
     public $maritalStatusDetails = [];
     public $administrativeGenderDetails = [];
     public $doctors = [];
+    public $doctor_referrals = [];
     public $locations = [];
     public $controlDoctors = [];
     public $provinces = [];
@@ -140,6 +142,7 @@ class AdminConsultationPatientIndex extends Component
             ->get()
             ->toArray();
         $this->doctors = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
+        $this->doctor_referrals = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
 
         // Load patients for deposit selection
@@ -247,6 +250,7 @@ class AdminConsultationPatientIndex extends Component
             'birth_date',
             'marital_status',
             'doctor_id',
+            'doctor_referral_id',
             'location_id',
             'control_doctor_id',
             'days',
@@ -984,9 +988,9 @@ class AdminConsultationPatientIndex extends Component
             throw new \Exception('User yang dipilih bukan patient');
         }
 
-        if ($user->company_id !== $companyId) {
-            throw new \Exception('Patient tidak dalam company yang sama');
-        }
+        // if ($user->company_id !== $companyId) {
+        //     throw new \Exception('Patient tidak dalam company yang sama');
+        // }
 
         // Update patient data
         $user->update([
@@ -1199,6 +1203,7 @@ class AdminConsultationPatientIndex extends Component
                 'code_consultation' => $codeConsultation,
                 'doctor_id' => $this->doctor_id,
                 'doctor_name' => $doctor->name,
+                'doctor_referral_id' => $this->doctor_referral_id,
                 'location_id' => $this->location_id,
                 'location_name' => $location->name,
                 'control_doctor_id' => $this->control_doctor_id,
