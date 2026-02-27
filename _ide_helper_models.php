@@ -412,8 +412,11 @@ namespace App\Models\Company{
  * @property int $order
  * @property string|null $code_health_facility
  * @property bool $is_editable_price_pos
+<<<<<<< Updated upstream
  * @property bool $with_pharmacy
  * @property string|null $icon Path atau URL icon perusahaan
+=======
+>>>>>>> Stashed changes
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
