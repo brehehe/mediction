@@ -117,6 +117,7 @@ class DoctorIncentiveService
                     [
                         'user_id'    => $doctorUserId,
                         'amount'     => $incentiveAmount,
+                        'description'=> "Insentif Dokter untuk Tindakan/Produk dari Transaksi #{$transaction?->code}",
                         'month'      => $month,
                         'year'       => $year,
                         'company_id' => $transaction->company_id,
@@ -180,5 +181,68 @@ class DoctorIncentiveService
         }
 
         return (int) ($value * $quantity);
+    }
+
+    /**
+     * Hitung dan simpan insentif rujukan dokter berdasarkan persentase referral.
+     *
+     * @param string|Transaction $transaction
+     * @return void
+     */
+    public function calculateReferralIncentive(string|Transaction $transaction): void
+    {
+        if (is_string($transaction)) {
+            $transaction = Transaction::findOrFail($transaction);
+        }
+
+        $referralDoctorId = $transaction->doctor_referral_id;
+        if (!$referralDoctorId) {
+            return;
+        }
+
+        $doctor = \App\Models\User::with('userDetail')->find($referralDoctorId);
+        if (!$doctor || !$doctor->userDetail) {
+            Log::info('DoctorIncentiveService (Referral): Doctor or userDetail not found', ['user_id' => $referralDoctorId]);
+            return;
+        }
+
+        $referralPercentage = $doctor->userDetail->referral_percentage ?? 0;
+        if ($referralPercentage <= 0) {
+            Log::info('DoctorIncentiveService (Referral): Percentage is zero', ['user_id' => $referralDoctorId]);
+            return;
+        }
+
+        $grandTotal = $transaction->grand_total_price ?? 0;
+        if ($grandTotal <= 0) {
+            return;
+        }
+
+        $incentiveAmount = (int) round(($grandTotal * $referralPercentage) / 100);
+
+        if ($incentiveAmount > 0) {
+            $month = $transaction->created_at->format('m');
+            $year  = $transaction->created_at->format('Y');
+
+            UserIncentive::updateOrCreate(
+                [
+                    'transaction_id' => $transaction->id,
+                    'user_id'        => $referralDoctorId,
+                    'status'         => 'dokter',
+                ],
+                [
+                    'amount'     => $incentiveAmount,
+                    'description'=> "Insentif Refferal Dokter dari konsultasi Transaksi #{$transaction?->code}",
+                    'month'      => $month,
+                    'year'       => $year,
+                    'company_id' => $transaction->company_id,
+                ]
+            );
+
+            Log::info('DoctorIncentiveService (Referral): Incentive saved', [
+                'transaction_id' => $transaction->id,
+                'user_id'        => $referralDoctorId,
+                'amount'         => $incentiveAmount,
+            ]);
+        }
     }
 }

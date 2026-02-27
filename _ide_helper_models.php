@@ -412,6 +412,11 @@ namespace App\Models\Company{
  * @property int $order
  * @property string|null $code_health_facility
  * @property bool $is_editable_price_pos
+<<<<<<< Updated upstream
+ * @property bool $with_pharmacy
+ * @property string|null $icon Path atau URL icon perusahaan
+=======
+>>>>>>> Stashed changes
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -452,6 +457,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereDurationDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIcon($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIndustry($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsActive($value)
@@ -473,6 +479,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereTaxId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWebsite($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWithPharmacy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withoutTrashed()
  */
@@ -7357,6 +7364,7 @@ namespace App\Models\Patient{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $medical_record_number Nomor Rekam Medis (RM)
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Condition\Condition> $conditions
  * @property-read int|null $conditions_count
@@ -7396,6 +7404,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIdentityCardMother($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIhsNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereMaritalStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereMedicalRecordNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient wherePassportNumber($value)
@@ -10362,6 +10371,8 @@ namespace App\Models\Transaction{
  * @property string|null $insurance_number
  * @property bool $is_pending_payment
  * @property string $status_payment
+ * @property array<array-key, mixed>|null $consent_actions
+ * @property array<array-key, mixed>|null $consent_signee
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -10400,6 +10411,8 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCodeConsultation($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsentActions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsentSignee($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsultation($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereControlDoctorId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCreatedAt($value)

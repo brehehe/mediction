@@ -304,6 +304,18 @@
                         <span class="ml-2 text-sm text-gray-600">{{ $is_insurance ? 'Ya' : 'Tidak' }} Asuransi</span>
                     </div>
                 </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="doctor_referral_id" class="block text-sm font-medium text-gray-700">Rujukan Dokter</label>
+                    <select class="mt-1 form-control" wire:model.lazy="doctor_referral_id" id="doctor_referral_id">
+                        <option value="">-- Pilih Rujukan Dokter (Opsional) --</option>
+                        @foreach ($doctor_referrals as $doctor_referral)
+                            <option value="{{ $doctor_referral['id'] }}">{{ $doctor_referral['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('doctor_referral_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="mb-4">
                     <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter <span
                             class="text-red-600">*</span></label>

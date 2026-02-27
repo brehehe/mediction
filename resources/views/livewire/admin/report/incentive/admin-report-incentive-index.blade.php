@@ -198,6 +198,7 @@
                         <th>Nama</th>
                         <th>Insentif</th>
                         <th>Tipe</th>
+                        <th>Deskripsi</th>
                         <th>Tanggal</th>
                     </tr>
                 </thead>
@@ -208,6 +209,7 @@
                             <td>{{ $userIncentive->user?->name ?? '-' }}</td>
                             <td>Rp @number($userIncentive->amount)</td>
                             <td>{{ Str::title($userIncentive->status) ?? '-' }}</td>
+                            <td>{{ $userIncentive->description ?? '-' }}</td>
                             <td>{{ $userIncentive->created_at ? $userIncentive->created_at->format('d/m/Y') : '-' }}
                             </td>
                         </tr>

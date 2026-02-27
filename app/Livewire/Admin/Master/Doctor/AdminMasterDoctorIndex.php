@@ -89,6 +89,7 @@ class AdminMasterDoctorIndex extends Component
     public $doctor_type = 'general';
     public $type = 'in';
     public $role_name;
+    public $referral_percentage = 0;
 
     // Price
     public $incentive_doctor = 0;
@@ -184,6 +185,7 @@ class AdminMasterDoctorIndex extends Component
         $this->doctor_type = 'general';
         $this->type = 'in';
         $this->role_name = '';
+        $this->referral_percentage = 0;
 
         // Price
         $this->incentive_doctor = 0;
@@ -214,7 +216,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country', 'license_number']);
+        $this->reset(['address', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'birth_date', 'administrative_gender', 'doctor_id', 'marital_status', 'identity_card', 'blood_group', 'deceased_date', 'sip_number', 'specialization', 'doctor_type', 'type', 'role_name', 'referral_percentage', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'price_doctor', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'is_active', 'is_head', 'role_id', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'doctor_id', 'rt_code', 'rw_code', 'longitude', 'latitude', 'altitude', 'country', 'license_number']);
 
         try {
             DB::beginTransaction();
@@ -274,6 +276,7 @@ class AdminMasterDoctorIndex extends Component
             $this->doctor_type = 'general';
             $this->type = 'in';
             $this->role_name = '';
+            $this->referral_percentage = 0;
 
             // Price
             $this->incentive_doctor = 0;
@@ -777,6 +780,7 @@ class AdminMasterDoctorIndex extends Component
                 'marital_status' => $this->marital_status,
                 'sip_number' => $this->sip_number,
                 'specialization' => $this->specialization,
+                'referral_percentage' => $this->referral_percentage ?: 0,
                 'doctor_type' => $this->doctor_type,
                 'type' => $this->type ?? 'in',
                 'province_code' => $this->province_code,
@@ -849,6 +853,17 @@ class AdminMasterDoctorIndex extends Component
         AlertHelper::success('Pengguna Berhasil Dihapus');
     }
 
+    public function updatedReferralPercentage()
+    {
+        if ($this->referral_percentage > 100) {
+            $this->referral_percentage = 100;
+        } elseif ($this->referral_percentage < 0) {
+            $this->referral_percentage = 0;
+        }
+
+        $this->referral_percentage = intval($this->referral_percentage);
+    }
+
     public function edit($id)
     {
         $user = User::findOrFail($id);
@@ -906,6 +921,7 @@ class AdminMasterDoctorIndex extends Component
             if ($this->role_name == 'Dokter') {
                 $this->sip_number = $user->userDetail->sip_number;
                 $this->specialization = $user->userDetail->specialization;
+                $this->referral_percentage = $user->userDetail->referral_percentage ?? 0;
                 $this->license_number = $user->userDetail->license_number;
                 $this->doctor_type = $user->userDetail->doctor_type ?? 'general';
                 $this->incentive_doctor = number_format($user->userDetail->incentive_doctor ?? 0, 0, ',', '.');
@@ -933,6 +949,13 @@ class AdminMasterDoctorIndex extends Component
             $this->incentive_pharmacy = 0;
             $this->incentive_nurse = 0;
             $this->incentive_cashier = 0;
+        }
+
+        $practitioner = Practitioner::where('user_id', $user->id)->first();
+        if ($practitioner) {
+            $this->practitioner_id = $practitioner->id;
+        } else {
+            $this->practitioner_id = '';
         }
 
         $this->openModal();

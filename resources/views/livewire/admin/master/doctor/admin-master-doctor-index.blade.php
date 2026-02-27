@@ -46,6 +46,7 @@
                         <th>Role</th>
                         <th>Nomer Hp</th>
                         <th>Cabang</th>
+                        <th>Refferal</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -65,6 +66,7 @@
                             {{-- <td>{{ $user->email ?? '-' }}</td> --}}
                             <td>{{ $user->phone ?? '-' }}</td>
                             <td>{{ $user->company->name ?? '-' }}</td>
+                            <td>{{ $user?->userDetail?->referral_percentage ?? 0}}%</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
