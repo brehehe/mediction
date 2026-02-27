@@ -59,8 +59,8 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Kode Klinik <span
                                         class="text-red-600">*</span></label>
-                                <input type="text" wire:model="code_health_facility" placeholder="Contoh: KLN-001-JKT-2025"
-                                    class="mt-1 form-control" />
+                                <input type="text" wire:model="code_health_facility"
+                                    placeholder="Contoh: KLN-001-JKT-2025" class="mt-1 form-control" />
                                 @error('code_health_facility')
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                                 @enderror
@@ -280,6 +280,42 @@
                                 @endif
                             @endif
 
+                            <div class="{{ $icon || $icon_old ? null : 'md:col-span-2' }}">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Icon Perusahaan</label>
+
+                                <input type="file" wire:model.live="icon"
+                                    class="block text-sm text-gray-500 w-full
+                                           file:px-2 file:py-1 file:rounded-md
+                                           file:border file:border-gray-300
+                                           file:text-xs file:font-medium
+                                           file:bg-blue-50 file:text-blue-700
+                                           hover:file:bg-blue-100"
+                                    accept="image/*" />
+                                <div wire:loading wire:target="icon" class="text-sm text-gray-500 mt-1">
+                                    Uploading icon...
+                                </div>
+                                @error('icon')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            @if ($icon)
+                                <div class="mt-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Preview
+                                        Icon:</label>
+                                    <img src="{{ $icon->temporaryUrl() }}" alt="Preview Icon"
+                                        class="h-50 w-auto rounded border shadow" />
+                                </div>
+                            @else
+                                @if ($icon_old)
+                                    <div class="mt-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Preview
+                                            Icon:</label>
+                                        <img src="{{ asset('storage/' . $icon_old) }}" alt="Preview Icon"
+                                            class="h-50 w-auto rounded border shadow" />
+                                    </div>
+                                @endif
+                            @endif
+
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">NPWP / Tax ID</label>
                                 <input type="text" wire:model="tax_id" placeholder="Contoh: 01.234.567.8-901.000"
@@ -293,33 +329,44 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Pengaturan POS</label>
-                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors w-full md:w-1/2">
+                                <div
+                                    class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors w-full md:w-1/2">
                                     <div class="flex items-center gap-2">
                                         <i class="fas fa-edit text-blue-600"></i>
                                         <div>
-                                            <label class="text-sm font-medium text-gray-700 cursor-pointer">Edit Harga POS Resep</label>
-                                            <p class="text-xs text-gray-500">{{ $is_editable_price_pos ? 'Aktif' : 'Nonaktif' }}</p>
+                                            <label class="text-sm font-medium text-gray-700 cursor-pointer">Edit Harga
+                                                POS Resep</label>
+                                            <p class="text-xs text-gray-500">
+                                                {{ $is_editable_price_pos ? 'Aktif' : 'Nonaktif' }}</p>
                                         </div>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" wire:model.live="is_editable_price_pos" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        <input type="checkbox" wire:model.live="is_editable_price_pos"
+                                            class="sr-only peer">
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                        </div>
                                     </label>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Tanpa Farmasi</label>
-                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors w-full md:w-1/2">
+                                <div
+                                    class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors w-full md:w-1/2">
                                     <div class="flex items-center gap-2">
                                         <i class="fas fa-edit text-blue-600"></i>
                                         <div>
-                                            <label class="text-sm font-medium text-gray-700 cursor-pointer">Tanpa Farmasi (Aktifkan Jika tidak dengan farmasi)</label>
-                                            <p class="text-xs text-gray-500">{{ $with_pharmacy ? 'Aktif' : 'Nonaktif' }}</p>
+                                            <label class="text-sm font-medium text-gray-700 cursor-pointer">Tanpa
+                                                Farmasi (Aktifkan Jika tidak dengan farmasi)</label>
+                                            <p class="text-xs text-gray-500">
+                                                {{ $with_pharmacy ? 'Aktif' : 'Nonaktif' }}</p>
                                         </div>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" wire:model.live="with_pharmacy" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                        </div>
                                     </label>
                                 </div>
                             </div>

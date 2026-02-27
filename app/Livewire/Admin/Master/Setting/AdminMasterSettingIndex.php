@@ -80,6 +80,10 @@ class AdminMasterSettingIndex extends Component
 
     public $logo;
 
+    public $icon_old;
+
+    public $icon;
+
     public $tax_id;
 
     public $industry;
@@ -139,6 +143,7 @@ class AdminMasterSettingIndex extends Component
                 'phone',
                 'website',
                 'logo',
+                'icon',
                 'tax_id',
                 'industry',
                 'description',
@@ -158,6 +163,7 @@ class AdminMasterSettingIndex extends Component
                 $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
+                $this->icon_old = $company->icon;
                 $this->code_health_facility = $company->code_health_facility;
                 $this->is_editable_price_pos = (bool) $company->is_editable_price_pos;
                 $this->with_pharmacy = (bool) $company->with_pharmacy;
@@ -250,6 +256,7 @@ class AdminMasterSettingIndex extends Component
                 'pic_phone' => 'required',
                 'pic_email' => 'required',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
                 'organization_id' => 'required',
                 'client_id' => 'required',
                 'client_secret' => 'required',
@@ -269,6 +276,14 @@ class AdminMasterSettingIndex extends Component
                     $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
                 }
 
+                if ($this->icon) {
+                    $randomName = Str::random(40) . '.' . $this->icon->getClientOriginalExtension();
+                    $iconPath = $this->icon->storeAs('public/company', $randomName);
+                    $this->icon = $iconPath; // untuk simpan di database
+                } else {
+                    $this->icon = $this->icon_old; // fallback jika tidak ada upload baru
+                }
+
                 $getCompany = Company::where('id', $this->company_id)->first();
 
                 $company = Company::updateOrCreate([
@@ -281,6 +296,7 @@ class AdminMasterSettingIndex extends Component
                     'phone' => $this->phone,
                     'website' => $this->website,
                     'logo' => $this->logo,
+                    'icon' => $this->icon,
                     'tax_id' => $this->tax_id,
                     'code_health_facility' => $this->code_health_facility,
                     'industry' => $this->industry,
@@ -318,9 +334,10 @@ class AdminMasterSettingIndex extends Component
 
                 app(apiservice::class)->syncCompany($company);
 
-                $this->reset(['logo']);
+                $this->reset(['logo', 'icon']);
 
                 $this->logo_old = $company->logo;
+                $this->icon_old = $company->icon;
                 return AlertHelper::success('Berhasil', 'Data perusahaan berhasil disimpan.');
             } catch (\Exception $e) {
                 DB::rollBack();

@@ -26,7 +26,7 @@
         "riskihajar/terbilang": "^2.0",
         "spatie/laravel-backup": "^9.4",
         "spatie/laravel-permission": "^6.16",
-        "tallstackui/tallstackui": "^2.15",
+        "tallstackui/tallstackui": "^2.0.0",
         "thiagoalessio/tesseract_ocr": "^2.13"
     },
     "require-dev": {

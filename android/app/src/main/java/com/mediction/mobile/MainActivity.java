@@ -1,4 +1,4 @@
-package com.example.app;
+package com.mediction.mobile;
 
 import com.getcapacitor.BridgeActivity;
 
