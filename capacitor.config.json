@@ -1,9 +1,9 @@
 {
   "appId": "com.mediction.mobile",
-  "appName": "mediction",
+  "appName": "Starkids Medical Center",
   "webDir": "dist",
   "server": {
-    "url": "https://rahmie.mediction.id/mobile",
+    "url": "https://mediction.id/mobile",
     "cleartext": false
   }
 }
