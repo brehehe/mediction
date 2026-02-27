@@ -1,0 +1,9 @@
+{
+  "appId": "com.example.app",
+  "appName": "mediction",
+  "webDir": "dist",
+  "server": {
+    "url": "https://rahmie.mediction.id/mobile",
+    "cleartext": false
+  }
+}
