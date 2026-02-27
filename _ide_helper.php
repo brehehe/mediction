@@ -24994,6 +24994,69 @@ namespace Spatie\SignalAwareCommand\Facades {
             }
     }
 
+namespace TallStackUi\Facades {
+    /**
+     * @see \TallStackUi\TallStackUi
+     */
+    class TallStackUi {
+        /**
+         * Create an instance of the BladeSupport class.
+         *
+         * @static
+         */
+        public static function blade($attributes = null, $livewire = false)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->blade($attributes, $livewire);
+        }
+
+        /**
+         * Create an instance of the BladeDirectives class.
+         *
+         * @static
+         */
+        public static function directives()
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->directives();
+        }
+
+        /**
+         * Get the internal icon path.
+         *
+         * @static
+         */
+        public static function icon($key)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->icon($key);
+        }
+
+        /**
+         * Create an instance of the Personalization class.
+         *
+         * @static
+         */
+        public static function personalize($component = null, $scope = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->personalize($component, $scope);
+        }
+
+        /**
+         * Set the component prefix or get the ComponentPrefix instance when $name is null.
+         *
+         * @static
+         */
+        public static function prefix($name = null)
+        {
+            /** @var \TallStackUi\TallStackUi $instance */
+            return $instance->prefix($name);
+        }
+
+            }
+    }
+
 namespace Illuminate\Support {
     /**
      * @template TKey of array-key
@@ -31528,6 +31591,7 @@ namespace  {
     class LogViewer extends \Opcodes\LogViewer\Facades\LogViewer {}
     class Terbilang extends \Riskihajar\Terbilang\Facades\Terbilang {}
     class Signal extends \Spatie\SignalAwareCommand\Facades\Signal {}
+    class TallStackUi extends \TallStackUi\Facades\TallStackUi {}
 }
 
 

@@ -6,6 +6,8 @@ use App\Helpers\AlertHelper;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\User;
+use App\Models\User\UserType;
+use App\Services\Mobile\Patient\PatientService;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
@@ -20,7 +22,7 @@ use Throwable;
 class QueueRegisterCreatePatient extends Component
 {
     use RegionTrait, AuthenticateTrait;
-    public bool $identity_card_mother = false; // default: NIK (OFF)
+    protected PatientService $patientService;
 
     //Array
     public $provinces = [];
@@ -31,6 +33,7 @@ class QueueRegisterCreatePatient extends Component
     public $administrativeGenderDetails = [];
 
     //Data
+    public bool $identity_card_mother = false; // default: NIK (OFF)
     public $name, $identity_card, $email, $phone, $birth_date, $age, $family_status, $marital_status, $administrative_gender, $blood_group;
     public $province_code, $city_code, $district_code, $sub_district_code;
     public $address, $postal_code, $rt_code, $rw_code;
@@ -64,6 +67,11 @@ class QueueRegisterCreatePatient extends Component
             ->toArray();
     }
 
+    public function boot(PatientService $patientService)
+    {
+        $this->patientService = $patientService;
+    }
+
     public function updatedUseMotherNik($value): void
     {
         $this->identity_card = null;
@@ -95,12 +103,12 @@ class QueueRegisterCreatePatient extends Component
             [
                 'name' => 'required|string|max:255',
                 'identity_card' => [
-                    'required',
+                    // 'required',
                     'string',
                     'digits:16',
                     'regex:/^[0-9]{16}$/',
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
-                        $this->validateUniqueIdentityCard($value, $currentCompanyId, $fail);
+                        // $this->validateUniqueIdentityCard($value, $currentCompanyId, $fail);
                     },
                 ],
                 'email' => [
@@ -108,35 +116,35 @@ class QueueRegisterCreatePatient extends Component
                     'email',
                     'max:255',
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
-                        $this->validateUniqueContactInfo('email', $value, $currentCompanyId, $fail);
+                        // $this->validateUniqueContactInfo('email', $value, $currentCompanyId, $fail);
                     },
                 ],
                 'phone' => [
-                    'required',
+                    // 'required',
                     'string',
                     'max:20',
                     'regex:/^[0-9+\-\s\(\)]*$/', // hanya angka, +, -, spasi, dan kurung
                     function ($attribute, $value, $fail) use ($currentCompanyId) {
                         if ($currentCompanyId) {
-                            $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
+                            // $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
                         } else {
                             // Log::warning("Skipping phone validation - no current company ID");
                         }
                     },
                 ],
-                'province_code'         => 'required|string|max:500',
-                'city_code'             => 'required|string|max:500',
-                'district_code'         => 'required|string|max:500',
-                'sub_district_code'     => 'required|string|max:500',
-                'address'               => 'required|string|max:500',
-                'postal_code'           => 'required|string|max:20',
-                'blood_group'           => 'nullable|string|max:10',
-                'administrative_gender' => 'required|in:male,female',
-                'birth_date'            => 'required|date|before:today',
-                'family_status'         => 'required|string',
-                'marital_status'        => 'nullable',
-                'rt_code'               => 'required',
-                'rw_code'               => 'required',
+                // 'province_code'         => 'required|string|max:500',
+                // 'city_code'             => 'required|string|max:500',
+                // 'district_code'         => 'required|string|max:500',
+                // 'sub_district_code'     => 'required|string|max:500',
+                // 'address'               => 'required|string|max:500',
+                // 'postal_code'           => 'required|string|max:20',
+                // 'blood_group'           => 'nullable|string|max:10',
+                // 'administrative_gender' => 'required|in:male,female',
+                // 'birth_date'            => 'required|date|before:today',
+                // 'family_status'         => 'required|string',
+                // 'marital_status'        => 'nullable',
+                // 'rt_code'               => 'required',
+                // 'rw_code'               => 'required',
             ],
             [
                 'name.required'                  => 'Nama wajib diisi',
@@ -155,6 +163,7 @@ class QueueRegisterCreatePatient extends Component
                 'administrative_gender.in'       => 'Jenis kelamin harus male atau female',
                 'birth_date.required'            => 'Tanggal lahir wajjib diisi',
                 'birth_date.before'              => 'Tanggal lahir harus sebelum hari ini',
+                'family_status.required'         => 'Status keluarga wajib diisi',
                 'postal_code.required'           => 'Kode pos wajib diisi',
                 'marital_status.required'        => 'Status pernikahan wajib dipilih',
                 'location_id.required'           => 'Poli wajib dipilih',
@@ -186,8 +195,42 @@ class QueueRegisterCreatePatient extends Component
 
         try {
             DB::beginTransaction();
+                $dataPatient = [
+                    'name'                  => $this->name,
+                    'identity_card'         => $this->identity_card,
+                    'identity_card_mother'  => $this->identity_card_mother,
+                    'email'                 => $this->email,
+                    'phone'                 => $this->phone,
+                    'user_id'               => null,
+                    'user_type_id'          => UserType::where('name', 'Umum')->first()?->id,
+                    'address'               => $this->address,
+                    'blood_group'           => $this->blood_group,
+                    'administrative_gender' => $this->administrative_gender,
+                    'birth_date'            => $this->birth_date,
+                    'marital_status'        => $this->marital_status,
+                    'province_code'         => $this->province_code,
+                    'city_code'             => $this->city_code,
+                    'district_code'         => $this->district_code,
+                    'sub_district_code'     => $this->sub_district_code,
+                    'rt_code'               => $this->rt_code,
+                    'rw_code'               => $this->rw_code,
+                    'postal_code'           => $this->postal_code,
+                    'family_status'         => $this->family_status,
+                ];
+
+                $patient = $this->patientService->updateCreatePatient($dataPatient, null);
+
+                if (!$patient) {
+                    throw new Exception("error updateCreatePatient", 1);
+                }
+
+                // $this->patientService->handlePatientAPIIntegration($patient, $dataPatient);
+
+                $this->patientService->createFamilyMember(Auth::user(), $patient, null, $dataPatient);
+
             DB::commit();
         } catch (Exception | Throwable $th) {
+            DB::rollBack();
             $errors = [
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
@@ -197,6 +240,8 @@ class QueueRegisterCreatePatient extends Component
             Log::error("Ada kesalahan submit create patient", $errors);
             return AlertHelper::error("Gagal", "Terjadi kesalahan saat tambah pasien");
         }
+
+        return redirect()->route('mobile.queue.register');
     }
 
     protected function validateUniqueIdentityCard($identityCard, $companyId, $fail)
@@ -205,13 +250,13 @@ class QueueRegisterCreatePatient extends Component
             return;
         }
 
-        Log::info("Validating identity card uniqueness", [
-            'identity_card' => $identityCard,
-            'company_id' => $companyId,
-            'name' => $this->name,
-            'identity_card_mother' => $this->identity_card_mother,
-            'exclude_user_id' => $this->data_id
-        ]);
+        // Log::info("Validating identity card uniqueness", [
+        //     'identity_card' => $identityCard,
+        //     'company_id' => $companyId,
+        //     'name' => $this->name,
+        //     'identity_card_mother' => $this->identity_card_mother,
+        //     'exclude_user_id' => $this->data_id
+        // ]);
 
         // Cari semua user dengan NIK yang sama dalam company
         // ❌ Hapus ->withTrashed(), hanya validasi ke user aktif
@@ -222,9 +267,9 @@ class QueueRegisterCreatePatient extends Component
             ->where('type_user', 'patient');
 
         // Exclude current user jika sedang update
-        if ($this->data_id) {
-            $query->where('id', '!=', $this->data_id);
-        }
+        // if ($this->data_id) {
+        //     $query->where('id', '!=', $this->data_id);
+        // }
 
         $users = $query->with(['userDetail', 'patient'])->get();
 
@@ -247,31 +292,31 @@ class QueueRegisterCreatePatient extends Component
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
 
-                        Log::warning("Identity card validation failed", [
-                            'identity_card' => $identityCard,
-                            'name' => $this->name,
-                            'identity_card_mother' => $this->identity_card_mother,
-                            'existing_user_id' => $user->id,
-                            'existing_user_name' => $user->name,
-                            'existing_identity_card_mother' => $existingIdentityCardMother,
-                            'conflict_type' => 'exact_duplicate'
-                        ]);
+                        // Log::warning("Identity card validation failed", [
+                        //     'identity_card' => $identityCard,
+                        //     'name' => $this->name,
+                        //     'identity_card_mother' => $this->identity_card_mother,
+                        //     'existing_user_id' => $user->id,
+                        //     'existing_user_name' => $user->name,
+                        //     'existing_identity_card_mother' => $existingIdentityCardMother,
+                        //     'conflict_type' => 'exact_duplicate'
+                        // ]);
 
                         $fail($errorMessage);
                         return;
                     }
 
                     // NIK sama tapi kombinasi nama/status berbeda = diizinkan
-                    Log::info("Same NIK with different combination allowed", [
-                        'identity_card' => $identityCard,
-                        'current_name' => $this->name,
-                        'current_identity_card_mother' => $this->identity_card_mother,
-                        'existing_name' => $user->name,
-                        'existing_identity_card_mother' => $existingIdentityCardMother,
-                        'name_match' => $nameMatch,
-                        'status_match' => $identityCardMotherMatch,
-                        'context' => 'Different person/status using same NIK (allowed)'
-                    ]);
+                    // Log::info("Same NIK with different combination allowed", [
+                    //     'identity_card' => $identityCard,
+                    //     'current_name' => $this->name,
+                    //     'current_identity_card_mother' => $this->identity_card_mother,
+                    //     'existing_name' => $user->name,
+                    //     'existing_identity_card_mother' => $existingIdentityCardMother,
+                    //     'name_match' => $nameMatch,
+                    //     'status_match' => $identityCardMotherMatch,
+                    //     'context' => 'Different person/status using same NIK (allowed)'
+                    // ]);
                 }
             } catch (\Exception $e) {
                 Log::warning("Failed to decrypt identity card", [
@@ -291,22 +336,22 @@ class QueueRegisterCreatePatient extends Component
             return;
         }
 
-        Log::info("Validating contact info uniqueness (skip soft deleted)", [
-            'field' => $field,
-            'value' => $value,
-            'company_id' => $companyId,
-            'name' => $this->name,
-            'identity_card' => $this->identity_card,
-            'identity_card_mother' => $this->identity_card_mother,
-            'exclude_user_id' => $this->data_id
-        ]);
+        // Log::info("Validating contact info uniqueness (skip soft deleted)", [
+        //     'field' => $field,
+        //     'value' => $value,
+        //     'company_id' => $companyId,
+        //     'name' => $this->name,
+        //     'identity_card' => $this->identity_card,
+        //     'identity_card_mother' => $this->identity_card_mother,
+        //     'exclude_user_id' => $this->data_id
+        // ]);
 
         $query = User::where($field, $value)
             ->where('type_user', 'patient'); // tidak pakai withTrashed()
 
-        if ($this->data_id) {
-            $query->where('id', '!=', $this->data_id);
-        }
+        // if ($this->data_id) {
+        //     $query->where('id', '!=', $this->data_id);
+        // }
 
         $existingUsers = $query->with(['userDetail', 'patient'])->get();
 
@@ -314,12 +359,12 @@ class QueueRegisterCreatePatient extends Component
             $hasAnyDifference = $this->hasAnyDifferenceInCriteria($existingUser);
 
             if ($hasAnyDifference) {
-                Log::info("Contact info ALLOWED - ada perbedaan kriteria", [
-                    'field' => $field,
-                    'value' => $value,
-                    'existing_user_id' => $existingUser->id,
-                    'different_criteria' => $this->findDifferentCriteria($existingUser)
-                ]);
+                // Log::info("Contact info ALLOWED - ada perbedaan kriteria", [
+                //     'field' => $field,
+                //     'value' => $value,
+                //     'existing_user_id' => $existingUser->id,
+                //     'different_criteria' => $this->findDifferentCriteria($existingUser)
+                // ]);
                 continue;
             }
 
@@ -329,12 +374,12 @@ class QueueRegisterCreatePatient extends Component
 
             $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}";
 
-            Log::warning("Contact info validation FAILED - exact duplicate aktif", [
-                'field' => $field,
-                'value' => $value,
-                'existing_user_id' => $existingUser->id,
-                'reason' => 'All criteria sama persis pada user aktif'
-            ]);
+            // Log::warning("Contact info validation FAILED - exact duplicate aktif", [
+            //     'field' => $field,
+            //     'value' => $value,
+            //     'existing_user_id' => $existingUser->id,
+            //     'reason' => 'All criteria sama persis pada user aktif'
+            // ]);
 
             $fail($errorMessage);
             return;

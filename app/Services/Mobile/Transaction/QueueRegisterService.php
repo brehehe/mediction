@@ -176,4 +176,9 @@ class QueueRegisterService
 
         return $transaction;
     }
+
+    public function getQueue()
+    {
+        
+    }
 }

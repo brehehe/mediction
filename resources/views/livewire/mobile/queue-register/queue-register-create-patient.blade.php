@@ -112,17 +112,17 @@
             </div>
 
             {{-- Tanggal Lahir + Usia --}}
-            <div class="grid grid-cols-2 gap-4">
-                <div class="space-y-2">
-                    <label class="{{ $label }}">Tanggal Lahir {!! $req !!}</label>
-                    <input type="text"
-                        wire:model.lazy="birth_date"
-                        class="{{ $inputBase }}"
-                        placeholder="dd/mm/yyyy">
-                    @error('birth_date')
-                        <p class="text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
+            <div class="space-y-2">
+                <label class="{{ $label }}">Tanggal Lahir {!! $req !!}</label>
+                <input type="date"
+                    wire:model.lazy="birth_date"
+                    class="{{ $inputBase }}"
+                    placeholder="dd/mm/yyyy">
+                @error('birth_date')
+                    <p class="text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+            {{-- <div class="grid grid-cols-2 gap-4">
 
                 <div class="space-y-2">
                     <label class="{{ $label }}">Usia</label>
@@ -135,7 +135,6 @@
                             placeholder="42"
                             min="0" readonly>
 
-                        {{-- suffix --}}
                         <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2
                                     text-sm font-bold text-slate-500">
                             Tahun
@@ -145,19 +144,34 @@
                         @enderror
                     </div>
                 </div>
-            </div>
+            </div> --}}
 
             {{-- Status Pasien Dalam Keluarga --}}
             <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-2">
                     <label class="{{ $label }}">Status Pasien Dalam Keluarga {!! $req !!}</label>
-                    <input type="text"
-                        wire:model.defer="family_status"
-                        class="{{ $inputBase }}"
-                        placeholder="cth: Suami / Istri / Anak ke-1 / Anak ke-2, dsb">
+                    <div class="relative">
+                        <select wire:model.defer="family_status" class="{{ $inputBase }} pr-10 appearance-none">
+                            <option value="" selected style="display: none">Pilih Salah Satu</option>
+                            <option value="istri">Istri</option>
+                            <option value="suami">Suami</option>
+                            <option value="anak">Anak</option>
+                            <option value="ayah">Ayah</option>
+                            <option value="ibu">Ibu</option>
+                            <option value="kakek">Kakek</option>
+                            <option value="nenek">Nenek</option>
+                            <option value="saudara">Saudara</option>
+                        </select>
+                        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                         @error('family_status')
                             <p class="text-xs text-red-600">{{ $message }}</p>
                         @enderror
+                    </div>
                 </div>
 
                 <div class="space-y-2">

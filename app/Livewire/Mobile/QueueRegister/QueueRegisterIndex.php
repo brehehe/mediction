@@ -64,11 +64,11 @@ class QueueRegisterIndex extends Component
 
         if (!empty($getFamilyMember)) {
             foreach ($getFamilyMember as $key => $member) {
-                $user = User::find($member?->id);
-                $this->patients[] = [
-                    'id'       => $member?->id,
-                    'name'     => $member?->name,
-                    'rm'       => $member?->companyRoles?->first()?->medical_record_number ?? '-',
+                $user = User::find($member?->user_id);
+                $this->patients[] = [   
+                    'id'       => $user?->id,
+                    'name'     => $user?->name,
+                    'rm'       => $user?->companyRoles?->first()?->medical_record_number ?? '-',
                     'tag'      => ucfirst(Str::title(Str::replace('_', ' ', $member->relationship))),
                     'tagClass' => 'bg-pink-100 text-pink-600',
                     'avatar'   => in_array($member->relationship, ['kepala_keluarga', 'suami', 'ayah', 'kakek', 'anak']) ? asset('asset/img/mobile/male-profile.png') : asset('asset/img/mobile/female-profile.png')

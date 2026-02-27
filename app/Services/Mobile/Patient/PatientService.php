@@ -6,11 +6,16 @@ use App\Helpers\RoleHelper;
 use App\Models\Company\Company;
 use App\Models\Family\Family;
 use App\Models\Family\FamilyMember;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Patient\Patient;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
+use App\service\apiservice;
+use Exception;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class PatientService
@@ -42,27 +47,27 @@ class PatientService
             ->where('user_id', $userId)
             ->first();
 
-        if (! $familyMember?->family_id) return null;
+        if (!$familyMember?->family_id) return null;
 
         $family = Family::query()
-            ->with([
-                'headUser:id,name',
-                'members:id,family_id,user_id,relationship',
-                'members.user:id,name,email',
-                // Batasi data companyRoles (tanpa load company relation)
-                'members.user.companyRoles' => function ($q) {
-                    $q->select(['id', 'user_id', 'company_id', 'role', 'medical_record_number'])
-                      ->where('company_id', $this->company?->id);
+        ->with([
+            'headUser:id,name',
+            'members:id,family_id,user_id,relationship',
+            'members.user:id,name,email',
+            // Batasi data companyRoles (tanpa load company relation)
+            'members.user.companyRoles' => function ($q) {
+                $q->select(['id', 'user_id', 'company_id',  'medical_record_number'])
+                ->where('company_id', $this->company?->id);
                 },
-            ])
-            ->find($familyMember->family_id);
+                ])
+                ->find($familyMember?->family_id);
 
-        if (! $family) return null;
+        if (!$family) return null;
 
         return $family?->members ?? [];
     }
 
-    public function updateCreatePatient($userId = null, $data = [])
+    public function updateCreatePatient($data = [], $userId = null,)
     {
         //user
         $patient = User::updateOrCreate(
@@ -104,15 +109,13 @@ class PatientService
         );
 
         //patient
-        $patient?->patient()->updateOrCreate(
-            [
-                'user_id' => $patient?->id
-            ],
-            [
+        $existingPatient = Patient::where('user_id', $patient?->id)->first();
+        if ($existingPatient) {
+            $existingPatient->update([
                 'identity_card_mother' => $data['identity_card_mother'] ?? false,
                 'updated_at' => now()
-            ]
-        );
+            ]);
+        }
 
         //role
         $role = Role::where('name', 'Pasien')->first();
@@ -143,6 +146,58 @@ class PatientService
                 false,
                 true
             );
+        }
+
+        return $patient;
+    }
+
+    public function handlePatientAPIIntegration($user, $data = [])
+    {
+        $patient = Patient::where('user_id', $user?->id)->first();
+        $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
+
+        if (!$patient || !$oneHealthPatient || !$oneHealthPatient?->id_patient) {
+            app(apiservice::class)->createUser($user, $data['identity_card_mother'] ?? null);
+        }
+    }
+
+    public function createFamilyMember($headUser, $newMember, $family = null, $data = [])
+    {
+        $familyMember = FamilyMember::where('user_id', $headUser?->id)->first();
+
+
+        $family = Family::with(['members.user.companyRoles' => function($q) {
+            $q->where('company_id', $this->company?->id);
+            }, 'headUser'])->find($familyMember?->family_id);
+
+
+        if (!$family) {
+            $family = Family::create([
+                'name'         => 'Keluarga ' . $headUser?->name,
+                'head_user_id' => $headUser?->id,
+                'company_id'   => $this->company?->id,
+                ]);
+
+            FamilyMember::create([
+                'family_id'    => $family?->id,
+                'user_id'      => $headUser?->id,
+                'relationship' => 'kepala_keluarga',
+                'company_id'   => $this->company?->id,
+            ]);
+
+            FamilyMember::create([
+                'family_id'    => $family?->id,
+                'user_id'      => $newMember?->id,
+                'relationship' => $data['family_status'] ?? 'anggota',
+                'company_id'   => $this->company?->id,
+            ]);
+        } else {
+            FamilyMember::create([
+                'family_id'    => $family->id,
+                'user_id'      => $newMember?->id,
+                'relationship' => $data['family_status'] ?? 'anggota',
+                'company_id'   => $this->company?->id,
+            ]);
         }
     }
 }
