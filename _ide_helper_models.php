@@ -411,6 +411,7 @@ namespace App\Models\Company{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
  * @property string|null $code_health_facility
+ * @property bool $is_editable_price_pos
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -455,6 +456,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIndustry($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsCentral($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsEditablePricePos($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsLifetime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsMain($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereLogo($value)
@@ -1525,12 +1527,30 @@ namespace App\Models\Doctor{
 
 namespace App\Models\Doctor{
 /**
- * @property-read \App\Models\Product\Product|null $product
- * @property-read \App\Models\User|null $user
+ * @property string $id
+ * @property string $product_id
+ * @property string $user_id
+ * @property string $type_incentive
+ * @property numeric $incentive_value
+ * @property string|null $company_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Product\Product $product
+ * @property-read \App\Models\User $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereIncentiveValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereTypeIncentive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withoutTrashed()
  */
