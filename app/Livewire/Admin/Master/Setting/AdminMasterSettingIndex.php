@@ -7,18 +7,19 @@ use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;
-use App\Models\Company\CompanyServiceHistory;
-use App\Models\Company\CompanyServiceMonth;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
 use App\service\apiservice;
 use App\Traits\Region\RegionTrait;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
-use Livewire\Component;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 class AdminMasterSettingIndex extends Component
@@ -49,6 +50,7 @@ class AdminMasterSettingIndex extends Component
     public $url;
 
     public $getCountrys = [];
+
     public $code_health_facility;
 
     // Perusahaan
@@ -153,7 +155,7 @@ class AdminMasterSettingIndex extends Component
                 'pic_email',
                 'code_health_facility',
                 'is_editable_price_pos',
-                'with_pharmacy'
+                'with_pharmacy',
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
@@ -269,17 +271,31 @@ class AdminMasterSettingIndex extends Component
                 DB::beginTransaction();
 
                 if ($this->logo) {
-                    $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
-                    $logoPath = $this->logo->storeAs('public/company', $randomName);
-                    $this->logo = $logoPath; // untuk simpan di database
+                    $manager = new ImageManager(new Driver);
+                    $image = $manager->read($this->logo->getRealPath());
+                    if ($image->width() > 1024) {
+                        $image->scaleDown(width: 1024);
+                    }
+                    $encoded = $image->toWebp(75);
+                    $randomName = Str::random(40).'.webp';
+
+                    Storage::disk('public')->put('company/'.$randomName, (string) $encoded);
+                    $this->logo = 'company/'.$randomName; // untuk simpan di database
                 } else {
                     $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
                 }
 
                 if ($this->icon) {
-                    $randomName = Str::random(40) . '.' . $this->icon->getClientOriginalExtension();
-                    $iconPath = $this->icon->storeAs('public/company', $randomName);
-                    $this->icon = $iconPath; // untuk simpan di database
+                    $manager = new ImageManager(new Driver);
+                    $image = $manager->read($this->icon->getRealPath());
+                    if ($image->width() > 512) {
+                        $image->scaleDown(width: 512); // Ikon cukup ukuran kecil
+                    }
+                    $encoded = $image->toWebp(75);
+                    $randomName = Str::random(40).'.webp';
+
+                    Storage::disk('public')->put('company/'.$randomName, (string) $encoded);
+                    $this->icon = 'company/'.$randomName; // untuk simpan di database
                 } else {
                     $this->icon = $this->icon_old; // fallback jika tidak ada upload baru
                 }
@@ -338,11 +354,13 @@ class AdminMasterSettingIndex extends Component
 
                 $this->logo_old = $company->logo;
                 $this->icon_old = $company->icon;
+
                 return AlertHelper::success('Berhasil', 'Data perusahaan berhasil disimpan.');
             } catch (\Exception $e) {
                 DB::rollBack();
-                \Log::error('Error saving company details: ' . $e->getMessage());
-                return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
+                \Log::error('Error saving company details: '.$e->getMessage());
+
+                return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: '.$e->getMessage());
             }
         }
     }

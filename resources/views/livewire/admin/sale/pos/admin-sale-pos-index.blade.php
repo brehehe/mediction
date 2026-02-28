@@ -172,7 +172,7 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            @if ($transaction->transactionRecipes->count() > 0)
+                                            @if ($transaction->transaction_recipes_count > 0)
                                                 <a target="_blank" href="{{ route('user.receipt.recipe', $transaction->id) }}"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
@@ -226,7 +226,7 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            @if ($transaction->transactionRecipes->count() > 0)
+                                            @if ($transaction->transaction_recipes_count > 0)
                                                 <a target="_blank"
                                                     href="{{ route('user.receipt.recipe', $transaction->id) }}"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">

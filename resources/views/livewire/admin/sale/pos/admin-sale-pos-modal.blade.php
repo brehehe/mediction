@@ -59,28 +59,75 @@
             </div>
             @if ($type_customer == 'member')
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700">Pilih Pasien <span
-                            class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            {{-- plugins: ['clear_button'], --}}
-                            onChange: function(e) {
-                                @this.set('patient_company_role_id', e ? e : null);
-                            }
-                        });" wire:model.live="patient_company_role_id"
-                            id="patient_company_role_id">
-                            <option value="">-- Pilih Pasien --</option>
-                            @foreach ($patients as $patient)
-                                <option value="{{ $patient->id }}">{{ $patient?->user?->name ?? 'Unknown' }}
-                                    - {{ $patient?->medical_record_number }}
-                                </option>
-                            @endforeach
-                        </select>
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-2 gap-2">
+                        <label class="block text-sm font-medium text-gray-700">Pilih Pasien Terdaftar <span
+                                class="text-red-600">*</span></label>
+                        <div class="relative max-w-sm w-full">
+                            <input type="text" wire:model.live.debounce.300ms="searchModalPatient" placeholder="Cari Nama / RM / Telp..."
+                                class="block w-full pl-10 pr-4 py-2 border rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm">
+                            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
                     </div>
+                    
+                    <div class="border rounded-lg overflow-hidden bg-white mt-2 relative">
+                        <!-- Loading Indicator Overlay -->
+                        <div wire:loading wire:target="searchModalPatient, patientPage" class="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center">
+                            <div class="text-blue-600 flex flex-col items-center">
+                                <i class="fas fa-spinner fa-spin text-2xl mb-1"></i>
+                                <span class="text-xs font-semibold">Memuat Data...</span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left align-middle">
+                                <thead class="bg-gray-50 border-b">
+                                    <tr>
+                                        <th class="py-2 px-4 font-semibold text-gray-600">No. RM</th>
+                                        <th class="py-2 px-4 font-semibold text-gray-600">Nama Pasien</th>
+                                        <th class="py-2 px-4 font-semibold text-gray-600 text-center w-28">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($patients as $patient)
+                                        <tr class="border-b last:border-0 hover:bg-gray-50 {{ $patient_company_role_id == $patient->id ? 'bg-blue-50' : '' }}">
+                                            <td class="py-2 px-4 text-gray-800">{{ $patient?->medical_record_number }}</td>
+                                            <td class="py-2 px-4 text-gray-800 font-medium">
+                                                {{ $patient?->user?->name ?? 'Unknown' }}
+                                                <div class="text-xs text-gray-500 font-normal">{{ $patient?->user?->phone ?? '-' }}</div>
+                                            </td>
+                                            <td class="py-2 px-4 text-center">
+                                                @if($patient_company_role_id == $patient->id)
+                                                    <span class="inline-flex items-center px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-medium border border-green-200">
+                                                        <i class="fas fa-check-circle mr-1"></i> Terpilih
+                                                    </span>
+                                                @else
+                                                    <button type="button" wire:click="$set('patient_company_role_id', '{{ $patient->id }}')" 
+                                                        class="px-3 py-1 bg-white border border-blue-600 text-blue-600 rounded hover:bg-blue-50 text-xs transition duration-150">
+                                                        Pilih
+                                                    </button>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="py-4 text-center text-gray-500 text-sm">
+                                                Tidak ada data pasien ditemukan.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    @if(method_exists($patients, 'links'))
+                        <div class="mt-3">
+                            {{ $patients->links('vendor.livewire.custom', ['pageName' => 'patientPage']) }}
+                        </div>
+                    @endif
+
                     @error('patient_company_role_id')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        <p class="text-sm text-red-600 mt-2"><i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
                     @enderror
                 </div>
             @elseif($type_customer == 'new')

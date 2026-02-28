@@ -5,14 +5,17 @@ namespace App\Livewire\Admin\Consultation\Patient;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
+use App\Models\Deposit\Deposit;
+use App\Models\Deposit\DepositItem;
 use App\Models\Encounter\Encounter;
+use App\Models\Insurance\Insurance;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Patient\Patient;
-use App\Models\Poly\Poly;
 use App\Models\Practitiont\Practitioner;
+use App\Models\Product\Product;
 use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
@@ -20,104 +23,148 @@ use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
+use App\Models\User\UserControlSchedule;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
-use App\Models\Deposit\Deposit;
-use App\Models\Deposit\DepositItem;
-use App\Models\Product\Product;
-use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Traits\OneHealth\AuthenticateTrait;
 use App\Traits\Region\RegionTrait;
 use Carbon\Carbon;
-use App\Models\Insurance\Insurance;
-use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminConsultationPatientIndex extends Component
 {
-    use WithPagination, RegionTrait, AuthenticateTrait;
+    use AuthenticateTrait, RegionTrait, WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
         'searchUser' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $searchUser = '';
+
     public $perPage = 5;
+
     public $perPagePatient = 5;
 
     // User
     public $data_id;
+
     public $patient_id; // For selecting existing patient for deposit
+
     public $name;
+
     public $user_type_id;
+
     public $username;
+
     public $email;
+
     public $phone;
+
     public $user_id;
+
     public $user_detail;
+
     public $identity_card_mother = false;
 
     // User Detail
     public $address;
+
     public $ihs_number;
+
     public $identity_card;
+
     public $blood_group;
+
     public $administrative_gender;
+
     public $birth_date;
+
     public $marital_status;
+
     public $province_code;
+
     public $city_code;
+
     public $district_code;
+
     public $sub_district_code;
+
     public $rt_code;
+
     public $rw_code;
+
     public $postal_code;
+
     public $insurance_id;
+
     public $insurance_number;
 
     // Konsultasi
     public $doctor_id;
+
     public $doctor_referral_id;
+
     public $location_id;
+
     public $control_doctor_id;
+
     public $days;
+
     public $date;
 
     // Deposit
     public $deposit_id;
+
     public $selectedDepositId;
 
     // Array
     public $maritalStatusDetails = [];
+
     public $administrativeGenderDetails = [];
+
     public $doctors = [];
+
     public $doctor_referrals = [];
+
     public $locations = [];
+
     public $controlDoctors = [];
+
     public $provinces = [];
+
     public $cities = [];
+
     public $districts = [];
+
     public $subDistricts = [];
+
     public $user_types = [];
+
     public $insurances = [];
+
     public $availableDeposits = [];
+
     public $patientsList = []; // List of patients for dropdown (renamed to avoid conflict)
 
     public $filterBirthDate;
-    public $user_control_schedules  = [];
+
+    public $user_control_schedules = [];
+
     public $user_control_schedule_id;
+
     public $is_insurance = false;
     // public $getDays = [
     //     'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
@@ -145,12 +192,9 @@ class AdminConsultationPatientIndex extends Component
         $this->doctor_referrals = User::select('id', 'name')->companyRole('Dokter', Auth::user()->company_id)->get()->toArray();
         $this->locations = Location::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
 
-        // Load patients for deposit selection
-        $this->patientsList = User::role(['Pasien'])
-            ->where('company_id', Auth::user()->company_id)
-            ->select('id', 'name', 'phone')
-            ->get()
-            ->toArray();
+        // Load patients for deposit selection is disabled to prevent memory bloat,
+        // because the deposit selection dropdown is currently commented out in the blade view.
+        $this->patientsList = [];
 
         $this->date = now()->format('Y-m-d');
         $this->user_types = UserType::where('company_id', Auth::user()->company_id)
@@ -198,8 +242,9 @@ class AdminConsultationPatientIndex extends Component
 
     public function loadAvailableDeposits()
     {
-        if (!$this->patient_id) {
+        if (! $this->patient_id) {
             $this->availableDeposits = [];
+
             return;
         }
 
@@ -212,6 +257,7 @@ class AdminConsultationPatientIndex extends Component
             ->get()
             ->map(function ($deposit) {
                 $usedQuantity = $deposit->remaining_quantity;
+
                 return [
                     'id' => $deposit->id,
                     'code' => $deposit->code,
@@ -230,6 +276,7 @@ class AdminConsultationPatientIndex extends Component
         // $this->identity_card = intval(rand(1000000000000000, 9999999999999999));
         $this->provinces = $this->getProvinceTrait();
         $this->date = now()->format('Y-m-d');
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
@@ -281,6 +328,7 @@ class AdminConsultationPatientIndex extends Component
             'insurance_number',
         ]);
         $this->resetValidation();
+
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
@@ -318,13 +366,13 @@ class AdminConsultationPatientIndex extends Component
 
         if ($this->location_id && $this->doctor_id && $this->date) {
             $days = [
-                'Sunday'    => 'Minggu',
-                'Monday'    => 'Senin',
-                'Tuesday'   => 'Selasa',
+                'Sunday' => 'Minggu',
+                'Monday' => 'Senin',
+                'Tuesday' => 'Selasa',
                 'Wednesday' => 'Rabu',
-                'Thursday'  => 'Kamis',
-                'Friday'    => 'Jumat',
-                'Saturday'  => 'Sabtu',
+                'Thursday' => 'Kamis',
+                'Friday' => 'Jumat',
+                'Saturday' => 'Sabtu',
             ];
 
             $englishDay = date('l', strtotime($this->date));
@@ -349,6 +397,7 @@ class AdminConsultationPatientIndex extends Component
                         ->where('doctor_id', $this->doctor_id)
                         ->whereDate('date', $this->date)
                         ->count();
+
                     return $count < $item->max_patients;
                 })
                 ->map(function ($item) {
@@ -385,7 +434,7 @@ class AdminConsultationPatientIndex extends Component
     public function edit($id)
     {
         try {
-            Log::info('Edit method called with ID: ' . $id, ['id_type' => gettype($id)]);
+            Log::info('Edit method called with ID: '.$id, ['id_type' => gettype($id)]);
 
             $this->provinces = $this->getProvinceTrait();
             $user = User::findOrFail($id);
@@ -393,13 +442,13 @@ class AdminConsultationPatientIndex extends Component
             Log::info('User found successfully', [
                 'user_id' => $user->id,
                 'user_type_id' => $user->user_type_id,
-                'user_type_id_type' => gettype($user->user_type_id)
+                'user_type_id_type' => gettype($user->user_type_id),
             ]);
 
             $this->data_id = $user->id;
             $this->name = $user->name;
             $this->user_id = $user->user_id;
-            $this->user_detail = $user->user ? $user?->user?->name . ' (' . ($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-') . ')' : '-';
+            $this->user_detail = $user->user ? $user?->user?->name.' ('.($user?->user?->userDetail ? $user?->user?->userDetail?->address : '-').')' : '-';
             $this->user_type_id = $user->user_type_id ?? null;
             // $this->username = $user->username;
             $this->email = $user->email;
@@ -437,16 +486,16 @@ class AdminConsultationPatientIndex extends Component
             $this->insurances = [];
             $this->insurances = Insurance::where('company_id', Auth::user()->company_id)->select('id', 'name')->get()->toArray();
 
-            Log::info("insurance", $this->insurances);
+            Log::info('insurance', $this->insurances);
 
             Log::info('Edit method completed successfully');
             $this->openModal();
         } catch (\Exception $e) {
-            Log::error('Error in edit method: ' . $e->getMessage(), [
+            Log::error('Error in edit method: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
-                'id' => $id
+                'id' => $id,
             ]);
-            AlertHelper::error('Error', 'Gagal membuka form edit: ' . $e->getMessage());
+            AlertHelper::error('Error', 'Gagal membuka form edit: '.$e->getMessage());
         }
     }
 
@@ -454,14 +503,14 @@ class AdminConsultationPatientIndex extends Component
     {
         try {
             $currentCompanyId = Auth::user()->company_id;
-            Log::info("Rules method called", [
+            Log::info('Rules method called', [
                 'current_company_id' => $currentCompanyId,
                 'current_user_id' => Auth::user()->id ?? 'unknown',
-                'current_user_name' => Auth::user()->name ?? 'unknown'
+                'current_user_name' => Auth::user()->name ?? 'unknown',
             ]);
         } catch (\Exception $e) {
-            Log::error("Could not get current user in rules method", [
-                'error' => $e->getMessage()
+            Log::error('Could not get current user in rules method', [
+                'error' => $e->getMessage(),
             ]);
             $currentCompanyId = null;
         }
@@ -494,7 +543,7 @@ class AdminConsultationPatientIndex extends Component
                     if ($currentCompanyId) {
                         $this->validateUniqueContactInfo('phone', $value, $currentCompanyId, $fail);
                     } else {
-                        Log::warning("Skipping phone validation - no current company ID");
+                        Log::warning('Skipping phone validation - no current company ID');
                     }
                 },
             ],
@@ -551,14 +600,14 @@ class AdminConsultationPatientIndex extends Component
             'user_type_id_type' => gettype($this->user_type_id),
             // 'username' => $this->username,
             'data_id' => $this->data_id,
-            'user_id' => Auth::id()
+            'user_id' => Auth::id(),
         ]);
 
         $currentCompanyId = Auth::user()->company_id;
-        Log::info('Current company ID: ' . $currentCompanyId);
+        Log::info('Current company ID: '.$currentCompanyId);
 
         // Cleanup orphaned users before attempting to create new one
-        if (!$this->data_id) { // Only for new patients, not updates
+        if (! $this->data_id) { // Only for new patients, not updates
             $this->cleanupOrphanedUsers(
                 $this->email,
                 $this->phone,
@@ -603,16 +652,17 @@ class AdminConsultationPatientIndex extends Component
             Log::info('Handling patient identity resolution...');
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
-            if (!$userResult['success']) {
+            if (! $userResult['success']) {
                 DB::rollBack();
-                Log::error('Failed to handle patient identity: ' . $userResult['message']);
+                Log::error('Failed to handle patient identity: '.$userResult['message']);
+
                 return AlertHelper::error('Gagal', $userResult['message']);
             }
 
             $user = $userResult['user'];
 
             // Simpan referensi user baru untuk cleanup jika diperlukan
-            if (!$userResult['is_update']) {
+            if (! $userResult['is_update']) {
                 $createdUser = $user;
             }
 
@@ -625,7 +675,7 @@ class AdminConsultationPatientIndex extends Component
             $patient = Patient::where('user_id', $user->id)->first();
 
             $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
-            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+            if (! $patient || ! $oneHealthPatient || ! $oneHealthPatient->id_patient) {
                 Log::info('Creating user via API service...');
                 app(apiservice::class)->createUser($user, $this->identity_card_mother);
             }
@@ -666,7 +716,7 @@ class AdminConsultationPatientIndex extends Component
             Log::error('Validation error saving patient', [
                 'user_id' => Auth::id(),
                 'errors' => $e->errors(),
-                'data' => $this->getPatientData()
+                'data' => $this->getPatientData(),
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -676,13 +726,13 @@ class AdminConsultationPatientIndex extends Component
                 $this->cleanupFailedUser($createdUser);
             }
 
-            AlertHelper::error('Gagal', 'Patient gagal disimpan: ' . $th->getMessage());
+            AlertHelper::error('Gagal', 'Patient gagal disimpan: '.$th->getMessage());
 
             Log::error('Error saving patient', [
                 'user_id' => Auth::id(),
                 'error' => $th->getMessage(),
                 'trace' => $th->getTraceAsString(),
-                'data' => $this->getPatientData()
+                'data' => $this->getPatientData(),
             ]);
         }
     }
@@ -711,7 +761,7 @@ class AdminConsultationPatientIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error cleaning up failed user', [
                 'user_id' => $user->id,
-                'cleanup_error' => $e->getMessage()
+                'cleanup_error' => $e->getMessage(),
             ]);
         }
     }
@@ -727,9 +777,15 @@ class AdminConsultationPatientIndex extends Component
             $cleanupCriteria = [];
 
             // Kumpulkan kriteria untuk pencarian
-            if ($email) $cleanupCriteria['email'] = $email;
-            if ($phone) $cleanupCriteria['phone'] = $phone;
-            if ($identity_card) $cleanupCriteria['identity_card'] = $identity_card;
+            if ($email) {
+                $cleanupCriteria['email'] = $email;
+            }
+            if ($phone) {
+                $cleanupCriteria['phone'] = $phone;
+            }
+            if ($identity_card) {
+                $cleanupCriteria['identity_card'] = $identity_card;
+            }
 
             if (empty($cleanupCriteria)) {
                 return;
@@ -757,7 +813,7 @@ class AdminConsultationPatientIndex extends Component
                                 'phone' => $user->phone,
                                 'identity_card' => $value,
                                 'name' => $user->name,
-                                'created_at' => $user->created_at
+                                'created_at' => $user->created_at,
                             ]);
 
                             $this->cleanupFailedUser($user);
@@ -780,7 +836,7 @@ class AdminConsultationPatientIndex extends Component
                             'email' => $user->email,
                             'phone' => $user->phone,
                             'name' => $user->name,
-                            'created_at' => $user->created_at
+                            'created_at' => $user->created_at,
                         ]);
 
                         $this->cleanupFailedUser($user);
@@ -790,7 +846,7 @@ class AdminConsultationPatientIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error in cleanupOrphanedUsers', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
             // Don't throw exception, just log it
         }
@@ -815,7 +871,7 @@ class AdminConsultationPatientIndex extends Component
         }
 
         foreach ($users as $user) {
-            if (!$user->userDetail || !$user->userDetail->identity_card) {
+            if (! $user->userDetail || ! $user->userDetail->identity_card) {
                 continue;
             }
 
@@ -835,17 +891,18 @@ class AdminConsultationPatientIndex extends Component
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
 
-                        Log::warning("Identity card validation failed", [
+                        Log::warning('Identity card validation failed', [
                             'identity_card' => $identityCard,
                             'name' => $this->name,
                             'identity_card_mother' => $this->identity_card_mother,
                             'existing_user_id' => $user->id,
                             'existing_user_name' => $user->name,
                             'existing_identity_card_mother' => $existingIdentityCardMother,
-                            'is_soft_deleted' => !is_null($user->deleted_at)
+                            'is_soft_deleted' => ! is_null($user->deleted_at),
                         ]);
 
                         $fail($errorMessage);
+
                         return;
                     }
                 }
@@ -865,20 +922,22 @@ class AdminConsultationPatientIndex extends Component
     {
         // 1. Cek company_id
         if ($existingUser->company_id !== $currentCompanyId) {
-            Log::info("Company difference detected", [
+            Log::info('Company difference detected', [
                 'current' => $currentCompanyId,
-                'existing' => $existingUser->company_id
+                'existing' => $existingUser->company_id,
             ]);
+
             return true; // Company berbeda = ada perbedaan = diizinkan
         }
 
         // 2. Cek nama
         $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
-        if (!$nameMatch) {
-            Log::info("Name difference detected", [
+        if (! $nameMatch) {
+            Log::info('Name difference detected', [
                 'current' => $this->name,
-                'existing' => $existingUser->name
+                'existing' => $existingUser->name,
             ]);
+
             return true; // Nama berbeda = ada perbedaan = diizinkan
         }
 
@@ -887,24 +946,27 @@ class AdminConsultationPatientIndex extends Component
             try {
                 $existingIdentityCard = \Illuminate\Support\Facades\Crypt::decryptString($existingUser->userDetail->identity_card);
                 $identityCardMatch = $existingIdentityCard === $this->identity_card;
-                if (!$identityCardMatch) {
-                    Log::info("NIK difference detected", [
-                        'current_masked' => substr($this->identity_card, 0, 4) . '****' . substr($this->identity_card, -4),
-                        'existing_masked' => substr($existingIdentityCard, 0, 4) . '****' . substr($existingIdentityCard, -4)
+                if (! $identityCardMatch) {
+                    Log::info('NIK difference detected', [
+                        'current_masked' => substr($this->identity_card, 0, 4).'****'.substr($this->identity_card, -4),
+                        'existing_masked' => substr($existingIdentityCard, 0, 4).'****'.substr($existingIdentityCard, -4),
                     ]);
+
                     return true; // NIK berbeda = ada perbedaan = diizinkan
                 }
             } catch (\Exception $e) {
-                Log::info("NIK comparison failed (treating as different)", [
-                    'error' => $e->getMessage()
+                Log::info('NIK comparison failed (treating as different)', [
+                    'error' => $e->getMessage(),
                 ]);
+
                 return true; // Tidak bisa decrypt = anggap berbeda = diizinkan
             }
         } else {
-            Log::info("NIK not available for comparison (treating as different)", [
-                'current_has_nik' => !empty($this->identity_card),
-                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card
+            Log::info('NIK not available for comparison (treating as different)', [
+                'current_has_nik' => ! empty($this->identity_card),
+                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card,
             ]);
+
             return true; // NIK tidak tersedia = anggap berbeda = diizinkan
         }
 
@@ -912,20 +974,22 @@ class AdminConsultationPatientIndex extends Component
         $existingPatient = $existingUser->patient;
         $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
         $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
-        if (!$identityCardMotherMatch) {
-            Log::info("Identity card mother status difference detected", [
+        if (! $identityCardMotherMatch) {
+            Log::info('Identity card mother status difference detected', [
                 'current' => $this->identity_card_mother ? 'mother' : 'self',
-                'existing' => $existingIdentityCardMother ? 'mother' : 'self'
+                'existing' => $existingIdentityCardMother ? 'mother' : 'self',
             ]);
+
             return true; // Status berbeda = ada perbedaan = diizinkan
         }
 
         // Jika semua sama, tidak ada perbedaan signifikan
-        Log::info("No significant difference found", [
+        Log::info('No significant difference found', [
             'name_match' => $nameMatch,
             'identity_card_mother_match' => $identityCardMotherMatch,
-            'company_match' => true
+            'company_match' => true,
         ]);
+
         return false;
     }
 
@@ -960,14 +1024,14 @@ class AdminConsultationPatientIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error in handlePatientIdentityResolution', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return [
                 'success' => false,
                 'user' => null,
                 'message' => $e->getMessage(),
-                'is_update' => false
+                'is_update' => false,
             ];
         }
     }
@@ -979,7 +1043,7 @@ class AdminConsultationPatientIndex extends Component
     {
         $user = User::find($this->data_id);
 
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('Patient tidak ditemukan');
         }
 
@@ -1001,7 +1065,7 @@ class AdminConsultationPatientIndex extends Component
             'company_id' => $companyId,
             'user_type_id' => $this->user_type_id,
             'type_user' => 'patient',
-            'updated_at' => now()
+            'updated_at' => now(),
         ]);
 
         Log::info('Patient updated successfully', ['user_id' => $user->id]);
@@ -1010,7 +1074,7 @@ class AdminConsultationPatientIndex extends Component
             'success' => true,
             'user' => $user,
             'message' => 'Patient updated successfully',
-            'is_update' => true
+            'is_update' => true,
         ];
     }
 
@@ -1032,7 +1096,7 @@ class AdminConsultationPatientIndex extends Component
             'profile' => null,
             'email_verified_at' => now(),
             'created_at' => now(),
-            'updated_at' => now()
+            'updated_at' => now(),
         ];
 
         $user = User::create($userData);
@@ -1043,7 +1107,7 @@ class AdminConsultationPatientIndex extends Component
             'success' => true,
             'user' => $user,
             'message' => 'New patient created successfully',
-            'is_update' => false
+            'is_update' => false,
         ];
     }
 
@@ -1066,7 +1130,7 @@ class AdminConsultationPatientIndex extends Component
             'rt' => $this->rt_code,
             'rw' => $this->rw_code,
             'postal_code' => $this->postal_code,
-            'updated_at' => now()
+            'updated_at' => now(),
         ];
 
         UserDetail::updateOrCreate(
@@ -1079,16 +1143,16 @@ class AdminConsultationPatientIndex extends Component
         if ($existingPatient) {
             $existingPatient->update([
                 'identity_card_mother' => $this->identity_card_mother,
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
             Log::info('Patient identity_card_mother updated', [
                 'user_id' => $user->id,
                 'patient_id' => $existingPatient->id,
-                'identity_card_mother' => $this->identity_card_mother
+                'identity_card_mother' => $this->identity_card_mother,
             ]);
         } else {
             Log::info('Patient record not found, skipping identity_card_mother update', [
-                'user_id' => $user->id
+                'user_id' => $user->id,
             ]);
         }
 
@@ -1103,7 +1167,7 @@ class AdminConsultationPatientIndex extends Component
         try {
             $role = Role::where('name', 'Pasien')->first();
 
-            if (!$role) {
+            if (! $role) {
                 throw new \Exception('Role Pasien tidak ditemukan');
             }
 
@@ -1111,7 +1175,7 @@ class AdminConsultationPatientIndex extends Component
                 ->where('role_id', $role->uuid)
                 ->first();
 
-            if (!$roleCompany) {
+            if (! $roleCompany) {
                 throw new \Exception('Role Pasien tidak tersedia untuk company ini');
             }
 
@@ -1121,7 +1185,7 @@ class AdminConsultationPatientIndex extends Component
                 ->where('role_id', $role->uuid)
                 ->first();
 
-            if (!$existingRole) {
+            if (! $existingRole) {
                 RoleHelper::assignRoleToUserInCompany(
                     $user,
                     $role->name,
@@ -1134,13 +1198,13 @@ class AdminConsultationPatientIndex extends Component
                 Log::info('Patient role assigned', [
                     'user_id' => $user->id,
                     'role' => $role->name,
-                    'company_id' => $companyId
+                    'company_id' => $companyId,
                 ]);
             }
         } catch (\Exception $e) {
             Log::error('Error assigning patient role', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -1151,7 +1215,7 @@ class AdminConsultationPatientIndex extends Component
      */
     protected function shouldCreateTransaction()
     {
-        return !empty($this->location_id) && !empty($this->doctor_id) && !empty($this->control_doctor_id) && !empty($this->date);
+        return ! empty($this->location_id) && ! empty($this->doctor_id) && ! empty($this->control_doctor_id) && ! empty($this->date);
     }
 
     /**
@@ -1180,26 +1244,26 @@ class AdminConsultationPatientIndex extends Component
 
             $newNumber = $lastNumber + 1;
 
-            $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+            $code = 'TRX'.now()->format('ymd').str_pad($newNumber, 4, '0', STR_PAD_LEFT);
 
             // double check sebelum create (antisipasi softDeletes & race condition)
             while (Transaction::withTrashed()->where('code', $code)->exists()) {
                 $newNumber++;
-                $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+                $code = 'TRX'.now()->format('ymd').str_pad($newNumber, 4, '0', STR_PAD_LEFT);
             }
 
             // Generate consultation code
-            $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
+            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $this->location_id)
                 ->where('doctor_id', $this->doctor_id)
                 ->where('control_doctor_id', $this->control_doctor_id)
                 ->whereDate('date', $this->date)
                 ->count() + 1;
 
-            $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+            $codeConsultation = $locationCode.str_pad($todayCount, 4, '0', STR_PAD_LEFT);
             // Create transaction
             $transactionData = [
-                'code' => $code . rand(100, 999),
+                'code' => $code.rand(100, 999),
                 'code_consultation' => $codeConsultation,
                 'doctor_id' => $this->doctor_id,
                 'doctor_name' => $doctor->name,
@@ -1273,7 +1337,7 @@ class AdminConsultationPatientIndex extends Component
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
                 'status' => 'planned',
-                'class_code' => 'AMB'
+                'class_code' => 'AMB',
             ];
 
             app(apiservice::class)->createTransaction($data);
@@ -1290,7 +1354,7 @@ class AdminConsultationPatientIndex extends Component
                 'practitioner_id' => $doctor->id ?? null,
                 'type' => 'outpatient',
                 'status' => 'arrived',
-                'class_code' => 'AMB'
+                'class_code' => 'AMB',
             ];
 
             app(apiservice::class)->createTransaction($data);
@@ -1298,12 +1362,12 @@ class AdminConsultationPatientIndex extends Component
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,
                 'transaction_code' => $transaction->code,
-                'patient_id' => $user->id
+                'patient_id' => $user->id,
             ]);
         } catch (\Exception $e) {
             Log::error('Error creating patient transaction', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -1320,13 +1384,14 @@ class AdminConsultationPatientIndex extends Component
             'email' => $this->email,
             'phone' => $this->phone,
             'type_user' => 'patient',
-            'company_id' => Auth::user()->company_id
+            'company_id' => Auth::user()->company_id,
         ];
     }
 
     public function confirmDetail($user_id)
     {
         \Illuminate\Support\Facades\Session::put('patient_id', $user_id);
+
         return redirect()->route('user.consultation.patient.detail');
     }
 
@@ -1342,7 +1407,7 @@ class AdminConsultationPatientIndex extends Component
 
         Log::info('Patient validation debug', [
             'conflicts' => $conflicts,
-            'current_data' => $this->getPatientData()
+            'current_data' => $this->getPatientData(),
         ]);
 
         return $conflicts;
@@ -1372,7 +1437,7 @@ class AdminConsultationPatientIndex extends Component
                 'user_name' => $patient->name,
                 'field' => $field,
                 'value' => $value,
-                'context' => 'Patient dalam company yang sama'
+                'context' => 'Patient dalam company yang sama',
             ];
         }
 
@@ -1381,8 +1446,14 @@ class AdminConsultationPatientIndex extends Component
 
     public function render()
     {
-        // dd(Auth::user());
-        $patients = User::query()->search($this->search)->companyRole('Pasien', Auth::user()->company_id);
+        $companyId = Auth::user()->company_id;
+
+        $patients = User::query()
+            ->search($this->search)
+            ->companyRole('Pasien', $companyId)
+            ->with(['companyRoles' => function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            }, 'userDetail']);
 
         if ($this->filterBirthDate) {
             $patients->whereHas('userDetail', function ($q) {
@@ -1390,9 +1461,18 @@ class AdminConsultationPatientIndex extends Component
             });
         }
 
+        $users = User::query()
+            ->where('id', '!=', $this->data_id)
+            ->search($this->searchUser)
+            ->companyRole('Pasien', $companyId)
+            ->with(['companyRoles' => function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            }, 'userDetail'])
+            ->paginate($this->perPagePatient, ['*'], 'pagePatient');
+
         return view('livewire.admin.consultation.patient.admin-consultation-patient-index', [
             'patients' => $patients->paginate($this->perPage),
-            'users' => User::query()->where('id', '!=', $this->data_id)->search($this->searchUser)->companyRole('Pasien', Auth::user()->company_id)->paginate($this->perPagePatient, ['*'], 'pagePatient')
+            'users' => $users,
         ])
             ->extends('layout.app')
             ->section('content');
@@ -1414,7 +1494,7 @@ class AdminConsultationPatientIndex extends Component
     {
         $user = User::findOrFail($id);
         $this->user_id = $user->id;
-        $this->user_detail = $user->name . ' (' . $user->userDetail->address . ')';
+        $this->user_detail = $user->name.' ('.$user->userDetail->address.')';
         $this->closeModalUser();
     }
 
@@ -1430,14 +1510,14 @@ class AdminConsultationPatientIndex extends Component
                 Log::info('Deposit quantity used', [
                     'deposit_id' => $depositId,
                     'quantity_used' => $quantity,
-                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity,
                 ]);
             }
         } catch (\Exception $e) {
             Log::error('Error using deposit quantity', [
                 'deposit_id' => $depositId,
                 'quantity' => $quantity,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -1453,6 +1533,7 @@ class AdminConsultationPatientIndex extends Component
 
             if ($depositItems->count() === 0) {
                 Log::warning('No deposit items found', ['deposit_id' => $depositId]);
+
                 return;
             }
 
@@ -1504,20 +1585,20 @@ class AdminConsultationPatientIndex extends Component
                     'saved_quantity' => $transactionDetail->quantity,
                     'fresh_quantity' => $transactionDetail->fresh()->quantity,
                     'name' => $transactionDetail->name,
-                    'deposit_item_original' => $originalQuantity
+                    'deposit_item_original' => $originalQuantity,
                 ]);
             }
 
             Log::info('TransactionDetails created from deposit', [
                 'transaction_id' => $transactionId,
                 'deposit_id' => $depositId,
-                'items_count' => $depositItems->count()
+                'items_count' => $depositItems->count(),
             ]);
         } catch (\Exception $e) {
             Log::error('Error creating TransactionDetails from deposit', [
                 'transaction_id' => $transactionId,
                 'deposit_id' => $depositId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -1534,14 +1615,14 @@ class AdminConsultationPatientIndex extends Component
                 Log::info('Deposit quantity returned', [
                     'deposit_id' => $depositId,
                     'quantity_returned' => $quantity,
-                    'remaining_quantity' => $deposit->fresh()->remaining_quantity
+                    'remaining_quantity' => $deposit->fresh()->remaining_quantity,
                 ]);
             }
         } catch (\Exception $e) {
             Log::error('Error returning deposit quantity', [
                 'deposit_id' => $depositId,
                 'quantity' => $quantity,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -1558,14 +1639,14 @@ class AdminConsultationPatientIndex extends Component
             return;
         }
 
-        Log::info("Validating contact info uniqueness (skip soft deleted)", [
+        Log::info('Validating contact info uniqueness (skip soft deleted)', [
             'field' => $field,
             'value' => $value,
             'company_id' => $companyId,
             'name' => $this->name,
             'identity_card' => $this->identity_card,
             'identity_card_mother' => $this->identity_card_mother,
-            'exclude_user_id' => $this->data_id
+            'exclude_user_id' => $this->data_id,
         ]);
 
         $query = User::where($field, $value)
@@ -1581,12 +1662,13 @@ class AdminConsultationPatientIndex extends Component
             $hasAnyDifference = $this->hasAnyDifferenceInCriteria($existingUser);
 
             if ($hasAnyDifference) {
-                Log::info("Contact info ALLOWED - ada perbedaan kriteria", [
+                Log::info('Contact info ALLOWED - ada perbedaan kriteria', [
                     'field' => $field,
                     'value' => $value,
                     'existing_user_id' => $existingUser->id,
-                    'different_criteria' => $this->findDifferentCriteria($existingUser)
+                    'different_criteria' => $this->findDifferentCriteria($existingUser),
                 ]);
+
                 continue;
             }
 
@@ -1596,14 +1678,15 @@ class AdminConsultationPatientIndex extends Component
 
             $errorMessage = "{$fieldName} '{$value}' sudah digunakan oleh pasien lain dengan identitas yang sama persis: {$existingUser->name} {$existingIdentityInfo}";
 
-            Log::warning("Contact info validation FAILED - exact duplicate aktif", [
+            Log::warning('Contact info validation FAILED - exact duplicate aktif', [
                 'field' => $field,
                 'value' => $value,
                 'existing_user_id' => $existingUser->id,
-                'reason' => 'All criteria sama persis pada user aktif'
+                'reason' => 'All criteria sama persis pada user aktif',
             ]);
 
             $fail($errorMessage);
+
             return;
         }
 
@@ -1620,10 +1703,10 @@ class AdminConsultationPatientIndex extends Component
         if ($existingUser->userDetail && $existingUser->userDetail->identity_card) {
             try {
                 $decryptedNik = Crypt::decryptString($existingUser->userDetail->identity_card);
-                $maskedNik = substr($decryptedNik, 0, 4) . str_repeat('*', 8) . substr($decryptedNik, -4);
+                $maskedNik = substr($decryptedNik, 0, 4).str_repeat('*', 8).substr($decryptedNik, -4);
                 $info[] = "NIK: {$maskedNik}";
             } catch (\Exception $e) {
-                $info[] = "NIK: [Terenkripsi]";
+                $info[] = 'NIK: [Terenkripsi]';
             }
         }
 
@@ -1632,7 +1715,7 @@ class AdminConsultationPatientIndex extends Component
             $info[] = "Status: {$nikStatus}";
         }
 
-        return !empty($info) ? '(' . implode(', ', $info) . ')' : '';
+        return ! empty($info) ? '('.implode(', ', $info).')' : '';
     }
 
     /**
@@ -1651,7 +1734,7 @@ class AdminConsultationPatientIndex extends Component
 
         // 2. Cek nama
         $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
-        if (!$nameMatch) {
+        if (! $nameMatch) {
             $differences[] = 'nama berbeda';
         }
 
@@ -1660,7 +1743,7 @@ class AdminConsultationPatientIndex extends Component
             try {
                 $existingIdentityCard = Crypt::decryptString($existingUser->userDetail->identity_card);
                 $identityCardMatch = $existingIdentityCard === $this->identity_card;
-                if (!$identityCardMatch) {
+                if (! $identityCardMatch) {
                     $differences[] = 'NIK berbeda';
                 }
             } catch (\Exception $e) {
@@ -1674,7 +1757,7 @@ class AdminConsultationPatientIndex extends Component
         $existingPatient = $existingUser->patient;
         $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
         $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
-        if (!$identityCardMotherMatch) {
+        if (! $identityCardMotherMatch) {
             $currentStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
             $existingStatus = $existingIdentityCardMother ? 'NIK Ibu' : 'NIK Sendiri';
             $differences[] = "status NIK berbeda (sekarang: {$currentStatus}, yang ada: {$existingStatus})";
@@ -1695,38 +1778,40 @@ class AdminConsultationPatientIndex extends Component
         try {
             $currentCompanyId = Auth::user()->company_id ?? auth()->user()->company_id ?? null;
         } catch (\Exception $e) {
-            Log::warning("Could not get current user company_id in hasAnyDifferenceInCriteria", [
-                'error' => $e->getMessage()
+            Log::warning('Could not get current user company_id in hasAnyDifferenceInCriteria', [
+                'error' => $e->getMessage(),
             ]);
         }
 
-        Log::info("Checking criteria differences", [
+        Log::info('Checking criteria differences', [
             'current_company_id' => $currentCompanyId,
             'existing_user_id' => $existingUser->id,
             'existing_user_company_id' => $existingUser->company_id,
             'current_name' => $this->name,
             'existing_name' => $existingUser->name,
             'current_identity_card_mother' => $this->identity_card_mother,
-            'existing_identity_card_mother' => $existingUser->patient ? $existingUser->patient->identity_card_mother : null
+            'existing_identity_card_mother' => $existingUser->patient ? $existingUser->patient->identity_card_mother : null,
         ]);
 
         // 1. Cek company_id
         $companyDifferent = false;
         if ($currentCompanyId && $existingUser->company_id !== $currentCompanyId) {
-            Log::info("Company difference detected", [
+            Log::info('Company difference detected', [
                 'current' => $currentCompanyId,
-                'existing' => $existingUser->company_id
+                'existing' => $existingUser->company_id,
             ]);
+
             return true; // Company berbeda = ada perbedaan = sharing diperbolehkan
         }
 
         // 2. Cek nama
         $nameMatch = strtolower(trim($this->name)) === strtolower(trim($existingUser->name));
-        if (!$nameMatch) {
-            Log::info("Name difference detected", [
+        if (! $nameMatch) {
+            Log::info('Name difference detected', [
                 'current' => $this->name,
-                'existing' => $existingUser->name
+                'existing' => $existingUser->name,
             ]);
+
             return true; // Nama berbeda = ada perbedaan = sharing diperbolehkan
         }
 
@@ -1735,24 +1820,27 @@ class AdminConsultationPatientIndex extends Component
             try {
                 $existingIdentityCard = Crypt::decryptString($existingUser->userDetail->identity_card);
                 $identityCardMatch = $existingIdentityCard === $this->identity_card;
-                if (!$identityCardMatch) {
-                    Log::info("NIK difference detected", [
-                        'current_masked' => substr($this->identity_card, 0, 4) . '****' . substr($this->identity_card, -4),
-                        'existing_masked' => substr($existingIdentityCard, 0, 4) . '****' . substr($existingIdentityCard, -4)
+                if (! $identityCardMatch) {
+                    Log::info('NIK difference detected', [
+                        'current_masked' => substr($this->identity_card, 0, 4).'****'.substr($this->identity_card, -4),
+                        'existing_masked' => substr($existingIdentityCard, 0, 4).'****'.substr($existingIdentityCard, -4),
                     ]);
+
                     return true; // NIK berbeda = ada perbedaan = sharing diperbolehkan
                 }
             } catch (\Exception $e) {
-                Log::info("NIK comparison failed (treating as different)", [
-                    'error' => $e->getMessage()
+                Log::info('NIK comparison failed (treating as different)', [
+                    'error' => $e->getMessage(),
                 ]);
+
                 return true; // Tidak bisa decrypt = anggap berbeda = sharing diperbolehkan
             }
         } else {
-            Log::info("NIK not available for comparison (treating as different)", [
-                'current_has_nik' => !empty($this->identity_card),
-                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card
+            Log::info('NIK not available for comparison (treating as different)', [
+                'current_has_nik' => ! empty($this->identity_card),
+                'existing_has_nik' => $existingUser->userDetail && $existingUser->userDetail->identity_card,
             ]);
+
             return true; // NIK tidak tersedia = anggap berbeda = sharing diperbolehkan
         }
 
@@ -1760,20 +1848,21 @@ class AdminConsultationPatientIndex extends Component
         $existingPatient = $existingUser->patient;
         $existingIdentityCardMother = $existingPatient ? $existingPatient->identity_card_mother : false;
         $identityCardMotherMatch = $existingIdentityCardMother === $this->identity_card_mother;
-        if (!$identityCardMotherMatch) {
-            Log::info("Identity card mother status difference detected", [
+        if (! $identityCardMotherMatch) {
+            Log::info('Identity card mother status difference detected', [
                 'current' => $this->identity_card_mother ? 'mother' : 'self',
-                'existing' => $existingIdentityCardMother ? 'mother' : 'self'
+                'existing' => $existingIdentityCardMother ? 'mother' : 'self',
             ]);
+
             return true; // Status berbeda = ada perbedaan = sharing diperbolehkan
         }
 
         // Jika sampai sini, berarti SEMUA kriteria sama = TIDAK ada perbedaan = sharing DITOLAK
-        Log::warning("All criteria are the same - sharing BLOCKED", [
+        Log::warning('All criteria are the same - sharing BLOCKED', [
             'company_match' => true,
             'name_match' => $nameMatch,
             'identity_card_match' => true,
-            'identity_card_mother_match' => $identityCardMotherMatch
+            'identity_card_mother_match' => $identityCardMotherMatch,
         ]);
 
         return false;
@@ -1790,12 +1879,12 @@ class AdminConsultationPatientIndex extends Component
             return;
         }
 
-        Log::info("Validating identity card uniqueness", [
+        Log::info('Validating identity card uniqueness', [
             'identity_card' => $identityCard,
             'company_id' => $companyId,
             'name' => $this->name,
             'identity_card_mother' => $this->identity_card_mother,
-            'exclude_user_id' => $this->data_id
+            'exclude_user_id' => $this->data_id,
         ]);
 
         // Cari semua user dengan NIK yang sama dalam company
@@ -1814,7 +1903,7 @@ class AdminConsultationPatientIndex extends Component
         $users = $query->with(['userDetail', 'patient'])->get();
 
         foreach ($users as $user) {
-            if (!$user->userDetail || !$user->userDetail->identity_card) {
+            if (! $user->userDetail || ! $user->userDetail->identity_card) {
                 continue;
             }
 
@@ -1832,22 +1921,23 @@ class AdminConsultationPatientIndex extends Component
                         $nikStatus = $this->identity_card_mother ? 'NIK Ibu' : 'NIK Sendiri';
                         $errorMessage = "Kombinasi NIK '{$identityCard}', nama '{$this->name}', dan status '{$nikStatus}' sudah digunakan oleh pasien lain";
 
-                        Log::warning("Identity card validation failed", [
+                        Log::warning('Identity card validation failed', [
                             'identity_card' => $identityCard,
                             'name' => $this->name,
                             'identity_card_mother' => $this->identity_card_mother,
                             'existing_user_id' => $user->id,
                             'existing_user_name' => $user->name,
                             'existing_identity_card_mother' => $existingIdentityCardMother,
-                            'conflict_type' => 'exact_duplicate'
+                            'conflict_type' => 'exact_duplicate',
                         ]);
 
                         $fail($errorMessage);
+
                         return;
                     }
 
                     // NIK sama tapi kombinasi nama/status berbeda = diizinkan
-                    Log::info("Same NIK with different combination allowed", [
+                    Log::info('Same NIK with different combination allowed', [
                         'identity_card' => $identityCard,
                         'current_name' => $this->name,
                         'current_identity_card_mother' => $this->identity_card_mother,
@@ -1855,19 +1945,20 @@ class AdminConsultationPatientIndex extends Component
                         'existing_identity_card_mother' => $existingIdentityCardMother,
                         'name_match' => $nameMatch,
                         'status_match' => $identityCardMotherMatch,
-                        'context' => 'Different person/status using same NIK (allowed)'
+                        'context' => 'Different person/status using same NIK (allowed)',
                     ]);
                 }
             } catch (\Exception $e) {
-                Log::warning("Failed to decrypt identity card", [
+                Log::warning('Failed to decrypt identity card', [
                     'user_id' => $user->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
+
                 continue;
             }
         }
 
-        Log::info("Identity card validation passed");
+        Log::info('Identity card validation passed');
     }
 
     public function confirmDelete($id)
@@ -1886,7 +1977,6 @@ class AdminConsultationPatientIndex extends Component
             AlertHelper::error('Gagal', 'Gagal menghapus User');
         }
 
-        return;
         // return redirect()->route('admin.master.patient.index');
     }
 }

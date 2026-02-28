@@ -74,8 +74,7 @@
                     @forelse ($patients as $index => $patient)
                         <tr>
                             <td class="center">{{ $patients->firstItem() + $index }}</td>
-                            <td>{{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}
-                            </td>
+                            <td>{{ $patient->companyRoles->first()?->medical_record_number ?? '-' }}</td>
                             <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
                             <td>{{ $patient->userDetail->address ?? '-' }}</td>
@@ -157,3 +156,4 @@
 
     </div>
 </div>
+

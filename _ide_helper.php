@@ -25763,7 +25763,7 @@ namespace App\Livewire\Admin\Sale\ProductPrice {
 namespace App\Livewire\Admin\Sale\Pos\Recipe {
     /**
      */
-    class AdminSalePosRecipeIndex extends \Livewire\Component {
+    class AdminSalePosRecipeIndexNew extends \Livewire\Component {
             }
     }
 
@@ -26505,6 +26505,13 @@ namespace App\Livewire\Mobile\Home {
     /**
      */
     class HomeIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Mobile\Profile {
+    /**
+     */
+    class ProfileIndex extends \Livewire\Component {
             }
     }
 

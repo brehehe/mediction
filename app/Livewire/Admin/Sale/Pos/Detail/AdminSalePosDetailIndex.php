@@ -184,7 +184,7 @@ class AdminSalePosDetailIndex extends Component
                     if (!$this->user_asign_narcotic_id) {
                         $this->is_narcotic = true;
                         $this->product_id = $product->id;
-                        $this->product_name = $product->name;
+                        $this->product_name = $product?->name ?? '-';
 
                         $this->dispatch('close-modal', ['id' => 'modalProduct']);
                         return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
@@ -517,7 +517,7 @@ class AdminSalePosDetailIndex extends Component
             $this->transaction_details[] = [
                 'id' => $parentDetail->id,
                 'product_id' => $parentDetail->product_id,
-                'product_name' => $parentDetail->product->name,
+                'product_name' => $parentDetail?->product?->name ?? '-',
                 'quantity' => $parentDetail->quantity,
                 'price' => $parentDetail->price,
                 'price_discount' => $parentDetail->price_discount ?? 0,
@@ -534,7 +534,7 @@ class AdminSalePosDetailIndex extends Component
                 $this->transaction_details[] = [
                     'id' => $childDetail->id,
                     'product_id' => $childDetail->product_id,
-                    'product_name' => $childDetail->product->name,
+                    'product_name' => $childDetail?->product?->name ?? '-',
                     'quantity' => $childDetail->quantity,
                     'price' => $childDetail->price,
                     'price_discount' => $childDetail->price_discount ?? 0,
@@ -1061,7 +1061,7 @@ class AdminSalePosDetailIndex extends Component
                     if (!$this->user_asign_narcotic_id) {
                         $this->is_narcotic = true;
                         $this->product_id = $product->id;
-                        $this->product_name = $product->name;
+                        $this->product_name = $product?->name ?? '-';
 
                         $this->dispatch('close-modal', ['id' => 'modalProduct']);
                         return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
