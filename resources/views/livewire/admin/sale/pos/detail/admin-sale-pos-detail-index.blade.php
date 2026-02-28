@@ -1,6 +1,6 @@
 <div>
     @include('livewire.admin.sale.pos.detail.admin-sale-pos-detail-modal')
-    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6" style="margin-top: 50px;">
 
 
         <div class="bg-white rounded-xl shadow-md p-4 flex flex-col md:col-span-3">

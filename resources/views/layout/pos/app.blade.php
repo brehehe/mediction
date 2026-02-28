@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width,initial-scale=1.0" />
         <title>Starkids Medical Center</title>
         <!-- Tailwind CSS & Font Awesome -->
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
         <link rel="preconnect" href="https://fonts.bunny.net" />
         <link href="https://fonts.bunny.net/css?family=inter:400,600,700" rel="stylesheet" />
@@ -15,6 +15,15 @@
             integrity="sha512-Ars0BmSwpsUJnWMw+KoUKGKunT7+T8NGK0ORRKj+HT8naZzLSIQoOSIIM3oyaJljgLxFi0xImI5oZkAWEFARSA=="
             crossorigin="anonymous" referrerpolicy="no-referrer">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @if (Auth::user())
+            @if (Auth::user()->company->icon)
+                <link rel="icon" href="{{ asset('storage/' . Auth::user()->company->icon) }}">
+            @else
+                <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+            @endif
+        @else
+            <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+        @endif
         <style>
             body {
                 font-family: 'Inter', Arial, sans-serif;
@@ -90,7 +99,9 @@
 
     <body class="bg-blue-50 min-h-screen text-[#1E3A8A]">
         @include('layout.pos.header')
-        @yield('content')
+        <div class="mb-5">
+            @yield('content')
+        </div>
         @include('layout.pos.footer')
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/js/selectize.min.js"
@@ -100,6 +111,13 @@
         @livewireScripts
         @stack('scripts')
         <script>
+            // Service Worker Registration
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js');
+                });
+            }
+
             // Update DateTime
             function updateDateTime() {
                 const now = new Date();
