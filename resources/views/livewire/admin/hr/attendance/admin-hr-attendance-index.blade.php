@@ -18,8 +18,9 @@
                         <tr>
                             <th class="px-4 py-3">Tanggal</th>
                             <th class="px-4 py-3">In</th>
+                            <th class="px-4 py-3">Lokasi Masuk</th>
                             <th class="px-4 py-3">Out</th>
-                            <th class="px-4 py-3">Lokasi</th>
+                            <th class="px-4 py-3">Lokasi Keluar</th>
                             <th class="px-4 py-3">Status</th>
                         </tr>
                     </thead>
@@ -31,10 +32,13 @@
                                 {{ $record->clock_in_time ? \Carbon\Carbon::parse($record->clock_in_time)->format('H:i') : '-' }}
                             </td>
                             <td class="px-4 py-3">
+                                {{ $record->clock_in_location_address }}
+                            </td>
+                            <td class="px-4 py-3">
                                 {{ $record->clock_out_time ? \Carbon\Carbon::parse($record->clock_out_time)->format('H:i') : '-' }}
                             </td>
                             <td class="px-4 py-3">
-                                {{ $record->location }}
+                                {{ $record->clock_out_location_address }}
                             </td>
                             <td class="px-4 py-3">
                                 <span class="px-2 py-1 rounded text-xs font-medium {{ $record->status === 'present' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">

@@ -11,6 +11,7 @@ class AdminHrAttendanceIndex extends Component
     public $photo;
     public $latitude;
     public $longitude;
+    public $address;
 
     public function mount()
     {
@@ -40,6 +41,7 @@ class AdminHrAttendanceIndex extends Component
             'clock_in_time' => Carbon::now()->format('H:i:s'),
             'clock_in_location_lat' => $this->latitude,
             'clock_in_location_long' => $this->longitude,
+            'clock_in_location_address' => $this->address,
             'clock_in_photo_path' => $photoPath,
             'status' => 'present',
         ]);
@@ -75,6 +77,7 @@ class AdminHrAttendanceIndex extends Component
             'clock_out_time' => Carbon::now()->format('H:i:s'),
             'clock_out_location_lat' => $this->latitude,
             'clock_out_location_long' => $this->longitude,
+            'clock_out_location_address' => $this->address,
             'clock_out_photo_path' => $photoPath,
         ]);
 
