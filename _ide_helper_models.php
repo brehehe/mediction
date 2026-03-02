@@ -411,9 +411,6 @@ namespace App\Models\Company{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
  * @property string|null $code_health_facility
- * @property bool $is_editable_price_pos
- * @property bool $with_pharmacy
- * @property string|null $icon Path atau URL icon perusahaan
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -454,12 +451,10 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereDurationDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereExpiresAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIcon($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIndustry($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsCentral($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsEditablePricePos($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsLifetime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsMain($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereLogo($value)
@@ -476,7 +471,6 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereTaxId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWebsite($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWithPharmacy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withoutTrashed()
  */
@@ -1531,30 +1525,12 @@ namespace App\Models\Doctor{
 
 namespace App\Models\Doctor{
 /**
- * @property string $id
- * @property string $product_id
- * @property string $user_id
- * @property string $type_incentive
- * @property numeric $incentive_value
- * @property string|null $company_id
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Product\Product $product
- * @property-read \App\Models\User $user
+ * @property-read \App\Models\Product\Product|null $product
+ * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereCompanyId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereIncentiveValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereTypeIncentive($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DoctorActionIncentive withoutTrashed()
  */
@@ -10366,9 +10342,6 @@ namespace App\Models\Transaction{
  * @property string|null $insurance_number
  * @property bool $is_pending_payment
  * @property string $status_payment
- * @property array<array-key, mixed>|null $consent_actions
- * @property array<array-key, mixed>|null $consent_signee
- * @property string|null $doctor_referral_id
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -10407,8 +10380,6 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCodeConsultation($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCompanyId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsentActions($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsentSignee($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereConsultation($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereControlDoctorId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereCreatedAt($value)
@@ -10426,7 +10397,6 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDiscountValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorReferralId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereEmbalage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereFirstServicePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereGrandTotalPrice($value)
@@ -11637,7 +11607,6 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property numeric|null $referral_percentage Persentase referral dokter
  * @property-read mixed $identity_card_display
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail newModelQuery()
@@ -11670,7 +11639,6 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereProvince($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereProvinceCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereReferralPercentage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereRt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereRw($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereSipNumber($value)
@@ -11702,7 +11670,6 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $transaction_detail_id ID detail transaksi untuk insentif berbasis produk
- * @property string|null $description
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive newModelQuery()
@@ -11714,7 +11681,6 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereMonth($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereOrder($value)
