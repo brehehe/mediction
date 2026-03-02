@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mediction-offline-v1';
+const CACHE_NAME = 'mediction-offline-v3';
 const OFFLINE_URL = '/offline';
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,7 @@ self.addEventListener('activate', (event) => {
                 cacheNames.map((cacheName) => {
                     if (cacheName !== CACHE_NAME) {
                         return caches.delete(cacheName);
-                    }
+                    } ``
                 })
             );
         })

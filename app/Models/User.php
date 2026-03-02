@@ -350,4 +350,14 @@ class User extends Authenticatable
     {
         return $this->hasOne(Doctor::class, 'user_id', 'id');
     }
+
+    public function attendances()
+    {
+        return $this->hasMany(\App\Models\Attendance::class, 'user_id');
+    }
+
+    public function leaves()
+    {
+        return $this->hasMany(\App\Models\Leave::class, 'user_id');
+    }
 }

@@ -18,8 +18,9 @@
             integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
         <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         @if (Auth::user())
-            @if (Auth::user()->company->icon)
+            @if (Auth::user()?->company?->icon)
                 <link rel="icon" href="{{ asset('storage/' . Auth::user()->company->icon) }}">
             @else
                 <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
@@ -69,6 +70,7 @@
             integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ=="
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         @stack('scripts')
         <script>
             if ('serviceWorker' in navigator) {

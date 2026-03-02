@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaringan Terputus - Starkids Medical Center</title>
+    <title>Jaringan Terputus - Mediction</title>
     <style>
         :root {
             --bg-blue-50: #eff6ff;

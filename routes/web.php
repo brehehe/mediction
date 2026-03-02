@@ -40,6 +40,13 @@ Route::group(['namespace' => 'App\Livewire\User'], function () {
 Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middleware' => ['auth', 'verified']], function () {
     Route::get('/', 'Dashboard\AdminDashboardIndex')->name('user.dashboard');
 
+    Route::group(['namespace' => 'Hr', 'prefix' => 'hr'], function () {
+        Route::get('/employee', 'Employee\AdminHrEmployeeIndex')->name('user.hr.employee.index');
+        Route::get('/doctor', 'Doctor\AdminHrDoctorIndex')->name('user.hr.doctor.index');  
+        Route::get('/attendance', 'Attendance\AdminHrAttendanceIndex')->name('user.hr.attendance.index'); 
+        Route::get('/leave', 'Leave\AdminHrLeaveIndex')->name('user.hr.leave.index');
+    });
+
     Route::group(['namespace' => 'Registration', 'prefix' => 'registration'], function () {
         Route::get('/new', 'New\AdminRegistrationNewIndex')->name('user.registration.new');
         Route::get('/appointments', 'Appointments\AdminRegistrationAppointmentsIndex')->name('user.registration.appointments');
