@@ -18,6 +18,15 @@
             integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
         <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
+        @if (Auth::user())
+            @if (Auth::user()->company->icon)
+                <link rel="icon" href="{{ asset('storage/' . Auth::user()->company->icon) }}">
+            @else
+                <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+            @endif
+        @else
+            <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+        @endif
 
         <style>
             .shadow-top {
@@ -61,6 +70,13 @@
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
         @stack('scripts')
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js');
+                });
+            }
+        </script>
     </body>
 
 </html>

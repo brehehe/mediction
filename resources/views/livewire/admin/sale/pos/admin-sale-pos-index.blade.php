@@ -1,7 +1,7 @@
 <div>
     @include('livewire.admin.sale.pos.admin-sale-pos-modal')
 
-    <div class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6" style="margin-top: 50px;">
         <div class="bg-white rounded-xl shadow-md p-4 h-[calc(100vh-7rem)] flex flex-col md:col-span-4">
             <!-- Header with Title and User Info -->
             <div class="flex justify-between items-center mb-4">
@@ -172,7 +172,7 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            @if ($transaction->transactionRecipes->count() > 0)
+                                            @if ($transaction->transaction_recipes_count > 0)
                                                 <a target="_blank" href="{{ route('user.receipt.recipe', $transaction->id) }}"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
@@ -226,7 +226,7 @@
                                                 wire:click="openDetail('{{ $transaction->id }}')">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            @if ($transaction->transactionRecipes->count() > 0)
+                                            @if ($transaction->transaction_recipes_count > 0)
                                                 <a target="_blank"
                                                     href="{{ route('user.receipt.recipe', $transaction->id) }}"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">

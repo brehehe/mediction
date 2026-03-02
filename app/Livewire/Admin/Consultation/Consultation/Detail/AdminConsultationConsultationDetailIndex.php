@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Consultation\Consultation\Detail;
 
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\HowToUse\HowToUse;
 use App\Models\Icd\Icd10;
@@ -49,22 +50,18 @@ use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
-use App\Models\User\UserIncentive;
-use App\Models\User\UserPrice;
-use Carbon\Carbon;
 use App\Services\Promotion\PromotionSimplifiedService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Livewire\Attributes\Title;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Component;
-use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 use Illuminate\Support\Str;
-use App\Models\Company\Company;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\WithFileUploads;
+use Livewire\WithPagination;
 use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class AdminConsultationConsultationDetailIndex extends Component
@@ -159,19 +156,27 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     // Odontogram
     public $odontogram;
+
     public $odontogram_mode = 'manual'; // manual or product
+
     public $odontogram_name;
+
     public $odontogram_price;
+
     public $odontogram_product_id;
+
     public $odontogram_description;
+
     public $transaction_odontograms = [];
 
     // Action
     public $transaction_actions = [];
-    
+
     // Consent Actions (Persetujuan Tindakan)
     public $consent_actions = [];
+
     public $consent_signee = [];
+
     public $consent_document;
 
     public $is_insurance_claim = false;
@@ -311,7 +316,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             return redirect()->route('user.consultation.consultation');
         }
 
-        $this->transaction = Transaction::find($this->transaction_id);
+        $this->transaction = Transaction::with(['patient.userDetail', 'doctor.userDetail', 'controlDoctor', 'location'])->find($this->transaction_id);
         $this->patient_id = User::find($this->transaction->patient_id)->id;
         $this->consent_actions = is_array($this->transaction->consent_actions) ? $this->transaction->consent_actions : [];
         $this->consent_signee = is_array($this->transaction->consent_signee) ? $this->transaction->consent_signee : [];
@@ -324,10 +329,11 @@ class AdminConsultationConsultationDetailIndex extends Component
         $this->changeTab('diagnosa');
     }
 
-    public function insurance() {
+    public function insurance()
+    {
         return $this->belongsTo(insurance::class);
     }
-    
+
     // Consent methods
     public function addConsentAction()
     {
@@ -347,9 +353,9 @@ class AdminConsultationConsultationDetailIndex extends Component
         if ($this->transaction) {
             $this->transaction->update([
                 'consent_actions' => $this->consent_actions,
-                'consent_signee' => $this->consent_signee
+                'consent_signee' => $this->consent_signee,
             ]);
-            
+
             AlertHelper::success('Berhasil', 'Persetujuan Tindakan berhasil disimpan.');
         } else {
             AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
@@ -380,6 +386,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             if (empty($ocrText)) {
                 AlertHelper::warning('Peringatan', 'Tesseract OCR tidak menemukan teks apapun pada gambar.');
+
                 return;
             }
 
@@ -393,27 +400,29 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'phone' => '',
                     'relationship' => '',
                 ],
-                'actions' => []
+                'actions' => [],
             ];
 
             $parsingActions = false;
             foreach ($lines as $line) {
                 $line = trim($line);
-                if (empty($line)) continue;
-                
+                if (empty($line)) {
+                    continue;
+                }
+
                 $lowerLine = strtolower($line);
-                
+
                 // --- Stop parsing actions when hitting declarations ---
                 if (strpos($lowerLine, 'saya menyatakan bahwa') !== false || strpos($lowerLine, 'telah menerima penjelasan') !== false) {
                     $parsingActions = false;
                 }
-                
+
                 // 1. Nama (First instance is Signee)
                 if (preg_match('/^Nama\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['name'])) {
                     $val = ltrim(trim($matches[1]), ':; ');
                     $val = trim(preg_replace('/_+/', '', $val));
                     if (strtolower($val) !== 'pasien') {
-                         $extractedData['signee']['name'] = $val;
+                        $extractedData['signee']['name'] = $val;
                     }
                 }
                 // 2. Tanggal Lahir/Usia (First instance is Signee)
@@ -429,7 +438,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 elseif (preg_match('/^Alamat\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['address'])) {
                     $val = ltrim(trim($matches[1]), ':; ');
                     $val = trim(preg_replace('/_+/', '', ltrim(trim($val), ':')));
-                    if (!str_contains(strtolower($val), 'klinik')) { // Prevent grabbing "Alamat Klinik"
+                    if (! str_contains(strtolower($val), 'klinik')) { // Prevent grabbing "Alamat Klinik"
                         $extractedData['signee']['address'] = $val;
                     }
                 }
@@ -438,7 +447,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     $cleaned = preg_replace('/(?:HP|\/)/i', '', $matches[1]);
                     $cleaned = ltrim(trim($cleaned), ':; ');
                     $cleaned = trim(preg_replace('/_+/', '', $cleaned));
-                    
+
                     // Regex find phone
                     if (preg_match('/(?:1|\|)?\s*(08[0-9]+)/', $cleaned, $phoneMatches)) {
                         $extractedData['signee']['phone'] = $phoneMatches[1];
@@ -452,57 +461,57 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
                 // 6. Check for relation checkboxes [Ya] or [V] or [x] (Diri Sendiri/Suami/Istri/Orang Tua)
                 elseif (preg_match('/\[\s*(?:Ya|v|x|X|√|v)\s*\]\s*([^\[]+)/i', $line, $matches) && empty($extractedData['signee']['relationship'])) {
-                     $extractedData['signee']['relationship'] = trim($matches[1]);
+                    $extractedData['signee']['relationship'] = trim($matches[1]);
                 }
-                
+
                 // Actions (Tindakan) extraction
                 elseif (strpos($lowerLine, 'tindakan medis yang akan dilakukan') !== false) {
                     $parsingActions = true;
-                }
-                elseif ($parsingActions) {
+                } elseif ($parsingActions) {
                     if (preg_match('/^\d+[\.\)]\s*(.+)/', $line, $matches)) {
                         $act = trim(preg_replace('/_+/', '', $matches[1]));
-                        if (!empty($act)) {
+                        if (! empty($act)) {
                             $extractedData['actions'][] = $act;
                         }
                     } elseif (preg_match('/^[-*]\s*(.+)/', $line, $matches)) {
                         $act = trim(preg_replace('/_+/', '', $matches[1]));
-                        if (!empty($act)) {
+                        if (! empty($act)) {
                             $extractedData['actions'][] = $act;
                         }
                     }
                 }
             }
-            
+
             // Fallback if no specific fields found but we have text
             if (empty($extractedData['signee']['name']) && count($extractedData['actions']) == 0) {
-                $extractedData['actions'][] = "HASIL OCR MENTAH: " . substr($ocrText, 0, 800) . "...";
+                $extractedData['actions'][] = 'HASIL OCR MENTAH: '.substr($ocrText, 0, 800).'...';
             }
 
             // Apply findings
             foreach ($extractedData['signee'] as $key => $val) {
-                if (!empty($val)) {
+                if (! empty($val)) {
                     $this->consent_signee[$key] = $val;
                 }
             }
-            
-            if (!empty($extractedData['actions'])) {
+
+            if (! empty($extractedData['actions'])) {
                 foreach ($extractedData['actions'] as $act) {
                     $this->consent_actions[] = $act;
                 }
             }
 
-            Log::info('OCR Extraction Result: ' . json_encode($extractedData));
+            Log::info('OCR Extraction Result: '.json_encode($extractedData));
 
             $this->saveConsentAction();
             $this->consent_document = null; // reset file
             AlertHelper::success('Berhasil', 'Ekstraksi Tesseract OCR selesai.');
 
         } catch (\Exception $e) {
-            Log::error('OCR Extraction Exception: ' . $e->getMessage());
-            AlertHelper::error('Gagal', 'Terjadi kesalahan sistem OCR: ' . $e->getMessage());
+            Log::error('OCR Extraction Exception: '.$e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan sistem OCR: '.$e->getMessage());
         }
     }
+
     public function hydrate()
     {
         $this->resetPage();
@@ -1285,8 +1294,11 @@ class AdminConsultationConsultationDetailIndex extends Component
     }
 
     public $odontogram_color = '#3b82f6'; // Default color (Blue)
+
     public $odontogram_product_search;
+
     public $odontogram_product_results = [];
+
     public $odontogram_map = [];
 
     public function detailOdontogram()
@@ -1333,12 +1345,13 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         if (strlen($this->odontogram_product_search) < 2) {
             $this->odontogram_product_results = [];
+
             return;
         }
 
         $this->odontogram_product_results = Product::where('company_id', Auth::user()->company_id)
             ->where('is_active', true)
-            ->where('name', 'like', '%' . $this->odontogram_product_search . '%')
+            ->where('name', 'like', '%'.$this->odontogram_product_search.'%')
             ->whereHas('productType', function ($query) {
                 $query->whereIn('name', ['Jasa', 'Tindakan']);
             })
@@ -1353,21 +1366,22 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->odontogram_product_id = $product->id;
             $this->odontogram_name = $product->name;
             $this->odontogram_product_search = $product->name; // Show selected name
-            
+
             $productPrice = ProductPrice::where('product_id', $product->id)
                 ->where('company_id', Auth::user()->company_id)
                 ->where('is_updated', true)
                 ->first();
-            
-            $this->odontogram_price = intval(Str::replace('.','',number_format($productPrice ? $productPrice->price : 0, 0, ',', '.')));
+
+            $this->odontogram_price = intval(Str::replace('.', '', number_format($productPrice ? $productPrice->price : 0, 0, ',', '.')));
             $this->odontogram_product_results = [];
         }
     }
 
     public function saveOdontogram()
     {
-        if (!$this->odontogram) {
+        if (! $this->odontogram) {
             AlertHelper::error('Gagal', 'Silakan pilih bagian gigi pada odontogram terlebih dahulu.');
+
             return;
         }
 
@@ -1399,15 +1413,14 @@ class AdminConsultationConsultationDetailIndex extends Component
         TransactionDetail::create($data);
 
         AlertHelper::success('Berhasil', 'Data Odontogram berhasil ditambahkan.');
-        
+
         // Reset inputs
         $this->reset(['odontogram', 'odontogram_name', 'odontogram_price', 'odontogram_product_id', 'odontogram_description', 'odontogram_product_search', 'odontogram_color']);
         $this->odontogram_color = '#3b82f6'; // Reset to default blue
-        
+
         $this->detailOdontogram();
         $this->updateTotal();
     }
-
 
     public function confirmDeleteOdontogram($id)
     {
@@ -1428,10 +1441,10 @@ class AdminConsultationConsultationDetailIndex extends Component
         $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
         foreach ($proof_of_actions as $value) {
             $this->proof_of_actions[] = [
-                'id'          => $value->id,
+                'id' => $value->id,
                 'transaction_id' => $value->transaction_id,
                 'description' => $value->description,
-                'before_photo'=> $value->before_photo,
+                'before_photo' => $value->before_photo,
                 'after_photo' => $value->after_photo,
             ];
         }
@@ -1445,19 +1458,19 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             $patient_proofs = TransactionProofOfAction::whereIn('transaction_id', $other_transaction_ids)
                 ->with([
-                    'transaction' => fn($q) => $q->select('id', 'code', 'date'),
+                    'transaction' => fn ($q) => $q->select('id', 'code', 'date'),
                 ])
                 ->orderBy('created_at', 'desc')
                 ->get();
 
             foreach ($patient_proofs as $value) {
                 $this->patient_proof_of_actions[] = [
-                    'id'               => $value->id,
+                    'id' => $value->id,
                     'transaction_code' => $value->transaction?->code ?? '-',
                     'transaction_date' => $value->transaction?->date ? \Carbon\Carbon::parse($value->transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-',
-                    'description'      => $value->description,
-                    'before_photo'     => $value->before_photo,
-                    'after_photo'      => $value->after_photo,
+                    'description' => $value->description,
+                    'before_photo' => $value->before_photo,
+                    'after_photo' => $value->after_photo,
                 ];
             }
         }
@@ -1660,11 +1673,28 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $before_photo = null;
         if ($this->before_photo) {
-            $before_photo = $this->before_photo->store('proof_of_action/before', 'public');
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->before_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/before/'.$randomName, (string) $encoded);
+            $before_photo = 'proof_of_action/before/'.$randomName;
         }
+
         $after_photo = null;
         if ($this->after_photo) {
-            $after_photo = $this->after_photo->store('proof_of_action/after', 'public');
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->after_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/after/'.$randomName, (string) $encoded);
+            $after_photo = 'proof_of_action/after/'.$randomName;
         }
         TransactionProofOfAction::create([
             'transaction_id' => $this->transaction_id,
@@ -1686,7 +1716,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function deleteProofOfAction($id)
     {
-    
+
         $proof_of_action = TransactionProofOfAction::find($id[0]);
 
         if ($proof_of_action) {
@@ -2074,6 +2104,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function render()
     {
+        $this->transaction->loadMissing(['patient.userDetail', 'doctor.userDetail', 'controlDoctor', 'location']);
+
         return view('livewire.admin.consultation.consultation.detail.admin-consultation-consultation-detail-index', [
             'icds' => $this->getIcds(),
             'actions' => $this->getActions(),
@@ -2089,20 +2121,38 @@ class AdminConsultationConsultationDetailIndex extends Component
             'master_medication_request_dosage_routes' => $this->masterMedicationRequestDosageRoute(),
             'how_to_uses' => $this->howToUses(),
             'productGets' => $this->getAllProducts(),
-            'allergiMedicines' => AllergyMedicine::search($this->search)->where('user_id', $this->transaction->patient_id)->get(),
-            'topICD10s' => TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
-                ->whereHas(
-                    'transaction',
-                    fn ($query) => $query->where('company_id', Auth::user()->company_id)
-                )
-                ->with('icd10:id,code,display') // join ICD10 biar langsung dapat detailnya
-                ->groupBy('icd10_id')
-                ->orderByDesc('total')
-                ->limit(20)
-                ->get()->toArray(),
+            'allergiMedicines' => $this->getAllergiMedicines(),
+            'topICD10s' => $this->getTopICD10s(),
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    private function getAllergiMedicines()
+    {
+        if ($this->type !== 'alergi') {
+            return [];
+        }
+
+        return AllergyMedicine::search($this->search)->where('user_id', $this->transaction->patient_id)->get();
+    }
+
+    private function getTopICD10s()
+    {
+        if ($this->tab !== 'diagnosa') {
+            return [];
+        }
+
+        return TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
+            ->whereHas(
+                'transaction',
+                fn ($query) => $query->where('company_id', Auth::user()->company_id)
+            )
+            ->with('icd10:id,code,display') // join ICD10 biar langsung dapat detailnya
+            ->groupBy('icd10_id')
+            ->orderByDesc('total')
+            ->limit(20)
+            ->get()->toArray();
     }
 
     private function MasterConsultationBodySite()
@@ -2177,7 +2227,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function getActions()
     {
-        if (!in_array($this->type, ['action', 'odontogram_action'])) {
+        if (! in_array($this->type, ['action', 'odontogram_action'])) {
             return [];
         }
 
@@ -2718,7 +2768,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Update transaction status and consent actions
             $transaction->update([
                 'status' => $status,
-                'consent_actions' => $this->consent_actions
+                'consent_actions' => $this->consent_actions,
             ]);
             // if ($transaction->transactionRecipes()->count() <= 0) {
             // } else {
@@ -2758,8 +2808,8 @@ class AdminConsultationConsultationDetailIndex extends Component
     private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
     {
         $transactionDetail = TransactionDetail::findOrFail($data['id']);
-        
-        if (!$data['product_id']) {
+
+        if (! $data['product_id']) {
             return;
         }
 
@@ -3018,11 +3068,13 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function openModalAlergi(): void
     {
+        $this->type = 'alergi';
         $this->dispatch('open-modal', ['id' => 'modalAlergi']);
     }
 
     public function closeModalAlergi(): void
     {
+        $this->reset(['type', 'search']);
         $this->dispatch('close-modal', ['id' => 'modalAlergi']);
     }
 }

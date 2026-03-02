@@ -533,8 +533,7 @@
                         @forelse ($users as $index => $user)
                             <tr>
                                 <td class="center">{{ $users->firstItem() + $index }}</td>
-                                <td>{{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}
-                                </td>
+                                <td>{{ $user->companyRoles->first()?->medical_record_number ?? '-' }}</td>
                                 <td>{{ $user->userDetail->identity_card ?? '-' }}</td>
                                 <td>{{ $user->name ?? '-' }}</td>
                                 <td>{{ $user->userDetail->address ?? '-' }}</td>
@@ -591,3 +590,4 @@
         </div>
     </div>
 </div>
+

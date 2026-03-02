@@ -4,18 +4,11 @@ namespace App\Livewire\Admin\Sale\Pos;
 
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
-use App\Models\Branch\Branch;
 use App\Models\Cash\Cash;
 use App\Models\Doctor\Doctor;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
-use App\Models\Patient\Patient;
-use App\Models\Patient\PatientCompany;
-use App\Models\Poly\Poly;
 use App\Models\Printer\Printer;
-use App\Models\Product\Product;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductStock;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
@@ -27,22 +20,83 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminSalePosIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
+        'patientPage' => ['except' => 1],
         'search' => ['except' => ''],
     ];
-    public $search, $perPage = 5, $status, $date, $type_transaction, $patient_company_role_transaction_id;
+
+    public $page = 1;
+
+    public $patientPage = 1;
+
+    public $search;
+
+    public $perPage = 5;
+
+    public $status;
+
+    public $date;
+
+    public $type_transaction;
+
+    public $patient_company_role_transaction_id;
+
+    public $searchModalPatient;
+
     public $type;
-    public $type_customer, $patient_id, $patient_company_role_id, $patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
-    public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
-    public $selectedPrinters = [], $select_printer_id, $paperWidth, $cashDrawer;
+
+    public $type_customer;
+
+    public $patient_id;
+
+    public $patient_company_role_id;
+
+    public $patient_name;
+
+    public $patient_address;
+
+    public $patient_phone;
+
+    public $patient_email;
+
+    public $catatan;
+
+    public $patient_gender;
+
+    public $doctor_id;
+
+    public $name_doctor;
+
+    public $type_doctor;
+
+    public $specialization;
+
+    public $hospital;
+
+    public $number_recipe;
+
+    public $cashBank;
+
+    public $amount;
+
+    public $description;
+
+    public $selectedPrinters = [];
+
+    public $select_printer_id;
+
+    public $paperWidth;
+
+    public $cashDrawer;
 
     public function mount()
     {
@@ -61,15 +115,6 @@ class AdminSalePosIndex extends Component
 
         // $this->cashBank = $cashBank->first();
 
-        $this->patients = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
-        ->with('user:id,name')  // Eager load hanya kolom yang dibutuhkan
-        ->get();
-
-        $this->genders = MasterPatientAdministrativeGender::select('code', 'display')
-            ->whereIn('code', ['male', 'female'])
-            ->get()
-            ->toArray();
-        $this->doctors = Doctor::where('company_id', Auth::user()->company_id)->select('id', 'name', 'type', 'specialization')->get()->toArray();
         Session::forget('transaction_id');
         // $this->date = Carbon::now()->format('Y-m-d'); // Comment out default date filter
 
@@ -82,6 +127,7 @@ class AdminSalePosIndex extends Component
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
             session()->forget('saved');
+
             return;
         }
     }
@@ -172,20 +218,16 @@ class AdminSalePosIndex extends Component
             ]);
 
             $this->dispatch('close-modal', ['id' => 'modalCash']);
+
             return redirect()->route('user.sale.pos');
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal membuat Cashbank: ' . $e->getMessage(), [
+            Log::error('Gagal membuat Cashbank: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat membuat Cashbank.');
         }
-    }
-
-    public function hydrate()
-    {
-        $this->resetPage();
     }
 
     public function openModal()
@@ -282,12 +324,12 @@ class AdminSalePosIndex extends Component
 
             $newNumber = $lastNumber + 1;
 
-            $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+            $code = 'TRX'.now()->format('ymd').str_pad($newNumber, 4, '0', STR_PAD_LEFT);
 
             // double check sebelum create (antisipasi softDeletes & race condition)
             while (Transaction::withTrashed()->where('code', $code)->exists()) {
                 $newNumber++;
-                $code = 'TRX' . now()->format('ymd') . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+                $code = 'TRX'.now()->format('ymd').str_pad($newNumber, 4, '0', STR_PAD_LEFT);
             }
 
             $transaction = Transaction::create([
@@ -305,7 +347,7 @@ class AdminSalePosIndex extends Component
                 $counter = 1;
 
                 while (User::where('username', $username)->exists()) {
-                    $username = $name . $counter;
+                    $username = $name.$counter;
                     $counter++;
                 }
 
@@ -313,7 +355,7 @@ class AdminSalePosIndex extends Component
 
                 $user = User::where('phone', $this->patient_phone)->orWhere('name', $this->patient_name)->first();
 
-                if (!$user) {
+                if (! $user) {
                     $user = User::create([
                         'name' => $this->patient_name,
                         'username' => $username,
@@ -325,7 +367,7 @@ class AdminSalePosIndex extends Component
 
                 $patient = UserDetail::where('user_id', $user->id)->first();
 
-                if (!$patient) {
+                if (! $patient) {
                     $patient = UserDetail::create([
                         'user_id' => $user->id,
                         'address' => $this->patient_address,
@@ -333,7 +375,7 @@ class AdminSalePosIndex extends Component
                     ]);
                 }
 
-                RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR' . date('ymd') . str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
+                RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR'.date('ymd').str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
 
                 $patient_company = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)->where('user_id', $user->id)->where('company_id', Auth::user()->company_id)->first();
             } else {
@@ -368,12 +410,12 @@ class AdminSalePosIndex extends Component
 
             $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
 
-            $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
+            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $location->id)
                 ->whereDate('date', Carbon::now())
                 ->count() + 1;
 
-            $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+            $codeConsultation = $locationCode.str_pad($todayCount, 4, '0', STR_PAD_LEFT);
 
             $transaction->location_id = $location->id;
             $transaction->location_name = $location->name;
@@ -400,7 +442,7 @@ class AdminSalePosIndex extends Component
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            Log::error('Gagal membuat transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal membuat transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -425,6 +467,7 @@ class AdminSalePosIndex extends Component
     {
         return AlertHelper::confirmDelete('delete', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
     }
+
     public function confirmDeleteTransaction($id)
     {
         return AlertHelper::confirmDelete('deleteTransaction', 'Apakah Anda yakin ingin menghapus transaksi ini?', $id);
@@ -439,13 +482,14 @@ class AdminSalePosIndex extends Component
             if ($transaction) {
                 $transaction->delete();
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
             } else {
                 AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal menghapus transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -462,13 +506,14 @@ class AdminSalePosIndex extends Component
             if ($transaction) {
                 $transaction->delete();
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
             } else {
                 AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal menghapus transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -483,7 +528,7 @@ class AdminSalePosIndex extends Component
             'status',
             'date',
             'type_transaction',
-            'patient_company_role_transaction_id'
+            'patient_company_role_transaction_id',
         ])) {
             $this->resetPage();
         }
@@ -530,7 +575,7 @@ class AdminSalePosIndex extends Component
             return redirect()->route('user.sale.pos');
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menutup kasir: ' . $e->getMessage(), [
+            Log::error('Gagal menutup kasir: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -564,18 +609,20 @@ class AdminSalePosIndex extends Component
             })
 
             // ✅ Filter kondisi ringan (gunakan index bila ada)
-            ->when($this->status, fn($q) => $q->where('status', $this->status))
-            ->when($this->type_transaction, fn($q) => $q->where('type', $this->type_transaction))
+            ->when($this->status, fn ($q) => $q->where('status', $this->status))
+            ->when($this->type_transaction, fn ($q) => $q->where('type', $this->type_transaction))
 
             // ✅ Hindari parse date berulang
-            ->when($this->date, fn($q) => $q->whereDate('created_at', $this->date))
+            ->when($this->date, fn ($q) => $q->whereDate('created_at', $this->date))
 
             // ✅ Filter pasien hanya jika dipilih
             ->when(
                 $this->patient_company_role_transaction_id,
-                fn($q) =>
-                $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
+                fn ($q) => $q->where('patient_company_role_id', $this->patient_company_role_transaction_id)
             )
+
+            // ✅ Hitung rekam resep tanpa harus menarik N+1 query table transactionRecipes di blade
+            ->withCount('transactionRecipes')
 
             // ✅ Urutan berdasarkan waktu terbaru
             ->latest('created_at');
@@ -583,8 +630,45 @@ class AdminSalePosIndex extends Component
         // ✅ Cache query ringan (opsional, 30 detik)
         // $transactions = Cache::remember('transactions_'.$this->page.'_'.$this->search, 30, fn() => $transactions->paginate($this->perPage));
 
+        $patients = collect();
+        if ($this->type_customer == 'member') {
+            $patientsQuery = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)
+                ->with('user:id,name,phone') // hanya ID, Nama, dan Phone
+                ->select('id', 'user_id', 'medical_record_number');
+
+            if ($this->searchModalPatient) {
+                $search = $this->searchModalPatient;
+                $patientsQuery->where(function ($q) use ($search) {
+                    $q->whereHas('user', function ($u) use ($search) {
+                        $u->where('name', 'like', '%'.$search.'%')
+                            ->orWhere('phone', 'like', '%'.$search.'%');
+                    })
+                        ->orWhere('medical_record_number', 'like', '%'.$search.'%');
+                });
+            }
+
+            // Urutkan berdasarkan rekam medis / update terbaru
+            $patients = $patientsQuery->latest()->paginate(5, ['*'], 'patientPage');
+        }
+
+        $genders = MasterPatientAdministrativeGender::select('code', 'display')
+            ->whereIn('code', ['male', 'female'])
+            ->get()
+            ->toArray();
+
+        $doctors = [];
+        if ($this->type == 'resep' && $this->type_doctor == 'old') {
+            $doctors = Doctor::where('company_id', Auth::user()->company_id)
+                ->select('id', 'name', 'type', 'specialization')
+                ->get()
+                ->toArray();
+        }
+
         return view('livewire.admin.sale.pos.admin-sale-pos-index', [
             'transactions' => $transactions->paginate($this->perPage),
+            'patients' => $patients,
+            'genders' => $genders,
+            'doctors' => $doctors,
         ])
             ->extends('layout.pos.app')
             ->section('content');

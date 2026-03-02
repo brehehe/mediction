@@ -22,7 +22,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 
 Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     // Add your routes here
@@ -271,7 +271,6 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/company/detail', 'Company\Detail\AdminMasterCompanyDetailIndex')->name('user.master.company.detail');
         Route::get('/setting', 'Setting\AdminMasterSettingIndex')->name('user.master.setting');
 
-
         Route::get('/deposit', 'Deposit\AdminMasterDepositIndex')->name('user.master.deposit');
         Route::get('/deposit/create', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.create');
         Route::get('/deposit/detail/{id}', 'Deposit\Detail\AdminMasterDepositDetailIndex')->name('user.master.deposit.detail');
@@ -358,23 +357,24 @@ Route::get('/print/invoice-print', [\App\Http\Controllers\Print\PrintControllerN
 
 Route::get('/printer/scan', function () {
     $response = Http::get('http://127.0.0.1:5054/scan');
+
     return $response->json(); // tampilkan daftar printer
 });
 
-# 2. Pilih printer
+// 2. Pilih printer
 Route::post('/printer/select', function () {
     request()->validate([
-        'printer_name' => 'required|string'
+        'printer_name' => 'required|string',
     ]);
 
     $response = Http::post('http://127.0.0.1:5054/select', [
-        'printer_name' => request('printer_name')
+        'printer_name' => request('printer_name'),
     ]);
 
     return $response->json();
 });
 
-# 3. Print struk
+// 3. Print struk
 Route::post('/printer/print', function () {
     $response = Http::post('http://127.0.0.1:5054/print', [
         'store_name' => 'Starkids Medical Center',
@@ -391,7 +391,7 @@ Route::post('/printer/print', function () {
             ['label' => 'Subtotal', 'value' => '25.000'],
             ['label' => 'TOTAL', 'value' => '25.000'],
         ],
-        'footer' => 'Terima kasih atas kunjungan Anda!'
+        'footer' => 'Terima kasih atas kunjungan Anda!',
     ]);
 
     return $response->json();
@@ -412,17 +412,21 @@ Route::prefix('/mobile')->group(function () {
     Route::get('/registrasi', AuthenticateRegisterIndex::class)->name('mobile.register');
 
     Route::middleware('authenticate-mobile')->group(function () {
-        //Home
+        // Home
         Route::get('/beranda', HomeIndex::class)->name('mobile.home');
 
-        //profile
+        // profile
         Route::get('/profil', ProfileIndex::class)->name('mobile.profile');
 
-        //Queue
+        // Queue
         Route::prefix('/antrian')->group(function () {
             Route::get('/', QueueRegisterIndex::class)->name('mobile.queue.register');
             Route::get('/detail/{id}', QueueRegisterDetail::class)->name('mobile.queue.register.detail');
             Route::get('/tambah-pasien', QueueRegisterCreatePatient::class)->name('mobile.queue.register.create-patient');
         });
     });
+});
+
+Route::get('/offline', function () {
+    return view('errors.offline');
 });
