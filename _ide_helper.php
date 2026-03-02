@@ -25598,6 +25598,34 @@ namespace App\Livewire\Admin\Dashboard {
             }
     }
 
+namespace App\Livewire\Admin\Hr\Employee {
+    /**
+     */
+    class AdminHrEmployeeIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Hr\Doctor {
+    /**
+     */
+    class AdminHrDoctorIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Hr\Attendance {
+    /**
+     */
+    class AdminHrAttendanceIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Hr\Leave {
+    /**
+     */
+    class AdminHrLeaveIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Registration\New {
     /**
      */
@@ -25916,7 +25944,7 @@ namespace App\Livewire\Admin\Sale\ProductPrice {
 namespace App\Livewire\Admin\Sale\Pos\Recipe {
     /**
      */
-    class AdminSalePosRecipeIndex extends \Livewire\Component {
+    class AdminSalePosRecipeIndexNew extends \Livewire\Component {
             }
     }
 

@@ -35,7 +35,7 @@ class AdminHrAttendanceIndex extends Component
 
         $photoPath = $this->savePhoto();
 
-        Attendance::create([
+        $attendance = Attendance::create([
             'user_id' => $user->id,
             'date' => $today,
             'clock_in_time' => Carbon::now()->format('H:i:s'),
