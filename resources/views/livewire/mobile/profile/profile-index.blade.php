@@ -47,15 +47,15 @@
                 </div>
 
                 <div class="mt-5 text-sky-400 font-extrabold text-[20px] leading-tight">
-                    Sarah Celestia Bella
+                    {{ $user?->name }}
                 </div>
 
                 <div class="mt-1 text-sky-400 text-[14px] leading-tight">
-                    sarahcb@gmail.com
+                    {{ $user?->email ?? '-' }}
                 </div>
 
                 <div class="mt-1 text-sky-400 text-[14px] leading-tight">
-                    No.RM : RM101085-101223/012
+                    No.RM : {{ $medicalRecordNumber }}
                 </div>
             </div>
 
@@ -109,28 +109,7 @@
                     </div>
                 </a>
 
-                <a href="#"
-                   class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_10px_25px_rgba(15,23,42,0.10)] border border-slate-100">
-                    <div class="flex items-center gap-3">
-                        <div class="text-sky-400">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                                <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
-                                <path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <div class="text-slate-900 font-semibold text-[15px]">
-                            Jadwal Imunisasi
-                        </div>
-                    </div>
-
-                    <div class="text-slate-900">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                            <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                </a>
-
-                <a href="#"
+                <a href="#" wire:click="showMedicalRecordNumber"
                    class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_10px_25px_rgba(15,23,42,0.10)] border border-slate-100">
                     <div class="flex items-center gap-3">
                         <div class="text-sky-400">
@@ -172,26 +151,7 @@
                     </div>
                 </a>
 
-                <a href="#"
-                   class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_10px_25px_rgba(15,23,42,0.10)] border border-slate-100">
-                    <div class="flex items-center gap-3">
-                        <div class="text-sky-400">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                                <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
-                                <path d="M8 11V8a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <div class="text-slate-900 font-semibold text-[15px]">
-                            Ubah Pin RM
-                        </div>
-                    </div>
-
-                    <div class="text-slate-900">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                            <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                </a>
+                {{-- logout --}}
                 <a href="#" wire:click="openModalLogout"
                 class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_10px_25px_rgba(15,23,42,0.10)] border border-slate-100">
                     <div class="flex items-center gap-3">
@@ -217,6 +177,7 @@
         </div>
     </div>
 
+    {{-- modal logout --}}
     <div wire:ignore.self id="modal-logout" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
             <!-- Header -->
@@ -227,7 +188,7 @@
                     </svg>
                     <h2 class="text-xl font-semibold text-gray-800">Pemberitahuan</h2>
                 </div>
-                <button wire:click="closeModal()" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                <button wire:click="closeModal('modal-logout')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
                     &times;
                 </button>
             </div>
@@ -239,12 +200,60 @@
 
             <!-- Footer -->
             <div class="flex justify-end gap-2 px-6 py-4 border-t">
-                <button wire:click="closeModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                <button wire:click="closeModal('modal-logout')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
                     Batal
                 </button>
                 <button wire:click='logout' class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow transition">
                     Keluar
                 </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- modal RM --}}
+    <div wire:ignore.self id="modal-rm" class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+            <!-- Header -->
+            <div class="flex justify-between items-center p-6 border-b">
+                <div class="flex items-center gap-2">
+                    <svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                    </svg>
+                    <h2 class="text-xl font-semibold text-gray-800">Kartu Pasien</h2>
+                </div>
+                <button wire:click="closeModal('modal-rm')" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="px-6 py-6">
+                <div class="flex flex-col items-center justify-center text-center">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <img
+                            src="data:image/png;base64,{{ $qrCode }}"
+                            alt="QR Code"
+                            class="mx-auto w-52 h-52 object-contain"
+                        >
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-sm text-gray-500">Nomor Rekam Medis</p>
+                        <p class="mt-1 text-lg font-semibold text-gray-800 tracking-wide break-all">
+                            {{ $medicalRecordNumber }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex justify-end gap-2 px-6 py-4 border-t">
+                <button wire:click="closeModal('modal-rm')" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                    Tutup
+                </button>
+                {{-- <button wire:click='logout' class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow transition">
+                    Keluar
+                </button> --}}
             </div>
         </div>
     </div>

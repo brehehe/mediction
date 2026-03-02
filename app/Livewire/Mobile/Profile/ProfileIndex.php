@@ -8,10 +8,16 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
+use Milon\Barcode\Facades\DNS2DFacade;
 use Throwable;
 
 class ProfileIndex extends Component
 {
+    public $user;
+
+    //data
+    public $medicalRecordNumber, $qrCode;
+
     public function render()
     {
         return view('livewire.mobile.profile.profile-index')->layout('layout.mobile.app-mobile', [
@@ -23,14 +29,28 @@ class ProfileIndex extends Component
         ]);
     }
 
+    public function mount()
+    {
+        $this->user = Auth::user();
+
+        $this->medicalRecordNumber = $this->user?->companyRoles()?->where('company_id', Auth::user()->company_id)?->first()?->medical_record_number ?? '-';
+    }
+
     public function openModalLogout()
     {
         $this->dispatch('open-modal', ['id' => 'modal-logout']);
     }
 
-    public function closeModal()
+    public function closeModal($id)
     {
-        $this->dispatch('close-modal', ['id' => 'modal-logout']);
+        $this->dispatch('close-modal', ['id' => $id]);
+    }
+
+    public function showMedicalRecordNumber()
+    {
+        $this->qrCode = DNS2DFacade::getBarcodePNG($this->medicalRecordNumber, 'QRCODE');
+
+        $this->dispatch('open-modal', ['id' => 'modal-rm']);
     }
 
     public function logout()
