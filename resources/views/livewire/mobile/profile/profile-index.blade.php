@@ -62,7 +62,7 @@
             {{-- MENU LIST --}}
             <div class="mt-10 space-y-4">
                 {{-- item --}}
-                <a href="#"
+                <a href="{{ route('mobile.profile-account') }}"
                    class="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-[0_10px_25px_rgba(15,23,42,0.10)] border border-slate-100">
                     <div class="flex items-center gap-3">
                         <div class="text-sky-400">

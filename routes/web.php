@@ -3,6 +3,7 @@
 use App\Livewire\Mobile\Authenticate\AuthenticateLoginIndex;
 use App\Livewire\Mobile\Authenticate\AuthenticateRegisterIndex;
 use App\Livewire\Mobile\Home\HomeIndex;
+use App\Livewire\Mobile\Profile\AccountInformationIndex;
 use App\Livewire\Mobile\Profile\ProfileIndex;
 use App\Livewire\Mobile\QueueRegister\QueueRegisterCreatePatient;
 use App\Livewire\Mobile\QueueRegister\QueueRegisterDetail;
@@ -416,7 +417,10 @@ Route::prefix('/mobile')->group(function () {
         Route::get('/beranda', HomeIndex::class)->name('mobile.home');
 
         // profile
-        Route::get('/profil', ProfileIndex::class)->name('mobile.profile');
+        Route::prefix('/profil')->group(function () {
+            Route::get('/', ProfileIndex::class)->name('mobile.profile');
+            Route::get('/akun', AccountInformationIndex::class)->name('mobile.profile-account');
+        });
 
         // Queue
         Route::prefix('/antrian')->group(function () {

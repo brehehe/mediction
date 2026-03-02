@@ -25,7 +25,6 @@ class ProfileIndex extends Component
             'title' => 'Profile',
             'showHeader' => false, // login tanpa topbar
             'showBottom' => true,
-
         ]);
     }
 

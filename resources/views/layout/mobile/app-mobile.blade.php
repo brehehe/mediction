@@ -75,8 +75,13 @@
             @endif
 
             {{-- MAIN CONTENT --}}
-            <main class="flex-1 {{ $showBottom ? 'has-bottom-nav' : '' }}">
+            {{-- <main class="flex-1 {{ $showBottom ? 'has-bottom-nav' : '' }}">
                 <div class="mx-auto w-full {{ $containerClass }}">
+                    {{ $slot }}
+                </div>
+            </main> --}}
+            <main class="flex-1 min-h-0 {{ $showBottom ? 'has-bottom-nav' : '' }}">
+                <div class="mx-auto w-full h-full min-h-0 {{ $containerClass }}">
                     {{ $slot }}
                 </div>
             </main>
