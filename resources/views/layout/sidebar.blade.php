@@ -583,6 +583,129 @@
                         </div>
                     </a>
                 </div>
+
+                @if (auth()->user()->hasRole(['Super Admin', 'HR']))
+                    <!-- Divider: HR -->
+                    <div>
+                        <div
+                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                            HR
+                        </div>
+                    </div>
+
+                    <div>
+                        <a href="/user/hr/employee"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/employee*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-users-rectangle mr-2 text-lg {{ Request::is('user/hr/employee*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Pegawai</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
+                        <a href="/user/hr/doctor"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/doctor*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-user-doctor mr-2 text-lg {{ Request::is('user/hr/doctor*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Dokter</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
+                        <a href="/user/hr/attendance"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/attendance*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-calendar-check mr-2 text-lg {{ Request::is('user/hr/attendance*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Absensi</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div>
+                        <a href="/user/hr/leave"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/leave*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-calendar-check mr-2 text-lg {{ Request::is('user/hr/leave*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Cuti</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Master Penggajian -->
+                    <div>
+                        <button type="button"
+                            class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/hr/master-payroll*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                            onclick="togglemenu('hr-master-payroll')">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-cogs mr-2 text-lg {{ Request::is('user/hr/master-payroll*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span>Master Penggajian</span>
+                            </div>
+                            <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/master-payroll*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                id="hr-master-payroll-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/hr/master-payroll*') ? 'open' : '' }}"
+                            id="hr-master-payroll">
+                            <a href="/user/hr/master-payroll/component"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/master-payroll/component') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/master-payroll/component') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Komponen Gaji (Tipe)
+                            </a>
+                            <a href="/user/hr/master-payroll/setting"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/master-payroll/setting') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/master-payroll/setting') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Set Gaji Pegawai
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Transaksi Penggajian -->
+                    <div>
+                        <button type="button"
+                            class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/hr/payroll*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                            onclick="togglemenu('hr-payroll-trans')">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-money-check-dollar mr-2 text-lg {{ Request::is('user/hr/payroll*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span>Penggajian</span>
+                            </div>
+                            <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/payroll*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                id="hr-payroll-trans-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/hr/payroll*') ? 'open' : '' }}"
+                            id="hr-payroll-trans">
+                            <a href="/user/hr/payroll/adjustment"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/payroll/adjustment') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/payroll/adjustment') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Potongan / Tambahan Khusus
+                            </a>
+                            <a href="/user/hr/payroll/generate"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/payroll/generate') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/payroll/generate') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Generate Gaji
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
                 @if (auth()->user()->hasRole(['Super Admin']))
                     <!-- Divider: Master -->
                     <div>
