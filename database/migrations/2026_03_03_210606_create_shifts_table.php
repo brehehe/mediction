@@ -15,8 +15,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('company_id')->nullable();
             $table->string('name');
-            $table->time('clock_in_time');
-            $table->time('clock_out_time');
+            $table->time('start_time');
+            $table->time('end_time');
             $table->boolean('is_active')->default(true);
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

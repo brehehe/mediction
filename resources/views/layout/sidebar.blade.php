@@ -715,8 +715,8 @@
                             onclick="togglemenu('shift')">
                             <div class="flex items-center gap-3">
                                 <i
-                                    class="fa-solid fa-cogs mr-2 text-lg {{ request()->is('user/hr/shift*') || request()->is('user/hr/shift-setting*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span>Master Penggajian</span>
+                                    class="fa-solid fa-clock mr-2 text-lg {{ request()->is('user/hr/shift*') || request()->is('user/hr/shift-setting*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span>Master Shift</span>
                             </div>
                             <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/shift*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
                                 id="shift-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
