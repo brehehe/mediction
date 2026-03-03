@@ -6,10 +6,57 @@
 
     <div class="grid grid-cols-1 gap-6">
 
+        <!-- Summary Cards Section -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Hadir -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-green-200 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-2">
+                    <i class="fas fa-calendar-check text-xl"></i>
+                </div>
+                <div class="text-gray-500 text-sm font-medium">Hadir</div>
+                <div class="text-2xl font-bold text-gray-800">{{ $countPresent }}</div>
+            </div>
+
+            <!-- Terlambat -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-yellow-200 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mb-2">
+                    <i class="fas fa-clock text-xl"></i>
+                </div>
+                <div class="text-gray-500 text-sm font-medium">Terlambat</div>
+                <div class="text-2xl font-bold text-gray-800">{{ $countLate }}</div>
+            </div>
+
+            <!-- Alfa -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-red-200 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-2">
+                    <i class="fas fa-times-circle text-xl"></i>
+                </div>
+                <div class="text-gray-500 text-sm font-medium">Alfa/Tidak Hadir</div>
+                <div class="text-2xl font-bold text-gray-800">{{ $countAbsent }}</div>
+            </div>
+
+            <!-- Pulang Cepat -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-orange-200 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mb-2">
+                    <i class="fas fa-running text-xl"></i>
+                </div>
+                <div class="text-gray-500 text-sm font-medium">Pulang Cepat</div>
+                <div class="text-2xl font-bold text-gray-800">{{ $countLeftEarly }}</div>
+            </div>
+        </div>
+
         <!-- History Section -->
-        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div class="mb-4">
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200" x-data="{ tab: 'present' }">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <h2 class="text-xl font-semibold text-gray-800">Riwayat Kehadiran (30 Hari Terakhir)</h2>
+                
+                <!-- Tabs -->
+                <div class="flex bg-gray-100 p-1 rounded-lg overflow-x-auto whitespace-nowrap hide-scrollbar">
+                    <button @click="tab = 'present'" :class="tab === 'present' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Hadir</button>
+                    <button @click="tab = 'late'" :class="tab === 'late' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Terlambat</button>
+                    <button @click="tab = 'left_early'" :class="tab === 'left_early' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Pulang Cepat</button>
+                    <button @click="tab = 'absent'" :class="tab === 'absent' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Alfa</button>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
@@ -21,39 +68,79 @@
                             <th class="px-4 py-3">Lokasi Masuk</th>
                             <th class="px-4 py-3">Out</th>
                             <th class="px-4 py-3">Lokasi Keluar</th>
-                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Catatan / Alasan</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($history as $record)
-                            <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-4 py-3 font-medium">
-                                    {{ \Carbon\Carbon::parse($record->date)->format('d M Y') }}</td>
-                                <td class="px-4 py-3">
-                                    {{ $record->clock_in_time ? \Carbon\Carbon::parse($record->clock_in_time)->format('H:i') : '-' }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    {{ $record->clock_in_location_address ?? ($record->clock_in_location_lat . ', ' . $record->clock_in_location_long ?? '-') }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    {{ $record->clock_out_time ? \Carbon\Carbon::parse($record->clock_out_time)->format('H:i') : '-' }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    {{ $record->clock_out_location_address ?? ($record->clock_out_location_lat . ', ' . $record->clock_out_location_long ?? '-') }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    <span
-                                        class="px-2 py-1 rounded text-xs font-medium {{ $record->status === 'present' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                                        {{ ucfirst($record->status) }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat
-                                    absensi.</td>
-                            </tr>
-                        @endforelse
+                        <!-- Present -->
+                        <template x-if="tab === 'present'">
+                            <template x-for="record in {{ Js::from($historyPresent) }}" :key="record.id">
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium" x-text="new Date(record.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_time ? record.clock_in_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_location_address || (record.clock_in_location_lat ? record.clock_in_location_lat + ', ' + record.clock_in_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_time ? record.clock_out_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_location_address || (record.clock_out_location_lat ? record.clock_out_location_lat + ', ' + record.clock_out_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.reason || '-'"></td>
+                                </tr>
+                            </template>
+                        </template>
+
+                        <!-- Late -->
+                        <template x-if="tab === 'late'">
+                            <template x-for="record in {{ Js::from($historyLate) }}" :key="record.id">
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium" x-text="new Date(record.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_time ? record.clock_in_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_location_address || (record.clock_in_location_lat ? record.clock_in_location_lat + ', ' + record.clock_in_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_time ? record.clock_out_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_location_address || (record.clock_out_location_lat ? record.clock_out_location_lat + ', ' + record.clock_out_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.reason || '-'"></td>
+                                </tr>
+                            </template>
+                        </template>
+
+                        <!-- Left Early -->
+                        <template x-if="tab === 'left_early'">
+                            <template x-for="record in {{ Js::from($historyLeftEarly) }}" :key="record.id">
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium" x-text="new Date(record.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_time ? record.clock_in_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_location_address || (record.clock_in_location_lat ? record.clock_in_location_lat + ', ' + record.clock_in_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_time ? record.clock_out_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_location_address || (record.clock_out_location_lat ? record.clock_out_location_lat + ', ' + record.clock_out_location_long : '-')"></td>
+                                    <td class="px-4 py-3">
+                                        <span x-show="record.reason" x-text="record.reason" class="text-xs px-2 py-1 bg-gray-100 rounded text-gray-700"></span>
+                                        <span x-show="!record.reason">-</span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </template>
+
+                        <!-- Absent -->
+                        <template x-if="tab === 'absent'">
+                            <template x-for="record in {{ Js::from($historyAbsent) }}" :key="record.id">
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium" x-text="new Date(record.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })"></td>
+                                    <td colspan="4" class="px-4 py-3 text-center text-gray-400 italic">Tidak ada data kehadiran</td>
+                                    <td class="px-4 py-3" x-text="record.reason || '-'"></td>
+                                </tr>
+                            </template>
+                        </template>
+
+                        <!-- Empty States -->
+                        <template x-if="tab === 'present' && {{ count($historyPresent) }} === 0">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat hadir.</td></tr>
+                        </template>
+                        <template x-if="tab === 'late' && {{ count($historyLate) }} === 0">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat terlambat.</td></tr>
+                        </template>
+                        <template x-if="tab === 'left_early' && {{ count($historyLeftEarly) }} === 0">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat pulang cepat.</td></tr>
+                        </template>
+                        <template x-if="tab === 'absent' && {{ count($historyAbsent) }} === 0">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat alfa.</td></tr>
+                        </template>
                     </tbody>
                 </table>
             </div>
@@ -109,7 +196,12 @@
                                 </div>
                             </div>
 
-                            <div class="flex gap-4">
+                            <div class="flex flex-col gap-2 mt-4 border border-gray-200 p-3 rounded bg-gray-50">
+                                <label for="reason" class="text-sm font-medium text-gray-700">Catatan / Alasan Pulang Cepat (Opsional)</label>
+                                <textarea id="reason" x-model="reason" class="w-full text-sm rounded border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" rows="2" placeholder="Masukkan alasan jika pulang lebih awal..."></textarea>
+                            </div>
+
+                            <div class="flex gap-4 mt-2">
                                 <button type="button" @click="captureAndSubmit('clockIn')"
                                     :disabled="!readyToSubmit ||
                                         {{ $todayAttendance && $todayAttendance->clock_in_time ? 'true' : 'false' }}"
@@ -155,6 +247,7 @@
                     marker: null,
                     stream: null,
                     address: null,
+                    reason: '', // Add reason explicitly into alpine data
 
                     init() {
                         // Do not initialize anything on load. Wait for openScanner()
@@ -185,6 +278,7 @@
                         this.latitude = null;
                         this.longitude = null;
                         this.address = null;
+                        this.reason = '';
                     },
 
                     async startCamera() {
@@ -292,6 +386,7 @@
                         @this.set('latitude', this.latitude);
                         @this.set('longitude', this.longitude);
                         @this.set('address', this.address);
+                        @this.set('reason', this.reason); // Assign Livewire reason to Alpine reason
 
                         if (action === 'clockIn') {
                             @this.clockIn();

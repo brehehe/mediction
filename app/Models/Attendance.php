@@ -23,11 +23,6 @@ class Attendance extends Model
         return $this->belongsTo(\App\Models\User::class, 'user_id');
     }
 
-    public function getLocationAttribute()
-    {
-        return $this->clock_in_location_address ?: '-';
-    }
-
     protected function casts(): array
     {
         return [

@@ -628,13 +628,47 @@
 
                     <div>
                         <a href="/user/hr/leave"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/leave*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/hr/leave') && !Request::is('user/hr/leave-monitor') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
-                                    class="fa-solid fa-calendar-check mr-2 text-lg {{ Request::is('user/hr/leave*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    class="fa-solid fa-calendar-check mr-2 text-lg {{ Request::is('user/hr/leave') && !Request::is('user/hr/leave-monitor') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span class="sidebar-text">Cuti</span>
                             </div>
                         </a>
+                    </div>
+
+                    <!-- Monitoring HR -->
+                    <div>
+                        <button type="button"
+                            class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/hr/monitor*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                            onclick="togglemenu('hr-monitoring')">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-desktop mr-2 text-lg {{ Request::is('user/hr/monitor*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span>Monitoring</span>
+                            </div>
+                            <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/monitor*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                id="hr-monitoring-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/hr/monitor*') ? 'open' : '' }}"
+                            id="hr-monitoring">
+                            <a href="/user/hr/monitor/attendance"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/monitor/attendance') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/monitor/attendance') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Monitor Absensi
+                            </a>
+                            <a href="/user/hr/monitor/leave"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/monitor/leave') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/monitor/leave') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Monitor Cuti
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Master Penggajian -->

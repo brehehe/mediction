@@ -605,7 +605,7 @@ class AdminSalePosIndex extends Component
             // ✅ Gunakan pencarian efisien (case insensitive)
             ->when($this->search, function ($q) {
                 $term = trim($this->search);
-                $q->where('code', 'ILIKE', "%{$term}%");
+                $q->where('code', 'ilike', "%{$term}%");
             })
 
             // ✅ Filter kondisi ringan (gunakan index bila ada)
@@ -640,10 +640,10 @@ class AdminSalePosIndex extends Component
                 $search = $this->searchModalPatient;
                 $patientsQuery->where(function ($q) use ($search) {
                     $q->whereHas('user', function ($u) use ($search) {
-                        $u->where('name', 'like', '%'.$search.'%')
-                            ->orWhere('phone', 'like', '%'.$search.'%');
+                        $u->where('name', 'ilike', '%'.$search.'%')
+                            ->orWhere('phone', 'ilike', '%'.$search.'%');
                     })
-                        ->orWhere('medical_record_number', 'like', '%'.$search.'%');
+                        ->orWhere('medical_record_number', 'ilike', '%'.$search.'%');
                 });
             }
 

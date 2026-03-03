@@ -45,6 +45,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/doctor', 'Doctor\AdminHrDoctorIndex')->name('user.hr.doctor.index');  
         Route::get('/attendance', 'Attendance\AdminHrAttendanceIndex')->name('user.hr.attendance.index'); 
         Route::get('/leave', 'Leave\AdminHrLeaveIndex')->name('user.hr.leave.index');
+        
+        // Monitoring
+        Route::get('/monitor/attendance', 'Monitoring\AdminHrAttendanceMonitorIndex')->name('user.hr.monitor.attendance');
+        Route::get('/monitor/leave', 'Monitoring\AdminHrLeaveMonitorIndex')->name('user.hr.monitor.leave');
     });
 
     Route::group(['namespace' => 'Registration', 'prefix' => 'registration'], function () {

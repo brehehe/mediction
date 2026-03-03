@@ -445,6 +445,83 @@
                             @enderror
                         </div>
                     </div>
+
+                    {{-- Konfigurasi Absensi HR --}}
+                    <div class="p-6 bg-white shadow rounded-lg">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-4">Konfigurasi Absensi Kehadiran</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Hari Kerja <span
+                                        class="text-gray-400 font-normal text-xs">(Pilih hari operasional wajib absen)</span></label>
+                                <div class="flex flex-wrap gap-4">
+                                    @php
+                                        $days = [
+                                            'Monday' => 'Senin',
+                                            'Tuesday' => 'Selasa',
+                                            'Wednesday' => 'Rabu',
+                                            'Thursday' => 'Kamis',
+                                            'Friday' => 'Jumat',
+                                            'Saturday' => 'Sabtu',
+                                            'Sunday' => 'Minggu',
+                                        ];
+                                    @endphp
+                                    @foreach ($days as $en => $id)
+                                        <label class="inline-flex items-center">
+                                            <input type="checkbox" wire:model="work_days" value="{{ $en }}"
+                                                class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                            <span class="ml-2 text-sm text-gray-700">{{ $id }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                @error('work_days')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Jam Masuk (Clock In)</label>
+                                <input type="time" wire:model="clock_in_time" class="mt-1 form-control" />
+                                @error('clock_in_time')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Jam Pulang (Clock Out)</label>
+                                <input type="time" wire:model="clock_out_time" class="mt-1 form-control" />
+                                @error('clock_out_time')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Latitude Absensi</label>
+                                <input type="text" wire:model="latitude" placeholder="Contoh: -6.200000"
+                                    class="mt-1 form-control" />
+                                @error('latitude')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Longitude Absensi</label>
+                                <input type="text" wire:model="longitude" placeholder="Contoh: 106.816666"
+                                    class="mt-1 form-control" />
+                                @error('longitude')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700">Radius Lokasi Absensi (Meter)</label>
+                                <input type="number" wire:model="attendance_radius" placeholder="Contoh: 100" class="mt-1 form-control w-full md:w-1/2" />
+                                <p class="text-xs text-gray-500 mt-1">Jarak maksimal (dalam meter) pegawai dapat melakukan absensi dari koordinat di atas.</p>
+                                @error('attendance_radius')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
                 </div>
             @elseif ($currentTab === 'layanan')
                 <div

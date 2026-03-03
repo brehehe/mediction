@@ -12,8 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('attendances', function (Blueprint $table) {
-            $table->text('clock_in_location_address')->nullable()->after('clock_in_location_long');
-            $table->text('clock_out_location_address')->nullable()->after('clock_out_location_long');
+            //
         });
     }
 
@@ -23,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('attendances', function (Blueprint $table) {
-            $table->dropColumn(['clock_in_location_address', 'clock_out_location_address']);
+            //
         });
     }
 };

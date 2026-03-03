@@ -109,6 +109,14 @@ class AdminMasterSettingIndex extends Component
 
     public $client_secret;
 
+    // Attendance Settings
+    public $work_days = [];
+    public $clock_in_time;
+    public $clock_out_time;
+    public $latitude;
+    public $longitude;
+    public $attendance_radius;
+
     // Service
     public $companyServices = [];
 
@@ -134,7 +142,7 @@ class AdminMasterSettingIndex extends Component
 
     public function setTab($tab)
     {
-        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices']);
+        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices', 'work_days', 'clock_in_time', 'clock_out_time', 'latitude', 'longitude', 'attendance_radius']);
 
         if ($tab === 'perusahaan') {
             $company = Company::select([
@@ -156,6 +164,12 @@ class AdminMasterSettingIndex extends Component
                 'code_health_facility',
                 'is_editable_price_pos',
                 'with_pharmacy',
+                'work_days',
+                'clock_in_time',
+                'clock_out_time',
+                'latitude',
+                'longitude',
+                'attendance_radius',
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
@@ -169,6 +183,12 @@ class AdminMasterSettingIndex extends Component
                 $this->code_health_facility = $company->code_health_facility;
                 $this->is_editable_price_pos = (bool) $company->is_editable_price_pos;
                 $this->with_pharmacy = (bool) $company->with_pharmacy;
+                $this->work_days = $company->work_days ? json_decode($company->work_days, true) : [];
+                $this->clock_in_time = $company->clock_in_time;
+                $this->clock_out_time = $company->clock_out_time;
+                $this->latitude = $company->latitude;
+                $this->longitude = $company->longitude;
+                $this->attendance_radius = $company->attendance_radius;
                 if ($company->companyDetail->province_code) {
                     $this->province = $company->companyDetail->province_code;
                     $this->updatedProvince(); // Trigger the updatedProvince even
@@ -265,6 +285,12 @@ class AdminMasterSettingIndex extends Component
                 'code_health_facility' => 'required',
                 'is_editable_price_pos' => 'boolean',
                 'with_pharmacy' => 'boolean',
+                'work_days' => 'nullable|array',
+                'clock_in_time' => 'nullable',
+                'clock_out_time' => 'nullable',
+                'latitude' => 'nullable|numeric',
+                'longitude' => 'nullable|numeric',
+                'attendance_radius' => 'nullable|numeric',
             ]);
 
             try {
@@ -324,6 +350,12 @@ class AdminMasterSettingIndex extends Component
                     'pic_email' => $this->pic_email,
                     'is_editable_price_pos' => $this->is_editable_price_pos == true ? true : false,
                     'with_pharmacy' => $this->with_pharmacy == true ? true : false,
+                    'work_days' => json_encode($this->work_days),
+                    'clock_in_time' => $this->clock_in_time,
+                    'clock_out_time' => $this->clock_out_time,
+                    'latitude' => $this->latitude,
+                    'longitude' => $this->longitude,
+                    'attendance_radius' => $this->attendance_radius,
                 ]);
 
                 CompanyDetail::updateOrCreate([
