@@ -360,4 +360,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\Leave::class, 'user_id');
     }
+
+    public function employeePayroll()
+    {
+        return $this->hasOne(\App\Models\Hr\EmployeePayroll::class, 'user_id');
+    }
 }

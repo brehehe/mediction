@@ -4,6 +4,15 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Monitor Absensi Pegawai</h1>
             </div>
+            <div>
+                <button wire:click="openModal()" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Data Absensi
+                </button>
+            </div>
         </div>
     </div>
 
@@ -59,12 +68,11 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Pegawai</th>
-                        <th>Tanggal</th>
-                        <th>Clock In</th>
-                        <th>Lokasi In</th>
-                        <th>Clock Out</th>
-                        <th>Lokasi Out</th>
-                        <th class="center">Status</th>
+                        <th>Waktu (Tgl & Jam)</th>
+                        <th>Tipe / Aksi</th>
+                        <th>Lokasi</th>
+                        <th>Catatan / Alasan</th>
+                        <th class="center">Status Harian</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -72,15 +80,18 @@
                     <tr>
                         <td class="center">{{ $attendances->firstItem() + $index }}</td>
                         <td class="font-medium">{{ $record->user->name ?? '-' }}</td>
-                        <td>{{ \Carbon\Carbon::parse($record->date)->format('d M Y') }}</td>
+                        <td>{{ \Carbon\Carbon::parse($record->timestamp)->format('d M Y H:i') }}</td>
                         <td>
-                            {{ $record->clock_in_time ? \Carbon\Carbon::parse($record->clock_in_time)->format('H:i') : '-' }}
+                            @if($record->type == 'clock_in')
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Clock In</span>
+                            @else
+                                <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs">Clock Out</span>
+                            @endif
                         </td>
-                        <td class="text-xs max-w-[200px] truncate" title="{{ $record->location }}">{{ $record->location ?? '-' }}</td>
-                        <td>
-                            {{ $record->clock_out_time ? \Carbon\Carbon::parse($record->clock_out_time)->format('H:i') : '-' }}
+                        <td class="text-xs max-w-[200px] truncate" title="{{ $record->location_address }}">
+                            {{ $record->location_address ?? '-' }}
                         </td>
-                        <td class="text-xs max-w-[200px] truncate" title="{{ $record->clock_out_location }}">{{ $record->clock_out_location ?? '-' }}</td>
+                        <td>{{ $record->reason ?? '-' }}</td>
                         <td class="center">
                             @php
                                 $statusColors = [
@@ -89,15 +100,16 @@
                                     'absent' => 'bg-red-100 text-red-800 border border-red-200',
                                     'left_early' => 'bg-orange-100 text-orange-800 border border-orange-200',
                                 ];
+                                $dailyStatus = $record->attendance ? $record->attendance->status : 'unknown';
                             @endphp
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $statusColors[$record->status] ?? 'bg-gray-100 text-gray-800 border border-gray-200' }}">
-                                {{ ucfirst($record->status) }}
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $statusColors[$dailyStatus] ?? 'bg-gray-100 text-gray-800 border border-gray-200' }}">
+                                {{ ucfirst($dailyStatus) }}
                             </span>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="no-data">Tidak ada data absensi.</td>
+                        <td colspan="9" class="no-data">Tidak ada data absensi.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -117,6 +129,92 @@
                         {{ $attendances->links('vendor.livewire.custom') }}
                     </nav>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Data Absensi -->
+    <div wire:ignore.self id="modal-attendance"
+        class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+        <div class="bg-white rounded-2xl shadow-2xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in"
+            style="max-width: 600px;">
+            <!-- Header -->
+            <div class="flex justify-between items-center p-6 border-b">
+                <div class="flex items-center gap-2">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <h2 class="text-xl font-semibold text-gray-800">Tambah Data Absensi</h2>
+                </div>
+                <button wire:click="closeModal()"
+                    class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="px-6 py-4 text-gray-600 overflow-auto" style="max-height: 500px;">
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div class="mb-4">
+                        <label for="entry_user_id" class="block text-sm font-medium text-gray-700">Pegawai <span class="text-red-600">*</span></label>
+                        <select id="entry_user_id" wire:model.defer="entry_user_id" class="mt-1 form-control">
+                            <option value="">-- Pilih Pegawai --</option>
+                            @foreach ($usersList as $userOption)
+                                <option value="{{ $userOption->id }}">{{ $userOption->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('entry_user_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="entry_date" class="block text-sm font-medium text-gray-700">Tanggal <span class="text-red-600">*</span></label>
+                        <input id="entry_date" type="date" wire:model.defer="entry_date" class="mt-1 form-control">
+                        @error('entry_date') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="mb-4">
+                            <label for="entry_clock_in" class="block text-sm font-medium text-gray-700">Waktu Masuk</label>
+                            <input id="entry_clock_in" type="time" wire:model.defer="entry_clock_in" class="mt-1 form-control" title="Format: HH:mm">
+                            @error('entry_clock_in') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="mb-4">
+                            <label for="entry_clock_out" class="block text-sm font-medium text-gray-700">Waktu Keluar</label>
+                            <input id="entry_clock_out" type="time" wire:model.defer="entry_clock_out" class="mt-1 form-control" title="Format: HH:mm">
+                            @error('entry_clock_out') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="entry_status" class="block text-sm font-medium text-gray-700">Status <span class="text-red-600">*</span></label>
+                        <select id="entry_status" wire:model.defer="entry_status" class="mt-1 form-control">
+                            <option value="present">Hadir</option>
+                            <option value="late">Terlambat</option>
+                            <option value="left_early">Pulang Cepat</option>
+                            <option value="absent">Tidak Hadir/Alfa</option>
+                        </select>
+                        @error('entry_status') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="entry_reason" class="block text-sm font-medium text-gray-700">Catatan / Alasan</label>
+                        <textarea id="entry_reason" wire:model.defer="entry_reason" rows="3" placeholder="Alasan ketidakhadiran, telat, dll..." class="mt-1 form-control"></textarea>
+                        @error('entry_reason') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex justify-end gap-2 px-6 py-4 border-t">
+                <button wire:click="closeModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                    Batal
+                </button>
+                <button wire:click="saveAttendance()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition cursor-pointer" wire:loading.attr="disabled">
+                    <span wire:loading.remove wire:target="saveAttendance">Simpan Data</span>
+                    <span wire:loading wire:target="saveAttendance">Menyimpan...</span>
+                </button>
             </div>
         </div>
     </div>

@@ -12,7 +12,7 @@
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#1E3A8A]">Konsultasi Detail</h1>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Resep Konsultasi </h1>
             </div>
             <div class="flex items-center gap-4">
                 <div class="mt-1">

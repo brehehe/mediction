@@ -36,7 +36,7 @@
                     @error('attachment') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
                 
-                <flux:button type="submit" variant="primary" class="w-full" wire:loading.attr="disabled">
+                <flux:button type="submit" variant="primary" color="blue" class="w-full" wire:loading.attr="disabled">
                     Kirim Pengajuan
                 </flux:button>
             </form>

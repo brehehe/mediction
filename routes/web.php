@@ -49,6 +49,16 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         // Monitoring
         Route::get('/monitor/attendance', 'Monitoring\AdminHrAttendanceMonitorIndex')->name('user.hr.monitor.attendance');
         Route::get('/monitor/leave', 'Monitoring\AdminHrLeaveMonitorIndex')->name('user.hr.monitor.leave');
+
+        // Master Payroll
+        Route::get('/master-payroll/component', 'MasterPayroll\AdminHrMasterPayrollComponentIndex')->name('user.hr.master-payroll.component');
+        Route::get('/master-payroll/setting', 'MasterPayroll\AdminHrMasterPayrollSettingIndex')->name('user.hr.master-payroll.setting');
+
+        // Payroll Transactional
+        Route::prefix('payroll')->group(function () {
+            Route::get('/adjustment', \App\Livewire\Admin\Hr\Payroll\AdminHrPayrollAdjustmentIndex::class)->name('user.hr.payroll.adjustment');
+            Route::get('/generate', \App\Livewire\Admin\Hr\Payroll\AdminHrPayrollGenerateIndex::class)->name('user.hr.payroll.generate');
+        });
     });
 
     Route::group(['namespace' => 'Registration', 'prefix' => 'registration'], function () {

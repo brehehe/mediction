@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Hr\Attendance;
 
 use App\Models\Attendance;
+use App\Models\AttendanceHistory;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -66,7 +67,7 @@ class AdminHrAttendanceIndex extends Component
 
         $photoPath = $this->savePhoto();
 
-        Attendance::create([
+        $newAttendance = Attendance::create([
             'user_id' => $user->id,
             'date' => $today,
             'clock_in_time' => Carbon::now()->format('H:i:s'),
@@ -75,6 +76,18 @@ class AdminHrAttendanceIndex extends Component
             'clock_in_location_address' => $this->address,
             'clock_in_photo_path' => $photoPath,
             'status' => $status,
+        ]);
+
+        AttendanceHistory::create([
+            'attendance_id' => $newAttendance->id,
+            'user_id' => $user->id,
+            'type' => 'clock_in',
+            'timestamp' => Carbon::now(),
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'location_address' => $this->address,
+            'photo_path' => $photoPath,
+            'reason' => null,
         ]);
 
         $this->photo = null;
@@ -137,6 +150,18 @@ class AdminHrAttendanceIndex extends Component
             'reason' => $this->reason ?: null,
         ]);
 
+        AttendanceHistory::create([
+            'attendance_id' => $attendance->id,
+            'user_id' => $user->id,
+            'type' => 'clock_out',
+            'timestamp' => Carbon::now(),
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'location_address' => $this->address,
+            'photo_path' => $photoPath,
+            'reason' => $this->reason ?: null,
+        ]);
+
         $this->photo = null;
         $this->js("alert('Clock Out berhasil!');");
     }
@@ -193,6 +218,11 @@ class AdminHrAttendanceIndex extends Component
             ->whereDate('date', Carbon::today())
             ->first();
 
+        $historyAll = Attendance::where('user_id', $user->id)
+            ->orderBy('date', 'desc')
+            ->limit(30)
+            ->get();
+
         $historyPresent = Attendance::where('user_id', $user->id)
             ->where('status', 'present')
             ->orderBy('date', 'desc')
@@ -239,6 +269,7 @@ class AdminHrAttendanceIndex extends Component
 
         return view('livewire.admin.hr.attendance.admin-hr-attendance-index', [
             'todayAttendance' => $todayAttendance,
+            'historyAll' => $historyAll,
             'historyPresent' => $historyPresent,
             'historyLate' => $historyLate,
             'historyLeftEarly' => $historyLeftEarly,

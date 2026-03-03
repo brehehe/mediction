@@ -442,6 +442,10 @@
                         </a>
                     </div>
                 @endif
+                
+
+                @if (auth()->user()->hasRole(['Super Admin', 'Finance']))
+
                 <div>
                     <div
                         class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -583,7 +587,7 @@
                         </div>
                     </a>
                 </div>
-
+                @endif
                 @if (auth()->user()->hasRole(['Super Admin', 'HR']))
                     <!-- Divider: HR -->
                     <div>

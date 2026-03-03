@@ -3,7 +3,7 @@
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#1E3A8A]">User</h1>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Data Pegawai</h1>
             </div>
             <div>
                 <button wire:click="openModal('modal')" class="btn btn-primary">
@@ -11,7 +11,7 @@
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    Tambah User
+                    Tambah Data Pegawai
                 </button>
             </div>
         </div>

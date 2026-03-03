@@ -286,16 +286,95 @@ namespace App\Models\Article{
 
 namespace App\Models{
 /**
+ * @property string $id
+ * @property string|null $company_id
+ * @property string|null $user_id
+ * @property \Illuminate\Support\Carbon $date
+ * @property string|null $clock_in_time
+ * @property numeric|null $clock_in_location_lat
+ * @property numeric|null $clock_in_location_long
+ * @property string|null $clock_in_photo_path
+ * @property string|null $clock_out_time
+ * @property numeric|null $clock_out_location_lat
+ * @property numeric|null $clock_out_location_long
+ * @property string|null $clock_out_photo_path
+ * @property string $status
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $clock_in_location_address
+ * @property string|null $clock_out_location_address
+ * @property string|null $location
+ * @property string|null $clock_out_location
+ * @property string|null $reason
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockInLocationAddress($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockInLocationLat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockInLocationLong($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockInPhotoPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockInTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutLocation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutLocationAddress($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutLocationLat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutLocationLong($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutPhotoPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereClockOutTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereLocation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Attendance withoutTrashed()
  */
 	class Attendance extends \Eloquent {}
+}
+
+namespace App\Models{
+/**
+ * @property string $id
+ * @property string|null $attendance_id
+ * @property string $user_id
+ * @property string $type
+ * @property \Illuminate\Support\Carbon $timestamp
+ * @property numeric|null $latitude
+ * @property numeric|null $longitude
+ * @property string|null $location_address
+ * @property string|null $photo_path
+ * @property string|null $reason
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Attendance|null $attendance
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereAttendanceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereLatitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereLocationAddress($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereLongitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory wherePhotoPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereTimestamp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AttendanceHistory whereUserId($value)
+ */
+	class AttendanceHistory extends \Eloquent {}
 }
 
 namespace App\Models\Banner{
@@ -428,6 +507,12 @@ namespace App\Models\Company{
  * @property bool $is_editable_price_pos
  * @property bool $with_pharmacy
  * @property string|null $icon Path atau URL icon perusahaan
+ * @property string|null $work_days
+ * @property string|null $clock_in_time
+ * @property string|null $clock_out_time
+ * @property numeric|null $latitude
+ * @property numeric|null $longitude
+ * @property int|null $attendance_radius in meters
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -459,6 +544,9 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company search($search)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereAttendanceRadius($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereClockInTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereClockOutTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCodeHealthFacility($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereCompanyId($value)
@@ -476,7 +564,9 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsEditablePricePos($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsLifetime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereIsMain($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereLatitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereLogo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereLongitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereOneHealthAccessToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereOrder($value)
@@ -491,6 +581,7 @@ namespace App\Models\Company{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWebsite($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWithPharmacy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Company whereWorkDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Company withoutTrashed()
  */
@@ -2601,6 +2692,198 @@ namespace App\Models\HowToUse{
 	class HowToUse extends \Eloquent {}
 }
 
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $user_id
+ * @property numeric $basic_salary
+ * @property string $payment_type
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\Company\Company $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Hr\EmployeePayrollComponent> $components
+ * @property-read int|null $components_count
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereBasicSalary($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll wherePaymentType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayroll withoutTrashed()
+ */
+	class EmployeePayroll extends \Eloquent {}
+}
+
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $employee_payroll_id
+ * @property string $payroll_component_id
+ * @property numeric $amount
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\Hr\PayrollComponent $component
+ * @property-read \App\Models\Hr\EmployeePayroll $employeePayroll
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereEmployeePayrollId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent wherePayrollComponentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EmployeePayrollComponent withoutTrashed()
+ */
+	class EmployeePayrollComponent extends \Eloquent {}
+}
+
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $user_id
+ * @property string $period
+ * @property numeric $basic_salary
+ * @property numeric $total_allowance
+ * @property numeric $total_deduction
+ * @property numeric $net_salary
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $payment_date
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Hr\PayrollDetail> $details
+ * @property-read int|null $details_count
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereBasicSalary($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereNetSalary($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll wherePaymentDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll wherePeriod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereTotalAllowance($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereTotalDeduction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Payroll withoutTrashed()
+ */
+	class Payroll extends \Eloquent {}
+}
+
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $user_id
+ * @property string $period
+ * @property string $name
+ * @property string $type
+ * @property numeric $amount
+ * @property string|null $description
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment wherePeriod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollAdjustment withoutTrashed()
+ */
+	class PayrollAdjustment extends \Eloquent {}
+}
+
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $company_id
+ * @property string $name
+ * @property string $type
+ * @property bool $is_taxable
+ * @property bool $is_active
+ * @property numeric $default_amount
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read \App\Models\Company\Company $company
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereDefaultAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereIsTaxable($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollComponent withoutTrashed()
+ */
+	class PayrollComponent extends \Eloquent {}
+}
+
+namespace App\Models\Hr{
+/**
+ * @property string $id
+ * @property string $payroll_id
+ * @property string $name
+ * @property string $type
+ * @property numeric $amount
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail wherePayrollId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PayrollDetail whereUpdatedAt($value)
+ */
+	class PayrollDetail extends \Eloquent {}
+}
+
 namespace App\Models\Icd{
 /**
  * @property string $id
@@ -2789,12 +3072,38 @@ namespace App\Models\Journal{
 
 namespace App\Models{
 /**
+ * @property string $id
+ * @property string|null $company_id
+ * @property string|null $user_id
+ * @property string $type
+ * @property \Illuminate\Support\Carbon $start_date
+ * @property \Illuminate\Support\Carbon $end_date
+ * @property string $reason
+ * @property string|null $attachment_path
+ * @property string $status
+ * @property int $order
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereAttachmentPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereEndDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereStartDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave whereUserId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Leave withoutTrashed()
  */
@@ -7389,6 +7698,7 @@ namespace App\Models\Patient{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property string|null $medical_record_number Nomor Rekam Medis (RM)
  * @property-read \App\Models\Patient\OneHealth\OneHealthPatient|null $OHPatient
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Condition\Condition> $conditions
  * @property-read int|null $conditions_count
@@ -7428,6 +7738,7 @@ namespace App\Models\Patient{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIdentityCardMother($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereIhsNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereMaritalStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereMedicalRecordNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient wherePassportNumber($value)
@@ -10396,6 +10707,7 @@ namespace App\Models\Transaction{
  * @property string $status_payment
  * @property array<array-key, mixed>|null $consent_actions
  * @property array<array-key, mixed>|null $consent_signee
+ * @property string|null $doctor_referral_id
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -10453,6 +10765,7 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDiscountValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereDoctorReferralId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereEmbalage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereFirstServicePrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Transaction whereGrandTotalPrice($value)
@@ -11403,6 +11716,7 @@ namespace App\Models{
  * @property-read int|null $company_roles_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User\ControlDoctor> $controlDoctors
  * @property-read int|null $control_doctors_count
+ * @property-read \App\Models\Hr\EmployeePayroll|null $employeePayroll
  * @property-read \App\Models\Family\Family|null $family
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Family\FamilyMember> $familyMembers
  * @property-read int|null $family_members_count
@@ -11667,6 +11981,7 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property numeric|null $referral_percentage Persentase referral dokter
  * @property-read mixed $identity_card_display
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail newModelQuery()
@@ -11699,6 +12014,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereProvince($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereProvinceCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereReferralPercentage($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereRt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereRw($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail whereSipNumber($value)
@@ -11730,6 +12046,7 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $transaction_detail_id ID detail transaksi untuk insentif berbasis produk
+ * @property string|null $description
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive newModelQuery()
@@ -11741,6 +12058,7 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereMonth($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserIncentive whereOrder($value)

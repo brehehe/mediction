@@ -46,12 +46,13 @@
         </div>
 
         <!-- History Section -->
-        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200" x-data="{ tab: 'present' }">
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200" x-data="{ tab: 'all' }">
             <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <h2 class="text-xl font-semibold text-gray-800">Riwayat Kehadiran (30 Hari Terakhir)</h2>
                 
                 <!-- Tabs -->
                 <div class="flex bg-gray-100 p-1 rounded-lg overflow-x-auto whitespace-nowrap hide-scrollbar">
+                    <button @click="tab = 'all'" :class="tab === 'all' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Semua</button>
                     <button @click="tab = 'present'" :class="tab === 'present' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Hadir</button>
                     <button @click="tab = 'late'" :class="tab === 'late' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Terlambat</button>
                     <button @click="tab = 'left_early'" :class="tab === 'left_early' ? 'bg-white shadow text-gray-800' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-2 text-sm font-medium rounded-md transition-all">Pulang Cepat</button>
@@ -72,6 +73,31 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <!-- All History -->
+                        <template x-if="tab === 'all'">
+                            <template x-for="record in {{ Js::from($historyAll) }}" :key="record.id">
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-medium" x-text="new Date(record.date).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_time ? record.clock_in_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_in_location_address || (record.clock_in_location_lat ? record.clock_in_location_lat + ', ' + record.clock_in_location_long : '-')"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_time ? record.clock_out_time.substring(0, 5) : '-'"></td>
+                                    <td class="px-4 py-3" x-text="record.clock_out_location_address || (record.clock_out_location_lat ? record.clock_out_location_lat + ', ' + record.clock_out_location_long : '-')"></td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-col gap-1">
+                                            <span class="inline-block px-2 py-1 rounded text-[10px] font-bold uppercase w-fit"
+                                                :class="{
+                                                    'bg-green-100 text-green-800': record.status === 'present',
+                                                    'bg-yellow-100 text-yellow-800': record.status === 'late',
+                                                    'bg-orange-100 text-orange-800': record.status === 'left_early',
+                                                    'bg-red-100 text-red-800': record.status === 'absent'
+                                                }" x-text="record.status.replace('_', ' ')"></span>
+                                            <span x-show="record.reason" x-text="record.reason" class="text-xs text-gray-500 mt-1"></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </template>
+
                         <!-- Present -->
                         <template x-if="tab === 'present'">
                             <template x-for="record in {{ Js::from($historyPresent) }}" :key="record.id">
@@ -129,6 +155,9 @@
                         </template>
 
                         <!-- Empty States -->
+                        <template x-if="tab === 'all' && {{ count($historyAll) }} === 0">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat absensi.</td></tr>
+                        </template>
                         <template x-if="tab === 'present' && {{ count($historyPresent) }} === 0">
                             <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada riwayat hadir.</td></tr>
                         </template>
@@ -198,7 +227,7 @@
 
                             <div class="flex flex-col gap-2 mt-4 border border-gray-200 p-3 rounded bg-gray-50">
                                 <label for="reason" class="text-sm font-medium text-gray-700">Catatan / Alasan Pulang Cepat (Opsional)</label>
-                                <textarea id="reason" x-model="reason" class="w-full text-sm rounded border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" rows="2" placeholder="Masukkan alasan jika pulang lebih awal..."></textarea>
+                                <textarea id="reason" x-model="reason" class="w-full p-2 text-sm rounded border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" rows="2" placeholder="Masukkan alasan jika pulang lebih awal..."></textarea>
                             </div>
 
                             <div class="flex gap-4 mt-2">
