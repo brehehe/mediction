@@ -7,17 +7,20 @@ use App\Models\AttendanceHistory;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+
 class AdminHrAttendanceIndex extends Component
 {
     public $photo;
+
     public $latitude;
+
     public $longitude;
+
     public $address;
+
     public $reason;
 
-    public function mount()
-    {
-    }
+    public function mount() {}
 
     public function clockIn()
     {
@@ -32,6 +35,7 @@ class AdminHrAttendanceIndex extends Component
 
         if ($attendance) {
             $this->js("alert('Anda sudah melakukan clock in hari ini.');");
+
             return;
         }
 
@@ -40,27 +44,33 @@ class AdminHrAttendanceIndex extends Component
         if ($company && $company->latitude && $company->longitude && $company->attendance_radius) {
             $distance = $this->calculateDistance($this->latitude, $this->longitude, $company->latitude, $company->longitude);
             if ($distance > $company->attendance_radius) {
-                $this->js("alert('Anda berada di luar jangkauan area absensi perusahaan. Jarak Anda " . round($distance) . "m dari batas maksimal " . $company->attendance_radius . "m.');");
-                return;
-            }
-        }
-        
-        // Define default shift status
-        $status = 'present';
-        
-        if ($company && $company->work_days) {
-            $workDays = json_decode($company->work_days, true);
-            $currentDayName = Carbon::now()->format('l'); // example "Monday"
-            if (is_array($workDays) && count($workDays) > 0 && !in_array($currentDayName, $workDays)) {
-                $this->js("alert('Hari ini bukan merupakan hari kerja Anda.');");
+                $this->js("alert('Anda berada di luar jangkauan area absensi perusahaan. Jarak Anda ".round($distance).'m dari batas maksimal '.$company->attendance_radius."m.');");
+
                 return;
             }
         }
 
-        if ($company && $company->clock_in_time) {
+        // Define default shift status
+        $status = 'present';
+
+        if ($company && $company->work_days) {
+            $workDays = json_decode($company->work_days, true);
+            $currentDayName = Carbon::now()->format('l'); // example "Monday"
+            if (is_array($workDays) && count($workDays) > 0 && ! in_array($currentDayName, $workDays)) {
+                $this->js("alert('Hari ini bukan merupakan hari kerja Anda.');");
+
+                return;
+            }
+        }
+
+        if ($user->shift_id && $user->shift) {
+            $clockInLimit = Carbon::parse($user->shift->start_time);
+            if (Carbon::now()->greaterThan($clockInLimit)) {
+                $status = 'late';
+            }
+        } elseif ($company && $company->clock_in_time) {
             $clockInLimit = Carbon::parse($company->clock_in_time);
-            $currentTime = Carbon::now();
-            if ($currentTime->greaterThan($clockInLimit)) {
+            if (Carbon::now()->greaterThan($clockInLimit)) {
                 $status = 'late';
             }
         }
@@ -105,13 +115,15 @@ class AdminHrAttendanceIndex extends Component
             ->whereDate('date', $today)
             ->first();
 
-        if (!$attendance) {
+        if (! $attendance) {
             $this->js("alert('Anda belum melakukan clock in hari ini.');");
+
             return;
         }
 
         if ($attendance->clock_out_time) {
             $this->js("alert('Anda sudah melakukan clock out hari ini.');");
+
             return;
         }
 
@@ -123,17 +135,22 @@ class AdminHrAttendanceIndex extends Component
         if ($company && $company->latitude && $company->longitude && $company->attendance_radius) {
             $distance = $this->calculateDistance($this->latitude, $this->longitude, $company->latitude, $company->longitude);
             if ($distance > $company->attendance_radius) {
-                $this->js("alert('Anda berada di luar jangkauan area absensi perusahaan. Jarak Anda " . round($distance) . "m dari batas maksimal " . $company->attendance_radius . "m.');");
+                $this->js("alert('Anda berada di luar jangkauan area absensi perusahaan. Jarak Anda ".round($distance).'m dari batas maksimal '.$company->attendance_radius."m.');");
+
                 return;
             }
         }
 
         $status = $attendance->status;
 
-        if ($company && $company->clock_out_time) {
+        if ($user->shift_id && $user->shift) {
+            $clockOutLimit = Carbon::parse($user->shift->end_time);
+            if (Carbon::now()->lessThan($clockOutLimit)) {
+                $status = 'left_early';
+            }
+        } elseif ($company && $company->clock_out_time) {
             $clockOutLimit = Carbon::parse($company->clock_out_time);
-            $currentTime = Carbon::now();
-            if ($currentTime->lessThan($clockOutLimit)) {
+            if (Carbon::now()->lessThan($clockOutLimit)) {
                 $status = 'left_early';
             }
         }
@@ -179,16 +196,20 @@ class AdminHrAttendanceIndex extends Component
 
     private function savePhoto()
     {
-        if (!$this->photo) return null;
+        if (! $this->photo) {
+            return null;
+        }
 
-        $imageParts = explode(";base64,", $this->photo);
-        if (count($imageParts) < 2) return null;
+        $imageParts = explode(';base64,', $this->photo);
+        if (count($imageParts) < 2) {
+            return null;
+        }
 
-        $imageTypeAux = explode("image/", $imageParts[0]);
+        $imageTypeAux = explode('image/', $imageParts[0]);
         $imageType = count($imageTypeAux) > 1 ? $imageTypeAux[1] : 'png';
         $imageBase64 = base64_decode($imageParts[1]);
 
-        $fileName = 'attendance/' . uniqid() . '.' . $imageType;
+        $fileName = 'attendance/'.uniqid().'.'.$imageType;
         Storage::disk('public')->put($fileName, $imageBase64);
 
         return $fileName;
@@ -197,17 +218,18 @@ class AdminHrAttendanceIndex extends Component
     private function calculateDistance($lat1, $lon1, $lat2, $lon2)
     {
         $earthRadius = 6371000; // in meters
-        
+
         $latDelta = deg2rad($lat2 - $lat1);
         $lonDelta = deg2rad($lon2 - $lon1);
 
         $a = sin($latDelta / 2) * sin($latDelta / 2) +
              cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
              sin($lonDelta / 2) * sin($lonDelta / 2);
-             
+
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-        
+
         $distance = $earthRadius * $c;
+
         return $distance;
     }
 
@@ -251,17 +273,17 @@ class AdminHrAttendanceIndex extends Component
             ->whereDate('date', '>=', Carbon::today()->subDays(30))
             ->where('status', 'present')
             ->count();
-            
+
         $countLate = Attendance::where('user_id', $user->id)
             ->whereDate('date', '>=', Carbon::today()->subDays(30))
             ->where('status', 'late')
             ->count();
-            
+
         $countAbsent = Attendance::where('user_id', $user->id)
             ->whereDate('date', '>=', Carbon::today()->subDays(30))
             ->where('status', 'absent')
             ->count();
-            
+
         $countLeftEarly = Attendance::where('user_id', $user->id)
             ->whereDate('date', '>=', Carbon::today()->subDays(30))
             ->where('status', 'left_early')
@@ -279,7 +301,7 @@ class AdminHrAttendanceIndex extends Component
             'countAbsent' => $countAbsent,
             'countLeftEarly' => $countLeftEarly,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

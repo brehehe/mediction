@@ -682,7 +682,7 @@
                             onclick="togglemenu('hr-master-payroll')">
                             <div class="flex items-center gap-3">
                                 <i
-                                    class="fa-solid fa-cogs mr-2 text-lg {{ Request::is('user/hr/master-payroll*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    class="fa-solid fa-cogs mr-2 text-lg {{ request()->is('user/hr/master-payroll*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span>Master Penggajian</span>
                             </div>
                             <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/master-payroll*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
@@ -708,6 +708,40 @@
                             </a>
                         </div>
                     </div>
+
+                    <div>
+                        <button type="button"
+                            class="w-full group flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg cursor-pointer {{ request()->is('user/hr/shift*') || request()->is('user/hr/shift-setting*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200"
+                            onclick="togglemenu('shift')">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-cogs mr-2 text-lg {{ request()->is('user/hr/shift*') || request()->is('user/hr/shift-setting*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span>Master Penggajian</span>
+                            </div>
+                            <svg class="w-4 h-4 menu-arrow {{ request()->is('user/hr/shift*') ? 'rotate text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"
+                                id="shift-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        <div class="submenu p-1 pl-2 space-y-1 {{ request()->is('user/hr/shift*') || request()->is('user/hr/shift-setting*') ? 'open' : '' }}"
+                            id="shift">
+                            <a href="/user/hr/shift"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/shift') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/shift') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Master Shift
+                            </a>
+                            <a href="/user/hr/shift-setting"
+                                class="group flex items-center gap-3 px-4 w-full py-2 text-sm font-medium rounded-lg {{ request()->is('user/hr/shift-setting*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <span
+                                    class="w-1.5 h-1.5 mr-2 {{ request()->is('user/hr/shift-setting*') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
+                                Set Shift Pegawai
+                            </a>
+                        </div>
+                    </div>
+
 
                     <!-- Transaksi Penggajian -->
                     <div>

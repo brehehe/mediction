@@ -42,10 +42,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     Route::group(['namespace' => 'Hr', 'prefix' => 'hr'], function () {
         Route::get('/employee', 'Employee\AdminHrEmployeeIndex')->name('user.hr.employee.index');
-        Route::get('/doctor', 'Doctor\AdminHrDoctorIndex')->name('user.hr.doctor.index');  
-        Route::get('/attendance', 'Attendance\AdminHrAttendanceIndex')->name('user.hr.attendance.index'); 
+        Route::get('/doctor', 'Doctor\AdminHrDoctorIndex')->name('user.hr.doctor.index');
+        Route::get('/attendance', 'Attendance\AdminHrAttendanceIndex')->name('user.hr.attendance.index');
         Route::get('/leave', 'Leave\AdminHrLeaveIndex')->name('user.hr.leave.index');
-        
+
         // Monitoring
         Route::get('/monitor/attendance', 'Monitoring\AdminHrAttendanceMonitorIndex')->name('user.hr.monitor.attendance');
         Route::get('/monitor/leave', 'Monitoring\AdminHrLeaveMonitorIndex')->name('user.hr.monitor.leave');
@@ -53,6 +53,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         // Master Payroll
         Route::get('/master-payroll/component', 'MasterPayroll\AdminHrMasterPayrollComponentIndex')->name('user.hr.master-payroll.component');
         Route::get('/master-payroll/setting', 'MasterPayroll\AdminHrMasterPayrollSettingIndex')->name('user.hr.master-payroll.setting');
+        Route::get('/shift', 'Shift\AdminHrShiftIndex')->name('user.hr.shift.index');
+        Route::get('/shift-setting', 'Shift\AdminHrShiftSettingIndex')->name('user.hr.shift-setting.index');
 
         // Payroll Transactional
         Route::prefix('payroll')->group(function () {

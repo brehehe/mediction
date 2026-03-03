@@ -365,4 +365,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(\App\Models\Hr\EmployeePayroll::class, 'user_id');
     }
+
+    public function shift()
+    {
+        return $this->belongsTo(\App\Models\Hr\Shift::class, 'shift_id');
+    }
 }
