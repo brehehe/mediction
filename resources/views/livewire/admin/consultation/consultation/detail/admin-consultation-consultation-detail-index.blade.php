@@ -884,6 +884,23 @@
                             @error('odontogram_price') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                         </div>
 
+                        <!-- Discount -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Diskon</label>
+                            <div class="flex items-stretch shadow-sm">
+                                <select 
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-l-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none border-r-0"
+                                    wire:model.lazy="odontogram_discount_type">
+                                    <option value="nominal">Rp</option>
+                                    <option value="percentage">%</option>       
+                                </select>
+                                <input type="number" 
+                                    class="bg-white border border-gray-300 text-gray-900 text-xs rounded-r-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none" 
+                                    wire:model.lazy="odontogram_discount"
+                                    placeholder="0">
+                            </div>
+                        </div>
+
                         <!-- Description -->
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700">Keterangan</label>
@@ -906,23 +923,33 @@
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tindakan</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Diskon</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         @forelse ($transaction_odontograms as $item)
-                        <tr>
+                        <tr wire:key="odontogram-{{ $item['id'] }}">
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $item['odontogram_code'] }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item['name'] }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item['description'] }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">Rp {{ $item['price'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                                @if(($item['discount_type'] ?? 'nominal') == 'percentage')
+                                    <span class="text-blue-600 font-semibold">{{ $item['discount'] ?? 0 }}%</span>
+                                @else
+                                    <span class="text-gray-600">Rp {{ number_format($item['discount_value'] ?? 0, 0, ',', '.') }}</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 text-right">Rp {{ $item['sub_total_price'] }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <button wire:click="confirmDeleteOdontogram('{{ $item['id'] }}')" class="text-red-600 hover:text-red-900">Hapus</button>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">Belum ada data odontogram.</td>
+                            <td colspan="10" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">Belum ada data odontogram.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -993,7 +1020,7 @@
                     </div>
                     <div class="md:col-span-2">
                         <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
-                        <div wire:key="select-{{ rand() }}">
+                        <div wire:key="select-transaction-nurses">
                             <select class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -1025,7 +1052,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
-                        <div wire:key="snomed-{{ rand() }}">
+                        <div wire:key="select-snomed-code">
                             <select multiple class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -1072,7 +1099,7 @@
                                     </button>
                                 </div>
                                 <div>
-                                    <div wire:key="transaction_icd10_tops-{{ rand() }}">
+                                    <div wire:key="select-transaction-icd10-tops">
                                         <select multiple
                                             class="mt-1 form-control"
                                             style="width: 800px;" x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1178,7 +1205,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="supporting_snomed-{{ rand() }}">
+                    <div wire:key="select-supporting-snomed-code">
                         <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                             class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null
                             }} mt-1 form-control"
@@ -1254,7 +1281,7 @@
                 <button wire:click="createActions()"
                     class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full md:w-auto flex-1"><i
                         class="fa-solid fa-plus"></i> Tambahkan Tindakan</button>
-            </div>ß
+            </div>
         @endif
         <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
             <div class="table-container">
@@ -1264,6 +1291,7 @@
                             <th class="w-1 center">No</th>
                             <th>Nama Tindakan</th>
                             <th>Harga</th>
+                            <th>Diskon</th>
                             <th style="width: 100px">Jumlah</th>
                             <th>Total</th>
                             <th>Perawat</th>
@@ -1279,7 +1307,38 @@
                             <tr>
                                 <td class="center">{{ $key_transaction_action + 1 }}</td>
                                 <td>{{ $transaction_action['name'] ?? '-' }}</td>
-                                <td>Rp{{ $transaction_action['price'] ?? '-' }}</td>
+                                <td>
+                                    @if (!in_array($status, ['completed', 'cancelled']))
+                                        <input type="number" class="form-control" style="width: 150px"
+                                            wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.price">
+                                    @else
+                                        {{ $transaction_action['price'] ?? '-' }}
+                                    @endif
+                                </td>
+                                <td class="px-4 py-4 min-w-[200px]">
+                                    @if (!in_array($status, ['completed', 'cancelled']))
+                                        <div class="flex items-stretch shadow-sm">
+                                            <select 
+                                                class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-l-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none border-r-0"
+                                                wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.discount_type">
+                                                <option value="nominal">Rp</option>
+                                                <option value="percentage">%</option>       
+                                            </select>
+                                            <input type="number" 
+                                                class="bg-white border border-gray-300 text-gray-900 text-xs rounded-r-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none" 
+                                                wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.discount"
+                                                placeholder="0">
+                                        </div>
+                                    @else
+                                        <div class="flex items-center gap-1 text-xs font-semibold">
+                                            @if(($transaction_action['discount_type'] ?? 'nominal') == 'percentage')
+                                                <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{{ $transaction_action['discount'] ?? 0 }}%</span>
+                                            @else
+                                                <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded">Rp{{ number_format($transaction_action['discount'] ?? 0, 0, ',', '.') }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </td>
                                 <td>
                                     @if (!in_array($status, ['completed', 'cancelled']))
                                         <input type="number" class="form-control" style="width: 150px"
@@ -1290,7 +1349,7 @@
                                 </td>
                                 <td>Rp{{ $transaction_action['sub_total_price'] ?? '-' }}</td>
                                 <td>
-                                    <div wire:key="select-{{ rand() }}-{{ $transaction_action['id'] }}">
+                                    <div wire:key="select-nurse-{{ $transaction_action['id'] }}">
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1310,7 +1369,7 @@
                         </div>
                     </td>
                                 <td>
-                                    <div wire:key="select-{{ rand() }}-{{ $transaction_action['id'] }}">
+                                    <div wire:key="select-doctor-{{ $transaction_action['id'] }}">
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1649,7 +1708,7 @@
                     </thead>
                     <tbody>
                         @forelse ($recipes as $key_recipe => $recipe)
-                            <tr class="border-t-4">
+                            <tr class="border-t-4" wire:key="recipe-{{ $recipe['id'] }}">
                                 <td colspan="4" class="py-3 px-2">
                                     <div class="flex items-center gap-2">
                                         <span class="font-medium text-blue-600"
@@ -1708,7 +1767,7 @@
                             </tr>
                             @if (!empty($recipe['details']))
                                 @forelse ($recipe['details'] as $index_detail => $item)
-                                    <tr class="border-b">
+                                    <tr class="border-b" wire:key="recipe-detail-{{ $item['id'] }}">
                                         <td class="py-2" colspan="{{ !$recipe['is_single'] ? 1 : 2 }}">
                                             <p class="font-medium">{{ $item['product_name'] }}</p>
                                             <p class="text-xs text-gray-500">
@@ -1726,6 +1785,30 @@
                                         @endif
                                         <td class="py-2 text-center">
                                             {{ $item['quantity'] }}
+                                        </td>
+                                        <td class="py-2 px-2" style="width: 200px;">
+                                            @if (!in_array($status, ['completed', 'cancelled']))
+                                                <div class="flex items-stretch shadow-sm">
+                                                    <select 
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-[10px] rounded-l-lg focus:ring-blue-500 focus:border-blue-500 block p-1 outline-none border-r-0"
+                                                        wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.discount_type">
+                                                        <option value="nominal">Rp</option>
+                                                        <option value="percentage">%</option>       
+                                                    </select>
+                                                    <input type="number" 
+                                                        class="bg-white border border-gray-300 text-gray-900 text-xs rounded-r-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-1 outline-none" 
+                                                        wire:model.lazy="recipes.{{ $key_recipe }}.details.{{ $index_detail }}.discount"
+                                                        placeholder="0">
+                                                </div>
+                                            @else
+                                                <div class="text-[10px] text-gray-600">
+                                                    @if(($item['discount_type'] ?? 'nominal') == 'percentage')
+                                                        {{ $item['discount'] ?? 0 }}%
+                                                    @else
+                                                        Rp{{ number_format($item['discount_value'] ?? 0, 0, ',', '.') }}
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </td>
                                         <td class="py-2 text-right">
                                             Rp{{ number_format($item['sub_total_price'], 0, ',', '.') }}</td>
@@ -1767,7 +1850,7 @@
                     </div>
                     <div class="mb-4">
                         <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter</label>
-                        <div wire:key="select-{{ rand() }}">
+                        <div wire:key="select-doctor-control">
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1788,7 +1871,7 @@
                     </div>
                     <div class="mb-4">
                         <label for="location_id" class="block text-sm font-medium text-gray-700">Poli</label>
-                        <div wire:key="select-{{ rand() }}">
+                        <div wire:key="select-location-control">
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1817,7 +1900,7 @@
                 </div>
                 <div>
                     <label for="products" class="block text-sm font-medium text-gray-700">Tindakan</label>
-                    <div wire:key="select-{{ rand() }}">
+                    <div wire:key="select-products-control">
                         <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                             class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                             x-data x-ref="input" x-init="$($refs.input).selectize({

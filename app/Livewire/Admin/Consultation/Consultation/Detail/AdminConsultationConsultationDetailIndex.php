@@ -41,6 +41,7 @@ use App\Models\Transaction\TransactionPrimary;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\Transaction\TransactionAction;
 use App\Models\Transaction\TransactionRecipeReal;
 use App\Models\Transaction\TransactionRecipeRealDetail;
 use App\Models\Transaction\TransactionReference;
@@ -166,6 +167,10 @@ class AdminConsultationConsultationDetailIndex extends Component
     public $odontogram_product_id;
 
     public $odontogram_description;
+
+    public $odontogram_discount_type = 'nominal';
+
+    public $odontogram_discount = 0;
 
     public $transaction_odontograms = [];
 
@@ -760,57 +765,62 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             if ($roundedTotal >= 1) {
                 if ($this->discount_type == 'percentage') {
-                    $discountPercentage = floatval(str_replace(',', '.', $this->discount ?? '0'));
+                    $discountPercentage = $this->parseFloatValue($this->discount ?? '0');
                     $totalManualDiscount = ($roundedTotal * $discountPercentage) / 100;
                     $transaction->discount = $discountPercentage;
                 } else {
-                    $discountAmount = intval(str_replace('.', '', $this->discount ?? '0'));
+                    $discountAmount = $this->parseFloatValue($this->discount ?? '0');
                     // Pastikan diskon tidak melebihi total setelah rounding
                     $totalManualDiscount = min($discountAmount, $roundedTotal);
-                    $transaction->discount = $totalManualDiscount;
-                }
-
-                $transaction->discount_value = $totalManualDiscount;
-                $transaction->discount_type = $this->discount_type ?? 'rupiah';
-            } else {
-                $transaction->discount = 0;
-                $transaction->discount_type = 'rupiah';
-                $transaction->discount_value = 0;
-                $totalManualDiscount = 0;
+                $transaction->discount = $totalManualDiscount;
             }
 
-            // Update format display discount
-            $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
-                ? number_format($transaction->discount, 0, ',', '.')
-                : number_format($transaction->discount, 2, ',', '.');
+            // transaction->discount_value is the total sum of all discounts (global + items)
+            $itemDiscounts = TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+            $transaction->discount_value = $totalManualDiscount + $itemDiscounts;
+            $transaction->discount_type = $this->discount_type ?? 'rupiah';
+        } else {
+            $transaction->discount = 0;
+            $transaction->discount_type = 'rupiah';
+            $itemDiscounts = TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+            $transaction->discount_value = $itemDiscounts;
+            $totalManualDiscount = 0;
+        }
 
-            // 7. Hitung grand total final setelah manual discount
-            $grandTotal = $roundedTotal - $totalManualDiscount;
+        // Update format display discount
+        $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
+            ? number_format($transaction->discount, 0, ',', '.')
+            : number_format($transaction->discount, 2, ',', '.');
 
-            // Pastikan grand total tidak negatif
-            if ($grandTotal < 0) {
-                $grandTotal = 0;
-                // Adjust discount jika menyebabkan total negatif
-                $totalManualDiscount = $roundedTotal;
-                $transaction->discount_value = $totalManualDiscount;
-            }
+        // 7. Grand total is rounded total MINUS the global/manual discount
+        // roundedTotal already includes item prices AFTER their own discounts
+        $grandTotal = $roundedTotal - $totalManualDiscount;
 
-            $transaction->sub_total_price = $roundedTotal;
+        // Pastikan grand total tidak negatif
+        if ($grandTotal < 0) {
+            $grandTotal = 0;
+            // Adjust manual discount jika menyebabkan total negatif
+            $totalManualDiscount = $roundedTotal;
+            $transaction->discount = $totalManualDiscount;
+            $transaction->discount_value = $totalManualDiscount + TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+        }
 
-            // 8. Set nilai final ke transaksi
-            $transaction->rounding = $rounding;
-            $transaction->grand_total_price = $grandTotal;
-            $transaction->rounding_remainder = $remainder;
+        $transaction->sub_total_price = $roundedTotal;
 
-            // 9. Hitung pembayaran dan kembalian
-            $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
-            $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
-            $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
-            $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
-            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+        // 8. Set nilai final ke transaksi
+        $transaction->rounding = $rounding;
+        $transaction->grand_total_price = $grandTotal;
+        $transaction->rounding_remainder = $remainder;
 
-            // 10. Simpan transaksi dan refresh data
-            $transaction->save();
+        // 9. Hitung pembayaran dan kembalian
+        $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
+        $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
+        $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
+        $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
+        $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+
+        // 10. Simpan transaksi dan refresh data
+        $transaction->save();
             $this->reset('transaction');
             $this->transaction = $transaction;
         }
@@ -1279,10 +1289,13 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
-                'price' => number_format($action->price, 0, ',', '.'),
-                'sub_total_price' => number_format($action->sub_total_price, 0, ',', '.'),
+                'price' => intval(Str::replace('.', '', number_format($action->price, 0, ',', '.'))),
+                'sub_total_price' => intval(Str::replace('.', '', number_format($action->sub_total_price, 0, ',', '.'))),
                 'nurse_id' => $action->nurse_id,
                 'doctor_id' => $action->doctor_id,
+                'discount_type' => $action->discount_type ?? 'nominal',
+                'discount' => $action->discount,
+                'discount_value' => $action->discount_value,
             ];
         }
         $this->updateTotal();
@@ -1319,6 +1332,9 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'description' => $action->description,
                 'quantity' => $action->quantity,
                 'price' => number_format($action->price, 0, ',', '.'),
+                'discount' => $action->discount,
+                'discount_type' => $action->discount_type,
+                'discount_value' => $action->discount_value,
                 'sub_total_price' => number_format($action->sub_total_price, 0, ',', '.'),
             ];
 
@@ -1392,6 +1408,26 @@ class AdminConsultationConsultationDetailIndex extends Component
         ]);
 
         $price = $this->parseIntValue($this->odontogram_price);
+        $discount = $this->parseFloatValue($this->odontogram_discount ?? '0');
+        $discountType = $this->odontogram_discount_type ?? 'nominal';
+        $discountValue = 0;
+
+        // Validation & Calculation: Cap discount
+        if ($discountType === 'percentage') {
+            if ($discount > 100) {
+                $discount = 100;
+                $this->odontogram_discount = 100;
+            }
+            $discountValue = $price * ($discount / 100);
+        } else {
+            if ($discount > $price) {
+                $discount = $price;
+                $this->odontogram_discount = $price;
+            }
+            $discountValue = $discount;
+        }
+
+        $subTotalPrice = $price - $discountValue;
 
         // Prepare data
         $data = [
@@ -1402,7 +1438,10 @@ class AdminConsultationConsultationDetailIndex extends Component
             'description' => $this->odontogram_description,
             'price' => $price,
             'quantity' => 1,
-            'sub_total_price' => $price,
+            'discount' => $discount,
+            'discount_type' => $discountType,
+            'discount_value' => $discountValue,
+            'sub_total_price' => $subTotalPrice,
             'type_transaction' => 'action',
         ];
 
@@ -1415,8 +1454,9 @@ class AdminConsultationConsultationDetailIndex extends Component
         AlertHelper::success('Berhasil', 'Data Odontogram berhasil ditambahkan.');
 
         // Reset inputs
-        $this->reset(['odontogram', 'odontogram_name', 'odontogram_price', 'odontogram_product_id', 'odontogram_description', 'odontogram_product_search', 'odontogram_color']);
+        $this->reset(['odontogram', 'odontogram_name', 'odontogram_price', 'odontogram_product_id', 'odontogram_description', 'odontogram_product_search', 'odontogram_color', 'odontogram_discount', 'odontogram_discount_type']);
         $this->odontogram_color = '#3b82f6'; // Reset to default blue
+        $this->odontogram_discount_type = 'nominal';
 
         $this->detailOdontogram();
         $this->updateTotal();
@@ -1478,97 +1518,82 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function updatedTransactionActions()
     {
-        $productType = ProductType::where('name', 'Paket')->first();
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         foreach ($this->transaction_actions as $key => $action) {
+
             $price = intval(str_replace('.', '', $action['price'] ?? '0'));
-            $quantity = intval(str_replace('.', '', $action['quantity'] ?? '1'));
-            $quantity = max($quantity, 1); // minimal 1
+            $quantity = max(intval(str_replace('.', '', $action['quantity'] ?? '1')), 1);
+
+            $discountType = $action['discount_type'] ?? 'nominal';
+            $discountStr = $action['discount'] ?? '0';
+            $discount = $this->parseFloatValue($discountStr);
+
+            $discountValue = $discountType === 'percentage'
+                ? ($price * $quantity) * ($discount / 100)
+                : $discount;
+
+            $subTotalPrice = ($price * $quantity) - $discountValue;
 
             $transactionAction = TransactionDetail::where('id', $action['id'])
                 ->where('transaction_id', $this->transaction_id)
                 ->first();
-
-            $transactionAction->nurse_id = $action['nurse_id'] ?? null;
-            $transactionAction->doctor_id = $action['doctor_id'] ?? null;
-            $transactionAction->save();
 
             $product = Product::find($action['product_id']);
 
-            if (! $product) {
-                continue;
-            }
-
-            $transactionAction = TransactionDetail::where('id', $action['id'])
-                ->where('transaction_id', $this->transaction_id)
-                ->first();
-
-            // Jika produk is_non_stock
-            if ($product->is_non_stock) {
-                // Jika produk adalah paket
-                $transactionAction->quantity = $quantity;
-                $transactionAction->price = $price;
-                $transactionAction->sub_total_price = $price * $quantity;
-                $transactionAction->name = $action['description'] ?? '';
-                $transactionAction->nurse_id = $action['nurse_id'] ?? null;
-                $transactionAction->doctor_id = $action['doctor_id'] ?? null;
-                $transactionAction->save();
-
-                // Jika non-stok biasa (bukan paket), lanjut tanpa validasi stok
-            } else {
-                $inputQuantity = $quantity;
+            if ($product && !$product->is_non_stock) {
 
                 $productStock = ProductStock::where('product_id', $product->id)
                     ->where('company_id', Auth::user()->company_id)
                     ->where('branch_id', $branchId)
                     ->first();
-                // Hitung locked stock dari transaksi aktif lainnya
+
+                if (!$productStock) {
+                    AlertHelper::error('Gagal', "Stok produk '{$product->name}' tidak ditemukan.");
+                    return true;
+                }
+
                 $lockedStock = TransactionDetail::where('product_id', $product->id)
-                    ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
-                    ->when(
-                        $transactionAction,
-                        fn ($query) => $query->where('id', '!=', $transactionAction->id)
-                    )
+                    ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
+                    ->when($transactionAction, fn($q) => $q->where('id', '!=', $transactionAction->id))
                     ->sum('quantity');
 
-                // Hitung locked stock dari resep aktif
                 $lockedStockRecipe = TransactionRecipe::where('product_id', $product->id)
-                    ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
+                    ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
                     ->sum('quantity');
 
-                // Hitung stok tersedia
                 $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
 
-                // Validasi stok
-                if ($inputQuantity > $available) {
+                if ($quantity > $available) {
                     AlertHelper::error(
                         'Gagal',
-                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$quantity}."
                     );
-
                     return true;
                 }
             }
 
-            // Update nilai tampilan
-            $this->transaction_actions[$key]['quantity'] = number_format($quantity, 0, ',', '.');
-            $this->transaction_actions[$key]['sub_total_price'] = number_format($price * $quantity, 0, ',', '.');
-
-            // Update database
-            $transactionAction = TransactionDetail::find($action['id']);
             if ($transactionAction) {
                 $transactionAction->update([
                     'quantity' => $quantity,
                     'price' => $price,
-                    'name' => $action['description'] ?? '',
-                    'sub_total_price' => $price * $quantity ?? 0,
+                    'discount_type' => $discountType,
+                    'discount' => $discount,
+                    'discount_value' => $discountValue,
+                    'sub_total_price' => $subTotalPrice,
+                    'name' => $action['description'] ?? $product?->name ?? $transactionAction->name,
                     'description' => $action['description'] ?? '',
                     'nurse_id' => $action['nurse_id'] ?? null,
                     'doctor_id' => $action['doctor_id'] ?? null,
                 ]);
             }
+
+            $this->transaction_actions[$key]['price'] = $price;
+            $this->transaction_actions[$key]['quantity'] = $quantity;
+            $this->transaction_actions[$key]['discount_value'] = $discountValue;
+            $this->transaction_actions[$key]['sub_total_price'] = $subTotalPrice;
         }
+
         $this->updateTotal();
     }
 
@@ -1873,7 +1898,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'quantity_real' => $quantity_real,
                     'quantity' => $quantity,
                     'price' => $detail->price,
-                    'sub_total_price' => $detail->price * $quantity,
+                    'discount' => $detail->discount,
+                    'discount_type' => $detail->discount_type,
+                    'discount_value' => $detail->discount_value,
+                    'sub_total_price' => ($detail->price * $quantity) - ($detail->discount_value ?? 0),
                 ];
             }
         }
@@ -1966,9 +1994,26 @@ class AdminConsultationConsultationDetailIndex extends Component
                     $transactionDetail->product_id = $detail['product_id'];
                     $transactionDetail->type = $detail['type'] ?? 'single';
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
-                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
-                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
-                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
+                    $quantity = $this->parseIntValue($detail['quantity']);
+                    $price = intval(Str::replace('.', '', number_format($detail['price'], 0, ',', '.')));
+
+                    $discountType = $detail['discount_type'] ?? 'nominal';
+                    $discountStr = $detail['discount'] ?? '0';
+                    $discount = $this->parseFloatValue($discountStr);
+
+                    if ($discountType === 'percentage') {
+                        $discountValue = ($price * $quantity) * ($discount / 100);
+                    } else {
+                        $maxNominal = $price * $quantity;
+                        $discountValue = $discount;
+                    }
+
+                    $transactionDetail->quantity = $quantity;
+                    $transactionDetail->price = $price;
+                    $transactionDetail->discount_type = $discountType;
+                    $transactionDetail->discount = $discount;
+                    $transactionDetail->discount_value = $discountValue;
+                    $transactionDetail->sub_total_price = ($price * $quantity) - $discountValue;
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }

@@ -17,13 +17,29 @@
         </div>
     </div>
     <div class="space-y-6 mb-6">
-        <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
-                <div>
+                <div x-data="{
+                    date: @entangle('filterBirthDate').live,
+                    init() {
+                        flatpickr(this.$refs.dateInput, {
+                            dateFormat: 'Y-m-d',
+                            defaultDate: this.date,
+                            onChange: ([selectedDate], dateStr) => {
+                                this.date = dateStr;
+                            }
+                        });
+                    }
+                }">
                     <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
-                    <input type="date" class="mt-1 form-control" wire:model.live='filterBirthDate'
-                        placeholder="Pilih Tanggal">
+                    <div class="relative flex items-center">
+                        <input type="text" x-ref="dateInput" x-model="date" class="mt-1 form-control bg-white" placeholder="Pilih Tanggal">
+                        @if ($filterBirthDate)
+                            <button type="button" @click="date = ''; $refs.dateInput._flatpickr.clear()" wire:click="$set('filterBirthDate', '')" class="absolute right-3 top-1/2 transform text-gray-400 hover:text-red-500">
+                                <i class="fa-regular fa-circle-xmark"></i>
+                            </button>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

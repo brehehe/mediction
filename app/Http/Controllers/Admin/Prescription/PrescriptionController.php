@@ -21,19 +21,15 @@ class PrescriptionController extends Controller
     {
         try {
             $transaction = Transaction::with([
-                'patient',
+                'patient.company',
                 'patient.userDetail',
                 'doctor',
                 'location',
+                'poly',
                 'transactionDetails' => function ($query) {
-                    $query->where('type_transaction', 'medicine');
+                    $query->whereIn('type_transaction', ['medicine', 'recipe']);
                 }
             ])->findOrFail($transactionId);
-
-            // Check if user has permission to view this prescription
-            if (!$this->canViewPrescription($transaction)) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk melihat resep ini.');
-            }
 
             // Get prescription details
             $prescriptionData = $this->preparePrescriptionData($transaction);
@@ -49,21 +45,18 @@ class PrescriptionController extends Controller
      */
     public function showCopy($transactionId)
     {
+
         try {
             $transaction = Transaction::with([
-                'patient',
+                'patient.company',
                 'patient.userDetail',
                 'doctor',
                 'location',
+                'poly',
                 'transactionDetails' => function ($query) {
-                    $query->where('type_transaction', 'medicine');
+                    $query->whereIn('type_transaction', ['medicine', 'recipe']);
                 }
             ])->findOrFail($transactionId);
-
-            // Check if user has permission to view this prescription
-            if (!$this->canViewPrescription($transaction)) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk melihat copy resep ini.');
-            }
 
             // Get prescription details
             $prescriptionData = $this->preparePrescriptionData($transaction);
@@ -82,12 +75,13 @@ class PrescriptionController extends Controller
     {
         try {
             $transaction = Transaction::with([
-                'patient',
+                'patient.company',
                 'patient.userDetail',
                 'doctor',
                 'location',
+                'poly',
                 'transactionDetails' => function ($query) {
-                    $query->where('type_transaction', 'medicine');
+                    $query->whereIn('type_transaction', ['medicine', 'recipe']);
                 }
             ])->findOrFail($transactionId);
 
@@ -112,19 +106,15 @@ class PrescriptionController extends Controller
     {
         try {
             $transaction = Transaction::with([
-                'patient',
+                'patient.company',
                 'patient.userDetail',
                 'doctor',
                 'location',
+                'poly',
                 'transactionDetails' => function ($query) {
-                    $query->where('type_transaction', 'medicine');
+                    $query->whereIn('type_transaction', ['medicine', 'recipe']);
                 }
             ])->findOrFail($transactionId);
-
-            // Check if user has permission to print this prescription
-            if (!$this->canViewPrescription($transaction)) {
-                return response()->json(['error' => 'Unauthorized'], 403);
-            }
 
             // Get prescription details
             $prescriptionData = $this->preparePrescriptionData($transaction);
@@ -197,10 +187,10 @@ class PrescriptionController extends Controller
 
         // Get clinic/company info
         $clinicInfo = [
-            'name' => $patient->company->name ?? 'Klinik Sehat Mandiri',
-            'address' => $patient->company->address ?? 'Jl. Kesehatan No. 123',
-            'phone' => $patient->company->phone ?? '(021) 1234-5678',
-            'email' => $patient->company->email ?? 'info@klinik.com'
+            'name' => $patient?->company?->name ?? 'Klinik Sehat Mandiri',
+            'address' => $patient?->company?->address ?? 'Jl. Kesehatan No. 123',
+            'phone' => $patient?->company?->phone ?? '(021) 1234-5678',
+            'email' => $patient?->company?->email ?? 'info@klinik.com'
         ];
 
         // Prepare medicines data
@@ -224,13 +214,13 @@ class PrescriptionController extends Controller
             ],
             'clinic' => $clinicInfo,
             'doctor' => [
-                'name' => $doctor->name,
-                'specialization' => $doctor->userDetail->specialization ?? 'Dokter Umum',
-                'sip' => $doctor->userDetail->sip ?? '503/SIP/2023/DINKES-JKT',
-                'str' => $doctor->userDetail->str ?? '11234567890123'
+                'name' => $doctor?->name ?? '-',
+                'specialization' => $doctor?->userDetail?->specialization ?? 'Dokter Umum',
+                'sip' => $doctor?->userDetail?->sip ?? '503/SIP/2023/DINKES-JKT',
+                'str' => $doctor?->userDetail?->str ?? '11234567890123'
             ],
             'location' => [
-                'name' => $poly->name,
+                'name' => $poly?->name ?? $transaction->location?->name ?? '-',
                 'address' => $clinicInfo['address'],
                 'phone' => $clinicInfo['phone']
             ],

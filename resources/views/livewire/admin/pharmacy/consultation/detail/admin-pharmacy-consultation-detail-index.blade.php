@@ -31,6 +31,10 @@
                         Simpan
                     </button>
                 @endif
+                <a href="{{ route('user.receipt.recipe', $transaction->id) }}" target="_blank" class="btn bg-green-600 hover:bg-green-700 text-white shadow-md transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-file-prescription"></i>
+                    Cetak Copy Resep
+                </a>
             </div>
         </div>
     </div>

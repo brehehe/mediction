@@ -173,6 +173,9 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
             Route::get('/pos/recipe', 'Pos\Recipe\AdminSalePosRecipeIndex')->name('user.sale.pos.recipe');
         }
         Route::get('/pending', 'Pending\AdminSalePendingIndex')->name('user.sale.pending');
+        Route::get('/pending/{transaction_id}/detail', 'Pending\AdminSalePendingDetailIndex')->name('user.sale.pending.detail');
+        Route::get('/pending/print/payment/{payment_id}', 'Pending\Print\AdminSalePendingPaymentReceiptIndex')->name('user.sale.pending.print.payment');
+        Route::get('/pending/print/transaction-a4/{transaction_id}', 'Pending\Print\AdminSalePendingTransactionA4Index')->name('user.sale.pending.print.transaction-a4');
         Route::get('/report-sale', 'Report\AdminSaleReportIndex')->name('user.sale.report-sale');
         Route::get('/report-sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.sale.report-sale.detail');
         Route::get('/report-product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.sale.report-product-sale');

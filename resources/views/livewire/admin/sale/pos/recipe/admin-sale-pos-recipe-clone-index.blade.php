@@ -620,22 +620,40 @@
                         </label>
                     </div>
                 </div>
-                <!-- Payment Methods Section -->
-                @if (!$is_pending_payment)
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="block text-sm font-medium">Metode Pembayaran</label>
-                            @if (in_array($transaction->status, ['draft', 'process']))
-                                @if ((float) $transaction->remaining_bill > 0)
-                                    <button class="text-sm text-blue-600 hover:text-blue-800"
-                                        wire:click="openModalPayment()">
-                                        <i class="fas fa-plus-circle mr-1"></i>Tambah Metode
-                                    </button>
-                                @endif
-                            @endif
+                <!-- Installment Options Section -->
+                @if ($is_pending_payment)
+                    <div class="p-3 bg-orange-50 rounded-lg border border-orange-200 mt-3">
+                        <label class="block text-sm font-semibold text-orange-800 mb-2">Pengaturan Cicilan</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Berapa Kali Cicilan</label>
+                                <input type="number" wire:model.live.debounce.500ms="installment_count" min="1" placeholder="Misal: 3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Periode Cicilan</label>
+                                <select wire:model.live="installment_period" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm bg-white">
+                                    <option value="">-- Pilih Periode --</option>
+                                    <option value="weekly">Perminggu</option>
+                                    <option value="monthly">Perbulan</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 @endif
+                <!-- Payment Methods Section -->
+                <div class="space-y-3 mt-3">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-sm font-medium">Metode Pembayaran {{ $is_pending_payment ? '(Down Payment)' : '' }}</label>
+                        @if (in_array($transaction->status, ['draft', 'process']))
+                            @if ((float) $transaction->remaining_bill > 0)
+                                <button class="text-sm text-blue-600 hover:text-blue-800"
+                                    wire:click="openModalPayment()">
+                                    <i class="fas fa-plus-circle mr-1"></i>Tambah Metode
+                                </button>
+                            @endif
+                        @endif
+                    </div>
+                </div>
                 <!-- Summary Section -->
                 <div class="bg-gray-50 rounded-lg p-3">
                     {{-- <div class="flex justify-between items-center">

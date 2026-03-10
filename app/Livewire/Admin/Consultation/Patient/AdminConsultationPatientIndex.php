@@ -1450,10 +1450,8 @@ class AdminConsultationPatientIndex extends Component
 
         $patients = User::query()
             ->search($this->search)
-            ->companyRole('Pasien', $companyId)
-            ->with(['companyRoles' => function ($query) use ($companyId) {
-                $query->where('company_id', $companyId);
-            }, 'userDetail']);
+            ->role('Pasien')
+            ->CompanyChoice($companyId);
 
         if ($this->filterBirthDate) {
             $patients->whereHas('userDetail', function ($q) {
@@ -1464,10 +1462,8 @@ class AdminConsultationPatientIndex extends Component
         $users = User::query()
             ->where('id', '!=', $this->data_id)
             ->search($this->searchUser)
-            ->companyRole('Pasien', $companyId)
-            ->with(['companyRoles' => function ($query) use ($companyId) {
-                $query->where('company_id', $companyId);
-            }, 'userDetail'])
+            ->role('Pasien')
+            ->CompanyChoice($companyId)
             ->paginate($this->perPagePatient, ['*'], 'pagePatient');
 
         return view('livewire.admin.consultation.patient.admin-consultation-patient-index', [

@@ -279,9 +279,17 @@ class User extends Authenticatable
             $q->where('name', 'ilike', "%{$search}%")
                 ->orWhere('email', 'ilike', "%{$search}%")
                 ->orWhere('phone', 'ilike', "%{$search}%")
+                ->orWhere('username', 'ilike', "%{$search}%")
+                ->orWhereHas('companyRoles', function ($r) use ($search) {
+                    $r->where('medical_record_number', 'ilike', "%{$search}%")
+                      ->orWhereHas('role', function ($qr) use ($search) {
+                          $qr->where('name', 'ilike', "%{$search}%");
+                      });
+                })
                 ->orWhereHas('userDetail', function ($qd) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
                     $qd->where('identity_card', 'ilike', "%{$search}%")
-                        ->orWhere('address', 'ilike', "%{$search}%");
+                        ->orWhere('address', 'ilike', "%{$search}%")
+                        ->orWhere('ihs_number', 'ilike', "%{$search}%");
 
                     // 🔹 Jika input valid tanggal lengkap
                     if ($parsedDate) {

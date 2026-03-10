@@ -4,25 +4,22 @@ namespace App\Models\Transaction;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Insurance\Insurance;
 use App\Models\Location\Location;
-use App\Models\Patient\Patient;
-use App\Models\Patient\PatientCompany;
 use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
-use App\Models\User\UserDetail;
 use App\Models\User\UserIncentive;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
-use App\Models\Insurance\Insurance;
 // use App\Observers\Transaction\TransactionDetailObserver;
 // use App\Observers\Transaction\TransactionRecipeObserver;
 // use App\Observers\TransactionObserver;
+use App\Services\DoctorIncentiveService;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Services\DoctorIncentiveService;
 use Illuminate\Support\Facades\Log;
 
 class Transaction extends Model
@@ -77,6 +74,11 @@ class Transaction extends Model
         return $this->hasMany(TransactionPayment::class);
     }
 
+    public function transactionInstallments()
+    {
+        return $this->hasMany(\App\Models\TransactionInstallment::class);
+    }
+
     public function transactionPrimary()
     {
         return $this->belongsTo(TransactionPrimary::class, 'id', 'transaction_id');
@@ -102,8 +104,9 @@ class Transaction extends Model
         return $this->belongsTo(ControlDoctor::class, 'control_doctor_id');
     }
 
-    public function poly() {
-        return $this->belongsTo(Poly::class,'poly_id');
+    public function poly()
+    {
+        return $this->belongsTo(Poly::class, 'poly_id');
     }
 
     public function location()
@@ -113,7 +116,7 @@ class Transaction extends Model
 
     public function scopeSearch($query, $search)
     {
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($query) use ($search) {
                 $query->where('code', 'ilike', "%{$search}%")
                     ->orWhere('code_consultation', 'ilike', "%{$search}%")
@@ -124,6 +127,7 @@ class Transaction extends Model
                     });
             });
         }
+
         return $query;
     }
 
@@ -177,18 +181,18 @@ class Transaction extends Model
                     \Log::info('Status is completed, processing incentives...');
 
                     if ($modelUpdate->doctor_id) {
-                        \Log::info('Processing doctor incentive for doctor_id: ' . $modelUpdate->doctor_id);
+                        \Log::info('Processing doctor incentive for doctor_id: '.$modelUpdate->doctor_id);
 
                         // (1) Insentif global berbasis UserPrice (existing)
                         $modelUpdate->updateDoctorIncentive($modelUpdate, $modelUpdate->doctor_id, $modelUpdate->company_id);
 
                         // (2) Insentif per-tindakan berbasis DoctorActionIncentive (new)
                         try {
-                            (new DoctorIncentiveService())->calculateForTransaction($modelUpdate);
+                            (new DoctorIncentiveService)->calculateForTransaction($modelUpdate);
                         } catch (\Throwable $e) {
                             \Log::error('DoctorIncentiveService gagal', [
                                 'transaction_id' => $modelUpdate->id,
-                                'error'          => $e->getMessage(),
+                                'error' => $e->getMessage(),
                             ]);
                         }
                     } else {
@@ -196,33 +200,33 @@ class Transaction extends Model
                     }
 
                     if ($modelUpdate->doctor_referral_id) {
-                        \Log::info('Processing doctor referral incentive for: ' . $modelUpdate->doctor_referral_id);
+                        \Log::info('Processing doctor referral incentive for: '.$modelUpdate->doctor_referral_id);
                         try {
-                            (new DoctorIncentiveService())->calculateReferralIncentive($modelUpdate);
+                            (new DoctorIncentiveService)->calculateReferralIncentive($modelUpdate);
                         } catch (\Throwable $e) {
                             \Log::error('DoctorIncentiveService calculateReferralIncentive gagal', [
                                 'transaction_id' => $modelUpdate->id,
-                                'error'          => $e->getMessage(),
+                                'error' => $e->getMessage(),
                             ]);
                         }
                     }
 
                     if ($modelUpdate->pharmacy_id) {
-                        \Log::info('Processing pharmacy incentive for pharmacy_id: ' . $modelUpdate->pharmacy_id);
+                        \Log::info('Processing pharmacy incentive for pharmacy_id: '.$modelUpdate->pharmacy_id);
                         $modelUpdate->updatePharmacyIncentive($modelUpdate, $modelUpdate->pharmacy_id, $modelUpdate->company_id);
                     } else {
                         \Log::warning('pharmacy_id is NULL or empty');
                     }
 
                     if ($modelUpdate->cashier_id) {
-                        \Log::info('Processing cashier incentive for cashier_id: ' . $modelUpdate->cashier_id);
+                        \Log::info('Processing cashier incentive for cashier_id: '.$modelUpdate->cashier_id);
                         $modelUpdate->updateCashierIncentive($modelUpdate, $modelUpdate->cashier_id, $modelUpdate->company_id);
                     } else {
                         \Log::warning('cashier_id is NULL or empty');
                     }
 
                     if ($modelUpdate->transactionNurses && $modelUpdate->transactionNurses->count() > 0) {
-                        \Log::info('Processing nurse incentives, count: ' . $modelUpdate->transactionNurses->count());
+                        \Log::info('Processing nurse incentives, count: '.$modelUpdate->transactionNurses->count());
                         foreach ($modelUpdate->transactionNurses as $nurse) {
                             $modelUpdate->updateNurseIncentive($modelUpdate, $nurse->nurse_id, $modelUpdate->company_id);
                         }
@@ -234,9 +238,9 @@ class Transaction extends Model
                     \Log::info('Processing product-based incentives for transaction details...');
                     $modelUpdate->updateProductBasedIncentives($modelUpdate, $modelUpdate->company_id);
                 } else {
-                    \Log::info('Transaction status is not completed: ' . $modelUpdate->status);
+                    \Log::info('Transaction status is not completed: '.$modelUpdate->status);
                 }
-            } catch (\Exception | \Throwable $th) {
+            } catch (\Exception|\Throwable $th) {
                 \DB::rollBack();
                 $error = [
                     'message' => $th->getMessage(),
@@ -252,12 +256,12 @@ class Transaction extends Model
         });
     }
 
-    function updateDoctorIncentive($modelUpdate, $doctorId, $companyId)
+    public function updateDoctorIncentive($modelUpdate, $doctorId, $companyId)
     {
         \Log::info('updateDoctorIncentive START', [
             'doctorId' => $doctorId,
             'companyId' => $companyId,
-            'transaction_id' => $modelUpdate->id
+            'transaction_id' => $modelUpdate->id,
         ]);
 
         $userPrice = UserPrice::where('user_id', $doctorId)
@@ -266,7 +270,7 @@ class Transaction extends Model
 
         \Log::info('updateDoctorIncentive userPrice query result', [
             'userPrice_found' => $userPrice ? 'YES' : 'NO',
-            'userPrice_data' => $userPrice ? $userPrice->toArray() : null
+            'userPrice_data' => $userPrice ? $userPrice->toArray() : null,
         ]);
 
         $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
@@ -285,7 +289,7 @@ class Transaction extends Model
                 'type' => $tipeInsentifDokter,
                 'incentive_value' => $userPrice->incentive_doctor,
                 'grand_total' => $grandTotalPrice,
-                'calculated_amount' => $jumlahInsentif
+                'calculated_amount' => $jumlahInsentif,
             ]);
 
             try {
@@ -305,28 +309,28 @@ class Transaction extends Model
 
                 \Log::info('updateDoctorIncentive SUCCESS', [
                     'user_incentive_id' => $result->id,
-                    'was_recently_created' => $result->wasRecentlyCreated
+                    'was_recently_created' => $result->wasRecentlyCreated,
                 ]);
             } catch (\Exception $e) {
                 \Log::error('updateDoctorIncentive FAILED', [
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
         } else {
             \Log::warning('updateDoctorIncentive - No userPrice found', [
                 'doctorId' => $doctorId,
-                'companyId' => $companyId
+                'companyId' => $companyId,
             ]);
         }
     }
 
-    function updatePharmacyIncentive($modelUpdate, $pharmacyId, $companyId)
+    public function updatePharmacyIncentive($modelUpdate, $pharmacyId, $companyId)
     {
         \Log::info('updatePharmacyIncentive START', [
             'pharmacyId' => $pharmacyId,
             'companyId' => $companyId,
-            'transaction_id' => $modelUpdate->id
+            'transaction_id' => $modelUpdate->id,
         ]);
 
         $userPrice = UserPrice::where('user_id', $pharmacyId)
@@ -335,7 +339,7 @@ class Transaction extends Model
 
         \Log::info('updatePharmacyIncentive userPrice query result', [
             'userPrice_found' => $userPrice ? 'YES' : 'NO',
-            'userPrice_data' => $userPrice ? $userPrice->toArray() : null
+            'userPrice_data' => $userPrice ? $userPrice->toArray() : null,
         ]);
 
         $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
@@ -345,8 +349,9 @@ class Transaction extends Model
             if (is_null($userPrice->incentive_pharmacy) || $userPrice->incentive_pharmacy == 0) {
                 \Log::warning('updatePharmacyIncentive - incentive_pharmacy is null or zero', [
                     'incentive_pharmacy' => $userPrice->incentive_pharmacy,
-                    'userPrice_data' => $userPrice->toArray()
+                    'userPrice_data' => $userPrice->toArray(),
                 ]);
+
                 return;
             }
 
@@ -363,7 +368,7 @@ class Transaction extends Model
                 'type' => $tipeInsentifApotek,
                 'incentive_value' => $userPrice->incentive_pharmacy,
                 'grand_total' => $grandTotalPrice,
-                'calculated_amount' => $jumlahInsentif
+                'calculated_amount' => $jumlahInsentif,
             ]);
 
             try {
@@ -383,18 +388,18 @@ class Transaction extends Model
 
                 \Log::info('updatePharmacyIncentive SUCCESS', [
                     'user_incentive_id' => $result->id,
-                    'was_recently_created' => $result->wasRecentlyCreated
+                    'was_recently_created' => $result->wasRecentlyCreated,
                 ]);
             } catch (\Exception $e) {
                 \Log::error('updatePharmacyIncentive FAILED', [
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
         } else {
             \Log::warning('updatePharmacyIncentive - No userPrice found', [
                 'pharmacyId' => $pharmacyId,
-                'companyId' => $companyId
+                'companyId' => $companyId,
             ]);
         }
 
@@ -409,12 +414,12 @@ class Transaction extends Model
         ]);
     }
 
-    function updateCashierIncentive($modelUpdate, $cashierId, $companyId)
+    public function updateCashierIncentive($modelUpdate, $cashierId, $companyId)
     {
         \Log::info('updateCashierIncentive START', [
             'cashierId' => $cashierId,
             'companyId' => $companyId,
-            'transaction_id' => $modelUpdate->id
+            'transaction_id' => $modelUpdate->id,
         ]);
 
         $userPrice = UserPrice::where('user_id', $cashierId)
@@ -423,7 +428,7 @@ class Transaction extends Model
 
         \Log::info('updateCashierIncentive userPrice query result', [
             'userPrice_found' => $userPrice ? 'YES' : 'NO',
-            'userPrice_data' => $userPrice ? $userPrice->toArray() : null
+            'userPrice_data' => $userPrice ? $userPrice->toArray() : null,
         ]);
 
         $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
@@ -433,8 +438,9 @@ class Transaction extends Model
             if (is_null($userPrice->incentive_cashier) || $userPrice->incentive_cashier == 0) {
                 \Log::warning('updateCashierIncentive - incentive_cashier is null or zero', [
                     'incentive_cashier' => $userPrice->incentive_cashier,
-                    'userPrice_data' => $userPrice->toArray()
+                    'userPrice_data' => $userPrice->toArray(),
                 ]);
+
                 return;
             }
 
@@ -451,7 +457,7 @@ class Transaction extends Model
                 'type' => $tipeInsentifKasir,
                 'incentive_value' => $userPrice->incentive_cashier,
                 'grand_total' => $grandTotalPrice,
-                'calculated_amount' => $jumlahInsentif
+                'calculated_amount' => $jumlahInsentif,
             ]);
 
             try {
@@ -471,18 +477,18 @@ class Transaction extends Model
 
                 \Log::info('updateCashierIncentive SUCCESS', [
                     'user_incentive_id' => $result->id,
-                    'was_recently_created' => $result->wasRecentlyCreated
+                    'was_recently_created' => $result->wasRecentlyCreated,
                 ]);
             } catch (\Exception $e) {
                 \Log::error('updateCashierIncentive FAILED', [
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
         } else {
             \Log::warning('updateCashierIncentive - No userPrice found', [
                 'cashierId' => $cashierId,
-                'companyId' => $companyId
+                'companyId' => $companyId,
             ]);
         }
 
@@ -497,12 +503,12 @@ class Transaction extends Model
         ]);
     }
 
-    function updateNurseIncentive($modelUpdate, $nurseId, $companyId)
+    public function updateNurseIncentive($modelUpdate, $nurseId, $companyId)
     {
         \Log::info('updateNurseIncentive START', [
             'nurseId' => $nurseId,
             'companyId' => $companyId,
-            'transaction_id' => $modelUpdate->id
+            'transaction_id' => $modelUpdate->id,
         ]);
 
         $userPrice = UserPrice::where('user_id', $nurseId)
@@ -511,7 +517,7 @@ class Transaction extends Model
 
         \Log::info('updateNurseIncentive userPrice query result', [
             'userPrice_found' => $userPrice ? 'YES' : 'NO',
-            'userPrice_data' => $userPrice ? $userPrice->toArray() : null
+            'userPrice_data' => $userPrice ? $userPrice->toArray() : null,
         ]);
 
         $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
@@ -530,7 +536,7 @@ class Transaction extends Model
                 'type' => $tipeInsentifPerawat,
                 'incentive_value' => $userPrice->incentive_nurse,
                 'grand_total' => $grandTotalPrice,
-                'calculated_amount' => $jumlahInsentif
+                'calculated_amount' => $jumlahInsentif,
             ]);
 
             try {
@@ -550,31 +556,32 @@ class Transaction extends Model
 
                 \Log::info('updateNurseIncentive SUCCESS', [
                     'user_incentive_id' => $result->id,
-                    'was_recently_created' => $result->wasRecentlyCreated
+                    'was_recently_created' => $result->wasRecentlyCreated,
                 ]);
             } catch (\Exception $e) {
                 \Log::error('updateNurseIncentive FAILED', [
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
         } else {
             \Log::warning('updateNurseIncentive - No userPrice found', [
                 'nurseId' => $nurseId,
-                'companyId' => $companyId
+                'companyId' => $companyId,
             ]);
         }
     }
 
-    public function transactionIcd10() {
+    public function transactionIcd10()
+    {
         return $this->hasMany(TransactionIcd10::class);
     }
 
-    function updateProductBasedIncentives($modelUpdate, $companyId)
+    public function updateProductBasedIncentives($modelUpdate, $companyId)
     {
         \Log::info('updateProductBasedIncentives START', [
             'transaction_id' => $modelUpdate->id,
-            'companyId' => $companyId
+            'companyId' => $companyId,
         ]);
 
         // Load transaction details with product relationship
@@ -584,14 +591,15 @@ class Transaction extends Model
             ->get();
 
         \Log::info('updateProductBasedIncentives - Transaction details count', [
-            'count' => $transactionDetails->count()
+            'count' => $transactionDetails->count(),
         ]);
 
         foreach ($transactionDetails as $detail) {
-            if (!$detail->product) {
+            if (! $detail->product) {
                 \Log::warning('updateProductBasedIncentives - Product not found for detail', [
-                    'detail_id' => $detail->id
+                    'detail_id' => $detail->id,
                 ]);
+
                 continue;
             }
 
@@ -606,7 +614,7 @@ class Transaction extends Model
                 'sub_total_price' => $subTotalPrice,
                 'quantity' => $quantity,
                 'nurse_id' => $detail->nurse_id,
-                'doctor_id' => $detail->doctor_id
+                'doctor_id' => $detail->doctor_id,
             ]);
 
             // Calculate Nurse Incentive
@@ -625,7 +633,7 @@ class Transaction extends Model
                     'nurse_id' => $detail->nurse_id,
                     'type' => $product->type_incentive_nurse,
                     'incentive_value' => $product->incentive_nurse,
-                    'calculated_amount' => $nurseIncentive
+                    'calculated_amount' => $nurseIncentive,
                 ]);
 
                 // Update transaction detail
@@ -650,12 +658,12 @@ class Transaction extends Model
 
                     \Log::info('updateProductBasedIncentives - Nurse incentive saved', [
                         'user_incentive_id' => $result->id,
-                        'was_recently_created' => $result->wasRecentlyCreated
+                        'was_recently_created' => $result->wasRecentlyCreated,
                     ]);
                 } catch (\Exception $e) {
                     \Log::error('updateProductBasedIncentives - Nurse incentive save FAILED', [
                         'error' => $e->getMessage(),
-                        'trace' => $e->getTraceAsString()
+                        'trace' => $e->getTraceAsString(),
                     ]);
                 }
             }
@@ -676,7 +684,7 @@ class Transaction extends Model
                     'doctor_id' => $detail->doctor_id,
                     'type' => $product->type_incentive_doctor,
                     'incentive_value' => $product->incentive_doctor,
-                    'calculated_amount' => $doctorIncentive
+                    'calculated_amount' => $doctorIncentive,
                 ]);
 
                 // Update transaction detail
@@ -701,12 +709,12 @@ class Transaction extends Model
 
                     \Log::info('updateProductBasedIncentives - Doctor incentive saved', [
                         'user_incentive_id' => $result->id,
-                        'was_recently_created' => $result->wasRecentlyCreated
+                        'was_recently_created' => $result->wasRecentlyCreated,
                     ]);
                 } catch (\Exception $e) {
                     \Log::error('updateProductBasedIncentives - Doctor incentive save FAILED', [
                         'error' => $e->getMessage(),
-                        'trace' => $e->getTraceAsString()
+                        'trace' => $e->getTraceAsString(),
                     ]);
                 }
             }
@@ -717,20 +725,19 @@ class Transaction extends Model
                 \Log::info('updateProductBasedIncentives - Transaction detail updated', [
                     'detail_id' => $detail->id,
                     'incentive_nurse' => $detail->incentive_nurse,
-                    'incentive_doctor' => $detail->incentive_doctor
+                    'incentive_doctor' => $detail->incentive_doctor,
                 ]);
             } catch (\Exception $e) {
                 \Log::error('updateProductBasedIncentives - Transaction detail save FAILED', [
                     'detail_id' => $detail->id,
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
         }
 
         \Log::info('updateProductBasedIncentives END');
     }
-
 
     public function transactionPhysicalExamination()
     {
@@ -747,7 +754,8 @@ class Transaction extends Model
         return $this->belongsTo(\App\Models\Deposit\Deposit::class, 'deposit_id');
     }
 
-    public function insurance() {
+    public function insurance()
+    {
         return $this->belongsTo(insurance::class);
     }
 }

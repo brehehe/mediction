@@ -2,59 +2,121 @@
 
 namespace App\Livewire\Admin\Sale\Pos\Recipe;
 
+use App\Helpers\AlertHelper;
+use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Deposit\Deposit;
-use App\Models\PaymentMethod\PaymentMethod;
-use App\Models\Product\Product;
-use App\Models\Transaction\TransactionPayment;
-use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
-use App\Models\Branch\Branch;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductStock;
-use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionDetail;
-use App\Helpers\AlertHelper;
 use App\Models\Encounter\Encounter;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\Patient;
+use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Practitiont\Practitioner;
+use App\Models\Product\Product;
+use App\Models\Product\ProductPrice;
+use App\Models\Product\ProductStock;
 use App\Models\Promotion\PromotionSimplified;
+use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\TransactionInstallment;
 use App\Models\User;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
 use App\Services\Promotion\BuyXGetYService;
 use App\Services\Promotion\PromotionSimplifiedService;
 use App\Traits\Product\ProductTrait;
-use Illuminate\Console\View\Components\Alert;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminSalePosRecipeCloneIndex extends Component
 {
     use ProductTrait, WithPagination;
+
     protected $queryString = [
         'pageProduct' => ['except' => 1], // Ini akan menghapus ?pageProduct=1 dari URL
         'searchProduct' => ['except' => ''],
     ];
+
     public $searchProduct = '';
+
     public $perPageProduct = 5;
+
     public $perPage = 5;
-    public $transaction_id, $transaction;
+
+    public $transaction_id;
+
+    public $transaction;
+
     public $search_sku;
-    public $transaction_details = [], $discount, $discount_type, $medicine_types = [], $supporting_products = [];
-    public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
-    public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
+
+    public $transaction_details = [];
+
+    public $discount;
+
+    public $discount_type;
+
+    public $medicine_types = [];
+
+    public $supporting_products = [];
+
+    public $payment_method_id;
+
+    public $payment_amount;
+
+    public $is_single_payment;
+
+    public $admin_fee;
+
+    public $description;
+
+    public $transaction_recipe_id;
+
+    public $is_narcotic = false;
+
+    public $user_asign_narcotic_id;
+
+    public $product_id;
+
+    public $product_name;
+
+    public $barcode;
+
+    public $username_or_email;
+
+    public $password;
+
+    public $is_outside_pharmacy = false;
+
+    public $actions = [];
+
+    public $medicines = [];
+
     public $is_pending_payment = false;
-    public $diagnosas, $immunization;
+
+    public $installment_count;
+
+    public $installment_period;
+
+    public $is_down_payment = false;
+
+    public $diagnosas;
+
+    public $immunization;
+
     public $promotion_simplified_id;
-    public $has_deposit = false, $deposit_discount_amount = 0;
+
+    public $has_deposit = false;
+
+    public $deposit_discount_amount = 0;
+
     private $validStatuses = [
         'draft_consultation',
         'call_consultation',
@@ -67,9 +129,13 @@ class AdminSalePosRecipeCloneIndex extends Component
         'process',
         'take_medicine',
     ];
+
     public $is_insurance_claim = false;
+
     public $is_insurance = false;
+
     public $insurance_number = '';
+
     public $is_editable_price_pos = false;
 
     public function mount()
@@ -91,6 +157,8 @@ class AdminSalePosRecipeCloneIndex extends Component
                 $this->transaction = $transaction;
                 $this->is_insurance = $transaction->is_insurance ?? false;
                 $this->is_pending_payment = $transaction->is_pending_payment ?? false;
+                $this->installment_count = $transaction->installment_count ?? null;
+                $this->installment_period = $transaction->installment_period ?? null;
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
@@ -161,7 +229,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                 Log::info('Deposit discount applied', [
                     'transaction_id' => $this->transaction_id,
                     'deposit_id' => $this->transaction->deposit_id,
-                    'deposit_amount' => $this->deposit_discount_amount
+                    'deposit_amount' => $this->deposit_discount_amount,
                 ]);
             }
         }
@@ -172,6 +240,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         // Prevent changing discount type when deposit is present
         if ($this->has_deposit) {
             $this->discount_type = 'rupiah';
+
             return;
         }
 
@@ -184,6 +253,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         // Prevent manual discount changes when deposit is present
         if ($this->has_deposit) {
             $this->discount = number_format($this->deposit_discount_amount, 0, ',', '.');
+
             return;
         }
 
@@ -194,7 +264,6 @@ class AdminSalePosRecipeCloneIndex extends Component
         } else {
             $this->discount = intval(str_replace('.', '', $this->discount));
         }
-
 
         $this->updateTotal();
     }
@@ -296,6 +365,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         if (preg_match('/\(GRATIS - (.+)\)/', $itemName, $matches)) {
             return $matches[1];
         }
+
         return 'Promosi Buy X Get Y';
     }
 
@@ -330,19 +400,20 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         $product = $getProduct->first();
 
-        if (!$product) {
+        if (! $product) {
             $this->reset('search_sku');
+
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
 
-        if (!$product->is_non_stock) {
+        if (! $product->is_non_stock) {
             // Check stock
             $productStock = $product->productStock()
                 ->where('company_id', $companyId)
                 ->where('branch_id', $branchId)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
         }
@@ -354,7 +425,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             // ->where('is_updated', true)
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
         }
 
@@ -363,12 +434,13 @@ class AdminSalePosRecipeCloneIndex extends Component
         }
 
         if ($product->is_narcotic) {
-            if (!$this->user_asign_narcotic_id) {
+            if (! $this->user_asign_narcotic_id) {
                 $this->is_narcotic = true;
                 $this->product_id = $product->id;
                 $this->product_name = $product->name;
 
                 $this->dispatch('close-modal', ['id' => 'modalProduct']);
+
                 return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
             }
         }
@@ -422,14 +494,14 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         $company = Company::find(Auth::user()->company_id);
 
-        if (!$company) {
+        if (! $company) {
             return AlertHelper::error('Error', 'Perusahaan tidak ditemukan.');
         }
 
         // Find user with smart identity resolution
         $userResult = $this->findHeadUserWithIdentityResolution($company->id);
 
-        if (!$userResult['success']) {
+        if (! $userResult['success']) {
             return AlertHelper::error('Akses Ditolak', $userResult['message']);
         }
 
@@ -437,7 +509,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         $loginMethod = $userResult['login_method'];
 
         // Check password
-        if (!Hash::check($this->password, $user->password)) {
+        if (! Hash::check($this->password, $user->password)) {
             return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
         }
 
@@ -448,7 +520,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             ->where('is_active', true)
             ->exists();
 
-        if (!$isHead) {
+        if (! $isHead) {
             return AlertHelper::error('Akses Ditolak', 'Anda bukan supervisor di perusahaan ini.');
         }
 
@@ -478,7 +550,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                 'success' => true,
                 'user' => $mainUser['user'],
                 'login_method' => $mainUser['method'],
-                'message' => 'Found via main fields'
+                'message' => 'Found via main fields',
             ];
         }
 
@@ -489,7 +561,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                 'success' => true,
                 'user' => $altUser['user'],
                 'login_method' => $altUser['method'],
-                'message' => 'Found via alternative contacts'
+                'message' => 'Found via alternative contacts',
             ];
         }
 
@@ -500,7 +572,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                 'success' => true,
                 'user' => $conflictUser['user'],
                 'login_method' => $conflictUser['method'],
-                'message' => 'Resolved identity conflict'
+                'message' => 'Resolved identity conflict',
             ];
         }
 
@@ -508,7 +580,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             'success' => false,
             'user' => null,
             'login_method' => null,
-            'message' => 'Username atau email tidak ditemukan, atau Anda bukan supervisor di perusahaan ini.'
+            'message' => 'Username atau email tidak ditemukan, atau Anda bukan supervisor di perusahaan ini.',
         ];
     }
 
@@ -539,7 +611,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => $method
+                    'method' => $method,
                 ];
             }
         }
@@ -555,7 +627,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
             ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
-                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                return $contact['value'] === $identifier && $contact['context'] == $companyId;
             })->get();
 
         foreach ($users as $user) {
@@ -579,7 +651,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'alternative_' . $contactType
+                    'method' => 'alternative_'.$contactType,
                 ];
             }
         }
@@ -593,7 +665,7 @@ class AdminSalePosRecipeCloneIndex extends Component
     protected function handleHeadEmailPhoneConflict($identifier, $companyId)
     {
         // Check if identifier is email
-        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
             return null;
         }
 
@@ -613,7 +685,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'email'
+                    'method' => 'email',
                 ];
             }
         }
@@ -634,7 +706,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             'identifier_used' => $this->username_or_email,
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'timestamp' => now()
+            'timestamp' => now(),
         ]);
     }
 
@@ -689,6 +761,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         // data historis (quantity, harga) dengan nilai sistem terkini setiap kali halaman dibuka.
         // updateTransactionRecipe() hanya dipanggil saat user melakukan perubahan eksplisit.
     }
+
     /**
      * Triggered by wire:blur on child detail inputs, AFTER wire:model.blur has already
      * synced the new value into $this->transaction_details state. Reading from state here
@@ -725,13 +798,14 @@ class AdminSalePosRecipeCloneIndex extends Component
                             } else {
                                 $transactionDetail->quantity_real = floatval(preg_replace('/[^0-9.]/', '', strval($value)));
                             }
-                            $currentPrice    = intval($transactionDetail->price);
-                            $currentQty      = intval($transactionDetail->quantity);
+                            $currentPrice = intval($transactionDetail->price);
+                            $currentQty = intval($transactionDetail->quantity);
                             $currentDiscount = floatval($transactionDetail->discount ?? 0);
                             $transactionDetail->sub_total_price = max(0, ($currentPrice * $currentQty) - $currentDiscount);
                             $transactionDetail->save();
                             $this->details();
                             $this->updateTotal();
+
                             return;
                         } elseif ($field === 'price') {
                             $transactionDetail->price = intval(preg_replace('/[^0-9]/', '', strval($value)));
@@ -770,20 +844,21 @@ class AdminSalePosRecipeCloneIndex extends Component
                         $transactionDetail->save();
 
                         $this->details(); // re-runs details loader
-                        
+
                         $inputType = $detail['discount_type'];
                         if ($field === 'discount_type') {
                             $inputType = $value;
                         }
                         if ($inputType === 'percentage') {
-                                $rowTotalBeforeDiscount = $transactionDetail->price * $transactionDetail->quantity;
-                                $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = ($rowTotalBeforeDiscount > 0 && $transactionDetail->discount > 0) ? (floatval($transactionDetail->discount) >= floatval($rowTotalBeforeDiscount) ? 100 : round(($transactionDetail->discount / $rowTotalBeforeDiscount) * 100, 2)) : 0;
-                            } else {
-                                $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = intval($transactionDetail->discount);
-                            }
-                            $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_type'] = $inputType;
+                            $rowTotalBeforeDiscount = $transactionDetail->price * $transactionDetail->quantity;
+                            $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = ($rowTotalBeforeDiscount > 0 && $transactionDetail->discount > 0) ? (floatval($transactionDetail->discount) >= floatval($rowTotalBeforeDiscount) ? 100 : round(($transactionDetail->discount / $rowTotalBeforeDiscount) * 100, 2)) : 0;
+                        } else {
+                            $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_input'] = intval($transactionDetail->discount);
+                        }
+                        $this->transaction_details[$parentIndex]['details'][$childIndex]['discount_type'] = $inputType;
 
                         $this->updateTotal();
+
                         return; // Stop blanket update
                     }
                 }
@@ -796,13 +871,14 @@ class AdminSalePosRecipeCloneIndex extends Component
         foreach ($this->transaction_details as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
-            if (!$transactionRecipe) {
+            if (! $transactionRecipe) {
                 AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+
                 continue;
             }
 
             // Check if product_id is changing (before we save)
-            $newProductId = !empty($value['product_id']) ? $value['product_id'] : null;
+            $newProductId = ! empty($value['product_id']) ? $value['product_id'] : null;
             $productIdChanged = $transactionRecipe->product_id != $newProductId;
 
             // If product changed, fetch new price
@@ -813,8 +889,8 @@ class AdminSalePosRecipeCloneIndex extends Component
                     $productPrice = ProductPrice::where([
                         'product_id' => $product->id,
                         'company_id' => $companyId,
-                        'branch_id'  => $branchId,
-                        'is_updated' => true
+                        'branch_id' => $branchId,
+                        'is_updated' => true,
                     ])->first();
                     $price = $productPrice?->price ?? $price;
                 }
@@ -833,11 +909,11 @@ class AdminSalePosRecipeCloneIndex extends Component
             $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
-            if (!empty($value['details'])) {
+            if (! empty($value['details'])) {
                 foreach ($value['details'] as $detail) {
                     $transactionDetail = TransactionDetail::find($detail['id']);
 
-                    if (!$transactionDetail || empty($detail['product_id'])) {
+                    if (! $transactionDetail || empty($detail['product_id'])) {
                         continue;
                     }
 
@@ -853,8 +929,8 @@ class AdminSalePosRecipeCloneIndex extends Component
                             $productPriceRecipe = ProductPrice::where([
                                 'product_id' => $productRecipe->id,
                                 'company_id' => $companyId,
-                                'branch_id'  => $branchId,
-                                'is_updated' => true
+                                'branch_id' => $branchId,
+                                'is_updated' => true,
                             ])->first();
                             $detailPrice = $productPriceRecipe?->price ?? $detailPrice;
                         }
@@ -892,7 +968,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             DB::beginTransaction();
 
             $companyId = auth()->user()->company_id;
-            $branchId  = Branch::where('company_id', $companyId)->first()?->id;
+            $branchId = Branch::where('company_id', $companyId)->first()?->id;
 
             $transactionRecipes = TransactionRecipe::where('transaction_id', $this->transaction_id)
                 ->orderBy('order', 'asc')
@@ -902,16 +978,17 @@ class AdminSalePosRecipeCloneIndex extends Component
                 $medicineType = MedicineType::find($transactionRecipe->medicine_type_id);
                 $numeroRecipe = intval(preg_replace('/[^0-9]/', '', strval($transactionRecipe->numero_recipe ?? 0)));
 
-                if (!$medicineType) {
-                    AlertHelper::error('Gagal', "Tipe Resep pada /R" . ($key + 1) . " tidak ditemukan.");
+                if (! $medicineType) {
+                    AlertHelper::error('Gagal', 'Tipe Resep pada /R'.($key + 1).' tidak ditemukan.');
+
                     continue;
                 }
 
-                $product      = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
+                $product = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
                 $productStock = $product ? ProductStock::where([
                     'product_id' => $product->id,
                     'company_id' => $companyId,
-                    'branch_id'  => $branchId,
+                    'branch_id' => $branchId,
                 ])->first() : null;
 
                 // Always use current product price from ProductPrice when product is set.
@@ -921,7 +998,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                     $productPrice = ProductPrice::where([
                         'product_id' => $product->id,
                         'company_id' => $companyId,
-                        'branch_id'  => $branchId,
+                        'branch_id' => $branchId,
                         'is_updated' => true,
                     ])->first();
                     $price = $productPrice?->price ?? $transactionRecipe->price;
@@ -937,9 +1014,9 @@ class AdminSalePosRecipeCloneIndex extends Component
                     } else {
                         if ($product && $product->is_non_stock) {
                             $quantity = $numeroRecipe;
-                        } elseif (!$product || !$productStock) {
+                        } elseif (! $product || ! $productStock) {
                             $quantity = 1;
-                            AlertHelper::error('Gagal', "Stok produk '" . ($product?->name ?? 'Unknown') . "' tidak ditemukan.");
+                            AlertHelper::error('Gagal', "Stok produk '".($product?->name ?? 'Unknown')."' tidak ditemukan.");
                         } else {
                             // Simplified stock check - just check available stock
                             if ($numeroRecipe > $productStock->quantity) {
@@ -959,29 +1036,30 @@ class AdminSalePosRecipeCloneIndex extends Component
                     }
 
                     $transactionRecipe->fill([
-                        'medicine_type_id'    => $transactionRecipe->medicine_type_id,
-                        'price_service_one'   => $medicineType->service_price ?? 0,
+                        'medicine_type_id' => $transactionRecipe->medicine_type_id,
+                        'price_service_one' => $medicineType->service_price ?? 0,
                         'price_service_other' => $medicineType->price_other ?? 0,
-                        'numero_recipe'       => $numeroRecipe,
-                        'quantity'            => $quantity,
-                        'price'               => $price,
-                        'sub_total_price'     => $price * $quantity,
-                        'description'         => $transactionRecipe->description ?? null,
+                        'numero_recipe' => $numeroRecipe,
+                        'quantity' => $quantity,
+                        'price' => $price,
+                        'sub_total_price' => $price * $quantity,
+                        'description' => $transactionRecipe->description ?? null,
                     ])->save();
 
                     // === UPDATE RECIPE DETAILS ===
                     foreach ($transactionRecipe->transactionDetail as $detail) {
                         $productRecipe = Product::find($detail->product_id);
 
-                        if (!$productRecipe) {
+                        if (! $productRecipe) {
                             AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
+
                             continue;
                         }
 
                         $productStockRecipe = ProductStock::where([
                             'product_id' => $productRecipe->id,
                             'company_id' => $companyId,
-                            'branch_id'  => $branchId,
+                            'branch_id' => $branchId,
                         ])->first();
 
                         // Use existing price if available, otherwise fetch from database
@@ -994,7 +1072,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                             $productPriceRecipe = ProductPrice::where([
                                 'product_id' => $productRecipe->id,
                                 'company_id' => $companyId,
-                                'branch_id'  => $branchId,
+                                'branch_id' => $branchId,
                                 'is_updated' => true,
                             ])->first();
                             $priceRecipe = $productPriceRecipe?->price ?? 0;
@@ -1002,6 +1080,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
                         if ($priceRecipe == 0) {
                             AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+
                             return;
                         }
 
@@ -1009,7 +1088,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                             // === SINGLE ===
                             if ($productRecipe->is_non_stock) {
                                 $quantityRecipe = $numeroRecipe;
-                            } elseif (!$productStockRecipe) {
+                            } elseif (! $productStockRecipe) {
                                 $quantityRecipe = 1;
                                 AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
                             } else {
@@ -1018,17 +1097,17 @@ class AdminSalePosRecipeCloneIndex extends Component
                             }
 
                             $detail->fill([
-                                'type'           => 'single',
-                                'dosage_doctor'  => 0,
-                                'dosage_drug'    => 0,
-                                'quantity_real'  => $quantityRecipe,
-                                'quantity'       => $quantityRecipe,
-                                'price'          => $priceRecipe,
+                                'type' => 'single',
+                                'dosage_doctor' => 0,
+                                'dosage_drug' => 0,
+                                'quantity_real' => $quantityRecipe,
+                                'quantity' => $quantityRecipe,
+                                'price' => $priceRecipe,
                                 'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * $quantityRecipe) - $detail->discount : $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
                             $detail->quantity = ceil($detail->quantity_real) ?? 1;
-                            if (!$productRecipe->is_non_stock) {
+                            if (! $productRecipe->is_non_stock) {
                                 // Simplified stock check
                                 if ($detail->quantity > $productStockRecipe->quantity) {
                                     // Hanya clamp quantity (yang akan diambil), JANGAN timpa quantity_real
@@ -1036,34 +1115,34 @@ class AdminSalePosRecipeCloneIndex extends Component
                                     $detail->quantity = $productStockRecipe->quantity;
                                     AlertHelper::error(
                                         'Gagal',
-                                        "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
+                                        "Stok produk '".($productRecipe?->name ?? 'Unknown').
                                             "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity_real}."
                                     );
                                 }
 
                                 $detail->fill([
-                                    'type'           => $detail->type ?? 'single',
-                                    'dosage_doctor'  => 0,
-                                    'dosage_drug'    => 0,
-                                    'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => intval($detail->quantity_real),
-                                    'price'          => $priceRecipe,
+                                    'type' => $detail->type ?? 'single',
+                                    'dosage_doctor' => 0,
+                                    'dosage_drug' => 0,
+                                    'quantity_real' => $detail->quantity_real,
+                                    'quantity' => intval($detail->quantity_real),
+                                    'price' => $priceRecipe,
                                     'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
                                 ])->save();
                             } else {
                                 $detail->fill([
-                                    'type'           => $detail->type ?? 'single',
-                                    'dosage_doctor'  => 0,
-                                    'dosage_drug'    => 0,
-                                    'quantity_real'  => $detail->quantity_real,
-                                    'quantity'       => intval($detail->quantity_real),
-                                    'price'          => $priceRecipe,
+                                    'type' => $detail->type ?? 'single',
+                                    'dosage_doctor' => 0,
+                                    'dosage_drug' => 0,
+                                    'quantity_real' => $detail->quantity_real,
+                                    'quantity' => intval($detail->quantity_real),
+                                    'price' => $priceRecipe,
                                     'sub_total_price' => (isset($detail->discount) && $detail->discount > 0) ? ($priceRecipe * intval($detail->quantity_real)) - $detail->discount : $priceRecipe * intval($detail->quantity_real),
                                 ])->save();
                             }
                         }
                     }
-                    
+
                     // sub_total_price cukup dihitung dari price * quantity milik recipe itu sendiri
                     $transactionRecipe->sub_total_price = $transactionRecipe->price * $transactionRecipe->quantity;
                     $transactionRecipe->save();
@@ -1073,8 +1152,8 @@ class AdminSalePosRecipeCloneIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui resep: ' . $e->getMessage());
-            Log::error('Error updating transaction recipe: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui resep: '.$e->getMessage());
+            Log::error('Error updating transaction recipe: '.$e->getMessage());
         }
     }
 
@@ -1130,7 +1209,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                     $transactionDetail->save();
 
                     $this->getActions();
-                    
+
                     $inputType = $action['discount_type'];
                     if ($field === 'discount_type') {
                         $inputType = $value;
@@ -1201,7 +1280,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                     $transactionDetail->save();
 
                     $this->getMedicines();
-                    
+
                     $inputType = $medicine['discount_type'];
                     if ($field === 'discount_type') {
                         $inputType = $value;
@@ -1224,7 +1303,7 @@ class AdminSalePosRecipeCloneIndex extends Component
     {
         $transactionDetail = TransactionDetail::find($transactionDetailId);
 
-        if (!$transactionDetail) {
+        if (! $transactionDetail) {
             return AlertHelper::error('Gagal', 'Detail transaksi tidak ditemukan.');
         }
 
@@ -1235,7 +1314,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         if ($quantity === 'decrement') {
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 $transactionDetail->quantity = 1;
                 $transactionDetail->save();
 
@@ -1251,7 +1330,6 @@ class AdminSalePosRecipeCloneIndex extends Component
 
             $transactionDetail->decrement('quantity');
         }
-
 
         if ($quantity === 'increment') {
             if ($productStock->quantity <= $transactionDetail->quantity) {
@@ -1280,7 +1358,7 @@ class AdminSalePosRecipeCloneIndex extends Component
     {
         $saveFunction = $type == 'draft' ? 'saveDraft' : ($type == 'process' ? 'saveTransaction' : 'saveSuccessTransaction');
 
-        return AlertHelper::confirmSave($saveFunction, "Apakah Anda yakin ingin menyimpan transaksi " . Str::title($type) . " ini?");
+        return AlertHelper::confirmSave($saveFunction, 'Apakah Anda yakin ingin menyimpan transaksi '.Str::title($type).' ini?');
     }
 
     public function saveDraft()
@@ -1301,9 +1379,11 @@ class AdminSalePosRecipeCloneIndex extends Component
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
+
             return redirect()->route('user.sale.pos');
         } else {
             AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+
             return redirect()->route('user.sale.pos');
         }
     }
@@ -1313,7 +1393,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
-        if (!$transaction) {
+        if (! $transaction) {
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
@@ -1321,7 +1401,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
-            if (!$recipe->medicine_type_id || $recipe->medicine_type_id == 0) {
+            if (! $recipe->medicine_type_id || $recipe->medicine_type_id == 0) {
                 return AlertHelper::error('Gagal', "Tipe resep pada /R{$no} belum dipilih.");
             }
 
@@ -1331,12 +1411,12 @@ class AdminSalePosRecipeCloneIndex extends Component
 
             $medicineType = MedicineType::find($recipe->medicine_type_id);
 
-            if (!$medicineType->is_single && !$recipe->product_id) {
+            if (! $medicineType->is_single && ! $recipe->product_id) {
                 return AlertHelper::error('Gagal', "Produk pendukung pada /R{$no} belum dipilih.");
             }
 
             $recipeProduct = Product::find($recipe->product_id);
-            if (!$recipeProduct) {
+            if (! $recipeProduct) {
                 continue;
             }
 
@@ -1349,12 +1429,12 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         // Validasi data dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
-            if (!$transactionDetail->product_id) {
+            if (! $transactionDetail->product_id) {
                 continue;
             }
 
             $product = Product::find($transactionDetail->product_id);
-            if (!$product) {
+            if (! $product) {
                 continue;
             }
         }
@@ -1366,18 +1446,23 @@ class AdminSalePosRecipeCloneIndex extends Component
         if ($this->is_pending_payment) {
             $transaction->is_pending_payment = true;
             $transaction->status_payment = 'draft';
+            $transaction->installment_count = $this->installment_count;
+            $transaction->installment_period = $this->installment_period;
+        } else {
+            $transaction->is_pending_payment = false;
+            $transaction->installment_count = null;
+            $transaction->installment_period = null;
         }
 
         $transaction->save();
 
         session()->flash('saved', [
             'title' => 'Berhasil!',
-            'text'  => 'Transaksi berhasil diproses!',
+            'text' => 'Transaksi berhasil diproses!',
         ]);
 
         return redirect()->route('user.sale.pos');
     }
-
 
     public function confirmDeleteTransaction()
     {
@@ -1400,7 +1485,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal menghapus transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -1417,7 +1502,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
-        if (!$transaction) {
+        if (! $transaction) {
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
@@ -1433,7 +1518,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
-            if (!$recipe->medicine_type_id || $recipe->medicine_type_id == 0) {
+            if (! $recipe->medicine_type_id || $recipe->medicine_type_id == 0) {
                 return AlertHelper::error('Gagal', "Tipe resep pada /R{$no} belum dipilih.");
             }
 
@@ -1443,12 +1528,12 @@ class AdminSalePosRecipeCloneIndex extends Component
 
             $medicineType = MedicineType::find($recipe->medicine_type_id);
 
-            if (!$medicineType->is_single && !$recipe->product_id) {
+            if (! $medicineType->is_single && ! $recipe->product_id) {
                 return AlertHelper::error('Gagal', "Produk pendukung pada /R{$no} belum dipilih.");
             }
 
             $recipeProduct = Product::find($recipe->product_id);
-            if (!$recipeProduct) {
+            if (! $recipeProduct) {
                 continue;
             }
 
@@ -1461,12 +1546,12 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         // Validasi dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
-            if (!$transactionDetail->product_id) {
+            if (! $transactionDetail->product_id) {
                 continue;
             }
 
             $product = Product::find($transactionDetail->product_id);
-            if (!$product) {
+            if (! $product) {
                 continue;
             }
         }
@@ -1493,7 +1578,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                         'practitioner_id' => $doctor?->id,
                         'type' => 'outpatient',
                         'status' => 'finished',
-                        'class_code' => 'AMB'
+                        'class_code' => 'AMB',
                     ];
 
                     app(apiservice::class)->createTransaction($data);
@@ -1502,12 +1587,14 @@ class AdminSalePosRecipeCloneIndex extends Component
                 $updateData = [
                     'insurance_number' => $this->insurance_number,
                     'is_insurance' => $this->is_insurance ? true : false,
-                    'status' => 'completed'
+                    'status' => 'completed',
                 ];
 
                 if ($this->is_pending_payment) {
                     $updateData['is_pending_payment'] = true;
                     $updateData['status_payment'] = 'draft';
+                    $updateData['installment_count'] = $this->installment_count;
+                    $updateData['installment_period'] = $this->installment_period;
                 }
 
                 $transaction->update($updateData);
@@ -1525,7 +1612,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
                 if ($transactionDetailsCount <= 0) {
                     // Start: Process products for Actions/Odontogram even if skipping Pharmacy
-                    $productService = new ProductService();
+                    $productService = new ProductService;
                     $actionDetails = $transaction->transactionDetails()
                         ->whereIn('type_transaction', ['action', 'other', 'odontogram_action']) // Include relevant types
                         ->whereNotNull('product_id')
@@ -1542,11 +1629,11 @@ class AdminSalePosRecipeCloneIndex extends Component
                             $hppPrice = $productPrice ? intval(preg_replace('/[^0-9]/', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
                             $quantity = $detail->quantity;
                             $sellingPrice = $detail->price; // Assuming price is already clean or needs cleaning? Typically clean in DB.
-                             
+
                             // Update Detail with HPP
                             $detail->update([
                                 'price_hpp' => $hppPrice,
-                                'sub_total_price_hpp' => $hppPrice * $quantity
+                                'sub_total_price_hpp' => $hppPrice * $quantity,
                             ]);
 
                             // Create Transaction Product
@@ -1574,7 +1661,7 @@ class AdminSalePosRecipeCloneIndex extends Component
                             'practitioner_id' => $doctor?->id,
                             'type' => 'outpatient',
                             'status' => 'finished',
-                            'class_code' => 'AMB'
+                            'class_code' => 'AMB',
                         ];
 
                         app(apiservice::class)->createTransaction($data);
@@ -1584,6 +1671,8 @@ class AdminSalePosRecipeCloneIndex extends Component
                     if ($this->is_pending_payment) {
                         $updateData['is_pending_payment'] = true;
                         $updateData['status_payment'] = 'draft';
+                        $updateData['installment_count'] = $this->installment_count;
+                        $updateData['installment_period'] = $this->installment_period;
                     }
                     $transaction->update($updateData);
                 } else {
@@ -1594,15 +1683,21 @@ class AdminSalePosRecipeCloneIndex extends Component
                         'is_insurance' => $this->is_insurance ? true : false,
                         'status' => $status,
                         'is_take_medicine' => true,
-                        'date_prepare' => now()->format('Y-m-d')
+                        'date_prepare' => now()->format('Y-m-d'),
                     ], $statusData);
 
                     if ($this->is_pending_payment) {
                         $updateData['is_pending_payment'] = true;
                         $updateData['status_payment'] = 'draft';
+                        $updateData['installment_count'] = $this->installment_count;
+                        $updateData['installment_period'] = $this->installment_period;
                     }
 
                     $transaction->update($updateData);
+                }
+
+                if ($this->is_pending_payment) {
+                    $this->saveTransactionInstallments($transaction);
                 }
             }
 
@@ -1616,14 +1711,14 @@ class AdminSalePosRecipeCloneIndex extends Component
             return redirect()->route('user.sale.pos');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return $this->handleError($e);
         }
     }
 
-
     private function processTransactionDetails($transaction)
     {
-        $productService = new ProductService();
+        $productService = new ProductService;
         $companyId = Auth::user()->company_id;
         $branch = Branch::where('company_id', $companyId)->firstOrFail();
 
@@ -1657,7 +1752,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         $data['sub_total_price'] = intval(preg_replace('/[^0-9]/', '', strval($data['sub_total_price'])));
         $transactionRecipe->update([
             'price_hpp' => $hppPrice,
-            'sub_total_price_hpp' => $hppPrice * $quantity
+            'sub_total_price_hpp' => $hppPrice * $quantity,
         ]);
 
         $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
@@ -1666,7 +1761,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
     private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
     {
-        if (!isset($data['details']) || !is_array($data['details'])) {
+        if (! isset($data['details']) || ! is_array($data['details'])) {
             return;
         }
 
@@ -1694,7 +1789,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
             $transactionDetail->update([
                 'price_hpp' => $hppPrice,
-                'sub_total_price_hpp' => $hppPrice * $quantity
+                'sub_total_price_hpp' => $hppPrice * $quantity,
             ]);
 
             $this->createTransactionProduct($transaction, $detailData, $productRecipe, $hppPrice, $quantity, $sellingPrice);
@@ -1716,7 +1811,6 @@ class AdminSalePosRecipeCloneIndex extends Component
         // Batasi margin ke rentang -100 s/d 100, lalu bulatkan
         $margin = max(min($margin, 100), -100);
         $margin = round($margin);
-
 
         TransactionProduct::create([
             'transaction_id' => $transaction->id,
@@ -1757,16 +1851,15 @@ class AdminSalePosRecipeCloneIndex extends Component
 
     private function handleError(\Exception $e)
     {
-        Log::error('Error dalam saveSuccessTransaction: ' . $e->getMessage(), [
+        Log::error('Error dalam saveSuccessTransaction: '.$e->getMessage(), [
             'transaction_id' => $this->transaction_id,
             'user_id' => Auth::id(),
-            'trace' => $e->getTraceAsString()
+            'trace' => $e->getTraceAsString(),
         ]);
 
-        AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: ' . $e->getMessage());
+        AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi: '.$e->getMessage());
         // return redirect()->route('user.sale.pos');
 
-        return;
     }
 
     public function updateTotal()
@@ -1791,12 +1884,11 @@ class AdminSalePosRecipeCloneIndex extends Component
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
 
-
             // 2. Hitung subtotal awal sebelum promosi dan diskon
             $subtotal = $transaction->embalage + $product_price;
 
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
-            if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
+            if (! empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
                 // dd($transaction->sub_total_price_before_rounding);
                 $subtotal = $subtotal;
             }
@@ -1804,11 +1896,11 @@ class AdminSalePosRecipeCloneIndex extends Component
 
             // 3. Validasi dan terapkan promotion simplified
             if ($this->promotion_simplified_id) {
-                $promotionService = new PromotionSimplifiedService();
+                $promotionService = new PromotionSimplifiedService;
                 $promotionResult = $promotionService->calculatePromotionDiscount($this->promotion_simplified_id, $subtotal);
 
                 // Jika promotion tidak eligible, hapus promotion
-                if (!$promotionResult['eligible']) {
+                if (! $promotionResult['eligible']) {
                     $promotionName = '';
                     try {
                         $promotion = PromotionSimplified::find($this->promotion_simplified_id);
@@ -2020,7 +2112,7 @@ class AdminSalePosRecipeCloneIndex extends Component
     {
         $product = Product::find($product_id);
         $this->product_id = $product->id;
-        $this->search_sku = $product->sku_number . ' ' . $product->name;
+        $this->search_sku = $product->sku_number.' '.$product->name;
         $this->barcode = true;
         $this->choiceProductChange();
     }
@@ -2042,7 +2134,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
     public function closeModalPayment()
     {
-        $this->reset('payment_method_id', 'payment_amount', 'description', 'admin_fee', 'is_single_payment');
+        $this->reset('payment_method_id', 'payment_amount', 'description', 'admin_fee', 'is_single_payment', 'is_down_payment');
         $this->dispatch('close-modal', ['id' => 'modalPayment']);
     }
 
@@ -2062,6 +2154,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         if ($payment_type == 'debit_card' || $payment_type == 'credit_card' || $payment_type == 'qris') {
             if ($this->admin_fee == '') {
                 $this->addError('admin_fee', 'Biaya Admin harus diisi.');
+
                 return;
             }
             $admin_fee = intval(preg_replace('/[^0-9]/', '', strval($this->admin_fee)));
@@ -2076,6 +2169,7 @@ class AdminSalePosRecipeCloneIndex extends Component
             'admin_fee' => $admin_fee,
             'payment_real' => $payment_amount + $admin_fee,
             'company_id' => Auth::user()->company_id,
+            'is_down_payment' => $this->is_down_payment ? true : false,
         ]);
 
         $transaction = Transaction::find($this->transaction_id);
@@ -2096,6 +2190,7 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         $this->closeModalPayment();
         $this->updateTotal();
+
         return AlertHelper::success('Berhasil', 'Pembayaran berhasil ditambahkan.');
     }
 
@@ -2161,6 +2256,50 @@ class AdminSalePosRecipeCloneIndex extends Component
         }
     }
 
+    public function getInstallmentBreakdownProperty()
+    {
+        if (! $this->is_pending_payment || ! $this->installment_count || ! $this->installment_period) {
+            return [];
+        }
+
+        $grandTotal = (float) ($this->transaction->grand_total_price ?? 0);
+        $totalPaid = 0;
+
+        if ($this->transaction && $this->transaction->id) {
+            $totalPaid = (float) $this->transaction->transactionPayments()->where('is_down_payment', true)->sum('payment_amount');
+        }
+
+        $remaining = max(0, $grandTotal - $totalPaid);
+
+        if ($remaining <= 0 || $this->installment_count <= 0) {
+            return [];
+        }
+
+        $amountPerTenor = floor($remaining / $this->installment_count);
+        $breakdown = [];
+        $currentDate = now();
+
+        for ($i = 1; $i <= $this->installment_count; $i++) {
+            if ($this->installment_period === 'weekly') {
+                $currentDate = $currentDate->copy()->addWeek();
+            } elseif ($this->installment_period === 'monthly') {
+                $currentDate = $currentDate->copy()->addMonth();
+            }
+
+            $currentAmount = ($i == $this->installment_count)
+                ? $remaining - ($amountPerTenor * ($this->installment_count - 1))
+                : $amountPerTenor;
+
+            $breakdown[] = [
+                'tenor' => $i,
+                'date' => $currentDate->format('d/m/Y'),
+                'amount' => $currentAmount,
+            ];
+        }
+
+        return $breakdown;
+    }
+
     public function render()
     {
         $products = Product::search($this->searchProduct)
@@ -2194,7 +2333,8 @@ class AdminSalePosRecipeCloneIndex extends Component
      */
     public function getAvailablePromotions()
     {
-        $promotionService = new PromotionSimplifiedService();
+        $promotionService = new PromotionSimplifiedService;
+
         return $promotionService->getAvailableDiscountPromotions(
             Auth::user()->company_id,
             $this->transaction->user_type_id,
@@ -2206,11 +2346,12 @@ class AdminSalePosRecipeCloneIndex extends Component
      */
     public function getPromotionSummary()
     {
-        if (!$this->promotion_simplified_id || !$this->transaction) {
+        if (! $this->promotion_simplified_id || ! $this->transaction) {
             return null;
         }
 
-        $promotionService = new PromotionSimplifiedService();
+        $promotionService = new PromotionSimplifiedService;
+
         return $promotionService->getPromotionSummary(
             $this->promotion_simplified_id,
             $this->transaction->sub_total_price,
@@ -2222,39 +2363,41 @@ class AdminSalePosRecipeCloneIndex extends Component
     public function applyBuyXGetYPromotions()
     {
         try {
-            $buyXGetYService = new BuyXGetYService();
+            $buyXGetYService = new BuyXGetYService;
             $result = $buyXGetYService->applyBuyXGetYPromotions($this->transaction_id, Auth::user()->company_id);
 
-            if ($result['success'] && !empty($result['applied_promotions'])) {
+            if ($result['success'] && ! empty($result['applied_promotions'])) {
                 $promotionMessages = [];
                 foreach ($result['applied_promotions'] as $promotion) {
                     $promotionMessages[] = $promotion['message'];
                 }
 
-                if (!empty($promotionMessages)) {
+                if (! empty($promotionMessages)) {
                     AlertHelper::success('Promosi Diterapkan!', implode('. ', $promotionMessages));
                 }
             }
         } catch (\Exception $e) {
-            Log::error('Error applying Buy X Get Y promotions: ' . $e->getMessage(), [
+            Log::error('Error applying Buy X Get Y promotions: '.$e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }
+
     public function updatedPromotionSimplifiedId()
     {
         // Prevent promotion changes when deposit is present
         if ($this->has_deposit) {
             $this->promotion_simplified_id = null;
             AlertHelper::warning('Peringatan', 'Promosi tidak dapat digunakan bersamaan dengan deposit. Diskon deposit sudah diterapkan otomatis.');
+
             return;
         }
 
         // Apply promotion to transaction
         $transaction = Transaction::find($this->transaction_id);
         if ($transaction) {
-            $promotionService = new PromotionSimplifiedService();
+            $promotionService = new PromotionSimplifiedService;
             $promotionService->applyPromotionToTransaction($transaction, $this->promotion_simplified_id);
         }
         $this->updateTotal();
@@ -2286,7 +2429,7 @@ class AdminSalePosRecipeCloneIndex extends Component
         // ✅ pastikan konversi ke float dulu
         $numericValue = floatval($value);
 
-        return $isFloat ? $numericValue : (int)ceil($numericValue);
+        return $isFloat ? $numericValue : (int) ceil($numericValue);
     }
 
     /**
@@ -2303,5 +2446,23 @@ class AdminSalePosRecipeCloneIndex extends Component
     private function parseIntValue($value)
     {
         return $this->parseNumericValue($value, false);
+    }
+
+    private function saveTransactionInstallments($transaction)
+    {
+        // Delete existing installments if any (re-saving)
+        $transaction->transactionInstallments()->delete();
+
+        $breakdown = $this->installment_breakdown;
+
+        foreach ($breakdown as $item) {
+            TransactionInstallment::create([
+                'transaction_id' => $transaction->id,
+                'tenor' => $item['tenor'],
+                'due_date' => \Carbon\Carbon::createFromFormat('d/m/Y', $item['date'])->format('Y-m-d'),
+                'amount' => $item['amount'],
+                'status' => 'unpaid',
+            ]);
+        }
     }
 }

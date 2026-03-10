@@ -11,15 +11,12 @@ use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
-use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
-use App\Models\Promotion\PromotionSimplified;
 use App\Models\User;
-use App\Services\Product\ProductService;
-use App\Services\Product\syncQuantityLockService;
 use App\Services\Promotion\BuyXGetYService;
 use App\Services\Promotion\PromotionSimplifiedService;
 use App\Traits\Product\ProductTrait;
@@ -35,18 +32,60 @@ use Livewire\WithPagination;
 class AdminSalePosDetailIndex extends Component
 {
     use ProductTrait, WithPagination;
+
     protected $queryString = [
         'pageProduct' => ['except' => 1], // Ini akan menghapus ?pageProduct=1 dari URL
         'searchProduct' => ['except' => ''],
     ];
+
     public $searchProduct = '';
+
     public $perPageProduct = 5;
-    public $transaction_id, $transaction;
+
+    public $transaction_id;
+
+    public $transaction;
+
     public $search_sku;
-    public $transaction_details = [], $discount, $discount_type;
-    public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description, $is_narcotic, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password;
-    public $diagnosas, $immunization;
-    public $promotion_simplified_id, $is_outside_pharmacy = false;
+
+    public $transaction_details = [];
+
+    public $discount;
+
+    public $discount_type;
+
+    public $payment_method_id;
+
+    public $payment_amount;
+
+    public $is_single_payment;
+
+    public $admin_fee;
+
+    public $description;
+
+    public $is_narcotic;
+
+    public $user_asign_narcotic_id;
+
+    public $product_id;
+
+    public $product_name;
+
+    public $barcode;
+
+    public $username_or_email;
+
+    public $password;
+
+    public $diagnosas;
+
+    public $immunization;
+
+    public $promotion_simplified_id;
+
+    public $is_outside_pharmacy = false;
+
     private $validStatuses = [
         'draft_consultation',
         'waiting_consultation',
@@ -77,7 +116,6 @@ class AdminSalePosDetailIndex extends Component
         if ($transaction_id) {
             $transaction = Transaction::find($transaction_id);
 
-
             if ($transaction) {
                 if ($transaction->type == 'resep') {
                     return redirect()->route('user.sale.pos.recipe');
@@ -105,7 +143,7 @@ class AdminSalePosDetailIndex extends Component
         // Apply promotion to transaction
         $transaction = Transaction::find($this->transaction_id);
         if ($transaction) {
-            $promotionService = new PromotionSimplifiedService();
+            $promotionService = new PromotionSimplifiedService;
             $promotionService->applyPromotionToTransaction($transaction, $this->promotion_simplified_id);
         }
         $this->updateTotal();
@@ -113,17 +151,23 @@ class AdminSalePosDetailIndex extends Component
 
     public function updatedDiscountType()
     {
-        $this->discount = 0;
+        $this->discount = '';
         $this->updateTotal();
     }
 
     public function updatedDiscount()
     {
+        if ($this->discount === '') {
+            $this->updateTotal();
+
+            return;
+        }
+
         if ($this->discount_type == 'percentage') {
-            $discount = Str::replace(',', '.', $this->discount);
+            $discount = Str::replace(',', '.', strval($this->discount));
             $this->discount = $discount <= 0 ? 0 : ($discount > 100 ? 100 : $discount);
         } else {
-            $this->discount = intval(str_replace('.', '', $this->discount));
+            $this->discount = intval(str_replace('.', '', strval($this->discount)));
         }
 
         $this->updateTotal();
@@ -146,8 +190,8 @@ class AdminSalePosDetailIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$product->is_non_stock) {
-                if (!$productStock || $productStock->quantity <= 0) {
+            if (! $product->is_non_stock) {
+                if (! $productStock || $productStock->quantity <= 0) {
                     return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
                 }
             }
@@ -158,7 +202,7 @@ class AdminSalePosDetailIndex extends Component
                 ->where('is_updated', true)
                 ->first();
 
-            if (!$productPrice) {
+            if (! $productPrice) {
                 return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
 
@@ -181,12 +225,13 @@ class AdminSalePosDetailIndex extends Component
             } else {
 
                 if ($product->is_narcotic) {
-                    if (!$this->user_asign_narcotic_id) {
+                    if (! $this->user_asign_narcotic_id) {
                         $this->is_narcotic = true;
                         $this->product_id = $product->id;
                         $this->product_name = $product?->name ?? '-';
 
                         $this->dispatch('close-modal', ['id' => 'modalProduct']);
+
                         return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
                     }
                 }
@@ -211,9 +256,11 @@ class AdminSalePosDetailIndex extends Component
             $this->updateTotal();
             $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'username_or_email', 'password');
             $this->closeModal();
+
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
+
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
     }
@@ -237,14 +284,14 @@ class AdminSalePosDetailIndex extends Component
 
         $company = Company::find(Auth::user()->company_id);
 
-        if (!$company) {
+        if (! $company) {
             return AlertHelper::error('Error', 'Perusahaan tidak ditemukan.');
         }
 
         // Find user with smart identity resolution
         $userResult = $this->findHeadUserWithIdentityResolution($company->id);
 
-        if (!$userResult['success']) {
+        if (! $userResult['success']) {
             return AlertHelper::error('Akses Ditolak', $userResult['message']);
         }
 
@@ -252,7 +299,7 @@ class AdminSalePosDetailIndex extends Component
         $loginMethod = $userResult['login_method'];
 
         // Check password
-        if (!Hash::check($this->password, $user->password)) {
+        if (! Hash::check($this->password, $user->password)) {
             return AlertHelper::error('Akses Ditolak', 'Password salah. Silakan periksa kembali atau hubungi administrator perusahaan.');
         }
 
@@ -263,7 +310,7 @@ class AdminSalePosDetailIndex extends Component
             ->where('is_active', true)
             ->exists();
 
-        if (!$isHead) {
+        if (! $isHead) {
             return AlertHelper::error('Akses Ditolak', 'Anda bukan supervisor di perusahaan ini.');
         }
 
@@ -293,7 +340,7 @@ class AdminSalePosDetailIndex extends Component
                 'success' => true,
                 'user' => $mainUser['user'],
                 'login_method' => $mainUser['method'],
-                'message' => 'Found via main fields'
+                'message' => 'Found via main fields',
             ];
         }
 
@@ -304,7 +351,7 @@ class AdminSalePosDetailIndex extends Component
                 'success' => true,
                 'user' => $altUser['user'],
                 'login_method' => $altUser['method'],
-                'message' => 'Found via alternative contacts'
+                'message' => 'Found via alternative contacts',
             ];
         }
 
@@ -315,7 +362,7 @@ class AdminSalePosDetailIndex extends Component
                 'success' => true,
                 'user' => $conflictUser['user'],
                 'login_method' => $conflictUser['method'],
-                'message' => 'Resolved identity conflict'
+                'message' => 'Resolved identity conflict',
             ];
         }
 
@@ -323,7 +370,7 @@ class AdminSalePosDetailIndex extends Component
             'success' => false,
             'user' => null,
             'login_method' => null,
-            'message' => 'Username atau email tidak ditemukan, atau Anda bukan supervisor di perusahaan ini.'
+            'message' => 'Username atau email tidak ditemukan, atau Anda bukan supervisor di perusahaan ini.',
         ];
     }
 
@@ -354,7 +401,7 @@ class AdminSalePosDetailIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => $method
+                    'method' => $method,
                 ];
             }
         }
@@ -370,7 +417,7 @@ class AdminSalePosDetailIndex extends Component
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
             ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
-                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                return $contact['value'] === $identifier && $contact['context'] == $companyId;
             })->get();
 
         foreach ($users as $user) {
@@ -394,7 +441,7 @@ class AdminSalePosDetailIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'alternative_' . $contactType
+                    'method' => 'alternative_'.$contactType,
                 ];
             }
         }
@@ -408,7 +455,7 @@ class AdminSalePosDetailIndex extends Component
     protected function handleHeadEmailPhoneConflict($identifier, $companyId)
     {
         // Check if identifier is email
-        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
             return null;
         }
 
@@ -428,7 +475,7 @@ class AdminSalePosDetailIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'email'
+                    'method' => 'email',
                 ];
             }
         }
@@ -449,7 +496,7 @@ class AdminSalePosDetailIndex extends Component
             'identifier_used' => $this->username_or_email,
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'timestamp' => now()
+            'timestamp' => now(),
         ]);
     }
 
@@ -470,8 +517,9 @@ class AdminSalePosDetailIndex extends Component
                 AlertHelper::error('Gagal', 'Jumlah produk tidak boleh kurang dari 1.');
             }
 
-            if (!$product) {
+            if (! $product) {
                 AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+
                 continue;
             }
 
@@ -483,8 +531,8 @@ class AdminSalePosDetailIndex extends Component
             $transactionDetail = TransactionDetail::find($value['id']);
 
             if ($transactionDetail) {
-                $transactionDetail->quantity       = $value['quantity'];
-                $transactionDetail->price          = $value['price'];
+                $transactionDetail->quantity = $value['quantity'];
+                $transactionDetail->price = $value['price'];
                 $transactionDetail->price_discount = $value['price_discount'] ?? 0;
                 $transactionDetail->sub_total_price = $transactionDetail->price * $value['quantity'];
                 $transactionDetail->save();
@@ -497,7 +545,6 @@ class AdminSalePosDetailIndex extends Component
         $this->updateTotal();
         $this->closeModal();
     }
-
 
     public function details()
     {
@@ -558,6 +605,7 @@ class AdminSalePosDetailIndex extends Component
         if (preg_match('/\(GRATIS - (.+)\)/', $itemName, $matches)) {
             return $matches[1];
         }
+
         return 'Promosi Buy X Get Y';
     }
 
@@ -566,7 +614,7 @@ class AdminSalePosDetailIndex extends Component
         // Ambil detail transaksi
         $transactionDetail = TransactionDetail::find($transactionDetailId);
 
-        if (!$transactionDetail) {
+        if (! $transactionDetail) {
             return AlertHelper::error('Gagal', 'Detail transaksi tidak ditemukan.');
         }
 
@@ -577,7 +625,7 @@ class AdminSalePosDetailIndex extends Component
 
         // Ambil produk terkait
         $product = Product::find($transactionDetail->product_id);
-        if (!$product) {
+        if (! $product) {
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
 
@@ -586,14 +634,14 @@ class AdminSalePosDetailIndex extends Component
             ?? Branch::where('company_id', auth()->user()->company_id)->first()->id;
 
         // Ambil stok produk (jika produk adalah stockable)
-        $productStock = !$product->is_non_stock
+        $productStock = ! $product->is_non_stock
             ? ProductStock::where('product_id', $product->id)
-            ->where('company_id', auth()->user()->company_id)
-            ->where('branch_id', $branchId)
-            ->first()
+                ->where('company_id', auth()->user()->company_id)
+                ->where('branch_id', $branchId)
+                ->first()
             : null;
 
-        if (!$product->is_non_stock && !$productStock) {
+        if (! $product->is_non_stock && ! $productStock) {
             return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan.');
         }
 
@@ -626,7 +674,7 @@ class AdminSalePosDetailIndex extends Component
     {
         $saveFunction = $type == 'draft' ? 'saveDraft' : ($type == 'process' ? 'saveTransaction' : 'saveSuccessTransaction');
 
-        return AlertHelper::confirmSave($saveFunction, "Apakah Anda yakin ingin menyimpan transaksi " . Str::title($type) . " ini?");
+        return AlertHelper::confirmSave($saveFunction, 'Apakah Anda yakin ingin menyimpan transaksi '.Str::title($type).' ini?');
     }
 
     public function saveDraft()
@@ -640,9 +688,11 @@ class AdminSalePosDetailIndex extends Component
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
+
             return redirect()->route('user.sale.pos');
         } else {
             AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+
             return redirect()->route('user.sale.pos');
         }
     }
@@ -652,17 +702,17 @@ class AdminSalePosDetailIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
-        if (!$transaction) {
+        if (! $transaction) {
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
         foreach ($transaction->transactionDetails as $detail) {
-            if (!$detail->product_id) {
+            if (! $detail->product_id) {
                 continue;
             }
 
             $product = Product::find($detail->product_id);
-            if (!$product || $product->is_non_stock) {
+            if (! $product || $product->is_non_stock) {
                 continue;
             }
 
@@ -671,7 +721,7 @@ class AdminSalePosDetailIndex extends Component
                 ->where('branch_id', $branchId)
                 ->first();
 
-            if (!$productStock) {
+            if (! $productStock) {
                 return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}'.");
             }
 
@@ -683,7 +733,7 @@ class AdminSalePosDetailIndex extends Component
 
         session()->flash('saved', [
             'title' => 'Transaksi Berhasil!',
-            'text'  => 'Anda berhasil menyimpan transaksi sebagai proses.',
+            'text' => 'Anda berhasil menyimpan transaksi sebagai proses.',
         ]);
 
         return redirect()->route('user.sale.pos');
@@ -694,7 +744,7 @@ class AdminSalePosDetailIndex extends Component
         try {
             $transaction = Transaction::find($this->transaction_id);
 
-            if (!$transaction) {
+            if (! $transaction) {
                 return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
 
@@ -721,33 +771,33 @@ class AdminSalePosDetailIndex extends Component
 
             // Update status transaksi
             $transaction->update([
-                'status'          => $hasMedicine ? (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine') : 'completed',
+                'status' => $hasMedicine ? (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine') : 'completed',
                 'is_take_medicine' => $hasMedicine,
-                'cashier_id'      => Auth::user()->id,
-                'cashier_name'    => Auth::user()->name,
-                'diagnosas'       => $this->diagnosas,
-                'immunization'    => $this->immunization,
+                'cashier_id' => Auth::user()->id,
+                'cashier_name' => Auth::user()->name,
+                'diagnosas' => $this->diagnosas,
+                'immunization' => $this->immunization,
             ]);
 
             DB::commit();
 
             session()->flash('saved', [
                 'title' => 'Transaksi Berhasil!',
-                'text'  => 'Anda berhasil menyimpan transaksi!',
+                'text' => 'Anda berhasil menyimpan transaksi!',
             ]);
 
             return redirect()->route('user.sale.pos');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saveSuccessTransaction: ' . $e->getMessage(), [
+            Log::error('Error saveSuccessTransaction: '.$e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
                 'user_id' => Auth::id(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan transaksi.');
         }
     }
-
 
     public function processTransactionPayments($transaction)
     {
@@ -792,17 +842,17 @@ class AdminSalePosDetailIndex extends Component
             $subtotal = $transaction->embalage + $product_price;
 
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
-            if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
+            if (! empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
                 $subtotal = $transaction->sub_total_price_before_rounding;
             }
 
             // 3. Validasi dan terapkan promotion simplified
             if ($this->promotion_simplified_id) {
-                $promotionService = new PromotionSimplifiedService();
+                $promotionService = new PromotionSimplifiedService;
                 $promotionResult = $promotionService->calculatePromotionDiscount($this->promotion_simplified_id, $subtotal);
 
                 // Jika promotion tidak eligible, hapus promotion
-                if (!$promotionResult['eligible']) {
+                if (! $promotionResult['eligible']) {
                     $promotionName = '';
                     try {
                         $promotion = PromotionSimplified::find($this->promotion_simplified_id);
@@ -881,9 +931,11 @@ class AdminSalePosDetailIndex extends Component
             }
 
             // Update format display discount
-            $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
-                ? number_format($transaction->discount, 0, ',', '.')
-                : number_format($transaction->discount, 2, ',', '.');
+            if ($this->discount !== '') {
+                $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
+                    ? number_format($transaction->discount, 0, ',', '.')
+                    : number_format($transaction->discount, 2, ',', '.');
+            }
 
             // 7. Hitung grand total final setelah manual discount
             $grandTotal = $roundedTotal - $totalManualDiscount;
@@ -933,7 +985,7 @@ class AdminSalePosDetailIndex extends Component
             }
 
             // If this is a main item, also delete its child items (free items)
-            if (!$transactionDetail->transaction_detail_id) {
+            if (! $transactionDetail->transaction_detail_id) {
                 $childItems = TransactionDetail::where('transaction_detail_id', $transactionDetail->id)->get();
                 foreach ($childItems as $childItem) {
                     $childItem->delete();
@@ -1010,9 +1062,8 @@ class AdminSalePosDetailIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-
-            if (!$product->is_non_stock) {
-                if (!$productStock || $productStock->quantity <= 0) {
+            if (! $product->is_non_stock) {
+                if (! $productStock || $productStock->quantity <= 0) {
                     return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
                 }
             }
@@ -1021,7 +1072,7 @@ class AdminSalePosDetailIndex extends Component
 
             $productPrice = $product->productPrice()->where('company_id', Auth::user()->company_id)->where('branch_id', $branchId)->where('is_updated', true)->first();
 
-            if (!$productPrice) {
+            if (! $productPrice) {
 
                 $productPrice = ProductPrice::where('product_id', $product->id)
                     ->where('company_id', Auth::user()->company_id)
@@ -1041,6 +1092,7 @@ class AdminSalePosDetailIndex extends Component
 
             if ($price == 0) {
                 AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+
                 return;
             }
 
@@ -1058,12 +1110,13 @@ class AdminSalePosDetailIndex extends Component
                 $transactionItem->save();
             } else {
                 if ($product->is_narcotic) {
-                    if (!$this->user_asign_narcotic_id) {
+                    if (! $this->user_asign_narcotic_id) {
                         $this->is_narcotic = true;
                         $this->product_id = $product->id;
                         $this->product_name = $product?->name ?? '-';
 
                         $this->dispatch('close-modal', ['id' => 'modalProduct']);
+
                         return $this->dispatch('open-modal', ['id' => 'modalNarcotic']);
                     }
                 }
@@ -1087,9 +1140,11 @@ class AdminSalePosDetailIndex extends Component
             $this->updateTotal();
             $this->reset('search_sku', 'is_narcotic', 'user_asign_narcotic_id', 'product_id', 'product_name', 'username_or_email', 'password');
             $this->closeModal();
+
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
+
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
     }
@@ -1099,7 +1154,7 @@ class AdminSalePosDetailIndex extends Component
      */
     public function getBuyXGetYPromotionSummary()
     {
-        if (!$this->transaction || !$this->transaction_details) {
+        if (! $this->transaction || ! $this->transaction_details) {
             return null;
         }
 
@@ -1112,16 +1167,16 @@ class AdminSalePosDetailIndex extends Component
                 $promotionText = $detail['promotion_text'];
                 $savedAmount = ($detail['price_discount'] ?? 0) * $detail['quantity'];
 
-                if (!isset($promotionGroups[$promotionText])) {
+                if (! isset($promotionGroups[$promotionText])) {
                     $promotionGroups[$promotionText] = [
                         'description' => $promotionText,
                         'amount' => 0,
-                        'items' => []
+                        'items' => [],
                     ];
                 }
 
                 $promotionGroups[$promotionText]['amount'] += $savedAmount;
-                $promotionGroups[$promotionText]['items'][] = $detail['product_name'] . ' x' . $detail['quantity'];
+                $promotionGroups[$promotionText]['items'][] = $detail['product_name'].' x'.$detail['quantity'];
                 $totalSavings += $savedAmount;
             }
         }
@@ -1134,7 +1189,7 @@ class AdminSalePosDetailIndex extends Component
         return [
             'total_savings' => $totalSavings,
             'savings' => $savings,
-            'has_promotions' => count($savings) > 0
+            'has_promotions' => count($savings) > 0,
         ];
     }
 
@@ -1144,23 +1199,23 @@ class AdminSalePosDetailIndex extends Component
     public function applyBuyXGetYPromotions()
     {
         try {
-            $buyXGetYService = new BuyXGetYService();
+            $buyXGetYService = new BuyXGetYService;
             $result = $buyXGetYService->applyBuyXGetYPromotions($this->transaction_id, Auth::user()->company_id);
 
-            if ($result['success'] && !empty($result['applied_promotions'])) {
+            if ($result['success'] && ! empty($result['applied_promotions'])) {
                 $promotionMessages = [];
                 foreach ($result['applied_promotions'] as $promotion) {
                     $promotionMessages[] = $promotion['message'];
                 }
 
-                if (!empty($promotionMessages)) {
+                if (! empty($promotionMessages)) {
                     AlertHelper::success('Promosi Diterapkan!', implode('. ', $promotionMessages));
                 }
             }
         } catch (\Exception $e) {
-            Log::error('Error applying Buy X Get Y promotions: ' . $e->getMessage(), [
+            Log::error('Error applying Buy X Get Y promotions: '.$e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }
@@ -1171,23 +1226,23 @@ class AdminSalePosDetailIndex extends Component
     public function validateBuyXGetYPromotions()
     {
         try {
-            $buyXGetYService = new BuyXGetYService();
+            $buyXGetYService = new BuyXGetYService;
             $result = $buyXGetYService->validateAndCleanupBuyXGetY($this->transaction_id, Auth::user()->company_id);
 
-            if ($result['success'] && !empty($result['removed_items'])) {
+            if ($result['success'] && ! empty($result['removed_items'])) {
                 $removedMessages = [];
                 foreach ($result['removed_items'] as $item) {
                     $removedMessages[] = "{$item['product_name']} (qty: {$item['quantity']}) - {$item['reason']}";
                 }
 
-                if (!empty($removedMessages)) {
+                if (! empty($removedMessages)) {
                     AlertHelper::warning('Item Gratis Disesuaikan', implode('. ', $removedMessages));
                 }
             }
         } catch (\Exception $e) {
-            Log::error('Error validating Buy X Get Y promotions: ' . $e->getMessage(), [
+            Log::error('Error validating Buy X Get Y promotions: '.$e->getMessage(), [
                 'transaction_id' => $this->transaction_id,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }
@@ -1257,6 +1312,7 @@ class AdminSalePosDetailIndex extends Component
 
         $this->closeModalPayment();
         $this->updateTotal();
+
         return AlertHelper::success('Berhasil', 'Pembayaran berhasil ditambahkan.');
     }
 
@@ -1327,7 +1383,8 @@ class AdminSalePosDetailIndex extends Component
      */
     public function getAvailablePromotions()
     {
-        $promotionService = new PromotionSimplifiedService();
+        $promotionService = new PromotionSimplifiedService;
+
         return $promotionService->getAvailableDiscountPromotions(
             Auth::user()->company_id,
             $this->transaction->user_type_id,
@@ -1339,11 +1396,12 @@ class AdminSalePosDetailIndex extends Component
      */
     public function getPromotionSummary()
     {
-        if (!$this->promotion_simplified_id || !$this->transaction) {
+        if (! $this->promotion_simplified_id || ! $this->transaction) {
             return null;
         }
 
-        $promotionService = new PromotionSimplifiedService();
+        $promotionService = new PromotionSimplifiedService;
+
         return $promotionService->getPromotionSummary(
             $this->promotion_simplified_id,
             $this->transaction->sub_total_price,
@@ -1382,22 +1440,21 @@ class AdminSalePosDetailIndex extends Component
                         'branch_id' => $detail->branch_id,
                     ],
                     [
-                        'product_id'       => $package->product_child_id,
-                        'quantity'         => $detail->quantity * $package->quantity,
-                        'price'            => 0,
-                        'sub_total_price'  => 0,
-                        'name'             => $package->productChild->name,
-                        'type'             => 'single',
+                        'product_id' => $package->product_child_id,
+                        'quantity' => $detail->quantity * $package->quantity,
+                        'price' => 0,
+                        'sub_total_price' => 0,
+                        'name' => $package->productChild->name,
+                        'type' => 'single',
                         'type_transaction' => $detail->type_transaction ?? 'medicine',
-                        'is_free_item'     => true,
-                        'created_at'       => now(),
-                        'updated_at'       => now(),
+                        'is_free_item' => true,
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ]
                 );
             }
         }
     }
-
 
     public function render()
     {

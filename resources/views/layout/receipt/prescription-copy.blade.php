@@ -491,10 +491,10 @@
                 <div class="header">
                     <div class="logo-section">
                         <div class="logo-placeholder">
-                            KLINIK<br>SEHAT<br>MANDIRI
+                            {{ $clinic['name'] }}
                         </div>
                         <div class="clinic-info">
-                            Klinik Sehat Mandiri<br>
+                            {{ $clinic['name'] }}<br>
                             Kesehatan Terpadu
                         </div>
                     </div>
@@ -505,11 +505,11 @@
                     </div>
 
                     <div class="prescription-info">
-                        <div class="prescription-number">No. RCP-2025-0001</div>
-                        <div>Tanggal: {{ date('d/m/Y') }}</div>
-                        <div>Waktu: {{ date('H:i:s') }}</div>
-                        <div>Kode Konsultasi: POLI0001</div>
-                        <div style="color: #d32f2f; font-weight: bold;">COPY {{ date('d/m/Y') }}</div>
+                        <div class="prescription-number">No. {{ $prescription['number'] }}</div>
+                        <div>Tanggal: {{ $prescription['date'] }}</div>
+                        <div>Waktu: {{ $prescription['time'] }}</div>
+                        <div>Kode Konsultasi: {{ $prescription['consultation_code'] }}</div>
+                        <div style="color: #d32f2f; font-weight: bold;">COPY {{ $prescription['date'] }}</div>
                     </div>
                 </div>
 
@@ -527,21 +527,20 @@
                     <div class="doctor-card">
                         <div class="doctor-title">Dokter Pemeriksa</div>
                         <div class="doctor-details">
-                            <div><strong>Dr. Ahmad Santoso, Sp.PD</strong></div>
-                            <div>Spesialis Penyakit Dalam</div>
-                            <div>SIP: 503/SIP/2023/DINKES-JKT</div>
-                            <div>STR: 11234567890123</div>
+                            <div><strong>{{ $doctor['name'] }}</strong></div>
+                            <div>{{ $doctor['specialization'] }}</div>
+                            <div>SIP: {{ $doctor['sip'] }}</div>
+                            <div>STR: {{ $doctor['str'] }}</div>
                         </div>
                     </div>
 
                     <div class="doctor-card">
                         <div class="doctor-title">Poli/Klinik</div>
                         <div class="doctor-details">
-                            <div><strong>Poli Penyakit Dalam</strong></div>
-                            <div>Klinik Sehat Mandiri</div>
-                            <div>Jl. Kesehatan No. 123</div>
-                            <div>Jakarta Selatan 12345</div>
-                            <div>Telp: (021) 1234-5678</div>
+                            <div><strong>{{ $location['name'] }}</strong></div>
+                            <div>{{ $clinic['name'] }}</div>
+                            <div>{{ $location['address'] }}</div>
+                            <div>Telp: {{ $location['phone'] }}</div>
                         </div>
                     </div>
                 </div>
@@ -553,32 +552,32 @@
                         <div class="patient-row">
                             <div class="patient-label">Nama</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">Budi Santoso</div>
+                            <div class="patient-value">{{ $patient['name'] }}</div>
                         </div>
                         <div class="patient-row">
                             <div class="patient-label">Umur</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">35 Tahun</div>
+                            <div class="patient-value">{{ $patient['age'] }}</div>
                         </div>
                         <div class="patient-row">
                             <div class="patient-label">Jenis Kelamin</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">Laki-laki</div>
+                            <div class="patient-value">{{ $patient['gender'] }}</div>
                         </div>
                         <div class="patient-row">
                             <div class="patient-label">Alamat</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">Jl. Mawar No. 45, Jakarta</div>
+                            <div class="patient-value">{{ $patient['address'] }}</div>
                         </div>
                         <div class="patient-row">
                             <div class="patient-label">No. Telepon</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">0812-3456-7890</div>
+                            <div class="patient-value">{{ $patient['phone'] }}</div>
                         </div>
                         <div class="patient-row">
                             <div class="patient-label">Diagnosis</div>
                             <div class="patient-colon">:</div>
-                            <div class="patient-value">Hipertensi Grade 1 (I10)</div>
+                            <div class="patient-value">{{ $patient['diagnosis'] }}</div>
                         </div>
                     </div>
                 </div>
@@ -595,57 +594,24 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="no-col">1</td>
-                            <td class="medicine-col">
-                                <div class="medicine-name">Amlodipine 5mg</div>
-                                <div class="medicine-details">Tablet, Generik</div>
-                            </td>
-                            <td class="dosage-col">
-                                <div class="dosage-info">1 x 1</div>
-                            </td>
-                            <td class="quantity-col">30 tablet</td>
-                            <td class="instruction-col">
-                                <div class="instruction-text">
-                                    Diminum 1 tablet sehari sekali pada pagi hari setelah makan.
-                                    Jangan menghentikan obat tanpa konsultasi dokter.
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="no-col">2</td>
-                            <td class="medicine-col">
-                                <div class="medicine-name">Vitamin B Complex</div>
-                                <div class="medicine-details">Tablet, Suplemen</div>
-                            </td>
-                            <td class="dosage-col">
-                                <div class="dosage-info">1 x 1</div>
-                            </td>
-                            <td class="quantity-col">30 tablet</td>
-                            <td class="instruction-col">
-                                <div class="instruction-text">
-                                    Diminum 1 tablet sehari sekali setelah makan pagi
-                                    untuk membantu metabolisme tubuh.
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="no-col">3</td>
-                            <td class="medicine-col">
-                                <div class="medicine-name">Paracetamol 500mg</div>
-                                <div class="medicine-details">Tablet, Analgesik</div>
-                            </td>
-                            <td class="dosage-col">
-                                <div class="dosage-info">3 x 1</div>
-                            </td>
-                            <td class="quantity-col">10 tablet</td>
-                            <td class="instruction-col">
-                                <div class="instruction-text">
-                                    Diminum 3 kali sehari jika diperlukan untuk nyeri atau demam.
-                                    Jangan melebihi 8 tablet per hari.
-                                </div>
-                            </td>
-                        </tr>
+                        @foreach ($medicines as $medicine)
+                            <tr>
+                                <td class="no-col">{{ $medicine['no'] }}</td>
+                                <td class="medicine-col">
+                                    <div class="medicine-name">{{ $medicine['name'] }}</div>
+                                    <div class="medicine-details">{{ $medicine['details'] }}</div>
+                                </td>
+                                <td class="dosage-col">
+                                    <div class="dosage-info">{{ $medicine['dosage'] }}</div>
+                                </td>
+                                <td class="quantity-col">{{ $medicine['quantity'] }}</td>
+                                <td class="instruction-col">
+                                    <div class="instruction-text">
+                                        {{ $medicine['instruction'] }}
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
 
@@ -671,21 +637,21 @@
                 <!-- Bottom Section -->
                 <div class="bottom-section">
                     <div class="signature-section">
-                        <div class="signature-location">Jakarta, {{ date('d F Y') }}</div>
+                        <div class="signature-location">{{ $location['name'] }}, {{ date('d F Y') }}</div>
                         <div class="signature-title">Dokter Pemeriksa</div>
                         <div class="signature-line"></div>
-                        <div class="signature-name">Dr. Ahmad Santoso, Sp.PD</div>
-                        <div class="signature-position">Spesialis Penyakit Dalam</div>
-                        <div class="signature-license">SIP: 503/SIP/2023/DINKES-JKT</div>
+                        <div class="signature-name">{{ $doctor['name'] }}</div>
+                        <div class="signature-position">{{ $doctor['specialization'] }}</div>
+                        <div class="signature-license">SIP: {{ $doctor['sip'] }}</div>
                     </div>
 
                     <div class="signature-section">
                         <div class="signature-location">Apoteker Penanggung Jawab</div>
                         <div class="signature-title">Menyetujui</div>
                         <div class="signature-line"></div>
-                        <div class="signature-name">Apt. Sarah Wijaya, S.Farm</div>
-                        <div class="signature-position">Apoteker</div>
-                        <div class="signature-license">SIA: 01.2023.APT.DKI</div>
+                        <div class="signature-name">{{ $pharmacist['name'] }}</div>
+                        <div class="signature-position">{{ $pharmacist['position'] }}</div>
+                        <div class="signature-license">SIA: {{ $pharmacist['license'] }}</div>
                     </div>
                 </div>
             </div>

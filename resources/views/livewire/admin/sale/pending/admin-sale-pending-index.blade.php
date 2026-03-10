@@ -1,142 +1,165 @@
 <div>
-    <div class="max-w-full mx-auto p-4 pt-16">
-        <div class="bg-white rounded-xl shadow-md p-4 min-h-[calc(100vh-7rem)] flex flex-col">
-            <!-- Header -->
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="font-semibold text-lg flex items-center gap-2">
-                    <i class="fas fa-clock text-blue-500"></i>
-                    Transaksi Pending Payment
-                </h2>
+    <div class="mb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Transaksi Pending Payment</h1>
             </div>
+        </div>
+    </div>
 
-            <!-- Tabs & Search -->
-            <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
-                <!-- Status Tabs -->
-                <div class="flex p-1 bg-gray-100 rounded-lg">
-                    <button
-                        wire:click="setStatus('draft')"
-                        class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'draft' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
-                        Draft
-                    </button>
-                    <button
-                        wire:click="setStatus('paid')"
-                        class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'paid' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
-                        Paid
-                    </button>
-                </div>
+    <!-- Tabs -->
+    <div class="mb-6">
+        <div class="flex p-1 bg-gray-100 rounded-lg w-fit">
+            <button
+                wire:click="setStatus('draft')"
+                class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'draft' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+                Draft
+            </button>
+            <button
+                wire:click="setStatus('paid')"
+                class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'paid' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+                Paid
+            </button>
+        </div>
+    </div>
 
-                <!-- Search -->
-                <div class="relative w-full md:w-64">
-                    <input
-                        type="text"
-                        wire:model.live.debounce.300ms="search"
-                        placeholder="Cari No Transaksi / Pasien..."
-                        class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    >
-                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                </div>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+        <div class="flex items-center">
+            <span class="text-sm text-gray-700 mr-2">Tampil</span>
+            <select class="mt-1 form-control" wire:model.live='perPage'>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <span class="text-sm text-gray-700 ml-2">data</span>
+        </div>
+
+        <div class="relative w-full sm:w-64">
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
+        </div>
+    </div>
 
-            <!-- Loading State -->
-            <div wire:loading class="w-full">
-                <div class="flex justify-center items-center p-8">
-                    <i class="fas fa-spinner fa-spin text-2xl text-blue-500"></i>
-                </div>
-            </div>
-
-            <!-- Table -->
-            <div class="overflow-x-auto rounded-lg border border-gray-200" wire:loading.remove>
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-gray-50 text-gray-600 font-medium border-b">
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>No. Transaksi</th>
+                        <th>Tanggal</th>
+                        <th>Pasien</th>
+                        <th>Tenor</th>
+                        <th>Sisa Tenor</th>
+                        <th class="text-right">Total Tagihan</th>
+                        <th class="text-right">Terbayar</th>
+                        <th class="text-right">Sisa Tagihan</th>
+                        <th class="center">Status</th>
+                        <th class="w-1 center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($transactions as $index => $transaction)
                         <tr>
-                            <th class="py-3 px-4">No. Transaksi</th>
-                            <th class="py-3 px-4">Tanggal</th>
-                            <th class="py-3 px-4">Pasien</th>
-                            <th class="py-3 px-4">Dokter</th>
-                            <th class="py-3 px-4 text-right">Total</th>
-                            <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse ($transactions as $transaction)
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="py-3 px-4 font-medium text-gray-900">{{ $transaction->code }}</td>
-                                <td class="py-3 px-4 text-gray-500">{{ $transaction->created_at->format('d/m/Y H:i') }}</td>
-                                <td class="py-3 px-4">
-                                    <div class="font-medium text-gray-900">{{ $transaction->patient_name ?? '-' }}</div>
-                                    <div class="text-xs text-gray-500">{{ $transaction->patient?->member_id ?? '' }}</div>
-                                </td>
-                                <td class="py-3 px-4 text-gray-500">{{ $transaction->doctor_name ?? '-' }}</td>
-                                <td class="py-3 px-4 text-right font-medium text-gray-900">
-                                    Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @if($transaction->status_payment == 'paid')
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                            Paid
-                                        </span>
-                                    @elseif($transaction->status_payment == 'draft')
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                            Draft
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                            {{ ucfirst($transaction->status_payment) }}
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @if($transaction->status_payment != 'paid')
-                                        <button wire:click="openModalPayment('{{ $transaction->id }}')"
-                                            class="text-green-600 hover:text-green-800 font-medium text-xs border border-green-200 rounded px-2 py-1 hover:bg-green-50 transition-colors mr-1">
-                                            Bayar
-                                        </button>
-                                    @endif
-
-                                    @if ($transaction->transactionRecipes->count() > 0)
-                                        <a target="_blank"
-                                            href="{{ route('user.receipt.recipe', $transaction->id) }}"
-                                            class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
-                                            <i class="fas fa-print"></i>
-                                        </a>
-                                    @endif
-                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
-                                        class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
-                                        <i class="fas fa-print"></i>
-                                    </button>
-                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                        class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
-                                        <i class="fas fa-print"></i>
-                                    </button>
-                                    <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
-                                        class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
-                                        <i class="fas fa-print"></i>
-                                    </a>
-
-                                    <a target="_blank" href="{{ route('user.sale.pos.detail', ['id' => $transaction->id]) }}"
-                                       class="text-blue-600 hover:text-blue-800 font-medium text-xs border border-blue-200 rounded px-2 py-1 hover:bg-blue-50 transition-colors">
-                                        Detail
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="py-8 text-center text-gray-500 bg-gray-50">
-                                    <div class="flex flex-col items-center justify-center">
-                                        <i class="fas fa-inbox text-4xl mb-2 text-gray-300"></i>
-                                        <p>Tidak ada data transaksi</p>
+                            <td class="center">{{ $transactions->firstItem() + $index }}</td>
+                            <td>{{ $transaction->code }}</td>
+                            <td>{{ $transaction->created_at->format('d/m/Y H:i') }}</td>
+                            <td>
+                                <div class="font-medium text-gray-900">{{ $transaction->patient_name ?? '-' }}</div>
+                                <div class="text-xs text-gray-500">{{ $transaction->patient?->member_id ?? '' }}</div>
+                            </td>
+                            <td>
+                                @if ($transaction->installment_count)
+                                    <div>
+                                        <span class="font-medium text-blue-600">{{ $transaction->installment_count }}x</span>
+                                        <span class="text-[10px] text-gray-400 capitalize">({{ $transaction->installment_period ?? '-' }})</span>
                                     </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($transaction->installment_count)
+                                    @php
+                                        $paidCount = $transaction->transactionPayments->where('is_down_payment', false)->count();
+                                        $remainingTenor = max(0, $transaction->installment_count - $paidCount);
+                                    @endphp
+                                    <span class="font-medium {{ $remainingTenor > 0 ? 'text-orange-600' : 'text-green-600' }}">
+                                        {{ $remainingTenor }}x
+                                    </span>
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td class="text-right font-medium">Rp @number($transaction->grand_total_price)</td>
+                            <td class="text-right font-medium text-green-600">Rp @number($transaction->payment_amount)</td>
+                            <td class="text-right font-medium text-red-600">Rp @number($transaction->remaining_bill)</td>
+                            <td class="center">
+                                @if($transaction->status_payment == 'paid')
+                                    <span class="badge badge-success">Paid</span>
+                                @elseif($transaction->status_payment == 'draft')
+                                    <span class="badge badge-gray">Draft</span>
+                                @else
+                                    <span class="badge badge-warning">{{ ucfirst($transaction->status_payment) }}</span>
+                                @endif
+                            </td>
+                            <td class="center">
+                                <div class="flex items-center gap-1 justify-center">
+                                    <a href="{{ route('user.sale.pending.detail', ['transaction_id' => $transaction->id]) }}"
+                                       class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors" title="Detail & Bayar">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
 
-            <!-- Pagination -->
-            <div class="mt-4" wire:loading.remove>
-                {{ $transactions->links() }}
+                                    @if($transaction->status_payment != 'paid')
+                                        @php
+                                            $waPhone = '';
+                                            if ($transaction->patient && $transaction->patient->phone) {
+                                                $waPhone = $transaction->patient->phone;
+                                                if (substr($waPhone, 0, 1) === '0') {
+                                                    $waPhone = '62' . substr($waPhone, 1);
+                                                }
+                                            }
+                                            $waMessage = 'Halo, ' . ($transaction->patient_name ?? 'Pasien') . '. Kami dari klinik ingin mengingatkan bahwa ada tagihan transaksi (' . $transaction->code . ') yang belum lunas (Sisa: Rp ' . number_format($transaction->remaining_bill, 0, ',', '.') . '). Mohon segera diselesaikan.';
+                                            $waUrl = 'https://wa.me/' . $waPhone . '?text=' . urlencode($waMessage);
+                                        @endphp
+
+                                        @if($waPhone)
+                                            <a target="_blank" href="{{ $waUrl }}"
+                                               class="btn btn-icon text-teal-600 hover:text-teal-800 transition-colors" title="Kirim Pesan WhatsApp">
+                                                <i class="fab fa-whatsapp"></i>
+                                            </a>
+                                        @endif
+                                    @endif
+
+                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors" title="Cetak Invoice Total">
+                                        <i class="fas fa-file-invoice-dollar"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="11" class="no-data">Tidak ada data transaksi</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Menampilkan <span class="font-medium">{{ $transactions->firstItem() }}</span> sampai <span class="font-medium">{{ $transactions->lastItem() }}</span> dari <span class="font-medium">{{ $transactions->total() }}</span> hasil
+                </div>
+                <div>
+                    {{ $transactions->links('vendor.livewire.custom') }}
+                </div>
             </div>
         </div>
     </div>
@@ -188,9 +211,9 @@
                         <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
                             Rp
                         </span>
-                        <input type="text" onkeyup="convertToRupiah(this)" wire:model.lazy="payment_amount"
-                            placeholder="XXXXXXXXXXXX" {{ $is_single_payment ? 'disabled' : null }}
-                            class="{{ $is_single_payment ? 'block w-full rounded-r-md border border-gray-300 bg-gray-100 text-gray-500 px-4 py-2 cursor-not-allowed focus:outline-none' : 'block w-full rounded-r-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500' }}" />
+                        <input type="text" onkeyup="convertToRupiah(this)" wire:model.live="payment_amount"
+                            placeholder="XXXXXXXXXXXX"
+                            class="block w-full rounded-r-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500" />
                     </div>
                     @error('payment_amount')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

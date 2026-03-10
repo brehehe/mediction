@@ -149,13 +149,9 @@
                 <div class="signature-section text-right">
                     <div class="signature-location">
                         Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }} <br>
-                        Apoteker Penanggung Jawab
                     </div>
                     <br>
                     <div class="signature-line"></div>
-                    <div class="signature-name">{{ $user->name ?? '-' }}</div>
-                    <div class="signature-position">Apoteker</div>
-                    <div class="signature-license">SIA: {{ Auth::user()->userDetail->license_number ?? '-' }}</div>
                 </div>
             </div>
         </div>

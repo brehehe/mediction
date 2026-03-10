@@ -91,20 +91,25 @@
                                 @endif
                             </td>
                             <td class="center">
-                                <div class="flex items-center">
+                                <div class="flex items-center gap-2">
                                     @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
-                                            wire:click="confirmPharmacy('{{ $transaction->id }}')">
+                                            wire:click="confirmPharmacy('{{ $transaction->id }}')" title="Proses Resep">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                     @else
                                         <button
                                             class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
-                                            wire:click="confirmDetail('{{ $transaction->id }}')">
+                                            wire:click="confirmDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
                                     @endif
+
+                                    <a href="{{ route('user.receipt.recipe', $transaction->id) }}" target="_blank"
+                                        class="btn btn-icon text-green-600 hover:text-green-800 transition-colors" title="Cetak Copy Resep">
+                                        <i class="fa-solid fa-file-prescription"></i>
+                                    </a>
                                 </div>
                             </td>
                         </tr>

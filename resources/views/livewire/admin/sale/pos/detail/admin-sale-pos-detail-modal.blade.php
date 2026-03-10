@@ -183,6 +183,15 @@
                 <textarea wire:model.lazy='description' rows="3" placeholder="Tambahkan catatan jika diperlukan"
                     class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
             </div>
+            
+            @if (isset($is_pending_payment) && $is_pending_payment)
+            <div class="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg flex items-center">
+                <input id="is_down_payment" wire:model="is_down_payment" type="checkbox" class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded cursor-pointer">
+                <label for="is_down_payment" class="ml-2 block text-sm font-medium text-orange-800 cursor-pointer w-full">
+                    Jadikan sebagai Down Payment (DP)
+                </label>
+            </div>
+            @endif
         </div>
         <div class="flex justify-between items-center px-6 py-4 border-t bg-white">
             <div class="text-sm text-gray-500">
