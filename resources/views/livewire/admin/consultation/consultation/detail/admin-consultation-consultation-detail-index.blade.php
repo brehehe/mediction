@@ -1020,7 +1020,7 @@
                     </div>
                     <div class="md:col-span-2">
                         <label for="transaction_nurses" class="block text-sm font-medium text-gray-700">Perawat</label>
-                        <div wire:key="select-transaction-nurses">
+                        <div wire:key="select-transaction-nurses" wire:ignore>
                             <select class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -1052,7 +1052,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                                 class="text-red-600">*</span></label>
-                        <div wire:key="select-snomed-code">
+                        <div wire:key="select-snomed-code" wire:ignore>
                             <select multiple class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
                                     dropdownParent: 'body',
@@ -1099,7 +1099,7 @@
                                     </button>
                                 </div>
                                 <div>
-                                    <div wire:key="select-transaction-icd10-tops">
+                                    <div wire:key="select-transaction-icd10-tops" wire:ignore>
                                         <select multiple
                                             class="mt-1 form-control"
                                             style="width: 800px;" x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1205,7 +1205,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-supporting-snomed-code">
+                    <div wire:key="select-supporting-snomed-code" wire:ignore>
                         <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                             class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null
                             }} mt-1 form-control"
@@ -1349,7 +1349,7 @@
                                 </td>
                                 <td>Rp{{ $transaction_action['sub_total_price'] ?? '-' }}</td>
                                 <td>
-                                    <div wire:key="select-nurse-{{ $transaction_action['id'] }}">
+                                    <div wire:key="select-nurse-{{ $transaction_action['id'] }}" wire:ignore>
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1369,7 +1369,7 @@
                         </div>
                     </td>
                                 <td>
-                                    <div wire:key="select-doctor-{{ $transaction_action['id'] }}">
+                                    <div wire:key="select-doctor-{{ $transaction_action['id'] }}" wire:ignore>
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1850,7 +1850,7 @@
                     </div>
                     <div class="mb-4">
                         <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter</label>
-                        <div wire:key="select-doctor-control">
+                        <div wire:key="select-doctor-control" wire:ignore>
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1871,7 +1871,7 @@
                     </div>
                     <div class="mb-4">
                         <label for="location_id" class="block text-sm font-medium text-gray-700">Poli</label>
-                        <div wire:key="select-location-control">
+                        <div wire:key="select-location-control" wire:ignore>
                             <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                                 class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1900,7 +1900,7 @@
                 </div>
                 <div>
                     <label for="products" class="block text-sm font-medium text-gray-700">Tindakan</label>
-                    <div wire:key="select-products-control">
+                    <div wire:key="select-products-control" wire:ignore>
                         <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
                             class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
                             x-data x-ref="input" x-init="$($refs.input).selectize({
