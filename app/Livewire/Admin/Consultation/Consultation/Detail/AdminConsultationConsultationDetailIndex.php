@@ -1583,8 +1583,8 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'sub_total_price' => $subTotalPrice,
                     'name' => $action['description'] ?? $product?->name ?? $transactionAction->name,
                     'description' => $action['description'] ?? '',
-                    'nurse_id' => $action['nurse_id'] ?? null,
-                    'doctor_id' => $action['doctor_id'] ?? null,
+                    'nurse_id' => !empty($action['nurse_id']) ? $action['nurse_id'] : null,
+                    'doctor_id' => !empty($action['doctor_id']) ? $action['doctor_id'] : null,
                 ]);
             }
 
