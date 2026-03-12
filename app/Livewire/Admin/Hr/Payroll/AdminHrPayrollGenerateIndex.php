@@ -7,6 +7,8 @@ use App\Models\Hr\EmployeePayroll;
 use App\Models\Hr\Payroll;
 use App\Models\Hr\PayrollAdjustment;
 use App\Models\User;
+use App\Models\User\UserIncentive;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -118,9 +120,39 @@ class AdminHrPayrollGenerateIndex extends Component
                     ];
                 }
 
+                // 4. Get User Incentives for this Month
+                try {
+                    $periodDate = Carbon::createFromFormat('Y-m', $this->filterPeriod);
+                    $periodYear = $periodDate->format('Y');
+                    $periodMonth = $periodDate->format('m');
+                    
+                    $incentives = UserIncentive::where('user_id', $emp->id)
+                        ->where('year', $periodYear)
+                        ->where('month', $periodMonth)
+                        ->where('is_generate', false)
+                        ->get();
+                        
+                    $totalIncAmount = 0;
+                    foreach ($incentives as $incentive) {
+                        $totalIncAmount += (float) $incentive->amount;
+                    }
+                    
+                    if ($totalIncAmount > 0) {
+                        $totalAllowance += $totalIncAmount;
+                        
+                        $detailsData[] = [
+                            'name' => 'Insentif',
+                            'type' => 'allowance',
+                            'amount' => $totalIncAmount,
+                        ];
+                    }
+                } catch (\Exception $e) {
+                    // Ignore parsing errors or missing table issues
+                }
+
                 $netSalary = $basicSalary + $totalAllowance - $totalDeduction;
 
-                // 4. Create or Update Payroll Header
+                // 5. Create or Update Payroll Header
                 $payroll = Payroll::updateOrCreate(
                     [
                         'company_id' => $companyId,
@@ -136,11 +168,17 @@ class AdminHrPayrollGenerateIndex extends Component
                     ]
                 );
 
-                // 5. Sync Details (Drop old ones for this period, recreate)
+                // 6. Sync Details (Drop old ones for this period, recreate)
                 $payroll->details()->delete();
                 
                 foreach ($detailsData as $detail) {
                     $payroll->details()->create($detail);
+                }
+
+                // 7. Update Incentives to is_generate = true
+                if (isset($incentives) && $incentives->count() > 0) {
+                    UserIncentive::whereIn('id', $incentives->pluck('id'))
+                        ->update(['is_generate' => true]);
                 }
 
                 $generatedCount++;

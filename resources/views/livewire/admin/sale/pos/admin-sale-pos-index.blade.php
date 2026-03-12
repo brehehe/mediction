@@ -190,6 +190,10 @@
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </a>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         @break
 
                                         @case('process')
@@ -252,6 +256,10 @@
                                         @break
 
                                         @case('canceled')
+                                            <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
+                                                wire:click="openDetail('{{ $transaction->id }}')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
                                                 <i class="fas fa-trash"></i>

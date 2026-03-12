@@ -9,7 +9,7 @@
         <div class="flex gap-2">
             <a target="_blank" href="{{ route('user.sale.pending.print.transaction-a4', ['transaction_id' => $transaction->id]) }}" 
                class="btn bg-white border-blue-600 text-blue-600 hover:bg-blue-50">
-                <i class="fas fa-file-pdf mr-2"></i> Cetak A4 (Full)
+                <i class="fas fa-file-pdf mr-2"></i> Cetak A4
             </a>
         </div>
     </div>
@@ -72,27 +72,15 @@
                             <tr>
                                 <th class="w-1 center">Tenor</th>
                                 <th>Jatuh Tempo</th>
-                                <th class="text-right">Nominal</th>
-                                <th class="center">Status</th>
-                                <th>Dibayar Pada</th>
+                                <th>Nominal</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($transaction->transactionInstallments as $installment)
+                            @forelse($transaction->transactionInstallments->sortBy('tenor') as $installment)
                                 <tr class="{{ $installment->status == 'paid' ? 'bg-green-50/30' : '' }}">
                                     <td class="center font-medium">{{ $installment->tenor }}</td>
                                     <td>{{ \Carbon\Carbon::parse($installment->due_date)->format('d/m/Y') }}</td>
-                                    <td class="text-right font-medium">Rp @number($installment->amount)</td>
-                                    <td class="center">
-                                        @if($installment->status == 'paid')
-                                            <span class="badge badge-success">Paid</span>
-                                        @else
-                                            <span class="badge badge-gray text-xs">Unpaid</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-gray-500 text-sm">
-                                        {{ $installment->paid_at ? \Carbon\Carbon::parse($installment->paid_at)->format('d/m/Y H:i') : '-' }}
-                                    </td>
+                                    <td class="font-medium">Rp @number($installment->amount)</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -213,12 +201,6 @@
                     </div>
                     <h2 class="text-xl font-bold text-green-800">Lunas</h2>
                     <p class="text-green-700">Transaksi ini telah dibayar penuh.</p>
-                    <div class="flex flex-col gap-2">
-                        <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                class="btn bg-white border-green-200 text-green-700 w-full">
-                            <i class="fas fa-print mr-2"></i> Cetak Struk Pelunasan
-                        </button>
-                    </div>
                 </div>
             @endif
         </div>

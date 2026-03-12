@@ -14,9 +14,11 @@
                     <button wire:click="openModalAlergi()" class="btn btn-warning">
                         Buka Alergi Obat
                     </button>
-                    <button wire:click="confirmSave()" class="btn btn-primary">
+                    @if($transaction->status != 'canceled')
+    <button wire:click="confirmSave()" class="btn btn-primary">
                         Simpan
                     </button>
+                    @endif
                 </div>
         </div>
     </div>

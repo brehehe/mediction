@@ -771,7 +771,8 @@ class AdminSalePosDetailIndex extends Component
 
             // Update status transaksi
             $transaction->update([
-                'status' => $hasMedicine ? (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine') : 'completed',
+                // 'status' => $hasMedicine ? (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine') : 'completed',
+                'status' => 'take_medicine',
                 'is_take_medicine' => $hasMedicine,
                 'cashier_id' => Auth::user()->id,
                 'cashier_name' => Auth::user()->name,
