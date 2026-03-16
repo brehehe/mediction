@@ -77,12 +77,18 @@
                 </tbody>
             </table>
         </div>
-        <div class="mx-4 my-3 text-sm flex justify-between items-center text-gray-700">
-            <div>
-                Menampilkan {{ $details->firstItem() ?? 0 }} sampai {{ $details->lastItem() ?? 0 }} dari {{ $details->total() }} data
-            </div>
-            <div>
-                {{ $details->links(data: ['scrollTo' => false]) }}
+       <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Menampilkan <span class="font-medium">{{ $details->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $details->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $details->total() }}</span> hasil
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        {{ $details->links('vendor.livewire.custom') }} <!-- Menampilkan pagination -->
+                    </nav>
+                </div>
             </div>
         </div>
     </div>
