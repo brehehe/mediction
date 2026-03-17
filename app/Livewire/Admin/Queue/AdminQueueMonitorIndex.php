@@ -6,12 +6,12 @@ use App\Models\Location\Location;
 use App\Models\Transaction\Transaction;
 use App\Models\User\ControlDoctor;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class AdminQueueMonitorIndex extends Component
 {
     public $queues = [];
+
     public $currentTime;
 
     public function mount()
@@ -22,7 +22,7 @@ class AdminQueueMonitorIndex extends Component
     public function updateQueues()
     {
         $this->currentTime = now()->format('H:i');
-        
+
         // Map English Carbon days to Indonesian as used in ControlDoctor
         $dayMap = [
             'Monday' => 'Senin',
@@ -38,8 +38,7 @@ class AdminQueueMonitorIndex extends Component
 
         // Get active schedules for today
         $schedules = ControlDoctor::with(['user', 'location'])
-            ->where('days', 'like', '%' . $todayIndo . '%')
-            ->where('company_id', Auth::user()->company_id)
+            ->where('days', 'like', '%'.$todayIndo.'%')
             ->get();
 
         $this->queues = $schedules->map(function ($schedule) {
@@ -53,6 +52,7 @@ class AdminQueueMonitorIndex extends Component
                 ->first();
 
             return [
+                'id' => $currentCall->id ?? null,
                 'poly_name' => $schedule->location->name ?? 'Poli',
                 'doctor_name' => $schedule->user->name ?? 'Dokter',
                 'current_queue' => $currentCall ? $currentCall->code_consultation : '-',

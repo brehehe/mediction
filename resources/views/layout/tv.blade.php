@@ -13,8 +13,10 @@
     @livewireStyles
 </head>
 <body class="bg-slate-900 overflow-y-auto">
-    <main>
-        @yield('content')
+    <main id="main-content">
+        <div class="main-content">
+            @yield('content')
+        </div>
     </main>
 
     @livewireScripts

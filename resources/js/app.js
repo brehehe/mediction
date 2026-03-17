@@ -196,9 +196,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebar-menu');
-    const activeMenu = sidebar.querySelector('.active-menu'); // pakai class, bukan id
-    if (sidebar && activeMenu) {
-        sidebar.scrollTop = activeMenu.offsetTop - 100; // scroll ke menu aktif
+    if (sidebar) {
+        const activeMenu = sidebar.querySelector('.active-menu');
+        if (activeMenu) {
+            sidebar.scrollTop = activeMenu.offsetTop - 100;
+        }
     }
 });
 
@@ -309,25 +311,27 @@ window.fetchNotifications = function () {
         .then(response => response.json())
         .then(data => {
             const notifList = document.getElementById('notif-list');
-            notifList.innerHTML = '';
+            if (notifList) {
+                notifList.innerHTML = '';
+                data.notifications.forEach(notif => {
+                    const li = document.createElement('li');
+                    li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
+                    li.innerHTML = `
+                        <div class="font-medium text-gray-800">${notif.name}</div>
+                        <div class="text-gray-500 text-xs">${notif.description}</div>
+                    `;
+                    notifList.appendChild(li);
+                });
+            }
 
-            data.notifications.forEach(notif => {
-                const li = document.createElement('li');
-                li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
-                li.innerHTML = `
-                    <div class="font-medium text-gray-800">${notif.name}</div>
-                    <div class="text-gray-500 text-xs">${notif.description}</div>
-                `;
-                notifList.appendChild(li);
-            });
-
-            // Update badge jumlah notifikasi
             const badge = document.getElementById('notif-badge');
-            if (data.unread_count > 0) {
-                badge.textContent = data.unread_count;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
+            if (badge) {
+                if (data.unread_count > 0) {
+                    badge.textContent = data.unread_count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
             }
         })
         .catch(error => {

@@ -15,6 +15,7 @@ use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Models\Location\Location;
 use Illuminate\Support\Facades\Log;
 
 class AdminConsultationQueueIndex extends Component
@@ -38,9 +39,13 @@ class AdminConsultationQueueIndex extends Component
     public $height;
     public $weight;
     public $head_circumference;
+    public $date, $location_id;
+    public $locations = [];
 
     public function mount()
     {
+        $this->date = date('Y-m-d');
+        $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -365,11 +370,18 @@ class AdminConsultationQueueIndex extends Component
             ->where('consultation', 'yes')
             ->whereIn('status', ['waiting_consultation', 'call_consultation'])
             ->orderBy('created_at', 'desc')
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate($this->perPage);
+            ->where('company_id', auth()->user()->company_id);
+
+        if ($this->date) {
+            $transactions->whereDate('date', $this->date);
+        }
+
+        if ($this->location_id) {
+            $transactions->where('location_id', $this->location_id);
+        }
 
         return view('livewire.admin.consultation.queue.admin-consultation-queue-index', [
-            'transactions' => $transactions,
+            'transactions' => $transactions->paginate($this->perPage),
         ])->extends('layout.app')
             ->section('content');
     }
