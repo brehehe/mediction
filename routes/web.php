@@ -373,6 +373,7 @@ Route::prefix('/prototype/antrian')->group(function () {
 Route::prefix('/antrian')->group(function () {
     Route::get('/', QueueIndex::class)->name('queue');
     Route::get('/daftar', QueueRegister::class)->name('queue.register');
+    Route::get('/monitor', \App\Livewire\Admin\Queue\AdminQueueMonitorIndex::class)->name('queue.monitor');
 });
 
 Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoice'])->name('print.invoice');
