@@ -5,10 +5,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-4">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
-                </svg>
+                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Transaksi</h2>
             </div>
             <div class="flex items-center gap-4">
@@ -19,7 +16,7 @@
                 </div> --}}
                 <button wire:click="closeModal()"
                     class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
-                    &times;
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>
@@ -306,11 +303,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-4">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
-                </svg>
+                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Cash</h2>
             </div>
         </div>

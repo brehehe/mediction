@@ -378,4 +378,20 @@ class User extends Authenticatable
     {
         return $this->belongsTo(\App\Models\Hr\Shift::class, 'shift_id');
     }
+
+    /**
+     * Incentives earned by this user for referring other patients.
+     */
+    public function patientReferralIncentivesGiven()
+    {
+        return $this->hasMany(\App\Models\Patient\PatientReferralIncentive::class, 'referrer_id');
+    }
+
+    /**
+     * Incentive generated when this user was referred by someone.
+     */
+    public function patientReferralIncentiveReceived()
+    {
+        return $this->hasOne(\App\Models\Patient\PatientReferralIncentive::class, 'referred_id');
+    }
 }

@@ -235,8 +235,7 @@
                         <a href="/user/logistic/stock-in"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-in*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-inbox mr-2 text-lg {{ Request::is('user/logistic/stock-in*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" fill="{{ Request::is('user/logistic/stock-in*') ? '#1E3A8A' : '#C3D4EC' }}"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g transform="translate(0 -1028.4)"> <path d="m3.1875 6l-2 10h2v-7h18v7h2l-2-10h-18z" transform="translate(0 1028.4)" fill="#fffff39c12"></path> <path d="m3.1875 1037.4-2 14h2 18 2l-2-14h-18z" fill="#ffff"></path> <path d="m9 1030.4v5h-3v0.9 0.1h0.0312l5.9688 6.5 5.969-6.5 0.031-0.1v-0.9h-3v-5h-6z" fill="#ffff"></path> <path d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z" fill="#fffff1c40f"></path> <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect> <path d="m9 0v1 5.9688h-3l6 6.5312 6-6.5312h-3v-5.9688-1h-6z" transform="translate(0 1028.4)" fill="#ffff34495e"></path> </g> </g></svg>
                                 <span class="sidebar-text">Stok Masuk</span>
                             </div>
                         </a>
@@ -246,8 +245,7 @@
                         <a href="/user/logistic/stock-out"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-out*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-box mr-2 text-lg {{ Request::is('user/logistic/stock-out*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" fill="{{ Request::is('user/logistic/stock-out*') ? '#1E3A8A' : '#C3D4EC' }}"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g transform="translate(0 -1028.4)"> <path d="m3.1875 6l-2 10h2v-5h18v5h2l-2-10h-18z" transform="translate(0 1028.4)" fill="#fffff39c12"></path> <path d="m3.1875 1038.4-2 13h2 18 2l-2-13h-18z" fill="#ffff"></path> <path d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z" fill="#fffff1c40f"></path> <path d="m6 7v1h12v-1h-12zm3 6v1h6v-1h-6z" transform="translate(0 1028.4)" fill="#ffff2c3e50"></path> <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect> <path d="m9 1041.4v-6h-3l6-6.5 6 6.5h-3v6h-6z" fill="#ffff34495e"></path> </g> </g></svg>
                                 <span class="sidebar-text">Stok Keluar</span>
                             </div>
                         </a>
@@ -823,19 +821,17 @@
                         <a href="/user/report/in-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/in-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-inbox mr-2 text-lg {{ Request::is('user/report/in-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Stok Masuk</span>
-                            </div>
-                        </a>
+                                <svg width="16px" class="mr-2" height="19px" viewBox="0 0 24 24" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" fill="{{ Request::is('user/report/in-stock*') ? '#1E3A8A' : '#C3D4EC' }}"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g transform="translate(0 -1028.4)"> <path d="m3.1875 6l-2 10h2v-7h18v7h2l-2-10h-18z" transform="translate(0 1028.4)" fill="#fffff39c12"></path> <path d="m3.1875 1037.4-2 14h2 18 2l-2-14h-18z" fill="#ffff"></path> <path d="m9 1030.4v5h-3v0.9 0.1h0.0312l5.9688 6.5 5.969-6.5 0.031-0.1v-0.9h-3v-5h-6z" fill="#ffff"></path> <path d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z" fill="#fffff1c40f"></path> <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect> <path d="m9 0v1 5.9688h-3l6 6.5312 6-6.5312h-3v-5.9688-1h-6z" transform="translate(0 1028.4)" fill="#ffff34495e"></path> </g> </g></svg>
+                                 <span class="sidebar-text">Stok Masuk</span>
+                             </div>
+                         </a>
                     </div>
 
                     <div>
                         <a href="/user/report/out-stock"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/out-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-box mr-2 text-lg {{ Request::is('user/report/out-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <svg width="16px" class="mr-2" height="19px" viewBox="0 0 24 24" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" fill="{{ Request::is('user/report/out-stock*') ? '#1E3A8A' : '#C3D4EC' }}"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g transform="translate(0 -1028.4)"> <path d="m3.1875 6l-2 10h2v-5h18v5h2l-2-10h-18z" transform="translate(0 1028.4)" fill="#fffff39c12"></path> <path d="m3.1875 1038.4-2 13h2 18 2l-2-13h-18z" fill="#ffff"></path> <path d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z" fill="#fffff1c40f"></path> <path d="m6 7v1h12v-1h-12zm3 6v1h6v-1h-6z" transform="translate(0 1028.4)" fill="#ffff2c3e50"></path> <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect> <path d="m9 1041.4v-6h-3l6-6.5 6 6.5h-3v6h-6z" fill="#ffff34495e"></path> </g> </g></svg>
                                 <span class="sidebar-text">Stok Keluar</span>
                             </div>
                         </a>
@@ -1356,12 +1352,12 @@
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/user-type') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Tipe Pasien
                             </a>
-                            {{-- <a href="/user/master/user-type/incentive"
+                            <a href="/user/master/user-type/incentive"
                                 class="group flex items-center gap-3 px-4 w-full  py-2 text-sm font-medium rounded-lg {{ request()->is('user/master/user-type/incentive') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                                 <span
                                     class="w-1.5 h-1.5 mr-2 {{ request()->is('user/master/user-type/incentive') ? 'bg-[#1E3A8A]' : 'bg-gray-400 group-hover:bg-[#1E3A8A]' }} rounded-full"></span>
                                 Insentif
-                            </a> --}}
+                            </a>
                         </div>
                     </div>
 

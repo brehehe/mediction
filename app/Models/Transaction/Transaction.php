@@ -237,6 +237,9 @@ class Transaction extends Model
                     // Process product-based incentives for transaction details
                     \Log::info('Processing product-based incentives for transaction details...');
                     $modelUpdate->updateProductBasedIncentives($modelUpdate, $modelUpdate->company_id);
+
+                    // (3) Patient Referral Incentive
+                    $modelUpdate->updatePatientReferralIncentive($modelUpdate);
                 } else {
                     \Log::info('Transaction status is not completed: '.$modelUpdate->status);
                 }
@@ -757,5 +760,96 @@ class Transaction extends Model
     public function insurance()
     {
         return $this->belongsTo(insurance::class);
+    }
+
+    /**
+     * Update patient referral incentive when a transaction is completed.
+     * Awarded only for the first completed transaction of the referred patient.
+     */
+    public function updatePatientReferralIncentive($modelUpdate)
+    {
+        \Log::info('updatePatientReferralIncentive START', [
+            'transaction_id' => $modelUpdate->id,
+            'patient_id' => $modelUpdate->patient_id,
+        ]);
+
+        $patient = $modelUpdate->patient;
+        if (! $patient || ! $patient->user_id) {
+            \Log::info('No referrer found for patient', ['patient_id' => $modelUpdate->patient_id]);
+
+            return;
+        }
+
+        $referrerId = $patient->user_id;
+        $referralUserTypeId = $patient->user_type_id;
+
+        // Check if a referral incentive has already been awarded for this patient
+        $existingIncentive = \App\Models\Patient\PatientReferralIncentive::where('referred_id', $modelUpdate->patient_id)->exists();
+        if ($existingIncentive) {
+            \Log::info('Referral incentive already awarded for this patient', ['patient_id' => $modelUpdate->patient_id]);
+
+            return;
+        }
+
+        // Check if this is the patient's first completed transaction
+        $completedTransactionsCount = Transaction::where('patient_id', $modelUpdate->patient_id)
+            ->where('status', 'completed')
+            ->where('id', '!=', $modelUpdate->id)
+            ->count();
+
+        if ($completedTransactionsCount > 0) {
+            \Log::info('Not the first completed transaction for patient', [
+                'patient_id' => $modelUpdate->patient_id,
+                'count' => $completedTransactionsCount,
+            ]);
+
+            return;
+        }
+
+        $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
+
+        // Find incentive rule based on the patient's referral user type
+        $userTypeIncentive = \App\Models\User\UserTypeIncentive::findIncentiveForUserType(
+            $referralUserTypeId,
+            $grandTotalPrice,
+            $modelUpdate->company_id
+        );
+
+        if (! $userTypeIncentive) {
+            \Log::info('No matching UserTypeIncentive found', [
+                'user_type_id' => $referralUserTypeId,
+                'amount' => $grandTotalPrice,
+            ]);
+
+            return;
+        }
+
+        $incentiveAmount = $userTypeIncentive->calculateIncentive($grandTotalPrice);
+
+        try {
+            $result = \App\Models\Patient\PatientReferralIncentive::updateOrCreate(
+                [
+                    'referred_id' => $modelUpdate->patient_id,
+                    'transaction_id' => $modelUpdate->id,
+                ],
+                [
+                    'referrer_id' => $referrerId,
+                    'amount' => $incentiveAmount,
+                    'incentive_type' => $userTypeIncentive->incentive_type,
+                    'status' => 'pending',
+                    'month' => date('m'),
+                    'year' => date('Y'),
+                    'company_id' => $modelUpdate->company_id,
+                ]
+            );
+
+            \Log::info('updatePatientReferralIncentive SUCCESS', [
+                'incentive_id' => $result->id,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('updatePatientReferralIncentive FAILED', [
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

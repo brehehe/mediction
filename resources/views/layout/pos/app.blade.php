@@ -7,7 +7,7 @@
         <title>Starkids Medical Center</title>
         <!-- Tailwind CSS & Font Awesome -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
         <link rel="preconnect" href="https://fonts.bunny.net" />
         <link href="https://fonts.bunny.net/css?family=inter:400,600,700" rel="stylesheet" />
         <link rel="stylesheet"
