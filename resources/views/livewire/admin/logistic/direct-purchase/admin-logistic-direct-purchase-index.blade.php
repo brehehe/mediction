@@ -136,7 +136,7 @@
                         <tr>
                             <td class="w-1 center">{{ $purchaseRequisitions->firstItem() + $index }}</td>
                             <td>{{ $purchaseRequisition->number }}</td>
-                            <td>{{ $purchaseRequisition->purchaseOrder->number }}</td>
+                            <td>{{ $purchaseRequisition?->purchaseOrder?->number }}</td>
                             <td>{{ $purchaseRequisition->supplier->name ?? '-' }}</td>
                             <td>{{ $purchaseRequisition->notes ?? '-' }}</td>
                             <td>
