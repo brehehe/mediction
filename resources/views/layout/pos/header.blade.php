@@ -22,7 +22,7 @@
             @endif
 
             <h1 class="font-bold text-xl text-[#1E3A8A]">
-                <i class="fas fa-pills mr-2"></i>Starkids Medical Center
+                <i class="fas fa-pills mr-2"></i>{{config('app.name')}}
             </h1>
         </div>
 

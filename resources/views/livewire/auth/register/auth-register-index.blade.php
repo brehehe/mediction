@@ -5,7 +5,7 @@
         <!-- Logo & Title -->
         <div class="flex flex-col items-center mb-6">
             <img src="{{ Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                alt="Starkids Medical Center Logo" class="h-12 drop-shadow-md">
+                alt="{{config('app.name')}} Logo" class="h-12 drop-shadow-md">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Buat Akun Anda</h1>
             <p class="text-gray-600 text-sm">Daftar untuk mengakses dashboard Anda</p>
         </div>
@@ -218,8 +218,8 @@
                     <!-- Upload Logo -->
                     <div class="group">
                         <div x-data="{ logoName: '', logoPreview: '' }" class="relative">
-                            <input autocomplete="off" type="file" wire:model="logo" class="hidden"
-                                id="upload-logo" accept="image/*">
+                            <input autocomplete="off" type="file" wire:model="logo" class="hidden" id="upload-logo"
+                                accept="image/*">
 
                             <label for="upload-logo"
                                 class="inline-flex items-center px-4 py-2 bg-[#1E3A8A] text-white rounded-xl cursor-pointer hover:bg-[#1E3A8A] transition-all">
@@ -439,8 +439,8 @@
 
                                 <button type="button" @click="showConfirm = !showConfirm"
                                     class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 focus:outline-none">
-                                    <svg x-show="showConfirm" x-cloak xmlns="http://www.w3.org/2000/svg"
-                                        class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg x-show="showConfirm" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -472,8 +472,8 @@
                         <span wire:loading>
                             <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg"
                                 fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10"
-                                    stroke="currentColor" stroke-width="4"></circle>
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor"
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                             </svg>
@@ -496,7 +496,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2024 Starkids Medical Center. All rights reserved.</p>
+            <p>© 2024 {{config('app.name')}}. All rights reserved.</p>
             <p class="mt-0.5">Secure registration • Admin Portal</p>
         </div>
     </div>

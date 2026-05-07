@@ -9,7 +9,7 @@
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
             <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
-                alt="Logo Starkids Medical Center" class="h-12 drop-shadow-md mb-4">
+                alt="Logo {{config('app.name')}}" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
         </div>
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 @error('code')
-                    <span class="text-sm text-red-500">{{ $message }}</span>
+                <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div> --}}
 
@@ -63,8 +63,8 @@
                     <button type="button" @click="showPassword = !showPassword"
                         class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none transition-colors duration-200">
                         <svg class="w-5 h-5 eye-icon-show"
-                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -134,7 +134,7 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2025 Starkids Medical Center. All rights reserved.</p>
+            <p>© 2025 {{config('app.name')}}. All rights reserved.</p>
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>

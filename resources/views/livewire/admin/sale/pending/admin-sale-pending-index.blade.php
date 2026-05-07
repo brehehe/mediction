@@ -10,13 +10,11 @@
     <!-- Tabs -->
     <div class="mb-6">
         <div class="flex p-1 bg-gray-100 rounded-lg w-fit">
-            <button
-                wire:click="setStatus('draft')"
+            <button wire:click="setStatus('draft')"
                 class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'draft' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
                 Draft
             </button>
-            <button
-                wire:click="setStatus('paid')"
+            <button wire:click="setStatus('paid')"
                 class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'paid' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
                 Paid
             </button>
@@ -76,7 +74,8 @@
                                 @if ($transaction->installment_count)
                                     <div>
                                         <span class="font-medium text-blue-600">{{ $transaction->installment_count }}x</span>
-                                        <span class="text-[10px] text-gray-400 capitalize">({{ $transaction->installment_period ?? '-' }})</span>
+                                        <span
+                                            class="text-[10px] text-gray-400 capitalize">({{ $transaction->installment_period ?? '-' }})</span>
                                     </div>
                                 @else
                                     <span class="text-gray-300">-</span>
@@ -110,7 +109,8 @@
                             <td class="center">
                                 <div class="flex items-center gap-1 justify-center">
                                     <a href="{{ route('user.sale.pending.detail', ['transaction_id' => $transaction->id]) }}"
-                                       class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors" title="Detail & Bayar">
+                                        class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors"
+                                        title="Detail & Bayar">
                                         <i class="fas fa-eye"></i>
                                     </a>
 
@@ -129,14 +129,16 @@
 
                                         @if($waPhone)
                                             <a target="_blank" href="{{ $waUrl }}"
-                                               class="btn btn-icon text-teal-600 hover:text-teal-800 transition-colors" title="Kirim Pesan WhatsApp">
+                                                class="btn btn-icon text-teal-600 hover:text-teal-800 transition-colors"
+                                                title="Kirim Pesan WhatsApp">
                                                 <i class="fab fa-whatsapp"></i>
                                             </a>
                                         @endif
                                     @endif
 
                                     <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors" title="Cetak Invoice Total">
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors"
+                                        title="Cetak Invoice Total">
                                         <i class="fas fa-file-invoice-dollar"></i>
                                     </button>
                                 </div>
@@ -155,7 +157,9 @@
         <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
-                    Menampilkan <span class="font-medium">{{ $transactions->firstItem() }}</span> sampai <span class="font-medium">{{ $transactions->lastItem() }}</span> dari <span class="font-medium">{{ $transactions->total() }}</span> hasil
+                    Menampilkan <span class="font-medium">{{ $transactions->firstItem() }}</span> sampai <span
+                        class="font-medium">{{ $transactions->lastItem() }}</span> dari <span
+                        class="font-medium">{{ $transactions->total() }}</span> hasil
                 </div>
                 <div>
                     {{ $transactions->links('vendor.livewire.custom') }}
@@ -167,24 +171,30 @@
     <!-- Payment Modal -->
     <div wire:ignore.self id="modalPayment"
         class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <div
+            class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
             <!-- Header -->
             <div class="flex justify-between items-center p-6 border-b">
                 <div class="flex items-center gap-2">
-                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                     </svg>
                     <h2 class="text-xl font-semibold text-gray-800">Modal Metode Bayar</h2>
                 </div>
-                <button wire:click="closeModalPayment()" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                <button wire:click="closeModalPayment()"
+                    class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
                     &times;
                 </button>
             </div>
             <div class="px-6 py-4 text-gray-600">
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700">Pilih Metode Bayar <span class="text-red-600">*</span></label>
+                    <label class="block text-sm font-medium text-gray-700">Pilih Metode Bayar <span
+                            class="text-red-600">*</span></label>
                     <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                        <select
+                            class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                             x-data x-ref="input" x-init="$($refs.input).selectize({
                                 dropdownParent: 'body',
                                 allowClear: true,
@@ -208,7 +218,8 @@
                         Total Pembayaran <span class="text-red-600">*</span>
                     </label>
                     <div class="mt-1 flex rounded-md shadow-sm">
-                        <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
+                        <span
+                            class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
                             Rp
                         </span>
                         <input type="text" onkeyup="convertToRupiah(this)" wire:model.live="payment_amount"
@@ -249,250 +260,250 @@
 </div>
 
 @push('scripts')
-<script>
-    // 58mm printer biasanya 32 karakter
-    const PAPER_WIDTH = {{ $paperWidth ?? 48 }}; // atur sesuai printer kamu
+    <script>
+        // 58mm printer biasanya 32 karakter
+        const PAPER_WIDTH = {{ $paperWidth ?? 48 }}; // atur sesuai printer kamu
 
-    // 🔑 flag dari backend (true / false)
-    const CASH_DRAWER_ENABLED = @json($cashDrawer ?? false);
+        // 🔑 flag dari backend (true / false)
+        const CASH_DRAWER_ENABLED = @json($cashDrawer ?? false);
 
-    // 🔹 Format kiri-kanan
-    function formatLine(left, right, width = PAPER_WIDTH) {
-        left = left.toString();
-        right = right.toString();
-        let space = width - left.length - right.length;
-        if (space < 1) space = 1;
-        return left + " ".repeat(space) + right;
-    }
-
-    // 🔹 Rata tengah
-    function centerText(text, width = PAPER_WIDTH) {
-        let lines = wrapText(text, width);
-        return lines.map(line => {
-            let space = Math.floor((width - line.length) / 2);
-            if (space < 0) space = 0;
-            return " ".repeat(space) + line;
-        }).join("\n");
-    }
-
-    // 🔹 Rata kiri
-    function leftText(text, width = PAPER_WIDTH) {
-        return wrapText(text, width).join("\n");
-    }
-
-    // 🔹 Wrap text sesuai width
-    function wrapText(text, width = PAPER_WIDTH) {
-        let result = [];
-        let remaining = text.trim();
-        while (remaining.length > width) {
-            result.push(remaining.substring(0, width));
-            remaining = remaining.substring(width);
+        // 🔹 Format kiri-kanan
+        function formatLine(left, right, width = PAPER_WIDTH) {
+            left = left.toString();
+            right = right.toString();
+            let space = width - left.length - right.length;
+            if (space < 1) space = 1;
+            return left + " ".repeat(space) + right;
         }
-        if (remaining.length > 0) result.push(remaining);
-        return result;
-    }
 
-    async function printInvoiceFromPage(transactionId, type = 'satuan') {
-        try {
-            // 1. Ambil halaman invoice
-            let url = '';
-
-            if (type === 'total') {
-                url = `/print/invoice-total/${transactionId}`;
-            } else if (type === 'satuan') {
-                url = `/print/invoice/${transactionId}`;
-            } else {
-                url = `/print/invoice/${transactionId}`; // fallback default
-            }
-
-            let res = await fetch(url);
-
-            let html = await res.text();
-            let parser = new DOMParser();
-            let doc = parser.parseFromString(html, "text/html");
-
-            // --- Logo Section ---
-            let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
-            let storeInfoLines = doc.querySelectorAll(".store-info-line");
-
-            let logoText = centerText(storeName) + "\n";
-            storeInfoLines.forEach(line => {
-                logoText += centerText(line.innerText.trim()) + "\n";
-            });
-            logoText += "=".repeat(PAPER_WIDTH) + "\n";
-
-            // --- Info Section ---
-            let infoRows = doc.querySelectorAll(".info-section .info-row");
-            let infoText = "";
-            infoRows.forEach(row => {
-                let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
-                let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
-                if (label && value) {
-                    infoText += formatLine(label, value) + "\n";
-                }
-            });
-            infoText += "-".repeat(PAPER_WIDTH) + "\n";
-
-            // --- Detail Transaksi ---
-            let itemsText = "";
-            let items = doc.querySelectorAll(".transaction-item");
-            items.forEach(div => {
-                let name = div.querySelector(".item-name")?.innerText.trim() || "";
-                let total = div.querySelector(".item-total")?.innerText.trim() || "";
-
-                if (name) {
-                    let maxNameLength = PAPER_WIDTH - total.length - 2;
-                    if (name.length > maxNameLength) {
-                        // Baris pertama
-                        let firstLine = name.substring(0, maxNameLength);
-                        itemsText += formatLine(firstLine, total) + "\n";
-
-                        // Baris sisa
-                        let remaining = name.substring(maxNameLength);
-                        wrapText(remaining, PAPER_WIDTH).forEach(line => {
-                            itemsText += leftText(line) + "\n";
-                        });
-                    } else {
-                        itemsText += formatLine(name, total) + "\n";
-                    }
-                }
-            });
-
-            // --- Summary ---
-            let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
-            let summaryText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
-            summaryRows.forEach(row => {
-                let label = row.querySelector(".label")?.innerText.trim() ?? "";
-                let value = row.querySelector(".value")?.innerText.trim() ?? "";
-
-                if (label && value) {
-                    if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
-                        let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
-                        let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
-                        summaryText += boldOn + formatLine(label, value) + boldOff + "\n";
-                    } else {
-                        summaryText += formatLine(label, value) + "\n";
-                    }
-                }
-            });
-
-            // --- Footer ---
-            let footerLines = doc.querySelectorAll(".footer-line");
-            let footerText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
-            footerLines.forEach(line => {
-                footerText += centerText(line.innerText.trim()) + "\n";
-            });
-            footerText += "\n";
-
-            let printEnd = "\n\n\n\n\n";
-
-            // ✅ Satukan semua
-            let invoiceText = logoText + infoText + itemsText + summaryText + footerText + printEnd;
-
-            // 2. Deteksi platform
-            let ua = navigator.userAgent.toLowerCase();
-            if (/android/.test(ua)) {
-                printWithRawBT(invoiceText);
-                return;
-            } else if (/iphone|ipad|ipod/.test(ua)) {
-                alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
-                return;
-            } else {
-                await printWithWebBluetooth(invoiceText);
-            }
-
-        } catch (err) {
-            console.error("⚠️ Gagal print:", err);
-            let msg = err?.message ?? (typeof err === "string" ? err : JSON.stringify(err));
-            alert("⚠️ Gagal print: " + msg);
+        // 🔹 Rata tengah
+        function centerText(text, width = PAPER_WIDTH) {
+            let lines = wrapText(text, width);
+            return lines.map(line => {
+                let space = Math.floor((width - line.length) / 2);
+                if (space < 0) space = 0;
+                return " ".repeat(space) + line;
+            }).join("\n");
         }
-    }
 
-    // 🟢 Android RawBT Flow
-    function printWithRawBT(text) {
-        let encoded = encodeURIComponent(text);
-        window.location.href = "rawbt:" + encoded;
-    }
-
-    // 🟢 Desktop Web Bluetooth Flow
-    async function printWithWebBluetooth(invoiceText) {
-        try {
-            const device = await navigator.bluetooth.requestDevice({
-                acceptAllDevices: true,
-                optionalServices: [
-                    'device_information',
-                    0x180F,
-                    0xFFE0, 0xFFE1,
-                    0xFFF0, 0xFFF1
-                ]
-            });
-
-            const server = await device.gatt.connect();
-            const services = await server.getPrimaryServices();
-
-            let writableChar = null;
-            for (const service of services) {
-                const characteristics = await service.getCharacteristics();
-                for (const char of characteristics) {
-                    if (char.properties.write || char.properties.writeWithoutResponse) {
-                        writableChar = char;
-                        break;
-                    }
-                }
-                if (writableChar) break;
-            }
-
-            if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
-
-            let encoder = new TextEncoder();
-            let escposInit = new Uint8Array([0x1B, 0x40]); // reset
-            let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B
-            let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
-            let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
-            let openDrawer = new Uint8Array([0x1B, 0x70, 0x01, 0x25, 0x32]); // ✅ open cash drawer
-
-            // Hitung total panjang buffer sesuai flag drawer
-            let fullData = new Uint8Array(
-                escposInit.length +
-                escposFontB.length +
-                escposLineSpacing.length +
-                encoder.encode(invoiceText).length +
-                escposCut.length +
-                (CASH_DRAWER_ENABLED ? openDrawer.length : 0)
-            );
-
-            let offset = 0;
-            fullData.set(escposInit, offset);
-            offset += escposInit.length;
-            fullData.set(escposFontB, offset);
-            offset += escposFontB.length;
-            fullData.set(escposLineSpacing, offset);
-            offset += escposLineSpacing.length;
-            let body = encoder.encode(invoiceText);
-            fullData.set(body, offset);
-            offset += body.length;
-            fullData.set(escposCut, offset);
-            offset += escposCut.length;
-
-            // ✅ hanya tambahkan openDrawer jika flag true
-            if (CASH_DRAWER_ENABLED) {
-                fullData.set(openDrawer, offset);
-                offset += openDrawer.length;
-            }
-
-            const chunkSize = 512;
-            for (let i = 0; i < fullData.length; i += chunkSize) {
-                let chunk = fullData.slice(i, i + chunkSize);
-                await writableChar.writeValue(chunk);
-                await new Promise(r => setTimeout(r, 50));
-            }
-
-            alert("✅ Invoice berhasil dicetak" + (CASH_DRAWER_ENABLED ? " & cash drawer terbuka!" : "!"));
-
-        } catch (err) {
-            console.error("⚠️ Gagal print:", err);
-            throw err;
+        // 🔹 Rata kiri
+        function leftText(text, width = PAPER_WIDTH) {
+            return wrapText(text, width).join("\n");
         }
-    }
-</script>
+
+        // 🔹 Wrap text sesuai width
+        function wrapText(text, width = PAPER_WIDTH) {
+            let result = [];
+            let remaining = text.trim();
+            while (remaining.length > width) {
+                result.push(remaining.substring(0, width));
+                remaining = remaining.substring(width);
+            }
+            if (remaining.length > 0) result.push(remaining);
+            return result;
+        }
+
+        async function printInvoiceFromPage(transactionId, type = 'satuan') {
+            try {
+                // 1. Ambil halaman invoice
+                let url = '';
+
+                if (type === 'total') {
+                    url = `/print/invoice-total/${transactionId}`;
+                } else if (type === 'satuan') {
+                    url = `/print/invoice/${transactionId}`;
+                } else {
+                    url = `/print/invoice/${transactionId}`; // fallback default
+                }
+
+                let res = await fetch(url);
+
+                let html = await res.text();
+                let parser = new DOMParser();
+                let doc = parser.parseFromString(html, "text/html");
+
+                // --- Logo Section ---
+                let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "{{config('app.name')}}";
+                let storeInfoLines = doc.querySelectorAll(".store-info-line");
+
+                let logoText = centerText(storeName) + "\n";
+                storeInfoLines.forEach(line => {
+                    logoText += centerText(line.innerText.trim()) + "\n";
+                });
+                logoText += "=".repeat(PAPER_WIDTH) + "\n";
+
+                // --- Info Section ---
+                let infoRows = doc.querySelectorAll(".info-section .info-row");
+                let infoText = "";
+                infoRows.forEach(row => {
+                    let label = row.querySelector(".label, .info-label")?.innerText.trim() ?? "";
+                    let value = row.querySelector(".value, .info-value")?.innerText.trim() ?? "";
+                    if (label && value) {
+                        infoText += formatLine(label, value) + "\n";
+                    }
+                });
+                infoText += "-".repeat(PAPER_WIDTH) + "\n";
+
+                // --- Detail Transaksi ---
+                let itemsText = "";
+                let items = doc.querySelectorAll(".transaction-item");
+                items.forEach(div => {
+                    let name = div.querySelector(".item-name")?.innerText.trim() || "";
+                    let total = div.querySelector(".item-total")?.innerText.trim() || "";
+
+                    if (name) {
+                        let maxNameLength = PAPER_WIDTH - total.length - 2;
+                        if (name.length > maxNameLength) {
+                            // Baris pertama
+                            let firstLine = name.substring(0, maxNameLength);
+                            itemsText += formatLine(firstLine, total) + "\n";
+
+                            // Baris sisa
+                            let remaining = name.substring(maxNameLength);
+                            wrapText(remaining, PAPER_WIDTH).forEach(line => {
+                                itemsText += leftText(line) + "\n";
+                            });
+                        } else {
+                            itemsText += formatLine(name, total) + "\n";
+                        }
+                    }
+                });
+
+                // --- Summary ---
+                let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
+                let summaryText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
+                summaryRows.forEach(row => {
+                    let label = row.querySelector(".label")?.innerText.trim() ?? "";
+                    let value = row.querySelector(".value")?.innerText.trim() ?? "";
+
+                    if (label && value) {
+                        if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
+                            let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
+                            let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
+                            summaryText += boldOn + formatLine(label, value) + boldOff + "\n";
+                        } else {
+                            summaryText += formatLine(label, value) + "\n";
+                        }
+                    }
+                });
+
+                // --- Footer ---
+                let footerLines = doc.querySelectorAll(".footer-line");
+                let footerText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
+                footerLines.forEach(line => {
+                    footerText += centerText(line.innerText.trim()) + "\n";
+                });
+                footerText += "\n";
+
+                let printEnd = "\n\n\n\n\n";
+
+                // ✅ Satukan semua
+                let invoiceText = logoText + infoText + itemsText + summaryText + footerText + printEnd;
+
+                // 2. Deteksi platform
+                let ua = navigator.userAgent.toLowerCase();
+                if (/android/.test(ua)) {
+                    printWithRawBT(invoiceText);
+                    return;
+                } else if (/iphone|ipad|ipod/.test(ua)) {
+                    alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
+                    return;
+                } else {
+                    await printWithWebBluetooth(invoiceText);
+                }
+
+            } catch (err) {
+                console.error("⚠️ Gagal print:", err);
+                let msg = err?.message ?? (typeof err === "string" ? err : JSON.stringify(err));
+                alert("⚠️ Gagal print: " + msg);
+            }
+        }
+
+        // 🟢 Android RawBT Flow
+        function printWithRawBT(text) {
+            let encoded = encodeURIComponent(text);
+            window.location.href = "rawbt:" + encoded;
+        }
+
+        // 🟢 Desktop Web Bluetooth Flow
+        async function printWithWebBluetooth(invoiceText) {
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [
+                        'device_information',
+                        0x180F,
+                        0xFFE0, 0xFFE1,
+                        0xFFF0, 0xFFF1
+                    ]
+                });
+
+                const server = await device.gatt.connect();
+                const services = await server.getPrimaryServices();
+
+                let writableChar = null;
+                for (const service of services) {
+                    const characteristics = await service.getCharacteristics();
+                    for (const char of characteristics) {
+                        if (char.properties.write || char.properties.writeWithoutResponse) {
+                            writableChar = char;
+                            break;
+                        }
+                    }
+                    if (writableChar) break;
+                }
+
+                if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
+
+                let encoder = new TextEncoder();
+                let escposInit = new Uint8Array([0x1B, 0x40]); // reset
+                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B
+                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
+                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+                let openDrawer = new Uint8Array([0x1B, 0x70, 0x01, 0x25, 0x32]); // ✅ open cash drawer
+
+                // Hitung total panjang buffer sesuai flag drawer
+                let fullData = new Uint8Array(
+                    escposInit.length +
+                    escposFontB.length +
+                    escposLineSpacing.length +
+                    encoder.encode(invoiceText).length +
+                    escposCut.length +
+                    (CASH_DRAWER_ENABLED ? openDrawer.length : 0)
+                );
+
+                let offset = 0;
+                fullData.set(escposInit, offset);
+                offset += escposInit.length;
+                fullData.set(escposFontB, offset);
+                offset += escposFontB.length;
+                fullData.set(escposLineSpacing, offset);
+                offset += escposLineSpacing.length;
+                let body = encoder.encode(invoiceText);
+                fullData.set(body, offset);
+                offset += body.length;
+                fullData.set(escposCut, offset);
+                offset += escposCut.length;
+
+                // ✅ hanya tambahkan openDrawer jika flag true
+                if (CASH_DRAWER_ENABLED) {
+                    fullData.set(openDrawer, offset);
+                    offset += openDrawer.length;
+                }
+
+                const chunkSize = 512;
+                for (let i = 0; i < fullData.length; i += chunkSize) {
+                    let chunk = fullData.slice(i, i + chunkSize);
+                    await writableChar.writeValue(chunk);
+                    await new Promise(r => setTimeout(r, 50));
+                }
+
+                alert("✅ Invoice berhasil dicetak" + (CASH_DRAWER_ENABLED ? " & cash drawer terbuka!" : "!"));
+
+            } catch (err) {
+                console.error("⚠️ Gagal print:", err);
+                throw err;
+            }
+        }
+    </script>
 @endpush

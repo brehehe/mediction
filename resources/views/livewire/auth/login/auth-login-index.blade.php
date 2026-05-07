@@ -9,7 +9,7 @@
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
             <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
-                alt="Logo Starkids Medical Center" class="h-12 drop-shadow-md mb-4">
+                alt="Logo {{config('app.name')}}" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
         </div>
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 @error('code')
-                    <span class="text-sm text-red-500">{{ $message }}</span>
+                <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
             </div> --}}
 
@@ -63,8 +63,8 @@
                     <button type="button" @click="showPassword = !showPassword"
                         class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none transition-colors duration-200">
                         <svg class="w-5 h-5 eye-icon-show"
-                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            :class="{ 'visible-password': showPassword, 'hidden-password': !showPassword }" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -109,24 +109,22 @@
 
         <!-- Footer -->
         <div class="mt-6 text-center text-xs text-gray-500">
-            <p>© 2025 Starkids Medical Center. All rights reserved.</p>
+            <p>© 2025 {{config('app.name')}}. All rights reserved.</p>
             <p class="mt-0.5">Secure login • Admin Portal</p>
         </div>
     </div>
 
     {{-- System Updates Popup - Bottom Left --}}
     @if($this->systemUpdates->count() > 0)
-        <div x-data="{ expanded: false, show: true }"
-             x-show="show"
-             class="fixed bottom-4 left-4 z-50 max-w-sm">
+        <div x-data="{ expanded: false, show: true }" x-show="show" class="fixed bottom-4 left-4 z-50 max-w-sm">
 
             {{-- Collapsed State - Notification Badge --}}
-            <div x-show="!expanded"
-                 @click="expanded = true"
-                 class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-full shadow-2xl px-5 py-3 cursor-pointer hover:shadow-xl transition-all duration-300 flex items-center gap-3 animate-bounce">
+            <div x-show="!expanded" @click="expanded = true"
+                class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-full shadow-2xl px-5 py-3 cursor-pointer hover:shadow-xl transition-all duration-300 flex items-center gap-3 animate-bounce">
                 <div class="relative">
                     <i class="fas fa-bullhorn text-xl"></i>
-                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    <span
+                        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                         {{ $this->systemUpdates->count() }}
                     </span>
                 </div>
@@ -134,21 +132,22 @@
             </div>
 
             {{-- Expanded State - Updates List --}}
-            <div x-show="expanded"
-                 x-transition:enter="transition ease-out duration-300"
-                 x-transition:enter-start="opacity-0 transform scale-95"
-                 x-transition:enter-end="opacity-100 transform scale-100"
-                 x-transition:leave="transition ease-in duration-200"
-                 x-transition:leave-start="opacity-100 transform scale-100"
-                 x-transition:leave-end="opacity-0 transform scale-95"
-                 class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 w-96">
+            <div x-show="expanded" x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 transform scale-95"
+                x-transition:enter-end="opacity-100 transform scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 transform scale-100"
+                x-transition:leave-end="opacity-0 transform scale-95"
+                class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 w-96">
 
                 {{-- Header --}}
-                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between">
+                <div
+                    class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i class="fas fa-bullhorn"></i>
                         <h3 class="font-semibold">Update Sistem</h3>
-                        <span class="bg-white/20 text-xs px-2 py-0.5 rounded-full">{{ $this->systemUpdates->count() }}</span>
+                        <span
+                            class="bg-white/20 text-xs px-2 py-0.5 rounded-full">{{ $this->systemUpdates->count() }}</span>
                     </div>
                     <button @click="expanded = false" class="hover:bg-white/10 rounded-full p-1 transition-colors">
                         <i class="fas fa-times"></i>
@@ -158,12 +157,15 @@
                 {{-- Updates List --}}
                 <div class="max-h-96 overflow-y-auto p-4 space-y-3">
                     @foreach($this->systemUpdates as $update)
-                        <div class="bg-{{ $update->typeColor }}-50 border border-{{ $update->typeColor }}-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                        <div
+                            class="bg-{{ $update->typeColor }}-50 border border-{{ $update->typeColor }}-200 rounded-lg p-3 hover:shadow-md transition-shadow">
                             <div class="flex items-start gap-2">
                                 <i class="fas {{ $update->typeIcon }} text-{{ $update->typeColor }}-600 mt-0.5"></i>
                                 <div class="flex-1">
-                                    <h4 class="font-semibold text-{{ $update->typeColor }}-900 text-sm">{{ $update->title }}</h4>
-                                    <p class="text-{{ $update->typeColor }}-700 text-xs mt-1 leading-relaxed">{{ $update->content }}</p>
+                                    <h4 class="font-semibold text-{{ $update->typeColor }}-900 text-sm">{{ $update->title }}
+                                    </h4>
+                                    <p class="text-{{ $update->typeColor }}-700 text-xs mt-1 leading-relaxed">
+                                        {{ $update->content }}</p>
                                     <p class="text-{{ $update->typeColor }}-600 text-xs mt-2 flex items-center gap-1">
                                         <i class="far fa-clock"></i>
                                         {{ $update->published_at->locale('id')->diffForHumans() }}

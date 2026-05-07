@@ -44,10 +44,11 @@
                     <div class="doctor-title">Poli/Klinik</div>
                     <div class="doctor-details">
                         <div><strong>{{ $transaction?->location?->name }}</strong></div>
-                        <div>Starkids Medical Center</div>
+                        <div>{{config('app.name')}}</div>
                         <div>{{ Auth::user()->company->companyDetail->address }}</div>
                         <div>{{ Auth::user()->company->companyDetail->city }},
-                            {{ Auth::user()->company->companyDetail->postal_code }}</div>
+                            {{ Auth::user()->company->companyDetail->postal_code }}
+                        </div>
                         <div>Telp: {{ Auth::user()->company->phone }}</div>
                     </div>
                 </div>
@@ -75,7 +76,8 @@
                                 $days = $birthDate->diff($now)->d;
                             @endphp
 
-                            {{ $years }} tahun {{ $months }} bulan {{ $days }} hari</div>
+                            {{ $years }} tahun {{ $months }} bulan {{ $days }} hari
+                        </div>
                     </div>
                     <div class="patient-row">
                         <div class="patient-label">Jenis Kelamin</div>

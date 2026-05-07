@@ -373,7 +373,7 @@
                     let doc = parser.parseFromString(html, "text/html");
 
                     // --- Logo Section ---
-                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
+                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "{{config('app.name')}}";
                     let storeInfoLines = doc.querySelectorAll(".store-info-line");
 
                     let logoText = centerText(storeName) + "\n";

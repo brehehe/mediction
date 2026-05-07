@@ -4,7 +4,7 @@
             <!-- Left Section: Logo & Sidebar Toggle -->
             <div class="flex items-center">
                 <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                    alt="Starkids Medical Center Logo" class="h-7 w-auto mr-2">
+                    alt="{{config('app.name')}} Logo" class="h-7 w-auto mr-2">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <i class="fas fa-bars text-lg"></i>
@@ -59,7 +59,8 @@
                                             <div>
                                                 <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
                                                 <p class="text-xs text-green-500">
-                                                    {{ isset($expiredDate) ? \Carbon\Carbon::parse($expiredDate)->format('d M Y') : 'N/A' }}</p>
+                                                    {{ isset($expiredDate) ? \Carbon\Carbon::parse($expiredDate)->format('d M Y') : 'N/A' }}
+                                                </p>
                                             </div>
                                         @endif
                                     @else
@@ -174,14 +175,17 @@
                                         <div class="flex items-start gap-3">
                                             <div class="flex-shrink-0 mt-1">
                                                 <i class="fas fa-box text-blue-500 text-sm"
-                                                   x-show="notif.type === 'product_expiry'"></i>
+                                                    x-show="notif.type === 'product_expiry'"></i>
                                                 <i class="fas fa-exclamation-triangle text-orange-500 text-sm"
-                                                   x-show="notif.type === 'defecta'"></i>
+                                                    x-show="notif.type === 'defecta'"></i>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="font-semibold text-sm text-gray-800" x-text="notif.title"></div>
-                                                <div class="text-xs text-gray-600 mt-1 line-clamp-2" x-text="notif.message"></div>
-                                                <div class="text-[10px] text-gray-400 mt-1" x-text="formatDate(notif.created_at)"></div>
+                                                <div class="font-semibold text-sm text-gray-800" x-text="notif.title">
+                                                </div>
+                                                <div class="text-xs text-gray-600 mt-1 line-clamp-2"
+                                                    x-text="notif.message"></div>
+                                                <div class="text-[10px] text-gray-400 mt-1"
+                                                    x-text="formatDate(notif.created_at)"></div>
                                             </div>
                                         </div>
                                     </a>
@@ -195,7 +199,8 @@
                             </template>
                         </ul>
                         <div class="p-2 border-t bg-gray-50 rounded-b-xl">
-                            <button @click="markAllAsRead()" class="w-full py-2 text-sm text-center text-blue-600 font-medium hover:text-blue-800 transition-colors">
+                            <button @click="markAllAsRead()"
+                                class="w-full py-2 text-sm text-center text-blue-600 font-medium hover:text-blue-800 transition-colors">
                                 Tandai Semua Dibaca
                             </button>
                         </div>
