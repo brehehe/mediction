@@ -22,4 +22,29 @@ class ProductPriceHistory extends Model
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
         });
     }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function productPrice()
+    {
+        return $this->belongsTo(ProductPrice::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(\App\Models\Branch\Branch::class);
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(\App\Models\Company\Company::class);
+    }
 }

@@ -117,6 +117,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/direct-purchase', 'DirectPurchase\AdminLogisticDirectPurchaseIndex')->name('user.logistic.direct-purchase');
         Route::get('/direct-purchase/detail', 'DirectPurchase\Detail\AdminLogisticDirectPurchaseDetailIndex')->name('user.logistic.direct-purchase.detail');
         Route::get('/product-stock', 'ProductStock\AdminLogisticProductStockIndex')->name('user.logistic.product-stock');
+        Route::get('/product-adjustment', \App\Livewire\Admin\Logistic\ProductAdjustment\AdminLogisticProductAdjustmentIndex::class)->name('user.logistic.product-adjustment');
         Route::get('/stock-in', 'StockIn\AdminLogisticStockInIndex')->name('user.logistic.stock-in');
         Route::get('/stock-out', 'StockOut\AdminLogisticStockOutIndex')->name('user.logistic.stock-out');
         Route::get('/import-stock-product', 'ImportStockProduct\AdminLogisticImportStockProductIndex')->name('user.logistic.import-stock-product');

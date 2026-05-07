@@ -2,9 +2,7 @@
 
 namespace App\Traits\Product;
 
-use App\Models\Company\Company;
 use App\Models\Product\Product;
-use App\Models\Product\ProductStock;
 use App\Models\Product\ProductStockHistory;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,23 +15,23 @@ trait ProductStockTrait
     {
         $query = Product::search($this->search)
             ->select('id', 'sku_number', 'name', 'description', 'company_id', 'unit_id', 'maximum_stock', 'minimun_stock', 'safety_stock', 'product_category_id', 'product_factory_id', 'product_rack_id', 'product_type_id')
-            ->with('company:id,name', 'productStock:id,product_id,branch_id,quantity,quantity_lock,quantity_real,company_id', 'unit:id,name', 'productPrice:id,product_id,hpp_average,branch_id,company_id')
+            ->with('company:id,name', 'productStock:id,product_id,branch_id,quantity,quantity_lock,quantity_real,company_id', 'unit:id,name', 'productPrice:id,product_id,price,hpp_average,branch_id,company_id')
             ->where('company_id', Auth::user()->company_id);
 
         // Apply filters
-        if (!empty($this->product_category_id)) {
+        if (! empty($this->product_category_id)) {
             $query->where('product_category_id', $this->product_category_id);
         }
 
-        if (!empty($this->product_factory_id)) {
+        if (! empty($this->product_factory_id)) {
             $query->where('product_factory_id', $this->product_factory_id);
         }
 
-        if (!empty($this->product_rack_id)) {
+        if (! empty($this->product_rack_id)) {
             $query->where('product_rack_id', $this->product_rack_id);
         }
 
-        if (!empty($this->product_type_id)) {
+        if (! empty($this->product_type_id)) {
             $query->where('product_type_id', $this->product_type_id);
         }
 
