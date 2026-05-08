@@ -5,7 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>Starkids Medical Center</title>
+        <title>{{config('app.name')}}</title>
 
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
             rel="stylesheet">
@@ -55,7 +55,7 @@
 
                 <!-- Footer -->
                 <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center">
-                    © 2025 Your Starkids Medical Center. All rights reserved.
+                    © 2025 Your {{config('app.name')}}. All rights reserved.
                 </footer>
 
             </div>
