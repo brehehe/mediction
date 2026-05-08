@@ -1,3 +1,7 @@
+@php
+    use App\Models\Company\Company;
+    $company = Company::where('code', 'Strkds')->first();
+@endphp
 <div class="min-h-screen flex flex-col md:flex-row bg-white font-['Inter'] overflow-hidden">
     <!-- Left Side: Visual Experience (Desktop Only) -->
     <div class="relative hidden md:block md:w-1/2 lg:w-[60%] h-screen overflow-hidden">
@@ -8,7 +12,8 @@
         <div class="absolute inset-0 flex flex-col justify-between p-12 lg:p-16 text-white">
             <div class="flex items-center gap-4 animate-fade-in-down">
                 <div class="p-3 bg-white rounded-2xl shadow-xl flex items-center justify-center min-w-[60px] h-14">
-                    <img src="{{ asset('asset/img/logo-starkids.png') }}" alt="Logo" class="h-10 w-auto object-contain">
+                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
+                        alt="Logo" class="h-10 w-auto object-contain">
                 </div>
             </div>
 
@@ -42,7 +47,8 @@
             <!-- Branding & Welcome -->
             <div class="mb-10 text-center md:text-left">
                 <div class="inline-flex items-center justify-center p-2 bg-blue-50 rounded-2xl mb-6 md:hidden">
-                    <img src="{{ asset('asset/img/logo-starkids.png') }}" alt="Logo" class="h-12 w-auto">
+                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
+                        alt="Logo" class="h-12 w-auto">
                 </div>
 
                 <h2 class="text-3xl font-black text-slate-900 mb-3 tracking-tight">
