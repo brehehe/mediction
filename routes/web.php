@@ -23,11 +23,12 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 Route::group(['namespace' => 'App\Livewire\Auth'], function () {
     // Add your routes here
     Route::get('login', 'Login\AuthLoginIndex')->name('login');
+    Route::get('new-login', 'NewLogin\AuthNewLoginIndex')->name('new-login');
     Route::get('register', 'Register\AuthRegisterIndex')->name('register');
 });
 

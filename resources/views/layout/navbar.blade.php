@@ -1,14 +1,14 @@
-<nav class="bg-white/80 backdrop-blur-sm border-b border-gray-100 fixed w-full z-50 shadow-sm">
+<nav class="bg-white/80 backdrop-blur-sm border-b border-gray-100 fixed !top-0 !left-0 !right-0 w-full z-50 shadow-sm">
     <div class="max-w-full mx-auto px-2 sm:px-4 lg:px-6">
         <div class="flex justify-between h-16">
-            <!-- Left Section: Logo & Sidebar Toggle -->
-            <div class="flex items-center">
-                <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
-                    alt="{{config('app.name')}} Logo" class="h-7 w-auto mr-2">
+            <!-- Left Section: Sidebar Toggle & Logo -->
+            <div class="flex items-center gap-3">
                 <button id="toggleSidebar"
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <i class="fas fa-bars text-lg"></i>
                 </button>
+                <img src="{{ Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png') }}"
+                    alt="{{ config('app.name') }} Logo" class="h-7 w-auto">
             </div>
 
             <!-- Right Section: Actions -->
@@ -220,11 +220,11 @@
                                 alt="Profile" class="h-full w-full object-cover">
                         </div>
                         <!-- Profile Info (Hidden on small screens) -->
-                        <div class="hidden sm:block text-left">
-                            <p class="text-sm font-medium text-gray-900 truncate max-w-24 lg:max-w-none">
+                        <div class="hidden sm:block text-left whitespace-nowrap">
+                            <p class="text-sm font-medium text-gray-900 truncate max-w-[150px] lg:max-w-none">
                                 {{ auth()->user()->name ?? 'Admin User' }}
                             </p>
-                            <p class="text-xs text-gray-500 truncate max-w-24 lg:max-w-none">
+                            <p class="text-xs text-gray-500 truncate max-w-[150px] lg:max-w-none">
                                 {{ Auth::user()->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name ?? 'No Role' }}
                             </p>
                         </div>

@@ -4,9 +4,9 @@
     <!-- Sidebar content -->
 
     <!-- Logo Section -->
-    <div class="flex-shrink-0 h-16 flex items-center gap-3 px-6 border-b border-gray-100">
-        <div>
-            <h2 class="text-lg font-bold text-[#1E3A8A]">{{config('app.name')}}</h2>
+    <div class="flex-shrink-0 h-16 flex items-center gap-3 px-6 border-b border-gray-100 overflow-hidden">
+        <div class="flex items-center gap-3 whitespace-nowrap">
+            <h2 class="text-lg font-bold text-[#1E3A8A]">-</h2>
             <p class="text-xs text-gray-500">Healthcare System</p>
         </div>
     </div>
