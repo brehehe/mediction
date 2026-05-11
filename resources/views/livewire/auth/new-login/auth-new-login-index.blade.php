@@ -12,7 +12,7 @@
         <div class="absolute inset-0 flex flex-col justify-between p-12 lg:p-16 text-white">
             <div class="flex items-center gap-4 animate-fade-in-down">
                 <div class="p-3 bg-white rounded-2xl shadow-xl flex items-center justify-center min-w-[60px] h-14">
-                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
+                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}z"
                         alt="Logo" class="h-10 w-auto object-contain">
                 </div>
             </div>
@@ -47,7 +47,7 @@
             <!-- Branding & Welcome -->
             <div class="mb-10 text-center md:text-left">
                 <div class="inline-flex items-center justify-center p-2 bg-blue-50 rounded-2xl mb-6 md:hidden">
-                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}"
+                    <img src="{{ $company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png') }}z"
                         alt="Logo" class="h-12 w-auto">
                 </div>
 

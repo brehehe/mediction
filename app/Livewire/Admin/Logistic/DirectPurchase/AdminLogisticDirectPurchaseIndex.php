@@ -3,32 +3,31 @@
 namespace App\Livewire\Admin\Logistic\DirectPurchase;
 
 use App\Helpers\AlertHelper;
-use App\Models\PurchaseRequisition\PurchaseRequisition;
-use App\Traits\Purchase\PurchaseRequisitionTrait;
-use App\Traits\Supplier\SupplierTrait;
-use Livewire\Component;
-use Livewire\WithPagination;
-use Auth;
-use Session;
-use DB;
-use Exception;
-use Log;
-use App\Traits\Branch\BranchTrait;
-use App\Models\Product\ProductUnit;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductStock;
-use App\Traits\Product\ProductTrait;
 use App\Models\Product\ProductExpiredDate;
+use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductPriceHistory;
+use App\Models\Product\ProductStock;
 use App\Models\Product\ProductStockHistory;
+use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
+use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
+use App\Traits\Branch\BranchTrait;
+use App\Traits\Purchase\PurchaseRequisitionTrait;
+use App\Traits\Supplier\SupplierTrait;
+use Auth;
 use Carbon\Carbon;
+use DB;
+use Exception;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Log;
+use Session;
 
 class AdminLogisticDirectPurchaseIndex extends Component
 {
-    use PurchaseRequisitionTrait, SupplierTrait, WithPagination, BranchTrait;
+    use BranchTrait, PurchaseRequisitionTrait, SupplierTrait, WithPagination;
 
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
@@ -41,7 +40,6 @@ class AdminLogisticDirectPurchaseIndex extends Component
 
     // Supplier
     public $suppliers;
-
 
     public function mount()
     {
@@ -70,102 +68,109 @@ class AdminLogisticDirectPurchaseIndex extends Component
     }
 
     public function rollbackPurchaseRequisition($id)
-{
-    $companyId = Auth::user()->company_id;
-    $branchId = $this->getBranchOne()->id;
+    {
+        $companyId = Auth::user()->company_id;
+        $branchId = $this->getBranchOne()->id;
 
-    $pr = PurchaseRequisition::with([
-        'purchaseRequisitionItems',
-        'purchaseOrder.purchaseOrderItems'
-    ])->find($id);
+        $pr = PurchaseRequisition::with([
+            'purchaseRequisitionItems',
+            'purchaseOrder.purchaseOrderItems',
+        ])->find($id);
 
-    if (!$pr) {
-        throw new Exception("Data PR tidak ditemukan.");
-    }
+        if (! $pr) {
+            throw new Exception('Data PR tidak ditemukan.');
+        }
 
-    $po = $pr->purchaseOrder; // PO bisa null
+        $po = $pr->purchaseOrder;
 
-    foreach ($pr->purchaseRequisitionItems as $item) {
+        foreach ($pr->purchaseRequisitionItems as $item) {
 
-        $productId = $item->product_id;
+            $productId = $item->product_id;
+
+            $poItem = $po && $po->purchaseOrderItems
+                ? $po->purchaseOrderItems->where('purchase_requisition_item_id', $item->id)->first()
+                : null;
+
+            if ($poItem) {
+
+                /** ===========================================
+                 * 1. KEMBALIKAN STOCK
+                 * =========================================== */
+                $productStock = ProductStock::where('product_id', $productId)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->first();
+
+                if ($productStock) {
+                    $productStock->quantity -= $poItem->quantity;
+                    $productStock->save();
+                }
+
+                /** ===========================================
+                 * 2. HAPUS STOCK HISTORY IN
+                 * =========================================== */
+                ProductStockHistory::where('purchase_order_item_id', $poItem->id)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->where('type', 'in')
+                    ->delete();
+
+                /** ===========================================
+                 * 3. HAPUS PRODUCT PRICE HISTORY
+                 * =========================================== */
+                ProductPriceHistory::where('purchase_order_item_id', $poItem->id)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->delete();
+
+                /** ===========================================
+                 * 4. REKALKULASI HPP AVERAGE
+                 * =========================================== */
+                $remainingHistories = ProductPriceHistory::where('product_id', $productId)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->get();
+
+                $newHppAverage = 0;
+                if ($remainingHistories->count() > 0) {
+                    $sumQuantity = $remainingHistories->sum('quantity');
+                    $sumSubTotalPrice = $remainingHistories->sum('sub_total_price');
+                    $newHppAverage = $sumQuantity > 0 ? $sumSubTotalPrice / $sumQuantity : 0;
+                }
+
+                ProductPrice::where('product_id', $productId)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->update([
+                        'hpp_average' => $newHppAverage,
+                        'price_generate' => 0,
+                        'recipe_generate' => 0,
+                        'is_updated' => true,
+                    ]);
+            }
+        }
 
         /** ===========================================
-         *  AMBIL PO ITEM DENGAN AMAN
+         * 5. HAPUS PO ITEM
          * =========================================== */
-        $poItem = $po && $po->purchaseOrderItems
-            ? $po->purchaseOrderItems->where('purchase_requisition_item_id', $item->id)->first()
-            : null;
+        PurchaseOrderItem::whereIn(
+            'purchase_requisition_item_id',
+            $pr->purchaseRequisitionItems->pluck('id')
+        )->delete();
 
-        if ($poItem) {
-
-            /** ===========================================
-             * 1. KEMBALIKAN STOCK
-             * =========================================== */
-            $this->getProductDecrement(
-                $poItem->product_id,
-                $poItem->product_unit_id,
-                [],                     // batch kosong (langsung)
-                $poItem->quantity,
-                $poItem->price,
-                null,
-                null,
-                $poItem->quantity
-            );
-
-            /** ===========================================
-             * 2. HAPUS STOCK HISTORY IN
-             * =========================================== */
-            ProductStockHistory::where('purchase_order_item_id', $poItem->id)
-                ->where('company_id', $companyId)
-                ->where('branch_id', $branchId)
-                ->where('type', 'in')
-                ->delete();
-
-            /** ===========================================
-             * 3. HAPUS PRODUCT PRICE HISTORY
-             * =========================================== */
-            ProductPriceHistory::where('product_id', $productId)
-                ->where('company_id', $companyId)
-                ->where('branch_id', $branchId)
-                ->delete();
-
-            /** ===========================================
-             * 4. RESET PRODUCT PRICE
-             * =========================================== */
-            ProductPrice::where('product_id', $productId)
-                ->where('company_id', $companyId)
-                ->where('branch_id', $branchId)
-                ->update([
-                    'hpp_average'     => 0,
-                    'price_generate'  => 0,
-                    'recipe_generate' => 0,
-                    'is_updated'      => false,
-                ]);
+        /** ===========================================
+         * 6. HAPUS PO
+         * =========================================== */
+        if ($pr->purchase_order_id) {
+            PurchaseOrder::where('id', $pr->purchase_order_id)->delete();
         }
+
+        /** ===========================================
+         * 7. HAPUS PR ITEM & PR
+         * =========================================== */
+        PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
+        PurchaseRequisition::where('id', $id)->delete();
     }
-
-    /** ===========================================
-     * 5. HAPUS PO ITEM
-     * =========================================== */
-    PurchaseOrderItem::whereIn(
-        'purchase_requisition_item_id',
-        $pr->purchaseRequisitionItems->pluck('id') // FIXED
-    )->delete();
-
-    /** ===========================================
-     * 6. HAPUS PO
-     * =========================================== */
-    if ($pr->purchase_order_id) {
-        PurchaseOrder::where('id', $pr->purchase_order_id)->delete();
-    }
-
-    /** ===========================================
-     * 7. HAPUS PR ITEM & PR
-     * =========================================== */
-    PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
-    PurchaseRequisition::where('id', $id)->delete();
-}
-
 
     public function getProductDecrement(
         $product_id,
@@ -193,20 +198,20 @@ class AdminLogisticDirectPurchaseIndex extends Component
             ->where('branch_id', $branch->id)
             ->first();
 
-        if (!$productStock) {
+        if (! $productStock) {
             throw new Exception("Stok tidak ditemukan untuk produk ID: {$product_id}");
         }
 
         // 🔻 Kurangi stock utama
         if ($productStock->quantity < $productUnitQuantity) {
-            throw new Exception("Stok produk tidak cukup untuk dikurangi.");
+            throw new Exception('Stok produk tidak cukup untuk dikurangi.');
         }
 
         $productStock->quantity -= $productUnitQuantity;
         $productStock->save();
 
         // 🔻 Kurangi Stock per BATCH (FIFO atau Manual Input)
-        if (!empty($batch_numbers)) {
+        if (! empty($batch_numbers)) {
             foreach ($batch_numbers as $batch) {
 
                 try {
@@ -223,7 +228,7 @@ class AdminLogisticDirectPurchaseIndex extends Component
                     ->where('expired_date', $formattedExpiredDate)
                     ->first();
 
-                if (!$productExpired) {
+                if (! $productExpired) {
                     throw new Exception("Batch tidak ditemukan: {$batch['batch_number']}");
                 }
 
@@ -238,9 +243,9 @@ class AdminLogisticDirectPurchaseIndex extends Component
 
         // Generate code: OUT/YYYYMMDD/00001
         $today = date('ymd');
-        $prefix = 'OUT/' . $today . '/';
+        $prefix = 'OUT/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -253,33 +258,31 @@ class AdminLogisticDirectPurchaseIndex extends Component
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
         // Deskripsi
-        $description = "Barang keluar: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code})";
+        $description = "Barang keluar: {$productUnitQuantity} unit pada ".date('d-m-Y')." (Kode: {$code})";
 
         // Simpan history OUT
         ProductStockHistory::create([
-            'product_id'            => $product_id,
-            'product_stock_id'      => $productStock->id,
-            'branch_id'             => $branch->id,
-            'code'                  => $code,
-            'date'                  => Carbon::now(),
-            'product_unit_id'       => $product_unit_id,
-            'sales_item_id'         => $sales_item_id,
-            'invoice_item_id'       => $invoice_item_id,
-            'description'           => $description,
-            'company_id'            => Auth::user()->company_id,
-            'quantity'              => $productUnitQuantity,
-            'price'                 => $productUnitPrice,
-            'sub_total_price'       => $productUnitPrice * $productUnitQuantity,
-            'type'                  => 'out', // ⬅⬅ TYPE DECREMENT
-            'user_id'               => Auth::user()->id,
+            'product_id' => $product_id,
+            'product_stock_id' => $productStock->id,
+            'branch_id' => $branch->id,
+            'code' => $code,
+            'date' => Carbon::now(),
+            'product_unit_id' => $product_unit_id,
+            'sales_item_id' => $sales_item_id,
+            'invoice_item_id' => $invoice_item_id,
+            'description' => $description,
+            'company_id' => Auth::user()->company_id,
+            'quantity' => $productUnitQuantity,
+            'price' => $productUnitPrice,
+            'sub_total_price' => $productUnitPrice * $productUnitQuantity,
+            'type' => 'out', // ⬅⬅ TYPE DECREMENT
+            'user_id' => Auth::user()->id,
         ]);
 
     }
-
-
 
     public function delete($data)
     {
@@ -292,6 +295,7 @@ class AdminLogisticDirectPurchaseIndex extends Component
             $this->rollbackPurchaseRequisition($itemId);
 
             DB::commit();
+
             return AlertHelper::success('Berhasil', 'Data berhasil dihapus & rollback stok.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -299,6 +303,7 @@ class AdminLogisticDirectPurchaseIndex extends Component
                 'id' => $itemId,
                 'error' => $e->getMessage(),
             ]);
+
             return AlertHelper::error('Gagal', 'Error rollback data.');
         }
     }
@@ -326,11 +331,11 @@ class AdminLogisticDirectPurchaseIndex extends Component
         }
 
         if ($this->start_date) {
-            $purchaseRequisitions->where('created_at', '>=', $this->start_date . ' 00:00:00');
+            $purchaseRequisitions->where('created_at', '>=', $this->start_date.' 00:00:00');
         }
 
         if ($this->end_date) {
-            $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
+            $purchaseRequisitions->where('created_at', '<=', $this->end_date.' 23:59:59');
         }
 
         // ⬇️ FIX: simpan hasil paginate
