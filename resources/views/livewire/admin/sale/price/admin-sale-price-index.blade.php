@@ -16,8 +16,8 @@
     <div class="mb-4">
         <label for="margin" class="block text-sm font-medium text-gray-700">Margin <span
                 class="text-red-600">*</span></label>
-        <input type="text" id="margin" wire:model.live="margin" {{ empty($selectedProducts) ? 'disabled' : '' }} placeholder="Masukkan margin"
-            class="mt-1 form-control">
+        <input type="text" id="margin" wire:model.live="margin" {{ empty($selectedProducts) ? 'disabled' : '' }}
+            placeholder="Masukkan margin" class="mt-1 form-control">
         @error('margin')
             <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
         @enderror
@@ -36,8 +36,7 @@
         </div>
 
         <div class="relative w-full sm:w-64">
-            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..."
-                wire:model.live='search'>
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i class="fas fa-search h-3 w-3 text-gray-400"></i>
             </div>
@@ -65,9 +64,7 @@
                     @forelse ($productPrices as $index => $productPrice)
                         <tr>
                             <td class="center">
-                                <input type="checkbox"
-                                    wire:model.live="selectedProducts"
-                                    value="{{ $productPrice->id }}"
+                                <input type="checkbox" wire:model.live="selectedProducts" value="{{ $productPrice->id }}"
                                     class="h-4 w-4 text-blue-600 border-gray-300 rounded">
                             </td>
                             <td class="center">{{ $productPrices->firstItem() + $index }}</td>
@@ -88,8 +85,7 @@
                                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
-                                    <button
-                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
+                                    <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors edit-btn"
                                         wire:click="confirmDeleteProductPrice('{{ $productPrice->id }}')">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                                             viewBox="0 0 24 24" stroke="currentColor">

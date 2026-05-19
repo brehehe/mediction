@@ -2,41 +2,48 @@
 
 namespace App\Livewire\Admin\Logistic\DirectPurchase\Detail;
 
-use Log;
-use Auth;
-use Exception;
-use Carbon\Carbon;
-use Livewire\Component;
-use App\Models\Unit\Unit;
-use Illuminate\Support\Str;
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
 use App\Models\Product\Product;
-use App\Models\Supplier\Supplier;
-use App\Traits\Branch\BranchTrait;
-use App\Models\Product\ProductUnit;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductStock;
-use App\Traits\Product\ProductTrait;
 use App\Models\Product\ProductExpiredDate;
+use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductPriceHistory;
+use App\Models\Product\ProductStock;
 use App\Models\Product\ProductStockHistory;
+use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
-use App\Models\SystemSetting\SystemSetting;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
+use App\Models\Supplier\Supplier;
+use App\Models\SystemSetting\SystemSetting;
+use App\Models\Unit\Unit;
+use App\Traits\Branch\BranchTrait;
+use Auth;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Str;
+use Livewire\Component;
+use Log;
 
 class AdminLogisticDirectPurchaseDetailIndex extends Component
 {
     use BranchTrait;
+
     public $purchase_requisition_id = null;
+
     public $supplier_id = null;
+
     public $number_purchase_order = null;
+
     public $grand_total = null;
+
     public $details = [];
+
     public $products = [];
+
     public $suppliers = [];
+
     public $notes = null;
 
     public function mount()
@@ -148,14 +155,14 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             }
 
             // Update nilai harga di items
-            $this->details[$key]['hna']         = number_format($hna, 0, ',', '.');
-            $this->details[$key]['hna_old']     = number_format($hna, 0, ',', '.');
-            $this->details[$key]['hna_ppn']     = number_format($hna_ppn, 0, ',', '.');
+            $this->details[$key]['hna'] = number_format($hna, 0, ',', '.');
+            $this->details[$key]['hna_old'] = number_format($hna, 0, ',', '.');
+            $this->details[$key]['hna_ppn'] = number_format($hna_ppn, 0, ',', '.');
             $this->details[$key]['hna_ppn_old'] = number_format($hna_ppn, 0, ',', '.');
-            $this->details[$key]['ppn']         = number_format($ppn, 0, ',', '.');
-            $this->details[$key]['ppn_old']     = number_format($ppn, 0, ',', '.');
-            $this->details[$key]['price']       = number_format($price, 0, ',', '.');
-            $this->details[$key]['price_old']   = number_format($price, 0, ',', '.');
+            $this->details[$key]['ppn'] = number_format($ppn, 0, ',', '.');
+            $this->details[$key]['ppn_old'] = number_format($ppn, 0, ',', '.');
+            $this->details[$key]['price'] = number_format($price, 0, ',', '.');
+            $this->details[$key]['price_old'] = number_format($price, 0, ',', '.');
 
             // Hitung subtotal
             $sub_total = $price * $quantity;
@@ -188,15 +195,15 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             }
 
             // Simpan hasil
-            $this->details[$key]['discount_type']  = $discount_type;
+            $this->details[$key]['discount_type'] = $discount_type;
             if ($discount_type == 'percentage') {
                 // Remove trailing zeros for cleaner display, or stick to 2 decimals
                 $this->details[$key]['discount_value'] = $discount_value; // Use raw float for number input
             } else {
                 $this->details[$key]['discount_value'] = number_format($discount_value, 0, ',', '.');
             }
-            $this->details[$key]['discount']       = number_format($discount, 0, ',', '.');
-            $this->details[$key]['total']          = $sub_total - $discount;
+            $this->details[$key]['discount'] = number_format($discount, 0, ',', '.');
+            $this->details[$key]['total'] = $sub_total - $discount;
         }
         $this->updateTotals();
     }
@@ -211,27 +218,107 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
         return AlertHelper::confirmDelete('delete', 'Apakah Anda Yakin Ingin Menghapus Item Ini?', $id);
     }
 
-
     public function delete($id)
     {
         $data = $id[0];
         $purchase_requisition_item_id = $this->details[$data]['id'];
 
         if ($purchase_requisition_item_id) {
-            $purchase_requisition_item = PurchaseRequisitionItem::find($purchase_requisition_item_id);
-            if ($purchase_requisition_item) {
-                $purchase_requisition_item->delete();
+            try {
+                \DB::beginTransaction();
+                $this->rollbackSingleItem($purchase_requisition_item_id);
+                $purchase_requisition_item = PurchaseRequisitionItem::find($purchase_requisition_item_id);
+                if ($purchase_requisition_item) {
+                    PurchaseOrderItem::where('purchase_requisition_item_id', $purchase_requisition_item_id)->delete();
+                    $purchase_requisition_item->delete();
+                }
+                \DB::commit();
+            } catch (\Exception $e) {
+                \DB::rollBack();
+
+                return AlertHelper::error('Gagal', 'Gagal menghapus item: '.$e->getMessage());
             }
         }
 
         unset($this->details[$data]);
         $this->details = array_values($this->details);
+        $this->updateTotals();
+
         return AlertHelper::success('Berhasil', 'Item Berhasil Dihapus');
+    }
+
+    private function rollbackSingleItem($prItemId)
+    {
+        $companyId = Auth::user()->company_id;
+        $branchId = $this->getBranchOne()->id;
+
+        $prItem = PurchaseRequisitionItem::with('purchaseOrderItem')->find($prItemId);
+        if (! $prItem) {
+            return;
+        }
+
+        $poItem = $prItem->purchaseOrderItem;
+        $productId = $prItem->product_id;
+
+        if ($poItem) {
+            /** ===========================================
+             * 1. KEMBALIKAN STOCK
+             * =========================================== */
+            $productStock = ProductStock::where('product_id', $productId)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
+
+            if ($productStock) {
+                $productStock->quantity -= $poItem->quantity;
+                $productStock->save();
+            }
+
+            /** ===========================================
+             * 2. HAPUS STOCK HISTORY IN
+             * =========================================== */
+            ProductStockHistory::where('purchase_order_item_id', $poItem->id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->where('type', 'in')
+                ->delete();
+
+            /** ===========================================
+             * 3. HAPUS PRODUCT PRICE HISTORY
+             * =========================================== */
+            ProductPriceHistory::where('purchase_order_item_id', $poItem->id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->delete();
+
+            // Recalculate HPP Average
+            $remainingHistories = ProductPriceHistory::where('product_id', $productId)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->get();
+
+            $newHppAverage = 0;
+            if ($remainingHistories->count() > 0) {
+                $sumQuantity = $remainingHistories->sum('quantity');
+                $sumSubTotalPrice = $remainingHistories->sum('sub_total_price');
+                $newHppAverage = $sumQuantity > 0 ? $sumSubTotalPrice / $sumQuantity : 0;
+            }
+
+            ProductPrice::where('product_id', $productId)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->update([
+                    'hpp_average' => $newHppAverage,
+                    'price_generate' => 0,
+                    'recipe_generate' => 0,
+                    'is_updated' => false,
+                ]);
+        }
     }
 
     public function addExpiredDate($detailIndex)
     {
-        if (!isset($this->details[$detailIndex]['expired_dates'])) {
+        if (! isset($this->details[$detailIndex]['expired_dates'])) {
             $this->details[$detailIndex]['expired_dates'] = [];
         }
 
@@ -253,7 +340,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
     public function validateExpiredDates()
     {
         foreach ($this->details as $index => $detail) {
-            if (!isset($detail['expired_dates']) || empty($detail['expired_dates'])) {
+            if (! isset($detail['expired_dates']) || empty($detail['expired_dates'])) {
                 continue;
             }
 
@@ -266,13 +353,12 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             }
 
             if ($totalExpiredQty > $productQuantity) {
-                return AlertHelper::error('Gagal', "Total kuantitas expired date (" . number_format($totalExpiredQty, 0, ',', '.') . ") melebihi kuantitas produk (" . number_format($productQuantity, 0, ',', '.') . ") pada item #" . ($index + 1));
+                return AlertHelper::error('Gagal', 'Total kuantitas expired date ('.number_format($totalExpiredQty, 0, ',', '.').') melebihi kuantitas produk ('.number_format($productQuantity, 0, ',', '.').') pada item #'.($index + 1));
             }
         }
 
         return true;
     }
-
 
     public function confirmSubmit()
     {
@@ -281,24 +367,24 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
 
     public function submit()
     {
-        if (!$this->supplier_id) {
+        if (! $this->supplier_id) {
             return AlertHelper::error('Gagal', 'Supplier Harus Diisi');
         }
         if (count($this->details) == 0) {
             return AlertHelper::error('Gagal', 'Item Harus Diisi');
         }
 
-        if (!$this->notes) {
+        if (! $this->notes) {
             return AlertHelper::error('Gagal', 'Catatan Harus Diisi');
         }
         foreach ($this->details as $key => $detail) {
             $hna = $detail['hna'] ? intval(Str::replace('.', '', $detail['hna'])) : 0;
             $hna_ppn = $detail['hna_ppn'] ? intval(Str::replace('.', '', $detail['hna_ppn'])) : 0;
 
-            if (!$detail['product_id']) {
+            if (! $detail['product_id']) {
                 return AlertHelper::error('Gagal', 'Produk Harus Diisi');
             }
-            if (!$detail['quantity'] || intval(Str::replace('.', '', $detail['quantity'])) <= 0) {
+            if (! $detail['quantity'] || intval(Str::replace('.', '', $detail['quantity'])) <= 0) {
                 return AlertHelper::error('Gagal', 'Kuantitas Harus Diisi dan Lebih dari 0');
             }
             if ($hna <= 0 || $hna_ppn <= 0) {
@@ -316,28 +402,32 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             \DB::beginTransaction();
             $this->saveToDatabase();
             \DB::commit();
+
             return redirect()->route('user.logistic.direct-purchase');
         } catch (\Exception $e) {
             \DB::rollBack();
-            Log::info('error : ' . $e->getMessage());
+            Log::info('error : '.$e->getMessage());
+
             return AlertHelper::error('Gagal', $e->getMessage() ?? 'Terjadi Kesalahan');
         }
     }
 
     private function saveToDatabase()
     {
+        $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
+
         // Simpan PR
         $purchase_requisition = PurchaseRequisition::updateOrCreate(
             ['id' => $this->purchase_requisition_id],
             [
-                'user_id'     => Auth::id(),
+                'user_id' => Auth::id(),
                 'supplier_id' => $this->supplier_id,
                 'grand_total' => intval(Str::replace('.', '', $this->grand_total)),
-                'type'        => 'direct',
-                'company_id'  => Auth::user()->company_id,
-                'branch_id'   => Branch::where('company_id', Auth::user()->company_id)->first()?->id,
-                'status'      => 'success',
-                'notes'       => $this->notes,
+                'type' => 'direct',
+                'company_id' => Auth::user()->company_id,
+                'branch_id' => $branchId,
+                'status' => 'success',
+                'notes' => $this->notes,
             ]
         );
 
@@ -345,17 +435,30 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
         $purchaseOrder = PurchaseOrder::updateOrCreate(
             ['id' => $purchase_requisition->purchase_order_id],
             [
-                'user_id'     => Auth::id(),
+                'user_id' => Auth::id(),
                 'supplier_id' => $this->supplier_id,
                 'grand_total' => $purchase_requisition->grand_total,
-                'company_id'  => Auth::user()->company_id,
-                'branch_id'   => Branch::where('company_id', Auth::user()->company_id)->first()?->id,
-                'status'      => 'success',
-                'number'      => $this->number_purchase_order ?? 'PO-' . date('Ymd') . '-' . Str::upper(Str::random(5)),
+                'company_id' => Auth::user()->company_id,
+                'branch_id' => $branchId,
+                'status' => 'success',
+                'number' => $this->number_purchase_order ?? 'PO-'.date('Ymd').'-'.Str::upper(Str::random(5)),
             ]
         );
 
         $purchase_requisition->purchase_order_id = $purchaseOrder->id;
+
+        // Handle deleted items if in Edit mode
+        if ($this->purchase_requisition_id) {
+            $existingItemIds = PurchaseRequisitionItem::where('purchase_requisition_id', $this->purchase_requisition_id)->pluck('id')->toArray();
+            $currentItemIds = array_filter(array_column($this->details, 'id'));
+            $deletedItemIds = array_diff($existingItemIds, $currentItemIds);
+
+            foreach ($deletedItemIds as $deletedId) {
+                $this->rollbackSingleItem($deletedId);
+                PurchaseRequisitionItem::where('id', $deletedId)->delete();
+                PurchaseOrderItem::where('purchase_requisition_item_id', $deletedId)->delete();
+            }
+        }
 
         // Simpan items
         foreach ($this->details as $key => $detail) {
@@ -375,26 +478,32 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $sub_total = $detail['sub_total'] ? intval(Str::replace('.', '', $detail['sub_total'])) : 0;
             $total = $detail['total'] ? intval(Str::replace('.', '', $detail['total'])) : 0;
 
+            // If Edit, rollback OLD stock impact before saving new
+            if ($detail['id']) {
+                $this->rollbackSingleItem($detail['id']);
+            }
+
             $purchase_requisition_item = PurchaseRequisitionItem::updateOrCreate(
                 ['id' => $detail['id']],
                 [
                     'purchase_requisition_id' => $purchase_requisition->id,
-                    'product_id'              => $detail['product_id'],
-                    'product_name'               => $detail['product_name'] ?? '-',
-                    'quantity'                => $quantity,
-                    'quantity_real'           => $quantity,
-                    'company_id'              => Auth::user()->company_id,
-                    'type'                    => 'purchase',
+                    'product_id' => $detail['product_id'],
+                    'product_name' => $detail['product_name'] ?? '-',
+                    'quantity' => $quantity,
+                    'quantity_real' => $quantity,
+                    'company_id' => Auth::user()->company_id,
+                    'branch_id' => $branchId,
+                    'type' => 'purchase',
                 ]
             );
 
             $productUnit = ProductUnit::where('company_id', Auth::user()->company_id)->where('product_id', $detail['product_id'])->first();
 
-            if (!$productUnit) {
+            if (! $productUnit) {
                 $productUnit = ProductUnit::create([
                     'product_id' => $detail['product_id'],
-                    'unit_id'    => Product::find($detail['product_id'])?->unit_id ?? Unit::where('name', 'Pcs')->first()?->id,
-                    'quantity'   => 1,
+                    'unit_id' => Product::find($detail['product_id'])?->unit_id ?? Unit::where('name', 'Pcs')->first()?->id,
+                    'quantity' => 1,
                     'company_id' => Auth::user()->company_id,
                 ]);
             }
@@ -402,28 +511,28 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $purchaseOrderItem = PurchaseOrderItem::updateOrCreate(
                 ['purchase_requisition_item_id' => $purchase_requisition_item->id],
                 [
-                    'purchase_order_id'          => $purchaseOrder->id,
+                    'purchase_order_id' => $purchaseOrder->id,
                     'purchase_requisition_item_id' => $purchase_requisition_item->id,
-                    'product_unit_id'            => ProductUnit::where('company_id', Auth::user()->company_id)->where('product_id', $detail['product_id'])->first()?->id,
-                    'product_id'                 => $detail['product_id'],
-                    'product_name'               => $detail['product_name'] ?? '-',
-                    'quantity'                   => $quantity,
-                    'quantity_accepted'          => $quantity,
-                    'price'                      => $price,
-                    'hna'                        => $hna,
-                    'ppn'                        => $ppn,
-                    'hna_ppn'                    => $hna_ppn,
-                    'sub_total'                  => $sub_total,
-                    'discount'                   => $discount,
-                    'discount_type'              => $discount_type,
-                    'discount_value'                 => $discount_value,
-                    'total'                      => $total,
-                    'company_id'                 => Auth::user()->company_id,
+                    'product_unit_id' => $productUnit->id,
+                    'product_id' => $detail['product_id'],
+                    'product_name' => $detail['product_name'] ?? '-',
+                    'quantity' => $quantity,
+                    'quantity_accepted' => $quantity,
+                    'price' => $price,
+                    'hna' => $hna,
+                    'ppn' => $ppn,
+                    'hna_ppn' => $hna_ppn,
+                    'sub_total' => $sub_total,
+                    'discount' => $discount,
+                    'discount_type' => $discount_type,
+                    'discount_value' => $discount_value,
+                    'total' => $total,
+                    'company_id' => Auth::user()->company_id,
                 ]
             );
 
             $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $detail['expired_dates'] ?? [], $quantity, $price, $purchaseOrderItem->id, null, $quantity);
-            $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity, $quantity);
+            $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity, $quantity, $purchaseOrderItem->id);
         }
 
         $purchase_requisition->save();
@@ -454,7 +563,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $productStock->quantity += $productUnitQuantity;
             $productStock->save();
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product_id;
             $productStock->branch_id = $branch->id;
             $productStock->company_id = Auth::user()->company_id;
@@ -462,7 +571,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $productStock->save();
         }
 
-        if (!empty($batch_numbers)) {
+        if (! empty($batch_numbers)) {
             foreach ($batch_numbers as $key_batch_number => $batch_number) {
                 // Validasi format tanggal expired_date
                 try {
@@ -480,7 +589,6 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                     ->where('product_stock_id', $productStock->id)
                     ->where('expired_date', $formattedExpiredDate)
                     ->first();
-
 
                 if ($productExpiredDate) {
                     // Update jumlah stok jika data ditemukan
@@ -504,9 +612,9 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
 
         // Generate code: IN/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'IN/' . $today . '/';
+        $prefix = 'IN/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -519,9 +627,9 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang masuk: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
+        $description = "Barang masuk: {$productUnitQuantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$productUnitPrice}.";
 
         ProductStockHistory::create([
             'product_id' => $product_id,
@@ -542,7 +650,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
         ]);
     }
 
-    public function createProductPrice($product_id, $product_unit_id, $price, $quantity, $product_unit_quantity = null)
+    public function createProductPrice($product_id, $product_unit_id, $price, $quantity, $product_unit_quantity = null, $purchase_order_item_id = null)
     {
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
@@ -559,7 +667,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             $productPrice->is_updated = false;
             $productPrice->save();
         } else {
-            $productPrice = new ProductPrice();
+            $productPrice = new ProductPrice;
             $productPrice->product_id = $product_id;
             $productPrice->branch_id = $this->getBranchOne()->id;
             $productPrice->company_id = Auth::user()->company_id;
@@ -581,6 +689,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             'hpp_average' => ($productUnitPrice * $productUnitQuantity) / $productUnitQuantity,
             'is_updated' => false,
             'user_id' => Auth::user()->id,
+            'purchase_order_item_id' => $purchase_order_item_id,
         ]);
 
         $productPriceHistorys = ProductPriceHistory::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->getBranchOne()->id)->get();
