@@ -76,7 +76,7 @@ class AdminMasterDoctorIndex extends Component
 
     public $is_head = false;
 
-    public $is_active = false;
+    public $is_active = true;
 
     public $province_code;
 
@@ -215,7 +215,7 @@ class AdminMasterDoctorIndex extends Component
         $this->marital_status = '';
         $this->role_id = '';
         $this->is_head = false;
-        $this->is_active = false;
+        $this->is_active = true;
         $this->province_code = '';
         $this->city_code = '';
         $this->district_code = '';
@@ -257,7 +257,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        if (! is_numeric($this->nik)) {
+        if (!is_numeric($this->nik)) {
             AlertHelper::error('Gagal', 'NIK harus berupa angka');
 
             return;
@@ -347,7 +347,7 @@ class AdminMasterDoctorIndex extends Component
         $data = $response['data'] ?? null;
 
         // Check if data exists before accessing any properties
-        if (! $data || ! is_array($data)) {
+        if (!$data || !is_array($data)) {
             AlertHelper::warning('Peringatan', 'Data praktisi tidak ditemukan atau tidak valid');
 
             return;
@@ -371,7 +371,7 @@ class AdminMasterDoctorIndex extends Component
         $this->birth_date = $data['birth_date'] ?? '';
 
         // Gender field with comprehensive checking
-        $this->administrative_gender = (isset($data['gender']) && ! empty($data['gender']))
+        $this->administrative_gender = (isset($data['gender']) && !empty($data['gender']))
             ? optional(MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->where('code', $data['gender'])->first())->code
             : null;
 
@@ -412,7 +412,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        if (! is_numeric($this->nik)) {
+        if (!is_numeric($this->nik)) {
             AlertHelper::error('Gagal', 'NIK harus berupa angka');
 
             return;
@@ -459,7 +459,7 @@ class AdminMasterDoctorIndex extends Component
             ->first()->role->name;
 
         // Cleanup orphaned users before attempting to create new one
-        if (! $this->data_id) { // Only for new employees, not updates
+        if (!$this->data_id) { // Only for new employees, not updates
             $this->cleanupOrphanedUsers(
                 $this->email,
                 $this->phone,
@@ -519,10 +519,10 @@ class AdminMasterDoctorIndex extends Component
         }
 
         if ($this->is_satusehat) {
-            if (! $this->practitioner_id) {
+            if (!$this->practitioner_id) {
                 $this->getPratitionerId();
 
-                if (! $this->practitioner_id) {
+                if (!$this->practitioner_id) {
                     return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
                 }
             }
@@ -536,7 +536,7 @@ class AdminMasterDoctorIndex extends Component
             // Handle user creation/update with smart identity resolution
             $userResult = $this->handleUserIdentityResolution(Auth::user()->company_id ?? $currentCompanyId);
 
-            if (! $userResult['success']) {
+            if (!$userResult['success']) {
                 DB::rollBack();
 
                 return AlertHelper::error('Gagal', $userResult['message']);
@@ -545,7 +545,7 @@ class AdminMasterDoctorIndex extends Component
             $user = $userResult['user'];
 
             // Simpan referensi user baru untuk cleanup jika diperlukan
-            if (! $userResult['is_update']) {
+            if (!$userResult['is_update']) {
                 $createdUser = $user;
             }
 
@@ -598,8 +598,8 @@ class AdminMasterDoctorIndex extends Component
                 $this->cleanupFailedUser($createdUser);
             }
 
-            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. '.$th->getMessage());
-            Log::error('Error saving user: '.$th->getMessage(), [
+            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
+            Log::error('Error saving user: ' . $th->getMessage(), [
                 'user_id' => Auth::id(),
                 'data' => [
                     'name' => $this->name,
@@ -808,7 +808,7 @@ class AdminMasterDoctorIndex extends Component
     protected function updateExistingUser($companyId)
     {
         $user = User::find($this->data_id);
-        if (! $user) {
+        if (!$user) {
             throw new \Exception('User tidak ditemukan');
         }
 
@@ -916,7 +916,7 @@ class AdminMasterDoctorIndex extends Component
     protected function assignUserRole($user, $companyId)
     {
         $getRole = RoleCompany::find($this->role_id);
-        if (! $getRole) {
+        if (!$getRole) {
             throw new \Exception('Role tidak ditemukan.');
         }
 
@@ -937,7 +937,7 @@ class AdminMasterDoctorIndex extends Component
         }
 
         $user->delete();
-        AlertHelper::success('Pengguna Berhasil Dihapus');
+        AlertHelper::success('Berhasil', 'Pengguna Berhasil Dihapus');
     }
 
     public function updatedReferralPercentage()
