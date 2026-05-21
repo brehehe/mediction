@@ -178,14 +178,25 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
-                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </button>
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                                class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </button>
+                                            @if (config('app.salerecipe') == true)
+                                                <a target="_blank" href="{{ route('print.invoice-a5', $transaction->id) }}"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @else
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                            @endif
                                             <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
@@ -237,14 +248,25 @@
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
-                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </button>
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                                class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </button>
+                                            @if (config('app.salerecipe') == true)
+                                                <a target="_blank" href="{{ route('print.invoice-a5', $transaction->id) }}"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @else
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                            @endif
                                             <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>

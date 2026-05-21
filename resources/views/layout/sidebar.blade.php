@@ -78,6 +78,16 @@
                         </a>
                     </div>
                     <div>
+                        <a href="/user/consultation/on-call"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/on-call*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-user-clock mr-2 text-lg {{ Request::is('user/consultation/on-call*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">On Call</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
                         <a href="/user/consultation/history"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -127,6 +137,16 @@
                         </a>
                     </div>
                     <div>
+                        <a href="/user/consultation/on-call"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/on-call*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-user-clock mr-2 text-lg {{ Request::is('user/consultation/on-call*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">On Call</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
                         <a href="/user/consultation/history"
                             class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/consultation/history*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
                             <div class="flex items-center gap-3">
@@ -147,292 +167,296 @@
                         </a>
                     </div>
                 @endif
-                @if (auth()->user()->hasRole(['Super Admin', 'Apoteker']))
-                    <div>
-                        <div
-                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                            Logistik
+                
+                @if(config('app.salerecipe') != true)
+                    @if (auth()->user()->hasRole(['Super Admin', 'Apoteker']))
+                        <div>
+                            <div
+                                class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                                Logistik
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <a href="/user/purchase/defecta"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/defecta') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa fa-lightbulb mr-2 text-lg {{ Request::is('user/purchase/defecta') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Defecta</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/purchase/draft-mail-order"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/draft-mail-order') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa fa-file-lines mr-2 text-lg {{ Request::is('user/purchase/draft-mail-order') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Draft Surat Pesanan</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/purchase/mail-order"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/mail-order*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-envelope-open-text mr-2 text-lg {{ Request::is('user/purchase/mail-order*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Surat Pesanan</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/direct-purchase"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/direct-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-envelope mr-2 text-lg {{ Request::is('user/logistic/direct-purchase*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Pembelian Langsung</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/good-come"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/good-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-check-circle mr-2 text-lg {{ Request::is('user/logistic/good-come*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Penerimaan Barang</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/return"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/return*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-envelope mr-2 text-lg {{ Request::is('user/logistic/return*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Retur Pembelian</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/product-stock"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-warehouse mr-2 text-lg {{ Request::is('user/logistic/product-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Stok Produk</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/stock-in"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-in*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24"
-                                    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-                                    xmlns="http://www.w3.org/2000/svg" version="1.1"
-                                    xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
-                                    fill="{{ Request::is('user/logistic/stock-in*') ? '#1E3A8A' : '#C3D4EC' }}">
-                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                    <g id="SVGRepo_iconCarrier">
-                                        <g transform="translate(0 -1028.4)">
-                                            <path d="m3.1875 6l-2 10h2v-7h18v7h2l-2-10h-18z" transform="translate(0 1028.4)"
-                                                fill="#fffff39c12"></path>
-                                            <path d="m3.1875 1037.4-2 14h2 18 2l-2-14h-18z" fill="#ffff"></path>
-                                            <path
-                                                d="m9 1030.4v5h-3v0.9 0.1h0.0312l5.9688 6.5 5.969-6.5 0.031-0.1v-0.9h-3v-5h-6z"
-                                                fill="#ffff"></path>
-                                            <path
-                                                d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z"
-                                                fill="#fffff1c40f"></path>
-                                            <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect>
-                                            <path d="m9 0v1 5.9688h-3l6 6.5312 6-6.5312h-3v-5.9688-1h-6z"
-                                                transform="translate(0 1028.4)" fill="#ffff34495e"></path>
-                                        </g>
-                                    </g>
-                                </svg>
-                                <span class="sidebar-text">Stok Masuk</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/stock-out"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-out*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24"
-                                    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-                                    xmlns="http://www.w3.org/2000/svg" version="1.1"
-                                    xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
-                                    fill="{{ Request::is('user/logistic/stock-out*') ? '#1E3A8A' : '#C3D4EC' }}">
-                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                    <g id="SVGRepo_iconCarrier">
-                                        <g transform="translate(0 -1028.4)">
-                                            <path d="m3.1875 6l-2 10h2v-5h18v5h2l-2-10h-18z" transform="translate(0 1028.4)"
-                                                fill="#fffff39c12"></path>
-                                            <path d="m3.1875 1038.4-2 13h2 18 2l-2-13h-18z" fill="#ffff"></path>
-                                            <path
-                                                d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z"
-                                                fill="#fffff1c40f"></path>
-                                            <path d="m6 7v1h12v-1h-12zm3 6v1h6v-1h-6z" transform="translate(0 1028.4)"
-                                                fill="#ffff2c3e50"></path>
-                                            <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect>
-                                            <path d="m9 1041.4v-6h-3l6-6.5 6 6.5h-3v6h-6z" fill="#ffff34495e"></path>
-                                        </g>
-                                    </g>
-                                </svg>
-                                <span class="sidebar-text">Stok Keluar</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/import-stock-product"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/import-stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-box-open mr-2 text-lg {{ Request::is('user/logistic/import-stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Import Stok Barang</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div>
-                        <a href="/user/logistic/stock-product"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-pen-to-square mr-2 text-lg {{ Request::is('user/logistic/stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Stock Opname</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/dead-stock"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-skull-crossbones mr-2 text-lg {{ Request::is('user/logistic/dead-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Dead Stock</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/expired-date"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/expired-date*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-calendar mr-2 text-lg {{ Request::is('user/logistic/expired-date*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Expired Date</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/replace-product"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/replace-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-arrow-right mr-2 text-lg {{ Request::is('user/logistic/replace-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Sesuaikan Produk</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div>
-                        <a href="/user/logistic/product-adjustment"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-adjustment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-tools mr-2 text-lg {{ Request::is('user/logistic/product-adjustment*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Perbaikan Stok & Harga</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    {{-- <div>
-                        <a href="/user/logistic/stock-mutation"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-mutation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-arrow-right mr-2 text-lg {{ Request::is('user/logistic/stock-mutation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Mutasi Stok</span>
-                            </div>
-                        </a>
-                    </div> --}}
-                    <div>
-                        <div
-                            class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                            Instalasi Farmasi
+                        <div>
+                            <a href="/user/purchase/defecta"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/defecta') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa fa-lightbulb mr-2 text-lg {{ Request::is('user/purchase/defecta') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Defecta</span>
+                                </div>
+                            </a>
                         </div>
-                    </div>
 
+                        <div>
+                            <a href="/user/purchase/draft-mail-order"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/draft-mail-order') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa fa-file-lines mr-2 text-lg {{ Request::is('user/purchase/draft-mail-order') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Draft Surat Pesanan</span>
+                                </div>
+                            </a>
+                        </div>
 
-                    <div>
-                        <a href="/user/pharmacy/price"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-money-bill-wave mr-2 text-lg {{ Request::is('user/pharmacy/price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Update Harga Jual</span>
+                        <div>
+                            <a href="/user/purchase/mail-order"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/purchase/mail-order*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-envelope-open-text mr-2 text-lg {{ Request::is('user/purchase/mail-order*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Surat Pesanan</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/direct-purchase"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/direct-purchase*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-envelope mr-2 text-lg {{ Request::is('user/logistic/direct-purchase*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Pembelian Langsung</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/good-come"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/good-come*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-check-circle mr-2 text-lg {{ Request::is('user/logistic/good-come*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Penerimaan Barang</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/return"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/return*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-envelope mr-2 text-lg {{ Request::is('user/logistic/return*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Retur Pembelian</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/product-stock"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-warehouse mr-2 text-lg {{ Request::is('user/logistic/product-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Stok Produk</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/stock-in"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-in*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24"
+                                        xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                                        xmlns="http://www.w3.org/2000/svg" version="1.1"
+                                        xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+                                        fill="{{ Request::is('user/logistic/stock-in*') ? '#1E3A8A' : '#C3D4EC' }}">
+                                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                        <g id="SVGRepo_iconCarrier">
+                                            <g transform="translate(0 -1028.4)">
+                                                <path d="m3.1875 6l-2 10h2v-7h18v7h2l-2-10h-18z" transform="translate(0 1028.4)"
+                                                    fill="#fffff39c12"></path>
+                                                <path d="m3.1875 1037.4-2 14h2 18 2l-2-14h-18z" fill="#ffff"></path>
+                                                <path
+                                                    d="m9 1030.4v5h-3v0.9 0.1h0.0312l5.9688 6.5 5.969-6.5 0.031-0.1v-0.9h-3v-5h-6z"
+                                                    fill="#ffff"></path>
+                                                <path
+                                                    d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z"
+                                                    fill="#fffff1c40f"></path>
+                                                <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect>
+                                                <path d="m9 0v1 5.9688h-3l6 6.5312 6-6.5312h-3v-5.9688-1h-6z"
+                                                    transform="translate(0 1028.4)" fill="#ffff34495e"></path>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <span class="sidebar-text">Stok Masuk</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/stock-out"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-out*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <svg width="16px" height="19px" class="mr-2" viewBox="0 0 24 24"
+                                        xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                                        xmlns="http://www.w3.org/2000/svg" version="1.1"
+                                        xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+                                        fill="{{ Request::is('user/logistic/stock-out*') ? '#1E3A8A' : '#C3D4EC' }}">
+                                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                        <g id="SVGRepo_iconCarrier">
+                                            <g transform="translate(0 -1028.4)">
+                                                <path d="m3.1875 6l-2 10h2v-5h18v5h2l-2-10h-18z" transform="translate(0 1028.4)"
+                                                    fill="#fffff39c12"></path>
+                                                <path d="m3.1875 1038.4-2 13h2 18 2l-2-13h-18z" fill="#ffff"></path>
+                                                <path
+                                                    d="m1.1875 1044.4v7h22v-7h-8.188c-0.416 1.1-1.511 2-2.812 2-1.302 0-2.3975-0.9-2.813-2h-8.1875z"
+                                                    fill="#fffff1c40f"></path>
+                                                <path d="m6 7v1h12v-1h-12zm3 6v1h6v-1h-6z" transform="translate(0 1028.4)"
+                                                    fill="#ffff2c3e50"></path>
+                                                <rect height="1" width="22" y="1051.4" x="1.1875" fill="#fffff39c12"></rect>
+                                                <path d="m9 1041.4v-6h-3l6-6.5 6 6.5h-3v6h-6z" fill="#ffff34495e"></path>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <span class="sidebar-text">Stok Keluar</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/import-stock-product"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/import-stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-box-open mr-2 text-lg {{ Request::is('user/logistic/import-stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Import Stok Barang</span>
+                                </div>
+                            </a>
+                        </div>
+                        <div>
+                            <a href="/user/logistic/stock-product"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-pen-to-square mr-2 text-lg {{ Request::is('user/logistic/stock-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Stock Opname</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/dead-stock"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/dead-stock*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-skull-crossbones mr-2 text-lg {{ Request::is('user/logistic/dead-stock*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Dead Stock</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/expired-date"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/expired-date*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-calendar mr-2 text-lg {{ Request::is('user/logistic/expired-date*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Expired Date</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/replace-product"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/replace-product*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-arrow-right mr-2 text-lg {{ Request::is('user/logistic/replace-product*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Sesuaikan Produk</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/logistic/product-adjustment"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/product-adjustment*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-tools mr-2 text-lg {{ Request::is('user/logistic/product-adjustment*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Perbaikan Stok & Harga</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        {{-- <div>
+                            <a href="/user/logistic/stock-mutation"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/logistic/stock-mutation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-arrow-right mr-2 text-lg {{ Request::is('user/logistic/stock-mutation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Mutasi Stok</span>
+                                </div>
+                            </a>
+                        </div> --}}
+                        <div>
+                            <div
+                                class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
+                                Instalasi Farmasi
                             </div>
-                        </a>
-                    </div>
+                        </div>
 
-                    <div>
-                        <a href="/user/pharmacy/product-price"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/product-price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-money-check-dollar mr-2 text-lg {{ Request::is('user/pharmacy/product-price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Harga Jual</span>
-                            </div>
-                        </a>
-                    </div>
 
-                    <div>
-                        <a href="/user/pharmacy/consultation"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/pharmacy/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Konsultasi</span>
-                            </div>
-                        </a>
-                    </div>
+                        <div>
+                            <a href="/user/pharmacy/price"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-money-bill-wave mr-2 text-lg {{ Request::is('user/pharmacy/price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Update Harga Jual</span>
+                                </div>
+                            </a>
+                        </div>
 
-                    <div>
-                        <a href="/user/sale/pos"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/sale/pos*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">POS</span>
-                            </div>
-                        </a>
-                    </div>
+                        <div>
+                            <a href="/user/pharmacy/product-price"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/product-price*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-money-check-dollar mr-2 text-lg {{ Request::is('user/pharmacy/product-price*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Harga Jual</span>
+                                </div>
+                            </a>
+                        </div>
 
-                    <div>
-                        <a href="/user/pharmacy/take-medicine"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-pills mr-2 text-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Pengambilan Obat</span>
-                            </div>
-                        </a>
-                    </div>
+                        <div>
+                            <a href="/user/pharmacy/consultation"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/consultation*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-stethoscope mr-2 text-lg {{ Request::is('user/pharmacy/consultation*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Konsultasi</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/sale/pos"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/sale/pos*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-cash-register mr-2 text-lg {{ Request::is('user/sale/pos*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">POS</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div>
+                            <a href="/user/pharmacy/take-medicine"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-pills mr-2 text-lg {{ Request::is('user/pharmacy/take-medicine*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Pengambilan Obat</span>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
                 @endif
+
                 @if (auth()->user()->hasRole(['Super Admin', 'Kasir']))
                     <!-- Divider: Kasir -->
                     <div>
@@ -495,7 +519,6 @@
                         </a>
                     </div>
                 @endif
-
 
                 @if (auth()->user()->hasRole(['Super Admin', 'Finance']))
 

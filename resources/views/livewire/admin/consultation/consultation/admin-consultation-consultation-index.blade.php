@@ -78,7 +78,11 @@
                                 <div class="flex flex-col">
                                     <span class="font-medium text-gray-900">{{ $transaction->code_consultation ?? '-' }}</span>
                                     <span class="text-xs text-gray-500 ml-1">
-                                        {{ $transaction?->controlDoctor?->start_time_get }} - {{ $transaction?->controlDoctor?->end_time_get }}
+                                        @if($transaction->is_on_call)
+                                            {{ $transaction->schedule_time ? \Carbon\Carbon::parse($transaction->schedule_time)->format('H:i') : '-' }} (On-Call)
+                                        @else
+                                            {{ $transaction?->controlDoctor?->start_time_get }} - {{ $transaction?->controlDoctor?->end_time_get }}
+                                        @endif
                                     </span>
                                 </div>
                             </td>

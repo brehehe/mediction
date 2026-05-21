@@ -136,11 +136,19 @@
                                         @endif
                                     @endif
 
-                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
-                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors"
-                                        title="Cetak Invoice Total">
-                                        <i class="fas fa-file-invoice-dollar"></i>
-                                    </button>
+                                    @if(config('app.salerecipe') == true)
+                                        <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors"
+                                            title="Cetak Invoice Total A5">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </a>
+                                    @else
+                                        <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                            class="btn btn-icon text-red-600 hover:text-red-800 transition-colors"
+                                            title="Cetak Invoice Total">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

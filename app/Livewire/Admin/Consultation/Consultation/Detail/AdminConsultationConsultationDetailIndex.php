@@ -2369,11 +2369,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
 
-        if (! $transactionPrimarys && ! $transactionPrimarys->snomed_code) {
-            AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+        // if (! $transactionPrimarys && ! $transactionPrimarys->snomed_code) {
+        //     AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
 
-            return true;
-        }
+        //     return true;
+        // }
 
         $error = $this->validateTransactionSecondary();
         if ($error !== null) {
@@ -2406,9 +2406,9 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $fields = [
             'subjective' => 'Subjective',
-            'objective' => 'Objective',
-            'assessment' => 'Assessment',
-            'plan' => 'Plan',
+            // 'objective' => 'Objective',
+            // 'assessment' => 'Assessment',
+            // 'plan' => 'Plan',
         ];
 
         $emptyFields = [];
@@ -2436,7 +2436,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'verification_status' => 'Status Verifikasi',
             'clinical_status' => 'Status Klinik',
             // 'snomed_code' => 'Snomed Code',
-            'onset_datetime' => 'Onset Datetime',
+            // 'onset_datetime' => 'Onset Datetime',
         ];
 
         $isAnyFieldFilled = false;
@@ -2475,8 +2475,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             'description_secondary' => 'Deskripsi Sekunder',
             'supporting_verification_status' => 'Status Verifikasi',
             'supporting_clinical_status' => 'Status Klinik',
-            'supporting_snomed_code' => 'Snomed Code',
-            'supporting_onset_datetime' => 'Onset Datetime',
+            // 'supporting_snomed_code' => 'Snomed Code',
+            // 'supporting_onset_datetime' => 'Onset Datetime',
         ];
 
         $isAnyFieldFilled = false;

@@ -35,7 +35,7 @@
 
             {{-- HPP & Harga --}}
             <div class="grid grid-cols-2 gap-4 mb-4">
-                <div>
+                {{--<div>
                     <label for="hpp_average" class="block text-sm font-medium text-gray-700">HPP Average <span class="text-red-600">*</span></label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
@@ -44,8 +44,8 @@
                     @error('hpp_average')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
-                <div>
+                </div>--}}
+                <div class="md:col-span-2">
                     <label for="price" class="block text-sm font-medium text-gray-700">Harga <span class="text-red-600">*</span></label>
                     <div class="mt-1 flex rounded-md shadow-sm">
                         <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">Rp</span>
@@ -58,7 +58,7 @@
             </div>
 
             {{-- Insentif Default (Perawat & Dokter) --}}
-            <div class="grid grid-cols-2 gap-4 mb-4">
+            {{--<div class="grid grid-cols-2 gap-4 mb-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Tipe Insentif Perawat</label>
                     <select id="type_incentive_nurse" wire:model.lazy="type_incentive_nurse" class="mt-1 form-control">
@@ -101,7 +101,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-            </div>
+            </div>--}}
 
             {{-- Preview Kalkulasi Insentif Default --}}
             @if ($price && $incentive_doctor)

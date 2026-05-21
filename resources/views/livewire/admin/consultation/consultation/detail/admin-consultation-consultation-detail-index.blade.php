@@ -38,9 +38,13 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700">Jam Praktik</label>
                 <p class="mt-1 text-gray-900">
-                    {{ $transaction?->controlDoctor?->start_time_get }} -
-                    {{ $transaction?->controlDoctor?->end_time_get }}
-                    WIB
+                    @if($transaction->is_on_call)
+                        {{ $transaction->schedule_time ? \Carbon\Carbon::parse($transaction->schedule_time)->format('H:i') : '-' }} WIB (On-Call)
+                    @else
+                        {{ $transaction?->controlDoctor?->start_time_get }} -
+                        {{ $transaction?->controlDoctor?->end_time_get }}
+                        WIB
+                    @endif
                 </p>
             </div>
             <div>
@@ -980,8 +984,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Objective <span
-                                class="text-red-600">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700">Objective</label>
                         <textarea wire:model.lazy="objective" placeholder="Tanda vital, pemeriksaan fisik"
                             class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('objective')
@@ -990,8 +993,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Assessment <span
-                                class="text-red-600">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700">Assessment</label>
                         <textarea wire:model.lazy="assessment" placeholder="Diagnosis kerja dan diagnosis banding"
                             class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('assessment')
@@ -1000,8 +1002,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Plan <span
-                                class="text-red-600">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700">Plan</label>
                         <textarea wire:model.lazy="plan" placeholder="Rencana terapi, edukasi, dan tindak lanjut"
                             class="mt-1 form-control h-20 auto-resize"></textarea>
                         @error('plan')
@@ -1052,8 +1053,7 @@
 
                     <!-- SNOMED CT Code untuk Keluhan -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">SNOMED CT Code <span
-                                class="text-red-600">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700">SNOMED CT Code</label>
                         <div wire:key="select-snomed-code" wire:ignore>
                             <select multiple class="mt-1 form-control"
                                 x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -1081,8 +1081,7 @@
 
                     <!-- Tanggal Mulai Keluhan -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Onset Date Time <span
-                                class="text-red-600">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700">Onset Date Time</label>
                         <input type="datetime-local" wire:model.lazy="onset_datetime"
                             class="mt-1 form-control" />
                         @error('onset_datetime')
@@ -1148,7 +1147,7 @@
                     </div>
                 </div>
             </div>
-            {{-- <div class="p-6 bg-white shadow rounded-lg">
+            {{--<div class="p-6 bg-white shadow rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                 <!-- SATUSEHAT Condition Fields -->
@@ -1274,8 +1273,7 @@
                     <p class="text-sm text-gray-500">Tidak ada ICD-10 ditambahkan</p>
                     @endforelse
                 </div>
-            </div>
-        </div> --}}
+            </div>--}}
         </div>
     @elseif ($tab == 'tindakan')
         @if (!in_array($status, ['completed', 'cancelled']))

@@ -26,7 +26,7 @@ class AdminMasterActionIndex extends Component
     public $data_id = null;
     public $name;
     public $description;
-    public $hpp_average;
+    public $hpp_average = 0;
     public $product_type_id;
     public $price;
     public $type_incentive_nurse;
@@ -82,6 +82,8 @@ class AdminMasterActionIndex extends Component
             'di_type',
             'di_value',
         ]);
+
+        $this->hpp_average = 0;
         return $this->dispatch('close-modal', ['id' => $modal]);
     }
 

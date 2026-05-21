@@ -75,6 +75,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/patient/detail/{id}', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail.id');
         Route::get('/patient/detail', 'Patient\Detail\AdminConsultationPatientDetailIndex')->name('user.consultation.patient.detail');
         Route::get('/queue', 'Queue\AdminConsultationQueueIndex')->name('user.consultation.queue');
+        Route::get('/on-call', 'OnCall\AdminConsultationOnCallIndex')->name('user.consultation.on-call');
         Route::get('/consultation', 'Consultation\AdminConsultationConsultationIndex')->name('user.consultation.consultation');
         Route::get('/consultation/detail', 'Consultation\Detail\AdminConsultationConsultationDetailIndex')->name('user.consultation.consultation.detail');
         Route::get('/history', 'History\AdminConsultationHistoryIndex')->name('user.consultation.history');
@@ -380,6 +381,8 @@ Route::prefix('/antrian')->group(function () {
 
 Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoice'])->name('print.invoice');
 Route::get('/print/invoice-total/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceTotal'])->name('print.invoice-total');
+Route::get('/print/invoice-a5/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceA5'])->name('print.invoice-a5');
+Route::get('/print/invoice-total-a5/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceTotalA5'])->name('print.invoice-total-a5');
 
 Route::get('/print/invoice-sale', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
 

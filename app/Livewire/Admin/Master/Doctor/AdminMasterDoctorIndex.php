@@ -47,7 +47,7 @@ class AdminMasterDoctorIndex extends Component
     public $nik;
     public $username;
     public $email;
-    public $password;
+    public $password = 12345678;
     public $profile;
     public $profile_old;
     public $phone;
@@ -151,7 +151,7 @@ class AdminMasterDoctorIndex extends Component
         $this->nik = '';
         $this->username = '';
         $this->email = '';
-        $this->password = '';
+        $this->password = 12345678;
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';

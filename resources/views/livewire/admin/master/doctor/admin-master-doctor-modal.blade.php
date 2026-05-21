@@ -54,25 +54,6 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 md:col-span-2">
-                    <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
-                            <span class="text-red-600">*</span>
-                        @else
-                        @endif
-                    </label>
-                    <div x-data="{ show: false }" class="relative">
-                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password"
-                            placeholder="Contoh : 12345678" class="mt-1 form-control">
-
-                        <button type="button" @click="show = !show"
-                            class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500" tabindex="-1">
-                            <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-                        </button>
-                    </div>
-                    @error('password')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
                 {{-- <div class="mb-4">
                     <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
                             class="text-red-600">*</span></label>
