@@ -217,8 +217,8 @@ class DatabaseSeeder extends Seeder
             IcdSeeder::class,
 
             // Other
-            ProductSeeder::class,
-            TransactionSeeder::class,
+            // ProductSeeder::class,
+            // TransactionSeeder::class,
         ]);
     }
 }

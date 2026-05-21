@@ -1,3 +1,12 @@
+@php
+    $sidebarUser = auth()->user();
+    $isFinanceUser = $sidebarUser->hasRole('Finance');
+    $isFinanceManagement = $isFinanceUser && (bool) $sidebarUser->is_supervisor;
+    $canAccessFinanceMenu = $sidebarUser->hasRole('Super Admin') || $isFinanceUser;
+    $canAccessFinanceRevenue = $sidebarUser->hasRole('Super Admin') || $isFinanceManagement;
+    $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajemen' : 'Finance Admin') : 'Finance';
+@endphp
+
 <!-- Sidebar Container with Flex Structure -->
 <aside id="sidebar"
     class="fixed inset-y-0 left-0 flex flex-col bg-white/80 backdrop-blur-sm w-64 border-r border-gray-100 shadow-lg z-40 transition-transform duration-300 ease-in-out transform translate-x-0">
@@ -520,12 +529,12 @@
                     </div>
                 @endif
 
-                @if (auth()->user()->hasRole(['Super Admin', 'Finance']))
+                @if ($canAccessFinanceMenu)
 
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
-                            Finance
+                            {{ $financeSectionLabel }}
                         </div>
                     </div>
 
@@ -600,16 +609,18 @@
                         </a>
                     </div>
 
-                    <div>
-                        <a href="/user/finance/profit-loss"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
-                            <div class="flex items-center gap-3">
-                                <i
-                                    class="fa-solid fa-file-invoice-dollar mr-2 text-lg {{ Request::is('user/finance/profit-loss*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
-                                <span class="sidebar-text">Laba Rugi</span>
-                            </div>
-                        </a>
-                    </div>
+                    @if ($canAccessFinanceRevenue)
+                        <div>
+                            <a href="/user/finance/profit-loss"
+                                class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/finance/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                                <div class="flex items-center gap-3">
+                                    <i
+                                        class="fa-solid fa-file-invoice-dollar mr-2 text-lg {{ Request::is('user/finance/profit-loss*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                    <span class="sidebar-text">Laba Rugi</span>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
 
                     <div>
                         <a href="/user/finance/cash-flow"
