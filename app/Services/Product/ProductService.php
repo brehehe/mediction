@@ -26,7 +26,7 @@ class ProductService
         $this->branch = Branch::where('company_id', auth()->user()->company_id)->first();
     }
 
-    public function createProductIncrement($product_id, $quantity, $batch_number = null, $expired_date = null, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null, $transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null)
+    public function createProductIncrement($product_id, $quantity, $batch_number, $expired_date, $price, $product_unit_id = null, $purchase_order_item_id = null, $transaction_detail_id = null, $transaction_recipe_id = null, $product_import_stock_id = null, $dead_stock_id = null)
     {
         $product = Product::find($product_id);
 
@@ -134,8 +134,8 @@ class ProductService
     public function createProductDecrement(
         $product_id,
         $quantity,
-        $batch_number = null,
-        $expired_date = null,
+        $batch_number,
+        $expired_date,
         $price,
         $product_unit_id = null,
         $purchase_order_item_id = null,
@@ -229,7 +229,7 @@ class ProductService
         ]);
     }
 
-    public function createProductPrice($product_id, $product_unit_id = null, $quantity, $hpp_average, $price, $price_recipe)
+    public function createProductPrice($product_id, $product_unit_id, $quantity, $hpp_average, $price, $price_recipe)
     {
 
         $productPrice = ProductPrice::where('product_id', $product_id)->where('company_id', Auth::user()->company_id)->where('branch_id', $this->branch->id)->first();

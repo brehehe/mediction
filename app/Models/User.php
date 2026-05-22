@@ -140,6 +140,17 @@ class User extends Authenticatable
         return $this->hasMany(UserCompanyRole::class);
     }
 
+    /**
+     * Mengecek apakah user adalah head (supervisor) di company-nya saat ini
+     */
+    public function getIsSupervisorAttribute()
+    {
+        return $this->companyRoles()
+            ->where('company_id', $this->company_id)
+            ->where('is_head', true)
+            ->exists();
+    }
+
     public function userDetail()
     {
         return $this->hasOne(UserDetail::class, 'user_id', 'id');

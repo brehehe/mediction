@@ -25948,6 +25948,13 @@ namespace App\Livewire\Auth\Login {
             }
     }
 
+namespace App\Livewire\Auth\NewLogin {
+    /**
+     */
+    class AuthNewLoginIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Auth\Register {
     /**
      */
@@ -26019,6 +26026,17 @@ namespace App\Livewire\Admin\Hr\MasterPayroll {
             }
     }
 
+namespace App\Livewire\Admin\Hr\Shift {
+    /**
+     */
+    class AdminHrShiftIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminHrShiftSettingIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Hr\Payroll {
     /**
      */
@@ -26062,6 +26080,13 @@ namespace App\Livewire\Admin\Consultation\Queue {
     /**
      */
     class AdminConsultationQueueIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\OnCall {
+    /**
+     */
+    class AdminConsultationOnCallIndex extends \Livewire\Component {
             }
     }
 
@@ -26202,6 +26227,13 @@ namespace App\Livewire\Admin\Logistic\ProductStock {
     /**
      */
     class AdminLogisticProductStockIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\ProductAdjustment {
+    /**
+     */
+    class AdminLogisticProductAdjustmentIndex extends \Livewire\Component {
             }
     }
 
@@ -26370,6 +26402,21 @@ namespace App\Livewire\Admin\Sale\Pending {
     /**
      */
     class AdminSalePendingIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSalePendingDetailIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Sale\Pending\Print {
+    /**
+     */
+    class AdminSalePendingPaymentReceiptIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSalePendingTransactionA4Index extends \Livewire\Component {
             }
     }
 
@@ -27072,6 +27119,13 @@ namespace App\Livewire\Queue {
     /**
      */
     class QueueRegister extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Queue {
+    /**
+     */
+    class AdminQueueMonitorIndex extends \Livewire\Component {
             }
     }
 
