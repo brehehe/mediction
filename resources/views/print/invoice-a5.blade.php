@@ -6,7 +6,7 @@
     <title>Invoice - {{ $transaction->code }}</title>
     <style>
         @page {
-            size: A5;
+            size: A5 landscape;
             margin: 10mm;
         }
         body {
