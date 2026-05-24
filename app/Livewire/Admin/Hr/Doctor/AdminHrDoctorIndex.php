@@ -443,6 +443,8 @@ class AdminHrDoctorIndex extends Component
     {
         $currentCompanyId = Auth::user()->company_id;
 
+        $this->password = '12345678';
+
         $this->reset(['role_id', 'role_name']);
 
         $this->role_id = RoleCompany::where('company_id', $currentCompanyId)
