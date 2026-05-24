@@ -48,7 +48,7 @@ class AdminMasterDoctorIndex extends Component
     public $username;
 
     public $email;
-    public $password;
+    public $password = '12345678';
     public $profile;
 
     public $profile_old;
@@ -172,6 +172,8 @@ class AdminMasterDoctorIndex extends Component
 
     public function openModal()
     {
+        $this->password = '12345678';
+        $this->is_satusehat = false;
         $this->role_id = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
@@ -465,52 +467,59 @@ class AdminMasterDoctorIndex extends Component
             );
         }
 
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'username' => [
-                'nullable',
-                'string',
-                'min:4',
-                'regex:/^\S*$/u', // tidak boleh ada spasi
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('username', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'email' => [
-                'nullable',
-                'email',
-                'max:255',
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'password' => $this->data_id ? 'nullable|string|min:8' : 'required|string|min:8',
-            'profile' => 'nullable|image|max:2048',
-            'phone' => [
-                'required',
-                'string',
-                'max:20',
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'address' => 'required|string|max:500',
-            'license_number' => 'nullable|string|max:30',
-            'identity_card' => 'nullable|string|max:20',
-            'blood_group' => 'nullable|string|max:10',
-            'administrative_gender' => 'required',
-            'birth_date' => $this->is_satusehat ? 'nullable|date' : 'required|date',
-            'deceased_date' => 'nullable|date',
-            'marital_status' => 'nullable',
-            'sip_number' => 'nullable|string|max:100',
-            'specialization' => 'nullable|string|max:100',
-            'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
-            'nik' => $this->is_satusehat ? 'required|numeric|digits:16' : 'nullable|string|max:20',
-            'province_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'city_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'district_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'sub_district_code' => $this->is_satusehat ? 'nullable' : 'required',
-        ]);
+        try {
+            $this->validate([
+                'name' => 'required|string|max:255',
+                'username' => [
+                    'nullable',
+                    'string',
+                    'min:4',
+                    'regex:/^\S*$/u', // tidak boleh ada spasi
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('username', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'email' => [
+                    'nullable',
+                    'email',
+                    'max:255',
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'password' => $this->data_id ? 'nullable' : 'required',
+                'profile' => 'nullable|image|max:2048',
+                'phone' => [
+                    'required',
+                    'string',
+                    'max:20',
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'address' => 'required|string|max:500',
+                'license_number' => 'nullable|string|max:30',
+                'identity_card' => 'nullable|string|max:20',
+                'blood_group' => 'nullable|string|max:10',
+                'administrative_gender' => 'required',
+                'birth_date' => $this->is_satusehat ? 'nullable|date' : 'required|date',
+                'deceased_date' => 'nullable|date',
+                'marital_status' => 'nullable',
+                'sip_number' => 'nullable|string|max:100',
+                'specialization' => 'nullable|string|max:100',
+                'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
+                'nik' => $this->is_satusehat ? 'required|numeric|digits:16' : 'nullable|string|max:20',
+                'province_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'city_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'district_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'sub_district_code' => $this->is_satusehat ? 'nullable' : 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $errors = $e->validator->errors()->all();
+            AlertHelper::error('Validasi Gagal', implode('<br>', $errors));
+            $this->setErrorBag($e->validator->errors());
+            return;
+        }
 
         if (strlen($this->phone) > 15) {
             return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');

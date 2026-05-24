@@ -48,7 +48,7 @@ class AdminHrDoctorIndex extends Component
     public $username;
 
     public $email;
-    public $password;
+    public $password = '12345678';
     public $profile;
 
     public $profile_old;
@@ -198,7 +198,7 @@ class AdminHrDoctorIndex extends Component
         $this->nik = '';
         $this->username = '';
         $this->email = '';
-        $this->password = 12345678;
+        $this->password = '12345678';
         $this->profile = null;
         $this->profile_old = null;
         $this->phone = '';
@@ -484,7 +484,7 @@ class AdminHrDoctorIndex extends Component
                     $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
                 },
             ],
-            'password' => $this->data_id ? 'nullable|string|min:8' : 'required|string|min:8',
+            'password' => $this->data_id ? 'nullable' : 'required',
             'profile' => 'nullable|image|max:2048',
             'phone' => [
                 'required',
