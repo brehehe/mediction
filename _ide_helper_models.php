@@ -4457,6 +4457,7 @@ namespace App\Models{
  * @property-read \App\Models\Family\Family|null $family
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Family\FamilyMember> $familyMembers
  * @property-read int|null $family_members_count
+ * @property-read mixed $is_supervisor
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Leave> $leaves
  * @property-read int|null $leaves_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
