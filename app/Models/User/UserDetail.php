@@ -2,11 +2,11 @@
 
 namespace App\Models\User;
 
-use App\Models\Company\Company;
 use App\Models\Master\Region\City;
 use App\Models\Master\Region\District;
 use App\Models\Master\Region\Province;
 use App\Models\Master\Region\SubDistrict;
+use App\Models\User;
 use App\Traits\Region\RegionTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -20,19 +20,37 @@ use Throwable;
 class UserDetail extends Model
 {
     //
-    use SoftDeletes, HasUuids, RegionTrait;
+    use HasUuids, RegionTrait, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'birth_date' => 'date'
+        'birth_date' => 'date',
+        'deceased_date' => 'date',
     ];
+
+    /**
+     * Mutator for birth_date - convert empty values to null
+     */
+    public function setBirthDateAttribute($value)
+    {
+        $this->attributes['birth_date'] = empty($value) ? null : $value;
+    }
+
+    /**
+     * Mutator for deceased_date - convert empty values to null
+     */
+    public function setDeceasedDateAttribute($value)
+    {
+        $this->attributes['deceased_date'] = empty($value) ? null : $value;
+    }
 
     /**
      * Relasi ke User
      */
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class, 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
     /**
@@ -47,8 +65,9 @@ class UserDetail extends Model
         try {
             // Coba decrypt value
             $decrypted = Crypt::decryptString($value);
+
             return $decrypted;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Jika gagal decrypt, kemungkinan data belum dienkripsi, return as is
             return $value;
         }
@@ -67,7 +86,7 @@ class UserDetail extends Model
 
         // Mask NIK: tampilkan 4 digit pertama dan 4 digit terakhir
         if (strlen($identityCard) >= 8) {
-            return substr($identityCard, 0, 4) . str_repeat('*', strlen($identityCard) - 8) . substr($identityCard, -4);
+            return substr($identityCard, 0, 4).str_repeat('*', strlen($identityCard) - 8).substr($identityCard, -4);
         }
 
         return str_repeat('*', strlen($identityCard));
@@ -80,6 +99,7 @@ class UserDetail extends Model
     {
         if (empty($value)) {
             $this->attributes['identity_card'] = $value;
+
             return;
         }
 
@@ -88,7 +108,7 @@ class UserDetail extends Model
             Crypt::decryptString($value);
             // Jika berhasil decrypt, berarti sudah terenkripsi
             $this->attributes['identity_card'] = $value;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Jika gagal decrypt, berarti belum terenkripsi, encrypt sekarang
             $this->attributes['identity_card'] = Crypt::encryptString($value);
         }
@@ -118,7 +138,7 @@ class UserDetail extends Model
                 $model->setCity();
                 $model->setDistrict();
                 $model->setSubDistrict();
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 DB::rollBack();
                 $error = [
                     'message' => $th->getMessage(),
@@ -131,11 +151,11 @@ class UserDetail extends Model
         });
     }
 
-    function setProvince()
+    public function setProvince()
     {
         $province = Province::where('code', $this->province_code)->first();
 
-        if (!$province) {
+        if (! $province) {
             $this->getProvinceTrait();
         }
 
@@ -147,11 +167,11 @@ class UserDetail extends Model
         }
     }
 
-    function setCity()
+    public function setCity()
     {
         $city = City::where('code', $this->city_code)->where('parent_code', $this->province_code)->first();
 
-        if (!$city) {
+        if (! $city) {
             $this->getCityTrait($this->province_code);
         }
 
@@ -163,11 +183,11 @@ class UserDetail extends Model
         }
     }
 
-    function setDistrict()
+    public function setDistrict()
     {
         $district = District::where('code', $this->district_code)->where('parent_code', $this->city_code)->first();
 
-        if (!$district) {
+        if (! $district) {
             $this->getDistrictTrait($this->city_code);
         }
 
@@ -179,11 +199,11 @@ class UserDetail extends Model
         }
     }
 
-    function setSubDistrict()
+    public function setSubDistrict()
     {
         $subDistrict = SubDistrict::where('code', $this->sub_district_code)->where('parent_code', $this->district_code)->first();
 
-        if (!$subDistrict) {
+        if (! $subDistrict) {
             $this->getSubDistrictTrait($this->district_code);
         }
 

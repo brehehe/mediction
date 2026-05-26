@@ -1284,7 +1284,7 @@ class AdminConsultationPatientIndex extends Component
                 'type_customer' => $this->data_id ? 'member' : 'new',
                 'type_doctor' => $this->data_id ? 'old' : 'new',
                 'type' => 'konsultasi',
-                'status' => 'draft_consultation',
+                'status' => 'confirmation_call',
                 'consultation' => 'yes',
                 'created_at' => now(),
                 'updated_at' => now(),
