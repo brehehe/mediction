@@ -1293,10 +1293,8 @@ class AdminConsultationPatientIndex extends Component
             ];
 
             $transaction = Transaction::create($transactionData);
-
             UserControlSchedule::where('id', $this->user_control_schedule_id)
-                ->update(['status' => 'completed', 'transaction_arrival_id' => $transaction->id]);
-
+                ->update(['transaction_arrival_id' => $transaction->id]);
             // Use deposit quantity if selected and create TransactionDetails from DepositItems
             if ($this->selectedDepositId) {
                 $this->useDepositQuantity($this->selectedDepositId, 1);

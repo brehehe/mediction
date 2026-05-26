@@ -40,7 +40,7 @@
                     @enderror
                 </div>
                 <div class="mb-4 justify-between">
-                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Nik Ibu
+                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Menggunakan NIK Ibu?
                         <span class="text-red-600">*</span></label>
                     <div class="flex items-center mt-2" wire:key="{{ rand() }}">
                         <label class="relative inline-flex items-center cursor-pointer">

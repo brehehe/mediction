@@ -39,8 +39,8 @@
                     @enderror
                 </div>
                 {{--<div class="mb-4 justify-between">
-                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Menggunakan
-                        NIK?</label>
+                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah
+                        Menggunakan NIK Ibu?</label>
                     <div class="flex items-center mt-2" wire:key="{{ rand() }}">
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" wire:model="identity_card_mother" class="sr-only peer">
@@ -467,9 +467,10 @@
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
                 Batal
             </button>
-            <button wire:click='submit()'
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
-                Simpan
+            <button wire:click='submit()' wire:loading.attr="disabled" wire:target="submit"
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <span wire:loading.remove wire:target="submit">Simpan</span>
+                <span wire:loading wire:target="submit">Menyimpan...</span>
             </button>
         </div>
     </div>
