@@ -39,7 +39,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 justify-between">
+                {{--<div class="mb-4 justify-between">
                     <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Menggunakan NIK Ibu?
                         <span class="text-red-600">*</span></label>
                     <div class="flex items-center mt-2" wire:key="{{ rand() }}">
@@ -50,7 +50,7 @@
                             </div>
                         </label>
                     </div>
-                </div>
+                </div>--}}
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
