@@ -175,6 +175,16 @@
                             </div>
                         </a>
                     </div>
+                    <div>
+                        <a href="/user/report/doctor-revenue"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/doctor-revenue*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-money-bill-trend-up mr-2 text-lg {{ Request::is('user/report/doctor-revenue*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Laporan Pendapatan</span>
+                            </div>
+                        </a>
+                    </div>
                 @endif
                 
                 @if(config('app.salerecipe') != true)
@@ -1049,6 +1059,16 @@
                                 <i
                                     class="fa-solid fa-user-doctor mr-2 text-lg {{ Request::is('user/report/doctor-patient*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
                                 <span class="sidebar-text">Pasien per Dokter</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div>
+                        <a href="/user/report/doctor-revenue"
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg {{ Request::is('user/report/doctor-revenue*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]' }} transition-colors duration-200">
+                            <div class="flex items-center gap-3">
+                                <i
+                                    class="fa-solid fa-money-bill-trend-up mr-2 text-lg {{ Request::is('user/report/doctor-revenue*') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]' }}"></i>
+                                <span class="sidebar-text">Pendapatan Dokter</span>
                             </div>
                         </a>
                     </div>
