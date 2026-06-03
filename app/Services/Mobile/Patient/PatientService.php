@@ -68,7 +68,7 @@ class PatientService
         return $family?->members ?? [];
     }
 
-    public function updateCreatePatient($data = [], $userId)
+    public function updateCreatePatient($data, $userId)
     {
         //user
         $patient = User::updateOrCreate(

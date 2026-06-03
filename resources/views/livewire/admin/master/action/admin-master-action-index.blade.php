@@ -1,5 +1,5 @@
 <div>
-    @include('livewire.admin.master.action.admin-master-action-modal')
+    @include('livewire.admin.master.action.admin-master-action-modal-new')
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>

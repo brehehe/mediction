@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -48,7 +49,9 @@ class AdminMasterDoctorIndex extends Component
     public $username;
 
     public $email;
-    public $password;
+
+    public $password = '12345678';
+
     public $profile;
 
     public $profile_old;
@@ -172,6 +175,8 @@ class AdminMasterDoctorIndex extends Component
 
     public function openModal()
     {
+        $this->password = '12345678';
+        $this->is_satusehat = false;
         $this->role_id = RoleCompany::where('company_id', auth()->user()->company_id)
             ->whereHas('role', function ($query) {
                 $query->where('name', 'Dokter');
@@ -255,7 +260,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        if (!is_numeric($this->nik)) {
+        if (! is_numeric($this->nik)) {
             AlertHelper::error('Gagal', 'NIK harus berupa angka');
 
             return;
@@ -345,7 +350,7 @@ class AdminMasterDoctorIndex extends Component
         $data = $response['data'] ?? null;
 
         // Check if data exists before accessing any properties
-        if (!$data || !is_array($data)) {
+        if (! $data || ! is_array($data)) {
             AlertHelper::warning('Peringatan', 'Data praktisi tidak ditemukan atau tidak valid');
 
             return;
@@ -369,7 +374,7 @@ class AdminMasterDoctorIndex extends Component
         $this->birth_date = $data['birth_date'] ?? '';
 
         // Gender field with comprehensive checking
-        $this->administrative_gender = (isset($data['gender']) && !empty($data['gender']))
+        $this->administrative_gender = (isset($data['gender']) && ! empty($data['gender']))
             ? optional(MasterPatientAdministrativeGender::whereIn('code', ['male', 'female'])->where('code', $data['gender'])->first())->code
             : null;
 
@@ -410,7 +415,7 @@ class AdminMasterDoctorIndex extends Component
             return;
         }
 
-        if (!is_numeric($this->nik)) {
+        if (! is_numeric($this->nik)) {
             AlertHelper::error('Gagal', 'NIK harus berupa angka');
 
             return;
@@ -443,6 +448,8 @@ class AdminMasterDoctorIndex extends Component
     {
         $currentCompanyId = Auth::user()->company_id;
 
+        $this->password = '12345678';
+
         $this->reset(['role_id', 'role_name']);
 
         $this->role_id = RoleCompany::where('company_id', $currentCompanyId)
@@ -457,7 +464,7 @@ class AdminMasterDoctorIndex extends Component
             ->first()->role->name;
 
         // Cleanup orphaned users before attempting to create new one
-        if (!$this->data_id) { // Only for new employees, not updates
+        if (! $this->data_id) { // Only for new employees, not updates
             $this->cleanupOrphanedUsers(
                 $this->email,
                 $this->phone,
@@ -465,62 +472,69 @@ class AdminMasterDoctorIndex extends Component
             );
         }
 
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'username' => [
-                'nullable',
-                'string',
-                'min:4',
-                'regex:/^\S*$/u', // tidak boleh ada spasi
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('username', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'email' => [
-                'nullable',
-                'email',
-                'max:255',
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'password' => $this->data_id ? 'nullable|string|min:8' : 'required|string|min:8',
-            'profile' => 'nullable|image|max:2048',
-            'phone' => [
-                'required',
-                'string',
-                'max:20',
-                function ($attribute, $value, $fail) use ($currentCompanyId) {
-                    $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
-                },
-            ],
-            'address' => 'required|string|max:500',
-            'license_number' => 'nullable|string|max:30',
-            'identity_card' => 'nullable|string|max:20',
-            'blood_group' => 'nullable|string|max:10',
-            'administrative_gender' => 'required',
-            'birth_date' => $this->is_satusehat ? 'nullable|date' : 'required|date',
-            'deceased_date' => 'nullable|date',
-            'marital_status' => 'nullable',
-            'sip_number' => 'nullable|string|max:100',
-            'specialization' => 'nullable|string|max:100',
-            'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
-            'nik' => $this->is_satusehat ? 'required|numeric|digits:16' : 'nullable|string|max:20',
-            'province_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'city_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'district_code' => $this->is_satusehat ? 'nullable' : 'required',
-            'sub_district_code' => $this->is_satusehat ? 'nullable' : 'required',
-        ]);
+        try {
+            $this->validate([
+                'name' => 'required|string|max:255',
+                'username' => [
+                    'nullable',
+                    'string',
+                    'min:4',
+                    'regex:/^\S*$/u', // tidak boleh ada spasi
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('username', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'email' => [
+                    'nullable',
+                    'email',
+                    'max:255',
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('email', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'password' => $this->data_id ? 'nullable' : 'required',
+                'profile' => 'nullable|image|max:2048',
+                'phone' => [
+                    'required',
+                    'string',
+                    'max:20',
+                    function ($attribute, $value, $fail) use ($currentCompanyId) {
+                        $this->validateUniqueInCompany('phone', $value, $currentCompanyId, $fail);
+                    },
+                ],
+                'address' => 'required|string|max:500',
+                'license_number' => 'nullable|string|max:30',
+                'identity_card' => 'nullable|string|max:20',
+                'blood_group' => 'nullable|string|max:10',
+                'administrative_gender' => 'required',
+                'birth_date' => $this->is_satusehat ? 'nullable|date' : 'required|date',
+                'deceased_date' => 'nullable|date',
+                'marital_status' => 'nullable',
+                'sip_number' => 'nullable|string|max:100',
+                'specialization' => 'nullable|string|max:100',
+                'doctor_type' => $this->role_name == 'Dokter' ? 'required' : 'nullable',
+                'nik' => $this->is_satusehat ? 'required|numeric|digits:16' : 'nullable|string|max:20',
+                'province_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'city_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'district_code' => $this->is_satusehat ? 'nullable' : 'required',
+                'sub_district_code' => $this->is_satusehat ? 'nullable' : 'required',
+            ]);
+        } catch (ValidationException $e) {
+            $errors = $e->validator->errors()->all();
+            $this->setErrorBag($e->validator->errors());
+
+            return;
+        }
 
         if (strlen($this->phone) > 15) {
             return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
         }
 
         if ($this->is_satusehat) {
-            if (!$this->practitioner_id) {
+            if (! $this->practitioner_id) {
                 $this->getPratitionerId();
 
-                if (!$this->practitioner_id) {
+                if (! $this->practitioner_id) {
                     return AlertHelper::error('Gagal', 'ID Praktisi tidak ditemukan. Silakan cari NIK terlebih dahulu.');
                 }
             }
@@ -534,7 +548,7 @@ class AdminMasterDoctorIndex extends Component
             // Handle user creation/update with smart identity resolution
             $userResult = $this->handleUserIdentityResolution(Auth::user()->company_id ?? $currentCompanyId);
 
-            if (!$userResult['success']) {
+            if (! $userResult['success']) {
                 DB::rollBack();
 
                 return AlertHelper::error('Gagal', $userResult['message']);
@@ -543,7 +557,7 @@ class AdminMasterDoctorIndex extends Component
             $user = $userResult['user'];
 
             // Simpan referensi user baru untuk cleanup jika diperlukan
-            if (!$userResult['is_update']) {
+            if (! $userResult['is_update']) {
                 $createdUser = $user;
             }
 
@@ -596,8 +610,8 @@ class AdminMasterDoctorIndex extends Component
                 $this->cleanupFailedUser($createdUser);
             }
 
-            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
-            Log::error('Error saving user: ' . $th->getMessage(), [
+            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. '.$th->getMessage());
+            Log::error('Error saving user: '.$th->getMessage(), [
                 'user_id' => Auth::id(),
                 'data' => [
                     'name' => $this->name,
@@ -806,7 +820,7 @@ class AdminMasterDoctorIndex extends Component
     protected function updateExistingUser($companyId)
     {
         $user = User::find($this->data_id);
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('User tidak ditemukan');
         }
 
@@ -914,7 +928,7 @@ class AdminMasterDoctorIndex extends Component
     protected function assignUserRole($user, $companyId)
     {
         $getRole = RoleCompany::find($this->role_id);
-        if (!$getRole) {
+        if (! $getRole) {
             throw new \Exception('Role tidak ditemukan.');
         }
 
@@ -977,8 +991,8 @@ class AdminMasterDoctorIndex extends Component
             $this->identity_card = $user->userDetail->identity_card;
             $this->blood_group = $user->userDetail->blood_group;
             $this->administrative_gender = $user->userDetail->administrative_gender;
-            $this->birth_date = $user->userDetail->birth_date->format('Y-m-d') ?? '';
-            $this->deceased_date = $user->userDetail->deceased_date;
+            $this->birth_date = $user->userDetail->birth_date ? $user->userDetail->birth_date->format('Y-m-d') : '';
+            $this->deceased_date = $user->userDetail->deceased_date ? $user->userDetail->deceased_date->format('Y-m-d') : '';
             $this->marital_status = $user->userDetail->marital_status;
             $this->is_head =
                 $user

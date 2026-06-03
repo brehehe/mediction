@@ -6693,156 +6693,6 @@ namespace Illuminate\Support\Facades {
 
             }
     /**
-     * @see \Illuminate\Encryption\Encrypter
-     */
-    class Crypt {
-        /**
-         * Determine if the given key and cipher combination is valid.
-         *
-         * @param string $key
-         * @param string $cipher
-         * @return bool
-         * @static
-         */
-        public static function supported($key, $cipher)
-        {
-            return \Illuminate\Encryption\Encrypter::supported($key, $cipher);
-        }
-
-        /**
-         * Create a new encryption key for the given cipher.
-         *
-         * @param string $cipher
-         * @return string
-         * @static
-         */
-        public static function generateKey($cipher)
-        {
-            return \Illuminate\Encryption\Encrypter::generateKey($cipher);
-        }
-
-        /**
-         * Encrypt the given value.
-         *
-         * @param mixed $value
-         * @param bool $serialize
-         * @return string
-         * @throws \Illuminate\Contracts\Encryption\EncryptException
-         * @static
-         */
-        public static function encrypt($value, $serialize = true)
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->encrypt($value, $serialize);
-        }
-
-        /**
-         * Encrypt a string without serialization.
-         *
-         * @param string $value
-         * @return string
-         * @throws \Illuminate\Contracts\Encryption\EncryptException
-         * @static
-         */
-        public static function encryptString($value)
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->encryptString($value);
-        }
-
-        /**
-         * Decrypt the given value.
-         *
-         * @param string $payload
-         * @param bool $unserialize
-         * @return mixed
-         * @throws \Illuminate\Contracts\Encryption\DecryptException
-         * @static
-         */
-        public static function decrypt($payload, $unserialize = true)
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->decrypt($payload, $unserialize);
-        }
-
-        /**
-         * Decrypt the given string without unserialization.
-         *
-         * @param string $payload
-         * @return string
-         * @throws \Illuminate\Contracts\Encryption\DecryptException
-         * @static
-         */
-        public static function decryptString($payload)
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->decryptString($payload);
-        }
-
-        /**
-         * Determine if the given value appears to be encrypted by this encrypter.
-         *
-         * @param mixed $value
-         * @return bool
-         * @static
-         */
-        public static function appearsEncrypted($value)
-        {
-            return \Illuminate\Encryption\Encrypter::appearsEncrypted($value);
-        }
-
-        /**
-         * Get the encryption key that the encrypter is currently using.
-         *
-         * @return string
-         * @static
-         */
-        public static function getKey()
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->getKey();
-        }
-
-        /**
-         * Get the current encryption key and all previous encryption keys.
-         *
-         * @return array
-         * @static
-         */
-        public static function getAllKeys()
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->getAllKeys();
-        }
-
-        /**
-         * Get the previous encryption keys.
-         *
-         * @return array
-         * @static
-         */
-        public static function getPreviousKeys()
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->getPreviousKeys();
-        }
-
-        /**
-         * Set the previous / legacy encryption keys that should be utilized if decryption fails.
-         *
-         * @param array $keys
-         * @return \Illuminate\Encryption\Encrypter
-         * @throws \RuntimeException
-         * @static
-         */
-        public static function previousKeys($keys)
-        {
-            /** @var \Illuminate\Encryption\Encrypter $instance */
-            return $instance->previousKeys($keys);
-        }
-
-            }
-    /**
      * @see https://carbon.nesbot.com/docs/
      * @see https://github.com/briannesbitt/Carbon/blob/master/src/Carbon/Factory.php
      * @method static bool canBeCreatedFromFormat(?string $date, string $format)
@@ -25948,6 +25798,13 @@ namespace App\Livewire\Auth\Login {
             }
     }
 
+namespace App\Livewire\Auth\NewLogin {
+    /**
+     */
+    class AuthNewLoginIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Auth\Register {
     /**
      */
@@ -26019,6 +25876,17 @@ namespace App\Livewire\Admin\Hr\MasterPayroll {
             }
     }
 
+namespace App\Livewire\Admin\Hr\Shift {
+    /**
+     */
+    class AdminHrShiftIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminHrShiftSettingIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Admin\Hr\Payroll {
     /**
      */
@@ -26062,6 +25930,13 @@ namespace App\Livewire\Admin\Consultation\Queue {
     /**
      */
     class AdminConsultationQueueIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Consultation\OnCall {
+    /**
+     */
+    class AdminConsultationOnCallIndex extends \Livewire\Component {
             }
     }
 
@@ -26202,6 +26077,13 @@ namespace App\Livewire\Admin\Logistic\ProductStock {
     /**
      */
     class AdminLogisticProductStockIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Logistic\ProductAdjustment {
+    /**
+     */
+    class AdminLogisticProductAdjustmentIndex extends \Livewire\Component {
             }
     }
 
@@ -26348,7 +26230,7 @@ namespace App\Livewire\Admin\Sale\ProductPrice {
 namespace App\Livewire\Admin\Sale\Pos\Recipe {
     /**
      */
-    class AdminSalePosRecipeIndexNew extends \Livewire\Component {
+    class AdminSalePosRecipeIndex extends \Livewire\Component {
             }
     }
 
@@ -26370,6 +26252,21 @@ namespace App\Livewire\Admin\Sale\Pending {
     /**
      */
     class AdminSalePendingIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSalePendingDetailIndex extends \Livewire\Component {
+            }
+    }
+
+namespace App\Livewire\Admin\Sale\Pending\Print {
+    /**
+     */
+    class AdminSalePendingPaymentReceiptIndex extends \Livewire\Component {
+            }
+    /**
+     */
+    class AdminSalePendingTransactionA4Index extends \Livewire\Component {
             }
     }
 
@@ -27075,6 +26972,13 @@ namespace App\Livewire\Queue {
             }
     }
 
+namespace App\Livewire\Admin\Queue {
+    /**
+     */
+    class AdminQueueMonitorIndex extends \Livewire\Component {
+            }
+    }
+
 namespace App\Livewire\Mobile\Authenticate {
     /**
      */
@@ -27134,7 +27038,6 @@ namespace  {
     class Config extends \Illuminate\Support\Facades\Config {}
     class Context extends \Illuminate\Support\Facades\Context {}
     class Cookie extends \Illuminate\Support\Facades\Cookie {}
-    class Crypt extends \Illuminate\Support\Facades\Crypt {}
     class Date extends \Illuminate\Support\Facades\Date {}
     class DB extends \Illuminate\Support\Facades\DB {}
 

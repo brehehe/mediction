@@ -186,15 +186,11 @@ class AdminMasterActionIndex extends Component
     public function save()
     {
         $this->validate([
-            'name'                  => 'required|string|max:255',
-            'description'           => 'nullable|string|max:1000',
-            'hpp_average'           => 'required',
-            'price'                 => 'required',
-            'type_incentive_nurse'  => 'required|in:percentage,rupiah',
-            'type_incentive_doctor' => 'required|in:percentage,rupiah',
-            'incentive_nurse'       => 'nullable',
-            'incentive_doctor'      => 'nullable',
+            'name'        => 'required',
+            'description' => 'nullable',
+            'price'       => 'nullable',
         ]);
+
 
         $product = Product::updateOrCreate(
             ['id' => $this->data_id],
@@ -205,8 +201,8 @@ class AdminMasterActionIndex extends Component
                 'company_id'            => auth()->user()->company_id,
                 'is_non_stock'          => true,
                 'branch_id'             => Branch::where('company_id', auth()->user()->company_id)->first()->id ?? null,
-                'type_incentive_nurse'  => $this->type_incentive_nurse,
-                'type_incentive_doctor' => $this->type_incentive_doctor,
+                'type_incentive_nurse'  => $this->type_incentive_nurse ?? 'rupiah',
+                'type_incentive_doctor' => $this->type_incentive_doctor ?? 'rupiah',
                 'incentive_nurse'       => intval(Str::replace('.', '', $this->incentive_nurse)),
                 'incentive_doctor'      => intval(Str::replace('.', '', $this->incentive_doctor)),
             ]

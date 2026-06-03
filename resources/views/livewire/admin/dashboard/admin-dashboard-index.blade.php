@@ -7,11 +7,10 @@
         <h1 class="text-3xl font-bold text-[#1E3A8A] mb-2">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
         <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
     </div>
-
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <!-- Total Revenue Today -->
-        @if(Auth::user()->is_supervisor ?? false)
+        @if(Auth::user()->is_supervisor)
         <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
@@ -39,7 +38,7 @@
         </div>
 
         <!-- Average Transaction Value -->
-        @if(Auth::user()->is_supervisor ?? false)
+        @if(Auth::user()->is_supervisor)
         <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
@@ -70,7 +69,7 @@
     <!-- Charts Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Revenue Chart -->
-        @if(Auth::user()->is_supervisor ?? false)
+        @if(Auth::user()->is_supervisor)
         <div class="bg-white rounded-lg shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
@@ -126,7 +125,7 @@
                         </div>
                     </div>
                     <div class="text-right">
-                        @if(Auth::user()->is_supervisor ?? false)
+                        @if(Auth::user()->is_supervisor)
                         <p class="font-semibold text-gray-800">Rp
                             {{ number_format($product->total_revenue, 0, ',', '.') }}</p>
                         @endif
@@ -158,7 +157,7 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            @if(Auth::user()->is_supervisor ?? false)
+                            @if(Auth::user()->is_supervisor)
                             <p class="font-semibold text-gray-900">Rp
                                 {{ number_format($patient->total_spent, 0, ',', '.') }}</p>
                             <p class="text-xs text-gray-500">Total Spent</p>
@@ -191,7 +190,7 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            @if(Auth::user()->is_supervisor ?? false)
+                            @if(Auth::user()->is_supervisor)
                             <p class="font-semibold text-gray-900">Rp
                                 {{ number_format($payment->total_amount, 0, ',', '.') }}</p>
                             @endif
@@ -211,7 +210,7 @@
             <div class="mt-6 pt-4 border-t border-gray-200">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="text-center">
-                        @if(Auth::user()->is_supervisor ?? false)
+                        @if(Auth::user()->is_supervisor)
                         <p class="text-2xl font-bold text-blue-600">Rp
                             {{ number_format($avgTransactionValue, 0, ',', '.') }}</p>
                         <p class="text-sm text-gray-500">Avg Transaction</p>
@@ -250,7 +249,7 @@
                             Customer</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type
                         </th>
-                        @if(Auth::user()->is_supervisor ?? false)
+                        @if(Auth::user()->is_supervisor)
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Amount</th>
                         @endif
@@ -279,7 +278,7 @@
                                     {{ ucfirst($transaction->type) }}
                                 </span>
                             </td>
-                            @if(Auth::user()->is_supervisor ?? false)
+                            @if(Auth::user()->is_supervisor)
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 Rp {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
                             </td>
