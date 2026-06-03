@@ -60,7 +60,7 @@
 
     {{-- Statistics Cards --}}
     @if($isSingleView)
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
                 <div>
                     <h5 class="text-sm font-medium text-blue-100 uppercase tracking-wider">Total Transaksi</h5>
@@ -79,18 +79,9 @@
                     <i class="fa-solid fa-cash-register text-2xl"></i>
                 </div>
             </div>
-            <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
-                <div>
-                    <h5 class="text-sm font-medium text-indigo-100 uppercase tracking-wider">Pendapatan Dokter</h5>
-                    <h3 class="text-3xl font-extrabold mt-1">Rp {{ number_format($totalIncentive, 0, ',', '.') }}</h3>
-                </div>
-                <div class="p-3 bg-indigo-400/30 rounded-xl">
-                    <i class="fa-solid fa-coins text-2xl"></i>
-                </div>
-            </div>
         </div>
     @else
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
                 <div>
                     <h5 class="text-sm font-medium text-blue-100 uppercase tracking-wider">Total Transaksi</h5>
@@ -107,15 +98,6 @@
                 </div>
                 <div class="p-3 bg-emerald-400/30 rounded-xl">
                     <i class="fa-solid fa-cash-register text-2xl"></i>
-                </div>
-            </div>
-            <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
-                <div>
-                    <h5 class="text-sm font-medium text-indigo-100 uppercase tracking-wider">Total Pendapatan Dokter</h5>
-                    <h3 class="text-3xl font-extrabold mt-1">Rp {{ number_format($overallIncentives, 0, ',', '.') }}</h3>
-                </div>
-                <div class="p-3 bg-indigo-400/30 rounded-xl">
-                    <i class="fa-solid fa-coins text-2xl"></i>
                 </div>
             </div>
         </div>
@@ -138,15 +120,6 @@
                                 data: {{ json_encode($chartBillingData ?? []) }},
                                 borderColor: '#3B82F6',
                                 backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                                borderWidth: 2,
-                                tension: 0.3,
-                                fill: true
-                            },
-                            {
-                                label: 'Pendapatan Dokter',
-                                data: {{ json_encode($chartIncentiveData ?? []) }},
-                                borderColor: '#10B981',
-                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
                                 borderWidth: 2,
                                 tension: 0.3,
                                 fill: true
@@ -187,7 +160,6 @@
                     if (this.chart) {
                         this.chart.data.labels = data.labels;
                         this.chart.data.datasets[0].data = data.billing;
-                        this.chart.data.datasets[1].data = data.incentive;
                         this.chart.update();
                     }
                 });
@@ -198,71 +170,6 @@
             </h3>
             <div class="h-[300px] relative">
                 <canvas id="trendChart"></canvas>
-            </div>
-        </div>
-    @else
-        <div x-data="{
-            chart: null,
-            init() {
-                const ctx = document.getElementById('comparisonChart')?.getContext('2d');
-                if (!ctx) return;
-                this.chart = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: {{ json_encode($topDoctorsLabels ?? []) }},
-                        datasets: [{
-                            label: 'Total Pendapatan',
-                            data: {{ json_encode($topDoctorsIncentives ?? []) }},
-                            backgroundColor: 'rgba(99, 102, 241, 0.7)',
-                            borderColor: 'rgb(99, 102, 241)',
-                            borderWidth: 1,
-                            borderRadius: 6
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    callback: function(value) {
-                                        return 'Rp ' + value.toLocaleString('id-ID');
-                                    }
-                                }
-                            }
-                        },
-                        plugins: {
-                            legend: {
-                                display: true,
-                                position: 'top'
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return 'Pendapatan: Rp ' + context.parsed.y.toLocaleString('id-ID');
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-
-                this.$wire.on('comparisonChartDataUpdated', (event) => {
-                    const data = event[0];
-                    if (this.chart) {
-                        this.chart.data.labels = data.labels;
-                        this.chart.data.datasets[0].data = data.incentives;
-                        this.chart.update();
-                    }
-                });
-            }
-        }" wire:ignore class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-            <h3 class="text-lg font-bold text-gray-800 mb-4">
-                <i class="fa-solid fa-chart-bar text-[#1E3A8A] mr-2"></i>Perbandingan Pendapatan Dokter (Top 10)
-            </h3>
-            <div class="h-[300px] relative">
-                <canvas id="comparisonChart"></canvas>
             </div>
         </div>
     @endif
@@ -303,7 +210,6 @@
                             <th>Pasien</th>
                             <th>Poliklinik</th>
                             <th class="text-right">Total Transaksi</th>
-                            <th class="text-right">Pendapatan Dokter</th>
                             <th class="center w-1">Aksi</th>
                         </tr>
                     </thead>
@@ -320,7 +226,6 @@
                                     </span>
                                 </td>
                                 <td class="text-right font-medium text-gray-900">Rp {{ number_format($trx->grand_total_price, 0, ',', '.') }}</td>
-                                <td class="text-right font-bold text-emerald-600">Rp {{ number_format($trx->doctor_incentive, 0, ',', '.') }}</td>
                                 <td class="center">
                                     <button
                                         wire:click="openTransactionDetail('{{ $trx->id }}')"
@@ -361,7 +266,6 @@
                             <th>Nama Dokter</th>
                             <th class="text-center">Total Kunjungan / Transaksi</th>
                             <th class="text-right">Total Billing Pasien</th>
-                            <th class="text-right">Total Pendapatan Dokter</th>
                             <th class="center w-1">Aksi</th>
                         </tr>
                     </thead>
@@ -376,7 +280,6 @@
                                     </span>
                                 </td>
                                 <td class="text-right font-medium text-gray-900">Rp {{ number_format($doc->total_billing, 0, ',', '.') }}</td>
-                                <td class="text-right font-bold text-indigo-600">Rp {{ number_format($doc->total_incentive, 0, ',', '.') }}</td>
                                 <td class="center">
                                     <button
                                         wire:click="selectDoctor('{{ $doc->id }}')"
