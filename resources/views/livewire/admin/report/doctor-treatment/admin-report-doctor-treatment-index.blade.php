@@ -86,7 +86,7 @@
     </div>
 
     {{-- Statistics Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
                 <h5 class="text-xs font-medium text-blue-100 uppercase tracking-wider">Total Tindakan</h5>
@@ -98,11 +98,29 @@
         </div>
         <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Total Tarif / Billing</h5>
+                <h5 class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Tarif (Gross)</h5>
                 <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalBilling, 0, ',', '.') }}</h3>
             </div>
             <div class="p-2.5 bg-emerald-400/30 rounded-lg">
                 <i class="fa-solid fa-cash-register text-xl"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-rose-500 to-rose-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
+            <div>
+                <h5 class="text-xs font-medium text-rose-100 uppercase tracking-wider">Total Diskon</h5>
+                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</h3>
+            </div>
+            <div class="p-2.5 bg-rose-400/30 rounded-lg">
+                <i class="fa-solid fa-tags text-xl"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
+            <div>
+                <h5 class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Total Akhir (Net)</h5>
+                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalNetBilling, 0, ',', '.') }}</h3>
+            </div>
+            <div class="p-2.5 bg-indigo-400/30 rounded-lg">
+                <i class="fa-solid fa-wallet text-xl"></i>
             </div>
         </div>
         <div class="bg-gradient-to-br from-violet-500 to-violet-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
@@ -121,7 +139,7 @@
         <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
                 <h5 class="text-xs font-medium text-amber-100 uppercase tracking-wider">Tindakan Terbanyak</h5>
-                <h3 class="text-sm font-extrabold mt-1 truncate max-w-[180px]" title="{{ $tindakanTerbanyak }}">
+                <h3 class="text-sm font-extrabold mt-1 truncate max-w-[140px]" title="{{ $tindakanTerbanyak }}">
                     {{ $tindakanTerbanyak }}
                 </h3>
             </div>
@@ -181,7 +199,9 @@
                         <th>Nomer Transaksi</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
-                        <th class="text-right">Total Tarif / Billing</th>
+                        <th class="text-right">Tarif (Gross)</th>
+                        <th class="text-right">Diskon</th>
+                        <th class="text-right">Total Akhir</th>
                         <th class="center w-1">Detail</th>
                     </tr>
                 </thead>
@@ -198,6 +218,8 @@
                             </td>
                             <td>{{ $trx->date ? \Carbon\Carbon::parse($trx->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}</td>
                             <td class="text-right font-medium text-gray-900">Rp {{ number_format($trx->total_action_price ?? 0, 0, ',', '.') }}</td>
+                            <td class="text-right font-medium text-red-600">Rp {{ number_format($trx->total_action_discount ?? 0, 0, ',', '.') }}</td>
+                            <td class="text-right font-semibold text-emerald-700">Rp {{ number_format(($trx->total_action_price ?? 0) - ($trx->total_action_discount ?? 0), 0, ',', '.') }}</td>
                             <td class="center">
                                 <button
                                     @click="open = !open"
@@ -208,14 +230,16 @@
                             </td>
                         </tr>
                         <tr x-show="open" x-cloak class="bg-gray-50/50">
-                            <td colspan="7" class="p-4">
+                            <td colspan="9" class="p-4">
                                 <div class="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
                                     <table class="w-full text-sm text-left text-gray-500">
                                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">
                                             <tr>
                                                 <th class="px-4 py-2">Nama Perawatan / Tindakan</th>
                                                 <th class="px-4 py-2 text-center">Quantity</th>
-                                                <th class="px-4 py-2 text-right">Total Tarif</th>
+                                                <th class="px-4 py-2 text-right">Tarif (Gross)</th>
+                                                <th class="px-4 py-2 text-right">Diskon</th>
+                                                <th class="px-4 py-2 text-right">Total Akhir</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -230,6 +254,12 @@
                                                     <td class="px-4 py-2 text-right font-medium text-gray-900">
                                                         Rp {{ number_format($detail->sub_total_price, 0, ',', '.') }}
                                                     </td>
+                                                    <td class="px-4 py-2 text-right font-medium text-red-600">
+                                                        Rp {{ number_format($detail->discount ?? 0, 0, ',', '.') }}
+                                                    </td>
+                                                    <td class="px-4 py-2 text-right font-semibold text-emerald-700">
+                                                        Rp {{ number_format($detail->sub_total_price - ($detail->discount ?? 0), 0, ',', '.') }}
+                                                    </td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -241,7 +271,7 @@
                 @empty
                     <tbody>
                         <tr>
-                            <td colspan="7" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
+                            <td colspan="9" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
                         </tr>
                     </tbody>
                 @endforelse

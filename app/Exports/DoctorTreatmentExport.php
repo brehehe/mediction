@@ -6,13 +6,13 @@ use App\Models\Transaction\TransactionDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromArray;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class DoctorTreatmentExport implements FromArray, WithHeadings, WithTitle, ShouldAutoSize, WithStyles
+class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
 {
     /**
      * Create a new export instance.
@@ -45,7 +45,9 @@ class DoctorTreatmentExport implements FromArray, WithHeadings, WithTitle, Shoul
             'Poli',
             'Nama Perawatan / Tindakan',
             'Quantity',
-            'Total Tarif / Billing (Rp)',
+            'Tarif / Billing (Sebelum Diskon) (Rp)',
+            'Diskon (Rp)',
+            'Total Akhir (Setelah Diskon) (Rp)',
         ];
     }
 
@@ -87,7 +89,8 @@ class DoctorTreatmentExport implements FromArray, WithHeadings, WithTitle, Shoul
             'locations.name as location_name',
             DB::raw('COALESCE(products.name, transaction_details.name) as treatment_name'),
             'transaction_details.quantity as qty',
-            'transaction_details.sub_total_price as total_billing'
+            'transaction_details.sub_total_price as total_billing',
+            'transaction_details.discount as discount_amount'
         )
             ->orderBy('docs.name')
             ->orderBy('transactions.date', 'desc')
@@ -96,6 +99,10 @@ class DoctorTreatmentExport implements FromArray, WithHeadings, WithTitle, Shoul
         $rows = [];
         $no = 1;
         foreach ($data as $item) {
+            $gross = (float) $item->total_billing;
+            $discount = (float) ($item->discount_amount ?? 0);
+            $net = $gross - $discount;
+
             $rows[] = [
                 $no++,
                 $item->transaction_date ? Carbon::parse($item->transaction_date)->format('Y-m-d') : '-',
@@ -104,7 +111,9 @@ class DoctorTreatmentExport implements FromArray, WithHeadings, WithTitle, Shoul
                 $item->location_name ?? '-',
                 $item->treatment_name ?? '-',
                 (int) $item->qty,
-                (float) $item->total_billing,
+                $gross,
+                $discount,
+                $net,
             ];
         }
 

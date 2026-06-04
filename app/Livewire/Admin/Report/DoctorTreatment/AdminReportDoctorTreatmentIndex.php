@@ -115,6 +115,9 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         $user = Auth::user();
         if ($user && $user->hasRole('Dokter')) {
+            if ($this->doctor_id && $this->doctor_id !== $user->id) {
+                abort(403, 'Anda tidak memiliki akses untuk melihat laporan dokter lain.');
+            }
             $this->doctor_id = $user->id;
         } else {
             $this->doctors = User::where('company_id', $user->company_id ?? null)
@@ -164,7 +167,7 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         [$startDate, $endDate] = $this->getEffectiveDates();
 
-        $filename = 'rekap_perawatan_dokter_' . Carbon::parse($startDate)->format('Ymd') . '_' . Carbon::parse($endDate)->format('Ymd') . '.xlsx';
+        $filename = 'rekap_perawatan_dokter_'.Carbon::parse($startDate)->format('Ymd').'_'.Carbon::parse($endDate)->format('Ymd').'.xlsx';
 
         return Excel::download(
             new DoctorTreatmentExport($startDate, $endDate, $this->doctor_id, $companyId),
@@ -179,10 +182,12 @@ class AdminReportDoctorTreatmentIndex extends Component
     {
         $user = Auth::user();
         $companyId = $user->company_id ?? null;
-        $isDoctor = $user->hasRole('Dokter');
-
-        if ($this->doctor_id && $isDoctor && $this->doctor_id !== $user->id) {
-            abort(403, 'Anda tidak memiliki akses untuk melihat laporan dokter lain.');
+        $isDoctor = $user && $user->hasRole('Dokter');
+        if ($isDoctor) {
+            if ($this->doctor_id && $this->doctor_id !== $user->id) {
+                abort(403, 'Anda tidak memiliki akses untuk melihat laporan dokter lain.');
+            }
+            $this->doctor_id = $user->id;
         }
 
         [$startDate, $endDate] = $this->getEffectiveDates();
@@ -193,7 +198,7 @@ class AdminReportDoctorTreatmentIndex extends Component
             ->where('transactions.status', 'completed')
             ->whereHas('transactionDetails', function ($q) {
                 $q->where('type_transaction', 'action')
-                  ->whereNull('deleted_at');
+                    ->whereNull('deleted_at');
             });
 
         if ($startDate && $endDate) {
@@ -213,7 +218,7 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         $query->withSum(['transactionDetails as total_action_price' => function ($q) {
             $q->where('type_transaction', 'action')
-              ->whereNull('deleted_at');
+                ->whereNull('deleted_at');
             if ($this->doctor_id) {
                 $q->where(function ($subQ) {
                     $subQ->where('doctor_id', $this->doctor_id)
@@ -227,13 +232,29 @@ class AdminReportDoctorTreatmentIndex extends Component
             }
         }], 'sub_total_price');
 
+        $query->withSum(['transactionDetails as total_action_discount' => function ($q) {
+            $q->where('type_transaction', 'action')
+                ->whereNull('deleted_at');
+            if ($this->doctor_id) {
+                $q->where(function ($subQ) {
+                    $subQ->where('doctor_id', $this->doctor_id)
+                        ->orWhere(function ($subQ2) {
+                            $subQ2->whereNull('doctor_id')
+                                ->whereHas('transaction', function ($tq) {
+                                    $tq->where('doctor_id', $this->doctor_id);
+                                });
+                        });
+                });
+            }
+        }], 'discount');
+
         $recap = $query->with([
             'doctor:id,name',
             'location:id,name',
             'transactionDetails' => function ($q) {
                 $q->where('type_transaction', 'action')
-                  ->whereNull('deleted_at')
-                  ->with('product:id,name');
+                    ->whereNull('deleted_at')
+                    ->with('product:id,name');
                 if ($this->doctor_id) {
                     $q->where(function ($subQ) {
                         $subQ->where('doctor_id', $this->doctor_id)
@@ -274,6 +295,8 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         $totalTindakan = (int) $statsQuery->sum('transaction_details.quantity');
         $totalBilling = (float) $statsQuery->sum('transaction_details.sub_total_price');
+        $totalDiscount = (float) $statsQuery->sum('transaction_details.discount');
+        $totalNetBilling = $totalBilling - $totalDiscount;
         $dokterAktif = (int) $statsQuery->clone()
             ->distinct()
             ->count(DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
@@ -288,7 +311,7 @@ class AdminReportDoctorTreatmentIndex extends Component
             ->orderByDesc('total_qty')
             ->first();
 
-        $tindakanTerbanyak = $tindakanTerbanyakRow ? $tindakanTerbanyakRow->action_name . ' (' . (int) $tindakanTerbanyakRow->total_qty . 'x)' : '-';
+        $tindakanTerbanyak = $tindakanTerbanyakRow ? $tindakanTerbanyakRow->action_name.' ('.(int) $tindakanTerbanyakRow->total_qty.'x)' : '-';
 
         // 3. Top 5 Perawatan Terlaris (Chart 1)
         $topActions = $statsQuery->clone()
@@ -303,14 +326,14 @@ class AdminReportDoctorTreatmentIndex extends Component
             ->get();
 
         $chartLabels = $topActions->pluck('action_name')->toArray();
-        $chartData = $topActions->pluck('total_qty')->map(fn($val) => (int) $val)->toArray();
+        $chartData = $topActions->pluck('total_qty')->map(fn ($val) => (int) $val)->toArray();
 
         // 4. Trend (Chart 2)
         $trendQuery = $statsQuery->clone();
         if ($this->filter_type === 'yearly') {
             $trendData = $trendQuery->select(
                 DB::raw('EXTRACT(MONTH FROM transactions.date) as period'),
-                DB::raw('SUM(transaction_details.sub_total_price) as total')
+                DB::raw('SUM(transaction_details.sub_total_price - COALESCE(transaction_details.discount, 0)) as total')
             )
                 ->groupBy('period')
                 ->orderBy('period')
@@ -325,7 +348,7 @@ class AdminReportDoctorTreatmentIndex extends Component
         } else {
             $trendData = $trendQuery->select(
                 'transactions.date as period',
-                DB::raw('SUM(transaction_details.sub_total_price) as total')
+                DB::raw('SUM(transaction_details.sub_total_price - COALESCE(transaction_details.discount, 0)) as total')
             )
                 ->groupBy('transactions.date')
                 ->orderBy('transactions.date')
@@ -354,6 +377,8 @@ class AdminReportDoctorTreatmentIndex extends Component
             'isDoctor' => $isDoctor,
             'totalTindakan' => $totalTindakan,
             'totalBilling' => $totalBilling,
+            'totalDiscount' => $totalDiscount,
+            'totalNetBilling' => $totalNetBilling,
             'dokterAktif' => $dokterAktif,
             'tindakanTerbanyak' => $tindakanTerbanyak,
             'chartLabels' => $chartLabels,

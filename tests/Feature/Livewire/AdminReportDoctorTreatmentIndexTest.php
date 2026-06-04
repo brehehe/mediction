@@ -129,6 +129,7 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             'product_id' => $product->id,
             'quantity' => 2,
             'sub_total_price' => 200000,
+            'discount' => 50000,
             'doctor_id' => $doctor->id,
         ]);
 
@@ -138,6 +139,8 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             ->assertViewHas('recap')
             ->assertViewHas('totalTindakan', 2)
             ->assertViewHas('totalBilling', 200000.0)
+            ->assertViewHas('totalDiscount', 50000.0)
+            ->assertViewHas('totalNetBilling', 150000.0)
             ->assertViewHas('dokterAktif', 1)
             ->assertViewHas('tindakanTerbanyak', 'Scaling Gigi (2x)');
 
@@ -148,8 +151,10 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
         $this->assertEquals('TRX0001', $item->code);
         $this->assertEquals('Test Doctor', $item->doctor->name);
         $this->assertEquals(200000, $item->total_action_price);
+        $this->assertEquals(50000, $item->total_action_discount);
         $this->assertCount(1, $item->transactionDetails);
         $this->assertEquals('Scaling Gigi', $item->transactionDetails->first()->product->name);
+        $this->assertEquals(50000, $item->transactionDetails->first()->discount);
     }
 
     /**
