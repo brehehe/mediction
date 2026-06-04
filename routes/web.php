@@ -224,6 +224,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/odontogram', 'Odontogram\AdminReportOdontogramIndex')->name('user.report.odontogram');
         Route::get('/doctor-patient', 'DoctorPatient\AdminReportDoctorPatientIndex')->name('user.report.doctor-patient');
         Route::get('/doctor-revenue', 'DoctorRevenue\AdminReportDoctorRevenueIndex')->name('user.report.doctor-revenue');
+        Route::get('/doctor-treatment', 'DoctorTreatment\AdminReportDoctorTreatmentIndex')->name('user.report.doctor-treatment');
         Route::get('/polyclinic', 'Polyclinic\AdminReportPolyclinicIndex')->name('user.report.polyclinic');
         // Route::get('/sale/detail', 'Report\Detail\AdminSaleReportDetailIndex')->name('user.report.sale.detail');
         // Route::get('/product-sale', 'ReportProduct\AdminSaleReportProductIndex')->name('user.report.product.sale');
