@@ -1,5 +1,19 @@
 <?php
 
+use App\Http\Controllers\Admin\Consultation\ConsultationPrintController;
+use App\Http\Controllers\Admin\Logistic\ReplaceProduct\ReplaceProductImportController;
+use App\Http\Controllers\Admin\Prescription\PrescriptionController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Print\PrintController;
+use App\Http\Controllers\Print\PrintControllerNew;
+use App\Http\Controllers\QueueController;
+use App\Livewire\Admin\Family\AdminFamilyIndex;
+use App\Livewire\Admin\Hr\Payroll\AdminHrPayrollAdjustmentIndex;
+use App\Livewire\Admin\Hr\Payroll\AdminHrPayrollGenerateIndex;
+use App\Livewire\Admin\Logistic\ProductAdjustment\AdminLogisticProductAdjustmentIndex;
+use App\Livewire\Admin\Notification\AdminNotificationIndex;
+use App\Livewire\Admin\Queue\AdminQueueMonitorIndex;
 use App\Livewire\Mobile\Authenticate\AuthenticateLoginIndex;
 use App\Livewire\Mobile\Authenticate\AuthenticateRegisterIndex;
 use App\Livewire\Mobile\Home\HomeIndex;
@@ -12,6 +26,7 @@ use App\Livewire\Queue\QueueIndex;
 use App\Livewire\Queue\QueueRegister;
 use App\Models\Notification\Notification;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -59,8 +74,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
         // Payroll Transactional
         Route::prefix('payroll')->group(function () {
-            Route::get('/adjustment', \App\Livewire\Admin\Hr\Payroll\AdminHrPayrollAdjustmentIndex::class)->name('user.hr.payroll.adjustment');
-            Route::get('/generate', \App\Livewire\Admin\Hr\Payroll\AdminHrPayrollGenerateIndex::class)->name('user.hr.payroll.generate');
+            Route::get('/adjustment', AdminHrPayrollAdjustmentIndex::class)->name('user.hr.payroll.adjustment');
+            Route::get('/generate', AdminHrPayrollGenerateIndex::class)->name('user.hr.payroll.generate');
         });
     });
 
@@ -84,8 +99,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/date-control', 'DateControl\AdminConsultationDateControlIndex')->name('user.consultation.date-control');
 
         // Print Routes
-        Route::get('/referral/print/{transaction_id}', [\App\Http\Controllers\Admin\Consultation\ConsultationPrintController::class, 'printReferral'])->name('user.consultation.referral.print');
-        Route::get('/consent/print/{transaction_id}', [\App\Http\Controllers\Admin\Consultation\ConsultationPrintController::class, 'printConsent'])->name('user.consultation.consent.print');
+        Route::get('/referral/print/{transaction_id}', [ConsultationPrintController::class, 'printReferral'])->name('user.consultation.referral.print');
+        Route::get('/consent/print/{transaction_id}', [ConsultationPrintController::class, 'printConsent'])->name('user.consultation.consent.print');
     });
 
     Route::group(['namespace' => 'Receipt', 'prefix' => 'receipt'], function () {
@@ -97,11 +112,11 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     // Prescription routes
     Route::group(['prefix' => 'prescription'], function () {
-        Route::get('/', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'index'])->name('user.prescription.index');
-        Route::get('/view/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'show'])->name('user.prescription.show');
-        Route::get('/copy/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'showCopy'])->name('user.prescription.copy');
-        Route::get('/print/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'print'])->name('user.prescription.print');
-        Route::get('/print-copy/{transaction_id}', [\App\Http\Controllers\Admin\Prescription\PrescriptionController::class, 'printCopy'])->name('user.prescription.print-copy');
+        Route::get('/', [PrescriptionController::class, 'index'])->name('user.prescription.index');
+        Route::get('/view/{transaction_id}', [PrescriptionController::class, 'show'])->name('user.prescription.show');
+        Route::get('/copy/{transaction_id}', [PrescriptionController::class, 'showCopy'])->name('user.prescription.copy');
+        Route::get('/print/{transaction_id}', [PrescriptionController::class, 'print'])->name('user.prescription.print');
+        Route::get('/print-copy/{transaction_id}', [PrescriptionController::class, 'printCopy'])->name('user.prescription.print-copy');
     });
 
     Route::group(['namespace' => 'Purchase', 'prefix' => 'purchase'], function () {
@@ -119,7 +134,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
         Route::get('/direct-purchase', 'DirectPurchase\AdminLogisticDirectPurchaseIndex')->name('user.logistic.direct-purchase');
         Route::get('/direct-purchase/detail', 'DirectPurchase\Detail\AdminLogisticDirectPurchaseDetailIndex')->name('user.logistic.direct-purchase.detail');
         Route::get('/product-stock', 'ProductStock\AdminLogisticProductStockIndex')->name('user.logistic.product-stock');
-        Route::get('/product-adjustment', \App\Livewire\Admin\Logistic\ProductAdjustment\AdminLogisticProductAdjustmentIndex::class)->name('user.logistic.product-adjustment');
+        Route::get('/product-adjustment', AdminLogisticProductAdjustmentIndex::class)->name('user.logistic.product-adjustment');
         Route::get('/stock-in', 'StockIn\AdminLogisticStockInIndex')->name('user.logistic.stock-in');
         Route::get('/stock-out', 'StockOut\AdminLogisticStockOutIndex')->name('user.logistic.stock-out');
         Route::get('/import-stock-product', 'ImportStockProduct\AdminLogisticImportStockProductIndex')->name('user.logistic.import-stock-product');
@@ -137,8 +152,8 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     // Excel Import Routes
     Route::group(['prefix' => 'import'], function () {
-        Route::post('/replace-product', [App\Http\Controllers\Import\ReplaceProductImportController::class, 'import'])->name('user.import.replace-product');
-        Route::get('/replace-product/progress/{key}', [App\Http\Controllers\Import\ReplaceProductImportController::class, 'getProgress'])->name('user.import.replace-product.progress');
+        Route::post('/replace-product', [ReplaceProductImportController::class, 'import'])->name('user.import.replace-product');
+        Route::get('/replace-product/progress/{key}', [ReplaceProductImportController::class, 'getProgress'])->name('user.import.replace-product.progress');
     });
 
     Route::group(['prefix' => 'pharmacy'], function () {
@@ -191,7 +206,7 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
     });
 
     Route::group(['prefix' => 'family'], function () {
-        Route::get('/', \App\Livewire\Admin\Family\AdminFamilyIndex::class)->name('user.family.index');
+        Route::get('/', AdminFamilyIndex::class)->name('user.family.index');
     });
 
     Route::group(['namespace' => 'ChangePassword', 'prefix' => 'change-password'], function () {
@@ -332,10 +347,10 @@ Route::group(['namespace' => 'App\Livewire\Admin', 'prefix' => 'user', 'middlewa
 
     // Notification Routes
     Route::prefix('notifications')->group(function () {
-        Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('user.notifications.index');
-        Route::get('/list', \App\Livewire\Admin\Notification\AdminNotificationIndex::class)->name('user.notifications.list'); // New Route
-        Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('user.notifications.read');
-        Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
+        Route::get('/', [NotificationController::class, 'index'])->name('user.notifications.index');
+        Route::get('/list', AdminNotificationIndex::class)->name('user.notifications.list'); // New Route
+        Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('user.notifications.read');
+        Route::post('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
     });
 
     // System Update Routes
@@ -362,33 +377,33 @@ Route::get('logout', function () {
 })->name('logout');
 
 Route::prefix('admin')->group(function () {
-    Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('admin.dashboard');
-    Route::post('/panggil-berikutnya', [\App\Http\Controllers\AdminController::class, 'callNext'])->name('admin.call-next');
-    Route::patch('/antrian/{id}/status', [\App\Http\Controllers\AdminController::class, 'updateStatus'])->name('admin.update-status');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::post('/panggil-berikutnya', [AdminController::class, 'callNext'])->name('admin.call-next');
+    Route::patch('/antrian/{id}/status', [AdminController::class, 'updateStatus'])->name('admin.update-status');
 });
 
 // RAHMIE
 Route::prefix('/prototype/antrian')->group(function () {
-    Route::get('/', [\App\Http\Controllers\QueueController::class, 'index'])->name('queue.index');
-    Route::get('/daftar', [\App\Http\Controllers\QueueController::class, 'create'])->name('queue.create');
-    Route::post('/', [\App\Http\Controllers\QueueController::class, 'store'])->name('queue.store');
-    Route::get('/data', [\App\Http\Controllers\QueueController::class, 'getQueueData'])->name('queue.data');
+    Route::get('/', [QueueController::class, 'index'])->name('queue.index');
+    Route::get('/daftar', [QueueController::class, 'create'])->name('queue.create');
+    Route::post('/', [QueueController::class, 'store'])->name('queue.store');
+    Route::get('/data', [QueueController::class, 'getQueueData'])->name('queue.data');
 });
 
 Route::prefix('/antrian')->group(function () {
     Route::get('/', QueueIndex::class)->name('queue');
     Route::get('/daftar', QueueRegister::class)->name('queue.register');
-    Route::get('/monitor', \App\Livewire\Admin\Queue\AdminQueueMonitorIndex::class)->name('queue.monitor');
+    Route::get('/monitor', AdminQueueMonitorIndex::class)->name('queue.monitor');
 });
 
-Route::get('/print/invoice/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoice'])->name('print.invoice');
-Route::get('/print/invoice-total/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceTotal'])->name('print.invoice-total');
-Route::get('/print/invoice-a5/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceA5'])->name('print.invoice-a5');
-Route::get('/print/invoice-total-a5/{id}', [\App\Http\Controllers\Print\PrintController::class, 'invoiceTotalA5'])->name('print.invoice-total-a5');
+Route::get('/print/invoice/{id}', [PrintController::class, 'invoice'])->name('print.invoice');
+Route::get('/print/invoice-total/{id}', [PrintController::class, 'invoiceTotal'])->name('print.invoice-total');
+Route::get('/print/invoice-a5/{id}', [PrintController::class, 'invoiceA5'])->name('print.invoice-a5');
+Route::get('/print/invoice-total-a5/{id}', [PrintController::class, 'invoiceTotalA5'])->name('print.invoice-total-a5');
 
-Route::get('/print/invoice-sale', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
+Route::get('/print/invoice-sale', [PrintControllerNew::class, 'invoiceSale'])->name('print.invoice.sale');
 
-Route::get('/print/invoice-print', [\App\Http\Controllers\Print\PrintControllerNew::class, 'invoicePrint'])->name('print.invoice.print');
+Route::get('/print/invoice-print', [PrintControllerNew::class, 'invoicePrint'])->name('print.invoice.print');
 
 Route::get('/printer/scan', function () {
     $response = Http::get('http://127.0.0.1:5054/scan');
@@ -432,7 +447,7 @@ Route::post('/printer/print', function () {
     return $response->json();
 });
 
-Route::post('/proxy/select', function (\Illuminate\Http\Request $request) {
+Route::post('/proxy/select', function (Request $request) {
     return Http::withOptions(['verify' => false]) // ignore self-signed
         ->post('https://127.0.0.1:5054/select', $request->all())
         ->json();

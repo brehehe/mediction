@@ -4,10 +4,11 @@ use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Http\Controllers\API\OneHealth\Consultation\ConsultationIndex;
 use App\Http\Controllers\API\OneHealth\Deployment\PatientController;
 use App\Http\Controllers\API\OneHealth\MasterData\RegionController;
-use App\Http\Controllers\API\Onehealth\Organization\OrganizationController;
+use App\Http\Controllers\API\OneHealth\Organization\OrganizationController;
 use App\Http\Controllers\API\OneHealth\OutPatient\EncounterController;
-use App\Http\Controllers\API\TestingController;
 use App\Http\Controllers\API\Promotion\PromotionController;
+use App\Http\Controllers\API\TestingController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -40,9 +41,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Notification routes
 Route::prefix('notifications')->group(function () {
-    Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index']);
-    Route::post('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
-    Route::post('/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
+    Route::get('/', [NotificationController::class, 'index']);
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/mark-all-read', [NotificationController::class, 'markAllAsRead']);
 });
 
 Route::prefix('/master-data')->group(function () {

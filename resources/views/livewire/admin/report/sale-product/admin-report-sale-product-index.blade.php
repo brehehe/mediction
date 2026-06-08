@@ -9,7 +9,7 @@
     <div class="space-y-6 mb-6">
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
                     <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
@@ -69,6 +69,26 @@
                         </select>
                     </div>
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Pasien</label>
+                    <div wire:key="select-{{ rand() }}">
+
+                        <select class="mt-1" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('patient_id', e ? e : null);
+                            }
+                        });"
+                            wire:model.live="patient_id" id="patient_id">
+                            <option value="">-- Pilih Pasien --</option>
+                            @foreach ($patients as $key_patient => $patient)
+                                <option value="{{ $key_patient }}">{{ $patient }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -121,16 +141,13 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="bg-white rounded-lg shadow-lg p-6"
-            wire:key="chart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}">
+        <div class="bg-white rounded-lg shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Chart Penjualan Top 5 Produk</h3>
                 <i class="fas fa-chart-pie text-blue-500"></i>
             </div>
-            <div class="relative">
-                <canvas
-                    id="topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}"
-                    style="max-width: 100%; height: 400px;"></canvas>
+            <div class="relative" wire:ignore>
+                <canvas id="topProductsChart" style="max-width: 100%; height: 400px;"></canvas>
             </div>
         </div>
     </div>
@@ -217,6 +234,7 @@
                     <tr>
                         <th class="w-1 center">No</th>
                         <th>Produk</th>
+                        <th>Pasien</th>
                         <th>Kode Transaksi</th>
                         <th>Tipe Transaksi</th>
                         <th>Quantity</th>
@@ -234,6 +252,9 @@
                                 <p class="text-xs text-gray-500">
                                     @Rp{{ number_format($transactionProduct->price, 0, ',', '.') }}</p>
                             </td>
+                            <td>
+                                {{ $transactionProduct->transaction->patient_name ?? $transactionProduct->transaction->patient->name ?? '-' }}
+                            </td>
                             <td>{{ $transactionProduct->transaction->code }}</td>
                             <td>{{ Str::title(Str::replace('-', ' ', $transactionProduct->transaction->type)) }}</td>
                             <td>{{ $transactionProduct->quantity }}</td>
@@ -241,7 +262,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="no-data">Tidak ada data</td>
+                            <td colspan="7" class="no-data">Tidak ada data</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -266,125 +287,90 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    let chartInstance = null;
-    let currentCanvasId = null;
+    document.addEventListener('livewire:initialized', () => {
+        const canvas = document.getElementById('topProductsChart');
+        if (!canvas) return;
 
-    function createChart() {
-        // Generate canvas ID based on current filters
-        const canvasId =
-            'topProductsChart-{{ $start_date }}-{{ $end_date }}-{{ $type }}-{{ $factory_id }}-{{ $product_id }}';
-        const canvas = document.getElementById(canvasId);
-
-        if (!canvas) {
-            console.log('Canvas not found with ID:', canvasId);
-            // Try to find any canvas with topProductsChart in the ID
-            const allCanvases = document.querySelectorAll('canvas[id*="topProductsChart"]');
-            if (allCanvases.length > 0) {
-                const lastCanvas = allCanvases[allCanvases.length - 1];
-                console.log('Using canvas:', lastCanvas.id);
-                createChartOnCanvas(lastCanvas);
-            }
-            return;
-        }
-
-        createChartOnCanvas(canvas);
-    }
-
-    function createChartOnCanvas(canvas) {
-        // If canvas ID changed, destroy existing chart
-        if (chartInstance && currentCanvasId !== canvas.id) {
-            chartInstance.destroy();
-            chartInstance = null;
-        }
-
-        currentCanvasId = canvas.id;
-
-        // Destroy existing chart if it exists
-        if (chartInstance) {
-            chartInstance.destroy();
-            chartInstance = null;
-        }
-
-        // Get chart data from Livewire component
-        const chartData = @this.chartData;
         const ctx = canvas.getContext('2d');
+        let chartInstance = null;
+        let chartData = JSON.parse(JSON.stringify(@this.chartData));
 
-        if (chartData && chartData.labels && chartData.labels.length > 0) {
-            chartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: chartData.labels,
-                    datasets: [{
-                        label: 'Total Penjualan (Rp)',
-                        data: chartData.salesData,
-                        backgroundColor: [
-                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
-                        ],
-                        borderColor: [
-                            '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
-                        ],
-                        borderWidth: 2,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 15,
-                                usePointStyle: true,
-                                font: {
-                                    size: 11
+        function initChart(data) {
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+
+            if (data && data.labels && data.labels.length > 0) {
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Total Penjualan (Rp)',
+                            data: data.salesData,
+                            backgroundColor: [
+                                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                            ],
+                            borderColor: [
+                                '#1D4ED8', '#059669', '#D97706', '#DC2626', '#7C3AED'
+                            ],
+                            borderWidth: 2,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    usePointStyle: true,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const label = context.label || '';
+                                        const value = new Intl.NumberFormat('id-ID', {
+                                            style: 'currency',
+                                            currency: 'IDR',
+                                            minimumFractionDigits: 0
+                                        }).format(context.parsed);
+                                        const quantity = data.quantityData[context.dataIndex];
+                                        return `${label}: ${value} (${quantity} pcs)`;
+                                    }
                                 }
                             }
                         },
-                        tooltip: {
-                            callbacks: {
-                                label: (context) => {
-                                    const label = context.label || '';
-                                    const value = new Intl.NumberFormat('id-ID', {
-                                        style: 'currency',
-                                        currency: 'IDR',
-                                        minimumFractionDigits: 0
-                                    }).format(context.parsed);
-                                    const quantity = chartData.quantityData[context.dataIndex];
-                                    return `${label}: ${value} (${quantity} pcs)`;
-                                }
-                            }
+                        cutout: '60%',
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
                         }
-                    },
-                    cutout: '60%',
-                    animation: {
-                        animateScale: true,
-                        animateRotate: true
                     }
-                }
-            });
-        } else {
-            // Show no data message
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.font = '16px Arial';
-            ctx.fillStyle = '#6B7280';
-            ctx.textAlign = 'center';
-            ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
+                });
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '16px Arial';
+                ctx.fillStyle = '#6B7280';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tidak ada data untuk ditampilkan', canvas.width / 2, canvas.height / 2);
+            }
         }
-    }
 
-    // Initial load
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(createChart, 200);
-    });
+        // Initialize chart on load
+        initChart(chartData);
 
-    // Update on Livewire updates
-    document.addEventListener('livewire:updated', function() {
-        setTimeout(createChart, 200);
-    });
-
-    // Also listen for load event
-    document.addEventListener('livewire:load', function() {
-        setTimeout(createChart, 200);
+        // Listen for updates from Livewire
+        Livewire.on('update-sale-product-chart', (event) => {
+            const data = JSON.parse(JSON.stringify(event[0]));
+            initChart(data);
+        });
     });
 </script>
