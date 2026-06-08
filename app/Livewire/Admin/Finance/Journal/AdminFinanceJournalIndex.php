@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Finance\Journal;
 use App\Models\Journal\Journal;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Computed;
 
 class AdminFinanceJournalIndex extends Component
 {
@@ -29,9 +30,17 @@ class AdminFinanceJournalIndex extends Component
         $this->resetPage();
     }
 
-    public function render()
+    public function resetFilters()
     {
-        $journals = Journal::search($this->search)
+        $this->start_date = now()->startOfMonth()->format('Y-m-d');
+        $this->end_date = now()->endOfMonth()->format('Y-m-d');
+        $this->search = '';
+        $this->resetPage();
+    }
+
+    private function getBaseQuery()
+    {
+        $query = Journal::search($this->search)
             ->where('company_id', auth()->user()->company_id)
             ->select([
                 'id',
@@ -49,11 +58,42 @@ class AdminFinanceJournalIndex extends Component
             ->orderBy('order', 'desc');
 
         if ($this->start_date && $this->end_date) {
-            $journals->whereBetween('date', [$this->start_date, $this->end_date]);
+            $query->whereBetween('date', [$this->start_date, $this->end_date]);
         }
 
+        return $query;
+    }
+
+    #[Computed]
+    public function totalJournals()
+    {
+        return $this->getBaseQuery()->count();
+    }
+
+    #[Computed]
+    public function totalDebit()
+    {
+        $journals = $this->getBaseQuery()->get();
+        return $journals->sum(fn($journal) => $journal->items->sum(fn($item) => $item->accountTransaction->debit ?? 0));
+    }
+
+    #[Computed]
+    public function totalCredit()
+    {
+        $journals = $this->getBaseQuery()->get();
+        return $journals->sum(fn($journal) => $journal->items->sum(fn($item) => $item->accountTransaction->credit ?? 0));
+    }
+
+    #[Computed]
+    public function balance()
+    {
+        return $this->totalDebit - $this->totalCredit;
+    }
+
+    public function render()
+    {
         return view('livewire.admin.finance.journal.admin-finance-journal-index', [
-            'journals' => $journals->paginate($this->perPage),
+            'journals' => $this->getBaseQuery()->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

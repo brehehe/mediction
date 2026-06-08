@@ -7,6 +7,7 @@ use App\Models\Account\AccountTransaction;
 use App\Models\Account\CategoryAccount;
 use App\Models\Account\DetailCategoryAccount;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 class AdminFinanceBalanceSheetIndex extends Component
 {
@@ -28,6 +29,13 @@ class AdminFinanceBalanceSheetIndex extends Component
 
     public function updatedEndDate(): void
     {
+        $this->BalanceSheet();
+    }
+
+    public function resetFilters()
+    {
+        $this->start_date = now()->startOfMonth()->format('Y-m-d');
+        $this->end_date = now()->endOfMonth()->format('Y-m-d');
         $this->BalanceSheet();
     }
 
@@ -355,7 +363,60 @@ class AdminFinanceBalanceSheetIndex extends Component
         ];
     }
 
+    #[Computed]
+    public function totalAssets()
+    {
+        $total = 0;
+        foreach ($this->detailCategoryTotals as $categoryId => $totals) {
+            $categoryName = strtolower($this->detailCategoryAccounts[$categoryId] ?? '');
+            if (strpos($categoryName, 'aktiva') !== false) {
+                $total += $totals['balance'] ?? 0;
+            }
+        }
+        return $total;
+    }
+
+    #[Computed]
+    public function totalLiabilities()
+    {
+        $total = 0;
+        foreach ($this->detailCategoryTotals as $categoryId => $totals) {
+            $categoryName = strtolower($this->detailCategoryAccounts[$categoryId] ?? '');
+            if (strpos($categoryName, 'kewajiban') !== false) {
+                $total += $totals['balance'] ?? 0;
+            }
+        }
+        return $total;
+    }
+
+    #[Computed]
+    public function totalEquity()
+    {
+        $total = 0;
+        foreach ($this->detailCategoryTotals as $categoryId => $totals) {
+            $categoryName = strtolower($this->detailCategoryAccounts[$categoryId] ?? '');
+            if (strpos($categoryName, 'modal') !== false) {
+                $total += $totals['balance'] ?? 0;
+            }
+        }
+        return $total;
+    }
+
+    #[Computed]
+    public function balanceStatus()
+    {
+        $assets = $this->totalAssets;
+        $liabilitiesEquity = $this->totalLiabilities + $this->totalEquity;
+        $difference = abs($assets - $liabilitiesEquity);
+
+        return [
+            'is_balanced' => $difference < 0.01,
+            'difference' => $assets - $liabilitiesEquity
+        ];
+    }
+
     public function render()
+
     {
         return view('livewire.admin.finance.balance-sheet.admin-finance-balance-sheet-index')
             ->extends('layout.app')

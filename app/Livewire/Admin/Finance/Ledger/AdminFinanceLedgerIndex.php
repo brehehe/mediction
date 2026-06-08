@@ -6,6 +6,7 @@ use App\Models\Account\Account;
 use App\Models\Account\AccountTransaction;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Computed;
 
 class AdminFinanceLedgerIndex extends Component
 {
@@ -20,11 +21,11 @@ class AdminFinanceLedgerIndex extends Component
     public $end_date;
     public $account_id;
 
-    public $accounts = [];
+    public $accountOptions = [];
 
     public function mount()
     {
-        $this->accounts = Account::where('company_id', auth()->user()->company_id)
+        $this->accountOptions = Account::where('company_id', auth()->user()->company_id)
             ->orderBy('code', 'asc')
             ->get()
             ->pluck('name', 'id')
@@ -39,37 +40,90 @@ class AdminFinanceLedgerIndex extends Component
         $this->resetPage();
     }
 
-    public function render()
+    public function resetFilters()
     {
-        $accountTransactions = AccountTransaction::where('company_id', auth()->user()->company_id)
-            ->search($this->search)
-            ->select([
-                'id',
-                'description',
-                'date',
-                'debit',
-                'credit',
-                'account_id',
-                'journal_id',
-                'journal_item_id'
-            ])
-            ->with(['account', 'journal', 'journalItem'])
-            ->orderBy('date', 'desc');
+        $this->start_date = now()->startOfMonth()->toDateString();
+        $this->end_date = now()->endOfMonth()->toDateString();
+        $this->account_id = null;
+        $this->search = '';
+        $this->resetPage();
+    }
+
+    private function getAccountsQuery()
+    {
+        $query = Account::where('company_id', auth()->user()->company_id)
+            ->whereHas('accountTransactions', function ($q) {
+                if ($this->start_date && $this->end_date) {
+                    $q->whereBetween('date', [$this->start_date, $this->end_date]);
+                }
+                if ($this->search) {
+                    $q->search($this->search);
+                }
+            })
+            ->with(['accountTransactions' => function ($q) {
+                if ($this->start_date && $this->end_date) {
+                    $q->whereBetween('date', [$this->start_date, $this->end_date]);
+                }
+                if ($this->search) {
+                    $q->search($this->search);
+                }
+                $q->orderBy('date', 'desc');
+            }]);
+
+        if ($this->account_id) {
+            $query->where('id', $this->account_id);
+        }
+
+        return $query;
+    }
+
+    private function getGlobalStatsQuery()
+    {
+        $query = AccountTransaction::where('company_id', auth()->user()->company_id);
 
         if ($this->start_date && $this->end_date) {
-            $accountTransactions->whereBetween('date', [$this->start_date, $this->end_date]);
+            $query->whereBetween('date', [$this->start_date, $this->end_date]);
         }
 
         if ($this->account_id) {
-            $accountTransactions->where('account_id', $this->account_id);
+            $query->where('account_id', $this->account_id);
         }
 
-        return view('livewire.admin.finance.ledger.admin-finance-ledger-index', [
-            'debits' => (clone $accountTransactions)->sum('debit'),
-            'credits' => (clone $accountTransactions)->sum('credit'),
-            'total' => (clone $accountTransactions)->sum('debit') - (clone $accountTransactions)->sum('credit'),
-            'accountTransactions' => (clone $accountTransactions)->paginate($this->perPage),
+        if ($this->search) {
+            $query->search($this->search);
+        }
 
+        return $query;
+    }
+
+    #[Computed]
+    public function totalTransactions()
+    {
+        return $this->getGlobalStatsQuery()->count();
+    }
+
+    #[Computed]
+    public function totalDebit()
+    {
+        return $this->getGlobalStatsQuery()->sum('debit') ?? 0;
+    }
+
+    #[Computed]
+    public function totalCredit()
+    {
+        return $this->getGlobalStatsQuery()->sum('credit') ?? 0;
+    }
+
+    #[Computed]
+    public function balance()
+    {
+        return $this->totalDebit - $this->totalCredit;
+    }
+
+    public function render()
+    {
+        return view('livewire.admin.finance.ledger.admin-finance-ledger-index', [
+            'accounts' => $this->getAccountsQuery()->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

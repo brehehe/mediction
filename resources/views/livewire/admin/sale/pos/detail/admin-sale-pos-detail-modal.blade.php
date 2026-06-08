@@ -5,15 +5,12 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b flex-none">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
-                </svg>
+                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Produk</h2>
             </div>
             <button wire:click="closeModal()"
                 class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
-                &times;
+                <i class="fas fa-times"></i>
             </button>
         </div>
 
@@ -57,7 +54,7 @@
                                 <td class="py-3 px-4">{{ $product->name }}</td>
                                 <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
                                 <td class="py-3 px-4">
-                                    {{ $product->productStock?->quantity_now ?? 0 }}
+                                    {{ $product->productStock?->quantity ?? 0 }}
                                 </td>
                                 <td class="py-3 px-4">
                                     <x-product-price :product="$product" variant="table" />
@@ -101,11 +98,7 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
-                </svg>
+                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Metode Bayar</h2>
             </div>
             <div class="flex items-center gap-4">
@@ -116,7 +109,7 @@
                 </div> --}}
                 <button wire:click="closeModalPayment()"
                     class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
-                    &times;
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>
@@ -183,6 +176,15 @@
                 <textarea wire:model.lazy='description' rows="3" placeholder="Tambahkan catatan jika diperlukan"
                     class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
             </div>
+            
+            @if (isset($is_pending_payment) && $is_pending_payment)
+            <div class="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg flex items-center">
+                <input id="is_down_payment" wire:model="is_down_payment" type="checkbox" class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded cursor-pointer">
+                <label for="is_down_payment" class="ml-2 block text-sm font-medium text-orange-800 cursor-pointer w-full">
+                    Jadikan sebagai Down Payment (DP)
+                </label>
+            </div>
+            @endif
         </div>
         <div class="flex justify-between items-center px-6 py-4 border-t bg-white">
             <div class="text-sm text-gray-500">
@@ -216,17 +218,13 @@
         <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b">
             <div class="flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
-                </svg>
+                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
                 <h2 class="text-xl font-semibold text-gray-800">Modal Produk Narkotika</h2>
             </div>
             <div class="flex items-center gap-4">
                 <button wire:click="closeModalNarcotic()"
                     class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
-                    &times;
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
         </div>

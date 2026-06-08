@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignUuid('product_id');
             $table->foreignUuid('branch_id');
             $table->date('expired_date');
-            $table->string('batch_number');
-            $table->integer('quantity');
+            $table->string('batch_number')->nullable();
+            $table->integer('quantity')->default(0);
             $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('company_id');
             $table->timestamps();

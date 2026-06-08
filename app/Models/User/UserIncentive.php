@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class UserIncentive extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -24,20 +25,24 @@ class UserIncentive extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function transaction(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Transaction\Transaction::class, 'transaction_id');
+    }
+
     public function scopeSearch($query, $search)
     {
-        return $query->where('amount', 'like', '%' . $search . '%')
-        ->orWhere('month', 'like', '%' . $search . '%')
-        ->orWhere('year', 'like', '%' . $search . '%')
-        ->orWhere('status', 'like', '%' . $search . '%')
-        ->orWhereHas('user', function ($q) use ($search) {
-            $q->where('name', 'like', '%' . $search . '%')
-              ->orWhere('email', 'like', '%' . $search . '%');
-        })
-        ->orWhereHas('company', function ($q) use ($search) {
-            $q->where('name', 'like', '%' . $search . '%');
-        })
-        ;
+        return $query->where('amount', 'like', '%'.$search.'%')
+            ->orWhere('month', 'like', '%'.$search.'%')
+            ->orWhere('year', 'like', '%'.$search.'%')
+            ->orWhere('status', 'like', '%'.$search.'%')
+            ->orWhereHas('user', function ($q) use ($search) {
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            })
+            ->orWhereHas('company', function ($q) use ($search) {
+                $q->where('name', 'like', '%'.$search.'%');
+            });
     }
 
     protected static function boot()

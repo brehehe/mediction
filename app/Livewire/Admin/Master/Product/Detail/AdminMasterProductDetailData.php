@@ -40,7 +40,7 @@ class AdminMasterProductDetailData extends Component
     public $is_narcotics;
     public $medicine_dosage;
     public $dosage_unit;
-    public $is_non_stock;
+    public $is_non_stock = false;
     public $minimun_stock;
     public $safety_stock;
     public $maximum_stock;
@@ -169,6 +169,23 @@ class AdminMasterProductDetailData extends Component
             $getProductType = $productType->name;
         }
 
+        // Validasi SKU tidak boleh mengandung spasi
+        if (strpos($this->sku_number, ' ') !== false) {
+            return AlertHelper::error('Gagal', 'SKU Number tidak boleh mengandung spasi.');
+        }
+
+        // Validasi SKU harus unique per company (kecuali untuk produk yang sedang di-edit)
+        $existingSku = Product::where('sku_number', $this->sku_number)
+            ->where('company_id', auth()->user()->company_id)
+            ->when($this->data_id, function($query) {
+                return $query->where('id', '!=', $this->data_id);
+            })
+            ->first();
+
+        if ($existingSku) {
+            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: ' . $existingSku->name);
+        }
+
         $this->validate([
             'sku_number' => 'required',
             'unit_id' => 'required',
@@ -221,7 +238,7 @@ class AdminMasterProductDetailData extends Component
                     'product_type_id' => $this->product_type_id,
                     'registration_path' => $this->registration_path ?? 'manual',
                     'is_narcotics' => $this->is_narcotics,
-                    'is_non_stock' => $this->is_non_stock,
+                    'is_non_stock' => $this->is_non_stock ? true : false,
                     'medicine_dosage' => $this->medicine_dosage ?? 0,
                     'dosage_unit' => $this->dosage_unit,
                     'minimun_stock' => $this->minimun_stock,

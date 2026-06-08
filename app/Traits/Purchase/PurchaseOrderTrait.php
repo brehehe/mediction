@@ -26,7 +26,6 @@ trait PurchaseOrderTrait
 
     public function createGoodCome()
     {
-
         $quantity_arrival = $this->quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
 
         $quantity_arrival = $quantity_arrival ? intval(Str::replace('.', '', $this->quantity_arrival)) : 0;
@@ -39,7 +38,6 @@ trait PurchaseOrderTrait
         $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $this->batch_numbers, $quantity_arrival, $price, $purchaseOrderItem->id, null, $purchaseOrderItem->product_unit_quantity);
 
         $this->createProductPrice($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $price, $quantity_arrival, $purchaseOrderItem->product_unit_quantity);
-
 
         $purchaseOrderItem->price = $this->price ? intval(Str::replace('.', '', $this->price)) : 0;
         $purchaseOrderItem->hna = $this->hna ? intval(Str::replace('.', '', $this->hna)) : 0;

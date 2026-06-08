@@ -31,17 +31,16 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="mb-4 md:col-span-2">
-                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK <span
-                            class="text-red-600">*</span></label>
+                    <label for="identity_card" class="block text-sm font-medium text-gray-700">NIK</label>
                     <input autocomplete="false" id="identity_card" type="text" wire:model.defer="identity_card"
                         placeholder="Contoh : 1234567890123456" class="mt-1 form-control">
                     @error('identity_card')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 justify-between">
-                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah Nik Ibu
-                        <span class="text-red-600">*</span></label>
+                {{--<div class="mb-4 justify-between">
+                    <label for="identity_card_mother" class="block text-sm font-medium text-gray-700">Apakah
+                        Menggunakan NIK Ibu?</label>
                     <div class="flex items-center mt-2" wire:key="{{ rand() }}">
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" wire:model="identity_card_mother" class="sr-only peer">
@@ -50,7 +49,7 @@
                             </div>
                         </label>
                     </div>
-                </div>
+                </div>--}}
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div class="mb-4">
@@ -70,7 +69,7 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                {{-- <div class="mb-4 md:col-span-2">
+                <div class="mb-4 md:col-span-2">
                     <label for="user_detail" class="block text-sm font-medium text-gray-700">Pasien Referensi</label>
                     @if ($data_id)
                         <input autocomplete="false" id="user_detail" type="text" wire:model.defer="user_detail"
@@ -88,10 +87,9 @@
                     @error('user_detail')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div> --}}
+                </div>
                 <div class="mb-4">
-                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span
-                            class="text-red-600">*</span></label>
+                    <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -113,8 +111,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota <span
-                            class="text-red-600">*</span></label>
+                    <label for="city_code" class="block text-sm font-medium text-gray-700">Kota</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -136,8 +133,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan <span
-                            class="text-red-600">*</span></label>
+                    <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -159,8 +155,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan <span
-                            class="text-red-600">*</span></label>
+                    <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan</label>
                     <div wire:key="select-{{ rand() }}">
                         <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
@@ -191,8 +186,7 @@
                     @enderror
                 </div>
                 <div class="md:col-span-2 mb-4">
-                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Kode Pos <span
-                            class="text-red-600">*</span></label>
+                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Kode Pos </label>
                     <input id="postal_code" type="text" wire:model.defer="postal_code"
                         placeholder="Contoh : 12345" class="mt-1 form-control">
                     @error('postal_code')
@@ -200,8 +194,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT <span
-                            class="text-red-600">*</span></label>
+                    <label for="rt_code" class="block text-sm font-medium text-gray-700">RT</label>
                     <input id="rt_code" type="text" wire:model.defer="rt_code" placeholder="Contoh : 01"
                         class="mt-1 form-control">
                     @error('rt_code')
@@ -209,8 +202,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW <span
-                            class="text-red-600">*</span></label>
+                    <label for="rw_code" class="block text-sm font-medium text-gray-700">RW</label>
                     <input id="rw_code" type="text" wire:model.defer="rw_code" placeholder="Contoh : 02"
                         class="mt-1 form-control">
                     @error('rw_code')
@@ -239,8 +231,7 @@
                     </select>
                 </div>
                 <div class="mb-4">
-                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender <span
-                            class="text-red-600">*</span></label>
+                    <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender</label>
                     <select id="administrative_gender" wire:model.defer="administrative_gender"
                         class="mt-1 form-control">
                         <option value="">Pilih Gender</option>
@@ -254,8 +245,8 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Perkawinan
-                        <span class="text-red-600">*</span></label>
+                    <label for="marital_status" class="block text-sm font-medium text-gray-700">Status
+                        Perkawinan</label>
                     <select id="marital_status" wire:model.defer="marital_status" class="mt-1 form-control">
                         <option value="">Pilih Status Perkawinan</option>
                         @foreach ($maritalStatusDetails as $maritalStatusDetail)
@@ -276,26 +267,64 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+                @if ($data_id)
+                    <div class="mb-4 md:col-span-2">
+                        <label for="user_control_schedule_id" class="block text-sm font-medium text-gray-700">Cek
+                            Jadwal
+                            Kontrol</label>
+                        <div wire:key="select-{{ rand() }}">
+                            <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                                dropdownParent: 'body',
+                                allowClear: true,
+                                plugins: ['clear_button'],
+                                onChange: function(e) {
+                                    @this.set('user_control_schedule_id', e ? e : null);
+                                }
+                            });"
+                                wire:model.lazy="user_control_schedule_id" id="user_control_schedule_id">
+                                <option value="">-- Pilih Cek Jadwal Kontrol --</option>
+                                @foreach ($user_control_schedules as $key_user_control_schedule => $schedule)
+                                    <option value="{{ $schedule['id'] }}">{{ $schedule['description'] }} -
+                                        {{ $schedule['date'] ? \Carbon\Carbon::parse($schedule['date'])->translatedFormat('d F Y') : '-' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('user_control_schedule_id')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
+                <div class="mb-4 md:col-span-2">
+                    <label for="is_insurance" class="block text-sm font-medium text-gray-700">Asuransi <span
+                            class="text-red-600">*</span></label>
+                    <div class="flex justify-between items-center">
+                        <input type="checkbox" wire:model.live="is_insurance"
+                            class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <span class="ml-2 text-sm text-gray-600">{{ $is_insurance ? 'Ya' : 'Tidak' }} Asuransi</span>
+                    </div>
+                </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="doctor_referral_id" class="block text-sm font-medium text-gray-700">Rujukan Dokter</label>
+                    <select class="mt-1 form-control" wire:model.lazy="doctor_referral_id" id="doctor_referral_id">
+                        <option value="">-- Pilih Rujukan Dokter (Opsional) --</option>
+                        @foreach ($doctor_referrals as $doctor_referral)
+                            <option value="{{ $doctor_referral['id'] }}">{{ $doctor_referral['name'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('doctor_referral_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="mb-4">
                     <label for="doctor_id" class="block text-sm font-medium text-gray-700">Dokter <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('doctor_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="doctor_id" id="doctor_id">
-                            <option value="">-- Pilih Dokter --</option>
-                            @foreach ($doctors as $doctor)
-                                <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="doctor_id" id="doctor_id">
+                        <option value="">-- Pilih Dokter --</option>
+                        @foreach ($doctors as $doctor)
+                            <option value="{{ $doctor['id'] }}">{{ $doctor['name'] }}</option>
+                        @endforeach
+                    </select>
                     @error('doctor_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -303,23 +332,12 @@
                 <div class="mb-4">
                     <label for="location_id" class="block text-sm font-medium text-gray-700">Poli <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('location_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="location_id" id="location_id">
-                            <option value="">-- Pilih Poli --</option>
-                            @foreach ($locations as $location)
-                                <option value="{{ $location['id'] }}">{{ $location['name'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="location_id" id="location_id">
+                        <option value="">-- Pilih Poli --</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location['id'] }}">{{ $location['name'] }}</option>
+                        @endforeach
+                    </select>
                     @error('location_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -336,32 +354,22 @@
                 <div class="mb-4">
                     <label for="control_doctor_id" class="block text-sm font-medium text-gray-700">Jadwal Dokter <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
-                            dropdownParent: 'body',
-                            allowClear: true,
-                            plugins: ['clear_button'],
-                            onChange: function(e) {
-                                @this.set('control_doctor_id', e ? e : null);
-                            }
-                        });"
-                            wire:model.lazy="control_doctor_id" id="control_doctor_id">
-                            <option value="">-- Pilih Jadwal Dokter --</option>
-                            @foreach ($controlDoctors as $controlDoctor)
-                                <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['days'] }}:
-                                    {{ $controlDoctor['start_time'] }} - {{ $controlDoctor['end_time'] }} - Sisa
-                                    Kuota: {{ $controlDoctor['remaining_quota'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select class="mt-1 form-control" wire:model.lazy="control_doctor_id" id="control_doctor_id">
+                        <option value="">-- Pilih Jadwal Dokter --</option>
+                        @foreach ($controlDoctors as $controlDoctor)
+                            <option value="{{ $controlDoctor['id'] }}">{{ $controlDoctor['days'] }}:
+                                {{ $controlDoctor['start_time'] }} - {{ $controlDoctor['end_time'] }} - Sisa
+                                Kuota: {{ $controlDoctor['remaining_quota'] }}
+                            </option>
+                        @endforeach
+                    </select>
                     @error('control_doctor_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Patient Selection for Deposit -->
-                <div class="mb-4 md:col-span-2">
+                {{-- <div class="mb-4 md:col-span-2">
                     <label for="patient_id" class="block text-sm font-medium text-gray-700">Pilih Pasien untuk
                         Deposit</label>
                     <div wire:key="select-patient-{{ rand() }}">
@@ -385,7 +393,7 @@
                     @error('patient_id')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
-                </div>
+                </div> --}}
 
                 <!-- Deposit Selection -->
                 {{-- @if (!empty($availableDeposits))
@@ -459,9 +467,10 @@
                 class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
                 Batal
             </button>
-            <button wire:click='submit()'
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
-                Simpan
+            <button wire:click='submit()' wire:loading.attr="disabled" wire:target="submit"
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <span wire:loading.remove wire:target="submit">Simpan</span>
+                <span wire:loading wire:target="submit">Menyimpan...</span>
             </button>
         </div>
     </div>
@@ -525,8 +534,7 @@
                         @forelse ($users as $index => $user)
                             <tr>
                                 <td class="center">{{ $users->firstItem() + $index }}</td>
-                                <td>{{ $user->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}
-                                </td>
+                                <td>{{ $user->companyRoles->first()?->medical_record_number ?? '-' }}</td>
                                 <td>{{ $user->userDetail->identity_card ?? '-' }}</td>
                                 <td>{{ $user->name ?? '-' }}</td>
                                 <td>{{ $user->userDetail->address ?? '-' }}</td>
@@ -550,7 +558,7 @@
                                     <div class="flex items-center">
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
-                                            wire:click="getUser({{ $user->id }})">
+                                            wire:click="getUser('{{ $user->id }}')">
                                             <i class="fa-solid fa-eye text-sm"></i>
                                             {{-- <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -583,3 +591,4 @@
         </div>
     </div>
 </div>
+

@@ -45,11 +45,13 @@ class AdminSalePosRecipeIndex extends Component
     ];
     public $searchProduct = '';
     public $perPageProduct = 5;
+    public $perPage = 5;
     public $transaction_id, $transaction;
     public $search_sku;
     public $transaction_details = [], $discount, $discount_type, $medicine_types = [], $supporting_products = [];
     public $payment_method_id, $payment_amount, $is_single_payment, $admin_fee, $description;
     public $transaction_recipe_id, $is_narcotic = false, $user_asign_narcotic_id, $product_id, $product_name, $barcode, $username_or_email, $password, $is_outside_pharmacy = false, $actions = [], $medicines = [];
+    public $is_pending_payment = false;
     public $diagnosas, $immunization;
     public $promotion_simplified_id;
     public $has_deposit = false, $deposit_discount_amount = 0;
@@ -65,6 +67,9 @@ class AdminSalePosRecipeIndex extends Component
         'process',
         'take_medicine',
     ];
+    public $is_insurance_claim = false;
+    public $is_insurance = false;
+    public $insurance_number = '';
 
     public function mount()
     {
@@ -83,11 +88,16 @@ class AdminSalePosRecipeIndex extends Component
                 }
 
                 $this->transaction = $transaction;
+                $this->is_insurance = $transaction->is_insurance ?? false;
+                $this->is_pending_payment = $transaction->is_pending_payment ?? false;
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
-                $this->discount = $this->discount_type == 'rupiah' ? number_format($transaction->discount, 0, ',', '.') : Str::replace(',', '.', $transaction->discount);
+                $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
                 $this->diagnosas = $transaction->diagnosas ?? '';
                 $this->immunization = $transaction->immunization ?? '';
+                $this->is_insurance_claim = $transaction->is_insurance_claim ?? false;
+                $this->is_insurance = $transaction->is_insurance ?? false;
+                $this->insurance_number = $transaction->insurance_number ?? '';
 
                 $this->medicine_types = MedicineType::where('company_id', Auth::user()->company_id)
                     ->select('id', 'name')
@@ -102,9 +112,9 @@ class AdminSalePosRecipeIndex extends Component
                         $query->where('price', '>', 0)
                             ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
                     })
-                    ->whereHas('productStock', function ($query) {
-                        $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-                    })
+                    // ->whereHas('productStock', function ($query) {
+                    //     $query->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+                    // })
                     ->select('id', 'name')
                     ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
                     ->orderBy('name', 'asc')
@@ -178,9 +188,11 @@ class AdminSalePosRecipeIndex extends Component
         if ($this->discount_type == 'percentage') {
             $discount = Str::replace(',', '.', $this->discount);
             $this->discount = $discount <= 0 ? 0 : ($discount > 100 ? 100 : $discount);
+            $this->discount = intval($this->discount);
         } else {
             $this->discount = intval(str_replace('.', '', $this->discount));
         }
+
 
         $this->updateTotal();
     }
@@ -283,35 +295,60 @@ class AdminSalePosRecipeIndex extends Component
         $branchId = Branch::where('company_id', $companyId)->value('id');
 
         // Find product with related data in one query
-        $product = Product::with(['productStock', 'productPrice'])
-            ->where('sku_number', $this->search_sku)
-            ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
-            ->first();
+        $getProduct = Product::with(['productStock', 'productPrice']);
+
+        if ($this->search_sku) {
+            // Check if search_sku contains a space (format: "SKU NAME")
+            if (strpos($this->search_sku, ' ') !== false) {
+                // Split by space if it exists
+                $parts = explode(' ', $this->search_sku, 2); // Limit to 2 parts
+                $sku = $parts[0];
+                $name = $parts[1] ?? '';
+
+                // Search by both SKU and name for more precise matching
+                $getProduct->where('sku_number', $sku)->where('name', $name);
+            } else {
+                // If no space, search only by SKU (backward compatibility)
+                $getProduct->where('sku_number', $this->search_sku);
+            }
+        }
+
+        if ($this->product_id) {
+            $getProduct->where('id', $this->product_id);
+        }
+
+        $product = $getProduct->first();
 
         if (!$product) {
             $this->reset('search_sku');
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
 
-        // Check stock
-        $productStock = $product->productStock()
-            ->where('company_id', $companyId)
-            ->where('branch_id', $branchId)
-            ->first();
+        if (!$product->is_non_stock) {
+            // Check stock
+            $productStock = $product->productStock()
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
 
-        if (!$productStock || $productStock->quantity <= 0) {
-            return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            if (!$productStock || $productStock->quantity <= 0) {
+                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            }
         }
 
         // Check price
         $productPrice = $product->productPrice()
             ->where('company_id', $companyId)
             ->where('branch_id', $branchId)
-            ->where('is_updated', true)
+            // ->where('is_updated', true)
             ->first();
 
         if (!$productPrice) {
             return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+        }
+
+        if ($productPrice?->price == 0) {
+            return AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
         }
 
         if ($product->is_narcotic) {
@@ -349,7 +386,7 @@ class AdminSalePosRecipeIndex extends Component
         // Clean up and return success
         $this->details();
         $this->updateTotal();
-        $this->reset('search_sku');
+        $this->reset('search_sku', 'product_id');
         $this->closeModal();
 
         return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
@@ -614,6 +651,7 @@ class AdminSalePosRecipeIndex extends Component
                 'price' => number_format($transactionDetail->price, 0, ',', '.'),
                 'sub_total_price' => number_format($transactionDetail->sub_total_price, 0, ',', '.'),
                 'description' => $transactionDetail->description,
+                'notes' => $transactionDetail->notes,
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
@@ -633,6 +671,9 @@ class AdminSalePosRecipeIndex extends Component
 
     public function updatedTransactionDetails()
     {
+        $companyId = auth()->user()->company_id;
+        $branchId = Branch::where('company_id', $companyId)->first()?->id;
+
         foreach ($this->transaction_details as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
@@ -641,16 +682,36 @@ class AdminSalePosRecipeIndex extends Component
                 continue;
             }
 
+            // Check if product_id is changing (before we save)
+            $newProductId = !empty($value['product_id']) ? $value['product_id'] : null;
+            $productIdChanged = $transactionRecipe->product_id != $newProductId;
+
+            // If product changed, fetch new price
+            $price = intval(Str::replace('.', '', $value['price']));
+            if ($productIdChanged && $newProductId) {
+                $product = Product::find($newProductId);
+                if ($product) {
+                    $productPrice = ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true
+                    ])->first();
+                    $price = $productPrice?->price ?? $price;
+                }
+            }
+
             // Validasi dan assign field
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'] ?? null;
             $transactionRecipe->price_service_one = $value['price_service_one'] ? Str::replace('.', '', $value['price_service_one']) : 0;
             $transactionRecipe->price_service_other = $value['price_service_other'] ? Str::replace('.', '', $value['price_service_other']) : 0;
-            $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
+            $transactionRecipe->product_id = $newProductId;
             $transactionRecipe->numero_recipe = intval(Str::replace('.', '', $value['numero_recipe']));
             $transactionRecipe->quantity = intval(Str::replace('.', '', $value['quantity']));
-            $transactionRecipe->price = intval(Str::replace('.', '', $value['price']));
+            $transactionRecipe->price = $price;
             $transactionRecipe->sub_total_price = intval(Str::replace('.', '', $value['sub_total_price']));
             $transactionRecipe->description = $value['description'] ?? null;
+            $transactionRecipe->notes = $value['notes'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
             if (!empty($value['details'])) {
@@ -661,13 +722,29 @@ class AdminSalePosRecipeIndex extends Component
                         continue;
                     }
 
-                    $productRecipe = Product::find($detail['product_id']);
-                    if (!$productRecipe) continue;
+                    // Check if detail product_id is changing
+                    $newDetailProductId = $detail['product_id'];
+                    $detailProductIdChanged = $transactionDetail->product_id != $newDetailProductId;
 
-                    $transactionDetail->product_id = $detail['product_id'];
-                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
+                    // If product changed, fetch new price
+                    $detailPrice = $this->parseFloatValue($detail['price']);
+                    if ($detailProductIdChanged) {
+                        $productRecipe = Product::find($newDetailProductId);
+                        if ($productRecipe) {
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id'  => $branchId,
+                                'is_updated' => true
+                            ])->first();
+                            $detailPrice = $productPriceRecipe?->price ?? $detailPrice;
+                        }
+                    }
+
+                    $transactionDetail->product_id = $newDetailProductId;
+                    $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity'] ?? 0);
                     $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
-                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
+                    $transactionDetail->price = $detailPrice;
                     $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
@@ -686,7 +763,7 @@ class AdminSalePosRecipeIndex extends Component
             DB::beginTransaction();
 
             $companyId = auth()->user()->company_id;
-            $branchId = Branch::where('company_id', $companyId)->first()?->id;
+            $branchId  = Branch::where('company_id', $companyId)->first()?->id;
 
             $transactionRecipes = TransactionRecipe::where('transaction_id', $this->transaction_id)
                 ->orderBy('order', 'asc')
@@ -697,27 +774,34 @@ class AdminSalePosRecipeIndex extends Component
                 $numeroRecipe = intval(Str::replace('.', '', $transactionRecipe->numero_recipe ?? 0));
 
                 if (!$medicineType) {
-                    AlertHelper::error('Gagal', "Tipe Resep Pada /R" . ($key + 1) . " tidak ditemukan.");
+                    AlertHelper::error('Gagal', "Tipe Resep pada /R" . ($key + 1) . " tidak ditemukan.");
                     continue;
                 }
 
-                $product = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
-
+                $product      = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
                 $productStock = $product ? ProductStock::where([
                     'product_id' => $product->id,
                     'company_id' => $companyId,
-                    'branch_id' => $branchId
+                    'branch_id'  => $branchId,
                 ])->first() : null;
 
-                $productPrice = $product ? ProductPrice::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id' => $branchId,
-                    'is_updated' => true
-                ])->first() : null;
+                // Use existing price if available, otherwise fetch from database
+                $price = 0;
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
+                    $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    $productPrice = $product ? ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id'  => $branchId,
+                        'is_updated' => true,
+                    ])->first() : null;
+                    $price = $productPrice?->price ?? 0;
+                }
 
                 $quantity = 0;
-                $price = 0;
 
                 if ($numeroRecipe > 0) {
                     if ($medicineType->is_single) {
@@ -725,48 +809,36 @@ class AdminSalePosRecipeIndex extends Component
                     } else {
                         if ($product && $product->is_non_stock) {
                             $quantity = $numeroRecipe;
-                        } elseif (!$productStock || !$product) {
+                        } elseif (!$product || !$productStock) {
                             $quantity = 1;
                             AlertHelper::error('Gagal', "Stok produk '" . ($product?->name ?? 'Unknown') . "' tidak ditemukan.");
                         } else {
-                            $totalLockedDetail = TransactionDetail::where('product_id', $product->id)
-                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                ->sum('quantity');
+                            // Simplified stock check - just check available stock
+                            if ($numeroRecipe > $productStock->quantity) {
+                                $quantity = max(1, $productStock->quantity);
+                                // $quantity = max(1, $productStock->quantity);
+                                // AlertHelper::error(
+                                //     'Gagal',
+                                //     "Stok produk '" . ($product?->name ?? 'Unknown') .
+                                //         "' tidak mencukupi. Tersedia: {$productStock->quantity}, Diminta: {$numeroRecipe}."
+                                // );
 
-                            $totalLocked = TransactionRecipe::where('product_id', $product->id)
-                                ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                ->when(
-                                    $transactionRecipe,
-                                    fn($query) =>
-                                    $query->where('id', '!=', $transactionRecipe->id)
-                                )
-                                ->sum('quantity');
-
-                            $availableStock = $productStock->quantity - $totalLockedDetail - $totalLocked + ($transactionRecipe->quantity ?? 0);
-
-                            if ($numeroRecipe > $availableStock) {
-                                $quantity = max(1, $availableStock);
-                                AlertHelper::error(
-                                    'Gagal',
-                                    "Stok produk '" . ($product?->name ?? 'Unknown') . "' tidak mencukupi. Tersedia: {$availableStock}, Diminta: {$numeroRecipe}."
-                                );
+                                // return true;
                             } else {
                                 $quantity = $numeroRecipe;
                             }
                         }
-
-                        $price = $productPrice?->price ?? 0;
                     }
 
                     $transactionRecipe->fill([
-                        'medicine_type_id' => $transactionRecipe->medicine_type_id,
-                        'price_service_one' => $medicineType->service_price ?? 0,
+                        'medicine_type_id'    => $transactionRecipe->medicine_type_id,
+                        'price_service_one'   => $medicineType->service_price ?? 0,
                         'price_service_other' => $medicineType->price_other ?? 0,
-                        'numero_recipe' => $numeroRecipe,
-                        'quantity' => $quantity,
-                        'price' => $price,
-                        'sub_total_price' => $price * $quantity,
-                        'description' => $transactionRecipe->description ?? null,
+                        'numero_recipe'       => $numeroRecipe,
+                        'quantity'            => $quantity,
+                        'price'               => $price,
+                        'sub_total_price'     => $price * $quantity,
+                        'description'         => $transactionRecipe->description ?? null,
                     ])->save();
 
                     // === UPDATE RECIPE DETAILS ===
@@ -781,17 +853,29 @@ class AdminSalePosRecipeIndex extends Component
                         $productStockRecipe = ProductStock::where([
                             'product_id' => $productRecipe->id,
                             'company_id' => $companyId,
-                            'branch_id' => $branchId
+                            'branch_id'  => $branchId,
                         ])->first();
 
-                        $productPriceRecipe = ProductPrice::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId,
-                            'is_updated' => true
-                        ])->first();
+                        // Use existing price if available, otherwise fetch from database
+                        $priceRecipe = 0;
+                        if ($detail->price > 0) {
+                            // Use existing stored price to preserve historical data
+                            $priceRecipe = $detail->price;
+                        } else {
+                            // Only fetch from database if price is not set (new record)
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id'  => $branchId,
+                                'is_updated' => true,
+                            ])->first();
+                            $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        }
 
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        if ($priceRecipe == 0) {
+                            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+                            return;
+                        }
 
                         if ($medicineType->is_single) {
                             // === SINGLE ===
@@ -801,41 +885,53 @@ class AdminSalePosRecipeIndex extends Component
                                 $quantityRecipe = 1;
                                 AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
                             } else {
-                                $totalLockedDetail = TransactionDetail::where('product_id', $productRecipe->id)
-                                    ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
-                                    ->where('id', '!=', $detail->id)
-                                    ->sum('quantity');
-
-                                $availableStockDetail = $productStockRecipe->quantity - $totalLockedDetail + ($detail->quantity ?? 0);
-
-                                if ($numeroRecipe > $availableStockDetail) {
-                                    $quantityRecipe = max(1, $availableStockDetail);
-                                    AlertHelper::error(
-                                        'Gagal',
-                                        "Stok produk '{$productRecipe->name}' tidak mencukupi. Tersedia: {$availableStockDetail}, Diminta: {$numeroRecipe}."
-                                    );
-                                } else {
-                                    $quantityRecipe = $numeroRecipe;
-                                }
+                                // Simplified stock check
+                                $quantityRecipe = $numeroRecipe;
                             }
 
                             $detail->fill([
-                                'type' => 'single',
-                                'dosage_doctor' => 0,
-                                'dosage_drug' => 0,
-                                'quantity_real' => $quantityRecipe,
-                                'quantity' => $quantityRecipe,
-                                'price' => $priceRecipe,
+                                'type'           => 'single',
+                                'dosage_doctor'  => 0,
+                                'dosage_drug'    => 0,
+                                'quantity_real'  => $quantityRecipe,
+                                'quantity'       => $quantityRecipe,
+                                'price'          => $priceRecipe,
                                 'sub_total_price' => $priceRecipe * $quantityRecipe,
                             ])->save();
                         } else {
-                            $detail->quantity = round($detail->quantity_real) ?? 1;
+                            $detail->quantity = ceil($detail->quantity_real) ?? 1;
+                            if (!$productRecipe->is_non_stock) {
+                                // Simplified stock check
+                                if ($detail->quantity > $productStockRecipe->quantity) {
+                                    $detail->quantity_real = $productStockRecipe->quantity;
+                                    $detail->quantity = $productStockRecipe->quantity;
+                                    AlertHelper::error(
+                                        'Gagal',
+                                        "Stok produk '" . ($productRecipe?->name ?? 'Unknown') .
+                                            "' tidak mencukupi. Tersedia: {$productStockRecipe->quantity}, Diminta: {$detail->quantity}."
+                                    );
+                                }
 
-                            $detail->fill([
-                                'type' => $detail->type ?? 'single',
-                                'price' => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $detail->quantity
-                            ])->save();
+                                $detail->fill([
+                                    'type'           => $detail->type ?? 'single',
+                                    'dosage_doctor'  => 0,
+                                    'dosage_drug'    => 0,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => intval($detail->quantity_real),
+                                    'price'          => $priceRecipe,
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
+                                ])->save();
+                            } else {
+                                $detail->fill([
+                                    'type'           => $detail->type ?? 'single',
+                                    'dosage_doctor'  => 0,
+                                    'dosage_drug'    => 0,
+                                    'quantity_real'  => $detail->quantity_real,
+                                    'quantity'       => intval($detail->quantity_real),
+                                    'price'          => $priceRecipe,
+                                    'sub_total_price' => $priceRecipe * $detail->quantity,
+                                ])->save();
+                            }
                         }
                     }
                 }
@@ -912,6 +1008,13 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->status = 'draft';
             $transaction->diagnosas = $this->diagnosas;
             $transaction->immunization = $this->immunization;
+            $transaction->is_insurance = $this->is_insurance ? true : false;
+            $transaction->insurance_number = $this->insurance_number;
+
+            if ($this->is_pending_payment) {
+                $transaction->is_pending_payment = true;
+                $transaction->status_payment = 'draft';
+            }
             $transaction->save();
 
             AlertHelper::success('Berhasil', 'Transaksi berhasil disimpan sebagai draft.');
@@ -931,7 +1034,7 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
         }
 
-        // Validasi stok pada TransactionRecipes dan detailnya
+        // Validasi data dasar TransactionRecipes (tanpa kunci stok)
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
@@ -953,52 +1056,15 @@ class AdminSalePosRecipeIndex extends Component
             if (!$recipeProduct) {
                 continue;
             }
-            if ($recipeProduct->is_non_stock) {
-                continue;
-            }
-
-            $productStockRecipe = ProductStock::where('product_id', $recipe->product_id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
-
-            // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStockRecipe = TransactionDetail::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockReciperecipe = TransactionRecipe::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $recipe,
-                    fn($query) =>
-                    $query->where('id', '!=', $recipe->id)
-                )
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStockRecipe->quantity - $lockedStockRecipe - $lockedStockReciperecipe;
-
-            // Validasi stok
-            if ($recipeQuantity > $available) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$recipeProduct->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$recipeQuantity}."
-                );
-            }
 
             if ($recipe->transactionDetail->count() <= 0) {
                 return AlertHelper::error('Gagal', "Detail resep /R{$no} belum diisi.");
             }
         }
 
-        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
-            ->get();
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)->get();
 
-        // Validasi stok pada TransactionDetails
+        // Validasi data dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
             if (!$transactionDetail->product_id) {
                 continue;
@@ -1008,60 +1074,27 @@ class AdminSalePosRecipeIndex extends Component
             if (!$product) {
                 continue;
             }
-
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
-            $productStockDetail = ProductStock::where('product_id', $transactionDetail->product_id)
-                ->where('company_id', $transaction->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            if (!$productStockDetail) {
-                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada transaksi.");
-            }
-
-            $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
-
-            // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStock = TransactionDetail::where('product_id', $transactionDetail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $transactionDetail,
-                    fn($query) =>
-                    $query->where('id', '!=', $transactionDetail->id)
-                )
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockrecipe = TransactionRecipe::where('product_id', $transactionDetail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStockDetail->quantity - $lockedStock - $lockedStockrecipe;
-
-            // Validasi stok
-            if ($transactionDetailQuantity > $available) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$transactionDetailQuantity}."
-                );
-            }
         }
 
+        $transaction->is_insurance = $this->is_insurance ? true : false;
+        $transaction->insurance_number = $this->insurance_number;
         $transaction->status = 'process';
+
+        if ($this->is_pending_payment) {
+            $transaction->is_pending_payment = true;
+            $transaction->status_payment = 'draft';
+        }
+
         $transaction->save();
 
         session()->flash('saved', [
-            'title' => 'Login Berhasil!',
-            'text' => 'Anda berhasil login ke sistem!',
+            'title' => 'Berhasil!',
+            'text'  => 'Transaksi berhasil diproses!',
         ]);
 
         return redirect()->route('user.sale.pos');
     }
+
 
     public function confirmDeleteTransaction()
     {
@@ -1096,7 +1129,9 @@ class AdminSalePosRecipeIndex extends Component
 
     public function saveSuccessTransaction()
     {
-        $transaction = Transaction::with(['transactionDetails', 'transactionRecipes.transactionDetail'])->find($this->transaction_id);
+        $transaction = Transaction::with(['transactionDetails', 'transactionRecipes.transactionDetail'])
+            ->find($this->transaction_id);
+
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         if (!$transaction) {
@@ -1107,11 +1142,11 @@ class AdminSalePosRecipeIndex extends Component
             return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena tidak ada item resep yang ditambahkan.');
         }
 
-        if ((float)$transaction->remaining_bill > 0) {
-            return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
-        }
+        // if ((float)$transaction->remaining_bill > 0) {
+        //     return AlertHelper::error('Gagal', 'Transaksi tidak dapat disimpan, karena masih ada sisa tagihan.');
+        // }
 
-        // Validasi stok pada TransactionRecipes dan detailnya
+        // Validasi dasar TransactionRecipes (tanpa kunci stok)
         foreach ($transaction->transactionRecipes as $key => $recipe) {
             $no = $key + 1;
 
@@ -1133,53 +1168,15 @@ class AdminSalePosRecipeIndex extends Component
             if (!$recipeProduct) {
                 continue;
             }
-            if ($recipeProduct->is_non_stock) {
-                continue;
-            }
-
-            $productStockRecipe = ProductStock::where('product_id', $recipe->product_id)
-                ->where('company_id', Auth::user()->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            $recipeQuantity = intval(Str::replace('.', '', $recipe->quantity ?? 0));
-
-            // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStockRecipe = TransactionDetail::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockReciperecipe = TransactionRecipe::where('product_id', $recipe->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $recipe,
-                    fn($query) =>
-                    $query->where('id', '!=', $recipe->id)
-                )
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStockRecipe->quantity - $lockedStockRecipe - $lockedStockReciperecipe;
-
-            // Validasi stok
-            if ($recipeQuantity > $available) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$recipeProduct->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$recipeQuantity}."
-                );
-            }
 
             if ($recipe->transactionDetail->count() <= 0) {
                 return AlertHelper::error('Gagal', "Detail resep /R{$no} belum diisi.");
             }
         }
 
-        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)
-            // ->whereNull('transaction_recipe_id')
-            ->get();
+        $transactionDetails = TransactionDetail::where('transaction_id', $this->transaction_id)->get();
 
-        // Validasi stok pada TransactionDetails
+        // Validasi dasar TransactionDetails (tanpa kunci stok)
         foreach ($transactionDetails as $transactionDetail) {
             if (!$transactionDetail->product_id) {
                 continue;
@@ -1188,47 +1185,6 @@ class AdminSalePosRecipeIndex extends Component
             $product = Product::find($transactionDetail->product_id);
             if (!$product) {
                 continue;
-            }
-
-
-            if ($product->is_non_stock) {
-                continue;
-            }
-
-            $productStockDetail = ProductStock::where('product_id', $transactionDetail->product_id)
-                ->where('company_id', $transaction->company_id)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            if (!$productStockDetail) {
-                return AlertHelper::error('Gagal', "Stok tidak ditemukan untuk produk '{$product->name}' pada transaksi.");
-            }
-
-            $transactionDetailQuantity = intval(Str::replace('.', '', $transactionDetail->quantity ?? 0));
-
-            // Hitung locked stock dari transaksi aktif lainnya
-            $lockedStock = TransactionRecipe::where('product_id', $transactionDetail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->when(
-                    $transactionDetail,
-                    fn($query) =>
-                    $query->where('id', '!=', $transactionDetail->id)
-                )
-                ->sum('quantity');
-
-            // Hitung locked stock dari resep aktif
-            $lockedStockrecipe = TransactionRecipe::where('product_id', $transactionDetail->product_id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                ->sum('quantity');
-
-            // Hitung stok tersedia
-            $available = $productStockDetail->quantity - $lockedStock - $lockedStockrecipe;
-            // Validasi stok
-            if ($transactionDetailQuantity > $available) {
-                return AlertHelper::error(
-                    'Gagal',
-                    "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$transactionDetailQuantity}."
-                );
             }
         }
 
@@ -1260,7 +1216,18 @@ class AdminSalePosRecipeIndex extends Component
                     app(apiservice::class)->createTransaction($data);
                 }
 
-                $transaction->update(['status' => 'completed']);
+                $updateData = [
+                    'insurance_number' => $this->insurance_number,
+                    'is_insurance' => $this->is_insurance ? true : false,
+                    'status' => 'completed'
+                ];
+
+                if ($this->is_pending_payment) {
+                    $updateData['is_pending_payment'] = true;
+                    $updateData['status_payment'] = 'draft';
+                }
+
+                $transaction->update($updateData);
             } else {
                 $transactionDetailsCount = $transaction->transactionDetails()
                     ->whereIn('type_transaction', ['medicine', 'recipe'])
@@ -1274,6 +1241,40 @@ class AdminSalePosRecipeIndex extends Component
                 ];
 
                 if ($transactionDetailsCount <= 0) {
+                    // Start: Process products for Actions/Odontogram even if skipping Pharmacy
+                    $productService = new ProductService();
+                    $actionDetails = $transaction->transactionDetails()
+                        ->whereIn('type_transaction', ['action', 'other', 'odontogram_action']) // Include relevant types
+                        ->whereNotNull('product_id')
+                        ->get();
+
+                    foreach ($actionDetails as $detail) {
+                        $product = Product::find($detail->product_id);
+                        if ($product) {
+                            $productPrice = ProductPrice::where('product_id', $product->id)
+                                ->where('company_id', $transaction->company_id)
+                                ->where('branch_id', $branchId)
+                                ->first();
+
+                            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+                            $quantity = $detail->quantity;
+                            $sellingPrice = $detail->price; // Assuming price is already clean or needs cleaning? Typically clean in DB.
+                             
+                            // Update Detail with HPP
+                            $detail->update([
+                                'price_hpp' => $hppPrice,
+                                'sub_total_price_hpp' => $hppPrice * $quantity
+                            ]);
+
+                            // Create Transaction Product
+                            $this->createTransactionProduct($transaction, $detail, $product, $hppPrice, $quantity, $sellingPrice);
+
+                            // Decrement Stock
+                            $productService->createProductDecrement($product->id, $quantity, null, null, $sellingPrice, null, null, null, null, null);
+                        }
+                    }
+                    // End: Process products
+
                     if ($transaction->consultation === 'yes') {
                         $encounter = Encounter::firstOrNew(['transaction_id' => $transaction->id]);
 
@@ -1296,13 +1297,29 @@ class AdminSalePosRecipeIndex extends Component
                         app(apiservice::class)->createTransaction($data);
                     }
 
-                    $transaction->update(array_merge(['status' => 'completed'], $statusData));
+                    $updateData = array_merge(['status' => 'completed'], $statusData);
+                    if ($this->is_pending_payment) {
+                        $updateData['is_pending_payment'] = true;
+                        $updateData['status_payment'] = 'draft';
+                    }
+                    $transaction->update($updateData);
                 } else {
-                    $transaction->update(array_merge([
-                        'status' => 'take_medicine',
+                    $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
+
+                    $updateData = array_merge([
+                        'insurance_number' => $this->insurance_number,
+                        'is_insurance' => $this->is_insurance ? true : false,
+                        'status' => $status,
                         'is_take_medicine' => true,
                         'date_prepare' => now()->format('Y-m-d')
-                    ], $statusData));
+                    ], $statusData);
+
+                    if ($this->is_pending_payment) {
+                        $updateData['is_pending_payment'] = true;
+                        $updateData['status_payment'] = 'draft';
+                    }
+
+                    $transaction->update($updateData);
                 }
             }
 
@@ -1319,6 +1336,7 @@ class AdminSalePosRecipeIndex extends Component
             return $this->handleError($e);
         }
     }
+
 
     private function processTransactionDetails($transaction)
     {
@@ -1337,12 +1355,19 @@ class AdminSalePosRecipeIndex extends Component
         $transactionRecipe = TransactionRecipe::findOrFail($data['id']);
         $product = Product::findOrFail($data['product_id']);
 
-        $productPrice = ProductPrice::where('product_id', $product->id)
-            ->where('company_id', $companyId)
-            ->where('branch_id', $branchId)
-            ->first();
-
-        $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+        // Use existing HPP if available, otherwise fetch from database
+        $hppPrice = 0;
+        if ($transactionRecipe->price_hpp > 0) {
+            // Use existing stored HPP to preserve historical cost data
+            $hppPrice = $transactionRecipe->price_hpp;
+        } else {
+            // Only fetch from database if HPP is not set (new record)
+            $productPrice = ProductPrice::where('product_id', $product->id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->first();
+            $hppPrice = $productPrice ? intval(Str::replace('.', '', number_format($productPrice->hpp_average, 0, ',', '.'))) : 0;
+        }
         $quantity = $data['quantity'];
         $sellingPrice = intval(Str::replace('.', '', $data['price']));
         $data['sub_total_price'] = intval(Str::replace('.', '', $data['sub_total_price']));
@@ -1365,12 +1390,19 @@ class AdminSalePosRecipeIndex extends Component
             $transactionDetail = TransactionDetail::findOrFail($detailData['id']);
             $productRecipe = Product::findOrFail($detailData['product_id']);
 
-            $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
-                ->where('company_id', $companyId)
-                ->where('branch_id', $branchId)
-                ->first();
-
-            $hppPrice = $productPriceRecipe ? intval(Str::replace('.', '', number_format($productPriceRecipe->hpp_average, 0, ',', '.'))) : 0;
+            // Use existing HPP if available, otherwise fetch from database
+            $hppPrice = 0;
+            if ($transactionDetail->price_hpp > 0) {
+                // Use existing stored HPP to preserve historical cost data
+                $hppPrice = $transactionDetail->price_hpp;
+            } else {
+                // Only fetch from database if HPP is not set (new record)
+                $productPriceRecipe = ProductPrice::where('product_id', $productRecipe->id)
+                    ->where('company_id', $companyId)
+                    ->where('branch_id', $branchId)
+                    ->first();
+                $hppPrice = $productPriceRecipe ? intval(Str::replace('.', '', number_format($productPriceRecipe->hpp_average, 0, ',', '.'))) : 0;
+            }
             $quantity = $detailData['quantity'];
             $sellingPrice = intval(Str::replace('.', '', number_format($detailData['price'], 0, ',', '.')));
             $data['sub_total_price'] = intval(Str::replace('.', '', number_format($data['sub_total_price'], 0, ',', '.')));
@@ -1474,13 +1506,16 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
 
+
             // 2. Hitung subtotal awal sebelum promosi dan diskon
             $subtotal = $transaction->embalage + $product_price;
 
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
             if (!empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
-                $subtotal = $transaction->sub_total_price_before_rounding;
+                // dd($transaction->sub_total_price_before_rounding);
+                $subtotal = $subtotal;
             }
+            // dd($subtotal);
 
             // 3. Validasi dan terapkan promotion simplified
             if ($this->promotion_simplified_id) {
@@ -1513,6 +1548,7 @@ class AdminSalePosRecipeIndex extends Component
 
             // 4. Hitung total setelah promosi
             $totalAfterPromotion = $subtotal;
+            // dd($totalAfterPromotion);
             $totalPromotionDiscount = $transaction->promotion_real ?? 0;
             $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
 
@@ -1526,21 +1562,20 @@ class AdminSalePosRecipeIndex extends Component
                 $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
+                $totalAfterPromotion = (int) round($totalAfterPromotion);
                 $remainder = $totalAfterPromotion % 1000;
 
-                if ($remainder == 0) {
-                    // Sudah bulat ribuan, biarkan apa adanya
-                    $roundedTotal = $totalAfterPromotion;
-                    $rounding = 0;
-                } elseif ($remainder < 500) {
+                if ($remainder > 1 && $remainder <= 499) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
-                } else {
+                } elseif ($remainder >= 500 && $remainder < 1000) {
                     $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
+                } else {
+                    $roundedTotal = $totalAfterPromotion;
+                    $rounding = 0;
                 }
             }
-
 
             // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
             $totalManualDiscount = 0;
@@ -1598,8 +1633,10 @@ class AdminSalePosRecipeIndex extends Component
 
             // 10. Simpan transaksi dan refresh data
             $transaction->save();
+
             $this->reset('transaction');
             $this->transaction = $transaction;
+            $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
         }
     }
 
@@ -1697,7 +1734,8 @@ class AdminSalePosRecipeIndex extends Component
     public function getProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number;
+        $this->product_id = $product->id;
+        $this->search_sku = $product->sku_number . ' ' . $product->name;
         $this->barcode = true;
         $this->choiceProductChange();
     }
@@ -1836,9 +1874,9 @@ class AdminSalePosRecipeIndex extends Component
     {
         $products = Product::search($this->searchProduct)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
-            ->whereHas('productType', function ($query) {
-                $query->where('name', 'Obat'); // atau 'Supporting Product' sesuai isi database
-            })
+            // ->whereHas('productType', function ($query) {
+            //     $query->where('name', 'Obat'); // atau 'Supporting Product' sesuai isi database
+            // })
             ->with('company:id,name', 'productStock:id,product_id,quantity,quantity_lock', 'productPrice:id,product_id,price,recipe', 'productType:id,name')
             ->where('company_id', Auth::user()->company_id);
         $paymentMethod = PaymentMethod::where('company_id', Auth::user()->company_id);
@@ -1848,7 +1886,7 @@ class AdminSalePosRecipeIndex extends Component
         }
 
         return view('livewire.admin.sale.pos.recipe.admin-sale-pos-recipe-index', [
-            'products' => $products->orderBy('name', 'asc')->paginate($this->perPageProduct, ['*'], 'pageProduct'),
+            'products' => $products->orderBy('name', 'asc')->paginate($this->perPage),
             'paymentMethods' => $paymentMethod->orderBy('name', 'asc')->get(),
             'transactionPayments' => TransactionPayment::where('transaction_id', $this->transaction_id)
                 ->orderBy('created_at', 'desc')
@@ -1952,10 +1990,12 @@ class AdminSalePosRecipeIndex extends Component
         elseif (strpos($value, ',') !== false) {
             $value = str_replace(',', '.', $value);
         }
-        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
-        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
+        // Jika hanya ada titik → biarkan
 
-        return $isFloat ? floatval($value) : intval($value);
+        // ✅ pastikan konversi ke float dulu
+        $numericValue = floatval($value);
+
+        return $isFloat ? $numericValue : (int)ceil($numericValue);
     }
 
     /**

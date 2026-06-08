@@ -75,10 +75,10 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                 $query->where('price', '>', 0)
                     ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id);
             })
-            ->whereHas('productStock', function ($query) {
-                $query->where('quantity', '>', 0)
-                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
-            })
+            // ->whereHas('productStock', function ($query) {
+            //     $query->where('quantity', '>', 0)
+            //         ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id); // atau 'Supporting Product' sesuai isi database
+            // })
             ->select('id', 'name')
             ->with('productPrice:id,product_id,price,recipe', 'productStock:id,product_id,quantity')
             ->orderBy('name', 'asc')

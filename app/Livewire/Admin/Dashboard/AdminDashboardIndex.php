@@ -15,9 +15,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class AdminDashboardIndex extends Component
 {
+    use WithPagination;
     public function mount()
     {
         if (session()->has('saved')) {
@@ -37,27 +39,28 @@ class AdminDashboardIndex extends Component
         $lastMonth = Carbon::now()->subMonth();
 
         // Today's revenue
-        $todayRevenue = Transaction::where('status', 'completed')
+        // Today's data
+        $todayStats = Transaction::where('status', 'completed')
             ->whereDate('created_at', $today)
-            ->sum('grand_total_price');
+            ->selectRaw('count(*) as count, sum(grand_total_price) as revenue')
+            ->first();
 
-        // Yesterday's revenue for comparison
-        $yesterdayRevenue = Transaction::where('status', 'completed')
+        $todayRevenue = $todayStats->revenue ?? 0;
+        $todayTransactions = $todayStats->count;
+
+        // Yesterday's data
+        $yesterdayStats = Transaction::where('status', 'completed')
             ->whereDate('created_at', $yesterday)
-            ->sum('grand_total_price');
+            ->selectRaw('count(*) as count, sum(grand_total_price) as revenue')
+            ->first();
+
+        $yesterdayRevenue = $yesterdayStats->revenue ?? 0;
+        $yesterdayTransactions = $yesterdayStats->count;
 
         // Calculate revenue growth
         $revenueGrowth = $yesterdayRevenue > 0
             ? (($todayRevenue - $yesterdayRevenue) / $yesterdayRevenue) * 100
             : 0;
-
-        // Today's transactions count
-        $todayTransactions = Transaction::where('status', 'completed')
-            ->whereDate('created_at', $today)
-            ->count();
-        $yesterdayTransactions = Transaction::where('status', 'completed')
-            ->whereDate('created_at', $yesterday)
-            ->count();
 
         $transactionGrowth = $yesterdayTransactions > 0
             ? (($todayTransactions - $yesterdayTransactions) / $yesterdayTransactions) * 100
@@ -121,15 +124,29 @@ class AdminDashboardIndex extends Component
         $transactionTypesData = $transactionTypes->pluck('count')->toArray();
 
         // Daily transactions for last 7 days
+        // Daily transactions for last 7 days
         $dailyData = [];
         $dailyLabels = [];
 
+        // Optimize: Fetch all daily counts in one query
+        $startDate = Carbon::now()->subDays(6)->startOfDay();
+        $endDate = Carbon::now()->endOfDay();
+
+        $dailyCounts = Transaction::select(
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('COUNT(*) as count')
+        )
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->pluck('count', 'date');
+
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
-            $dailyLabels[] = $date->format('M d');
+            $dateKey = $date->format('Y-m-d');
 
-            $count = Transaction::whereDate('created_at', $date)->count();
-            $dailyData[] = $count;
+            $dailyLabels[] = $date->format('M d');
+            // Use the fetched data or 0 if no transactions for that day
+            $dailyData[] = $dailyCounts[$dateKey] ?? 0;
         }
 
         // Top selling products
@@ -202,8 +219,8 @@ class AdminDashboardIndex extends Component
             ->select('transactions.*', 'users.name as patient_name')
             ->leftJoin('users', 'transactions.patient_id', '=', 'users.id')
             ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
+            ->where('transactions.status', 'completed')
+            ->paginate(5);
 
         return view('livewire.admin.dashboard.admin-dashboard-index', [
             'todayRevenue' => $todayRevenue,

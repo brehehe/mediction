@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
 
 class AdminLogisticStockProductDetailIndex extends Component
 {
@@ -33,6 +34,39 @@ class AdminLogisticStockProductDetailIndex extends Component
     public $detailOpnames = [];
     public $productOld;
 
+    public static function generateUniqueCode(string $prefix = 'FIN', int $maxRetries = 10): string
+    {
+        $date = now()->format('ymd');
+
+        // Gunakan database transaction untuk menghindari race condition
+        return DB::transaction(function () use ($prefix, $date, $maxRetries) {
+            $retry = 0;
+
+            do {
+                // Hitung dengan konsisten - termasuk soft deleted
+                $count = StockOpname::withTrashed()
+                    ->whereDate('created_at', now()->toDateString())
+                    ->count() + 1 + $retry;
+
+                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+
+                // Cek existence dengan lebih robust
+                $exists = StockOpname::withTrashed()
+                    ->where('code', $code)
+                    ->exists();
+
+                if (!$exists) {
+                    return trim($code); // Pastikan tidak ada trailing whitespace
+                }
+
+                $retry++;
+            } while ($retry < $maxRetries);
+
+            // Fallback ke timestamp microsecond jika semua retry gagal
+            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+        });
+    }
+
     public function mount()
     {
         $stockOpname = StockOpname::find(Session::get('stock_opname_id'));
@@ -46,7 +80,7 @@ class AdminLogisticStockProductDetailIndex extends Component
         } else {
             $this->date = now()->format('Y-m-d');
             $todayCount = StockOpname::whereDate('created_at', Carbon::today())->count();
-            $this->code = 'SO' . date('ymd') . str_pad($todayCount + 1, 4, '0', STR_PAD_LEFT);
+            $this->code = $this->generateUniqueCode('SO');
         }
 
         $this->details();
@@ -61,7 +95,21 @@ class AdminLogisticStockProductDetailIndex extends Component
 
     public function choiceProductChange()
     {
-        $product = Product::where('sku_number', $this->search_sku)->first();
+        // Check if search_sku contains a space
+        if (strpos($this->search_sku, ' ') !== false) {
+            // Split by space if it exists
+            $getSku = explode(' ', $this->search_sku, 2); // Limit to 2 parts
+            $get_sku = $getSku[0];
+            $get_name = $getSku[1] ?? ''; // Use null coalescing operator for safety
+
+            // Search by both SKU and name
+            $product = Product::where('sku_number', $get_sku)
+                ->where('name', $get_name)
+                ->first();
+        } else {
+            // If no space, search only by SKU
+            $product = Product::where('sku_number', $this->search_sku)->first();
+        }
 
         if ($product) {
             $this->reset('search_sku');
@@ -113,9 +161,9 @@ class AdminLogisticStockProductDetailIndex extends Component
                     ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                     ->exists();
 
-                if ($historyStockOpnameItem) {
-                    return AlertHelper::error('Gagal', 'Produk sudah ada di dalam daftar.');
-                }
+                // if ($historyStockOpnameItem) {
+                //     return AlertHelper::error('Gagal', 'Produk sudah ada di dalam daftar.');
+                // }
 
                 HistoryStockOpnameItem::create([
                     'product_id' => $product->id,
@@ -269,7 +317,7 @@ class AdminLogisticStockProductDetailIndex extends Component
     public function choiceProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number;
+        $this->search_sku = $product->sku_number . ' ' . $product->name;
 
         $this->choiceProductChange();
         $this->closeModal();
@@ -315,10 +363,10 @@ class AdminLogisticStockProductDetailIndex extends Component
             'code' => 'required',
             'date' => 'required',
             'description' => 'required',
-            'detailOpnames.*.quantity' => 'required|gt:0',
+            // 'detailOpnames.*.quantity' => 'required|gt:0',
         ], [
             'detailOpnames.*.quantity.required' => 'Field Quantity harus diisi.',
-            'detailOpnames.*.quantity.gt' => 'Field Quantity harus lebih besar dari 0.',
+            // 'detailOpnames.*.quantity.gt' => 'Field Quantity harus lebih besar dari 0.',
         ]);
 
         $authUser = Auth::user();
@@ -350,23 +398,29 @@ class AdminLogisticStockProductDetailIndex extends Component
 
         if ($this->stock_opname_id) {
             $stockOpname = StockOpname::find($this->stock_opname_id);
-            $stockOpname->update($dataStock);
 
-            foreach ($this->detailOpnames as $item) {
-                $productStock = ProductStock::where('product_id', $item['product_id'])
-                    ->where('company_id', Auth::user()->company_id)
-                    ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
-                    ->first();
+            if ($stockOpname) {
+                $stockOpname->update($dataStock);
 
-                StockOpnameItem::where('id', $item['id'])->update([
-                    'quantity' => intval(Str::replace('.', '', $item['quantity'])),
-                    'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
-                    'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
-                    'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
-                    'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
-                    'excess_value' => intval(Str::replace('.', '', $item['excess_value'])),
-                    'description' => $item['description'],
-                ]);
+                foreach ($this->detailOpnames as $item) {
+                    $productStock = ProductStock::where('product_id', $item['product_id'])
+                        ->where('company_id', Auth::user()->company_id)
+                        ->where('branch_id', Branch::where('company_id', Auth::user()->company_id)->first()->id)
+                        ->first();
+
+                    $stockOpnameItem = StockOpnameItem::find($item['id']);
+                    if ($stockOpnameItem) {
+                        $stockOpnameItem->update([
+                            'quantity' => intval(Str::replace('.', '', $item['quantity'])),
+                            'quantity_system' => intval(Str::replace('.', '', $productStock->quantity)),
+                            'quantity_difference' => intval(Str::replace('.', '', $item['quantity_difference'])),
+                            'hpp_average' => intval(Str::replace('.', '', $item['hpp_average'])),
+                            'loss_value' => intval(Str::replace('.', '', $item['loss_value'])),
+                            'excess_value' => intval(Str::replace('.', '', $item['excess_value'])),
+                            'description' => $item['description'],
+                        ]);
+                    }
+                }
             }
         } else {
             $dataStock += [

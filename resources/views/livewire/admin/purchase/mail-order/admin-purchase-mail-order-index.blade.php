@@ -187,6 +187,13 @@
                                             class="btn btn-icon text-green-600 hover:text-green-800 transition-colors">
                                             <i class="fas fa-file-invoice text-green-600 text-lg"></i>
                                         </a>
+                                        @if ($purchaseRequisition->status == 'reject')
+                                            <a href="javascript:void(0)"
+                                                wire:click="confirmDeletePermanent('{{ $purchaseRequisition->id }}')"
+                                                class="btn btn-icon text-red-600 hover:text-red-800 transition-colors">
+                                                <i class="fas fa-trash text-red-600 text-lg"></i>
+                                            </a>
+                                        @endif
                                     @endif
                                     @if (in_array($purchaseRequisition->status, ['draft']))
                                         <!-- Tombol Batalkan SP -->

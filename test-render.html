@@ -1,0 +1,25 @@
+
+   Illuminate\View\ViewException 
+
+  Undefined variable $data_id (View: /var/www/html/mediction/rahmie.mediction.id/resources/views/livewire/admin/consultation/on-call/admin-consultation-on-call-modal.blade.php) (View: /var/www/html/mediction/rahmie.mediction.id/resources/views/livewire/admin/consultation/on-call/admin-consultation-on-call-modal.blade.php)
+
+  at storage/framework/views/e5e5c2d373f945f606847cbf77261f87.php:7
+      3▕     <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-xl transform transition-all scale-95 duration-300 ease-out animate-fade-in mx-4">
+      4▕         <!-- Modal header -->
+      5▕         <div class="flex items-center justify-between p-5 border-b border-gray-100 rounded-t-2xl">
+      6▕             <h3 class="text-xl font-bold text-gray-900">
+  ➜   7▕                 <?php echo e($data_id ? 'Edit' : 'Tambah'); ?> Jadwal On-Call
+      8▕             </h3>
+      9▕             <button type="button" wire:click="closeModal"
+     10▕                 class="text-gray-400 bg-transparent hover:bg-gray-100 hover:text-gray-900 rounded-xl text-sm w-8 h-8 ml-auto inline-flex justify-center items-center transition-colors">
+     11▕                 <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+
+      [2m+2 vendor frames [22m
+
+  3   storage/framework/views/e5e5c2d373f945f606847cbf77261f87.php:7
+      Illuminate\View\ViewException::("Undefined variable $data_id (View: /var/www/html/mediction/rahmie.mediction.id/resources/views/livewire/admin/consultation/on-call/admin-consultation-on-call-modal.blade.php)")
+      [2m+2 vendor frames [22m
+
+  6   storage/framework/views/e5e5c2d373f945f606847cbf77261f87.php:7
+      ErrorException::("Undefined variable $data_id")
+

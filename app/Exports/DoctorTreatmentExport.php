@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Transaction\TransactionDetail;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
+class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
+{
+    /**
+     * Create a new export instance.
+     */
+    public function __construct(
+        protected ?string $startDate,
+        protected ?string $endDate,
+        protected ?string $doctorId,
+        protected ?string $companyId
+    ) {}
+
+    /**
+     * Get the title of the sheet.
+     */
+    public function title(): string
+    {
+        return 'Rekap Perawatan Dokter';
+    }
+
+    /**
+     * Get sheet headings.
+     */
+    public function headings(): array
+    {
+        return [
+            'No',
+            'Tanggal',
+            'Nama Dokter',
+            'Nomer Transaksi',
+            'Poli',
+            'Nama Perawatan / Tindakan',
+            'Quantity',
+            'Tarif / Billing (Sebelum Diskon) (Rp)',
+            'Diskon (Rp)',
+            'Total Akhir (Setelah Diskon) (Rp)',
+        ];
+    }
+
+    /**
+     * Get sheet data array.
+     */
+    public function array(): array
+    {
+        $query = TransactionDetail::query()
+            ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+            ->leftJoin('users as docs', function ($join) {
+                $join->on('docs.id', '=', DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
+            })
+            ->leftJoin('products', 'products.id', '=', 'transaction_details.product_id')
+            ->leftJoin('locations', 'locations.id', '=', 'transactions.location_id')
+            ->where('transactions.company_id', $this->companyId)
+            ->where('transactions.status', 'completed')
+            ->where('transaction_details.type_transaction', 'action')
+            ->whereNull('transaction_details.deleted_at');
+
+        if ($this->startDate && $this->endDate) {
+            $query->whereBetween('transactions.date', [$this->startDate, $this->endDate]);
+        }
+
+        if ($this->doctorId) {
+            $query->where(function ($q) {
+                $q->where('transaction_details.doctor_id', $this->doctorId)
+                    ->orWhere(function ($subQ) {
+                        $subQ->whereNull('transaction_details.doctor_id')
+                            ->where('transactions.doctor_id', $this->doctorId);
+                    });
+            });
+        }
+
+        $data = $query->select(
+            'transactions.date as transaction_date',
+            'docs.name as doctor_name',
+            'transactions.code as transaction_code',
+            'locations.name as location_name',
+            DB::raw('COALESCE(products.name, transaction_details.name) as treatment_name'),
+            'transaction_details.quantity as qty',
+            'transaction_details.sub_total_price as total_billing',
+            'transaction_details.discount as discount_amount'
+        )
+            ->orderBy('docs.name')
+            ->orderBy('transactions.date', 'desc')
+            ->get();
+
+        $rows = [];
+        $no = 1;
+        foreach ($data as $item) {
+            $gross = (float) $item->total_billing;
+            $discount = (float) ($item->discount_amount ?? 0);
+            $net = $gross - $discount;
+
+            $rows[] = [
+                $no++,
+                $item->transaction_date ? Carbon::parse($item->transaction_date)->format('Y-m-d') : '-',
+                $item->doctor_name ?? '-',
+                $item->transaction_code ?? '-',
+                $item->location_name ?? '-',
+                $item->treatment_name ?? '-',
+                (int) $item->qty,
+                $gross,
+                $discount,
+                $net,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Define styles for the worksheet.
+     */
+    public function styles(Worksheet $sheet): array
+    {
+        return [
+            1 => ['font' => ['bold' => true]],
+        ];
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Consultation\Consultation\Detail;
 
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\HowToUse\HowToUse;
 use App\Models\Icd\Icd10;
@@ -15,35 +16,32 @@ use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
 use App\Models\Master\CodeSystem\Condition\MasterConditionCodeChiefComplaint;
 use App\Models\Master\CodeSystem\Condition\MasterConditionSeverity;
 use App\Models\Master\CodeSystem\Condition\MasterConditionVerificationStatus;
-use App\Models\Master\CodeSystem\Consultation\MasterConsultationConditionVerStatus;
-use App\Models\Master\CodeSystem\Consultation\MasterConsultationSnomedCT;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationTerminology;
-use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
 use App\Models\Medication\Medication;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\Patient;
-use App\Models\Poly\Poly;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPackage;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\Transaction\SupportingTransactionIcd10;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionAction;
 use App\Models\Transaction\TransactionCondition;
 use App\Models\Transaction\TransactionDetail;
-use App\Models\Transaction\TransactionDetailPackage;
 use App\Models\Transaction\TransactionDiagnosis;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionIcd9;
 use App\Models\Transaction\TransactionNurse;
+use App\Models\Transaction\TransactionPhysicalExamination;
 use App\Models\Transaction\TransactionPrimary;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionProofOfAction;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\Transaction\TransactionAction;
 use App\Models\Transaction\TransactionRecipeReal;
 use App\Models\Transaction\TransactionRecipeRealDetail;
 use App\Models\Transaction\TransactionReference;
@@ -53,95 +51,207 @@ use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
 use App\service\apiservice;
 use App\Services\Product\ProductService;
-use Database\Seeders\Consultation\MasterConsultationConditionVerStatusSeeder;
+use App\Services\Promotion\PromotionSimplifiedService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Component;
-use Livewire\WithPagination;
 use Illuminate\Support\Str;
-use Livewire\WithFileUploads;
-use Notification;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\WithFileUploads;
+use Livewire\WithPagination;
+use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class AdminConsultationConsultationDetailIndex extends Component
 {
-    use WithPagination, WithFileUploads;
-    public $search,
-        $perPage = 5;
+    use WithFileUploads, WithPagination;
+
+    public $search;
+
+    public $perPage = 5;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
-    public $transaction_id, $transaction, $remaining_queue;
 
-    public $get_tabs = ['diagnosa', 'tindakan', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
+    public $transaction_id;
+
+    public $transaction;
+
+    public $remaining_queue;
+
+    public $promotion_simplified_id;
+
+    public $get_tabs = ['diagnosa', 'observasi', 'tindakan', 'persetujuan-tindakan', 'odontogram', 'bukti-tindakan', 'resep', 'jadwal-kontrol', 'rujukan'];
 
     public $tab;
 
     // Diagnosa
-    public $subjective,
-        $objective,
-        $assessment,
-        $plan,
-        $allergy_name,
-        $type,
-        $return_recommendation,
-        $transaction_nurses = [],
-        $transaction_icd9s = [];
+    public $subjective;
+
+    public $objective;
+
+    public $assessment;
+
+    public $plan;
+
+    public $allergy_name;
+
+    public $type;
+
+    public $return_recommendation;
+
+    public $transaction_nurses = [];
+
+    public $transaction_icd10_tops = [];
+
+    public $transaction_icd9s = [];
+
+    public $patient_id;
+
+    // Observasi
+    public $head_circumference;
+
+    public $heart_rate;
+
+    public $breathing;
+
+    public $blood_pressure_sistole;
+
+    public $blood_pressure_diastole;
+
+    public $body_temperature;
+
+    public $height;
+
+    public $weight;
 
     // Diagnosa Keluhan Utama
-    public $description_primary,
-        $verification_status,
-        $clinical_status,
-        $snomed_code = [],
-        $onset_datetime,
-        $transaction_icd10s = [];
+    public $description_primary;
+
+    public $verification_status = 'confirmed';
+
+    public $clinical_status = 'active';
+
+    public $snomed_code = [];
+
+    public $onset_datetime;
+
+    public $transaction_icd10s = [];
 
     // Diagnosa Keluhan Sekunder / Penyerta
-    public $description_secondary,
-        $supporting_verification_status,
-        $supporting_clinical_status,
-        $supporting_snomed_code,
-        $supporting_onset_datetime,
-        $supporting_transaction_icd10s = [];
+    public $description_secondary;
+
+    public $supporting_verification_status;
+
+    public $supporting_clinical_status;
+
+    public $supporting_snomed_code;
+
+    public $supporting_onset_datetime;
+
+    public $supporting_transaction_icd10s = [];
+
+    // Odontogram
+    public $odontogram;
+
+    public $odontogram_mode = 'manual'; // manual or product
+
+    public $odontogram_name;
+
+    public $odontogram_price;
+
+    public $odontogram_product_id;
+
+    public $odontogram_description;
+
+    public $odontogram_discount_type = 'nominal';
+
+    public $odontogram_discount = 0;
+
+    public $transaction_odontograms = [];
 
     // Action
     public $transaction_actions = [];
 
+    // Consent Actions (Persetujuan Tindakan)
+    public $consent_actions = [];
+
+    public $consent_signee = [];
+
+    public $consent_document;
+
+    public $is_insurance_claim = false;
+
     // Proof of Action
-    public $proof_of_actions = [],
-        $description,
-        $type_before_photo,
-        $before_photo,
-        $type_after_photo,
-        $after_photo;
+    public $proof_of_actions = [];
+
+    public $patient_proof_of_actions = [];
+
+    public $description;
+
+    public $type_before_photo;
+
+    public $before_photo;
+
+    public $type_after_photo;
+
+    public $after_photo;
 
     // Recipe
-    public $recipes = [],
-        $transaction_recipe_id;
+    public $recipes = [];
+
+    public $transaction_recipe_id;
 
     // Jadwal Kontrol
-    public $date, $description_control, $doctor_id, $location_id;
+    public $date;
+
+    public $description_control;
+
+    public $doctor_id;
+
+    public $location_id;
+
+    public $products = [];
 
     // Rujukan
-    public $hospital_name, $doctor_name, $description_refer, $date_refer;
+    public $hospital_name;
+
+    public $doctor_name;
+
+    public $description_refer;
+
+    public $date_refer;
 
     // Array
-    public $medicine_types = [],
-        $supporting_products = [],
-        $locations = [],
-        $doctors = [],
-        $product_types = [];
+    public $medicine_types = [];
+
+    public $supporting_products = [];
+
+    public $locations = [];
+
+    public $doctors = [];
+
+    public $perawats = [];
+
+    public $product_types = [];
 
     // Aturan Pakai
-    public $name_how_to_use,
-        $description_how_to_use,
-        $day_how_to_use,
-        $time_how_to_use;
+    public $name_how_to_use;
+
+    public $description_how_to_use;
+
+    public $day_how_to_use;
+
+    public $time_how_to_use;
 
     public $is_outside_pharmacy;
+
     public $discount_type = 'rupiah';
+
     public $discount = 0;
 
     private $validStatuses = [
@@ -179,10 +289,12 @@ class AdminConsultationConsultationDetailIndex extends Component
         elseif (strpos($value, ',') !== false) {
             $value = str_replace(',', '.', $value);
         }
-        // Jika hanya ada titik → biarkan, karena bisa jadi desimal
-        // (tidak dihapus, biar 2.5 tetap jadi 2.5)
+        // Jika hanya ada titik → biarkan
 
-        return $isFloat ? floatval($value) : intval($value);
+        // ✅ pastikan konversi ke float dulu
+        $numericValue = floatval($value);
+
+        return $isFloat ? $numericValue : (int) ceil($numericValue);
     }
 
     /**
@@ -209,7 +321,10 @@ class AdminConsultationConsultationDetailIndex extends Component
             return redirect()->route('user.consultation.consultation');
         }
 
-        $this->transaction = Transaction::find($this->transaction_id);
+        $this->transaction = Transaction::with(['patient.userDetail', 'doctor.userDetail', 'controlDoctor', 'location'])->find($this->transaction_id);
+        $this->patient_id = User::find($this->transaction->patient_id)->id;
+        $this->consent_actions = is_array($this->transaction->consent_actions) ? $this->transaction->consent_actions : [];
+        $this->consent_signee = is_array($this->transaction->consent_signee) ? $this->transaction->consent_signee : [];
         $this->product_types = Cache::remember('product_types_tindakan_paket', 3600, function () {
             return ProductType::whereIn('name', ['Tindakan', 'Paket', 'Jasa'])
                 ->pluck('id')
@@ -217,6 +332,189 @@ class AdminConsultationConsultationDetailIndex extends Component
         });
 
         $this->changeTab('diagnosa');
+    }
+
+    public function insurance()
+    {
+        return $this->belongsTo(insurance::class);
+    }
+
+    // Consent methods
+    public function addConsentAction()
+    {
+        $this->consent_actions[] = '';
+    }
+
+    public function removeConsentAction($index)
+    {
+        if (isset($this->consent_actions[$index])) {
+            unset($this->consent_actions[$index]);
+            $this->consent_actions = array_values($this->consent_actions); // re-index
+        }
+    }
+
+    public function saveConsentAction()
+    {
+        if ($this->transaction) {
+            $this->transaction->update([
+                'consent_actions' => $this->consent_actions,
+                'consent_signee' => $this->consent_signee,
+            ]);
+
+            AlertHelper::success('Berhasil', 'Persetujuan Tindakan berhasil disimpan.');
+        } else {
+            AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+        }
+    }
+
+    public function extractConsentActions()
+    {
+        set_time_limit(120);
+
+        $this->validate([
+            'consent_document' => 'required|image|max:10240', // 10MB Max
+        ], [
+            'consent_document.required' => 'Pilih file dokumen/foto terlebih dahulu.',
+            'consent_document.image' => 'File harus berupa gambar (JPG, PNG).',
+            'consent_document.max' => 'Ukuran file maksimal 10MB.',
+        ]);
+
+        try {
+            $imagePath = $this->consent_document->getRealPath();
+
+            // Run Tesseract OCR with psm(6) to prevent column disjointing
+            // PSM 6 = Assume a single uniform block of text.
+            $ocrText = (new TesseractOCR($imagePath))
+                ->lang('ind', 'eng')
+                ->psm(6)
+                ->run();
+
+            if (empty($ocrText)) {
+                AlertHelper::warning('Peringatan', 'Tesseract OCR tidak menemukan teks apapun pada gambar.');
+
+                return;
+            }
+
+            // Refined Parsing Logic using line-by-line strict regex
+            $lines = explode("\n", $ocrText);
+            $extractedData = [
+                'signee' => [
+                    'name' => '',
+                    'age_or_dob' => '',
+                    'address' => '',
+                    'phone' => '',
+                    'relationship' => '',
+                ],
+                'actions' => [],
+            ];
+
+            $parsingActions = false;
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if (empty($line)) {
+                    continue;
+                }
+
+                $lowerLine = strtolower($line);
+
+                // --- Stop parsing actions when hitting declarations ---
+                if (strpos($lowerLine, 'saya menyatakan bahwa') !== false || strpos($lowerLine, 'telah menerima penjelasan') !== false) {
+                    $parsingActions = false;
+                }
+
+                // 1. Nama (First instance is Signee)
+                if (preg_match('/^Nama\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['name'])) {
+                    $val = ltrim(trim($matches[1]), ':; ');
+                    $val = trim(preg_replace('/_+/', '', $val));
+                    if (strtolower($val) !== 'pasien') {
+                        $extractedData['signee']['name'] = $val;
+                    }
+                }
+                // 2. Tanggal Lahir/Usia (First instance is Signee)
+                elseif (preg_match('/(?:Tanggal Lahir|Usia)[\/\s]*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['age_or_dob'])) {
+                    $cleaned = preg_replace('/(?:Usia|Tahun)/i', '', $matches[1]);
+                    $cleaned = ltrim(trim($cleaned), ':; ');
+                    $cleaned = trim(preg_replace('/_+/', '', $cleaned));
+                    $cleaned = preg_replace('/\s+/', ' ', $cleaned); // remove extra spaces
+                    $cleaned = preg_replace('/\s+1\s+(\d+)/', ' / $1', $cleaned); // fix 1 -> /
+                    $extractedData['signee']['age_or_dob'] = $cleaned;
+                }
+                // 3. Alamat
+                elseif (preg_match('/^Alamat\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['address'])) {
+                    $val = ltrim(trim($matches[1]), ':; ');
+                    $val = trim(preg_replace('/_+/', '', ltrim(trim($val), ':')));
+                    if (! str_contains(strtolower($val), 'klinik')) { // Prevent grabbing "Alamat Klinik"
+                        $extractedData['signee']['address'] = $val;
+                    }
+                }
+                // 4. No Telepon / HP
+                elseif (preg_match('/(?:Telepon|HP)[\/\s]*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['phone'])) {
+                    $cleaned = preg_replace('/(?:HP|\/)/i', '', $matches[1]);
+                    $cleaned = ltrim(trim($cleaned), ':; ');
+                    $cleaned = trim(preg_replace('/_+/', '', $cleaned));
+
+                    // Regex find phone
+                    if (preg_match('/(?:1|\|)?\s*(08[0-9]+)/', $cleaned, $phoneMatches)) {
+                        $extractedData['signee']['phone'] = $phoneMatches[1];
+                    } else {
+                        $extractedData['signee']['phone'] = $cleaned;
+                    }
+                }
+                // 5. Hubungan dgn Pasien
+                elseif (preg_match('/(?:Hubungan dgn Pasien|Hubungan dengan Pasien)\s*[:;]?\s*.*Lainnya\s*[:;]?\s*(.+)/i', $line, $matches) && empty($extractedData['signee']['relationship'])) {
+                    $extractedData['signee']['relationship'] = trim(preg_replace('/_+/', '', ltrim(trim($matches[1]), ':; ')));
+                }
+                // 6. Check for relation checkboxes [Ya] or [V] or [x] (Diri Sendiri/Suami/Istri/Orang Tua)
+                elseif (preg_match('/\[\s*(?:Ya|v|x|X|√|v)\s*\]\s*([^\[]+)/i', $line, $matches) && empty($extractedData['signee']['relationship'])) {
+                    $extractedData['signee']['relationship'] = trim($matches[1]);
+                }
+
+                // Actions (Tindakan) extraction
+                elseif (strpos($lowerLine, 'tindakan medis yang akan dilakukan') !== false) {
+                    $parsingActions = true;
+                } elseif ($parsingActions) {
+                    if (preg_match('/^\d+[\.\)]\s*(.+)/', $line, $matches)) {
+                        $act = trim(preg_replace('/_+/', '', $matches[1]));
+                        if (! empty($act)) {
+                            $extractedData['actions'][] = $act;
+                        }
+                    } elseif (preg_match('/^[-*]\s*(.+)/', $line, $matches)) {
+                        $act = trim(preg_replace('/_+/', '', $matches[1]));
+                        if (! empty($act)) {
+                            $extractedData['actions'][] = $act;
+                        }
+                    }
+                }
+            }
+
+            // Fallback if no specific fields found but we have text
+            if (empty($extractedData['signee']['name']) && count($extractedData['actions']) == 0) {
+                $extractedData['actions'][] = 'HASIL OCR MENTAH: '.substr($ocrText, 0, 800).'...';
+            }
+
+            // Apply findings
+            foreach ($extractedData['signee'] as $key => $val) {
+                if (! empty($val)) {
+                    $this->consent_signee[$key] = $val;
+                }
+            }
+
+            if (! empty($extractedData['actions'])) {
+                foreach ($extractedData['actions'] as $act) {
+                    $this->consent_actions[] = $act;
+                }
+            }
+
+            Log::info('OCR Extraction Result: '.json_encode($extractedData));
+
+            $this->saveConsentAction();
+            $this->consent_document = null; // reset file
+            AlertHelper::success('Berhasil', 'Ekstraksi Tesseract OCR selesai.');
+
+        } catch (\Exception $e) {
+            Log::error('OCR Extraction Exception: '.$e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan sistem OCR: '.$e->getMessage());
+        }
     }
 
     public function hydrate()
@@ -227,18 +525,21 @@ class AdminConsultationConsultationDetailIndex extends Component
     public function createTransactionIcd10()
     {
         $this->type = 'icd10';
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
     public function createSupportingTransactionIcd10()
     {
         $this->type = 'supporting_icd10';
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
     public function createTransactionIcd9()
     {
         $this->type = 'icd9';
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
@@ -309,7 +610,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $this->reset(['remaining_queue']);
         $this->remaining_queue = Transaction::select('id')
             ->where([['doctor_id', '=', $this->transaction->doctor_id], ['location_id', '=', $this->transaction->location_id], ['control_doctor_id', '=', $this->transaction->control_doctor_id], ['id', '!=', $this->transaction_id]])
-            ->whereIn('status', ['draft_consultation', 'call_consultation', 'confirmation_call'])
+            ->whereIn('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call'])
             ->whereDate('date', $this->transaction->date)
             ->count();
 
@@ -317,7 +618,25 @@ class AdminConsultationConsultationDetailIndex extends Component
             $this->tab = $tab;
 
             if ($tab == 'tindakan') {
+                $this->doctors = [];
+                $this->getDoctors();
+                $this->perawats = [];
+                $this->perawats = User::role(['Terapis', 'Perawat', 'Super Admin'])
+                    ->select('id', 'name')
+                    ->where('type_user', 'employee')
+                    ->get()
+                    ->toArray();
                 $this->detailAction();
+            } elseif ($tab == 'observasi') {
+                $transactionPhysicalExam = TransactionPhysicalExamination::where('transaction_id', $this->transaction_id)->first();
+                $this->head_circumference = $transactionPhysicalExam ? $transactionPhysicalExam->head_circumference : null;
+                $this->heart_rate = $transactionPhysicalExam ? $transactionPhysicalExam->heart_rate : null;
+                $this->breathing = $transactionPhysicalExam ? $transactionPhysicalExam->breathing : null;
+                $this->blood_pressure_sistole = $transactionPhysicalExam ? $transactionPhysicalExam->blood_pressure_sistole : null;
+                $this->blood_pressure_diastole = $transactionPhysicalExam ? $transactionPhysicalExam->blood_pressure_diastole : null;
+                $this->body_temperature = $transactionPhysicalExam ? $transactionPhysicalExam->body_temperature : null;
+                $this->height = $transactionPhysicalExam ? $transactionPhysicalExam->height : null;
+                $this->weight = $transactionPhysicalExam ? $transactionPhysicalExam->weight : null;
             } elseif ($tab == 'diagnosa') {
                 $this->detail();
                 $this->detailPrimary();
@@ -337,8 +656,12 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $this->detailSchedule();
             } elseif ($tab == 'rujukan') {
                 $this->detailReference();
+            } elseif ($tab == 'odontogram') {
+                $this->getMedicineTypes();
+                $this->getSupportingProducts();
+                $this->detailOdontogram();
             } else {
-                $this->reset(['transaction_actions', 'subjective', 'return_recommendation', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s']);
+                $this->reset(['transaction_actions', 'subjective', 'return_recommendation', 'objective', 'assessment', 'plan', 'proof_of_actions', 'recipes', 'date', 'description_control', 'doctor_id', 'location_id', 'hospital_name', 'doctor_name', 'description_refer', 'date_refer', 'supporting_products', 'medicine_types', 'locations', 'doctors', 'transaction_icd10s', 'transaction_icd9s', 'allergy_name', 'transaction_nurses', 'type', 'transaction_recipe_id', 'description_primary', 'verification_status', 'clinical_status', 'snomed_code', 'onset_datetime', 'description_secondary', 'supporting_verification_status', 'supporting_clinical_status', 'supporting_snomed_code', 'supporting_onset_datetime', 'supporting_transaction_icd10s', 'heart_rate', 'breathing', 'blood_pressure_sistole', 'blood_pressure_diastole', 'body_temperature', 'height', 'weight', 'transaction_odontograms', 'odontogram', 'odontogram_mode', 'odontogram_name', 'odontogram_price', 'odontogram_product_id', 'odontogram_description']);
             }
         } else {
             $this->tab = 'diagnosa';
@@ -352,6 +675,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
+            // 1. Hitung komponen dasar subtotal
             $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
             $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
             $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
@@ -359,94 +683,144 @@ class AdminConsultationConsultationDetailIndex extends Component
                 ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
+            // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
             $transaction->second_service_price = 0;
-
-            // if ($transaction->sub_total_price_embalage < 25000) {
-
-            //     $transaction->second_service_price = 0;
-            // } elseif ($transaction->sub_total_price_embalage >= 25000 && $transaction->sub_total_price_embalage <= 50000) {
-
-            //     $transaction->second_service_price = 500;
-            // } elseif ($transaction->sub_total_price_embalage >= 50001 && $transaction->sub_total_price_embalage <= 100000) {
-
-            //     $transaction->second_service_price = 1000;
-            // } elseif ($transaction->sub_total_price_embalage >= 100001 && $transaction->sub_total_price_embalage <= 1000000) {
-
-            //     $transaction->second_service_price = 1500;
-            // } elseif ($transaction->sub_total_price_embalage >= 1000001) {
-
-            //     $transaction->second_service_price = 2000;
-            // }
-
             $transaction->first_service_price = $first_service_price;
             $transaction->service_other_price = $service_other_price;
             $transaction->price_product_price = $price_product_price;
             $transaction->product_price = $product_price;
             $transaction->embalage = $transaction->second_service_price + $first_service_price + $price_product_price + $service_other_price;
-            $total = $transaction->embalage + $product_price;
 
-            $transaction->sub_total_price = $total;
+            // 2. Hitung subtotal awal sebelum promosi dan diskon
+            $subtotal = $transaction->embalage + $product_price;
 
-            // Hitung diskon
-            if ($total >= 1) {
-                if ($this->discount_type == 'percentage') {
-                    $transaction->discount = $this->parseFloatValue($this->discount);
-                    $transaction->discount_value = ($total * $transaction->discount) / 100;
-                } else {
-                    $discount = $this->parseIntValue($this->discount);
-                    $discount = $total < $discount ? $total : $discount;
-                    $transaction->discount = $discount;
-                    $transaction->discount_value = $discount;
-                }
-            } else {
-                $transaction->discount = 0;
-                $transaction->discount_type = 'rupiah';
-                $transaction->discount_value = 0;
+            // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
+            if (! empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
+                $subtotal = $transaction->sub_total_price_before_rounding;
             }
 
-            $this->discount = $this->discount_type == 'rupiah'
-                ? number_format($transaction->discount, 0, ',', '.')
-                : $this->parseFloatValue($this->discount);
+            // 3. Validasi dan terapkan promotion simplified
+            if ($this->promotion_simplified_id) {
+                $promotionService = new PromotionSimplifiedService;
+                $promotionResult = $promotionService->calculatePromotionDiscount($this->promotion_simplified_id, $subtotal);
 
-            $transaction->discount_type = $this->discount_type;
+                // Jika promotion tidak eligible, hapus promotion
+                if (! $promotionResult['eligible']) {
+                    $promotionName = '';
+                    try {
+                        $promotion = PromotionSimplified::find($this->promotion_simplified_id);
+                        $promotionName = $promotion ? $promotion->name : 'Promosi';
+                    } catch (\Exception $e) {
+                        $promotionName = 'Promosi';
+                    }
 
-            // Set sub_total_price_before_rounding
-            $total = $transaction->sub_total_price_before_rounding = $total;
+                    $this->promotion_simplified_id = null;
+                    $transaction->promotion_simplified_id = null;
+                    $transaction->promotion_real = 0;
+                    $transaction->promotion = 0;
+                    $transaction->promotion_type = 'rupiah';
+                    $transaction->promotion_value = 0;
 
-            // Hitung grand total sebelum pembulatan
-            $grandTotal = $total - $transaction->discount_value;
+                    AlertHelper::warning(
+                        'Peringatan',
+                        "Promosi '{$promotionName}' tidak memenuhi syarat. Total transaksi kurang dari minimum pembelian atau diskon melebihi batas maksimum."
+                    );
+                }
+            }
 
-            // Pembulatan
+            // 4. Hitung total setelah promosi
+            $totalAfterPromotion = $subtotal;
+            $totalPromotionDiscount = $transaction->promotion_real ?? 0;
+            $totalAfterPromotion = $totalAfterPromotion - $totalPromotionDiscount;
+
+            // 5. Aplikasikan pembulatan SEBELUM manual discount
             $rounding = 0;
             $roundedTotal = 0;
             $remainder = 0;
 
-            if ($grandTotal <= 0) {
+            if ($totalAfterPromotion <= 0) {
                 $roundedTotal = 0;
-                $rounding = -$grandTotal;
+                $rounding = -$totalAfterPromotion;
                 $remainder = 0;
             } else {
-                $remainder = $grandTotal % 1000;
+                $totalAfterPromotion = (int) round($totalAfterPromotion);
+                $remainder = $totalAfterPromotion % 1000;
 
-                if ($remainder < 500) {
-                    $roundedTotal = $grandTotal - $remainder + 500;
+                if ($remainder == 0) {
+                    // Sudah bulat ribuan, biarkan apa adanya
+                    $roundedTotal = $totalAfterPromotion;
+                    $rounding = 0;
+                } elseif ($remainder < 500) {
+                    $roundedTotal = $totalAfterPromotion - $remainder + 500;
                     $rounding = 500 - $remainder;
                 } else {
-                    $roundedTotal = $grandTotal - $remainder + 1000;
+                    $roundedTotal = $totalAfterPromotion - $remainder + 1000;
                     $rounding = 1000 - $remainder;
                 }
             }
 
-            $transaction->rounding = $rounding;
-            $transaction->grand_total_price = $roundedTotal;
-            $transaction->rounding_remainder = $remainder; // ✅ disimpan di field baru
-            $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
-            $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
-            $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
-            $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
-            $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + $transaction->single_payment_admin_fee;
-            $transaction->save();
+            // 6. Hitung dan terapkan manual discount berdasarkan total setelah rounding
+            $totalManualDiscount = 0;
+
+            if ($roundedTotal >= 1) {
+                if ($this->discount_type == 'percentage') {
+                    $discountPercentage = $this->parseFloatValue($this->discount ?? '0');
+                    $totalManualDiscount = ($roundedTotal * $discountPercentage) / 100;
+                    $transaction->discount = $discountPercentage;
+                } else {
+                    $discountAmount = $this->parseFloatValue($this->discount ?? '0');
+                    // Pastikan diskon tidak melebihi total setelah rounding
+                    $totalManualDiscount = min($discountAmount, $roundedTotal);
+                $transaction->discount = $totalManualDiscount;
+            }
+
+            // transaction->discount_value is the total sum of all discounts (global + items)
+            $itemDiscounts = TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+            $transaction->discount_value = $totalManualDiscount + $itemDiscounts;
+            $transaction->discount_type = $this->discount_type ?? 'rupiah';
+        } else {
+            $transaction->discount = 0;
+            $transaction->discount_type = 'rupiah';
+            $itemDiscounts = TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+            $transaction->discount_value = $itemDiscounts;
+            $totalManualDiscount = 0;
+        }
+
+        // Update format display discount
+        $this->discount = ($this->discount_type ?? 'rupiah') == 'rupiah'
+            ? number_format($transaction->discount, 0, ',', '.')
+            : number_format($transaction->discount, 2, ',', '.');
+
+        // 7. Grand total is rounded total MINUS the global/manual discount
+        // roundedTotal already includes item prices AFTER their own discounts
+        $grandTotal = $roundedTotal - $totalManualDiscount;
+
+        // Pastikan grand total tidak negatif
+        if ($grandTotal < 0) {
+            $grandTotal = 0;
+            // Adjust manual discount jika menyebabkan total negatif
+            $totalManualDiscount = $roundedTotal;
+            $transaction->discount = $totalManualDiscount;
+            $transaction->discount_value = $totalManualDiscount + TransactionDetail::where('transaction_id', $this->transaction_id)->sum('discount_value');
+        }
+
+        $transaction->sub_total_price = $roundedTotal;
+
+        // 8. Set nilai final ke transaksi
+        $transaction->rounding = $rounding;
+        $transaction->grand_total_price = $grandTotal;
+        $transaction->rounding_remainder = $remainder;
+
+        // 9. Hitung pembayaran dan kembalian
+        $transaction->payment_amount = $transaction->transactionPayments()->sum('payment_amount');
+        $transaction->payment_change = $transaction->payment_amount < $transaction->grand_total_price ? 0 : $transaction->payment_amount - $transaction->grand_total_price;
+        $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
+        $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
+        $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+
+        // 10. Simpan transaksi dan refresh data
+        $transaction->save();
             $this->reset('transaction');
             $this->transaction = $transaction;
         }
@@ -454,18 +828,18 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function detailPrimary()
     {
-        $this->description_primary = '';
-        $this->verification_status = '';
-        $this->clinical_status = '';
+        $this->description_primary = $this->subjective;
+        $this->verification_status = 'confirmed';
+        $this->clinical_status = 'active';
         $this->snomed_code = '';
         $this->onset_datetime = '';
 
         $transactionPrimary = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
 
         if ($transactionPrimary) {
-            $this->description_primary = $transactionPrimary->description_primary ?? '';
-            $this->verification_status = $transactionPrimary->verification_status ?? '';
-            $this->clinical_status = $transactionPrimary->clinical_status ?? '';
+            $this->description_primary = $transactionPrimary->description_primary ?? $this->subjective;
+            $this->verification_status = $transactionPrimary->verification_status ?? 'confirmed';
+            $this->clinical_status = $transactionPrimary->clinical_status ?? 'active';
             $this->snomed_code = json_decode($transactionPrimary->snomed_code) ?? [];
             $this->onset_datetime = $transactionPrimary->onset_datetime ?? '';
         }
@@ -495,7 +869,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $this->transaction_icd10s = [];
 
-        $transaction_icd10s = TransactionIcd10::where('transaction_id', $this->transaction_id)->get();
+        $transaction_icd10s = TransactionIcd10::where('transaction_id', $this->transaction_id)->where('type', 'non-top')->get();
         foreach ($transaction_icd10s as $key => $value) {
             $this->transaction_icd10s[] = [
                 'id' => $value->id,
@@ -503,6 +877,11 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'icd10_code' => $value->icd10->code ?? '',
                 'icd10_display' => $value->icd10->display ?? '',
             ];
+        }
+
+        $transaction_icd10_tops = TransactionIcd10::where('transaction_id', $this->transaction_id)->where('type', 'top')->get();
+        foreach ($transaction_icd10_tops as $key => $value) {
+            $this->transaction_icd10_tops[] = $value->icd10_id;
         }
     }
 
@@ -603,6 +982,21 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'return_recommendation' => empty($this->return_recommendation) ? null : $this->return_recommendation,
                 ],
             );
+
+            TransactionPrimary::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                ],
+                [
+                    'description_primary' => empty($this->subjective) ? null : $this->subjective,
+                    'verification_status' => empty($this->verification_status) ? 'confirmed' : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? 'active' : $this->clinical_status,
+                    'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
+                    'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
+                ],
+            );
+
+            $this->description_primary = $this->subjective;
         } elseif ($propertyName === 'date' || $propertyName === 'description_control' || $propertyName === 'doctor_id' || $propertyName === 'location_id') {
             UserControlSchedule::updateOrCreate(
                 [
@@ -614,6 +1008,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'description' => empty($this->description_control) ? null : $this->description_control,
                     'doctor_id' => empty($this->doctor_id) ? null : $this->doctor_id,
                     'location_id' => empty($this->location_id) ? null : $this->location_id,
+                    'products' => empty($this->products) ? null : $this->products,
                 ],
             );
         } elseif ($propertyName === 'hospital_name' || $propertyName === 'doctor_name' || $propertyName === 'description_refer' || $propertyName === 'date_refer') {
@@ -665,15 +1060,15 @@ class AdminConsultationConsultationDetailIndex extends Component
                     ]
                 );
             }
-        } elseif ($propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
+        } elseif ($propertyName === 'subjective' || $propertyName === 'description_primary' || $propertyName === 'verification_status' || $propertyName === 'clinical_status' || $propertyName === 'snomed_code' || $propertyName === 'onset_datetime') {
             TransactionPrimary::updateOrCreate(
                 [
                     'transaction_id' => $this->transaction_id,
                 ],
                 [
-                    'description_primary' => empty($this->description_primary) ? null : $this->description_primary,
-                    'verification_status' => empty($this->verification_status) ? null : $this->verification_status,
-                    'clinical_status' => empty($this->clinical_status) ? null : $this->clinical_status,
+                    'description_primary' => empty($this->subjective) ? null : $this->subjective,
+                    'verification_status' => empty($this->verification_status) ? 'confirmed' : $this->verification_status,
+                    'clinical_status' => empty($this->clinical_status) ? 'active' : $this->clinical_status,
                     'snomed_code' => empty($this->snomed_code) ? null : json_encode($this->snomed_code),
                     'onset_datetime' => empty($this->onset_datetime) ? null : $this->onset_datetime,
                 ],
@@ -682,7 +1077,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             TransactionCondition::updateOrCreate(
                 [
                     'transaction_id' => $this->transaction_id,
-                    'type' => 'keluhan-utama'
+                    'type' => 'keluhan-utama',
                 ],
                 [
                     'description' => empty($this->description_primary) ? null : $this->description_primary,
@@ -705,6 +1100,45 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'supporting_onset_datetime' => empty($this->supporting_onset_datetime) ? null : $this->supporting_onset_datetime,
                 ],
             );
+        } elseif ($propertyName === 'transaction_icd10_tops') {
+            TransactionIcd10::where('transaction_id', $this->transaction_id)
+                ->where('type', 'top')
+                ->delete();
+
+            foreach ($this->transaction_icd10_tops as $transaction_icd10_top) {
+                TransactionIcd10::create([
+                    'transaction_id' => $this->transaction_id,
+                    'icd10_id' => $transaction_icd10_top,
+                    'user_id' => $this->transaction->patient_id,
+                    'type' => 'top',
+                ]);
+            }
+        } elseif (in_array($propertyName, ['head_circumference', 'heart_rate', 'breathing', 'blood_pressure_sistole', 'blood_pressure_diastole', 'body_temperature', 'height', 'weight'])) {
+            TransactionPhysicalExamination::updateOrCreate(
+                [
+                    'transaction_id' => $this->transaction_id,
+                    'company_id' => Auth::user()->company_id,
+                ],
+                [
+                    'head_circumference' => empty($this->head_circumference) ? null : $this->head_circumference,
+                    'heart_rate' => empty($this->heart_rate) ? null : $this->heart_rate,
+                    'breathing' => empty($this->breathing) ? null : $this->breathing,
+                    'blood_pressure_sistole' => empty($this->blood_pressure_sistole) ? null : $this->blood_pressure_sistole,
+                    'blood_pressure_diastole' => empty($this->blood_pressure_diastole) ? null : $this->blood_pressure_diastole,
+                    'body_temperature' => empty($this->body_temperature) ? null : $this->body_temperature,
+                    'height' => empty($this->height) ? null : $this->height,
+                    'weight' => empty($this->weight) ? null : $this->weight,
+                ],
+            );
+
+            $this->head_circumference = $this->head_circumference;
+            $this->heart_rate = $this->heart_rate;
+            $this->breathing = $this->breathing;
+            $this->blood_pressure_sistole = $this->blood_pressure_sistole;
+            $this->blood_pressure_diastole = $this->blood_pressure_diastole;
+            $this->body_temperature = $this->body_temperature;
+            $this->height = $this->height;
+            $this->weight = $this->weight;
         }
     }
 
@@ -765,6 +1199,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     public function createActions()
     {
         $this->type = 'action';
+
         return $this->dispatch('open-modal', ['id' => 'modalAction']);
     }
 
@@ -777,7 +1212,13 @@ class AdminConsultationConsultationDetailIndex extends Component
             ->where('is_updated', true)
             ->first();
 
-        if (!$product->is_non_stock) {
+        if ($productPrice->price == 0) {
+            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+
+            return;
+        }
+
+        if (! $product->is_non_stock) {
             $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
             $inputQuantity = 1;
@@ -788,12 +1229,12 @@ class AdminConsultationConsultationDetailIndex extends Component
                 ->first();
             // Hitung locked stock dari transaksi aktif lainnya
             $lockedStock = TransactionDetail::where('product_id', $id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
             $lockedStockRecipe = TransactionRecipe::where('product_id', $id)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
             // Hitung stok tersedia
@@ -801,10 +1242,12 @@ class AdminConsultationConsultationDetailIndex extends Component
 
             // Validasi stok
             if ($inputQuantity > $available) {
-                return AlertHelper::error(
+                AlertHelper::error(
                     'Gagal',
                     "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
                 );
+
+                return true;
             }
         }
 
@@ -820,6 +1263,7 @@ class AdminConsultationConsultationDetailIndex extends Component
         AlertHelper::success('Berhasil', 'Tindakan berhasil ditambahkan.');
         $this->closeModalAction();
         $this->detailAction();
+        $this->updateTotal();
     }
 
     public function closeModalAction()
@@ -836,27 +1280,206 @@ class AdminConsultationConsultationDetailIndex extends Component
         $transaction_actions = TransactionDetail::where('transaction_id', $this->transaction_id)
             // ->where('type_transaction', 'action')
             ->whereNull('transaction_recipe_id')
+            ->whereNull('odontogram_code')
             ->with('product:id,sku_number,name,description,company_id')->orderBy('order', 'asc')->get();
-        // dd($transaction_actions);
         foreach ($transaction_actions as $action) {
             $this->transaction_actions[] = [
                 'id' => $action->id,
                 'product_id' => $action->product_id,
-                'name' => $action->product?->name,
+                'name' => $action->product?->name ?? $action->name,
+                'description' => $action->description,
+                'quantity' => $action->quantity,
+                'price' => intval(Str::replace('.', '', number_format($action->price, 0, ',', '.'))),
+                'sub_total_price' => intval(Str::replace('.', '', number_format($action->sub_total_price, 0, ',', '.'))),
+                'nurse_id' => $action->nurse_id,
+                'doctor_id' => $action->doctor_id,
+                'discount_type' => $action->discount_type ?? 'nominal',
+                'discount' => $action->discount,
+                'discount_value' => $action->discount_value,
+            ];
+        }
+        $this->updateTotal();
+    }
+
+    public function cekOdotogram($code)
+    {
+        $this->odontogram = ($this->odontogram === $code) ? null : $code;
+    }
+
+    public $odontogram_color = '#3b82f6'; // Default color (Blue)
+
+    public $odontogram_product_search;
+
+    public $odontogram_product_results = [];
+
+    public $odontogram_map = [];
+
+    public function detailOdontogram()
+    {
+        $this->reset(['transaction_odontograms', 'odontogram_map']);
+
+        $transaction_odontograms = TransactionDetail::where('transaction_id', $this->transaction_id)
+            ->whereNotNull('odontogram_code')
+            ->with('product:id,sku_number,name,description,company_id')->orderBy('created_at', 'asc')->get();
+
+        foreach ($transaction_odontograms as $action) {
+            $this->transaction_odontograms[] = [
+                'id' => $action->id,
+                'odontogram_code' => $action->odontogram_code,
+                'odontogram_color' => $action->odontogram_color,
+                'product_id' => $action->product_id,
+                'name' => $action->product?->name ?? $action->name,
                 'description' => $action->description,
                 'quantity' => $action->quantity,
                 'price' => number_format($action->price, 0, ',', '.'),
+                'discount' => $action->discount,
+                'discount_type' => $action->discount_type,
+                'discount_value' => $action->discount_value,
                 'sub_total_price' => number_format($action->sub_total_price, 0, ',', '.'),
             ];
+
+            // Populate map for visualization
+            if ($action->odontogram_code) {
+                $this->odontogram_map[$action->odontogram_code] = $action->odontogram_color ?? '#3b82f6';
+            }
+        }
+    }
+
+    public function createOdontogramActions()
+    {
+        $this->type = 'odontogram_action';
+        $this->dispatch('open-modal', ['id' => 'modalAction']);
+    }
+
+    public function choiceOdontogramAction($id)
+    {
+        $this->selectOdontogramProduct($id);
+        $this->dispatch('close-modal', ['id' => 'modalAction']);
+    }
+
+    public function updatedOdontogramProductSearch()
+    {
+        if (strlen($this->odontogram_product_search) < 2) {
+            $this->odontogram_product_results = [];
+
+            return;
+        }
+
+        $this->odontogram_product_results = Product::where('company_id', Auth::user()->company_id)
+            ->where('is_active', true)
+            ->where('name', 'like', '%'.$this->odontogram_product_search.'%')
+            ->whereHas('productType', function ($query) {
+                $query->whereIn('name', ['Jasa', 'Tindakan']);
+            })
+            ->limit(10)
+            ->get();
+    }
+
+    public function selectOdontogramProduct($id)
+    {
+        $product = Product::find($id);
+        if ($product) {
+            $this->odontogram_product_id = $product->id;
+            $this->odontogram_name = $product->name;
+            $this->odontogram_product_search = $product->name; // Show selected name
+
+            $productPrice = ProductPrice::where('product_id', $product->id)
+                ->where('company_id', Auth::user()->company_id)
+                ->where('is_updated', true)
+                ->first();
+
+            $this->odontogram_price = intval(Str::replace('.', '', number_format($productPrice ? $productPrice->price : 0, 0, ',', '.')));
+            $this->odontogram_product_results = [];
+        }
+    }
+
+    public function saveOdontogram()
+    {
+        if (! $this->odontogram) {
+            AlertHelper::error('Gagal', 'Silakan pilih bagian gigi pada odontogram terlebih dahulu.');
+
+            return;
+        }
+
+        // Validate common fields
+        $this->validate([
+            'odontogram_name' => 'required', // Name is required for both manual and product
+            'odontogram_price' => 'required',
+        ]);
+
+        $price = $this->parseIntValue($this->odontogram_price);
+        $discount = $this->parseFloatValue($this->odontogram_discount ?? '0');
+        $discountType = $this->odontogram_discount_type ?? 'nominal';
+        $discountValue = 0;
+
+        // Validation & Calculation: Cap discount
+        if ($discountType === 'percentage') {
+            if ($discount > 100) {
+                $discount = 100;
+                $this->odontogram_discount = 100;
+            }
+            $discountValue = $price * ($discount / 100);
+        } else {
+            if ($discount > $price) {
+                $discount = $price;
+                $this->odontogram_discount = $price;
+            }
+            $discountValue = $discount;
+        }
+
+        $subTotalPrice = $price - $discountValue;
+
+        // Prepare data
+        $data = [
+            'transaction_id' => $this->transaction_id,
+            'odontogram_code' => $this->odontogram,
+            'odontogram_color' => $this->odontogram_color,
+            'name' => $this->odontogram_name,
+            'description' => $this->odontogram_description,
+            'price' => $price,
+            'quantity' => 1,
+            'discount' => $discount,
+            'discount_type' => $discountType,
+            'discount_value' => $discountValue,
+            'sub_total_price' => $subTotalPrice,
+            'type_transaction' => 'action',
+        ];
+
+        if ($this->odontogram_product_id) {
+            $data['product_id'] = $this->odontogram_product_id;
+        }
+
+        TransactionDetail::create($data);
+
+        AlertHelper::success('Berhasil', 'Data Odontogram berhasil ditambahkan.');
+
+        // Reset inputs
+        $this->reset(['odontogram', 'odontogram_name', 'odontogram_price', 'odontogram_product_id', 'odontogram_description', 'odontogram_product_search', 'odontogram_color', 'odontogram_discount', 'odontogram_discount_type']);
+        $this->odontogram_color = '#3b82f6'; // Reset to default blue
+        $this->odontogram_discount_type = 'nominal';
+
+        $this->detailOdontogram();
+        $this->updateTotal();
+    }
+
+    public function confirmDeleteOdontogram($id)
+    {
+        $detail = TransactionDetail::find($id);
+        if ($detail) {
+            $detail->delete();
+            $this->detailOdontogram();
+            $this->updateTotal();
+            AlertHelper::success('Berhasil', 'Data Odontogram berhasil dihapus.');
         }
     }
 
     public function detailProofOfAction()
     {
-        $this->reset(['proof_of_actions']);
-        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        $this->reset(['proof_of_actions', 'patient_proof_of_actions']);
 
-        foreach ($proof_of_actions as $key => $value) {
+        // Bukti tindakan untuk transaksi ini
+        $proof_of_actions = TransactionProofOfAction::where('transaction_id', $this->transaction_id)->orderBy('created_at', 'desc')->get();
+        foreach ($proof_of_actions as $value) {
             $this->proof_of_actions[] = [
                 'id' => $value->id,
                 'transaction_id' => $value->transaction_id,
@@ -865,94 +1488,113 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'after_photo' => $value->after_photo,
             ];
         }
+
+        // Riwayat bukti tindakan dari semua transaksi si pasien (kecuali transaksi ini)
+        $patient_id = $this->transaction->patient_id ?? null;
+        if ($patient_id) {
+            $other_transaction_ids = Transaction::where('patient_id', $patient_id)
+                ->where('id', '!=', $this->transaction_id)
+                ->pluck('id');
+
+            $patient_proofs = TransactionProofOfAction::whereIn('transaction_id', $other_transaction_ids)
+                ->with([
+                    'transaction' => fn ($q) => $q->select('id', 'code', 'date'),
+                ])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            foreach ($patient_proofs as $value) {
+                $this->patient_proof_of_actions[] = [
+                    'id' => $value->id,
+                    'transaction_code' => $value->transaction?->code ?? '-',
+                    'transaction_date' => $value->transaction?->date ? \Carbon\Carbon::parse($value->transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+                    'description' => $value->description,
+                    'before_photo' => $value->before_photo,
+                    'after_photo' => $value->after_photo,
+                ];
+            }
+        }
     }
 
     public function updatedTransactionActions()
     {
-        $productType = ProductType::where('name', 'Paket')->first();
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
         foreach ($this->transaction_actions as $key => $action) {
-            $price = $this->parseIntValue($action['price'] ?? 0);
-            $quantity = $this->parseIntValue($action['quantity'] ?? 1);
-            $quantity = max($quantity, 1); // minimal 1
 
-            $product = Product::find($action['product_id']);
+            $price = intval(str_replace('.', '', $action['price'] ?? '0'));
+            $quantity = max(intval(str_replace('.', '', $action['quantity'] ?? '1')), 1);
 
-            if (!$product) {
-                continue;
-            }
+            $discountType = $action['discount_type'] ?? 'nominal';
+            $discountStr = $action['discount'] ?? '0';
+            $discount = $this->parseFloatValue($discountStr);
+
+            $discountValue = $discountType === 'percentage'
+                ? ($price * $quantity) * ($discount / 100)
+                : $discount;
+
+            $subTotalPrice = ($price * $quantity) - $discountValue;
 
             $transactionAction = TransactionDetail::where('id', $action['id'])
                 ->where('transaction_id', $this->transaction_id)
                 ->first();
 
-            // Jika produk is_non_stock
-            if ($product->is_non_stock) {
-                // Jika produk adalah paket
-                $transactionAction->quantity = $quantity;
-                $transactionAction->price = $price;
-                $transactionAction->sub_total_price = $this->parseIntValue($action['sub_total_price'] ?? 0);
-                $transactionAction->name = $action['description'] ?? '';
-                $transactionAction->save();
-                // Jika non-stok biasa (bukan paket), lanjut tanpa validasi stok
-            } else {
-                $inputQuantity = $quantity;
+            $product = Product::find($action['product_id']);
+
+            if ($product && !$product->is_non_stock) {
 
                 $productStock = ProductStock::where('product_id', $product->id)
                     ->where('company_id', Auth::user()->company_id)
                     ->where('branch_id', $branchId)
                     ->first();
-                // Hitung locked stock dari transaksi aktif lainnya
+
+                if (!$productStock) {
+                    AlertHelper::error('Gagal', "Stok produk '{$product->name}' tidak ditemukan.");
+                    return true;
+                }
+
                 $lockedStock = TransactionDetail::where('product_id', $product->id)
-                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                    ->when(
-                        $transactionAction,
-                        fn($query) =>
-                        $query->where('id', '!=', $transactionAction->id)
-                    )
+                    ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
+                    ->when($transactionAction, fn($q) => $q->where('id', '!=', $transactionAction->id))
                     ->sum('quantity');
 
-                // Hitung locked stock dari resep aktif
                 $lockedStockRecipe = TransactionRecipe::where('product_id', $product->id)
-                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                    ->whereHas('transaction', fn($q) => $q->whereIn('status', $this->validStatuses))
                     ->sum('quantity');
 
-                // Hitung stok tersedia
                 $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
 
-                // Validasi stok
-                if ($inputQuantity > $available) {
-                    $this->transaction_actions[$key]['quantity'] = $available;
-
-                    if ($transactionAction) {
-                        $transactionAction->quantity = $available;
-                        $transactionAction->save();
-                    }
-
-                    return AlertHelper::error(
+                if ($quantity > $available) {
+                    AlertHelper::error(
                         'Gagal',
-                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$inputQuantity}."
+                        "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$quantity}."
                     );
+                    return true;
                 }
             }
 
-            // Update nilai tampilan
-            $this->transaction_actions[$key]['quantity'] = number_format($quantity, 0, ',', '.');
-            $this->transaction_actions[$key]['sub_total_price'] = number_format($price * $quantity, 0, ',', '.');
-
-            // Update database
-            $transactionAction = TransactionDetail::find($action['id']);
             if ($transactionAction) {
                 $transactionAction->update([
                     'quantity' => $quantity,
                     'price' => $price,
-                    'name' => $action['description'] ?? '',
-                    'sub_total_price' => $this->parseIntValue($this->transaction_actions[$key]['sub_total_price'] ?? 0),
+                    'discount_type' => $discountType,
+                    'discount' => $discount,
+                    'discount_value' => $discountValue,
+                    'sub_total_price' => $subTotalPrice,
+                    'name' => $action['description'] ?? $product?->name ?? $transactionAction->name,
                     'description' => $action['description'] ?? '',
+                    'nurse_id' => !empty($action['nurse_id']) ? $action['nurse_id'] : null,
+                    'doctor_id' => !empty($action['doctor_id']) ? $action['doctor_id'] : null,
                 ]);
             }
+
+            $this->transaction_actions[$key]['price'] = $price;
+            $this->transaction_actions[$key]['quantity'] = $quantity;
+            $this->transaction_actions[$key]['discount_value'] = $discountValue;
+            $this->transaction_actions[$key]['sub_total_price'] = $subTotalPrice;
         }
+
+        $this->updateTotal();
     }
 
     public function confirmDeleteAction($id)
@@ -1056,11 +1698,28 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $before_photo = null;
         if ($this->before_photo) {
-            $before_photo = $this->before_photo->store('proof_of_action/before', 'public');
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->before_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/before/'.$randomName, (string) $encoded);
+            $before_photo = 'proof_of_action/before/'.$randomName;
         }
+
         $after_photo = null;
         if ($this->after_photo) {
-            $after_photo = $this->after_photo->store('proof_of_action/after', 'public');
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->after_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/after/'.$randomName, (string) $encoded);
+            $after_photo = 'proof_of_action/after/'.$randomName;
         }
         TransactionProofOfAction::create([
             'transaction_id' => $this->transaction_id,
@@ -1082,6 +1741,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function deleteProofOfAction($id)
     {
+
         $proof_of_action = TransactionProofOfAction::find($id[0]);
 
         if ($proof_of_action) {
@@ -1104,6 +1764,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $this->transaction_recipe_id = null; // Reset transaction_recipe_id
         $this->type = 'medicine';
+
         return $this->dispatch('open-modal', ['id' => 'modalProduct']);
     }
 
@@ -1125,24 +1786,52 @@ class AdminConsultationConsultationDetailIndex extends Component
             // ->whereHas('productType', fn($query) => $query->where('name', 'Obat'))
             ->first();
 
-        if (!$product) {
+        if (! $product) {
             // $this->reset('search_sku');
-            return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+            AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
+
+            return true;
         }
 
         // Check stock
         if ($product->is_non_stock == false) {
             $productStock = $product->productStock()->where('company_id', $companyId)->where('branch_id', $branchId)->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
-                return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
-            }
+            // if (!$productStock || $productStock->quantity <= 0) {
+            //     AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
+            //     return true;
+            // }
         }
+
+        // if ($productStock?->quantity_now <= 0) {
+        //     AlertHelper::error('Gagal', 'Stok produk tidak mencukupi.');
+        //     return true;
+        // }
 
         $productPrice = $product->productPrice()->where('company_id', $companyId)->where('branch_id', $branchId)->where('is_updated', true)->first();
 
-        if (!$productPrice) {
-            return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+        if (! $productPrice) {
+
+            $productPrice = ProductPrice::where('product_id', $id)
+                ->where('company_id', $companyId)
+                // ->where('is_updated', false)
+                ->first();
+
+            $productPrice?->update(['is_updated' => true]);
+            $productPrice = ProductPrice::where('product_id', $id)
+                ->where('company_id', $companyId)
+                ->where('branch_id', $branchId)
+                ->where('is_updated', true)
+                ->first();
+
+            AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
+        }
+        $price = $productPrice?->price ?? 0;
+
+        if ($price == 0) {
+            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+
+            return;
         }
 
         // Get or create transaction recipe
@@ -1160,15 +1849,17 @@ class AdminConsultationConsultationDetailIndex extends Component
             'transaction_id' => $this->transaction_id,
             'product_id' => $product->id,
             'quantity' => 1,
-            'price' => $productPrice->price,
-            'sub_total_price' => $productPrice->price,
+            'price' => $price,
+            'sub_total_price' => $price,
             'dosage_drug' => $product->medicine_dosage ?? 0,
             'type_transaction' => 'recipe',
         ]);
 
         $this->closeModalProduct();
         $this->detailMedicine();
-        return AlertHelper::success('Berhasil', 'Obat berhasil ditambahkan ke resep.');
+        AlertHelper::success('Berhasil', 'Obat berhasil ditambahkan ke resep.');
+
+        return true;
     }
 
     public function detailMedicine()
@@ -1198,28 +1889,38 @@ class AdminConsultationConsultationDetailIndex extends Component
             ];
 
             foreach ($transactionDetail->transactionDetail as $detail) {
+                $quantity_real = $this->parseFloatValue($detail->quantity_real ?? 0);
+                $quantity = $medicine_type ? $medicine_type->is_single ? $transactionDetail->numero_recipe : $this->parseIntValue($quantity_real) : 0;
                 $this->recipes[$key]['details'][] = [
                     'id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'product_name' => $detail->product->name,
-                    'quantity_real' => $detail->quantity_real,
-                    'quantity' => $detail->quantity,
+                    'quantity_real' => $quantity_real,
+                    'quantity' => $quantity,
                     'price' => $detail->price,
-                    'sub_total_price' => $detail->sub_total_price,
+                    'discount' => $detail->discount,
+                    'discount_type' => $detail->discount_type,
+                    'discount_value' => $detail->discount_value,
+                    'sub_total_price' => ($detail->price * $quantity) - ($detail->discount_value ?? 0),
                 ];
             }
         }
+        $this->updateTotal();
         // $this->updateTransactionRecipe();
     }
 
     public function confirmDeleteTransactionRecipe($transactionRecipeId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+        AlertHelper::confirmDelete('deleteTransactionRecipe', 'Apakah Anda yakin ingin menghapus item ini?', $transactionRecipeId);
+
+        return true;
     }
 
     public function confirmDeleteTransactionDetail($transactionDetailId)
     {
-        return AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
+        AlertHelper::confirmDelete('deleteTransactionDetail', 'Apakah Anda yakin ingin menghapus item ini?', $transactionDetailId);
+
+        return true;
     }
 
     public function deleteTransactionDetail($transactionDetailId)
@@ -1233,6 +1934,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         } else {
             AlertHelper::error('Gagal', 'Item tidak ditemukan.');
         }
+
+        return true;
     }
 
     public function deleteTransactionRecipe($transactionRecipeId)
@@ -1248,6 +1951,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         } else {
             AlertHelper::error('Gagal', 'Item tidak ditemukan.');
         }
+
+        return true;
     }
 
     public function updatedRecipes()
@@ -1255,8 +1960,9 @@ class AdminConsultationConsultationDetailIndex extends Component
         foreach ($this->recipes as $key => $value) {
             $transactionRecipe = TransactionRecipe::find($value['id']);
 
-            if (!$transactionRecipe) {
+            if (! $transactionRecipe) {
                 AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+
                 continue;
             }
 
@@ -1264,7 +1970,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $transactionRecipe->medicine_type_id = $value['medicine_type_id'] ?? null;
             $transactionRecipe->price_service_one = $this->parseIntValue($value['price_service_one'] ?? 0);
             $transactionRecipe->price_service_other = $this->parseIntValue($value['price_service_other'] ?? 0);
-            $transactionRecipe->product_id = !empty($value['product_id']) ? $value['product_id'] : null;
+            $transactionRecipe->product_id = ! empty($value['product_id']) ? $value['product_id'] : null;
             $transactionRecipe->numero_recipe = $this->parseIntValue($value['numero_recipe']);
             $transactionRecipe->quantity = $this->parseIntValue($value['quantity']);
             $transactionRecipe->price = $this->parseIntValue($value['price']);
@@ -1272,23 +1978,42 @@ class AdminConsultationConsultationDetailIndex extends Component
             $transactionRecipe->description = $value['description'] ?? null;
             $transactionRecipe->save(); // Observer akan handle
 
-            if (!empty($value['details'])) {
+            if (! empty($value['details'])) {
                 foreach ($value['details'] as $detail) {
                     $transactionDetail = TransactionDetail::find($detail['id']);
 
-                    if (!$transactionDetail || empty($detail['product_id'])) {
+                    if (! $transactionDetail || empty($detail['product_id'])) {
                         continue;
                     }
 
                     $productRecipe = Product::find($detail['product_id']);
-                    if (!$productRecipe) continue;
+                    if (! $productRecipe) {
+                        continue;
+                    }
 
                     $transactionDetail->product_id = $detail['product_id'];
                     $transactionDetail->type = $detail['type'] ?? 'single';
                     $transactionDetail->quantity_real = $this->parseFloatValue($detail['quantity_real'] ?? 0);
-                    $transactionDetail->quantity = $this->parseIntValue($detail['quantity']);
-                    $transactionDetail->price = $this->parseFloatValue($detail['price']);
-                    $transactionDetail->sub_total_price = $this->parseFloatValue($detail['sub_total_price']);
+                    $quantity = $this->parseIntValue($detail['quantity']);
+                    $price = intval(Str::replace('.', '', number_format($detail['price'], 0, ',', '.')));
+
+                    $discountType = $detail['discount_type'] ?? 'nominal';
+                    $discountStr = $detail['discount'] ?? '0';
+                    $discount = $this->parseFloatValue($discountStr);
+
+                    if ($discountType === 'percentage') {
+                        $discountValue = ($price * $quantity) * ($discount / 100);
+                    } else {
+                        $maxNominal = $price * $quantity;
+                        $discountValue = $discount;
+                    }
+
+                    $transactionDetail->quantity = $quantity;
+                    $transactionDetail->price = $price;
+                    $transactionDetail->discount_type = $discountType;
+                    $transactionDetail->discount = $discount;
+                    $transactionDetail->discount_value = $discountValue;
+                    $transactionDetail->sub_total_price = ($price * $quantity) - $discountValue;
                     $transactionDetail->save(); // Observer akan validasi stok
                 }
             }
@@ -1315,30 +2040,31 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $medicineType = MedicineType::find($transactionRecipe->medicine_type_id);
                 $numeroRecipe = $this->parseIntValue($transactionRecipe->numero_recipe ?? 0);
 
-                if (!$medicineType) {
-                    AlertHelper::error('Gagal', "Tipe Resep Pada /R" . ($key + 1) . " tidak ditemukan.");
+                if (! $medicineType) {
+                    // tetap dibiarkan gagal kalau tipe resep tidak ada
+                    AlertHelper::error('Gagal', 'Tipe Resep Pada /R'.($key + 1).' tidak ditemukan.');
+
                     continue;
                 }
 
-                $inputQuantityRecip = $transactionRecipe->quantity ?? 0;
-
                 $product = $transactionRecipe->product_id ? Product::find($transactionRecipe->product_id) : null;
 
-                $productStock = $product ? ProductStock::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id' => $branchId
-                ])->first() : null;
-
-                $productPrice = $product ? ProductPrice::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id' => $branchId,
-                    'is_updated' => true
-                ])->first() : null;
-
-                $quantity = 0;
+                // Use existing price if available, otherwise fetch from database
                 $price = 0;
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
+                    $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    $productPrice = $product ? ProductPrice::where([
+                        'product_id' => $product->id,
+                        'company_id' => $companyId,
+                        'branch_id' => $branchId,
+                        'is_updated' => true,
+                    ])->first() : null;
+                    $price = $productPrice?->price ?? 0;
+                }
+                $quantity = $transactionRecipe->quantity ?? 0;
 
                 if ($numeroRecipe > 0) {
                     if ($medicineType->is_single) {
@@ -1363,88 +2089,45 @@ class AdminConsultationConsultationDetailIndex extends Component
                     // === UPDATE RECIPE DETAILS ===
                     foreach ($transactionRecipe->transactionDetail as $detail) {
                         $productRecipe = Product::find($detail->product_id);
-
-                        if (!$productRecipe) {
-                            AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
-                            continue;
+                        if (! $productRecipe) {
+                            continue; // skip tanpa validasi
                         }
 
-                        $productStockRecipe = ProductStock::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId
-                        ])->first();
-
-                        $productPriceRecipe = ProductPrice::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId,
-                            'is_updated' => true
-                        ])->first();
-
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
-
-                        if ($medicineType->is_single) {
-                            // === SINGLE ===
-                            if ($productRecipe->is_non_stock) {
-                                $quantityRecipe = $numeroRecipe;
-                            } elseif (!$productStockRecipe) {
-                                $quantityRecipe = 1;
-                                AlertHelper::error('Gagal', "Stok produk '{$productRecipe->name}' tidak ditemukan.");
-                            } else {
-                                $lockedStock = TransactionDetail::where('product_id', $productRecipe->id)
-                                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                    ->when(
-                                        $detail,
-                                        fn($query) =>
-                                        $query->where('id', '!=', $detail->id)
-                                    )
-                                    ->sum('quantity');
-
-                                // Hitung locked stock dari resep aktif
-                                $lockedStockRecipe = TransactionRecipe::where('product_id', $productRecipe->id)
-                                    ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-                                    ->sum('quantity');
-
-                                // Hitung stok tersedia
-                                $availableStockDetail = $productStockRecipe->quantity - $lockedStock - $lockedStockRecipe;
-
-                                if ($numeroRecipe > $availableStockDetail) {
-                                    $quantityRecipe = $availableStockDetail;
-
-                                    if ($detail) {
-                                        $detail->quantity = $availableStockDetail;
-                                        $detail->sub_total_price = $priceRecipe * $availableStockDetail;
-                                        $detail->save();
-                                    }
-
-                                    return AlertHelper::error(
-                                        'Gagal',
-                                        "Stok produk '{$productRecipe->name}' tidak mencukupi. Tersedia: {$availableStockDetail}, Diminta: {$numeroRecipe}."
-                                    );
-                                } else {
-                                    $quantityRecipe = $numeroRecipe;
-                                }
-                            }
-
-                            $detail->fill([
-                                'type' => 'single',
-                                'dosage_doctor' => 0,
-                                'dosage_drug' => 0,
-                                'quantity_real' => $quantityRecipe,
-                                'quantity' => $quantityRecipe,
-                                'price' => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $quantityRecipe,
-                            ])->save();
+                        // Use existing price if available, otherwise fetch from database
+                        $priceRecipe = 0;
+                        if ($detail->price > 0) {
+                            // Use existing stored price to preserve historical data
+                            $priceRecipe = $detail->price;
                         } else {
-                            $detail->quantity = round($detail->quantity_real) ?? 1;
-
-                            $detail->fill([
-                                'type' => $detail->type ?? 'single',
-                                'price' => $priceRecipe,
-                                'sub_total_price' => $priceRecipe * $detail->quantity
-                            ])->save();
+                            // Only fetch from database if price is not set (new record)
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id' => $branchId,
+                                'is_updated' => true,
+                            ])->first();
+                            $priceRecipe = $productPriceRecipe?->price ?? 0;
                         }
+
+                        if ($priceRecipe == 0) {
+                            AlertHelper::error('Gagal', 'Harga produk tidak boleh 0.');
+
+                            return;
+                        }
+
+                        $quantityReal = $medicineType->is_single ? $detail->quantity_real ?? $numeroRecipe > 0 ? $numeroRecipe : ($detail->quantity_real ?? 1) : ($detail->quantity_real ?? 0);
+
+                        $quantity = ceil($medicineType->is_single ? $detail->quantity_real ?? $numeroRecipe > 0 ? $numeroRecipe : ($detail->quantity_real ?? 1) : ($detail->quantity_real ?? 0));
+
+                        $detail->fill([
+                            'type' => $medicineType->is_single ? 'single' : ($detail->type ?? 'single'),
+                            'dosage_doctor' => 0,
+                            'dosage_drug' => 0,
+                            'quantity_real' => $quantityReal,
+                            'quantity' => $quantity,
+                            'price' => $priceRecipe,
+                            'sub_total_price' => $priceRecipe * $quantity,
+                        ])->save();
                     }
                 }
             }
@@ -1452,8 +2135,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui resep: ' . $e->getMessage());
-            Log::error('Error updating transaction recipe: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui resep: '.$e->getMessage());
+            Log::error('Error updating transaction recipe: '.$e->getMessage());
         }
     }
 
@@ -1466,23 +2149,55 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function render()
     {
+        $this->transaction->loadMissing(['patient.userDetail', 'doctor.userDetail', 'controlDoctor', 'location']);
+
         return view('livewire.admin.consultation.consultation.detail.admin-consultation-consultation-detail-index', [
             'icds' => $this->getIcds(),
             'actions' => $this->getActions(),
             'master_consultation_body_sites' => $this->MasterConsultationBodySite(),
             'master_consultation_categories' => $this->MasterConsultationCategory(),
-            'master_consultation_clinic_statuses' => $this->MasterConsultationClinicStatus(),
+            // 'master_consultation_clinic_statuses' => $this->MasterConsultationClinicStatus(),
             'master_consultation_severities' => $this->MasterConsultationSeverity(),
-            'master_consultation_verification_statuses' => $this->MasterConsultationVerificationStatus(),
+            // 'master_consultation_verification_statuses' => $this->MasterConsultationVerificationStatus(),
             'master_consultation_snomed_cts' => $this->MasterConsultationSnomedCT(),
             'master_consultation_terminologies' => $this->MasterConsultationTerminology(),
             'medicines' => $this->getMedicines(),
             'nurses' => $this->getNurses(),
             'master_medication_request_dosage_routes' => $this->masterMedicationRequestDosageRoute(),
             'how_to_uses' => $this->howToUses(),
+            'productGets' => $this->getAllProducts(),
+            'allergiMedicines' => $this->getAllergiMedicines(),
+            'topICD10s' => $this->getTopICD10s(),
         ])
             ->extends('layout.app')
             ->section('content');
+    }
+
+    private function getAllergiMedicines()
+    {
+        if ($this->type !== 'alergi') {
+            return [];
+        }
+
+        return AllergyMedicine::search($this->search)->where('user_id', $this->transaction->patient_id)->get();
+    }
+
+    private function getTopICD10s()
+    {
+        if ($this->tab !== 'diagnosa') {
+            return [];
+        }
+
+        return TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
+            ->whereHas(
+                'transaction',
+                fn ($query) => $query->where('company_id', Auth::user()->company_id)
+            )
+            ->with('icd10:id,code,display') // join ICD10 biar langsung dapat detailnya
+            ->groupBy('icd10_id')
+            ->orderByDesc('total')
+            ->limit(20)
+            ->get()->toArray();
     }
 
     private function MasterConsultationBodySite()
@@ -1532,22 +2247,46 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function getIcds()
     {
-        if ($this->type !== 'icd10' && $this->type !== 'icd9' && $this->type !== 'supporting_icd10') {
+        if (! in_array($this->type, ['icd10', 'icd9', 'supporting_icd10'])) {
             return [];
         }
 
+        $transactionICD10 = TransactionIcd10::select('icd10_id', DB::raw('COUNT(*) as total'))
+            ->whereHas(
+                'transaction',
+                fn ($query) => $query->where('company_id', Auth::user()->company_id)
+            )
+            ->with('icd10:id,code,display')
+            ->groupBy('icd10_id')
+            ->orderByDesc('total')
+            ->limit(20)
+            ->pluck('icd10_id');
+
         $model = in_array($this->type, ['icd10', 'supporting_icd10']) ? Icd10::class : Icd9::class;
 
-        return $model::select('id', 'code', 'display')->search($this->search)->paginate($this->perPage);
+        return $model::select('id', 'code', 'display')
+            ->whereNotIn('id', $transactionICD10)
+            ->search($this->search)   // pastikan scopeSearch ada di model
+            ->paginate($this->perPage);
     }
 
     private function getActions()
     {
-        if ($this->type !== 'action') {
+        if (! in_array($this->type, ['action', 'odontogram_action'])) {
             return [];
         }
 
         return $this->getProducts(true);
+    }
+
+    private function getAllProducts()
+    {
+        $products = Product::where('company_id', Auth::user()->company_id)
+            ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return $this->tab == 'jadwal-kontrol' ? $products : [];
     }
 
     private function getMedicines()
@@ -1576,6 +2315,7 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $query = Product::search($this->search)
             ->select('id', 'sku_number', 'name', 'description', 'company_id')
+            ->orderBy('name', 'asc')
             ->where('company_id', Auth::user()->company_id);
 
         // Optimasi: constraint dengan branch_id untuk relations
@@ -1583,11 +2323,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $query->with([
             'company:id,name',
-            'productStock' => function ($q) use ($branchId) {
-                $q->select('id', 'product_id', 'quantity')->where('branch_id', $branchId);
+            'productStock' => function ($q) {
+                $q->select('id', 'product_id', 'quantity');
             },
-            'productPrice' => function ($q) use ($branchId) {
-                $q->select('id', 'product_id', 'price', 'recipe')->where('branch_id', $branchId);
+            'productPrice' => function ($q) {
+                $q->select('id', 'product_id', 'price', 'recipe');
             },
         ]);
 
@@ -1602,14 +2342,16 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function getBranchId()
     {
-        return Cache::remember('branch_id_' . Auth::user()->company_id, 3600, function () {
+        return Cache::remember('branch_id_'.Auth::user()->company_id, 3600, function () {
             return Branch::where('company_id', Auth::user()->company_id)->value('id');
         });
     }
 
     public function confirmSave()
     {
-        return AlertHelper::confirmSave('simpan', 'Apakah Anda yakin ingin menyimpan perubahan ini?');
+        AlertHelper::confirmSave('simpan', 'Apakah Anda yakin ingin menyimpan perubahan ini?');
+
+        return true;
     }
 
     public function simpan()
@@ -1627,9 +2369,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
 
-        if (!$transactionPrimarys && !$transactionPrimarys->snomed_code) {
-            return AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
-        }
+        // if (! $transactionPrimarys && ! $transactionPrimarys->snomed_code) {
+        //     AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+
+        //     return true;
+        // }
 
         $error = $this->validateTransactionSecondary();
         if ($error !== null) {
@@ -1662,9 +2406,9 @@ class AdminConsultationConsultationDetailIndex extends Component
     {
         $fields = [
             'subjective' => 'Subjective',
-            'objective' => 'Objective',
-            'assessment' => 'Assessment',
-            'plan' => 'Plan',
+            // 'objective' => 'Objective',
+            // 'assessment' => 'Assessment',
+            // 'plan' => 'Plan',
         ];
 
         $emptyFields = [];
@@ -1675,12 +2419,12 @@ class AdminConsultationConsultationDetailIndex extends Component
             }
         }
 
-        if (!empty($emptyFields)) {
+        if (! empty($emptyFields)) {
             $this->changeTab('diagnosa');
-            AlertHelper::error('Gagal', 'Field diagnosa wajib diisi: ' . implode(', ', $emptyFields));
+            AlertHelper::error('Gagal', 'Field diagnosa wajib diisi: '.implode(', ', $emptyFields));
+
             return false; // Return boolean false untuk error
         }
-
 
         return null;
     }
@@ -1692,7 +2436,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'verification_status' => 'Status Verifikasi',
             'clinical_status' => 'Status Klinik',
             // 'snomed_code' => 'Snomed Code',
-            'onset_datetime' => 'Onset Datetime'
+            // 'onset_datetime' => 'Onset Datetime',
         ];
 
         $isAnyFieldFilled = false;
@@ -1700,7 +2444,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         // Cek apakah ada salah satu field yang terisi
         foreach ($fields as $fieldKey => $fieldName) {
-            if (!empty(trim($this->$fieldKey))) {
+            if (! empty(trim($this->$fieldKey))) {
                 $isAnyFieldFilled = true;
                 break;
             }
@@ -1714,9 +2458,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
             }
 
-            if (!empty($emptyFields)) {
+            if (! empty($emptyFields)) {
                 $this->changeTab('diagnosa');
-                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: ' . implode(', ', $emptyFields));
+                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: '.implode(', ', $emptyFields));
+
                 return false;
             }
         }
@@ -1730,8 +2475,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             'description_secondary' => 'Deskripsi Sekunder',
             'supporting_verification_status' => 'Status Verifikasi',
             'supporting_clinical_status' => 'Status Klinik',
-            'supporting_snomed_code' => 'Snomed Code',
-            'supporting_onset_datetime' => 'Onset Datetime'
+            // 'supporting_snomed_code' => 'Snomed Code',
+            // 'supporting_onset_datetime' => 'Onset Datetime',
         ];
 
         $isAnyFieldFilled = false;
@@ -1739,7 +2484,7 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         // Cek apakah ada salah satu field yang terisi
         foreach ($fields as $fieldKey => $fieldName) {
-            if (!empty(trim($this->$fieldKey))) {
+            if (! empty(trim($this->$fieldKey))) {
                 $isAnyFieldFilled = true;
                 break;
             }
@@ -1753,9 +2498,10 @@ class AdminConsultationConsultationDetailIndex extends Component
                 }
             }
 
-            if (!empty($emptyFields)) {
+            if (! empty($emptyFields)) {
                 $this->changeTab('diagnosa');
-                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: ' . implode(', ', $emptyFields));
+                AlertHelper::error('Gagal', 'Field Keluhan wajib diisi: '.implode(', ', $emptyFields));
+
                 return false;
             }
         }
@@ -1793,14 +2539,15 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function validateFieldGroup($fields, $tab, $groupName)
     {
-        $filledFields = array_filter($fields, fn($field) => !empty($this->$field), ARRAY_FILTER_USE_KEY);
+        $filledFields = array_filter($fields, fn ($field) => ! empty($this->$field), ARRAY_FILTER_USE_KEY);
         $filledCount = count($filledFields);
         $totalFields = count($fields);
 
         if ($filledCount > 0 && $filledCount < $totalFields) {
             $emptyFields = array_diff_key($fields, $filledFields);
             $this->changeTab($tab);
-            AlertHelper::error('Gagal', 'Lengkapi field ' . $groupName . ' yang kosong: ' . implode(', ', $emptyFields) . ', atau kosongkan semua field ' . $groupName . '.');
+            AlertHelper::error('Gagal', 'Lengkapi field '.$groupName.' yang kosong: '.implode(', ', $emptyFields).', atau kosongkan semua field '.$groupName.'.');
+
             return false; // Return boolean false untuk error
         }
 
@@ -1809,7 +2556,6 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function validateRecipes()
     {
-
         $recipes = $this->transaction
             ->transactionRecipes()
             ->with(['transactionDetail', 'medicineType'])
@@ -1819,35 +2565,28 @@ class AdminConsultationConsultationDetailIndex extends Component
             $index = $key + 1;
 
             // Validasi basic recipe
-            if (!$recipe->medicine_type_id) {
-                return AlertHelper::error('Gagal', "Tipe resep /R {$index} belum dipilih.");
+            if (! $recipe->medicine_type_id) {
+                AlertHelper::error('Gagal', "Tipe resep /R {$index} belum dipilih.");
+
+                return true;
             }
 
             if ($recipe->numero_recipe <= 0) {
-                return AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
+                AlertHelper::error('Gagal', "Quantity resep /R {$index} belum diisi.");
+
+                return true;
             }
 
-            if (!$recipe->medicineType) {
-                return AlertHelper::error('Gagal', "Tipe resep /R {$index} tidak ditemukan di database.");
+            if (! $recipe->medicineType) {
+                AlertHelper::error('Gagal', "Tipe resep /R {$index} tidak ditemukan di database.");
+
+                return true;
             }
-            // if (!$recipe->how_to_use_id && !$recipe->route_coding_code && !$recipe->description) {
-            //     return AlertHelper::error('Gagal', "Cara penggunaan & rute pemberian & Deskripsi Aturan Pakai /R {$index} belum diisi.");
-            // }
-
-            // if ($recipe->how_to_use_id && !HowToUse::find($recipe->how_to_use_id)) {
-            //     return AlertHelper::error('Gagal', "Cara penggunaan /R {$index} tidak ditemukan.");
-            // }
-
-            // if ($recipe->route_coding_code && !MasterMedicationRequestDosageRoute::where('code', $recipe->route_coding_code)->exists()) {
-            //     return AlertHelper::error('Gagal', "Rute pemberian /R {$index} tidak ditemukan.");
-            // }
-
-            // if (!$recipe->description) {
-            //     return AlertHelper::error('Gagal', "Deskripsi resep /R {$index} belum diisi.");
-            // }
 
             if ($recipe->transactionDetail->isEmpty()) {
-                return AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
+                AlertHelper::error('Gagal', "Detail obat /R {$index} belum diisi.");
+
+                return true;
             }
 
             // Validasi detail
@@ -1863,79 +2602,90 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     private function validateRecipeDetail($detail, $recipeIndex, $medicineType)
     {
-        if (!$detail->product_id) {
+        if (! $detail->product_id) {
             AlertHelper::error('Gagal', "Produk /R {$recipeIndex} belum dipilih.");
-            return false; // Return false to indicate error
+
+            return true;
         }
 
         $product = Product::find($detail->product_id);
-
-        if ($product->is_non_stock) {
-            return null;
-        }
-        if (!$product) {
+        if (! $product) {
             AlertHelper::error('Gagal', "Produk dengan ID {$detail->product_id} tidak ditemukan.");
-            return true; // Return false to indicate error
+
+            return true;
         }
 
-        if (!$detail->quantity_real) {
-            AlertHelper::error('Gagal', "Dosis dokter/obat /R {$recipeIndex} belum diisi.");
-            return true; // Return false to indicate error
+        if (! $detail->quantity_real) {
+            AlertHelper::error('Gagal', "Quantity obat /R {$recipeIndex} belum diisi.");
+
+            return true;
         }
 
         if ($detail->quantity <= 0) {
             AlertHelper::error('Gagal', "Quantity /R {$recipeIndex} belum diisi.");
-            return true; // Return false to indicate error
+
+            return true;
         }
 
-        $productStock = ProductStock::where('product_id', $detail->product_id)
-            ->where('company_id', Auth::user()->company_id)
-            ->where('branch_id', $this->getBranchId())
-            ->first();
-
-        // Hitung locked stock dari transaksi aktif lainnya
-        $lockedStock = TransactionDetail::where('product_id', $detail->product_id)
-            ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-            ->when(
-                $detail,
-                fn($query) =>
-                $query->where('id', '!=', $detail->id)
-            )
-            ->sum('quantity');
-
-        // Hitung locked stock dari resep aktif
-        $lockedStockRecipe = TransactionRecipe::where('product_id', $detail->product_id)
-            ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
-            ->sum('quantity');
-
-        // Hitung stok tersedia
-        $available = $productStock->quantity - $lockedStock - $lockedStockRecipe;
-
-        // Validasi stok
-        if ($detail->quantity > $available) {
-            if ($detail) {
-                $detail->quantity = $available;
-                $detail->sub_total_price = $detail->price * $available;
-                $detail->save();
-            }
-
-            return AlertHelper::error(
-                'Gagal',
-                "Stok produk '{$product->name}' tidak mencukupi. Tersedia: {$available}, Dibutuhkan: {$detail->quantity}."
-            );
-        }
+        // 🚫 HAPUS validasi stok — tidak ada pengecekan ProductStock, lockedStock, available.
+        // Dengan begini meskipun stok kosong, proses tetap lanjut.
 
         return null;
     }
 
     private function saveTransaction()
     {
-        $productService = new ProductService();
+        $productService = new ProductService;
         $companyId = Auth::user()->company_id;
         $branch = Branch::where('company_id', $companyId)->first();
+        $company = Company::find($companyId);
 
-        if (!$branch) {
-            return AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
+        if (! $branch) {
+            AlertHelper::error('Gagal', 'Branch tidak ditemukan.');
+
+            return true;
+        }
+
+        // Validasi Diagnosa
+        $error = $this->validateDiagnosis();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $error = $this->validateTransactionPrimary();
+        if ($error !== null) {
+            return $error;
+        }
+
+        $transactionPrimarys = TransactionPrimary::where('transaction_id', $this->transaction_id)->first();
+
+        if (! $transactionPrimarys && ! $transactionPrimarys->snomed_code) {
+            AlertHelper::error('Gagal', 'Snomed Code utama harus diisi.');
+
+            return true;
+        }
+
+        $error = $this->validateTransactionSecondary();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Jadwal Kontrol
+        $error = $this->validateScheduleControl();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Rujukan
+        $error = $this->validateReferral();
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Validasi Resep
+        $error = $this->validateRecipes();
+        if ($error !== null) {
+            return $error;
         }
 
         $encounter = Encounter::where('transaction_id', $this->transaction_id)->first();
@@ -1944,8 +2694,10 @@ class AdminConsultationConsultationDetailIndex extends Component
             DB::beginTransaction();
 
             $transaction = Transaction::find($this->transaction_id);
-            if (!$transaction) {
-                return AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+            if (! $transaction) {
+                AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
+
+                return true;
             }
 
             // Cek dan ambil data yang diperlukan dengan validasi null
@@ -1956,13 +2708,13 @@ class AdminConsultationConsultationDetailIndex extends Component
             $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
             // Validasi data yang diperlukan
-            if (!$patient) {
-                return AlertHelper::error('Gagal', 'Data pasien tidak ditemukan.');
-            }
+            // if (!$patient) {
+            //     return AlertHelper::error('Gagal', 'Data pasien tidak ditemukan.');
+            // }
 
-            if (!$doctor) {
-                return AlertHelper::error('Gagal', 'Data dokter tidak ditemukan.');
-            }
+            // if (!$doctor) {
+            //     return AlertHelper::error('Gagal', 'Data dokter tidak ditemukan.');
+            // }
 
             // Hanya jalankan API service jika transactionCondition ada
             if ($transactionCondition && $encounter) {
@@ -1971,20 +2723,20 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'id' => null,
                     'company_id' => $companyId,
                     'transaction_id' => $this->transaction_id,
-                    'encounter_id' => $encounter->id,
+                    'encounter_id' => $encounter?->id,
                 ];
 
                 $dataPrimary = [
-                    "id" => "",
-                    "transaction_condition_id" => $transactionCondition->id,
-                    "company_id" => $companyId,
-                    "patient_id" => $patient->id,
-                    "encounter_id" => $encounter->id,
-                    "clinical_status" => $transactionCondition->clinical_status,
-                    "category" => "chief-complaint",
-                    "code" => $transactionCondition->snomed_code,
-                    "onset_date_time" => $transactionCondition->onset_date_time,
-                    "notes" => [$transactionCondition->description]
+                    'id' => '',
+                    'transaction_condition_id' => $transactionCondition->id,
+                    'company_id' => $companyId,
+                    'patient_id' => $patient?->id,
+                    'encounter_id' => $encounter?->id,
+                    'clinical_status' => $transactionCondition?->clinical_status,
+                    'category' => 'chief-complaint',
+                    'code' => $transactionCondition?->snomed_code,
+                    'onset_date_time' => $transactionCondition?->onset_date_time,
+                    'notes' => [$transactionCondition?->description],
                 ];
 
                 // app(apiservice::class)->createConditionPrimary($data);
@@ -2044,14 +2796,25 @@ class AdminConsultationConsultationDetailIndex extends Component
                     'type' => 'outpatient',
                     'status' => 'in-progress',
                     'class_code' => 'AMB',
-                    "hospital_discharge_text" => $this->return_recommendation,
+                    'hospital_discharge_text' => $this->return_recommendation,
                 ];
 
                 app(apiservice::class)->createTransaction($dataEncounter);
             }
 
-            // Update transaction status
-            $transaction->update(['status' => 'pharmacy']);
+            $routeStatus = $transaction->status == 'consultation' ? 'user.consultation.consultation' : 'user.consultation.consultation.detail';
+
+            if ($company->with_pharmacy) {
+                $status = 'process';
+            } else {
+                $status = $transaction->status == 'consultation' ? 'pharmacy' : $transaction->status;
+            }
+
+            // Update transaction status and consent actions
+            $transaction->update([
+                'status' => $status,
+                'consent_actions' => $this->consent_actions,
+            ]);
             // if ($transaction->transactionRecipes()->count() <= 0) {
             // } else {
             //     $this->updateServiceTransactionRecipe($transaction);
@@ -2065,7 +2828,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'text' => 'Transaksi berhasil disimpan!',
             ]);
 
-            return redirect()->route('user.consultation.consultation');
+            return redirect()->route($routeStatus);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving transaction: ', [
@@ -2076,13 +2839,25 @@ class AdminConsultationConsultationDetailIndex extends Component
                 'company_id' => $companyId,
                 'branch_id' => $branch->id,
             ]);
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
+
+            return true;
         }
+    }
+
+    public static function error($title, $message)
+    {
+        session()->flash('error', ['title' => $title, 'message' => $message]);
     }
 
     private function processDetailLevel($transaction, $data, $productService, $companyId, $branchId)
     {
         $transactionDetail = TransactionDetail::findOrFail($data['id']);
+
+        if (! $data['product_id']) {
+            return;
+        }
+
         $product = Product::findOrFail($data['product_id']);
 
         $productPackage = ProductPackage::where('product_id', $product->id)->where('company_id', $companyId)->get();
@@ -2152,8 +2927,10 @@ class AdminConsultationConsultationDetailIndex extends Component
         ]);
 
         $transactionRecipe = TransactionRecipe::find($this->transaction_recipe_id);
-        if (!$transactionRecipe) {
-            return AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+        if (! $transactionRecipe) {
+            AlertHelper::error('Gagal', 'Resep tidak ditemukan.');
+
+            return true;
         }
 
         $transactionRecipe->how_to_use_id = HowToUse::create([
@@ -2167,7 +2944,9 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         $this->closeModalHowToUse();
         $this->detailMedicine();
-        return AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+        AlertHelper::success('Berhasil', 'Cara penggunaan berhasil disimpan.');
+
+        return true;
     }
 
     private function createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice)
@@ -2210,13 +2989,14 @@ class AdminConsultationConsultationDetailIndex extends Component
         $doctor = Practitioner::where('user_id', $transaction->doctor_id)->select('id')->first();
 
         // Validasi data yang diperlukan
-        if (!$encounter || !$patient || !$doctor) {
+        if (! $encounter || ! $patient || ! $doctor) {
             Log::warning('Missing required data for updateServiceTransactionRecipe', [
                 'transaction_id' => $transaction->id,
-                'encounter_exists' => !is_null($encounter),
-                'patient_exists' => !is_null($patient),
-                'doctor_exists' => !is_null($doctor),
+                'encounter_exists' => ! is_null($encounter),
+                'patient_exists' => ! is_null($patient),
+                'doctor_exists' => ! is_null($doctor),
             ]);
+
             return;
         }
 
@@ -2227,7 +3007,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $validity = $this->getValidatyRequest($transactionDetail, $transactionRecipe);
                 $medication = Medication::where('product_id', $transactionDetail->product_id)->first();
 
-                if (!$medication) {
+                if (! $medication) {
                     continue;
                 }
 
@@ -2258,7 +3038,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                             'dose_rate_type_coding_code' => 'ordered',
                             'dose_rate_quantity_value' => $transactionDetail->quantity ?? 0,
                             'dose_rate_quantity_code' => $transactionDetail->product->denominator_code ?? null,
-                        ]
+                        ],
                     ],
                     'dispense_request' => [
                         'interval_value' => 1,
@@ -2270,7 +3050,7 @@ class AdminConsultationConsultationDetailIndex extends Component
                         'quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
                         'expect_value' => $this->parseIntValue(number_format($validity['expect_value'] ?? 0, 0, ',', '.')),
                         'expect_code' => 'd',
-                    ]
+                    ],
                 ];
 
                 try {
@@ -2298,7 +3078,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             // Harian
             $jumlah_hari = ceil($total_obat / $frekuensi_per_hari);
             $tanggal_habis = clone $tanggal_mulai_obj;
-            $tanggal_habis->modify('+' . ($jumlah_hari - 1) . ' days');
+            $tanggal_habis->modify('+'.($jumlah_hari - 1).' days');
         } else {
             // Interval hari
             $jumlah_hari = ($total_obat - 1) * $interval_hari;
@@ -2329,5 +3109,17 @@ class AdminConsultationConsultationDetailIndex extends Component
                 $this->transaction_nurses[] = $nurse->id;
             }
         }
+    }
+
+    public function openModalAlergi(): void
+    {
+        $this->type = 'alergi';
+        $this->dispatch('open-modal', ['id' => 'modalAlergi']);
+    }
+
+    public function closeModalAlergi(): void
+    {
+        $this->reset(['type', 'search']);
+        $this->dispatch('close-modal', ['id' => 'modalAlergi']);
     }
 }

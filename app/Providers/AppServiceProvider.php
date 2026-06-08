@@ -12,7 +12,9 @@ use App\Observers\TransactionObserver;
 use App\Observers\Promotion\PromotionObserver;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Blade;
+use Carbon\Carbon;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,7 +31,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
         if (env('APP_ENV') !== 'local') {
             URL::forceScheme('https');
             $this->app['request']->server->set('HTTPS', true);
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('number', function ($expression) {
             return "<?php echo number_format($expression, 0, ',', '.'); ?>";
         });
+        Carbon::setLocale('id');
 
         // Transaction::observe(TransactionObserver::class);
         // TransactionDetail::observe(TransactionDetailObserver::class);

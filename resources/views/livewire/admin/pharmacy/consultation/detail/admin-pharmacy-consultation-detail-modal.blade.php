@@ -66,7 +66,7 @@
                                         <td class="py-3 px-4">{{ $product->name }}</td>
                                         <td class="py-3 px-4">{{ $product->description ?? '-' }}</td>
                                         <td class="py-3 px-4">
-                                            {{ $product->productStock?->quantity_now ?? 0 }}
+                                            {{ $product->productStock?->quantity ?? 0 }}
                                         </td>
                                         <td class="py-3 px-4">
                                             <x-product-price :product="$product" variant="table" />

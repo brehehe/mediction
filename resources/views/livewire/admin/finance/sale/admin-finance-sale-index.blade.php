@@ -6,6 +6,65 @@
             </div>
         </div>
     </div>
+
+    {{-- Statistics Cards --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Total Transaksi</p>
+                    <h3 class="text-3xl font-bold mt-2">{{ number_format($this->totalCount, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-receipt text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Total Penjualan</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalGrandTotal, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-money-bill-wave text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Rata-rata Transaksi</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->averageTransaction, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-chart-line text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filters --}}
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Dari</label>
+                <input type="date" class="form-control" wire:model.live="date_from">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Sampai</label>
+                <input type="date" class="form-control" wire:model.live="date_to">
+            </div>
+            <div class="flex items-end">
+                <button wire:click="resetFilters" class="btn btn-secondary w-full">
+                    <i class="fas fa-redo mr-2"></i> Reset Filter
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>

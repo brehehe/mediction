@@ -51,6 +51,20 @@
                 @enderror
             </div>
             <div class="mb-4">
+                <label for="head_circumference" class="block text-sm font-medium text-gray-700">Lingkar Kepala</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <input type="text" id="head_circumference" wire:model.defer="head_circumference"
+                        placeholder="Masukkan Lingkar Kepala" class="form-control rounded-r-none">
+                    <span
+                        class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
+                        bpm
+                    </span>
+                </div>
+                @error('head_circumference')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="mb-4">
                 <label for="breathing" class="block text-sm font-medium text-gray-700">Pernafasan</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
                     <input type="text" id="breathing" wire:model.defer="breathing" placeholder="Masukkan Pernafasan"
@@ -111,8 +125,8 @@
             <div class="mb-4">
                 <label for="height" class="block text-sm font-medium text-gray-700">Tinggi Badan</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input type="text" id="height" wire:model.defer="height" placeholder="Masukkan Tinggi Badan"
-                        class="form-control rounded-r-none">
+                    <input type="text" id="height" wire:model.defer="height"
+                        placeholder="Masukkan Tinggi Badan" class="form-control rounded-r-none">
                     <span
                         class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
                         cm

@@ -1,7 +1,7 @@
 <div>
     @include('livewire.admin.sale.pos.admin-sale-pos-modal')
 
-    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6" style="margin-top: 50px;">
         <div class="bg-white rounded-xl shadow-md p-4 h-[calc(100vh-7rem)] flex flex-col md:col-span-4">
             <!-- Header with Title and User Info -->
             <div class="flex justify-between items-center mb-4">
@@ -19,6 +19,21 @@
                                 <span>Tutup Kasir</span>
                             </button>
                         @endif
+                        {{-- <select wire:model.live="select_printer_id"
+                            class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Pilih Printer</option>
+                            @foreach ($selectedPrinters as $printer)
+                                <option value="{{ json_encode($printer) }}">
+                                    [{{ strtoupper($printer['type']) }}] {{ $printer['name'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <button wire:click='printInvoice()'
+                            class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Print</span>
+                        </button> --}}
+                        {{-- <button onclick="choosePrinter()">🔍 Pilih Printer Bluetooth</button> --}}
                         <button wire:click='openModal()'
                             class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
                             <i class="fas fa-plus"></i>
@@ -40,6 +55,7 @@
                     class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua Status</option>
                     <option value="completed">Selesai</option>
+                    <option value="take_medicine">Pengambilan Obat</option>
                     <option value="process">Proses</option>
                     <option value="draft">Draft</option>
                     <option value="cancelled">Dibatalkan</option>
@@ -62,7 +78,7 @@
             </div>
 
             <!-- Patient Filter Section -->
-            <div class="flex gap-4 mb-4">
+            {{-- <div class="flex gap-4 mb-4">
                 <div class="flex-1">
                     <select wire:model.live="patient_company_role_transaction_id"
                         class="w-full border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-2">
@@ -76,7 +92,7 @@
                         @endforeach
                     </select>
                 </div>
-            </div>
+            </div> --}}
 
             <!-- Loading Indicator -->
             <div wire:loading wire:target="search,status,type_transaction,date,patient_company_role_transaction_id"
@@ -123,7 +139,6 @@
                                     {{ number_format($transaction->grand_total_price ?? 0, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4">
                                     @switch($transaction->status)
-                                        @case('take_medicine')
                                         @case('completed')
                                             <span
                                                 class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
@@ -139,6 +154,12 @@
                                                 class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
                                         @break
 
+                                        @case('take_medicine')
+                                            <span
+                                                class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Pengambilan
+                                                Obat</span>
+                                        @break
+
                                         @default
                                             <span
                                                 class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Dibatalkan</span>
@@ -146,33 +167,120 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     @switch($transaction->status)
-                                        @case('take_medicine')
                                         @case('completed')
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            @if ($transaction->transactionRecipes->count() > 0)
+                                            @if ($transaction->transaction_recipes_count > 0)
                                                 <a target="_blank" href="{{ route('user.receipt.recipe', $transaction->id) }}"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
                                                 </a>
                                             @endif
-                                            <button onclick="printInvoiceFromPage('{{ $transaction->id }}')"
-                                                class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
-                                                <i class="fas fa-print"></i>
-                                            </button>
+                                            @if (config('app.salerecipe') == true)
+                                                <a target="_blank" href="{{ route('print.invoice-a5', $transaction->id) }}"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @else
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                            @endif
                                             <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
                                             </a>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         @break
 
                                         @case('process')
+                                            @if (Auth::user()->hasRole(['Super Admin', 'Kasir']))
+                                                <button class="text-blue-600 hover:text-blue-800 mx-1"
+                                                    wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-600 hover:text-red-800 mx-1"
+                                                    wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            @else
+                                                <button class="text-red-600 hover:text-red-800 mx-1"
+                                                    wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            @endif
+                                        @break
+
                                         @case('draft')
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
                                                 <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @break
+
+                                        @case('take_medicine')
+                                            <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
+                                                wire:click="openDetail('{{ $transaction->id }}')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            @if ($transaction->transaction_recipes_count > 0)
+                                                <a target="_blank"
+                                                    href="{{ route('user.receipt.recipe', $transaction->id) }}"
+                                                    class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @endif
+                                            @if (config('app.salerecipe') == true)
+                                                <a target="_blank" href="{{ route('print.invoice-a5', $transaction->id) }}"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                            @else
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                    class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                                <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                    class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </button>
+                                            @endif
+                                            <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
+                                                class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @break
+
+                                        @case('canceled')
+                                            <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
+                                                wire:click="openDetail('{{ $transaction->id }}')">
+                                                <i class="fas fa-eye"></i>
                                             </button>
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
@@ -220,17 +328,18 @@
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     </div>
+    </main>
     @push('scripts')
         <script>
-            // 80mm thermal printer ≈ 42–48 karakter
-            const PAPER_WIDTH = 48;
+            // 58mm printer biasanya 32 karakter
+            const PAPER_WIDTH = {{ $paperWidth ?? 48 }}; // atur sesuai printer kamu
 
-            // 58mm thermal printer ≈ 32 karakter per baris
-            // const PAPER_WIDTH = 32;
+            // 🔑 flag dari backend (true / false)
+            const CASH_DRAWER_ENABLED = @json($cashDrawer);
 
-            // Format kiri-kanan
+            // 🔹 Format kiri-kanan
             function formatLine(left, right, width = PAPER_WIDTH) {
                 left = left.toString();
                 right = right.toString();
@@ -239,31 +348,61 @@
                 return left + " ".repeat(space) + right;
             }
 
-            // Format teks rata tengah
+            // 🔹 Rata tengah
             function centerText(text, width = PAPER_WIDTH) {
-                let lines = text.split("\n");
+                let lines = wrapText(text, width);
                 return lines.map(line => {
-                    line = line.trim();
                     let space = Math.floor((width - line.length) / 2);
                     if (space < 0) space = 0;
                     return " ".repeat(space) + line;
                 }).join("\n");
             }
 
-            async function printInvoiceFromPage(transactionId) {
+            // 🔹 Rata kiri
+            function leftText(text, width = PAPER_WIDTH) {
+                return wrapText(text, width).join("\n");
+            }
+
+            // 🔹 Wrap text sesuai width
+            function wrapText(text, width = PAPER_WIDTH) {
+                let result = [];
+                let remaining = text.trim();
+                while (remaining.length > width) {
+                    result.push(remaining.substring(0, width));
+                    remaining = remaining.substring(width);
+                }
+                if (remaining.length > 0) result.push(remaining);
+                return result;
+            }
+
+            async function printInvoiceFromPage(transactionId, type = 'satuan') {
                 try {
                     // 1. Ambil halaman invoice
-                    let res = await fetch(`/print/invoice/${transactionId}`);
+                    let url = '';
+
+                    if (type === 'total') {
+                        url = `/print/invoice-total/${transactionId}`;
+                    } else if (type === 'satuan') {
+                        url = `/print/invoice/${transactionId}`;
+                    } else {
+                        url = `/print/invoice/${transactionId}`; // fallback default
+                    }
+
+                    let res = await fetch(url);
+
                     let html = await res.text();
                     let parser = new DOMParser();
                     let doc = parser.parseFromString(html, "text/html");
 
                     // --- Logo Section ---
-                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "Starkids Medical Center";
-                    let storeInfo = doc.querySelector(".store-info")?.innerText.trim() ?? "";
+                    let storeName = doc.querySelector(".store-name")?.innerText.trim() ?? "{{config('app.name')}}";
+                    let storeInfoLines = doc.querySelectorAll(".store-info-line");
+
                     let logoText = centerText(storeName) + "\n";
-                    if (storeInfo) logoText += centerText(storeInfo) + "\n";
-                    logoText += "================================================\n";
+                    storeInfoLines.forEach(line => {
+                        logoText += centerText(line.innerText.trim()) + "\n";
+                    });
+                    logoText += "=".repeat(PAPER_WIDTH) + "\n";
 
                     // --- Info Section ---
                     let infoRows = doc.querySelectorAll(".info-section .info-row");
@@ -275,7 +414,7 @@
                             infoText += formatLine(label, value) + "\n";
                         }
                     });
-                    infoText += "------------------------------------------------\n";
+                    infoText += "-".repeat(PAPER_WIDTH) + "\n";
 
                     // --- Detail Transaksi ---
                     let itemsText = "";
@@ -283,21 +422,33 @@
                     items.forEach(div => {
                         let name = div.querySelector(".item-name")?.innerText.trim() || "";
                         let total = div.querySelector(".item-total")?.innerText.trim() || "";
+
                         if (name) {
-                            let namaFix = name.length > 25 ? name.substring(0, 25) + "…" : name;
-                            itemsText += formatLine(namaFix, total) + "\n";
+                            let maxNameLength = PAPER_WIDTH - total.length - 2;
+                            if (name.length > maxNameLength) {
+                                // Baris pertama
+                                let firstLine = name.substring(0, maxNameLength);
+                                itemsText += formatLine(firstLine, total) + "\n";
+
+                                // Baris sisa
+                                let remaining = name.substring(maxNameLength);
+                                wrapText(remaining, PAPER_WIDTH).forEach(line => {
+                                    itemsText += leftText(line) + "\n";
+                                });
+                            } else {
+                                itemsText += formatLine(name, total) + "\n";
+                            }
                         }
                     });
 
                     // --- Summary ---
                     let summaryRows = doc.querySelectorAll(".summary-section .summary-row");
-                    let summaryText = "\n------------------------------------------------\n";
+                    let summaryText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
                     summaryRows.forEach(row => {
                         let label = row.querySelector(".label")?.innerText.trim() ?? "";
                         let value = row.querySelector(".value")?.innerText.trim() ?? "";
 
                         if (label && value) {
-                            // ✅ Jika label = TOTAL, kasih ESC/POS bold
                             if (label.toUpperCase() === "TOTAL" || label.toUpperCase() === "GRAND TOTAL") {
                                 let boldOn = "\x1B\x45\x01"; // ESC E 1 → Bold ON
                                 let boldOff = "\x1B\x45\x00"; // ESC E 0 → Bold OFF
@@ -307,10 +458,14 @@
                             }
                         }
                     });
+
                     // --- Footer ---
-                    let footer = doc.querySelector(".footer")?.innerText.trim() ?? "";
-                    let footerText = "\n------------------------------------------------\n" +
-                        centerText(footer) + "\n\n";
+                    let footerLines = doc.querySelectorAll(".footer-line");
+                    let footerText = "\n" + "-".repeat(PAPER_WIDTH) + "\n";
+                    footerLines.forEach(line => {
+                        footerText += centerText(line.innerText.trim()) + "\n";
+                    });
+                    footerText += "\n";
 
                     let printEnd = "\n\n\n\n\n";
 
@@ -320,14 +475,12 @@
                     // 2. Deteksi platform
                     let ua = navigator.userAgent.toLowerCase();
                     if (/android/.test(ua)) {
-                        // Android → arahkan ke RawBT
                         printWithRawBT(invoiceText);
                         return;
                     } else if (/iphone|ipad|ipod/.test(ua)) {
                         alert("⚠️ Print langsung via Bluetooth tidak didukung di iOS. Gunakan AirPrint / Aplikasi Native.");
                         return;
                     } else {
-                        // Desktop → coba Web Bluetooth (BLE)
                         await printWithWebBluetooth(invoiceText);
                     }
 
@@ -341,67 +494,88 @@
             // 🟢 Android RawBT Flow
             function printWithRawBT(text) {
                 let encoded = encodeURIComponent(text);
-                // RawBT protocol
                 window.location.href = "rawbt:" + encoded;
             }
 
-            // 🟢 Desktop Web Bluetooth Flow (BLE printer only)
+            // 🟢 Desktop Web Bluetooth Flow
             async function printWithWebBluetooth(invoiceText) {
-                const device = await navigator.bluetooth.requestDevice({
-                    acceptAllDevices: true,
-                    optionalServices: ['battery_service']
-                });
+                try {
+                    const device = await navigator.bluetooth.requestDevice({
+                        acceptAllDevices: true,
+                        optionalServices: [
+                            'device_information',
+                            0x180F,
+                            0xFFE0, 0xFFE1,
+                            0xFFF0, 0xFFF1
+                        ]
+                    });
 
-                const server = await device.gatt.connect();
-                const services = await server.getPrimaryServices();
+                    const server = await device.gatt.connect();
+                    const services = await server.getPrimaryServices();
 
-                let writableChar = null;
-                for (const service of services) {
-                    const characteristics = await service.getCharacteristics();
-                    for (const char of characteristics) {
-                        if (char.properties.write || char.properties.writeWithoutResponse) {
-                            writableChar = char;
-                            break;
+                    let writableChar = null;
+                    for (const service of services) {
+                        const characteristics = await service.getCharacteristics();
+                        for (const char of characteristics) {
+                            if (char.properties.write || char.properties.writeWithoutResponse) {
+                                writableChar = char;
+                                break;
+                            }
                         }
+                        if (writableChar) break;
                     }
-                    if (writableChar) break;
+
+                    if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
+
+                    let encoder = new TextEncoder();
+                    let escposInit = new Uint8Array([0x1B, 0x40]); // reset
+                    let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B
+                    let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]);
+                    let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
+                    let openDrawer = new Uint8Array([0x1B, 0x70, 0x01, 0x25, 0x32]); // ✅ open cash drawer
+
+                    // Hitung total panjang buffer sesuai flag drawer
+                    let fullData = new Uint8Array(
+                        escposInit.length +
+                        escposFontB.length +
+                        escposLineSpacing.length +
+                        encoder.encode(invoiceText).length +
+                        escposCut.length +
+                        (CASH_DRAWER_ENABLED ? openDrawer.length : 0)
+                    );
+
+                    let offset = 0;
+                    fullData.set(escposInit, offset);
+                    offset += escposInit.length;
+                    fullData.set(escposFontB, offset);
+                    offset += escposFontB.length;
+                    fullData.set(escposLineSpacing, offset);
+                    offset += escposLineSpacing.length;
+                    let body = encoder.encode(invoiceText);
+                    fullData.set(body, offset);
+                    offset += body.length;
+                    fullData.set(escposCut, offset);
+                    offset += escposCut.length;
+
+                    // ✅ hanya tambahkan openDrawer jika flag true
+                    if (CASH_DRAWER_ENABLED) {
+                        fullData.set(openDrawer, offset);
+                        offset += openDrawer.length;
+                    }
+
+                    const chunkSize = 512;
+                    for (let i = 0; i < fullData.length; i += chunkSize) {
+                        let chunk = fullData.slice(i, i + chunkSize);
+                        await writableChar.writeValue(chunk);
+                        await new Promise(r => setTimeout(r, 50));
+                    }
+
+                    alert("✅ Invoice berhasil dicetak" + (CASH_DRAWER_ENABLED ? " & cash drawer terbuka!" : "!"));
+
+                } catch (err) {
+                    console.error("⚠️ Gagal print:", err);
+                    throw err;
                 }
-
-                if (!writableChar) throw new Error("Tidak menemukan characteristic 'write' di printer!");
-
-                // ESC/POS: atur font kecil (~10px) + line spacing rapat
-                let encoder = new TextEncoder();
-                let escposInit = new Uint8Array([0x1B, 0x5]); // init printer
-                let escposFontB = new Uint8Array([0x1B, 0x4D, 0x01]); // font B (kecil)
-                let escposLineSpacing = new Uint8Array([0x1B, 0x33, 0x12]); // rapat, hampir tanpa margin atas
-                let escposCut = new Uint8Array([0x1D, 0x56, 0x00]); // cut
-
-                let body = encoder.encode(invoiceText);
-
-                // Gabungkan semua command
-                let fullData = new Uint8Array(
-                    escposInit.length + escposFontB.length + escposLineSpacing.length + body.length + escposCut.length
-                );
-                let offset = 0;
-                fullData.set(escposInit, offset);
-                offset += escposInit.length;
-                fullData.set(escposFontB, offset);
-                offset += escposFontB.length;
-                fullData.set(escposLineSpacing, offset);
-                offset += escposLineSpacing.length;
-                fullData.set(body, offset);
-                offset += body.length;
-                fullData.set(escposCut, offset);
-
-                // Kirim chunk 512 byte
-                const chunkSize = 512;
-                for (let i = 0; i < fullData.length; i += chunkSize) {
-                    let chunk = fullData.slice(i, i + chunkSize);
-                    await writableChar.writeValue(chunk);
-                    await new Promise(r => setTimeout(r, 50));
-                }
-
-                alert("✅ Invoice berhasil dikirim ke printer via Web Bluetooth!");
             }
         </script>
     @endpush

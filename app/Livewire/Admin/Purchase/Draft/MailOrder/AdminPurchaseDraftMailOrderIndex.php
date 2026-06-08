@@ -628,6 +628,23 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $getProductType = $productType->name;
         }
 
+         // Validasi SKU tidak boleh mengandung spasi
+        if (strpos($this->sku_number, ' ') !== false) {
+            return AlertHelper::error('Gagal', 'SKU Number tidak boleh mengandung spasi.');
+        }
+
+        // Validasi SKU harus unique per company (kecuali untuk produk yang sedang di-edit)
+        $existingSku = Product::where('sku_number', $this->sku_number)
+            ->where('company_id', auth()->user()->company_id)
+            ->when($this->data_id, function($query) {
+                return $query->where('id', '!=', $this->data_id);
+            })
+            ->first();
+
+        if ($existingSku) {
+            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: ' . $existingSku->name);
+        }
+
         $this->validate([
             'sku_number' => 'required',
             'unit_id' => 'required',

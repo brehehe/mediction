@@ -28,6 +28,7 @@ return new class extends Migration
             $table->decimal('sub_total_price_hpp', 15, 2)->default(0);
             $table->foreignUuid('how_to_use_id')->nullable();
             $table->longText('description')->nullable();
+            $table->longText('notes')->nullable();
             $table->longText('route_coding_code')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

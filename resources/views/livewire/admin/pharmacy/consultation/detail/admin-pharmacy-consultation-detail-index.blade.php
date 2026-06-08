@@ -1,5 +1,10 @@
 <div>
     @include('livewire.admin.pharmacy.consultation.detail.admin-pharmacy-consultation-detail-modal')
+
+    {{-- Loading Indicator --}}
+    <div wire:loading>
+        @include('layout.loading')
+    </div>
     @php
         $status = $transaction->status;
     @endphp
@@ -7,7 +12,7 @@
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#1E3A8A]">Konsultasi Detail</h1>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Resep Konsultasi </h1>
             </div>
             <div class="flex items-center gap-4">
                 <div class="mt-1">
@@ -26,6 +31,10 @@
                         Simpan
                     </button>
                 @endif
+                <a href="{{ route('user.receipt.recipe', $transaction->id) }}" target="_blank" class="btn bg-green-600 hover:bg-green-700 text-white shadow-md transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-file-prescription"></i>
+                    Cetak Copy Resep
+                </a>
             </div>
         </div>
     </div>
@@ -67,6 +76,11 @@
                     class="fa-solid fa-plus"></i> Tambahkan Obat</button>
         </div>
     @endif --}}
+    <div class="md:col-span-2 mb-4">
+        <button wire:click="createMedicine()"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
+                class="fa-solid fa-plus"></i> Tambahkan Resep</button>
+    </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
         <div class="table-container">
             <table class="table">
@@ -104,10 +118,11 @@
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-blue-600"
                                         style="width: {{ $recipe['is_single'] ? '10%' : '15%' }};">/R-{{ $key_recipe + 1 }}</span>
-                                    <select disabled
-                                        class="bg-gray-100 cursor-not-allowed text-sm border rounded px-2 py-1"
+                                    <select
+                                        class="{{ in_array($transaction->status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-sm border rounded px-2 py-1"
                                         wire:model.lazy='recipes.{{ $key_recipe }}.medicine_type_id'
-                                        style="width: 50%;">
+                                        style="width: 50%;"
+                                        {{ in_array($transaction->status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}>
                                         <option value="">Jenis Resep</option>
                                         @foreach ($medicine_types as $medicine_type)
                                             <option value="{{ $medicine_type['id'] }}">{{ $medicine_type['name'] }}
@@ -137,8 +152,9 @@
                                             @foreach ($supporting_products as $supporting_product)
                                                 <option value="{{ $supporting_product['id'] }}">
                                                     {{ $supporting_product['name'] }} -
-                                                    {{ $supporting_product['product_stock']['quantity'] }} - Rp
-                                                    {{ number_format($supporting_product['product_price']['price'], 0, ',', '.') }}
+                                                    {{ $supporting_product['product_stock']['quantity'] ?? 0 }} -
+                                                    Rp
+                                                    {{ number_format($supporting_product['product_price']['price'] ?? 0, 0, ',', '.') }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -150,6 +166,18 @@
                                                 placeholder="Jasa 1"
                                                 class="text-sm bg-gray-100 text-gray-500 focus:outline-none w-full cursor-not-allowed" />
                                         </div>
+                                        @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
+                                            <button class="text-blue-500 hover:text-blue-700"
+                                                wire:click="addDetail('{{ $recipe['id'] }}')">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
+                                                title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @endif
+                                    @else
                                         @if (in_array($transaction->status, ['pharmacy', 'call_pharmacy']))
                                             <button class="text-red-600 hover:text-red-800 mx-1"
                                                 wire:click="confirmDeleteTransactionRecipe('{{ $recipe['id'] }}')"
@@ -191,6 +219,12 @@
                                 <div class="mt-2 text-sm text-gray-600">
                                     <input type="text" wire:model.lazy='recipes.{{ $key_recipe }}.description'
                                         placeholder="Informasi Tambahan Aturan Pakai"
+                                        {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
+                                        class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
+                                </div>
+                                <div class="mt-2 text-sm text-gray-600">
+                                    <input type="text" wire:model.lazy='recipes.{{ $key_recipe }}.notes'
+                                        placeholder="Catatan Resep"
                                         {{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'disabled' }}
                                         class="{{ in_array($status, ['pharmacy', 'call_pharmacy']) ? null : 'bg-gray-100 cursor-not-allowed' }} w-full border rounded px-2 py-1">
                                 </div>

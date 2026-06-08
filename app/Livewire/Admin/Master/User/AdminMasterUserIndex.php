@@ -9,6 +9,7 @@ use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Role\RoleCompany;
+use App\Models\Spatie\Role;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
@@ -56,7 +57,7 @@ class AdminMasterUserIndex extends Component
     public $birth_date;
     public $deceased_date;
     public $marital_status;
-    public $role_id;
+    public $role_ids = [];
     public $is_head = false;
     public $is_active = false;
     public $province_code;
@@ -80,7 +81,6 @@ class AdminMasterUserIndex extends Component
     public $specialization;
     public $doctor_type = 'general';
     public $type = 'in';
-    public $role_name;
 
     // Price
     public $incentive_doctor = 0;
@@ -165,41 +165,10 @@ class AdminMasterUserIndex extends Component
 
     public function closeModal()
     {
-        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_id', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'role_name', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number', 'company_id']);
+        $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_ids', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number', 'company_id']);
         $this->resetErrorBag();
         $this->resetValidation();
         return $this->dispatch('close-modal', ['id' => 'modal']);
-    }
-
-    public function updatedRoleId()
-    {
-        $role = RoleCompany::find($this->role_id);
-        if ($role) {
-            $this->role_name = $role->role->name;
-            if ($role->role->name == 'Dokter') {
-                $user = User::find($this->data_id);
-                if ($user) {
-                    $this->sip_number = $user->userDetail->sip_number ?? null;
-                    $this->specialization = $user->userDetail->specialization ?? null;
-                    $this->doctor_type = $user->userDetail->doctor_type ?? 'general';
-                    $this->type = $user->userDetail->type ?? 'in';
-                }
-            } elseif ($role->role->name == 'Sales') {
-                $this->sip_number = null;
-                $this->specialization = null;
-                $this->doctor_type = null;
-            } elseif ($role->role->name == 'Kasir') {
-                $this->sip_number = null;
-                $this->specialization = null;
-                $this->doctor_type = null;
-            }
-        } else {
-            $this->role_name = null;
-            $this->sip_number = null;
-            $this->specialization = null;
-            $this->doctor_type = 'general';
-            $this->type = 'in';
-        }
     }
 
     public function updatedProvinceCode()
@@ -232,16 +201,9 @@ class AdminMasterUserIndex extends Component
         // dd($this->phone);
         $this->company_id = $user->company_id;
 
-        $this->role_id =
-            $user
-            ->companyRoles()
-            ->where('company_id', Auth::user()->company_id)
-            ->first()->role_company_id ?? null;
-        $this->role_name =
-            $user
-            ->companyRoles()
-            ->where('company_id', Auth::user()->company_id)
-            ->first()->role->name ?? null;
+        $this->role_ids = UserCompanyRole::where('user_id', $user->id)
+            ->pluck('role_company_id')
+            ->toArray();
 
         if ($user->userDetail) {
             $this->address = $user->userDetail->address;
@@ -271,13 +233,6 @@ class AdminMasterUserIndex extends Component
                 ->companyRoles()
                 ->where('company_id', Auth::user()->company_id)
                 ->first()->is_active ?? false;
-            if ($this->role_name == 'Dokter') {
-                $this->sip_number = $user->userDetail->sip_number;
-                $this->specialization = $user->userDetail->specialization;
-                $this->doctor_type = $user->userDetail->doctor_type ?? 'general';
-                $this->incentive_doctor = number_format($user->userDetail->incentive_doctor ?? 0, 0, ',', '.');
-                $this->type = $user->userDetail->type ?? 'in';
-            }
         }
 
         if ($user->userPrice) {
@@ -412,7 +367,7 @@ class AdminMasterUserIndex extends Component
                 },
             ],
             // 'company_id' => 'required|exists:companies,id',
-            'role_id' => 'required|exists:role_companies,id',
+            'role_ids' => 'required|array',
             'address' => 'required|string|max:500',
             'identity_card' => 'nullable|string|max:20',
             'blood_group' => 'nullable|string|max:10',
@@ -424,11 +379,6 @@ class AdminMasterUserIndex extends Component
             // 'sub_district_code' => 'required',
             'deceased_date' => 'nullable|date',
             'marital_status' => 'nullable',
-            // 'license_number' => 'required|string|max:50',
-            'sip_number' => $this->role_name == 'Dokter' ? 'required|string|max:20' : 'nullable',
-            'specialization' => $this->role_name == 'Dokter' ? 'required|string|max:100' : 'nullable',
-            'doctor_type' => $this->role_name == 'Dokter' ? 'required|in:general,specialist' : 'nullable',
-            'type' => $this->role_name == 'Dokter' ? 'required|in:in,out' : 'nullable',
         ]);
 
         if (strlen($this->phone) > 15) {
@@ -458,15 +408,22 @@ class AdminMasterUserIndex extends Component
             // Update user detail
             $this->updateUserDetail($user);
 
-            if ($this->role_name == 'Dokter') {
-                $this->updateUserDoctor($user);
-            }
 
             // Update user prices
             $this->updateUserPrices($user, $currentCompanyId);
 
-            // Assign role (hanya untuk karyawan)
-            $this->assignUserRole($user, $currentCompanyId);
+            // 🗑️ Hapus semua role lama di company ini
+            UserCompanyRole::where('user_id', $user->id)
+                ->where('company_id', $currentCompanyId)
+                ->delete();
+
+            $roleCompanys = RoleCompany::whereIn('id', $this->role_ids)->get();
+
+            $getRoleName = Role::whereIn('uuid', $roleCompanys->pluck('role_id'))->pluck('name')->toArray();
+
+            foreach ($roleCompanys as $roleCompany) {
+                $this->assignUserRole($roleCompany->id, $user, $currentCompanyId, $getRoleName);
+            }
 
             DB::commit();
 
@@ -488,7 +445,7 @@ class AdminMasterUserIndex extends Component
                 'data' => [
                     'name' => $this->name,
                     'email' => $this->email,
-                    'role_id' => $this->role_id,
+                    'role_ids' => $this->role_ids,
                     'type_user' => 'employee',
                 ],
             ]);
@@ -776,12 +733,12 @@ class AdminMasterUserIndex extends Component
     /**
      * Assign user role
      */
-    protected function assignUserRole($user, $companyId)
+    protected function assignUserRole($role, $user, $companyId, $getRoleName)
     {
-        $getRole = RoleCompany::find($this->role_id);
+        $getRole = RoleCompany::find($role);
 
         $role = $getRole->role->name;
-        RoleHelper::assignRoleToUserInCompany($user, $role, $companyId, null, $this->is_head, $this->is_active);
+        RoleHelper::assignRoleToUserInCompany($user, $role, $companyId, null, $this->is_head, $this->is_active, $getRoleName);
     }
 
     public function confirmDelete($id)

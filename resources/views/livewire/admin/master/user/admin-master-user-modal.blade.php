@@ -35,6 +35,14 @@
                     <input id="identity_card" type="identity_card" wire:model.defer="identity_card"
                         placeholder="Contoh : 12345678" class="mt-1 form-control">
                 </div>
+                <div class="mb-4 md:col-span-2">
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input id="username" type="text" wire:model.defer="username" placeholder="Contoh : admin"
+                        class="mt-1 form-control">
+                    @error('username')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
                     <input id="email" type="email" wire:model.defer="email" placeholder="Contoh : admin@gmail.com"
@@ -74,15 +82,25 @@
                     @enderror
                 </div>
                 <div class="mb-4 md:col-span-2">
-                    <label for="role_id" class="block text-sm font-medium text-gray-700">Role <span
+                    <label for="role_ids" class="block text-sm font-medium text-gray-700">Role <span
                             class="text-red-600">*</span></label>
-                    <select id="role_id" wire:model.lazy="role_id" class="mt-1 form-control">
-                        <option value="">Pilih Role</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
-                        @endforeach
-                    </select>
-                    @error('role_id')
+                    <div wire:key="select-{{ rand() }}">
+                        <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
+                            dropdownParent: 'body',
+                            allowClear: true,
+                            plugins: ['clear_button'],
+                            onChange: function(e) {
+                                @this.set('role_ids', e ? e : null);
+                            }
+                        });"
+                            wire:model.lazy="role_ids" id="role_ids" multiple>
+                            <option value="">-- Pilih Role --</option>
+                            @foreach ($roles as $role)
+                                <option value="{{ $role['id'] }}">{{ $role['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('role_ids')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

@@ -9,6 +9,7 @@ use App\Models\Product\Product;
 use App\Models\Company\Company;
 use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
+use App\Models\PurchaseOrder\PurchaseOrderItem;
 
 class PurchaseRequisitionItem extends Model
 {
@@ -45,5 +46,10 @@ class PurchaseRequisitionItem extends Model
     public function purchaseRequisition()
     {
         return $this->belongsTo(PurchaseRequisition::class);
+    }
+
+    public function purchaseOrderItem()
+    {
+        return $this->hasOne(PurchaseOrderItem::class, 'purchase_requisition_item_id', 'id');
     }
 }

@@ -24,6 +24,21 @@ class Journal extends Model
         return $this->hasMany(JournalItem::class, 'journal_id');
     }
 
+    public function scopeGeneral($query)
+    {
+        return $query->where('journal_type', 'general');
+    }
+
+    public function scopeAdjustment($query)
+    {
+        return $query->where('journal_type', 'adjustment');
+    }
+
+    public function scopeSystem($query)
+    {
+        return $query->where('journal_type', 'system');
+    }
+
     protected static function boot()
     {
         parent::boot();

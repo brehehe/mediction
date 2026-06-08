@@ -1,6 +1,6 @@
 <div>
     <div class="prescription-container">
-        <div class="watermark">RESEP OBAT</div>
+        <div class="watermark">COPY RESEP</div>
 
         <!-- Copy Indicator (Hidden by default, shown when needed) -->
         <div class="copy-indicator" style="display: none;">
@@ -16,7 +16,7 @@
                 </div>
 
                 <div class="title-section">
-                    <div class="prescription-title">RESEP OBAT</div>
+                    <div class="prescription-title">COPY RESEP</div>
                     <div class="document-type">Medical Prescription</div>
                 </div>
 
@@ -35,7 +35,7 @@
                     <div class="doctor-details">
                         <div><strong>{{ $transaction->doctor?->name ?? '-' }}</strong></div>
                         <div>{{ $transaction->doctor?->userDetail?->specialization ?? '-' }}</div>
-                        <div>SIP: {{ $transaction->doctor?->userDetail?->sip ?? '-' }}</div>
+                        <div>SIP: {{ $transaction->doctor?->userDetail?->sip_number ?? '-' }}</div>
                         {{-- <div>STR: {{ $transaction->doctor?->userDetail?->license_number ?? '-' }}</div> --}}
                     </div>
                 </div>
@@ -43,12 +43,13 @@
                 <div class="doctor-card">
                     <div class="doctor-title">Poli/Klinik</div>
                     <div class="doctor-details">
-                        <div><strong>Poli {{ $transaction?->location?->name }}</strong></div>
-                        <div>Starkids Medical Center</div>
+                        <div><strong>{{ $transaction?->location?->name }}</strong></div>
+                        <div>{{config('app.name')}}</div>
                         <div>{{ Auth::user()->company->companyDetail->address }}</div>
                         <div>{{ Auth::user()->company->companyDetail->city }},
-                            {{ Auth::user()->company->companyDetail->postal_code }}</div>
-                        <div>Telp: {{ Auth::user()->company->companyDetail->phone }}</div>
+                            {{ Auth::user()->company->companyDetail->postal_code }}
+                        </div>
+                        <div>Telp: {{ Auth::user()->company->phone }}</div>
                     </div>
                 </div>
             </div>
@@ -65,13 +66,25 @@
                     <div class="patient-row">
                         <div class="patient-label">Umur</div>
                         <div class="patient-colon">:</div>
-                        <div class="patient-value">{{ $transaction->patient?->userDetail->birth_date ?? '-' }}</div>
+                        <div class="patient-value">
+                            @php
+                                $birthDate = Carbon\Carbon::parse($transaction?->patient?->userDetail?->birth_date);
+                                $now = Carbon\Carbon::now();
+
+                                $years = $birthDate->diff($now)->y;
+                                $months = $birthDate->diff($now)->m;
+                                $days = $birthDate->diff($now)->d;
+                            @endphp
+
+                            {{ $years }} tahun {{ $months }} bulan {{ $days }} hari
+                        </div>
                     </div>
                     <div class="patient-row">
                         <div class="patient-label">Jenis Kelamin</div>
                         <div class="patient-colon">:</div>
                         <div class="patient-value">
-                            {{ $transaction->patient?->userDetail->administrative_gender ?? '-' }}</div>
+                            {{ $transaction->patient?->userDetail->administrative_gender == 'male' ? 'Laki - Laki' : 'Perempuan' ?? '-' }}
+                        </div>
                     </div>
                     <div class="patient-row">
                         <div class="patient-label">Alamat</div>
@@ -86,7 +99,9 @@
                     <div class="patient-row">
                         <div class="patient-label">Diagnosis</div>
                         <div class="patient-colon">:</div>
-                        <div class="patient-value">{{ $transaction->patient?->diagnosis ?? '-' }}</div>
+                        <div class="patient-value">
+                            {{ $transactionDiagnosas?->assessment ?? ($transaction->diagnosis ?? '-') }}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -96,25 +111,35 @@
                 <thead>
                     <tr>
                         <th class="no-col">No</th>
-                        <th>Aturan Pakai</th>
-                        <th class="quantity-col">Jumlah</th>
                         <th class="medicine-col">Nama Obat & Sediaan</th>
+                        <th class="quantity-col">Jumlah</th>
+                        <th>Aturan Pakai</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($transaction->transactionRecipes as $recipe)
+                        {{-- baris pertama untuk nomor, jumlah, aturan pakai --}}
                         <tr>
-                            <td class="no-col" rowspan="{{ $recipe->transactionDetail->count() + 1 }}">
-                                /R{{ $loop->iteration }}</td>
-                            <td rowspan="{{ $recipe->transactionDetail->count() + 1 }}">
-                                {{ $recipe->description ?? '-' }}</td>
-                            <td rowspan="{{ $recipe->transactionDetail->count() + 1 }}">
-                                {{ $recipe->numero_recipe ?? 0 }}</td>
+                            <td class="no-col" rowspan="{{ $recipe->transactionDetail->count() }}">
+                                /R{{ $loop->iteration }}
+                            </td>
+
+                            {{-- ambil obat pertama --}}
+                            @php $firstDetail = $recipe->transactionDetail->first(); @endphp
+                            <td class="medicine-col">{{ $firstDetail->product->name ?? '-' }}</td>
+
+                            <td class="quantity-col" rowspan="{{ $recipe->transactionDetail->count() }}">
+                                {{ $recipe->numero_recipe ?? 0 }}
+                            </td>
+                            <td rowspan="{{ $recipe->transactionDetail->count() }}">
+                                {{ $recipe->description ?? '-' }}
+                            </td>
                         </tr>
-                        @foreach ($recipe->transactionDetail as $detail)
+
+                        {{-- looping sisa obat --}}
+                        @foreach ($recipe->transactionDetail->skip(1) as $detail)
                             <tr>
                                 <td class="medicine-col">{{ $detail->product->name ?? '-' }}</td>
-                                {{-- <td class="quantity-col">{{ $detail->quantity ?? '-' }}</td> --}}
                             </tr>
                         @endforeach
                     @endforeach
@@ -122,25 +147,13 @@
             </table>
 
             <!-- Bottom Section -->
-            <div class="bottom-section">
-                <div class="signature-section">
-                    <div class="signature-location">Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }}</div>
-                    <div class="signature-title">Dokter Pemeriksa</div>
-                    <div class="signature-line"></div>
-                    <div class="signature-name">{{ $transaction->doctor?->name ?? ($transaction->doctor_name ?? '-') }}
+            <div class="bottom-section" style="justify:end">
+                <div class="signature-section text-right">
+                    <div class="signature-location">
+                        Surabaya, {{ Carbon\Carbon::now()->format('d F Y') }} <br>
                     </div>
-                    <div class="signature-position">{{ $transaction->doctor?->userDetail?->specialization ?? '-' }}
-                    </div>
-                    <div class="signature-license">SIP: {{ $transaction->doctor?->sip ?? '-' }}</div>
-                </div>
-
-                <div class="signature-section">
-                    <div class="signature-location">Apoteker Penanggung Jawab</div>
-                    <div class="signature-title">Menyetujui</div>
+                    <br>
                     <div class="signature-line"></div>
-                    <div class="signature-name">{{ Auth::user()->name }}</div>
-                    <div class="signature-position">Apoteker</div>
-                    <div class="signature-license">SIA: {{ Auth::user()->userDetail->license_number ?? '-' }}</div>
                 </div>
             </div>
         </div>

@@ -2,10 +2,10 @@
     <div class="logo-section">
         <div class="store-name">{{ Auth::user()->company->name }}</div>
         <div class="store-info">
-            {{ Auth::user()->company->companyDetail->address }}<br>
-            {{ Auth::user()->company->companyDetail->city }},
-            {{ Auth::user()->company->companyDetail->province }}<br>
-            Telp: {{ Auth::user()->company->phone }}
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->address }}</div>
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->city }}</div>
+            <div class="store-info-line">{{ Auth::user()->company->companyDetail->province }}</div>
+            {{-- <div class="store-info-line">Telp: {{ Auth::user()->company->phone }}</div> --}}
         </div>
     </div>
     <!-- Info Section -->
@@ -44,7 +44,7 @@
         <div class="transaction-list">
             @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
                 <div class="transaction-item">
-                    <span class="item-name">{{ $item->product->name ?? $item->name }} x{{ $item->quantity }}</span>
+                    <span class="item-name">{{ $item->product->name ?? $item->name }}</span>
                     <span class="item-total">{{ number_format($item->sub_total_price, 0, ',', '.') }}</span>
                 </div>
 
@@ -59,38 +59,93 @@
 
                 @foreach ($transactionDetails as $detail)
                     <div class="transaction-item sub-item">
-                        <span class="item-name">- {{ $detail->product->name ?? $detail->name }}
-                            x{{ $detail->quantity }}</span>
+                        <span class="item-name">- {{ $detail->product->name ?? $detail->name }}</span>
                         <span class="item-total">{{ number_format($detail->sub_total_price, 0, ',', '.') }}</span>
                     </div>
                 @endforeach
             @endforeach
 
+            @php
+                $totalPriveService = App\Models\Transaction\TransactionRecipe::where('transaction_id', $transaction->id)
+                    ->selectRaw('COALESCE(SUM(price_service_one + price_service_other + sub_total_price), 0) as total')
+                    ->value('total');
+                $transactionRecipes = App\Models\Transaction\TransactionRecipe::where(
+                    'transaction_id',
+                    $transaction->id,
+                )->get();
+            @endphp
+
             @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
-                <div class="transaction-item">
-                    <span class="item-name">/R{{ $key_recipe + 1 }}</span>
-                    <span class="item-total">
-                        {{ number_format(
-                            $recipe->price_service_one +
-                                $recipe->price_service_other +
-                                $recipe->sub_total_price +
-                                $recipe->transactionDetail->sum('sub_total_price'),
-                            0,
-                            ',',
-                            '.',
-                        ) }}
-                    </span>
-                </div>
+                @if ($recipe->transactionDetail->count() > 1)
+                    <div class="transaction-item">
+                        <span class="item-name">/R{{ $key_recipe + 1 }}</span>
+                    </div>
+                    <div class="transaction-item">
+                        <span class="item-name">
+                            {{ $recipe?->notes && trim($recipe->notes) !== '' ? $recipe->notes : '.............................' }}
+                        </span>
+                        <span class="item-total">
+                            {{ number_format(
+                                $recipe->price_service_one +
+                                    $recipe->price_service_other +
+                                    $recipe->sub_total_price +
+                                    $recipe->transactionDetail->sum('sub_total_price'),
+                                0,
+                                ',',
+                                '.',
+                            ) }}
+                        </span>
+                    </div>
+                @else
+                    @foreach ($recipe->transactionDetail as $i => $detail)
+                        <div class="transaction-item">
+                            <span class="item-name">{{ $detail->product->name ?? $detail->name }}</span>
+                            <span class="item-total">
+                                {{ number_format(
+                                    $recipe->price_service_one + $recipe->price_service_other + $recipe->sub_total_price + $detail->sub_total_price,
+                                    0,
+                                    ',',
+                                    '.',
+                                ) }}
+                            </span>
+                        </div>
+                    @endforeach
+                @endif
             @endforeach
+
+            {{-- @foreach ($transactionRecipes as $index => $recipe)
+                <div class="transaction-item font-bold">
+                    <span class="item-name">Racikan {{ $index + 1 }}</span>
+                </div>
+
+                @foreach ($recipe->transactionDetail as $i => $detail)
+                    <div class="transaction-item sub-item">
+                        <span class="item-name">
+                            {{ $detail->product->name ?? $detail->name }}
+                        </span>
+
+                        @if ($i == $recipe->transactionDetail->count() - 1)
+                            <span class="item-total">
+                                {{ number_format($recipe->transactionDetail->sum('sub_total_price'), 0, ',', '.') }}
+                            </span>
+                        @endif
+                    </div>
+                @endforeach
+            @endforeach
+
+            <div class="transaction-item">
+                <span class="item-name">Biaya Jasa</span>
+                <span class="item-total">{{ number_format($totalPriveService, 0, ',', '.') }}</span>
+            </div> --}}
         </div>
     </div>
 
     <!-- Summary Section -->
     <div class="summary-section">
-        <div class="summary-row">
+        {{-- <div class="summary-row">
             <span class="label">Total</span>
             <span class="value">{{ number_format($transaction->sub_total_price_before_rounding, 0, ',', '.') }}</span>
-        </div>
+        </div> --}}
         <div class="summary-row">
             <span class="label">Pembulatan</span>
             <span class="value">{{ number_format($transaction->rounding, 0, ',', '.') }}</span>
@@ -114,9 +169,9 @@
         </div>
     </div>
     <div class="footer">
-        Terima kasih atas kunjungan Anda!<br>
-        Obat yang dibeli tidak dapat dikembalikan<br>
-        Gunakan sesuai petunjuk Apoteker<br>
-        Simpan di tempat sejuk & kering<br>
+        <div class="footer-line">Terima kasih atas kunjungan Anda!</div>
+        <div class="footer-line">Obat yang dibeli tidak dapat dikembalikan</div>
+        <div class="footer-line">Gunakan sesuai petunjuk Apoteker</div>
+        <div class="footer-line">Simpan di tempat sejuk & kering</div>
     </div>
 </div>

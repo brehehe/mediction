@@ -4,7 +4,7 @@
  * Contoh penggunaan fitur Deposit Discount
  *
  * File ini menunjukkan cara menggunakan fitur diskon otomatis dari deposit
- * di sistem Starkids Medical Center.
+ * di sistem {{config('app.name')}}.
  */
 
 // Contoh 1: Membuat transaksi dengan deposit

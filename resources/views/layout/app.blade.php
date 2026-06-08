@@ -4,7 +4,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>@yield('title') | Starkids Medical Center</title>
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>{{config('app.name')}}</title>
 
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
             rel="stylesheet">
@@ -16,7 +17,17 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
             integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-        <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.1/css/all.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        @if (Auth::user())
+            @if (Auth::user()?->company?->icon)
+                <link rel="icon" href="{{ asset('storage/' . Auth::user()->company->icon) }}">
+            @else
+                <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+            @endif
+        @else
+            <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
+        @endif
 
         <style>
             .shadow-top {
@@ -26,6 +37,7 @@
         @stack('styles')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
+        @fluxStyles
     </head>
 
     <body class="bg-white">
@@ -43,13 +55,14 @@
 
                 <!-- Footer -->
                 <footer class="p-4 bg-white border-t text-sm text-gray-500 text-center">
-                    © 2025 Your Starkids Medical Center. All rights reserved.
+                    © 2025 Your {{config('app.name')}}. All rights reserved.
                 </footer>
 
             </div>
         </main>
 
         @livewireScripts
+        @fluxScripts
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <!-- Add jQuery -->
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -59,7 +72,15 @@
             integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ=="
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         @stack('scripts')
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js');
+                });
+            }
+        </script>
     </body>
 
 </html>

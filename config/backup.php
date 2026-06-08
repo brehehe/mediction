@@ -26,6 +26,8 @@ return [
                 'exclude' => [
                     base_path('vendor'),
                     base_path('node_modules'),
+                    base_path('.git'),
+                    storage_path('framework'),
                 ],
 
                 /*
@@ -158,7 +160,7 @@ return [
         /*
          * The directory where the temporary files will be stored.
          */
-        'temporary_directory' => storage_path('app/backup-temp'),
+        'temporary_directory' => sys_get_temp_dir(),
 
         /*
          * The password to be used for archive encryption.

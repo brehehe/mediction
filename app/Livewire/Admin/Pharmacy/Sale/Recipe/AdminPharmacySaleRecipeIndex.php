@@ -216,7 +216,7 @@ class AdminPharmacySaleRecipeIndex extends Component
         $productPrice = $product->productPrice()
             ->where('company_id', $companyId)
             ->where('branch_id', $branchId)
-            ->where('is_updated', true)
+            // ->where('is_updated', true)
             ->first();
 
         if (!$productPrice) {
@@ -625,13 +625,6 @@ class AdminPharmacySaleRecipeIndex extends Component
                     'branch_id' => $branchId
                 ])->first() : null;
 
-                $productPrice = $product ? ProductPrice::where([
-                    'product_id' => $product->id,
-                    'company_id' => $companyId,
-                    'branch_id' => $branchId,
-                    'is_updated' => true
-                ])->first() : null;
-
                 $quantity = 0;
                 $price = 0;
 
@@ -663,7 +656,20 @@ class AdminPharmacySaleRecipeIndex extends Component
                             }
                         }
 
-                        $price = $productPrice?->price ?? 0;
+                        // Use existing price if available, otherwise fetch from database
+                        if ($transactionRecipe->price > 0) {
+                            // Use existing stored price to preserve historical data
+                            $price = $transactionRecipe->price;
+                        } else {
+                            // Only fetch from database if price is not set (new record)
+                            $productPrice = ProductPrice::where([
+                                'product_id' => $product->id,
+                                'company_id' => $companyId,
+                                'branch_id' => $branchId,
+                                'is_updated' => true
+                            ])->first();
+                            $price = $productPrice?->price ?? 0;
+                        }
                     }
 
                     $transactionRecipe->fill([
@@ -692,14 +698,21 @@ class AdminPharmacySaleRecipeIndex extends Component
                             'branch_id' => $branchId
                         ])->first();
 
-                        $productPriceRecipe = ProductPrice::where([
-                            'product_id' => $productRecipe->id,
-                            'company_id' => $companyId,
-                            'branch_id' => $branchId,
-                            'is_updated' => true
-                        ])->first();
-
-                        $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        // Use existing price if available, otherwise fetch from database
+                        $priceRecipe = 0;
+                        if ($detail->price > 0) {
+                            // Use existing stored price to preserve historical data
+                            $priceRecipe = $detail->price;
+                        } else {
+                            // Only fetch from database if price is not set (new record)
+                            $productPriceRecipe = ProductPrice::where([
+                                'product_id' => $productRecipe->id,
+                                'company_id' => $companyId,
+                                'branch_id' => $branchId,
+                                'is_updated' => true
+                            ])->first();
+                            $priceRecipe = $productPriceRecipe?->price ?? 0;
+                        }
 
                         if ($medicineType->is_single) {
                             // === SINGLE ===

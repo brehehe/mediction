@@ -134,7 +134,7 @@ trait ProductTrait
         $branch = $this->getBranchOne();
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);
 
-        $productUnitQuantity = $quantity * $productUnit->quantity;
+        $productUnitQuantity = $product_unit_quantity ? $product_unit_quantity : $quantity * $productUnit->quantity;
 
         $productUnitPrice = $price / $productUnitQuantity;
 
@@ -234,8 +234,17 @@ trait ProductTrait
             'user_id' => Auth::user()->id,
         ]);
     }
-    public function getProductDecrement($product_id, $product_unit_id, $batch_numbers, $quantity, $price, $purchase_order_item_id = null, $invoice_item_id, $product_unit_quantity = null)
-    {
+
+    public function getProductDecrement(
+        $product_id,
+        $product_unit_id,
+        $batch_numbers,
+        $quantity,
+        $price,
+        $invoice_item_id,
+        $purchase_order_item_id = null,
+        $product_unit_quantity = null
+    ): void {
         $branch = $this->getBranchOne();
 
         $productUnit = ProductUnit::where('product_id', $product_id)->find($product_unit_id);

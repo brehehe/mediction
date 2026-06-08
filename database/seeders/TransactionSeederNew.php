@@ -228,6 +228,7 @@ class TransactionSeederNew extends Seeder
                 'type_customer' => 'new',
                 'branch_id' => $this->branch->id,
                 'product_price' => $totalProductPrice,
+                'sub_total_price_embalage' => $totalProductPrice,
                 'sub_total_price' => $totalProductPrice,
                 'discount_id' => null,
                 'discount_real' => 0,

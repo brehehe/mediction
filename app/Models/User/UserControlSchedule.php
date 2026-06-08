@@ -17,6 +17,10 @@ class UserControlSchedule extends Model
     use SoftDeletes, HasUuids;
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'products' => 'array',
+    ];
+
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');
@@ -53,6 +57,18 @@ class UserControlSchedule extends Model
             $lastOrder = static::max('order');
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->company_id = $modelCreate->company_id ?? auth()->user()->company_id;
+        });
+    }
+
+    public function scopeSearch($query, $searchTerm)
+    {
+        return $query->where(function ($q) use ($searchTerm) {
+            $q->where('date', 'like', "%{$searchTerm}%")
+                ->orWhereHas('doctor', function ($q) use ($searchTerm) {
+                    $q->where('name', 'like', "%{$searchTerm}%");
+                })->orWhereHas('user', function ($q) use ($searchTerm) {
+                    $q->where('name', 'like', "%{$searchTerm}%");
+                });
         });
     }
 }

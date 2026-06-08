@@ -1,6 +1,6 @@
 <div>
     @include('livewire.admin.sale.pos.detail.admin-sale-pos-detail-modal')
-    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <main class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6" style="margin-top: 50px;">
 
 
         <div class="bg-white rounded-xl shadow-md p-4 flex flex-col md:col-span-3">
@@ -9,7 +9,7 @@
                 <h2 class="font-semibold text-lg">
                     <i class="fas fa-shopping-cart mr-2"></i>Keranjang
                 </h2>
-                @if ($transaction->status == 'draft')
+                @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                     <div class="text-sm text-gray-500 flex flex-col items-end">
                         <div class="flex gap-2 w-full">
                             <div class="relative flex-1 md:w-94">
@@ -39,7 +39,7 @@
                             <th class="py-2 text-left">Produk</th>
                             <th class="py-2 text-center">Qty</th>
                             <th class="py-2 text-right">Subtotal</th>
-                            @if ($transaction->status == 'draft')
+                            @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                 <th class="py-2 w-8"></th>
                             @endif
                         </tr>
@@ -96,7 +96,7 @@
                                     </div>
                                 </td>
                                 <td class="py-2 text-center">
-                                    @if ($transaction->status == 'draft')
+                                    @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                         @if (isset($transaction_detail['is_free_item']) && $transaction_detail['is_free_item'])
                                             {{-- Free items cannot be manually adjusted --}}
                                             <span
@@ -131,7 +131,7 @@
                                         @endif
                                     </span>
                                 </td>
-                                @if ($transaction->status == 'draft')
+                                @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                     <td class="py-2 text-center">
                                         @if (isset($transaction_detail['is_free_item']) && $transaction_detail['is_free_item'])
                                             {{-- Free items show info icon instead of delete --}}
@@ -198,16 +198,16 @@
             <div class="flex-1 space-y-4">
                 <!-- Bill and Discount Section -->
                 <div class="grid grid-cols-1 gap-3">
-                    <div>
+                    {{-- <div>
                         <textarea wire:model='diagnosas' placeholder="Masukkan Diagnosa"
-                            {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none"></textarea>
+                            {{ in_array($transaction->status, [ 'draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ in_array($transaction->status, [ 'draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }}"></textarea>
                     </div>
                     <div>
                         <textarea wire:model='immunization' placeholder="Masukkan Imunisasi"
-                            {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none"></textarea>
-                    </div>
+                            {{ in_array($transaction->status, [ 'draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ in_array($transaction->status, [ 'draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }}"></textarea>
+                    </div> --}}
                     <div>
                         <label class="block text-sm font-medium mb-1">Total Tagihan</label>
                         <div class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-lg font-semibold">
@@ -216,11 +216,11 @@
                     </div>
 
                     <!-- Promotion Selection -->
-                    @if (in_array($transaction->status, ['draft', 'process']))
+                    @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                         <div>
                             <label class="block text-sm font-medium mb-1">Promosi Diskon</label>
                             <select wire:model.live='promotion_simplified_id'
-                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
+                                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'bg-gray-100 cursor-not-allowed' }}">
                                 <option value="">Pilih Promosi (Opsional)</option>
                                 @foreach ($availablePromotions as $promotion)
                                     <option value="{{ $promotion['id'] }}">
@@ -289,22 +289,22 @@
                     @endif
 
                     <div>
-                        @if (in_array($transaction->status, ['draft', 'process']))
+                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                             <label class="block text-sm font-medium mb-1">Diskon</label>
                             <div class="relative">
                                 <select wire:model.live='discount_type'
-                                    {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
+                                    {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                     class="absolute left-0 top-0 h-full w-16 border-r border-gray-200 rounded-l-lg text-sm text-center appearance-none bg-gray-50 hover:bg-gray-100 focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none">
                                     <option value="rupiah">Rp</option>
                                     <option value="percentage">%</option>
                                 </select>
                                 @if ($discount_type == 'percentage')
                                     <input type="number" wire:model.lazy='discount' placeholder="Diskon (%)"
-                                        {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
+                                        {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                         class="w-full pl-18 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none" />
                                 @else
                                     <input type="text" onkeyup="convertToRupiah(this)" wire:model.lazy='discount'
-                                        {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
+                                        {{ in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']) ? null : 'disabled' }}
                                         class="w-full pl-18 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#1E3A8A] focus:outline-none"
                                         placeholder="0" />
                                 @endif
@@ -325,7 +325,7 @@
                 <div class="space-y-3">
                     <div class="flex justify-between items-center">
                         <label class="block text-sm font-medium">Metode Pembayaran</label>
-                        @if (in_array($transaction->status, ['draft', 'process']))
+                        @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                             @if ((float) $transaction->remaining_bill > 0)
                                 <button class="text-sm text-blue-600 hover:text-blue-800"
                                     wire:click="openModalPayment()">
@@ -404,7 +404,7 @@
                             <span class="text-sm text-gray-600">{{ $transactionPayment->paymentMethod->name }}</span>
                             <span class="text-sm font-semibold text-[#1E3A8A]">Rp
                                 {{ number_format($transactionPayment->payment_amount, 0, ',', '.') }}
-                                @if (in_array($transaction->status, ['draft', 'process']))
+                                @if (in_array($transaction->status, ['draft', 'process', 'take_medicine', 'completed']))
                                     <button
                                         wire:click="confirmDeleteTransactionPayment('{{ $transactionPayment->id }}')"
                                         class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
@@ -462,7 +462,7 @@
                         <span>Proses</span>
                     </button>
                 </div>
-            @elseif ($transaction->status == 'process')
+            @elseif (in_array($transaction->status, ['process', 'take_medicine', 'completed']))
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     <button wire:click="confirmDeleteTransaction()" type="button"
                         class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center justify-center gap-2">
@@ -475,7 +475,7 @@
                         <span>Selesai</span>
                     </button>
                 </div>
-            @elseif ($transaction->status == 'completed')
+                {{-- @elseif ($transaction->status == 'completed')
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     <button wire:click="printInvoice()" type="button"
                         class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center justify-center gap-2">
@@ -487,7 +487,7 @@
                         <i class="fas fa-file-lines"></i>
                         <span>Struk</span>
                     </button>
-                </div>
+                </div> --}}
             @endif
         </div>
     </main>

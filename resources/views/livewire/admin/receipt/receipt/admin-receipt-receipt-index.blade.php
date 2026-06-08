@@ -18,7 +18,7 @@
                 <div class="title-section">
                     <div class="kwitansi-title">KWITANSI PEMBAYARAN</div>
                     <div class="company-subtitle">
-                        Starkids Medical Center
+                        {{config('app.name')}}
                     </div>
                     <div class="company-subtitle">
                         {{ Auth::user()->company->companyDetail->address ?? '-' }}
@@ -52,19 +52,23 @@
                     <div class="info-row">
                         <div class="info-label">Sejumlah Uang</div>
                         <div class="info-colon">:</div>
-                        <div class="info-value">{{ Str::title(Terbilang::make($transaction->payment_amount)) }}</div>
+                        <div class="info-value">
+                            {{ Str::title(Terbilang::make($transaction->grand_total_price)) }}
+                        </div>
                     </div>
 
                     <div class="info-row">
                         <div class="info-label">Untuk Pembayaran</div>
                         <div class="info-colon">:</div>
-                        <div class="info-value">Pembayaran Untuk {{ $transaction->code }}</div>
+                        <div class="info-value">{{ $description }}</div>
                     </div>
 
                     <div class="info-row">
                         <div class="info-label">Diagnosa</div>
                         <div class="info-colon">:</div>
-                        <div class="info-value">{{ $transaction->diagnosis ?? '-' }}</div>
+                        <div class="info-value">
+                            {{ $transactionDiagnosas?->assessment ?? ($transaction->diagnosis ?? '-') }}
+                        </div>
                     </div>
 
                     <div class="info-row">
@@ -81,7 +85,9 @@
                 <div class="amount-section">
                     <div class="amount-label">Nominal</div>
                     <div class="info-colon">:</div>
-                    <div class="amount-value">Rp. {{ number_format($transaction->payment_amount, 0, ',', '.') }}</div>
+                    <div class="amount-value">Rp.
+                        {{ number_format($transaction->grand_total_price, 0, ',', '.') }}
+                    </div>
                 </div>
 
                 <div class="signature-section">
@@ -89,7 +95,7 @@
                         {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}
                     </div>
                     <div class="signature-line"></div>
-                    <div class="signature-company">Starkids Medical Center</div>
+                    <div class="signature-company">{{config('app.name')}}</div>
                 </div>
             </div>
         </div>

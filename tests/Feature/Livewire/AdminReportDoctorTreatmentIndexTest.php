@@ -1,0 +1,226 @@
+<?php
+
+namespace Tests\Feature\Livewire;
+
+use App\Livewire\Admin\Report\DoctorTreatment\AdminReportDoctorTreatmentIndex;
+use App\Models\Company\Company;
+use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminReportDoctorTreatmentIndexTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Test admin can render doctor treatment recap page.
+     */
+    public function test_can_render_doctor_treatment_page(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $user = User::factory()->create(['company_id' => $company->id]);
+        $this->actingAs($user);
+
+        $response = $this->get(route('user.report.doctor-treatment'));
+
+        $response->assertStatus(200);
+    }
+
+    /**
+     * Test component mounts with correct default values.
+     */
+    public function test_doctor_treatment_component_can_mount(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $user = User::factory()->create(['company_id' => $company->id]);
+        $this->actingAs($user);
+
+        Livewire::actingAs($user)
+            ->test(AdminReportDoctorTreatmentIndex::class)
+            ->assertSet('doctor_id', null)
+            ->assertSet('filter_type', 'range')
+            ->assertSet('month', (int) date('m'))
+            ->assertSet('year', (int) date('Y'))
+            ->assertSet('perPage', 10);
+    }
+
+    /**
+     * Test doctor treatment recap queries and groups data correctly.
+     */
+    public function test_doctor_treatment_recap_groups_correctly(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $branch = \App\Models\Branch\Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+
+        $userType = \App\Models\User\UserType::create([
+            'name' => 'Umum',
+            'company_id' => $company->id,
+        ]);
+
+        // Setup doctor
+        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+        $doctor = User::factory()->create([
+            'company_id' => $company->id,
+            'name' => 'Test Doctor',
+        ]);
+        $doctor->assignRole('Dokter');
+
+        // Setup admin to view reports
+        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        $admin = User::factory()->create([
+            'company_id' => $company->id,
+        ]);
+        $admin->assignRole('Super Admin');
+        $this->actingAs($admin);
+
+        // Create transaction
+        $transaction = Transaction::create([
+            'code' => 'TRX0001',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => User::factory()->create(['company_id' => $company->id])->id,
+            'doctor_id' => $doctor->id,
+            'status' => 'completed',
+            'date' => now()->format('Y-m-d'),
+            'user_type_id' => $userType->id,
+        ]);
+
+        $product = \App\Models\Product\Product::create([
+            'name' => 'Scaling Gigi',
+            'company_id' => $company->id,
+            'sku_number' => 'SC123',
+        ]);
+
+        // Create transaction details (action type) under the transaction
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'company_id' => $company->id,
+            'type_transaction' => 'action',
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'sub_total_price' => 200000,
+            'discount' => 50000,
+            'doctor_id' => $doctor->id,
+        ]);
+
+        // Test Livewire component
+        $component = Livewire::actingAs($admin)
+            ->test(AdminReportDoctorTreatmentIndex::class)
+            ->assertViewHas('recap')
+            ->assertViewHas('totalTindakan', 2)
+            ->assertViewHas('totalBilling', 200000.0)
+            ->assertViewHas('totalDiscount', 50000.0)
+            ->assertViewHas('totalNetBilling', 150000.0)
+            ->assertViewHas('dokterAktif', 1)
+            ->assertViewHas('tindakanTerbanyak', 'Scaling Gigi (2x)');
+
+        $recap = $component->viewData('recap');
+        $this->assertEquals(1, $recap->total());
+
+        $item = $recap->first();
+        $this->assertEquals('TRX0001', $item->code);
+        $this->assertEquals('Test Doctor', $item->doctor->name);
+        $this->assertEquals(200000, $item->total_action_price);
+        $this->assertEquals(50000, $item->total_action_discount);
+        $this->assertCount(1, $item->transactionDetails);
+        $this->assertEquals('Scaling Gigi', $item->transactionDetails->first()->product->name);
+        $this->assertEquals(50000, $item->transactionDetails->first()->discount);
+    }
+
+    /**
+     * Test doctor role restricts access to only their own data.
+     */
+    public function test_doctor_cannot_view_other_doctors_treatment(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+
+        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+
+        $doctor1 = User::factory()->create([
+            'company_id' => $company->id,
+            'name' => 'Doctor 1',
+        ]);
+        $doctor1->assignRole('Dokter');
+
+        $doctor2 = User::factory()->create([
+            'company_id' => $company->id,
+            'name' => 'Doctor 2',
+        ]);
+        $doctor2->assignRole('Dokter');
+
+        $this->actingAs($doctor1);
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // Mount component as doctor 1. doctor_id should be locked to doctor1->id
+        Livewire::actingAs($doctor1)
+            ->test(AdminReportDoctorTreatmentIndex::class)
+            ->assertSet('doctor_id', $doctor1->id);
+
+        // Try to access doctor 2 data - should abort with 403
+        Livewire::actingAs($doctor1)
+            ->test(AdminReportDoctorTreatmentIndex::class, ['doctor_id' => $doctor2->id])
+            ->assertStatus(403);
+    }
+
+    /**
+     * Test excel export returns correct response type.
+     */
+    public function test_can_export_excel(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $user = User::factory()->create(['company_id' => $company->id]);
+        $this->actingAs($user);
+
+        Livewire::actingAs($user)
+            ->test(AdminReportDoctorTreatmentIndex::class)
+            ->call('exportExcel')
+            ->assertFileDownloaded();
+    }
+}

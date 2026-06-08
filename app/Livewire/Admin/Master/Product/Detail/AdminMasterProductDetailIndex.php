@@ -85,13 +85,37 @@ class AdminMasterProductDetailIndex extends Component
         return redirect()->route('user.master.product.detail.data');
     }
 
+    public function toggleNonStock($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $product = Product::findOrFail($id);
+            $product->is_non_stock = !$product->is_non_stock;
+            $product->save();
+
+            DB::commit();
+
+            return AlertHelper::success('Berhasil', 'Status Non Stock berhasil diubah.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error toggling is_non_stock', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat mengubah status.');
+        }
+    }
+
+
     public function render()
     {
         $product_type_id = ProductType::select('id')->whereIn('name', ['Tindakan', 'Resep', 'Paket'])->get()->pluck('id')->toArray();
 
         $products = Product::search($this->search)
             ->whereNotIn('product_type_id', $product_type_id)
-            ->select('id', 'sku_number', 'name', 'description', 'company_id', 'product_type_id')
+            ->select('id', 'sku_number', 'name', 'description', 'company_id', 'product_type_id', 'is_non_stock')
             ->with(['company:id,name', 'productType:id,name'])
             ->orderBy('name', 'asc')
             ->where('company_id', auth()->user()->company_id);

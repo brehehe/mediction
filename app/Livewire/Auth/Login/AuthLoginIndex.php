@@ -4,10 +4,12 @@ namespace App\Livewire\Auth\Login;
 
 use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use App\Models\SystemUpdate\SystemUpdate;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 class AuthLoginIndex extends Component
 {
@@ -25,6 +27,10 @@ class AuthLoginIndex extends Component
 
     public function mount()
     {
+        if (Auth::check()) {
+            return $this->redirect(route('admin.dashboard')); // ubah 'dashboard' sesuai nama route kamu
+        }
+
         $this->generateCaptcha();
 
         if (config('app.env') === 'local' || config('app.env') === 'development') {
@@ -33,10 +39,20 @@ class AuthLoginIndex extends Component
             $this->username_or_email = 'starkidsmedicalcenter';
             $this->password = 12345678;
 
-            $this->login();
+            // $this->login();
         } else {
+            $this->captchaInput = $this->captchaCode;
             $this->code = 'Strkds';
         }
+    }
+
+    #[Computed]
+    public function systemUpdates()
+    {
+        return SystemUpdate::active()
+            ->orderBy('published_at', 'desc')
+            ->take(3)
+            ->get();
     }
 
     public function generateCaptcha()
@@ -141,7 +157,7 @@ class AuthLoginIndex extends Component
                 'text' => 'Anda berhasil login ke sistem!',
             ]);
 
-            return redirect()->intended(route('user.dashboard'));
+            return $this->redirect(route('user.dashboard'));
         }
 
         $this->showAlert('Email, username, atau password salah');
@@ -380,7 +396,7 @@ class AuthLoginIndex extends Component
         $user->update(['last_login_at' => now()]);
 
         // Log login activity (optional)
-        \Log::info('Employee login', [
+        \Illuminate\Support\Facades\Log::info('Employee login', [
             'user_id' => $user->id,
             'user_type' => $user->type_user,
             'company_id' => $company->id,

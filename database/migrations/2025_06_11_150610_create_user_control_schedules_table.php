@@ -14,11 +14,14 @@ return new class extends Migration
         Schema::create('user_control_schedules', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('transaction_id')->nullable();
+            $table->foreignUuid('transaction_arrival_id')->nullable();
             $table->foreignUuid('user_id');
             $table->date('date')->nullable();
             $table->foreignUuid('doctor_id')->nullable();
             $table->foreignUuid('location_id')->nullable();
             $table->longText('description')->nullable();
+            $table->jsonb('products')->nullable();
+            // $table->enum('status', ['draft', 'completed'])->default('draft');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

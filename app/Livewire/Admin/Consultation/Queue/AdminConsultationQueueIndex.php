@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Models\Location\Location;
 use Illuminate\Support\Facades\Log;
 
 class AdminConsultationQueueIndex extends Component
@@ -37,9 +38,14 @@ class AdminConsultationQueueIndex extends Component
     public $body_temperature;
     public $height;
     public $weight;
+    public $head_circumference;
+    public $date, $location_id;
+    public $locations = [];
 
     public function mount()
     {
+        $this->date = date('Y-m-d');
+        $this->locations = Location::where('company_id', auth()->user()->company_id)->select('id', 'name')->get()->pluck('name', 'id')->toArray();
         Session::forget('transaction_id');
 
         if (session()->has('saved')) {
@@ -259,6 +265,7 @@ class AdminConsultationQueueIndex extends Component
         $this->body_temperature = null;
         $this->height = null;
         $this->weight = null;
+        $this->head_circumference = null;
 
         return $this->dispatch('close-modal', ['id' => 'physical-exam-modal']);
     }
@@ -278,12 +285,13 @@ class AdminConsultationQueueIndex extends Component
             'body_temperature' => 'nullable|string|max:255',
             'height' => 'nullable|string|max:255',
             'weight' => 'nullable|string|max:255',
+            'head_circumference' => 'nullable|string|max:255',
         ]);
 
         $transaction = Transaction::find($this->data_id);
 
         if (!$transaction) {
-            dd('test');
+            // dd('test');
             AlertHelper::error('Gagal', 'Data transaksi tidak ditemukan.');
             Log::error('Transaction not found', [
                 'transaction_id' => $this->data_id,
@@ -300,6 +308,7 @@ class AdminConsultationQueueIndex extends Component
                     'company_id' => $transaction->company_id,
                 ],
                 [
+                    'head_circumference' => $this->head_circumference,
                     'heart_rate' => $this->heart_rate,
                     'breathing' => $this->breathing,
                     'blood_pressure_sistole' => $this->blood_pressure_sistole,
@@ -361,11 +370,18 @@ class AdminConsultationQueueIndex extends Component
             ->where('consultation', 'yes')
             ->whereIn('status', ['waiting_consultation', 'call_consultation'])
             ->orderBy('created_at', 'desc')
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate($this->perPage);
+            ->where('company_id', auth()->user()->company_id);
+
+        if ($this->date) {
+            $transactions->whereDate('date', $this->date);
+        }
+
+        if ($this->location_id) {
+            $transactions->where('location_id', $this->location_id);
+        }
 
         return view('livewire.admin.consultation.queue.admin-consultation-queue-index', [
-            'transactions' => $transactions,
+            'transactions' => $transactions->paginate($this->perPage),
         ])->extends('layout.app')
             ->section('content');
     }

@@ -41,7 +41,7 @@
                     </div>
                 </div>
             </div>
-            @if (in_array($type, ['action']))
+            @if (in_array($type, ['action', 'odontogram_action']))
                 <div
                     class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
                     <div class="table-container">
@@ -65,12 +65,12 @@
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($action->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-4">
-                                            {{ $action?->productStock?->quantity_now ?? 0 }}
+                                            {{ $action?->productStock?->quantity ?? 0 }}
                                         </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
-                                                wire:click="choiceAction('{{ $action->id }}')" title="Edit">
-                                                <i class="fas fa-eye"></i>
+                                                wire:click="{{ $type == 'odontogram_action' ? 'choiceOdontogramAction' : 'choiceAction' }}('{{ $action->id }}')" title="Pilih">
+                                                <i class="fas {{ $type == 'odontogram_action' ? 'fa-check' : 'fa-eye' }}"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -173,7 +173,7 @@
                                         <td class="py-3 px-4">Rp
                                             {{ number_format($medicine->productPrice?->price ?? 0, 0, ',', '.') }}</td>
                                         <td class="py-3 px-3">
-                                            {{ $medicine?->productStock?->quantity_now ?? 0 }}
+                                            {{ $medicine?->productStock?->quantity ?? 0 }}
                                         </td>
                                         <td class="py-3 px-4">
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
@@ -713,6 +713,77 @@
             <button wire:click='saveHowToUse'
                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
                 Simpan
+            </button>
+        </div>
+    </div>
+</div>
+<div wire:ignore.self id="modalAlergi"
+    class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+    <div
+        class="bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-6 border-b">
+            <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                </svg>
+                <h2 class="text-xl font-semibold text-gray-800">Modal Alergi</h2>
+            </div>
+            <button wire:click="closeModalAlergi()"
+                class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="px-6 py-4 text-gray-600">
+            <div class="mb-4">
+                <label for="search" class="block text-sm font-medium text-gray-700">Cari <span
+                        class="text-red-600">*</span></label>
+                <input type="text" id="search" wire:model.defer="search" placeholder="Masukkan Alergi Obat"
+                    class="mt-1 form-control">
+                @error('search')
+                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <hr class="my-3">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Daftar Alergi</label>
+                <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100"
+                    style="max-height: 400px; overflow-y: auto;">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1 center">No</th>
+                                    <th class="w-1 center">Alergi Obat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($allergiMedicines as $index => $allergy)
+                                    <tr>
+                                        <td class="text-center">{{ $index + 1 }}</td>
+                                        <td>{{ $allergy->description }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="2" class="text-center">Tidak ada data alergi</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex justify-end gap-2 px-6 py-4 border-t">
+            <button wire:click="closeModalAlergi()"
+                class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow transition cursor-pointer">
+                Tutup
             </button>
         </div>
     </div>

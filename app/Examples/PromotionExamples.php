@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Examples;
+
 use App\Services\PromotionService;
 use App\Models\Promotion;
 

@@ -67,7 +67,7 @@ class AdminFinanceSaleDetailIndex extends Component
         foreach ($financeItems as $item) {
             $this->details[] = [
                 'id' => $item->id,
-                'product_name' => $item->product ? $item->product->name : $item->transactionDetail->name,
+                'product_name' => $item->product ? $item?->product?->name : $item?->transactionDetail?->name,
                 'quantity' => $item->quantity,
                 'price' => number_format($item->price, 0, ',', '.'),
                 'tax' => number_format($item->tax, 0, ',', '.'),
@@ -84,18 +84,22 @@ class AdminFinanceSaleDetailIndex extends Component
         foreach ($financeRecipes as $key => $recipe) {
             $this->recipes[] = [
                 'id' => $recipe->id,
-                'product_name' => $recipe->product ? $recipe->product->name : $recipe->transactionRecipe->name,
-                'medicine_type_id' => $recipe->medicine_type_id,
-                'medicine_type' => $recipe->medicineType ? $recipe->medicineType->name : 'Tidak Diketahui',
-                'numero_recipe' => $recipe->numero_recipe,
-                'is_single' => $recipe->medicineType->is_single ? true : false,
-                'price_service_one' => number_format($recipe->price_service_one, 0, ',', '.'),
-                'description' => $recipe->transactionRecipe ? $recipe->transactionRecipe->description : 'Tidak Diketahui',
-                'product_id' => $recipe->product ? $recipe->product->id : null,
-                'product_code' => $recipe->product ? $recipe->product->code : 'Tidak Diketahui',
-                'product_name' => $recipe->product ? $recipe->product->name : 'Tidak Diketahui',
-                'how_to_use' => $recipe->transactionRecipe ? $recipe->transactionRecipe->howToUse->name . ' - ' . $recipe->transactionRecipe->howToUse->description : 'Tidak Diketahui',
-                'route_coding_code' => $recipe->transactionRecipe ? $recipe->transactionRecipe->routeCodingCode->code . ' - ' . $recipe->transactionRecipe->routeCodingCode->display : 'Tidak Diketahui',
+                'product_name' => $recipe->product ? $recipe?->product?->name : $recipe?->transactionRecipe?->name,
+                'medicine_type_id' => $recipe?->medicine_type_id,
+                'medicine_type' => $recipe->medicineType ? $recipe?->medicineType?->name : 'Tidak Diketahui',
+                'numero_recipe' => $recipe?->numero_recipe,
+                'is_single' => $recipe?->medicineType?->is_single ? true : false,
+                'price_service_one' => number_format($recipe?->price_service_one, 0, ',', '.'),
+                'description' => $recipe->transactionRecipe ? $recipe?->transactionRecipe?->description : 'Tidak Diketahui',
+                'product_id' => $recipe->product ? $recipe?->product?->id : null,
+                'product_code' => $recipe->product ? $recipe?->product?->code : 'Tidak Diketahui',
+                'product_name' => $recipe->product ? $recipe?->product?->name : 'Tidak Diketahui',
+                'how_to_use' => ($recipe->transactionRecipe && $recipe->transactionRecipe->howToUse)
+                    ? $recipe->transactionRecipe->howToUse->name . ' - ' . $recipe->transactionRecipe->howToUse->description
+                    : 'Tidak Diketahui',
+                'route_coding_code' => ($recipe->transactionRecipe && $recipe->transactionRecipe->routeCodingCode)
+                    ? $recipe->transactionRecipe->routeCodingCode->code . ' - ' . $recipe->transactionRecipe->routeCodingCode->display
+                    : 'Tidak Diketahui',
                 'quantity' => $recipe->quantity,
                 'price' => number_format($recipe->price, 0, ',', '.'),
                 'sub_total' => number_format($recipe->sub_total_price, 0, ',', '.'),

@@ -13,7 +13,7 @@ trait ProductPriceTrait
     //
     public function getProductPrices()
     {
-        return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id', 'branch:id,name', 'company:id,name', 'product.productType:id,name')
+        return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id,normal', 'branch:id,name', 'company:id,name', 'product.productType:id,name', 'product.productStock:quantity,product_id')
             ->where('company_id', Auth::user()->company_id)
             // ->where('branch_id', $this->getBranchOne()->id)
             ->orderBy('order', 'desc')
@@ -22,22 +22,22 @@ trait ProductPriceTrait
 
     public function getProductPriceUpdates()
     {
-        return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id', 'branch:id,name', 'company:id,name', 'product.productType:id,name')
+        return ProductPrice::search(trim($this->search))->with('product:id,name,sku_number,product_type_id', 'branch:id,name', 'company:id,name', 'product.productType:id,name', 'product.productStock:id,quantity,product_id')
             ->where('company_id', Auth::user()->company_id)
             // ->where('branch_id', $this->getBranchOne()->id)
             ->orderBy('order', 'desc')
             ->where('is_updated', true);
     }
 
-    public function generatePrice()
+    public function generatePrice($margin)
     {
         $productPrices = $this->getProductPrices()->get();
 
         foreach ($productPrices as $productPrice) {
             $productPrice->update([
                 'is_updated' => false,
-                'price_generate' => $this->calculatePrice($productPrice),
-                'recipe_generate' => $this->calculateRecipe($productPrice),
+                'price_generate' => $this->calculatePrice($productPrice, $margin),
+                'recipe_generate' => $this->calculateRecipe($productPrice, $margin),
             ]);
         }
     }
@@ -55,19 +55,20 @@ trait ProductPriceTrait
         }
     }
 
-    public function calculatePrice($productPrice)
+    public function calculatePrice($productPrice, $margin)
     {
         $product = Product::find($productPrice->product_id);
 
-        $normal = $product ? ($product->normal > 0 ? $product->normal : ($product->productCategory?->normal ?? 0)) : 0;
+        $normal = $product ? ($product->normal > 0 ? $product->normal : ($product->productCategory?->normal ?? $margin)) : 0;
+        dd($normal);
         return $productPrice->hpp_average + ($productPrice->hpp_average * $normal / 100);
     }
 
-    public function calculateRecipe($productPrice)
+    public function calculateRecipe($productPrice, $margin)
     {
         $product = Product::find($productPrice->product_id);
 
-        $recipe = $product ? ($product->recipe > 0 ? $product->recipe : ($product->productCategory?->recipe ?? 0)) : 0;
+        $recipe = $product ? ($product->recipe > 0 ? $product->recipe : ($product->productCategory?->recipe ?? $margin)) : 0;
 
         // Jika recipe adalah persentase, misal 10 berarti 10%
         // Maka harga akhir = price + (price * recipe / 100)

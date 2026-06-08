@@ -35,6 +35,16 @@ class TransactionDetail extends Model
         return $this->belongsTo(Company::class);
     }
 
+    public function nurse()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'nurse_id');
+    }
+
+    public function doctor()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'doctor_id');
+    }
+
     // Parent-child relationships for Buy X Get Y promotions
     public function parentDetail()
     {

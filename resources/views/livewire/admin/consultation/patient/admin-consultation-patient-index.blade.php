@@ -16,6 +16,34 @@
             </div>
         </div>
     </div>
+    <div class="space-y-6 mb-6">
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+                <div x-data="{
+                    date: @entangle('filterBirthDate').live,
+                    init() {
+                        flatpickr(this.$refs.dateInput, {
+                            dateFormat: 'Y-m-d',
+                            defaultDate: this.date,
+                            onChange: ([selectedDate], dateStr) => {
+                                this.date = dateStr;
+                            }
+                        });
+                    }
+                }">
+                    <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
+                    <div class="relative flex items-center">
+                        <input type="text" x-ref="dateInput" x-model="date" class="mt-1 form-control bg-white" placeholder="Pilih Tanggal">
+                        @if ($filterBirthDate)
+                            <button type="button" @click="date = ''; $refs.dateInput._flatpickr.clear()" wire:click="$set('filterBirthDate', '')" class="absolute right-3 top-1/2 transform text-gray-400 hover:text-red-500">
+                                <i class="fa-regular fa-circle-xmark"></i>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Table Controls -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
@@ -51,10 +79,10 @@
                         <th>Identity Card</th>
                         <th>Nama</th>
                         <th>Alamat</th>
+                        <th>Ulang Tahun</th>
                         {{-- <th>Role</th> --}}
                         {{-- <th>Username</th> --}}
-                        <th>Email</th>
-                        {{-- <th>Username</th> --}}
+                        <th>Phone</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -62,11 +90,15 @@
                     @forelse ($patients as $index => $patient)
                         <tr>
                             <td class="center">{{ $patients->firstItem() + $index }}</td>
-                            <td>{{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->medical_record_number }}
-                            </td>
+                            <td>{{ $patient->companyRoles->first()?->medical_record_number ?? '-' }}</td>
                             <td>{{ $patient->userDetail->identity_card ?? '-' }}</td>
                             <td>{{ $patient->name ?? '-' }}</td>
                             <td>{{ $patient->userDetail->address ?? '-' }}</td>
+                            <td>
+                                {{ $patient?->userDetail?->birth_date
+                                    ? \Carbon\Carbon::parse($patient->userDetail->birth_date)->locale('id')->translatedFormat('d F Y')
+                                    : '-' }}
+                            </td>
                             {{-- <td>
                                 @if ($patient->companyRoles()->where('company_id', Auth::user()->company_id)->first())
                                     {{ $patient->companyRoles()->where('company_id', Auth::user()->company_id)->first()->role->name }}
@@ -81,8 +113,7 @@
                                 @endif
                             </td> --}}
                             {{-- <td>{{ $patient->username ?? '-' }}</td> --}}
-                            <td>{{ $patient->email ?? '-' }}</td>
-                            {{-- <td>{{ $patient->phone ?? '-' }}</td> --}}
+                            <td>{{ $patient->phone ?? '-' }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button
@@ -102,11 +133,15 @@
                                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
-                                    {{-- <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('{{ $patient->id }}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    <button
+                                        class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn"
+                                        wire:click="confirmDelete('{{ $patient->id }}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
-                                    </button> --}}
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -137,3 +172,4 @@
 
     </div>
 </div>
+

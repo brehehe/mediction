@@ -4,8 +4,8 @@ namespace App\Livewire\Admin\Report\SaleProduct;
 
 use App\Models\Product\Product;
 use App\Models\Product\ProductFactory;
-use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
+use App\Models\User;
 use App\Traits\Product\ProductTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -14,28 +14,55 @@ use Livewire\WithPagination;
 
 class AdminReportSaleProductIndex extends Component
 {
-    use WithPagination, ProductTrait;
+    use ProductTrait, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $factorys = [], $factory_id;
-    public $start_date, $end_date, $type, $products = [], $product_id;
+
+    public $factorys = [];
+
+    public $factory_id;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
+
+    public $products = [];
+
+    public $product_id;
+
+    public $patients = [];
+
+    public $patient_id;
 
     public $chartData = [];
 
     public function mount()
     {
-        $this->start_date = Carbon::now()->startOfMonth()->format('Y-m-d');
-        $this->end_date = Carbon::now()->endOfMonth()->format('Y-m-d');
+        $this->start_date = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+        $this->end_date = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d');
+
         $this->products = Product::select('id', 'name', 'sku_number')
             ->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
             ->toArray();
         $this->factorys = ProductFactory::select('id', 'name')->where('company_id', Auth::user()->company_id)
+            ->orderBy('name', 'asc')
+            ->get()
+            ->pluck('name', 'id')
+            ->toArray();
+        $this->patients = User::role(['Pasien'])
+            ->select('id', 'name')
+            ->where('company_id', Auth::user()->company_id)
             ->orderBy('name', 'asc')
             ->get()
             ->pluck('name', 'id')
@@ -64,14 +91,18 @@ class AdminReportSaleProductIndex extends Component
                 if ($this->type) {
                     $query->where('type', $this->type);
                 }
+
+                if ($this->patient_id) {
+                    $query->where('patient_id', $this->patient_id);
+                }
             })
             ->groupBy('product_id', 'product_name')
             ->orderBy('total_sales', 'desc');
 
         if ($this->start_date && $this->end_date) {
             $query->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
             ]);
         }
 
@@ -113,7 +144,7 @@ class AdminReportSaleProductIndex extends Component
             ->where('company_id', Auth::user()->company_id)
             ->with([
                 'transaction:id,code,branch_id,company_id,patient_name,sub_total_price,discount_value,grand_total_price,type,status',
-                'product:id,name,sku_number'
+                'product:id,name,sku_number',
             ])
             ->whereHas('transaction', function ($query) {
                 $query->where('status', 'completed');
@@ -121,13 +152,17 @@ class AdminReportSaleProductIndex extends Component
                 if ($this->type) {
                     $query->where('type', $this->type);
                 }
+
+                if ($this->patient_id) {
+                    $query->where('patient_id', $this->patient_id);
+                }
             })
             ->orderBy('order', 'desc');
 
         if ($this->start_date && $this->end_date) {
             $transactionProduct->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
             ]);
         }
 
@@ -147,13 +182,18 @@ class AdminReportSaleProductIndex extends Component
         $topProducts = $this->getTopProducts();
         $this->chartData = $this->buildChartData();
 
+        $this->dispatch('update-sale-product-chart', [
+            'labels' => $this->chartData['labels'],
+            'salesData' => $this->chartData['salesData'],
+            'quantityData' => $this->chartData['quantityData'],
+        ]);
+
         return view('livewire.admin.report.sale-product.admin-report-sale-product-index', [
             'transactionProducts' => $transactionProduct->paginate($this->perPage),
             'topProducts' => $topProducts,
             'chartData' => $this->chartData,
         ])
             ->extends('layout.app')
-            ->section('content')
-        ;
+            ->section('content');
     }
 }

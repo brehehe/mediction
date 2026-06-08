@@ -4,371 +4,253 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Laba Rugi</h1>
             </div>
+        </div>
+    </div>
+
+    {{-- Statistics Cards --}}
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Total Pendapatan</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalRevenue, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-arrow-up text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Total Beban</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format($this->totalExpenses, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-arrow-down text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-{{ $this->netProfit >= 0 ? 'blue' : 'orange' }}-500 to-{{ $this->netProfit >= 0 ? 'blue' : 'orange' }}-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-white/90 text-sm font-medium">{{ $this->netProfit >= 0 ? 'Laba Bersih' : 'Rugi Bersih' }}</p>
+                    <h3 class="text-2xl font-bold mt-2">Rp {{ number_format(abs($this->netProfit), 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-{{ $this->netProfit >= 0 ? 'chart-line' : 'chart-line-down' }} text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium">Margin Laba</p>
+                    <h3 class="text-2xl font-bold mt-2">{{ number_format($this->profitMargin, 2, ',', '.') }}%</h3>
+                </div>
+                <div class="bg-white/20 rounded-full p-4">
+                    <i class="fas fa-percentage text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filters --}}
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-                Rp {{ number_format($grandTotal['total'], 0, ',', '.') }}
+                <label class="block text-sm font-medium text-gray-700 mb-2">Dari Tanggal</label>
+                <input type="date" wire:model.live="start_date" class="form-control" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Sampai Tanggal</label>
+                <input type="date" wire:model.live="end_date" class="form-control" />
+            </div>
+            <div class="flex items-end">
+                <button wire:click="resetFilters" class="btn btn-secondary w-full">
+                    <i class="fas fa-redo mr-2"></i> Reset Filter
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="space-y-6 mb-6">
-        <!-- SECTION 1: Informasi Umum Produk -->
-        <div class="p-6 bg-white shadow rounded-lg">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
-                    <input type="date" wire:model.live="start_date" placeholder="Contoh: Dari Tanggal"
-                        class="mt-1 form-control" />
+    {{-- Standard Accounting Format Income Statement --}}
+    <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4">
+            <h2 class="text-xl font-bold">LAPORAN LABA RUGI</h2>
+            <p class="text-sm text-green-100 mt-1">Periode: {{ \Carbon\Carbon::parse($start_date)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($end_date)->format('d/m/Y') }}</p>
+        </div>
+
+        <div class="p-6">
+            {{-- REVENUE Section --}}
+            <div class="mb-8">
+                <div class="bg-green-50 px-4 py-3 rounded-lg mb-4">
+                    <h3 class="font-bold text-green-900 text-lg">PENDAPATAN</h3>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
-                    <input type="date" wire:model.live="end_date" placeholder="Contoh: Sampai Tanggal"
-                        class="mt-1 form-control" />
+
+                @foreach ($detailCategoryAccounts as $index => $detailCategoryAccount)
+                    @php
+                        $categoryName = strtolower($detailCategoryAccount);
+                    @endphp
+
+                    @if(strpos($categoryName, 'pendapatan') !== false)
+                        <div class="mb-4 ml-4">
+                            <div class="flex justify-between items-center py-2">
+                                <h4 class="font-bold text-gray-800">{{ $detailCategoryAccount }}</h4>
+                                <span class="font-bold text-gray-900">Rp {{ number_format(abs($detailCategoryTotals[$index]['balance'] ?? 0), 0, ',', '.') }}</span>
+                            </div>
+
+                            @if(isset($categoryAccounts[$index]))
+                                <div class="ml-4 space-y-2">
+                                    @foreach ($categoryAccounts[$index] as $key => $categoryAccount)
+                                        <div class="border-l-2 border-green-200 pl-4">
+                                            <div class="flex justify-between items-center py-2">
+                                                <span class="font-semibold text-gray-700">{{ $categoryAccount }}</span>
+                                                <span class="font-semibold text-gray-900">Rp {{ number_format(abs($categoryAccountTotals[$index][$key]['balance'] ?? 0), 0, ',', '.') }}</span>
+                                            </div>
+
+                                            @if(isset($accounts[$index][$key]))
+                                                <div class="ml-4 space-y-1">
+                                                    @foreach ($accounts[$index][$key] as $key_account => $account)
+                                                        <div class="flex justify-between items-center text-sm py-1">
+                                                            <span class="text-gray-600">{{ $account }}</span>
+                                                            <span class="text-gray-700">Rp {{ number_format(abs($accountTotals[$index][$key][$key_account]['balance'] ?? 0), 0, ',', '.') }}</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                @endforeach
+
+                {{-- Total Revenue --}}
+                <div class="border-t-2 border-green-600 mt-4 pt-3 pl-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-green-700 text-lg">TOTAL PENDAPATAN</h4>
+                        <span class="font-bold text-green-700 text-xl">Rp {{ number_format(abs($this->totalRevenue), 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- EXPENSES Section --}}
+            <div class="mb-8">
+                <div class="bg-red-50 px-4 py-3 rounded-lg mb-4">
+                    <h3 class="font-bold text-red-900 text-lg">BEBAN</h3>
+                </div>
+
+                @foreach ($detailCategoryAccounts as $index => $detailCategoryAccount)
+                    @php
+                        $categoryName = strtolower($detailCategoryAccount);
+                    @endphp
+
+                    @if(strpos($categoryName, 'beban') !== false || strpos($categoryName, 'biaya') !== false)
+                        <div class="mb-4 ml-4">
+                            <div class="flex justify-between items-center py-2">
+                                <h4 class="font-bold text-gray-800">{{ $detailCategoryAccount }}</h4>
+                                <span class="font-bold text-gray-900">Rp {{ number_format(abs($detailCategoryTotals[$index]['balance'] ?? 0), 0, ',', '.') }}</span>
+                            </div>
+
+                            @if(isset($categoryAccounts[$index]))
+                                <div class="ml-4 space-y-2">
+                                    @foreach ($categoryAccounts[$index] as $key => $categoryAccount)
+                                        <div class="border-l-2 border-red-200 pl-4">
+                                            <div class="flex justify-between items-center py-2">
+                                                <span class="font-semibold text-gray-700">{{ $categoryAccount }}</span>
+                                                <span class="font-semibold text-gray-900">Rp {{ number_format(abs($categoryAccountTotals[$index][$key]['balance'] ?? 0), 0, ',', '.') }}</span>
+                                            </div>
+
+                                            @if(isset($accounts[$index][$key]))
+                                                <div class="ml-4 space-y-1">
+                                                    @foreach ($accounts[$index][$key] as $key_account => $account)
+                                                        <div class="flex justify-between items-center text-sm py-1">
+                                                            <span class="text-gray-600">{{ $account }}</span>
+                                                            <span class="text-gray-700">Rp {{ number_format(abs($accountTotals[$index][$key][$key_account]['balance'] ?? 0), 0, ',', '.') }}</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                @endforeach
+
+                {{-- Total Expenses --}}
+                <div class="border-t-2 border-red-600 mt-4 pt-3 pl-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-red-700 text-lg">TOTAL BEBAN</h4>
+                        <span class="font-bold text-red-700 text-xl">Rp {{ number_format(abs($this->totalExpenses), 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- NET PROFIT/LOSS --}}
+            <div class="border-t-4 border-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-900 pt-6">
+                <div class="bg-gradient-to-r from-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-50 to-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-100 px-6 py-4 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-900 text-2xl">
+                                {{ $this->netProfit >= 0 ? 'LABA BERSIH' : 'RUGI BERSIH' }}
+                            </h3>
+                            <p class="text-sm text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-700 mt-1">
+                                Margin: {{ number_format(abs($this->profitMargin), 2, ',', '.') }}%
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-900 text-3xl">
+                                Rp {{ number_format(abs($this->netProfit), 0, ',', '.') }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Toggle All Button -->
-    <div class="mb-4">
-        <button id="toggleAllBtn" onclick="TableController.toggleAll()"
-            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
-            <span id="toggleAllText">Buka Semua</span>
-        </button>
-    </div>
+    {{-- Summary Cards --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+            <div class="text-center">
+                <p class="text-sm text-gray-600 mb-2">Total Pendapatan</p>
+                <p class="font-bold text-2xl text-green-600">Rp {{ number_format(abs($this->totalRevenue), 0, ',', '.') }}</p>
+                <div class="mt-2 flex items-center justify-center gap-2">
+                    <i class="fas fa-arrow-up text-green-500"></i>
+                    <span class="text-xs text-green-600">100%</span>
+                </div>
+            </div>
+        </div>
 
-    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th class="w-1 center">No</th>
-                        <th>Nama</th>
-                        <th>Debit</th>
-                        <th>Kredit</th>
-                        <th>Total</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($detailCategoryAccounts as $index => $detailCategoryAccount)
-                        {{-- Level 1: Detail Category --}}
-                        <tr class="cursor-pointer hover:bg-gray-100 transition-colors category-row"
-                            data-category-index="{{ $index }}"
-                            onclick="TableController.toggleCategory('{{ $index }}')">
-                            <td class="center">{{ $loop->iteration }}</td>
-                            <td>
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 transition-transform duration-200 category-arrow"
-                                        data-category-arrow="{{ $index }}" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 5l7 7-7 7"></path>
-                                    </svg>
-                                    <span class="font-medium">{{ $detailCategoryAccount ?? '-' }}</span>
-                                </div>
-                            </td>
-                            <td>Rp {{ number_format($detailCategoryTotals[$index]['total_debit'] ?? 0, 0, ',', '.') }}
-                            </td>
-                            <td>Rp {{ number_format($detailCategoryTotals[$index]['total_credit'] ?? 0, 0, ',', '.') }}
-                            </td>
-                            <td>Rp {{ number_format($detailCategoryTotals[$index]['total'] ?? 0, 0, ',', '.') }}</td>
-                            <td>
-                                <button
-                                    onclick="event.stopPropagation(); TableController.toggleCategory('{{ $index }}')"
-                                    class="text-blue-500 hover:text-blue-700 font-medium transition-colors">
-                                    <span class="category-btn-text" data-category-btn="{{ $index }}">Buka</span>
-                                </button>
-                            </td>
-                        </tr>
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+            <div class="text-center">
+                <p class="text-sm text-gray-600 mb-2">Total Beban</p>
+                <p class="font-bold text-2xl text-red-600">Rp {{ number_format(abs($this->totalExpenses), 0, ',', '.') }}</p>
+                <div class="mt-2 flex items-center justify-center gap-2">
+                    <i class="fas fa-arrow-down text-red-500"></i>
+                    <span class="text-xs text-red-600">{{ $this->totalRevenue > 0 ? number_format((abs($this->totalExpenses) / abs($this->totalRevenue)) * 100, 1) : 0 }}%</span>
+                </div>
+            </div>
+        </div>
 
-                        {{-- Level 2: Category Accounts --}}
-                        @foreach ($categoryAccounts[$index] as $key => $categoryAccount)
-                            <tr class="bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors subcategory-row"
-                                data-parent-category="{{ $index }}"
-                                data-subcategory-key="{{ $index }}_{{ $key }}" style="display: none;"
-                                onclick="TableController.toggleSubCategory('{{ $index }}', '{{ $key }}')">
-                                <td class="center pl-6">{{ $loop->iteration }}</td>
-                                <td>
-                                    <div class="flex items-center gap-2 pl-4">
-                                        <svg class="w-4 h-4 transition-transform duration-200 subcategory-arrow"
-                                            data-subcategory-arrow="{{ $index }}_{{ $key }}"
-                                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 5l7 7-7 7"></path>
-                                        </svg>
-                                        <span class="font-medium text-gray-700">{{ $categoryAccount ?? '-' }}</span>
-                                    </div>
-                                </td>
-                                <td>Rp
-                                    {{ number_format($categoryAccountTotals[$index][$key]['total_debit'] ?? 0, 0, ',', '.') }}
-                                </td>
-                                <td>Rp
-                                    {{ number_format($categoryAccountTotals[$index][$key]['total_credit'] ?? 0, 0, ',', '.') }}
-                                </td>
-                                <td>Rp
-                                    {{ number_format($categoryAccountTotals[$index][$key]['total'] ?? 0, 0, ',', '.') }}
-                                </td>
-                                <td>
-                                    <button
-                                        onclick="event.stopPropagation(); TableController.toggleSubCategory('{{ $index }}', '{{ $key }}')"
-                                        class="text-blue-500 hover:text-blue-700 font-medium transition-colors text-sm">
-                                        <span class="subcategory-btn-text"
-                                            data-subcategory-btn="{{ $index }}_{{ $key }}">Buka</span>
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {{-- Level 3: Individual Accounts --}}
-                            @foreach ($accounts[$index][$key] as $key_account => $account)
-                                <tr class="bg-blue-50/50 hover:bg-blue-100/50 transition-colors account-row"
-                                    data-parent-subcategory="{{ $index }}_{{ $key }}"
-                                    style="display: none;">
-                                    <td class="center pl-8">{{ $loop->iteration }}</td>
-                                    <td class="pl-8">
-                                        <span class="text-gray-600">{{ $account ?? '-' }}</span>
-                                    </td>
-                                    <td>Rp
-                                        {{ number_format($accountTotals[$index][$key][$key_account]['total_debit'] ?? 0, 0, ',', '.') }}
-                                    </td>
-                                    <td>Rp
-                                        {{ number_format($accountTotals[$index][$key][$key_account]['total_credit'] ?? 0, 0, ',', '.') }}
-                                    </td>
-                                    <td>Rp
-                                        {{ number_format($accountTotals[$index][$key][$key_account]['total'] ?? 0, 0, ',', '.') }}
-                                    </td>
-                                    <td>
-                                        <span class="text-gray-400 text-sm">Detail</span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        @endforeach
-                    @empty
-                        <tr>
-                            <td colspan="6" class="no-data text-center py-8 text-gray-500">
-                                <div class="flex flex-col items-center gap-2">
-                                    <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-2.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 009.586 13H7">
-                                        </path>
-                                    </svg>
-                                    <span>Tidak ada data</span>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+            <div class="text-center">
+                <p class="text-sm text-gray-600 mb-2">{{ $this->netProfit >= 0 ? 'Laba' : 'Rugi' }} Bersih</p>
+                <p class="font-bold text-2xl text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-600">
+                    Rp {{ number_format(abs($this->netProfit), 0, ',', '.') }}
+                </p>
+                <div class="mt-2 flex items-center justify-center gap-2">
+                    <i class="fas fa-{{ $this->netProfit >= 0 ? 'check-circle' : 'exclamation-triangle' }} text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-500"></i>
+                    <span class="text-xs text-{{ $this->netProfit >= 0 ? 'green' : 'red' }}-600">Margin: {{ number_format(abs($this->profitMargin), 2) }}%</span>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-    <script>
-        class TableController {
-            static openCategories = {};
-            static openSubCategories = {};
-            static allExpanded = false;
-
-            static init() {
-                console.log('Pure JS Table Controller initialized');
-
-                // Initialize all categories from DOM
-                document.querySelectorAll('[data-category-index]').forEach(element => {
-                    const index = element.getAttribute('data-category-index');
-                    this.openCategories[index] = false;
-                });
-
-                // Initialize all subcategories from DOM
-                document.querySelectorAll('[data-subcategory-key]').forEach(element => {
-                    const key = element.getAttribute('data-subcategory-key');
-                    this.openSubCategories[key] = false;
-                });
-
-                console.log('Initialized categories:', Object.keys(this.openCategories));
-                console.log('Initialized subcategories:', Object.keys(this.openSubCategories));
-            }
-
-            static toggleCategory(index) {
-                // Initialize if not exists
-                if (this.openCategories[index] === undefined) {
-                    this.openCategories[index] = false;
-                }
-
-                // Toggle state
-                this.openCategories[index] = !this.openCategories[index];
-                const isOpen = this.openCategories[index];
-
-                console.log(`Toggling category ${index} to ${isOpen ? 'open' : 'closed'}`);
-
-                // Update UI
-                this.updateCategoryUI(index, isOpen);
-
-                // If closing category, also close all subcategories
-                if (!isOpen) {
-                    for (let key in this.openSubCategories) {
-                        if (key.startsWith(index + '_')) {
-                            this.openSubCategories[key] = false;
-                            this.updateSubCategoryUI(key, false);
-                        }
-                    }
-                }
-
-                this.updateToggleAllButton();
-            }
-
-            static toggleSubCategory(categoryIndex, subIndex) {
-                const key = `${categoryIndex}_${subIndex}`;
-
-                // Initialize if not exists
-                if (this.openSubCategories[key] === undefined) {
-                    this.openSubCategories[key] = false;
-                }
-
-                // Toggle state
-                this.openSubCategories[key] = !this.openSubCategories[key];
-                const isOpen = this.openSubCategories[key];
-
-                console.log(`Toggling subcategory ${key} to ${isOpen ? 'open' : 'closed'}`);
-
-                // Update UI
-                this.updateSubCategoryUI(key, isOpen);
-                this.updateToggleAllButton();
-            }
-
-            static updateCategoryUI(index, isOpen) {
-                // Update arrow rotation using data attribute
-                const arrow = document.querySelector(`[data-category-arrow="${index}"]`);
-                if (arrow) {
-                    arrow.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
-                }
-
-                // Update button text using data attribute
-                const btnText = document.querySelector(`[data-category-btn="${index}"]`);
-                if (btnText) {
-                    btnText.textContent = isOpen ? 'Tutup' : 'Buka';
-                }
-
-                // Show/hide subcategory rows using data attribute
-                const subcategoryRows = document.querySelectorAll(`[data-parent-category="${index}"]`);
-                subcategoryRows.forEach(row => {
-                    if (isOpen) {
-                        row.style.display = 'table-row';
-                        // Add transition effect
-                        row.style.opacity = '0';
-                        setTimeout(() => {
-                            row.style.transition = 'opacity 0.2s ease-out';
-                            row.style.opacity = '1';
-                        }, 10);
-                    } else {
-                        row.style.transition = 'opacity 0.2s ease-out';
-                        row.style.opacity = '0';
-                        setTimeout(() => {
-                            row.style.display = 'none';
-                        }, 200);
-                    }
-                });
-            }
-
-            static updateSubCategoryUI(key, isOpen) {
-                // Update arrow rotation using data attribute
-                const arrow = document.querySelector(`[data-subcategory-arrow="${key}"]`);
-                if (arrow) {
-                    arrow.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
-                }
-
-                // Update button text using data attribute
-                const btnText = document.querySelector(`[data-subcategory-btn="${key}"]`);
-                if (btnText) {
-                    btnText.textContent = isOpen ? 'Tutup' : 'Buka';
-                }
-
-                // Show/hide account rows using data attribute
-                const accountRows = document.querySelectorAll(`[data-parent-subcategory="${key}"]`);
-                accountRows.forEach(row => {
-                    if (isOpen) {
-                        row.style.display = 'table-row';
-                        // Add transition effect
-                        row.style.opacity = '0';
-                        setTimeout(() => {
-                            row.style.transition = 'opacity 0.2s ease-out';
-                            row.style.opacity = '1';
-                        }, 10);
-                    } else {
-                        row.style.transition = 'opacity 0.2s ease-out';
-                        row.style.opacity = '0';
-                        setTimeout(() => {
-                            row.style.display = 'none';
-                        }, 200);
-                    }
-                });
-            }
-
-            static toggleAll() {
-                this.allExpanded = !this.allExpanded;
-
-                // Initialize if needed
-                if (Object.keys(this.openCategories).length === 0) {
-                    this.init();
-                }
-
-                console.log(`Toggle All: ${this.allExpanded ? 'Expanding' : 'Collapsing'} all items`);
-
-                // Toggle all categories
-                Object.keys(this.openCategories).forEach(index => {
-                    this.openCategories[index] = this.allExpanded;
-                    this.updateCategoryUI(index, this.allExpanded);
-                });
-
-                // Toggle all subcategories
-                Object.keys(this.openSubCategories).forEach(key => {
-                    this.openSubCategories[key] = this.allExpanded;
-                    this.updateSubCategoryUI(key, this.allExpanded);
-                });
-
-                this.updateToggleAllButton();
-            }
-
-            static updateToggleAllButton() {
-                const totalCategories = Object.keys(this.openCategories).length;
-                const totalSubCategories = Object.keys(this.openSubCategories).length;
-
-                if (totalCategories === 0 && totalSubCategories === 0) {
-                    this.allExpanded = false;
-                } else {
-                    const allCategoriesExpanded = Object.values(this.openCategories).every(state => state === true);
-                    const allSubCategoriesExpanded = Object.values(this.openSubCategories).every(state => state ===
-                        true);
-                    this.allExpanded = allCategoriesExpanded && allSubCategoriesExpanded && totalCategories > 0;
-                }
-
-                const toggleAllText = document.getElementById('toggleAllText');
-                if (toggleAllText) {
-                    toggleAllText.textContent = this.allExpanded ? 'Tutup Semua' : 'Buka Semua';
-                }
-            }
-        }
-
-        // Initialize when DOM is loaded
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('DOM Content Loaded - Initializing TableController');
-            TableController.init();
-        });
-
-        // For Livewire compatibility - reinitialize after Livewire updates
-        document.addEventListener('livewire:navigated', function() {
-            console.log('Livewire navigated - Reinitializing TableController');
-            setTimeout(() => {
-                TableController.init();
-            }, 100);
-        });
-
-        // Additional event listener for Livewire content updates
-        document.addEventListener('livewire:updated', function() {
-            console.log('Livewire updated - Reinitializing TableController');
-            setTimeout(() => {
-                TableController.init();
-            }, 100);
-        });
-    </script>
-@endpush

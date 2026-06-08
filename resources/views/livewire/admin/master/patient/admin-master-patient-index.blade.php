@@ -53,8 +53,9 @@
                         <th>Alamat</th>
                         {{-- <th>Role</th> --}}
                         {{-- <th>Username</th> --}}
-                        <th>Email</th>
-                        {{-- <th>Username</th> --}}
+                        {{-- <th>Email</th> --}}
+                        <th>Ulang Tahun</th>
+                        <th>Phone</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
                 </thead>
@@ -81,8 +82,8 @@
                                 @endif
                             </td> --}}
                             {{-- <td>{{ $patient->username ?? '-' }}</td> --}}
-                            <td>{{ $patient->email ?? '-' }}</td>
-                            {{-- <td>{{ $patient->phone ?? '-' }}</td> --}}
+                            <td>{{ $patient?->userDetail?->birth_date ? Carbon\Carbon::parse($patient->userDetail->birth_date)->format('d F Y') : '-' }}
+                            <td>{{ $patient?->phone ?? 0 }}</td>
                             <td class="center">
                                 <div class="flex items-center">
                                     <button

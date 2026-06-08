@@ -21,21 +21,50 @@
         <!-- Body -->
         <div class="px-6 py-4 text-gray-600" style="max-height: 500px; overflow-y: auto;">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
-                <div class="mb-4">
-                    <div class="mt-1 flex rounded-md shadow-sm">
-                        <input type="text" wire:model.lazy='name' class="form-control"
-                            placeholder="Masukan Nama Dokter" />
+                <!-- Status & Integrasi -->
+                <div class="md:col-span-2 p-4 bg-gray-50 rounded-xl border border-gray-200 flex flex-wrap items-center gap-6 mb-4">
+                    <div class="flex items-center gap-2">
+                        <input wire:model.live='is_satusehat' type="checkbox" id="is_satusehat"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
+                        <label for="is_satusehat" class="text-sm font-semibold text-gray-700 cursor-pointer select-none">Integrasi Satu Sehat</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input wire:model='is_active' type="checkbox" id="is_active"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
+                        <label for="is_active" class="text-sm font-semibold text-gray-700 cursor-pointer select-none">Status Aktif</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input wire:model='is_head' type="checkbox" id="is_head"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
+                        <label for="is_head" class="text-sm font-semibold text-gray-700 cursor-pointer select-none">Supervisor</label>
                     </div>
                 </div>
                 <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700">Nama Dokter <span
+                            class="text-red-600">*</span></label>
                     <div class="mt-1 flex rounded-md shadow-sm">
-                        <input type="text" wire:model.lazy='nik' class="form-control rounded-r-none"
-                            placeholder="Masukan NIK Dokter" />
-                        <button wire:click='searchNik'
-                            class="inline-flex items-center rounded-r-md border border-r-0 border-blue-300 bg-blue-100 px-3 text-gray-500 text-sm">
-                            <i class="fas fa-search"></i>
-                        </button>
+                        <input type="text" id="name" wire:model.lazy='name' class="form-control"
+                            placeholder="Masukan Nama Dokter" />
                     </div>
+                    @error('name')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="nik" class="block text-sm font-medium text-gray-700">NIK @if ($is_satusehat) <span class="text-red-600">*</span> @endif</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <input type="text" id="nik" wire:model.lazy='nik' class="form-control {{ $is_satusehat ? 'rounded-r-none' : '' }}"
+                            placeholder="Masukan NIK Dokter" />
+                        @if ($is_satusehat)
+                            <button wire:click='searchNik'
+                                class="inline-flex items-center rounded-r-md border border-r-0 border-blue-300 bg-blue-100 px-3 text-gray-500 text-sm">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        @endif
+                    </div>
+                    @error('nik')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
@@ -54,25 +83,6 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4 md:col-span-2">
-                    <label for="password" class="block text-sm font-medium text-gray-700">Password @if (!$data_id)
-                            <span class="text-red-600">*</span>
-                        @else
-                        @endif
-                    </label>
-                    <div x-data="{ show: false }" class="relative">
-                        <input :type="show ? 'text' : 'password'" id="password" wire:model.defer="password"
-                            placeholder="Contoh : 12345678" class="mt-1 form-control">
-
-                        <button type="button" @click="show = !show"
-                            class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500" tabindex="-1">
-                            <i :class="show ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-                        </button>
-                    </div>
-                    @error('password')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
                 {{-- <div class="mb-4">
                     <label for="company_id" class="block text-sm font-medium text-gray-700">Perusahaan <span
                             class="text-red-600">*</span></label>
@@ -86,21 +96,12 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div> --}}
-                <div class="mb-4">
-                    <label for="is_active" class="block text-sm font-medium text-gray-700">Aktif</label>
-                    <input wire:model='is_active' type="checkbox" id="is_active"
-                        class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="is_head" class="block text-sm font-medium text-gray-700">Supervisor</label>
-                    <input wire:model='is_head' type="checkbox" id="is_head"
-                        class="mt-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
-                </div>
+
                 <div class="mb-4">
                     <label for="province_code" class="block text-sm font-medium text-gray-700">Provinsi <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <div wire:key="select-province-{{ $is_satusehat ? 'disabled' : 'enabled' }}">
+                        <select class="mt-1 form-control" {{ $is_satusehat ? 'disabled' : '' }} x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
@@ -121,8 +122,8 @@
                 <div class="mb-4">
                     <label for="city_code" class="block text-sm font-medium text-gray-700">Kota <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <div wire:key="select-city-{{ $is_satusehat ? 'disabled' : 'enabled' }}">
+                        <select class="mt-1 form-control" {{ $is_satusehat ? 'disabled' : '' }} x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
@@ -143,8 +144,8 @@
                 <div class="mb-4">
                     <label for="district_code" class="block text-sm font-medium text-gray-700">Kecamatan <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <div wire:key="select-district-{{ $is_satusehat ? 'disabled' : 'enabled' }}">
+                        <select class="mt-1 form-control" {{ $is_satusehat ? 'disabled' : '' }} x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
@@ -165,8 +166,8 @@
                 <div class="mb-4">
                     <label for="sub_district_code" class="block text-sm font-medium text-gray-700">Kelurahan <span
                             class="text-red-600">*</span></label>
-                    <div wire:key="select-{{ rand() }}">
-                        <select class="mt-1 form-control" disabled x-data x-ref="input" x-init="$($refs.input).selectize({
+                    <div wire:key="select-subdistrict-{{ $is_satusehat ? 'disabled' : 'enabled' }}">
+                        <select class="mt-1 form-control" {{ $is_satusehat ? 'disabled' : '' }} x-data x-ref="input" x-init="$($refs.input).selectize({
                             dropdownParent: 'body',
                             allowClear: true,
                             onChange: function(e) {
@@ -195,12 +196,12 @@
                 </div>
                 <div class="mb-4">
                     <label for="rt_code" class="block text-sm font-medium text-gray-700">RT</label>
-                    <input disabled autocomplete="false" id="rt_code" type="text" wire:model.defer="rt_code"
+                    <input {{ $is_satusehat ? 'disabled' : '' }} autocomplete="false" id="rt_code" type="text" wire:model.defer="rt_code"
                         placeholder="Contoh : 001" class="mt-1 form-control">
                 </div>
                 <div class="mb-4">
                     <label for="rw_code" class="block text-sm font-medium text-gray-700">RW</label>
-                    <input disabled autocomplete="false" id="rw_code" type="text" wire:model.defer="rw_code"
+                    <input {{ $is_satusehat ? 'disabled' : '' }} autocomplete="false" id="rw_code" type="text" wire:model.defer="rw_code"
                         placeholder="Contoh : 001" class="mt-1 form-control">
                 </div>
                 <div class="{{ $profile || $profile_old ? null : 'md:col-span-2' }} mb-4">
@@ -239,8 +240,7 @@
                     @endif
                 @endif
                 <div class="mb-4">
-                    <label for="sip_number" class="block text-sm font-medium text-gray-700">SIP number <span
-                            class="text-red-600">*</span></label>
+                    <label for="sip_number" class="block text-sm font-medium text-gray-700">SIP number</label>
                     <input wire:model='sip_number' type="text" id="sip_number" class="mt-1 form-control"
                         placeholder="Contoh : 1234567890">
                     @error('sip_number')
@@ -248,8 +248,7 @@
                     @enderror
                 </div>
                 <div class="mb-4">
-                    <label for="license_number" class="block text-sm font-medium text-gray-700">STR <span
-                            class="text-red-600">*</span></label>
+                    <label for="license_number" class="block text-sm font-medium text-gray-700">STR</label>
                     <input wire:model='license_number' type="text" id="license_number" class="mt-1 form-control"
                         placeholder="Contoh : 1234567890">
                     @error('license_number')
@@ -257,11 +256,18 @@
                     @enderror
                 </div>
                 <div class="mb-4 md:col-span-2">
-                    <label for="specialization" class="block text-sm font-medium text-gray-700">Spesialis <span
-                            class="text-red-600">*</span></label>
+                    <label for="specialization" class="block text-sm font-medium text-gray-700">Spesialis</label>
                     <input wire:model='specialization' type="text" id="specialization" class="mt-1 form-control"
                         placeholder="Contoh : Kardiologi, Bedah">
                     @error('specialization')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="mb-4">
+                    <label for="referral_percentage" class="block text-sm font-medium text-gray-700">Persentase Referral (%)</label>
+                    <input wire:model='referral_percentage' type="number" step="0.01" id="referral_percentage" class="mt-1 form-control"
+                        placeholder="Contoh : 10">
+                    @error('referral_percentage')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -299,7 +305,7 @@
                 <div class="mb-4">
                     <label for="administrative_gender" class="block text-sm font-medium text-gray-700">Gender <span
                             class="text-red-600">*</span></label>
-                    <select id="administrative_gender" disabled wire:model.defer="administrative_gender"
+                    <select id="administrative_gender" {{ $is_satusehat ? 'disabled' : '' }} wire:model.defer="administrative_gender"
                         class="mt-1 form-control">
                         <option value="">Pilih Gender</option>
                         @foreach ($administrativeGenderDetails as $administrativeGenderDetail)
@@ -325,7 +331,7 @@
                 <div class="mb-4">
                     <label for="birth_date" class="block text-sm font-medium text-gray-700">Tanggal Lahir <span
                             class="text-red-600">*</span></label>
-                    <input autocomplete="false" id="birth_date" disabled type="date"
+                    <input autocomplete="false" id="birth_date" {{ $is_satusehat ? 'disabled' : '' }} type="date"
                         wire:model.defer="birth_date" placeholder="Contoh : Jakarta" class="mt-1 form-control">
                     @error('birth_date')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
@@ -364,85 +370,13 @@
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="mb-4">
-                    <label for="type_incentive_nurse" class="block text-sm font-medium text-gray-700">Tipe Insentif
-                        Perawat </label>
-                    <select id="type_incentive_nurse" wire:model.lazy="type_incentive_nurse"
-                        class="mt-1 form-control">
-                        <option value="rupiah">Rupiah</option>
-                        <option value="persen">Persen</option>
-                    </select>
-                    @error('type_incentive_nurse')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="incentive_nurse" class="block text-sm font-medium text-gray-700">Insentif Perawat /
-                        Terapis </label>
-                    @if ($type_incentive_nurse == 'rupiah')
-                        <input id="incentive_nurse" onkeyup="convertToRupiah(this);" type="text"
-                            wire:model.lazy="incentive_nurse" placeholder="Contoh : 100000"
-                            class="mt-1 form-control">
-                    @else
-                        <input id="incentive_nurse" type="number" wire:model.lazy="incentive_nurse"
-                            placeholder="Contoh : 10" class="mt-1 form-control">
-                    @endif
-                    @error('incentive_nurse')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="type_incentive_pharmacy" class="block text-sm font-medium text-gray-700">Tipe Insentif
-                        Apoteker </label>
-                    <select id="type_incentive_pharmacy" wire:model.lazy="type_incentive_pharmacy"
-                        class="mt-1 form-control">
-                        <option value="rupiah">Rupiah</option>
-                        <option value="persen">Persen</option>
-                    </select>
-                    @error('type_incentive_pharmacy')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="incentive_pharmacy" class="block text-sm font-medium text-gray-700">Insentif Apoteker
-                    </label>
-                    @if ($type_incentive_pharmacy == 'rupiah')
-                        <input id="incentive_pharmacy" onkeyup="convertToRupiah(this);" type="text"
-                            wire:model.lazy="incentive_pharmacy" placeholder="Contoh : 100000"
-                            class="mt-1 form-control">
-                    @else
-                        <input id="incentive_pharmacy" type="number" wire:model.lazy="incentive_pharmacy"
-                            placeholder="Contoh : 10" class="mt-1 form-control">
-                    @endif
-                    @error('incentive_pharmacy')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="mb-4">
-                    <label for="type_incentive_cashier" class="block text-sm font-medium text-gray-700">Tipe Insentif
-                        Kasir </label>
-                    <select id="type_incentive_cashier" wire:model.lazy="type_incentive_cashier"
-                        class="mt-1 form-control">
-                        <option value="rupiah">Rupiah</option>
-                        <option value="persen">Persen</option>
-                    </select>
-                    @error('type_incentive_cashier')
-                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="mb-4">
-                    <label for="incentive_cashier" class="block text-sm font-medium text-gray-700">Insentif Kasir
-                    </label>
-                    @if ($type_incentive_cashier == 'rupiah')
-                        <input id="incentive_cashier" onkeyup="convertToRupiah(this);" type="text"
-                            wire:model.lazy="incentive_cashier" placeholder="Contoh : 100000"
-                            class="mt-1 form-control">
-                    @else
-                        <input id="incentive_cashier" type="number" wire:model.lazy="incentive_cashier"
-                            placeholder="Contoh : 10" class="mt-1 form-control">
-                    @endif
-                    @error('incentive_cashier')
+                <div class="mb-4 md:col-span-2">
+                    <label for="referral_percentage" class="block text-sm font-medium text-gray-700">Refferal Dokter</label>
+                    <input id="referral_percentage" type="number" wire:model.lazy="referral_percentage"
+                        placeholder="Contoh : 10" class="mt-1 form-control">
+                    <span class="text-sm text-gray-500">Persentase insentif yang diberikan kepada dokter yang merujuk
+                        pasien</span>
+                    @error('referral_percentage')
                         <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>

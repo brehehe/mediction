@@ -1,5 +1,5 @@
 <div>
-    @include('livewire.admin.master.action.admin-master-action-modal')
+    @include('livewire.admin.master.action.admin-master-action-modal-new')
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -45,7 +45,7 @@
                         <th class="w-1 center">No</th>
                         <th>Nama Tindakan</th>
                         <th>Deskripsi</th>
-                        <th>Hpp Average</th>
+                        {{--<th>Hpp Average</th>--}}
                         <th>Harga Jual</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -56,7 +56,7 @@
                             <td class="center">{{ $products->firstItem() + $index }}</td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->description ?? '-' }}</td>
-                            <td>Rp{{ number_format($product->productPrice->hpp_average ?? 0, 0, ',', '.') }}</td>
+                            {{--<td>Rp{{ number_format($product->productPrice->hpp_average ?? 0, 0, ',', '.') }}</td>--}}
                             <td>Rp{{ number_format($product->productPrice->price ?? 0, 0, ',', '.') }}</td>
                             <td class="center">
                                 <div class="flex items-center">

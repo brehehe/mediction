@@ -15,10 +15,14 @@
                 <a href="/user/sale/pos" class="text-[#1E3A8A] hover:text-blue-700 transition-colors">
                     <i class="fas fa-arrow-left"></i>
                 </a>
+            @else
+                <a href="/user" class="text-[#1E3A8A] hover:text-blue-700 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
             @endif
 
             <h1 class="font-bold text-xl text-[#1E3A8A]">
-                <i class="fas fa-pills mr-2"></i>Starkids Medical Center
+                <i class="fas fa-pills mr-2"></i>{{config('app.name')}}
             </h1>
         </div>
 

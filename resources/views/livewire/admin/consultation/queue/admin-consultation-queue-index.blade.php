@@ -7,6 +7,27 @@
             </div>
         </div>
     </div>
+     <div class="space-y-6 mb-6">
+        <!-- SECTION 1: Informasi Umum Produk -->
+        <div class="p-6 bg-white shadow rounded-lg">
+            <div class="flex gap-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Tanggal Konsultasi</label>
+                    <input type="date" class="mt-1 form-control w-full" wire:model.live='date'
+                        placeholder="Pilih Tanggal">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Lokasi</label>
+                    <select class="mt-1 form-control w-full" wire:model.live='location_id'>
+                        <option value="">Semua Lokasi</option>
+                        @foreach ($locations as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         <div class="flex items-center">
             <span class="text-sm text-gray-700 mr-2">Tampil</span>
@@ -34,34 +55,48 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="w-1 center">No</th>
-                        <th>Nomor Antrian</th>
-                        <th>Pasien</th>
-                        <th>Dokter</th>
-                        <th>Poli</th>
-                        <th>Tanggal</th>
-                        <th>Status</th>
-                        <th class="w-1 center">Aksi</th>
+                        <th class="w-12 text-center">No</th>
+                        <th class="whitespace-nowrap">Nomor Antrian</th>
+                        <th class="whitespace-nowrap">Tgl Daftar</th>
+                        <th class="whitespace-nowrap">Asuransi</th>
+                        <th class="whitespace-nowrap">Pasien</th>
+                        <th class="whitespace-nowrap">Tgl Lahir</th>
+                        <th class="whitespace-nowrap">Nomer HP</th>
+                        <th class="whitespace-nowrap">Dokter</th>
+                        <th class="whitespace-nowrap">Poli</th>
+                        <th class="whitespace-nowrap">Status</th>
+                        <th class="w-24 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($transactions as $index => $transaction)
                         <tr>
-                            <td class="center">{{ $transactions->firstItem() + $index }}</td>
+                            <td class="text-center">{{ $transactions->firstItem() + $index }}</td>
                             <td>
-                                <p>{{ $transaction->code_consultation ?? '-' }}</p>
-                                <span class="text-xs text-gray-500">
-                                    {{ $transaction?->controlDoctor?->start_time_get }}
-                                    -
-                                    {{ $transaction?->controlDoctor?->end_time_get }}
-                                </span>
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-gray-900">{{ $transaction->code_consultation ?? '-' }}</span>
+                                    <span class="text-xs text-gray-500 ml-1">
+                                        @if($transaction->is_on_call)
+                                            {{ $transaction->schedule_time ? \Carbon\Carbon::parse($transaction->schedule_time)->format('H:i') : '-' }} (On-Call)
+                                        @else
+                                            {{ $transaction?->controlDoctor?->start_time_get }} - {{ $transaction?->controlDoctor?->end_time_get }}
+                                        @endif
+                                    </span>
+                                </div>
                             </td>
-                            <td>{{ $transaction->patient_name ?? '-' }}</td>
-                            <td>{{ $transaction?->doctor?->name ?? '-' }}</td>
-                            <td>{{ $transaction->location_name ?? '-' }}</td>
-                            <td>
-                                {{ $transaction->date ? \Carbon\Carbon::parse($transaction->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}
+                            <td class="text-sm whitespace-nowrap">
+                                {{ $transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-' }}
                             </td>
+                            <td class="text-sm whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $transaction->is_insurance ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{$transaction->is_insurance ? 'Ya' : 'Tidak'}}</span>
+                            </td>
+                            <td class="font-medium text-gray-900 whitespace-nowrap">{{ $transaction->patient_name ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">
+                                {{ $transaction?->patient?->userDetail?->birth_date ? \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('DD MMM YY') : '-' }}
+                            </td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction?->patient?->phone ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction?->doctor?->name ?? '-' }}</td>
+                            <td class="text-sm whitespace-nowrap">{{ $transaction->location_name ?? '-' }}</td>
                             <td>
                                 @if ($transaction->status == 'waiting_consultation')
                                     <span

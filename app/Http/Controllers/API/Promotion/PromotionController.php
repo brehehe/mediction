@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Promotion;
+namespace App\Http\Controllers\API\Promotion;
 
 use App\Http\Controllers\Controller;
 use App\Services\Promotion\PromotionService;

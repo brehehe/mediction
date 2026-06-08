@@ -70,32 +70,44 @@ class Finance extends Model
     {
         $date = now()->format('ymd');
 
-        // Gunakan database transaction untuk menghindari race condition
         return DB::transaction(function () use ($prefix, $date, $maxRetries) {
+            // Get the last code for today
+            $lastCode = static::withTrashed()
+                ->where('code', 'make', $prefix . $date . '%')
+                ->orderBy('code', 'desc')
+                ->lockForUpdate() // Lock the row to prevent race conditions
+                ->first();
+
+            $sequence = 1;
+            if ($lastCode) {
+                // Extract sequence from the last code (assuming fixed length or pattern)
+                // Code format: FINyymmddxxxx (13 chars minimum)
+                // Suffix is usually 4 digits
+                $suffix = substr($lastCode->code, strlen($prefix . $date));
+                if (is_numeric($suffix)) {
+                    $sequence = intval($suffix) + 1;
+                }
+            }
+
             $retry = 0;
-
             do {
-                // Hitung dengan konsisten - termasuk soft deleted
-                $count = static::withTrashed()
-                    ->whereDate('created_at', now()->toDateString())
-                    ->count() + 1 + $retry;
+                $code = $prefix . $date . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
-
-                // Cek existence dengan lebih robust
+                // Double check existence just in case
                 $exists = static::withTrashed()
                     ->where('code', $code)
                     ->exists();
 
                 if (!$exists) {
-                    return trim($code); // Pastikan tidak ada trailing whitespace
+                    return $code;
                 }
 
+                $sequence++;
                 $retry++;
             } while ($retry < $maxRetries);
 
-            // Fallback ke timestamp microsecond jika semua retry gagal
-            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+            // Fallback unique ID if retries fail
+            return $prefix . $date . '-' . uniqid();
         });
     }
 

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Finance\ProfitLoss;
 use App\Models\Account\AccountTransaction;
 use App\Models\Account\DetailCategoryAccount;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 class AdminFinanceProfitLossIndex extends Component
 {
@@ -26,6 +27,13 @@ class AdminFinanceProfitLossIndex extends Component
 
     public function updatedEndDate(): void
     {
+        $this->BalanceSheet();
+    }
+
+    public function resetFilters()
+    {
+        $this->start_date = now()->startOfMonth()->format('Y-m-d');
+        $this->end_date = now()->endOfMonth()->format('Y-m-d');
         $this->BalanceSheet();
     }
 
@@ -353,6 +361,49 @@ class AdminFinanceProfitLossIndex extends Component
                 'total_accounts_processed' => count($this->accounts)
             ]
         ];
+    }
+
+    #[Computed]
+    public function totalRevenue()
+    {
+        $total = 0;
+        foreach ($this->detailCategoryTotals as $categoryId => $totals) {
+            $categoryName = strtolower($this->detailCategoryAccounts[$categoryId] ?? '');
+            if (strpos($categoryName, 'pendapatan') !== false) {
+                // Revenue accounts: credit increases, debit decreases
+                $total += $totals['balance'] ?? 0;
+            }
+        }
+        return abs($total); // Return positive value for revenue
+    }
+
+    #[Computed]
+    public function totalExpenses()
+    {
+        $total = 0;
+        foreach ($this->detailCategoryTotals as $categoryId => $totals) {
+            $categoryName = strtolower($this->detailCategoryAccounts[$categoryId] ?? '');
+            if (strpos($categoryName, 'beban') !== false) {
+                // Expense accounts: debit increases, credit decreases
+                $total += abs($totals['balance'] ?? 0);
+            }
+        }
+        return $total;
+    }
+
+    #[Computed]
+    public function netProfit()
+    {
+        return $this->totalRevenue - $this->totalExpenses;
+    }
+
+    #[Computed]
+    public function profitMargin()
+    {
+        if ($this->totalRevenue == 0) {
+            return 0;
+        }
+        return ($this->netProfit / $this->totalRevenue) * 100;
     }
 
     public function render()

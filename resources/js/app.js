@@ -9,35 +9,41 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function hideSidebar() {
-        sidebar.classList.add('-translate-x-full');
-        sidebar.classList.remove('translate-x-0');
-        mainContent.classList.remove('ml-64');
-        mainContent.classList.add('ml-0');
-        // innerMainContent.classList.remove('mr-64');
+        if (sidebar) {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+        }
+        if (mainContent) {
+            mainContent.classList.remove('ml-64');
+            mainContent.classList.add('ml-0');
+        }
     }
 
     function showSidebar() {
-        sidebar.classList.remove('-translate-x-full');
-        sidebar.classList.add('translate-x-0');
-        if (!isMobile()) {
+        if (sidebar) {
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+        }
+        if (!isMobile() && mainContent) {
             mainContent.classList.remove('ml-0');
             mainContent.classList.add('ml-64');
-            // innerMainContent.classList.add('mr-64');
         }
     }
 
     // Initial check
-    if (isMobile()) {
-        hideSidebar();
-    } else {
-        if (localStorage.getItem('sidebarHidden') === 'true') {
+    if (sidebar) {
+        if (isMobile()) {
             hideSidebar();
         } else {
-            showSidebar();
+            if (localStorage.getItem('sidebarHidden') === 'true') {
+                hideSidebar();
+            } else {
+                showSidebar();
+            }
         }
     }
 
-    if (toggleButton) {
+    if (toggleButton && sidebar) {
         toggleButton.addEventListener('click', function () {
             const isHidden = sidebar.classList.contains('-translate-x-full');
             if (isHidden) {
@@ -55,30 +61,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.addEventListener('resize', function () {
-        if (isMobile()) {
-            hideSidebar();
-        } else {
-            if (localStorage.getItem('sidebarHidden') === 'true') {
+        if (sidebar) {
+            if (isMobile()) {
                 hideSidebar();
             } else {
-                showSidebar();
+                if (localStorage.getItem('sidebarHidden') === 'true') {
+                    hideSidebar();
+                } else {
+                    showSidebar();
+                }
             }
         }
     });
-});
-
-
-window.addEventListener('resize', function () {
-    const isMobileNow = window.innerWidth < 768;
-    if (isMobileNow) {
-        hideSidebar();
-    } else {
-        if (localStorage.getItem('sidebarHidden') === 'true') {
-            hideSidebar();
-        } else {
-            showSidebar();
-        }
-    }
 });
 
 
@@ -202,9 +196,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebar-menu');
-    const activeMenu = sidebar.querySelector('.active-menu'); // pakai class, bukan id
-    if (sidebar && activeMenu) {
-        sidebar.scrollTop = activeMenu.offsetTop - 100; // scroll ke menu aktif
+    if (sidebar) {
+        const activeMenu = sidebar.querySelector('.active-menu');
+        if (activeMenu) {
+            sidebar.scrollTop = activeMenu.offsetTop - 100;
+        }
     }
 });
 
@@ -315,25 +311,27 @@ window.fetchNotifications = function () {
         .then(response => response.json())
         .then(data => {
             const notifList = document.getElementById('notif-list');
-            notifList.innerHTML = '';
+            if (notifList) {
+                notifList.innerHTML = '';
+                data.notifications.forEach(notif => {
+                    const li = document.createElement('li');
+                    li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
+                    li.innerHTML = `
+                        <div class="font-medium text-gray-800">${notif.name}</div>
+                        <div class="text-gray-500 text-xs">${notif.description}</div>
+                    `;
+                    notifList.appendChild(li);
+                });
+            }
 
-            data.notifications.forEach(notif => {
-                const li = document.createElement('li');
-                li.classList.add('p-4', 'text-sm', 'text-gray-600', 'hover:bg-gray-50', 'cursor-pointer');
-                li.innerHTML = `
-                    <div class="font-medium text-gray-800">${notif.name}</div>
-                    <div class="text-gray-500 text-xs">${notif.description}</div>
-                `;
-                notifList.appendChild(li);
-            });
-
-            // Update badge jumlah notifikasi
             const badge = document.getElementById('notif-badge');
-            if (data.unread_count > 0) {
-                badge.textContent = data.unread_count;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
+            if (badge) {
+                if (data.unread_count > 0) {
+                    badge.textContent = data.unread_count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
             }
         })
         .catch(error => {

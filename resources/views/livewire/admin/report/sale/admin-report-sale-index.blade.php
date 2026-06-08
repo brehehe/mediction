@@ -7,6 +7,32 @@
         </div>
     </div>
     <div class="space-y-6 mb-6">
+        <!-- SECTION 0: Statistik -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-6 bg-white shadow rounded-lg">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                        <i class="fas fa-shopping-cart text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Transaksi</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ number_format($total_transactions) }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 bg-white shadow rounded-lg">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                        <i class="fas fa-money-bill-wave text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Pendapatan</p>
+                        <p class="text-2xl font-bold text-gray-900">Rp {{ number_format($total_revenue) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- SECTION 1: Informasi Umum Produk -->
         <div class="p-6 bg-white shadow rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

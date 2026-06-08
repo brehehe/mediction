@@ -23,8 +23,8 @@ trait PurchaseRequisitionTrait
     public function getPurchaseRequisitionPaginates()
     {
         $purchaseRequisitions = PurchaseRequisition::search($this->search)
-            ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id','purchase_order_id')
-            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
+            ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id', 'purchase_order_id')
+            ->with('company:id,name', 'supplier:id,name', 'purchaseOrder:id,number,status,grand_total')
             ->where('company_id', Auth::user()->company_id);
 
         if ($this->supplier_id) {
@@ -39,15 +39,16 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order', 'desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionWithoutRejectWithSupplierPaginates()
     {
         $purchaseRequisitions = PurchaseRequisition::search($this->search)
             ->select('id', 'number', 'status', 'company_id', 'grand_total', 'supplier_id', 'purchase_order_id')
-            ->with('company:id,name', 'supplier:id,name','purchaseOrder:id,number,status,grand_total')
+            ->with('company:id,name', 'supplier:id,name', 'purchaseOrder:id,number,status,grand_total')
             ->where('status', '!=', 'reject')
+            ->where('type', 'pending')
             ->where('company_id', Auth::user()->company_id)
             ->whereNotNull('supplier_id');
 
@@ -63,7 +64,7 @@ trait PurchaseRequisitionTrait
             $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
         }
 
-        return $purchaseRequisitions->orderBy('order','desc')->paginate($this->perPage);
+        return $purchaseRequisitions->orderBy('order', 'desc')->paginate($this->perPage);
     }
 
     public function getPurchaseRequisitionItems($purchase_requisition_id)
@@ -88,7 +89,8 @@ trait PurchaseRequisitionTrait
         return $details;
     }
 
-    public function createPurchaseOrder($purchase_requisition_id, $number) {
+    public function createPurchaseOrder($purchase_requisition_id, $number)
+    {
         $purchaseRequisition = PurchaseRequisition::find($purchase_requisition_id);
 
         $purchaseOrder = PurchaseOrder::create([
@@ -109,12 +111,12 @@ trait PurchaseRequisitionTrait
             PurchaseOrderItem::create([
                 'purchase_order_id' => $purchaseOrder->id,
                 'product_id' => $item->product_id,
-                'quantity'=>$item->quantity_detail,
-                'quantity_less'=>$item->quantity_detail,
-                'product_unit_quantity'=>$productUnitQuantity,
+                'quantity' => $item->quantity_detail,
+                'quantity_less' => $item->quantity_detail,
+                'product_unit_quantity' => $productUnitQuantity,
                 'product_unit_id' => $item->product_unit_id,
-                'product_name'=>$item->product_name,
-                'purchase_requisition_item_id'=>$item->id,
+                'product_name' => $item->product_name,
+                'purchase_requisition_item_id' => $item->id,
                 'company_id' => $item->company_id,
             ]);
         }
@@ -126,5 +128,4 @@ trait PurchaseRequisitionTrait
 
         return AlertHelper::success('Purchase Order', 'Purchase Order telah berhasil dibuat.');
     }
-
 }

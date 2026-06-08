@@ -249,6 +249,34 @@ class AdminLogisticGoodComeDetailIndex extends Component
         DB::beginTransaction();
         try {
             $this->createGoodCome();
+
+            $grand_total = 0;
+            foreach ($this->items as $item) {
+                $purchaseOrderItem = PurchaseOrderItem::find($item['id']);
+                if ($purchaseOrderItem) {
+                    $purchaseOrderItem->update([
+                        'hna' => intval(Str::replace('.', '', $item['hna'])),
+                        'hna_ppn' => intval(Str::replace('.', '', $item['hna_ppn'])),
+                        'price' => intval(Str::replace('.', '', $item['price'])),
+                        'sub_total' => intval(Str::replace('.', '', $item['sub_total'])),
+                        'total' => intval(Str::replace('.', '', $item['total'])),
+                        'ppn' => intval(Str::replace('.', '', $item['ppn'])),
+                        'ppn_total' => intval(Str::replace('.', '', $item['ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_ppn_total' => intval(Str::replace('.', '', $item['hna_ppn'])) * $purchaseOrderItem->quantity,
+                        'hna_total' => intval(Str::replace('.', '', $item['hna'])) * $purchaseOrderItem->quantity,
+                        'discount' => intval(Str::replace('.', '', $item['discount'])),
+                        'discount_type' => $item['discount_type'],
+                        'discount_value' => intval(Str::replace('.', '', $item['discount_value'])),
+                    ]);
+                }
+                $grand_total += intval(Str::replace('.', '', $item['total']));
+            }
+            $purchaseOrder = PurchaseOrder::where('id', $this->purchase_order_id)->first();
+            $purchaseOrder->update([
+                'grand_total' => $grand_total,
+            ]);
+
+            $this->getDetails();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -268,6 +296,42 @@ class AdminLogisticGoodComeDetailIndex extends Component
 
     public function save()
     {
+        $grand_total = 0;
+        foreach ($this->items as $item) {
+            $purchaseOrderItem = PurchaseOrderItem::find($item['id']);
+            if ($purchaseOrderItem) {
+                $hna = $item['hna'] ? intval(Str::replace('.', '', $item['hna'])) : 0;
+                $hna_ppn = $item['hna_ppn'] ? intval(Str::replace('.', '', $item['hna_ppn'])) : 0;
+                $price = $item['price'] ? intval(Str::replace('.', '', $item['price'])) : 0;
+                $sub_total = $item['sub_total'] ? intval(Str::replace('.', '', $item['sub_total'])) : 0;
+                $total = $item['total'] ? intval(Str::replace('.', '', $item['total'])) : 0;
+                $ppn = $item['ppn'] ? intval(Str::replace('.', '', $item['ppn'])) : 0;
+                $discount = $item['discount'] ? intval(Str::replace('.', '', $item['discount'])) : 0;
+                $discount_type = $item['discount_type'] ?? 'percentage';
+                $discount_value = $item['discount_value'] ? intval(Str::replace('.', '', $item['discount_value'])) : 0;
+
+                $purchaseOrderItem->update([
+                    'hna' => $hna,
+                    'hna_ppn' => $hna_ppn,
+                    'price' => $price,
+                    'sub_total' => $sub_total,
+                    'total' => $total,
+                    'ppn' => $ppn,
+                    'ppn_total' => $ppn * $purchaseOrderItem->quantity,
+                    'hna_ppn_total' => $hna_ppn * $purchaseOrderItem->quantity,
+                    'hna_total' => $hna * $purchaseOrderItem->quantity,
+                    'discount' => $discount,
+                    'discount_type' => $discount_type,
+                    'discount_value' => $discount_value,
+                ]);
+            }
+            $grand_total += $total;
+        }
+        $purchaseOrder = PurchaseOrder::where('id', $this->purchase_order_id)->first();
+        $purchaseOrder->update([
+            'grand_total' => $grand_total,
+        ]);
+
         $purchaseOrder = $this->getPurchaseOrder($this->purchase_order_id);
         $purchaseOrder->status = 'success';
         $purchaseOrder->save();

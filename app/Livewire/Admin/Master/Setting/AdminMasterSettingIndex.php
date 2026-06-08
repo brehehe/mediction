@@ -7,18 +7,19 @@ use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;
-use App\Models\Company\CompanyServiceHistory;
-use App\Models\Company\CompanyServiceMonth;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
 use App\service\apiservice;
 use App\Traits\Region\RegionTrait;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
-use Livewire\Component;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 class AdminMasterSettingIndex extends Component
@@ -50,6 +51,8 @@ class AdminMasterSettingIndex extends Component
 
     public $getCountrys = [];
 
+    public $code_health_facility;
+
     // Perusahaan
     public $code;
 
@@ -79,6 +82,10 @@ class AdminMasterSettingIndex extends Component
 
     public $logo;
 
+    public $icon_old;
+
+    public $icon;
+
     public $tax_id;
 
     public $industry;
@@ -93,6 +100,8 @@ class AdminMasterSettingIndex extends Component
 
     public $pic_email;
 
+    public $is_editable_price_pos = false;
+
     // Satu Sehat
     public $organization_id;
 
@@ -100,8 +109,18 @@ class AdminMasterSettingIndex extends Component
 
     public $client_secret;
 
+    // Attendance Settings
+    public $work_days = [];
+    public $clock_in_time;
+    public $clock_out_time;
+    public $latitude;
+    public $longitude;
+    public $attendance_radius;
+
     // Service
     public $companyServices = [];
+
+    public $with_pharmacy = false;
 
     public function mount()
     {
@@ -123,7 +142,7 @@ class AdminMasterSettingIndex extends Component
 
     public function setTab($tab)
     {
-        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices']);
+        $this->reset(['organization_id', 'client_id', 'client_secret', 'code', 'name', 'email_company', 'phone', 'website', 'province', 'city', 'district', 'sub_district', 'postal_code', 'address', 'logo_old', 'logo', 'tax_id', 'industry', 'description', 'pic_name', 'pic_position', 'pic_phone', 'pic_email', 'companyServices', 'work_days', 'clock_in_time', 'clock_out_time', 'latitude', 'longitude', 'attendance_radius']);
 
         if ($tab === 'perusahaan') {
             $company = Company::select([
@@ -134,6 +153,7 @@ class AdminMasterSettingIndex extends Component
                 'phone',
                 'website',
                 'logo',
+                'icon',
                 'tax_id',
                 'industry',
                 'description',
@@ -141,6 +161,15 @@ class AdminMasterSettingIndex extends Component
                 'pic_position',
                 'pic_phone',
                 'pic_email',
+                'code_health_facility',
+                'is_editable_price_pos',
+                'with_pharmacy',
+                'work_days',
+                'clock_in_time',
+                'clock_out_time',
+                'latitude',
+                'longitude',
+                'attendance_radius',
             ])->with('companyDetail')->find($this->company_id);
 
             if ($company) {
@@ -150,6 +179,16 @@ class AdminMasterSettingIndex extends Component
                 $this->email_company = $company->email;
                 $this->phone = $company->phone;
                 $this->website = $company->website;
+                $this->icon_old = $company->icon;
+                $this->code_health_facility = $company->code_health_facility;
+                $this->is_editable_price_pos = (bool) $company->is_editable_price_pos;
+                $this->with_pharmacy = (bool) $company->with_pharmacy;
+                $this->work_days = $company->work_days ? json_decode($company->work_days, true) : [];
+                $this->clock_in_time = $company->clock_in_time;
+                $this->clock_out_time = $company->clock_out_time;
+                $this->latitude = $company->latitude;
+                $this->longitude = $company->longitude;
+                $this->attendance_radius = $company->attendance_radius;
                 if ($company->companyDetail->province_code) {
                     $this->province = $company->companyDetail->province_code;
                     $this->updatedProvince(); // Trigger the updatedProvince even
@@ -239,20 +278,52 @@ class AdminMasterSettingIndex extends Component
                 'pic_phone' => 'required',
                 'pic_email' => 'required',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
                 'organization_id' => 'required',
                 'client_id' => 'required',
                 'client_secret' => 'required',
+                'code_health_facility' => 'required',
+                'is_editable_price_pos' => 'boolean',
+                'with_pharmacy' => 'boolean',
+                'work_days' => 'nullable|array',
+                'clock_in_time' => 'nullable',
+                'clock_out_time' => 'nullable',
+                'latitude' => 'nullable|numeric',
+                'longitude' => 'nullable|numeric',
+                'attendance_radius' => 'nullable|numeric',
             ]);
 
             try {
                 DB::beginTransaction();
 
                 if ($this->logo) {
-                    $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
-                    $logoPath = $this->logo->storeAs('public/company', $randomName);
-                    $this->logo = $logoPath; // untuk simpan di database
+                    $manager = new ImageManager(new Driver);
+                    $image = $manager->read($this->logo->getRealPath());
+                    if ($image->width() > 1024) {
+                        $image->scaleDown(width: 1024);
+                    }
+                    $encoded = $image->toWebp(75);
+                    $randomName = Str::random(40).'.webp';
+
+                    Storage::disk('public')->put('company/'.$randomName, (string) $encoded);
+                    $this->logo = 'company/'.$randomName; // untuk simpan di database
                 } else {
                     $this->logo = $this->logo_old; // fallback jika tidak ada upload baru
+                }
+
+                if ($this->icon) {
+                    $manager = new ImageManager(new Driver);
+                    $image = $manager->read($this->icon->getRealPath());
+                    if ($image->width() > 512) {
+                        $image->scaleDown(width: 512); // Ikon cukup ukuran kecil
+                    }
+                    $encoded = $image->toWebp(75);
+                    $randomName = Str::random(40).'.webp';
+
+                    Storage::disk('public')->put('company/'.$randomName, (string) $encoded);
+                    $this->icon = 'company/'.$randomName; // untuk simpan di database
+                } else {
+                    $this->icon = $this->icon_old; // fallback jika tidak ada upload baru
                 }
 
                 $getCompany = Company::where('id', $this->company_id)->first();
@@ -267,7 +338,9 @@ class AdminMasterSettingIndex extends Component
                     'phone' => $this->phone,
                     'website' => $this->website,
                     'logo' => $this->logo,
+                    'icon' => $this->icon,
                     'tax_id' => $this->tax_id,
+                    'code_health_facility' => $this->code_health_facility,
                     'industry' => $this->industry,
                     'description' => $this->description,
                     'country' => $this->country,
@@ -275,6 +348,14 @@ class AdminMasterSettingIndex extends Component
                     'pic_position' => $this->pic_position,
                     'pic_phone' => $this->pic_phone,
                     'pic_email' => $this->pic_email,
+                    'is_editable_price_pos' => $this->is_editable_price_pos == true ? true : false,
+                    'with_pharmacy' => $this->with_pharmacy == true ? true : false,
+                    'work_days' => json_encode($this->work_days),
+                    'clock_in_time' => $this->clock_in_time,
+                    'clock_out_time' => $this->clock_out_time,
+                    'latitude' => $this->latitude,
+                    'longitude' => $this->longitude,
+                    'attendance_radius' => $this->attendance_radius,
                 ]);
 
                 CompanyDetail::updateOrCreate([
@@ -301,14 +382,17 @@ class AdminMasterSettingIndex extends Component
 
                 app(apiservice::class)->syncCompany($company);
 
-                $this->reset(['logo']);
+                $this->reset(['logo', 'icon']);
 
                 $this->logo_old = $company->logo;
+                $this->icon_old = $company->icon;
+
                 return AlertHelper::success('Berhasil', 'Data perusahaan berhasil disimpan.');
             } catch (\Exception $e) {
                 DB::rollBack();
-                \Log::error('Error saving company details: ' . $e->getMessage());
-                return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
+                \Log::error('Error saving company details: '.$e->getMessage());
+
+                return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: '.$e->getMessage());
             }
         }
     }
