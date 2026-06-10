@@ -5,7 +5,14 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Dokter</h1>
             </div>
-            <div>
+            <div class="flex items-center gap-2">
+                <button wire:click="export" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button onclick="document.getElementById('import-file-doctor').click()" class="btn btn-warning">
+                    <i class="fas fa-upload"></i> Import
+                </button>
+                <input type="file" id="import-file-doctor" wire:model="importFile" class="hidden" accept=".xlsx,.xls,.csv">
                 <button wire:click="openModal()" class="btn btn-primary">
                     <i class="fas fa-plus"></i> Tambah Dokter
                 </button>

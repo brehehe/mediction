@@ -2039,6 +2039,11 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function updateTransactionRecipe()
     {
+        $transaction = Transaction::find($this->transaction_id);
+        if ($transaction && ! in_array($transaction->status, ['draft_consultation', 'waiting_consultation', 'call_consultation', 'confirmation_call', 'consultation'])) {
+            return;
+        }
+
         try {
             DB::beginTransaction();
 
@@ -2705,6 +2710,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
         try {
             DB::beginTransaction();
+
+            $this->updateTotal();
 
             $transaction = Transaction::find($this->transaction_id);
             if (! $transaction) {

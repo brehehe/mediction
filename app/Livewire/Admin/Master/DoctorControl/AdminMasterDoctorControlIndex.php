@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin\Master\DoctorControl;
 
+use App\Exports\DoctorControlMasterExport;
 use App\Helpers\AlertHelper;
+use App\Imports\DoctorControlMasterImport;
 use App\Models\Location\Location;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
@@ -10,11 +12,15 @@ use App\Traits\Company\CompanyTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminMasterDoctorControlIndex extends Component
 {
-    use CompanyTrait, WithPagination;
+    use CompanyTrait, WithFileUploads, WithPagination;
+
+    public $importFile;
 
     protected $queryString = [
         'search' => ['except' => ''],
@@ -155,6 +161,34 @@ class AdminMasterDoctorControlIndex extends Component
         AlertHelper::success('Kontrol Dokter Berhasil Disimpan');
 
         return $this->closeModal('modal');
+    }
+
+    public function export()
+    {
+        return Excel::download(new DoctorControlMasterExport(Auth::user()->company_id), 'data_jadwal_dokter.xlsx');
+    }
+
+    public function import()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $import = new DoctorControlMasterImport(Auth::user()->company_id);
+            Excel::import($import, $this->importFile->getRealPath());
+            $counts = $import->getCounts();
+
+            AlertHelper::success('Berhasil', "Import Selesai. Diimpor: {$counts['inserted']}, Dilewati: {$counts['skipped']}");
+            $this->reset('importFile');
+        } catch (\Exception $e) {
+            AlertHelper::error('Gagal', 'Gagal mengimpor file: '.$e->getMessage());
+        }
+    }
+
+    public function updatedImportFile()
+    {
+        $this->import();
     }
 
     public function render()

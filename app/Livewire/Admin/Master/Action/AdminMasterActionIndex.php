@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin\Master\Action;
 
+use App\Exports\ActionMasterExport;
 use App\Helpers\AlertHelper;
+use App\Imports\ActionMasterImport;
 use App\Models\Branch\Branch;
 use App\Models\Doctor\DoctorActionIncentive;
 use App\Models\Product\Product;
@@ -12,11 +14,15 @@ use App\Models\User;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminMasterActionIndex extends Component
 {
-    use WithPagination;
+    use WithFileUploads, WithPagination;
+
+    public $importFile;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -319,5 +325,33 @@ class AdminMasterActionIndex extends Component
     public function updatedDiType()
     {
         $this->di_value = '0';
+    }
+
+    public function export()
+    {
+        return Excel::download(new ActionMasterExport(auth()->user()->company_id, $this->product_type_id), 'data_tindakan.xlsx');
+    }
+
+    public function import()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $import = new ActionMasterImport(auth()->user()->company_id, $this->product_type_id);
+            Excel::import($import, $this->importFile->getRealPath());
+            $counts = $import->getCounts();
+
+            AlertHelper::success('Berhasil', "Import Selesai. Diimpor: {$counts['inserted']}, Dilewati: {$counts['skipped']}");
+            $this->reset('importFile');
+        } catch (\Exception $e) {
+            AlertHelper::error('Gagal', 'Gagal mengimpor file: '.$e->getMessage());
+        }
+    }
+
+    public function updatedImportFile()
+    {
+        $this->import();
     }
 }

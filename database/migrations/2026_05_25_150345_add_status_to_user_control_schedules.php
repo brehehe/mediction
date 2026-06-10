@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('user_control_schedules', function (Blueprint $table) {
-            $table->enum('status', ['draft', 'completed'])->default('draft');
-        });
+        if (! Schema::hasColumn('user_control_schedules', 'status')) {
+            Schema::table('user_control_schedules', function (Blueprint $table) {
+                $table->enum('status', ['draft', 'completed'])->default('draft');
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('user_control_schedules', function (Blueprint $table) {
-            $table->dropColumn('status');
-        });
+        if (Schema::hasColumn('user_control_schedules', 'status')) {
+            Schema::table('user_control_schedules', function (Blueprint $table) {
+                $table->dropColumn('status');
+            });
+        }
     }
 };

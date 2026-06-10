@@ -1006,6 +1006,10 @@ class AdminSalePosRecipeIndexNew extends Component
 
     public function updateTransactionRecipe()
     {
+        $transaction = Transaction::find($this->transaction_id);
+        if ($transaction && ! in_array($transaction->status, ['draft'])) {
+            return;
+        }
 
         try {
             DB::beginTransaction();
@@ -1034,19 +1038,22 @@ class AdminSalePosRecipeIndexNew extends Component
                     'branch_id' => $branchId,
                 ])->first() : null;
 
-                // Always use current product price from ProductPrice when product is set.
-                // Fall back to the stored recipe price only if ProductPrice is not found.
+                // Use existing price if available, otherwise fetch from database
                 $price = 0;
-                if ($product) {
-                    $productPrice = ProductPrice::where([
-                        'product_id' => $product->id,
-                        'company_id' => $companyId,
-                        'branch_id' => $branchId,
-                        'is_updated' => true,
-                    ])->first();
-                    $price = $productPrice?->price ?? $transactionRecipe->price;
-                } elseif ($transactionRecipe->price > 0) {
+                if ($transactionRecipe->price > 0) {
+                    // Use existing stored price to preserve historical data
                     $price = $transactionRecipe->price;
+                } else {
+                    // Only fetch from database if price is not set (new record)
+                    if ($product) {
+                        $productPrice = ProductPrice::where([
+                            'product_id' => $product->id,
+                            'company_id' => $companyId,
+                            'branch_id' => $branchId,
+                            'is_updated' => true,
+                        ])->first();
+                        $price = $productPrice?->price ?? 0;
+                    }
                 }
 
                 $quantity = 0;
@@ -1383,6 +1390,7 @@ class AdminSalePosRecipeIndexNew extends Component
 
     public function saveDraft()
     {
+        $this->updateTotal();
         $transaction = Transaction::find($this->transaction_id);
 
         if ($transaction) {
@@ -1410,6 +1418,7 @@ class AdminSalePosRecipeIndexNew extends Component
 
     public function saveTransaction()
     {
+        $this->updateTotal();
         $transaction = Transaction::find($this->transaction_id);
         $branchId = Branch::where('company_id', Auth::user()->company_id)->first()?->id;
 
@@ -1517,6 +1526,7 @@ class AdminSalePosRecipeIndexNew extends Component
 
     public function saveSuccessTransaction()
     {
+        $this->updateTotal();
         $transaction = Transaction::with(['transactionDetails', 'transactionRecipes.transactionDetail'])
             ->find($this->transaction_id);
 

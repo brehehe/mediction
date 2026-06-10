@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin\Master\Poly;
 
+use App\Exports\PolyMasterExport;
 use App\Helpers\AlertHelper;
+use App\Imports\PolyMasterImport;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
@@ -16,6 +18,7 @@ use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminMasterPolyIndex extends Component
 {
@@ -29,6 +32,8 @@ class AdminMasterPolyIndex extends Component
     public $perPage = 5;
 
     public $search = '';
+
+    public $importFile;
 
     public $data_id;
 
@@ -155,6 +160,37 @@ class AdminMasterPolyIndex extends Component
         $this->closeModal();
 
         return AlertHelper::success('Berhasil Menyimpan Data', 'Data Berhasil Disimpan');
+    }
+
+    public function export()
+    {
+        $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
+
+        return Excel::download(new PolyMasterExport($company_branches), 'data_poli.xlsx');
+    }
+
+    public function import()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
+            $import = new PolyMasterImport($company_branches);
+            Excel::import($import, $this->importFile->getRealPath());
+            $counts = $import->getCounts();
+
+            AlertHelper::success('Berhasil', "Import Selesai. Diimpor: {$counts['inserted']}, Dilewati: {$counts['skipped']}");
+            $this->reset('importFile');
+        } catch (\Exception $e) {
+            AlertHelper::error('Gagal', 'Gagal mengimpor file: '.$e->getMessage());
+        }
+    }
+
+    public function updatedImportFile()
+    {
+        $this->import();
     }
 
     public function render()

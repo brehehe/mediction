@@ -5,9 +5,16 @@
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Jadwal Dokter</h1>
             </div>
-            <div>
+            <div class="flex items-center gap-2">
+                <button wire:click="export" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button onclick="document.getElementById('import-file-doctor-control').click()" class="btn btn-warning">
+                    <i class="fas fa-upload"></i> Import
+                </button>
+                <input type="file" id="import-file-doctor-control" wire:model="importFile" class="hidden" accept=".xlsx,.xls,.csv">
                 <button wire:click="openModal('modal')" class="btn btn-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>

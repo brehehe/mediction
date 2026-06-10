@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\User;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
+class DoctorMasterExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
+{
+    public function __construct(protected ?string $companyId) {}
+
+    public function title(): string
+    {
+        return 'Data Dokter';
+    }
+
+    public function headings(): array
+    {
+        return [
+            'Nama',
+            'Username',
+            'Email',
+            'No Telepon',
+            'NIK',
+            'No SIP',
+            'Spesialisasi',
+            'Jenis Dokter',
+            'Tipe Dokter (in/out)',
+            'Status Aktif (1/0)',
+            'Persentase Rujukan (%)',
+            'Tarif Dokter (Rp)',
+            'Insentif Dokter (Rp/%)',
+            'Tipe Insentif Dokter (rupiah/percentage)',
+            'Insentif Perawat (Rp/%)',
+            'Tipe Insentif Perawat (rupiah/percentage)',
+            'Alamat',
+            'Jenis Kelamin (male/female)',
+        ];
+    }
+
+    public function array(): array
+    {
+        $doctors = User::where('company_id', $this->companyId)
+            ->where('type_user', 'employee')
+            ->whereHas('roles', function ($q) {
+                $q->where('name', 'Dokter');
+            })
+            ->with(['detail', 'doctor', 'userPrices' => function ($q) {
+                $q->where('company_id', $this->companyId);
+            }])
+            ->get();
+
+        $rows = [];
+        foreach ($doctors as $doc) {
+            $doctorModel = $doc->doctor;
+            $detailModel = $doc->detail;
+            $priceModel = $doc->userPrices->first();
+
+            $rows[] = [
+                $doc->name,
+                $doc->username,
+                $doc->email,
+                $doc->phone,
+                $detailModel?->nik ?? '',
+                $doctorModel?->sip_number ?? '',
+                $doctorModel?->specialization ?? '',
+                $doctorModel?->doctor_type ?? 'general',
+                $doctorModel?->type ?? 'in',
+                $doc->is_active ? '1' : '0',
+                $detailModel?->referral_percentage ?? 0,
+                $priceModel?->price ?? 0,
+                $priceModel?->incentive_doctor ?? 0,
+                $priceModel?->type_incentive_doctor ?? 'rupiah',
+                $priceModel?->incentive_nurse ?? 0,
+                $priceModel?->type_incentive_nurse ?? 'rupiah',
+                $detailModel?->address ?? '',
+                $detailModel?->administrative_gender ?? 'male',
+            ];
+        }
+
+        return $rows;
+    }
+
+    public function styles(Worksheet $sheet): array
+    {
+        return [
+            1 => ['font' => ['bold' => true]],
+        ];
+    }
+}

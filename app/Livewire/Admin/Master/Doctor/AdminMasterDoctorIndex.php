@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Admin\Master\Doctor;
 
+use App\Exports\DoctorMasterExport;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
+use App\Imports\DoctorMasterImport;
 use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
@@ -25,6 +27,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminMasterDoctorIndex extends Component
 {
@@ -38,6 +41,8 @@ class AdminMasterDoctorIndex extends Component
     public $search = '';
 
     public $perPage = 5;
+
+    public $importFile;
 
     // User
     public $data_id;
@@ -1060,6 +1065,34 @@ class AdminMasterDoctorIndex extends Component
         }
 
         $this->openModal();
+    }
+
+    public function export()
+    {
+        return Excel::download(new DoctorMasterExport(Auth::user()->company_id), 'data_dokter.xlsx');
+    }
+
+    public function import()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $import = new DoctorMasterImport(Auth::user()->company_id);
+            Excel::import($import, $this->importFile->getRealPath());
+            $counts = $import->getCounts();
+
+            AlertHelper::success('Berhasil', "Import Selesai. Diimpor: {$counts['inserted']}, Dilewati: {$counts['skipped']}");
+            $this->reset('importFile');
+        } catch (\Exception $e) {
+            AlertHelper::error('Gagal', 'Gagal mengimpor file: '.$e->getMessage());
+        }
+    }
+
+    public function updatedImportFile()
+    {
+        $this->import();
     }
 
     public function render()
