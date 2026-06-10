@@ -15,13 +15,15 @@ class ProfileIndex extends Component
 {
     public $user;
 
-    //data
-    public $medicalRecordNumber, $qrCode;
+    // data
+    public $medicalRecordNumber;
+
+    public $qrCode;
 
     public function render()
     {
         return view('livewire.mobile.profile.profile-index')->layout('layout.mobile.app-mobile', [
-            'activeTab'  => 'profile',
+            'activeTab' => 'profile',
             'title' => 'Profile',
             'showHeader' => false, // login tanpa topbar
             'showBottom' => true,
@@ -56,14 +58,15 @@ class ProfileIndex extends Component
     {
         try {
             app(AuthenticateService::class)->logoutProcess(Auth::user()?->id);
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             $errors = [
                 'message' => $th->getMessage(),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
             ];
             Log::error('Terjadi kesalahan saat logout', $errors);
-            return AlertHelper::error("Gagal", "Terjadi kesalahan keluar aplikasi !");
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan keluar aplikasi !');
         }
 
         return redirect()->route('mobile.login');

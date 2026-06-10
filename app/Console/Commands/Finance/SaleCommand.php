@@ -15,13 +15,10 @@ use App\Models\Journal\JournalItem;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\ProductPrice;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionDetail;
-use App\Models\Transaction\TransactionPayment;
-use App\Models\Transaction\TransactionRecipe;
 use App\Services\Finance\FinanceAccountTransactionService;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 class SaleCommand extends Command
@@ -49,16 +46,25 @@ class SaleCommand extends Command
     ];
 
     public $cash;
+
     public $receivable;
+
     public $pendapatan;
+
     public $ppn_keluaran;
+
     public $persediaan;
+
     public $bebanpokokpendapatan;
+
     public $pendapatanlainlain;
+
     public $bebanlainlain;
+
     public $bebanBunga;
 
     protected $signature = 'app:sale-command {--reset : Reset sales before processing}';
+
     protected $description = 'Process completed sales transactions into finance records with journal entries';
 
     public function handle()
@@ -66,6 +72,7 @@ class SaleCommand extends Command
         if ($this->option('reset')) {
             $this->resetSale();
             $this->info('Sales reset completed.');
+
             return;
         }
         $this->_processSale();
@@ -177,10 +184,10 @@ class SaleCommand extends Command
             $this->getAccountCompany($company);
 
             $sales = Transaction::with([
-                    'transactionPayments.paymentMethod',
-                    'transactionRecipes.product',
-                    'transactionDetails.product'
-                ])
+                'transactionPayments.paymentMethod',
+                'transactionRecipes.product',
+                'transactionDetails.product',
+            ])
                 ->where('company_id', $company->id)
                 ->where('status', 'completed')
                 ->where('is_process_finance', false)
@@ -188,6 +195,7 @@ class SaleCommand extends Command
 
             if ($sales->isEmpty()) {
                 $this->info("No sales found for company: {$company->name}");
+
                 continue;
             }
 
@@ -222,7 +230,7 @@ class SaleCommand extends Command
                     $finance = Finance::create([
                         'transaction_id' => $sale->id,
                         'type' => 'sale',
-                        'description' => 'Sale transaction for ' . $sale->code,
+                        'description' => 'Sale transaction for '.$sale->code,
                         'date' => $sale->created_at->format('Y-m-d'),
                         'sub_total' => $sale->sub_total_price,
                         'single_payment_admin_fee' => $sale->single_payment_admin_fee,
@@ -250,18 +258,19 @@ class SaleCommand extends Command
                     foreach ($transactionPayments as $payment) {
                         $paymentMethod = $payment->paymentMethod;
 
-                        if (!$paymentMethod) {
+                        if (! $paymentMethod) {
                             $this->warn("Payment method not found for payment ID: {$payment->id}. Defaulting to Tunai.");
 
                             $paymentMethod = PaymentMethod::where('company_id', $company->id)
-                                ->where(function($q) {
+                                ->where(function ($q) {
                                     $q->where('name', 'like', '%Tunai%')
-                                      ->orWhere('name', 'like', '%Cash%');
+                                        ->orWhere('name', 'like', '%Cash%');
                                 })
                                 ->first();
 
-                            if (!$paymentMethod || !$paymentMethod->account_id) {
+                            if (! $paymentMethod || ! $paymentMethod->account_id) {
                                 $this->error("Default 'Tunai' payment method not found or has no account. Skipping.");
+
                                 continue;
                             }
                         }
@@ -277,7 +286,7 @@ class SaleCommand extends Command
 
                         // Accumulate Payment Journal
                         // Debit Payment Account
-                        if (!isset($journalEntries[$paymentMethod->account_id])) {
+                        if (! isset($journalEntries[$paymentMethod->account_id])) {
                             $journalEntries[$paymentMethod->account_id] = ['amount' => 0, 'type' => 'debit'];
                         }
                         $journalEntries[$paymentMethod->account_id]['amount'] += $payment->payment_amount;
@@ -288,7 +297,7 @@ class SaleCommand extends Command
                             'finance_id' => $finance->id,
                             'name' => 'First Service Price',
                             'account_id' => $this->pendapatan->id,
-                            'description' => 'First Service Price for Sale Code: ' . $sale->code,
+                            'description' => 'First Service Price for Sale Code: '.$sale->code,
                             'amount' => $sale->first_service_price,
                             'type' => 'credit',
                             'type_finance' => 'first-service-price',
@@ -296,7 +305,7 @@ class SaleCommand extends Command
                         ]);
 
                         // Accumulate Revenue
-                        if (!isset($journalEntries[$this->pendapatan->id])) {
+                        if (! isset($journalEntries[$this->pendapatan->id])) {
                             $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                         }
                         $journalEntries[$this->pendapatan->id]['amount'] += $sale->first_service_price;
@@ -307,7 +316,7 @@ class SaleCommand extends Command
                             'finance_id' => $finance->id,
                             'name' => 'Second Service Price',
                             'account_id' => $this->pendapatan->id,
-                            'description' => 'Second Service Price for Sale Code: ' . $sale->code,
+                            'description' => 'Second Service Price for Sale Code: '.$sale->code,
                             'amount' => $sale->second_service_price,
                             'type' => 'credit',
                             'type_finance' => 'second-service-price',
@@ -315,7 +324,7 @@ class SaleCommand extends Command
                         ]);
 
                         // Accumulate Revenue
-                        if (!isset($journalEntries[$this->pendapatan->id])) {
+                        if (! isset($journalEntries[$this->pendapatan->id])) {
                             $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                         }
                         $journalEntries[$this->pendapatan->id]['amount'] += $sale->second_service_price;
@@ -326,7 +335,7 @@ class SaleCommand extends Command
                             'finance_id' => $finance->id,
                             'name' => 'Payment Change',
                             'account_id' => $this->cash->id,
-                            'description' => 'Payment Change for Sale Code: ' . $sale->code,
+                            'description' => 'Payment Change for Sale Code: '.$sale->code,
                             'amount' => $paymentChange,
                             'type' => 'credit',
                             'type_finance' => 'payment-change',
@@ -334,7 +343,7 @@ class SaleCommand extends Command
                         ]);
 
                         // Accumulate Payment Change (Credit Cash)
-                        if (!isset($journalEntries[$this->cash->id])) {
+                        if (! isset($journalEntries[$this->cash->id])) {
                             $journalEntries[$this->cash->id] = ['amount' => 0, 'type' => 'credit'];
                         }
                         $journalEntries[$this->cash->id]['amount'] += $paymentChange;
@@ -345,7 +354,7 @@ class SaleCommand extends Command
                             'finance_id' => $finance->id,
                             'name' => 'Admin Fee',
                             'account_id' => $this->cash->id,
-                            'description' => 'Admin Fee for Sale Code: ' . $sale->code,
+                            'description' => 'Admin Fee for Sale Code: '.$sale->code,
                             'amount' => $sale->single_payment_admin_fee,
                             'type' => 'credit',
                             'type_finance' => 'admin-fee',
@@ -354,7 +363,7 @@ class SaleCommand extends Command
 
                         // Accumulate Admin Fee (Credit Cash?? Or Revenue? Description says "Pendapatan - ... Biaya Admin")
                         // Providing code used $this->cash->id and type 'credit'.
-                        if (!isset($journalEntries[$this->cash->id])) {
+                        if (! isset($journalEntries[$this->cash->id])) {
                             $journalEntries[$this->cash->id] = ['amount' => 0, 'type' => 'credit'];
                         }
                         $journalEntries[$this->cash->id]['amount'] += $sale->single_payment_admin_fee;
@@ -367,7 +376,7 @@ class SaleCommand extends Command
                                 'finance_id' => $finance->id,
                                 'name' => 'Rounding',
                                 'account_id' => $this->pendapatan->id,
-                                'description' => 'Rounding for Sale Code: ' . $sale->code,
+                                'description' => 'Rounding for Sale Code: '.$sale->code,
                                 'amount' => $rounding,
                                 'type' => 'credit',
                                 'type_finance' => 'rounding',
@@ -375,7 +384,7 @@ class SaleCommand extends Command
                             ]);
 
                             // Accumulate Rounding Credit (Revenue)
-                            if (!isset($journalEntries[$this->pendapatan->id])) {
+                            if (! isset($journalEntries[$this->pendapatan->id])) {
                                 $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                             }
                             $journalEntries[$this->pendapatan->id]['amount'] += $rounding;
@@ -385,7 +394,7 @@ class SaleCommand extends Command
                                 'finance_id' => $finance->id,
                                 'name' => 'Rounding',
                                 'account_id' => $this->bebanlainlain->id,
-                                'description' => 'Rounding for Sale Code: ' . $sale->code,
+                                'description' => 'Rounding for Sale Code: '.$sale->code,
                                 'amount' => $rounding,
                                 'type' => 'debit',
                                 'type_finance' => 'rounding',
@@ -393,7 +402,7 @@ class SaleCommand extends Command
                             ]);
 
                             // Accumulate Rounding Debit (Expense)
-                            if (!isset($journalEntries[$this->bebanlainlain->id])) {
+                            if (! isset($journalEntries[$this->bebanlainlain->id])) {
                                 $journalEntries[$this->bebanlainlain->id] = ['amount' => 0, 'type' => 'debit'];
                             }
                             $journalEntries[$this->bebanlainlain->id]['amount'] += $rounding;
@@ -430,14 +439,14 @@ class SaleCommand extends Command
                         ]);
 
                         if ($financeRecipe->sub_total_price_dpp > 0) {
-                            if (!isset($journalEntries[$this->pendapatan->id])) {
+                            if (! isset($journalEntries[$this->pendapatan->id])) {
                                 $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                             }
                             $journalEntries[$this->pendapatan->id]['amount'] += $financeRecipe->sub_total_price_dpp;
                         }
 
                         if ($financeRecipe->sub_total_price_ppn > 0) {
-                            if (!isset($journalEntries[$this->ppn_keluaran->id])) {
+                            if (! isset($journalEntries[$this->ppn_keluaran->id])) {
                                 $journalEntries[$this->ppn_keluaran->id] = ['amount' => 0, 'type' => 'credit'];
                             }
                             $journalEntries[$this->ppn_keluaran->id]['amount'] += $financeRecipe->sub_total_price_ppn;
@@ -445,13 +454,13 @@ class SaleCommand extends Command
 
                         if ($financeRecipe->sub_total_price_hpp > 0) {
                             // Credit Persediaan
-                            if (!isset($journalEntries[$this->persediaan->id])) {
+                            if (! isset($journalEntries[$this->persediaan->id])) {
                                 $journalEntries[$this->persediaan->id] = ['amount' => 0, 'type' => 'credit'];
                             }
                             $journalEntries[$this->persediaan->id]['amount'] += $financeRecipe->sub_total_price_hpp;
 
                             // Debit Beban Pokok
-                            if (!isset($journalEntries[$this->bebanpokokpendapatan->id])) {
+                            if (! isset($journalEntries[$this->bebanpokokpendapatan->id])) {
                                 $journalEntries[$this->bebanpokokpendapatan->id] = ['amount' => 0, 'type' => 'debit'];
                             }
                             $journalEntries[$this->bebanpokokpendapatan->id]['amount'] += $financeRecipe->sub_total_price_hpp;
@@ -474,7 +483,7 @@ class SaleCommand extends Command
                                 'type' => $entry['type'],
                             ]);
 
-                            $description = 'Accumulated ' . ucfirst($entry['type']) . ' for Sale Code: ' . $sale->code;
+                            $description = 'Accumulated '.ucfirst($entry['type']).' for Sale Code: '.$sale->code;
 
                             if ($entry['type'] === 'credit') {
                                 app(FinanceAccountTransactionService::class)->AccountTransactionCredit(
@@ -521,7 +530,7 @@ class SaleCommand extends Command
             ->where('transaction_recipe_id', $recipe->id);
 
         foreach ($transactionDetails as $detail) {
-            $this->info('Mendapatkan Detail : ' . $detail->id);
+            $this->info('Mendapatkan Detail : '.$detail->id);
             $detail->sub_total_price = intval(Str::replace('.', '', number_format($detail->sub_total_price, 0, ',', '.')));
 
             // Use pre-fetched product price
@@ -530,9 +539,9 @@ class SaleCommand extends Command
             $detail->price_hpp = $detail->price_hpp ?? $productPrice?->price_hpp ?? 0;
             $detail->sub_total_price_hpp = $detail->quantity * $detail->price_hpp;
             $dppPPNRecipe = $this->getDppPPN($detail->sub_total_price, true, 11);
-            $this->info('Total : ' . $detail->sub_total_price);
-            $this->info('dpp : ' . $dppPPNRecipe['dpp']);
-            $this->info('ppn : ' . $dppPPNRecipe['ppn']);
+            $this->info('Total : '.$detail->sub_total_price);
+            $this->info('dpp : '.$dppPPNRecipe['dpp']);
+            $this->info('ppn : '.$dppPPNRecipe['ppn']);
 
             $financeItem = FinanceItem::create([
                 'finance_id' => $finance->id,
@@ -551,14 +560,14 @@ class SaleCommand extends Command
             ]);
 
             if ($financeItem->sub_total_dpp > 0) {
-                if (!isset($journalEntries[$this->pendapatan->id])) {
+                if (! isset($journalEntries[$this->pendapatan->id])) {
                     $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->pendapatan->id]['amount'] += $financeItem->sub_total_dpp;
             }
 
             if ($financeItem->sub_total_ppn > 0) {
-                if (!isset($journalEntries[$this->ppn_keluaran->id])) {
+                if (! isset($journalEntries[$this->ppn_keluaran->id])) {
                     $journalEntries[$this->ppn_keluaran->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->ppn_keluaran->id]['amount'] += $financeItem->sub_total_ppn;
@@ -566,13 +575,13 @@ class SaleCommand extends Command
 
             if ($financeItem->sub_total_price_hpp > 0) {
                 // Credit Persediaan
-                if (!isset($journalEntries[$this->persediaan->id])) {
+                if (! isset($journalEntries[$this->persediaan->id])) {
                     $journalEntries[$this->persediaan->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->persediaan->id]['amount'] += $financeItem->sub_total_price_hpp;
 
                 // Debit Beban Pokok
-                if (!isset($journalEntries[$this->bebanpokokpendapatan->id])) {
+                if (! isset($journalEntries[$this->bebanpokokpendapatan->id])) {
                     $journalEntries[$this->bebanpokokpendapatan->id] = ['amount' => 0, 'type' => 'debit'];
                 }
                 $journalEntries[$this->bebanpokokpendapatan->id]['amount'] += $financeItem->sub_total_price_hpp;
@@ -587,7 +596,7 @@ class SaleCommand extends Command
             ->whereIn('type_transaction', ['medicine', 'action']);
 
         foreach ($transactionDetails as $detail) {
-            $this->info('Mendapatkan Detail Medicine & Action ' . $detail->id);
+            $this->info('Mendapatkan Detail Medicine & Action '.$detail->id);
             $dppPPNRecipe = $this->getDppPPN($detail->sub_total_price, true, 11);
 
             // Use pre-fetched product price
@@ -613,14 +622,14 @@ class SaleCommand extends Command
 
             // Accumulate journal entries instead of creating individual items
             if ($financeItem->sub_total_dpp > 0) {
-                if (!isset($journalEntries[$this->pendapatan->id])) {
+                if (! isset($journalEntries[$this->pendapatan->id])) {
                     $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->pendapatan->id]['amount'] += $financeItem->sub_total_dpp;
             }
 
             if ($financeItem->sub_total_ppn > 0) {
-                if (!isset($journalEntries[$this->ppn_keluaran->id])) {
+                if (! isset($journalEntries[$this->ppn_keluaran->id])) {
                     $journalEntries[$this->ppn_keluaran->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->ppn_keluaran->id]['amount'] += $financeItem->sub_total_ppn;
@@ -628,13 +637,13 @@ class SaleCommand extends Command
 
             if ($financeItem->sub_total_hpp > 0) {
                 // Credit Persediaan
-                if (!isset($journalEntries[$this->persediaan->id])) {
+                if (! isset($journalEntries[$this->persediaan->id])) {
                     $journalEntries[$this->persediaan->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->persediaan->id]['amount'] += $financeItem->sub_total_hpp;
 
                 // Debit Beban Pokok
-                if (!isset($journalEntries[$this->bebanpokokpendapatan->id])) {
+                if (! isset($journalEntries[$this->bebanpokokpendapatan->id])) {
                     $journalEntries[$this->bebanpokokpendapatan->id] = ['amount' => 0, 'type' => 'debit'];
                 }
                 $journalEntries[$this->bebanpokokpendapatan->id]['amount'] += $financeItem->sub_total_hpp;
@@ -649,7 +658,7 @@ class SaleCommand extends Command
             ->whereIn('type_transaction', ['other']);
 
         foreach ($transactionDetails as $detail) {
-            $this->info('Mendapatkan Detail Other ' . $detail->id);
+            $this->info('Mendapatkan Detail Other '.$detail->id);
             $dppPPNRecipe = $this->getDppPPN($detail->sub_total_price, true, 11);
 
             $financeItem = FinanceItem::create([
@@ -668,7 +677,7 @@ class SaleCommand extends Command
             ]);
 
             if ($financeItem->sub_total_price > 0) {
-                if (!isset($journalEntries[$this->pendapatan->id])) {
+                if (! isset($journalEntries[$this->pendapatan->id])) {
                     $journalEntries[$this->pendapatan->id] = ['amount' => 0, 'type' => 'credit'];
                 }
                 $journalEntries[$this->pendapatan->id]['amount'] += $financeItem->sub_total_price;

@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Report\Stock;
 
 use App\Models\Product\Product;
-use App\Models\Product\ProductStock;
 use App\Traits\Product\ProductStockTrait;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,15 +10,20 @@ use Livewire\WithPagination;
 class AdminReportStockIndex extends Component
 {
     use ProductStockTrait, WithPagination;
+
     protected $queryString = [
         'start_date' => ['except' => ''],
         'end_date' => ['except' => ''],
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $start_date;
+
     public $end_date;
+
     public $search = '';
+
     public $perPage = 5;
 
     public function mount()

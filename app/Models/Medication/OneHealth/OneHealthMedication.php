@@ -2,7 +2,6 @@
 
 namespace App\Models\Medication\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationStatus;
 use App\Models\Medication\Medication;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
@@ -17,7 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedication extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -29,23 +29,19 @@ class OneHealthMedication extends Model
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->createOHIdentifier();
         });
-        static::saved(function ($model) {
-
-        });
+        static::saved(function ($model) {});
     }
 
-    function createOHIdentifier()
+    public function createOHIdentifier()
     {
         $this->OHMedicationIdentifier()->create([
             'one_health_organization_id' => $this->medication?->company?->OHOrganization?->id,
-            'value'                      => $this->id,
+            'value' => $this->id,
         ]);
     }
 
     /**
      * Get the medication that owns the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medication(): BelongsTo
     {
@@ -54,8 +50,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get the OHMedicationIdentifier associated with the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationIdentifier(): HasOne
     {
@@ -64,8 +58,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get the OHMedocationCode associated with the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationCode(): HasOne
     {
@@ -74,8 +66,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get the status that owns the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -84,8 +74,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get all of the OHMedicationFormCodings for the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\hasOne
      */
     public function OHMedicationForm(): HasOne
     {
@@ -94,8 +82,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get all of the OHIngredients for the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHIngredients(): HasMany
     {
@@ -104,8 +90,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get the OHExtension associated with the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHExtension(): HasOne
     {
@@ -114,8 +98,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get all of the OHMedicationReqs for the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqs(): HasMany
     {
@@ -124,8 +106,6 @@ class OneHealthMedication extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {

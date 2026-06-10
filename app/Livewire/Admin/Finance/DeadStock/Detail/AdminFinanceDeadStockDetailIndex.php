@@ -2,12 +2,25 @@
 
 namespace App\Livewire\Admin\Finance\DeadStock\Detail;
 
+use App\Models\Finance\Finance;
+use Carbon\Carbon;
 use Livewire\Component;
 
 class AdminFinanceDeadStockDetailIndex extends Component
 {
     public $financeId;
-    public $code, $description, $date, $type, $grand_total, $details = [];
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $type;
+
+    public $grand_total;
+
+    public $details = [];
 
     public function mount()
     {
@@ -16,14 +29,14 @@ class AdminFinanceDeadStockDetailIndex extends Component
         if ($this->financeId === null) {
             return redirect()->route('user.finance.dead-stock');
         } else {
-            $finance = \App\Models\Finance\Finance::find($this->financeId);
+            $finance = Finance::find($this->financeId);
             if ($finance === null) {
                 return redirect()->route('user.finance.dead-stock');
             }
 
             $this->code = $finance->code;
             $this->description = $finance->description;
-            $this->date = $finance->date ? \Carbon\Carbon::parse($finance->date)->format('Y-m-d') : \Carbon\Carbon::now()->format('Y-m-d');
+            $this->date = $finance->date ? Carbon::parse($finance->date)->format('Y-m-d') : Carbon::now()->format('Y-m-d');
             $this->grand_total = number_format($finance->grand_total, 0, ',', '.');
 
             $this->getDetails();
@@ -32,7 +45,7 @@ class AdminFinanceDeadStockDetailIndex extends Component
 
     public function getDetails()
     {
-        $finance = \App\Models\Finance\Finance::find($this->financeId);
+        $finance = Finance::find($this->financeId);
         if ($finance) {
             $this->details = $finance->items()->get()->map(function ($item) {
                 return [

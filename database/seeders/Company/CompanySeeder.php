@@ -2,32 +2,24 @@
 
 namespace Database\Seeders\Company;
 
+use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
-use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;
-use App\Models\Company\CompanyServiceHistory;
-use App\Models\Service\Service;
-use App\Models\Service\ServiceMonth;
-use App\Models\Spatie\Role;
-use App\Models\User;
-use Faker\Factory;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Crypt;
-use App\Helpers\RoleHelper;
 use App\Models\Company\CompanyServiceMonth;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
 use App\Models\PaymentMethod\PaymentMethod;
-use App\Models\Poly\Poly;
-use App\Models\Product\Product;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductType;
 use App\Models\Role\RoleCompany;
+use App\Models\Service\ServiceMonth;
+use App\Models\Spatie\Role;
+use App\Models\User;
 use App\Models\User\UserDetail;
 use App\Models\User\UserType;
 use App\service\apiservice;
-use App\Services\System\Organization\OrganizationService;
+use Faker\Factory;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Str;
 
@@ -53,8 +45,8 @@ class CompanySeeder extends Seeder
 
         foreach ($roles as $role) {
             Role::create([
-                'name'        => $role['name'],
-                'guard_name'  => 'web',
+                'name' => $role['name'],
+                'guard_name' => 'web',
             ]);
         }
 
@@ -65,7 +57,7 @@ class CompanySeeder extends Seeder
                 'code' => 'Strkds',                                                      // Str::random(6)
                 'name' => 'RME GIGI',
                 'email' => 'Strkdsi@gmail.com',
-                'phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
+                'phone' => '08'.Factory::create()->numberBetween(100000000, 999999999),
                 'website' => 'https://Strkdsi.com',
                 'service_id' => $serviceMonth->id,
 
@@ -80,7 +72,7 @@ class CompanySeeder extends Seeder
                 'pic_name' => 'RME GIGI',
                 'pic_position' => 'CEO',
                 'pic_email' => 'Strkdsi@gmail.com',
-                'pic_phone' => '08' . Factory::create()->numberBetween(100000000, 999999999),
+                'pic_phone' => '08'.Factory::create()->numberBetween(100000000, 999999999),
 
                 'is_active' => true,
                 'is_central' => true,
@@ -107,7 +99,7 @@ class CompanySeeder extends Seeder
                     'district_code' => 351508,
                     'sub_district_code' => 3515081005,
                     'postal_code' => 60115,
-                    'address' => "Jl. Dharmahusada Indah I No.17",
+                    'address' => 'Jl. Dharmahusada Indah I No.17',
                     'country' => 'ID',
                     'rt' => 001,
                     'rw' => 002,
@@ -147,7 +139,7 @@ class CompanySeeder extends Seeder
                 'payment_methods' => [
                     'Tunai',
                     'Kartu Debit',
-                    'Kartu Kredit'
+                    'Kartu Kredit',
                 ],
                 'poly' => [
                     [
@@ -165,9 +157,9 @@ class CompanySeeder extends Seeder
                         'mode' => 'instance',
                         'physical_type' => 'si',
                         'status' => 'active',
-                    ]
+                    ],
                 ],
-                'user_type' => ['Umum', 'Anggota', 'Karyawan']
+                'user_type' => ['Umum', 'Anggota', 'Karyawan'],
             ],
         ];
 
@@ -180,35 +172,35 @@ class CompanySeeder extends Seeder
             // }
 
             // Buat nama file baru supaya unik (opsional)
-            $filename = 'logo_' . Str::random(10) . '.png';
+            $filename = 'logo_'.Str::random(10).'.png';
 
             // Path tujuan di storage (disk public)
-            $destinationPath = 'logos/' . $filename;
+            $destinationPath = 'logos/'.$filename;
 
             // Salin file ke storage (folder: storage/app/public/logos)
             Storage::disk('public')->put($destinationPath, file_get_contents($sourcePath));
 
             $company = Company::create([
-                'code'    => $company_data['code'],
-                'name'    => $company_data['name'],
-                'email'   => $company_data['email'],
-                'phone'   => $company_data['phone'],
+                'code' => $company_data['code'],
+                'name' => $company_data['name'],
+                'email' => $company_data['email'],
+                'phone' => $company_data['phone'],
                 'website' => $company_data['website'],
 
-                'pic_name'     => $company_data['pic_name'],
+                'pic_name' => $company_data['pic_name'],
                 'pic_position' => $company_data['pic_position'],
-                'pic_email'    => $company_data['pic_email'],
-                'pic_phone'    => $company_data['pic_phone'],
+                'pic_email' => $company_data['pic_email'],
+                'pic_phone' => $company_data['pic_phone'],
 
-                'is_active'   => $company_data['is_active'],
-                'is_central'  => $company_data['is_central'],
-                'is_main'     => $company_data['is_main'],
+                'is_active' => $company_data['is_active'],
+                'is_central' => $company_data['is_central'],
+                'is_main' => $company_data['is_main'],
                 'is_lifetime' => $serviceMonth->is_lifetime,
-                'expires_at'  => $company_data['expires_at'],
+                'expires_at' => $company_data['expires_at'],
                 'service_id' => $company_data['service_id'],
                 'start_date' => now(),
                 'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
-                'logo'         => $destinationPath, // disimpan tanpa 'storage/' prefix
+                'logo' => $destinationPath, // disimpan tanpa 'storage/' prefix
             ]);
 
             foreach ($company_data['user_type'] as $user_type) {
@@ -222,26 +214,26 @@ class CompanySeeder extends Seeder
 
             foreach ($roles as $role) {
                 RoleCompany::create([
-                    'role_id'    => $role->uuid,
+                    'role_id' => $role->uuid,
                     'company_id' => $company->id,
                 ]);
             }
 
             foreach ($company_data['payment_methods'] as $key => $value) {
                 PaymentMethod::create([
-                    'company_id'            => $company->id,
-                    'name'                  => $value,
-                    'is_offline_payment'    => true,
+                    'company_id' => $company->id,
+                    'name' => $value,
+                    'is_offline_payment' => true,
                 ]);
             }
 
             $user = User::create([
-                'name'              => $company->pic_name,
-                'email'             => $company->email_company,
-                'username'          => strtolower(str_replace(' ', '', $company->pic_name)),
-                'password'          => bcrypt('12345678'),                                     // Default password, should be changed
+                'name' => $company->pic_name,
+                'email' => $company->email_company,
+                'username' => strtolower(str_replace(' ', '', $company->pic_name)),
+                'password' => bcrypt('12345678'),                                     // Default password, should be changed
                 'email_verified_at' => now(),
-                'company_id'        => $company->id,
+                'company_id' => $company->id,
             ]);
 
             UserDetail::create([
@@ -277,34 +269,34 @@ class CompanySeeder extends Seeder
             if (isset($company_data['one_health']['organization_id'])) {
                 $company->oneHealthy()->create([
                     'organization_id' => Crypt::encryptString($company_data['one_health']['organization_id']),
-                    'client_id'       => Crypt::encryptString($company_data['one_health']['client_id']),
-                    'client_secret'   => Crypt::encryptString($company_data['one_health']['client_secret']),
+                    'client_id' => Crypt::encryptString($company_data['one_health']['client_id']),
+                    'client_secret' => Crypt::encryptString($company_data['one_health']['client_secret']),
                 ]);
             }
 
             if (isset($company_data['company_detail'])) {
                 $company?->companyDetail()->create(
                     [
-                        'one_health_code'   => $company_data['company_detail']['one_health_code'],
-                        'facility_code'     => $company_data['company_detail']['facility_code'],
-                        'organization_id'   => $company_data['company_detail']['organization_id'],
-                        'longitude'         => $company_data['company_detail']['longitude'],
-                        'latitude'          => $company_data['company_detail']['latitude'],
-                        'province_code'     => $company_data['company_detail']['province_code'],
-                        'city_code'         => $company_data['company_detail']['city_code'],
-                        'district_code'     => $company_data['company_detail']['district_code'],
+                        'one_health_code' => $company_data['company_detail']['one_health_code'],
+                        'facility_code' => $company_data['company_detail']['facility_code'],
+                        'organization_id' => $company_data['company_detail']['organization_id'],
+                        'longitude' => $company_data['company_detail']['longitude'],
+                        'latitude' => $company_data['company_detail']['latitude'],
+                        'province_code' => $company_data['company_detail']['province_code'],
+                        'city_code' => $company_data['company_detail']['city_code'],
+                        'district_code' => $company_data['company_detail']['district_code'],
                         'sub_district_code' => $company_data['company_detail']['sub_district_code'],
-                        'postal_code'       => $company_data['company_detail']['postal_code'],
-                        'address'           => $company_data['company_detail']['address'],
-                        'rt'                => $company_data['company_detail']['rt'],
-                        'rw'                => $company_data['company_detail']['rw'],
+                        'postal_code' => $company_data['company_detail']['postal_code'],
+                        'address' => $company_data['company_detail']['address'],
+                        'rt' => $company_data['company_detail']['rt'],
+                        'rw' => $company_data['company_detail']['rw'],
                     ]
                 );
             }
 
             Branch::create([
                 'company_id' => $company->id,
-                'name'       => $company_data['branch'],
+                'name' => $company_data['branch'],
             ]);
 
             foreach ($company_data['medicine_types'] as $medicine_type) {
@@ -316,12 +308,12 @@ class CompanySeeder extends Seeder
             }
 
             $companyService = CompanyService::create([
-                'company_id'      => $company->id,
+                'company_id' => $company->id,
                 'service_month_id' => $company_data['service_id'],
-                'start_date'      => now(),
-                'duration_days'   => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
-                'expires_at'      => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
-                'is_lifetime'     => $serviceMonth->is_lifetime,
+                'start_date' => now(),
+                'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+                'expires_at' => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                'is_lifetime' => $serviceMonth->is_lifetime,
             ]);
 
             $serviceMonthDetails = ServiceMonth::where('id', $company_data['service_id'])
@@ -331,16 +323,14 @@ class CompanySeeder extends Seeder
 
             foreach ($serviceMonthDetails as $detail) {
                 CompanyServiceMonth::create([
-                    'company_id'         => $company->id,
+                    'company_id' => $company->id,
                     'company_service_id' => $companyService->id,
-                    'service_month_id'   => $detail->id,
-                    'start_date'         => now(),
-                    'duration_days'      => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
-                    'expires_at'         =>
-
-                    $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
-                    'is_lifetime'        => $serviceMonth->is_lifetime,
-                    'order'              => 0,
+                    'service_month_id' => $detail->id,
+                    'start_date' => now(),
+                    'duration_days' => $serviceMonth->is_lifetime ? 0 : $serviceMonth->duration_days,
+                    'expires_at' => $serviceMonth->is_lifetime ? null : now()->addDays($serviceMonth->duration_days),
+                    'is_lifetime' => $serviceMonth->is_lifetime,
+                    'order' => 0,
                 ]);
             }
 
@@ -349,13 +339,13 @@ class CompanySeeder extends Seeder
 
             foreach ($company_data['poly'] as $key => $poly) {
                 $location = Location::create([
-                    'company_id'    => $company->id,
-                    'name'          => $poly['name'],
-                    'slug'          => $poly['slug'],
-                    'description'   => $poly['description'],
-                    'mode'          => $poly['mode'],
+                    'company_id' => $company->id,
+                    'name' => $poly['name'],
+                    'slug' => $poly['slug'],
+                    'description' => $poly['description'],
+                    'mode' => $poly['mode'],
                     'physical_type' => $poly['physical_type'],
-                    'status'        => $poly['status'],
+                    'status' => $poly['status'],
                 ]);
 
                 // app(apiservice::class)->syncLocation($location);

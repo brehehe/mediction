@@ -2,8 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\MedicationRequest;
 
-use App\Models\Company\Company;
-use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\MedicationRequestDispenseRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationRequestDispenseInterval extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -29,8 +28,6 @@ class MasterMedicationRequestDispenseInterval extends Model
 
     /**
      * Get all of the  for the MasterMedicationRequestDispanseInterval
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqDispenseRequest(): HasMany
     {
@@ -39,8 +36,6 @@ class MasterMedicationRequestDispenseInterval extends Model
 
     /**
      * Get all of the medi for the MasterMedicationRequestDispenseInterval
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHedicationReqDispanseRequest(): HasMany
     {

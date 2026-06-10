@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DepositItem extends Model
 {
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -44,7 +44,7 @@ class DepositItem extends Model
         'user_asign_narcotic_id',
         'type_transaction',
         'is_outside_pharmacy',
-        'order'
+        'order',
     ];
 
     protected $casts = [
@@ -62,7 +62,7 @@ class DepositItem extends Model
         'is_narcotic' => 'boolean',
         'is_free_item' => 'boolean',
         'is_outside_pharmacy' => 'boolean',
-        'order' => 'integer'
+        'order' => 'integer',
     ];
 
     // Relations

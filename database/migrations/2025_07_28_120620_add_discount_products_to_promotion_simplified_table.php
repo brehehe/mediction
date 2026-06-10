@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('promotion_simplified', function (Blueprint $table) {
             // Check if column doesn't exist before adding
-            if (!Schema::hasColumn('promotion_simplified', 'discount_products')) {
+            if (! Schema::hasColumn('promotion_simplified', 'discount_products')) {
                 $table->json('discount_products')->nullable()->comment('Array of discount products configuration');
             }
         });

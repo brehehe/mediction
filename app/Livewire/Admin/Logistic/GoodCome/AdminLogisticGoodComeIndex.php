@@ -22,24 +22,29 @@ class AdminLogisticGoodComeIndex extends Component
     public $perPage = 5;
 
     public $purchase_requisition_id;
+
     public $number;
 
-    public function mount() {
+    public function mount()
+    {
         Session::forget('purchase_order_id');
     }
 
-    public function openCreatePO($id) {
+    public function openCreatePO($id)
+    {
         $this->purchase_requisition_id = $id;
         Session::put('detail', 'createPO');
         $this->dispatch('open-modal', ['id' => 'modalCreatePO']);
     }
 
-    public function closeCreatePO() {
-        $this->reset(['purchase_requisition_id','number']);
+    public function closeCreatePO()
+    {
+        $this->reset(['purchase_requisition_id', 'number']);
         $this->dispatch('close-modal', ['id' => 'modalCreatePO']);
     }
 
-    public function createPO() {
+    public function createPO()
+    {
         $this->validate([
             'number' => 'required',
         ]);
@@ -49,6 +54,7 @@ class AdminLogisticGoodComeIndex extends Component
         if (Session::get('detail') == 'detail') {
 
             Session::forget('detail');
+
             return $this->detail($this->purchase_requisition_id);
         }
 
@@ -56,12 +62,14 @@ class AdminLogisticGoodComeIndex extends Component
 
     }
 
-    public function detail($id) {
+    public function detail($id)
+    {
         $purchaseRequisition = PurchaseRequisition::find($id);
 
         if ($purchaseRequisition->purchase_order_id) {
             Session::forget('detail');
             Session::put('purchase_order_id', $purchaseRequisition->purchase_order_id);
+
             return redirect()->route('user.logistic.good-come.detail');
         }
 
@@ -74,6 +82,7 @@ class AdminLogisticGoodComeIndex extends Component
     public function render()
     {
         $query = $this->getPurchaseRequisitionWithoutRejectWithSupplierPaginates();
+
         return view('livewire.admin.logistic.good-come.admin-logistic-good-come-index', [
             'purchaseRequisitions' => $query,
         ])

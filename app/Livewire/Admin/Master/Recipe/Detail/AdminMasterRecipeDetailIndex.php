@@ -17,42 +17,72 @@ use App\service\apiservice;
 use App\Traits\Product\ProductTrait;
 use Auth;
 use DB;
-use Livewire\Component;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 use Str;
 
 class AdminMasterRecipeDetailIndex extends Component
 {
     use ProductTrait;
+
     public $data_id;
+
     public $registration_path;
+
     public $sku_number;
+
     public $name;
+
     public $unit_id;
+
     public $description;
+
     public $product_type_id;
+
     public $is_narcotics;
+
     public $minimun_stock;
+
     public $safety_stock;
+
     public $maximum_stock;
+
     public $normal;
+
     public $recipe;
+
     public $code_coding_code;
+
     public $form_coding_code;
+
     public $details = [];
+
     public $master_medication_forms = [];
+
     public $master_medication_request_value_quantities = [];
+
     public $master_medication_request_orderable_drug_forms = [];
+
     public $units = [];
+
     public $productTypes = [];
+
     public $hpp_average;
+
     public $hpp_average_total;
+
     public $price_generate;
+
     public $price;
+
     public $sub_total;
+
     public $sub_total_final;
+
     public $products = [];
+
     public $is_stock_ingredient = [];
+
     public $denominator_code;
 
     public function mount()
@@ -118,7 +148,6 @@ class AdminMasterRecipeDetailIndex extends Component
         }
     }
 
-
     public function getProductPackages()
     {
         $this->reset(['details']);
@@ -181,7 +210,7 @@ class AdminMasterRecipeDetailIndex extends Component
                 'price' => $productPrice ? ($productPrice->price) : 0,
                 'sub_total_price' => $productPrice ? ($productPrice->price * $quantity) : 0,
             ];
-        };
+        }
         $this->updateTotalPrice();
     }
 
@@ -279,7 +308,7 @@ class AdminMasterRecipeDetailIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: '.$e->getMessage());
             Log::info('Error saving product package', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -289,10 +318,12 @@ class AdminMasterRecipeDetailIndex extends Component
                     'details' => $this->details,
                 ],
             ]);
+
             return;
         }
 
         AlertHelper::success('Berhasil', 'Paket produk berhasil disimpan.');
+
         return redirect()->route('user.master.product.package');
     }
 
@@ -319,7 +350,7 @@ class AdminMasterRecipeDetailIndex extends Component
                 'details.*.product_id' => 'required|exists:products,id',
             ],
             [
-                'details.*.product_id.required' => 'Harap Masukan Produk'
+                'details.*.product_id.required' => 'Harap Masukan Produk',
             ]
         );
 
@@ -384,7 +415,7 @@ class AdminMasterRecipeDetailIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: '.$e->getMessage());
             Log::info('Error saving product package', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -394,10 +425,12 @@ class AdminMasterRecipeDetailIndex extends Component
                     'details' => $this->details,
                 ],
             ]);
+
             return;
         }
 
         AlertHelper::success('Berhasil', 'Paket produk berhasil disimpan.');
+
         return redirect()->route('user.master.recipe');
     }
 
@@ -406,16 +439,16 @@ class AdminMasterRecipeDetailIndex extends Component
         $medication = Medication::where('product_id', $product->id)->first();
 
         $datas = [
-            "pending" => true,
-            "id" => $medication?->id ?? null,
-            "product_id" => $product->id,
-            "company_id" => Auth::user()->company_id,
-            "code_coding_code" => $this->code_coding_code,
-            "status" => "active",
-            "manufacturer_reference" => "3e1a2508-04ef-43da-ac34-ff7a8ad6bc88",
-            "form_coding_code" => $this->form_coding_code,
-            "ingredients" => $this->productDetails($product),
-            "medication_type_code" => "EP"
+            'pending' => true,
+            'id' => $medication?->id ?? null,
+            'product_id' => $product->id,
+            'company_id' => Auth::user()->company_id,
+            'code_coding_code' => $this->code_coding_code,
+            'status' => 'active',
+            'manufacturer_reference' => '3e1a2508-04ef-43da-ac34-ff7a8ad6bc88',
+            'form_coding_code' => $this->form_coding_code,
+            'ingredients' => $this->productDetails($product),
+            'medication_type_code' => 'EP',
         ];
 
         app(apiservice::class)->createMedictation($datas);
@@ -428,14 +461,14 @@ class AdminMasterRecipeDetailIndex extends Component
         $productPackages = ProductPackage::where('product_id', $product->id)->get();
         foreach ($productPackages as $product_package) {
             $details[] = [
-                "product_id" => $product_package->product_child_id,
-                "item_code" => $product_package->productChild->item_code,
-                "item_display" => $product_package->productChild->item_display,
-                "is_active" => true,
-                "numerator_value" => $product_package->productChild->numerator_value,
-                "numerator_code" => $product_package->productChild->numerator_code,
-                "denominator_value" => 1,
-                "denominator_code" => $product_package->productChild->denominator_code
+                'product_id' => $product_package->product_child_id,
+                'item_code' => $product_package->productChild->item_code,
+                'item_display' => $product_package->productChild->item_display,
+                'is_active' => true,
+                'numerator_value' => $product_package->productChild->numerator_value,
+                'numerator_code' => $product_package->productChild->numerator_code,
+                'denominator_value' => 1,
+                'denominator_code' => $product_package->productChild->denominator_code,
             ];
         }
 

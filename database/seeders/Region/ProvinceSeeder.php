@@ -4,7 +4,6 @@ namespace Database\Seeders\Region;
 
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Master\Region\Province;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -29,22 +28,22 @@ class ProvinceSeeder extends Seeder
             $access_token = Cache::get('accessToken');
         }
 
-        $provinces = $this->fetchData("/masterdata/v1/provinces");
+        $provinces = $this->fetchData('/masterdata/v1/provinces');
 
-        Log::info("Total provinces fetched: " . count($provinces));
+        Log::info('Total provinces fetched: '.count($provinces));
 
         foreach ($provinces as $province) {
             Province::updateOrCreate(
                 ['code' => $province['code']],
                 [
                     'parent_code' => $province['parent_code'],
-                    'bps_code'    => $province['bps_code'],
-                    'name'        => $province['name'],
+                    'bps_code' => $province['bps_code'],
+                    'name' => $province['name'],
                 ]
             );
         }
 
-        Log::info("Provinces seeding finished.");
+        Log::info('Provinces seeding finished.');
     }
 
     private function fetchData($endpoint, $params = [])
@@ -53,7 +52,7 @@ class ProvinceSeeder extends Seeder
 
         $response = Http::withToken($access_token['access_token'] ?? '')
             ->withOptions(['verify' => false])
-            ->get($this->url . $endpoint, $params);
+            ->get($this->url.$endpoint, $params);
 
         if ($response->successful()) {
             return $response->json('data');
@@ -66,6 +65,4 @@ class ProvinceSeeder extends Seeder
 
         return [];
     }
-
-
 }

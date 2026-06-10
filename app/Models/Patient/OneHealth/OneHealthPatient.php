@@ -2,7 +2,6 @@
 
 namespace App\Models\Patient\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
@@ -11,26 +10,26 @@ use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Patient\Patient;
+use Exception;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Patient\OneHealth\OneHealthPatientIdentifier;
-use Exception;
 use Throwable;
 
 class OneHealthPatient extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'birth_date' => 'date'
+        'birth_date' => 'date',
     ];
 
     protected static function boot()
@@ -56,11 +55,11 @@ class OneHealthPatient extends Model
                 }
 
                 $model->setMaritalStatus();
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 $error = [
                     'message' => $th->getMessage(),
-                    'file'    => $th->getFile(),
-                    'line'    => $th->getLine(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
                 ];
 
                 Log::error('Ada kesalahan saat boot OneHealthPatient', $error);
@@ -70,8 +69,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get the patient that owns the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -80,8 +77,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get the gender that owns the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function gender(): BelongsTo
     {
@@ -90,25 +85,21 @@ class OneHealthPatient extends Model
 
     /**
      * Get the maritalStatus that owns the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function maritalStatus(): BelongsTo
     {
         return $this->belongsTo(MasterPatientMaritalStatus::class, 'marital_status_coding_code', 'code');
     }
 
-    function setMaritalStatus()
+    public function setMaritalStatus()
     {
         $this->updateQuietly([
-            'marital_status_coding_display' => $this?->maritalStatus?->display
+            'marital_status_coding_display' => $this?->maritalStatus?->display,
         ]);
     }
 
     /**
      * Get the OHPatientIdentifiers associated with the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHPatientIdentifiers(): HasMany
     {
@@ -117,8 +108,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get the OHPatientAddress associated with the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHPatientAddress(): HasOne
     {
@@ -127,18 +116,14 @@ class OneHealthPatient extends Model
 
     /**
      * Get the OHPatientContactRelationship associated with the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHPatientContactRelationship(): HasOne
     {
         return $this->hasOne(OneHealthPatientContactRelationship::class, 'one_health_patient_id', 'id');
     }
 
-     /**
+    /**
      * Get all of the OHEncounter for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounter(): HasMany
     {
@@ -147,8 +132,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get all of the OHMedicationReqs for the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqs(): HasMany
     {
@@ -157,8 +140,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {
@@ -167,8 +148,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get all of the OHConditions for the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditions(): HasMany
     {
@@ -177,8 +156,6 @@ class OneHealthPatient extends Model
 
     /**
      * Get all of the OHObservation for the OneHealthPatient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHObservation(): HasMany
     {

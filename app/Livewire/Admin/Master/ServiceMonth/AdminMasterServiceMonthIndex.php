@@ -12,37 +12,54 @@ use Livewire\WithPagination;
 class AdminMasterServiceMonthIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $name;
+
     public $description;
+
     public $price;
+
     public $is_trial;
+
     public $is_active;
+
     public $is_lifetime;
+
     public $services = [];
+
     public $serviceMonthDetails = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->services = Service::select('id', 'name')->get()->toArray();
     }
 
-    public function openModal() {
+    public function openModal()
+    {
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
-    public function closeModal() {
+    public function closeModal()
+    {
         $this->resetValidation();
-        $this->reset(['data_id', 'name', 'description', 'price', 'is_trial', 'is_active', 'is_lifetime','serviceMonthDetails']);
+        $this->reset(['data_id', 'name', 'description', 'price', 'is_trial', 'is_active', 'is_lifetime', 'serviceMonthDetails']);
+
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $serviceMonth = ServiceMonth::findOrFail($id);
         $this->data_id = $serviceMonth->id;
         $this->name = $serviceMonth->name;
@@ -64,17 +81,21 @@ class AdminMasterServiceMonthIndex extends Component
         return $this->openModal();
     }
 
-    public function confirmDelete($id) {
+    public function confirmDelete($id)
+    {
         return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
 
-    public function delete($id) {
+    public function delete($id)
+    {
         $serviceMonth = ServiceMonth::findOrFail($id[0]);
         $serviceMonth->delete();
+
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
-    public function submit() {
+    public function submit()
+    {
         $this->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
@@ -102,7 +123,7 @@ class AdminMasterServiceMonthIndex extends Component
                 ->where('service_id', $service['id'])
                 ->first();
 
-            if (!$serviceMonthDetail) {
+            if (! $serviceMonthDetail) {
                 ServiceMonthDetail::create([
                     'service_month_id' => $serviceMonth->id,
                     'service_id' => $service['id'],
@@ -124,6 +145,7 @@ class AdminMasterServiceMonthIndex extends Component
         }
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil Menyimpan Data', 'Data Berhasil Disimpan');
     }
 
@@ -136,7 +158,7 @@ class AdminMasterServiceMonthIndex extends Component
         return view('livewire.admin.master.service-month.admin-master-service-month-index', [
             'serviceMonths' => $serviceMonths,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

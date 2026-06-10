@@ -8,6 +8,7 @@ use App\Models\Hr\Payroll;
 use App\Models\Hr\PayrollAdjustment;
 use App\Models\User;
 use App\Models\User\UserIncentive;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,16 +20,18 @@ class AdminHrPayrollGenerateIndex extends Component
     use WithPagination;
 
     public $search = '';
+
     public $filterPeriod;
+
     public $perPage = 10;
-    
+
     // View Details Modal
     public $selectedPayroll = null;
 
     protected $queryString = [
         'search' => ['except' => ''],
         'filterPeriod' => ['except' => ''],
-        'page' => ['except' => 1]
+        'page' => ['except' => 1],
     ];
 
     public function mount()
@@ -54,11 +57,12 @@ class AdminHrPayrollGenerateIndex extends Component
         $employees = User::where('type_user', 'employee')
             ->where('company_id', $companyId)
             ->where('is_active', true)
-            ->whereHas('employeePayroll') 
+            ->whereHas('employeePayroll')
             ->get();
 
         if ($employees->count() === 0) {
             AlertHelper::error('Gagal', 'Tidak ada pegawai dengan Master Gaji yang diatur.');
+
             return;
         }
 
@@ -73,7 +77,9 @@ class AdminHrPayrollGenerateIndex extends Component
                     ->where('user_id', $emp->id)
                     ->first();
 
-                if (!$masterPayroll) continue;
+                if (! $masterPayroll) {
+                    continue;
+                }
 
                 $basicSalary = (float) $masterPayroll->basic_salary;
                 $totalAllowance = 0;
@@ -93,7 +99,7 @@ class AdminHrPayrollGenerateIndex extends Component
                     }
 
                     $detailsData[] = [
-                        'name' => $compName . ' (Master)',
+                        'name' => $compName.' (Master)',
                         'type' => $compType,
                         'amount' => $compAmount,
                     ];
@@ -106,7 +112,7 @@ class AdminHrPayrollGenerateIndex extends Component
 
                 foreach ($adjustments as $adj) {
                     $adjAmount = (float) $adj->amount;
-                    
+
                     if ($adj->type === 'allowance') {
                         $totalAllowance += $adjAmount;
                     } else {
@@ -114,7 +120,7 @@ class AdminHrPayrollGenerateIndex extends Component
                     }
 
                     $detailsData[] = [
-                        'name' => $adj->name . ' (Khusus)',
+                        'name' => $adj->name.' (Khusus)',
                         'type' => $adj->type,
                         'amount' => $adjAmount,
                     ];
@@ -125,21 +131,21 @@ class AdminHrPayrollGenerateIndex extends Component
                     $periodDate = Carbon::createFromFormat('Y-m', $this->filterPeriod);
                     $periodYear = $periodDate->format('Y');
                     $periodMonth = $periodDate->format('m');
-                    
+
                     $incentives = UserIncentive::where('user_id', $emp->id)
                         ->where('year', $periodYear)
                         ->where('month', $periodMonth)
                         ->where('is_generate', false)
                         ->get();
-                        
+
                     $totalIncAmount = 0;
                     foreach ($incentives as $incentive) {
                         $totalIncAmount += (float) $incentive->amount;
                     }
-                    
+
                     if ($totalIncAmount > 0) {
                         $totalAllowance += $totalIncAmount;
-                        
+
                         $detailsData[] = [
                             'name' => 'Insentif',
                             'type' => 'allowance',
@@ -164,13 +170,13 @@ class AdminHrPayrollGenerateIndex extends Component
                         'total_allowance' => $totalAllowance,
                         'total_deduction' => $totalDeduction,
                         'net_salary' => $netSalary,
-                        'status' => 'draft' // defaults to draft upon regen
+                        'status' => 'draft', // defaults to draft upon regen
                     ]
                 );
 
                 // 6. Sync Details (Drop old ones for this period, recreate)
                 $payroll->details()->delete();
-                
+
                 foreach ($detailsData as $detail) {
                     $payroll->details()->create($detail);
                 }
@@ -188,7 +194,7 @@ class AdminHrPayrollGenerateIndex extends Component
             AlertHelper::success('Berhasil', "Berhasil me-generate {$generatedCount} slip gaji untuk periode {$this->filterPeriod}.");
         } catch (\Exception $e) {
             DB::rollback();
-            AlertHelper::error('Gagal', 'Gagal generate gaji: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Gagal generate gaji: '.$e->getMessage());
         }
     }
 
@@ -203,30 +209,30 @@ class AdminHrPayrollGenerateIndex extends Component
         $this->selectedPayroll = null;
         $this->dispatch('close-modal', ['id' => 'modal-details']);
     }
-    
+
     public function markAsPaid($payrollId)
     {
         try {
             $payroll = Payroll::findOrFail($payrollId);
             $payroll->update([
                 'status' => 'paid',
-                'payment_date' => now()
+                'payment_date' => now(),
             ]);
             AlertHelper::success('Berhasil', 'Status gaji diperbarui menjadi Dibayar.');
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
     public function downloadPDF($payrollId)
     {
         $payroll = Payroll::with(['user', 'company', 'details'])->findOrFail($payrollId);
-        
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.slip-gaji', ['payroll' => $payroll]);
-        
+
+        $pdf = Pdf::loadView('pdf.slip-gaji', ['payroll' => $payroll]);
+
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output(); // Use output() instead of stream() for Livewire streamDownload
-        }, 'Slip_Gaji_' . ($payroll->user->name ?? 'Pegawai') . '_' . $payroll->period . '.pdf');
+        }, 'Slip_Gaji_'.($payroll->user->name ?? 'Pegawai').'_'.$payroll->period.'.pdf');
     }
 
     public function render()
@@ -238,7 +244,7 @@ class AdminHrPayrollGenerateIndex extends Component
             ->where('period', $this->filterPeriod)
             ->where(function ($query) {
                 $query->whereHas('user', function ($q) {
-                    $q->where('name', 'like', '%' . $this->search . '%');
+                    $q->where('name', 'like', '%'.$this->search.'%');
                 });
             })
             ->orderBy('created_at', 'desc')

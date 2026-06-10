@@ -7,7 +7,9 @@ use App\Models\Product\Product;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionAction;
 use App\Models\Transaction\TransactionDetail;
+use App\Models\User;
 use App\Models\User\UserIncentive;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -22,8 +24,7 @@ class DoctorIncentiveService
      *
      * transactions.doctor_id  == users.id  (bukan doctors.id)
      *
-     * @param  string|Transaction  $transaction
-     * @return int  Jumlah record UserIncentive yang disimpan
+     * @return int Jumlah record UserIncentive yang disimpan
      */
     public function calculateForTransaction(string|Transaction $transaction): int
     {
@@ -35,8 +36,9 @@ class DoctorIncentiveService
 
         // Transaksi harus punya dokter (user_id)
         $doctorUserId = $transaction->doctor_id;
-        if (!$doctorUserId) {
+        if (! $doctorUserId) {
             Log::info('DoctorIncentiveService: no doctor_id for transaction return 0', ['transaction_id' => $transaction->id]);
+
             return 0;
         }
 
@@ -54,10 +56,10 @@ class DoctorIncentiveService
         $allItems = $actions->concat($details);
 
         Log::info('DoctorIncentiveService items count', [
-            'transaction_id' => $transaction->id, 
-            'actions_count'  => $actions->count(),
-            'details_count'  => $details->count(),
-            'total_items'    => $allItems->count()
+            'transaction_id' => $transaction->id,
+            'actions_count' => $actions->count(),
+            'details_count' => $details->count(),
+            'total_items' => $allItems->count(),
         ]);
 
         if ($allItems->isEmpty()) {
@@ -74,8 +76,8 @@ class DoctorIncentiveService
 
         Log::info('DoctorIncentiveService overrides', [
             'doctorUserId' => $doctorUserId,
-            'productIds'   => $productIds,
-            'overrides'    => $overrides->toArray(),
+            'productIds' => $productIds,
+            'overrides' => $overrides->toArray(),
         ]);
 
         // Pre-load default incentive dari products
@@ -85,11 +87,11 @@ class DoctorIncentiveService
 
         Log::info('DoctorIncentiveService products', [
             'productIds' => $productIds,
-            'products'   => $products->toArray(),
+            'products' => $products->toArray(),
         ]);
 
         $month = $transaction->created_at->format('m');
-        $year  = $transaction->created_at->format('Y');
+        $year = $transaction->created_at->format('Y');
         $saved = 0;
 
         DB::beginTransaction();
@@ -97,10 +99,10 @@ class DoctorIncentiveService
             foreach ($allItems as $item) {
                 $incentiveAmount = $this->resolveIncentive(
                     productId: $item->product_id,
-                    price:     (int) $item->price,
-                    quantity:  (int) ($item->quantity ?: 1),
+                    price: (int) $item->price,
+                    quantity: (int) ($item->quantity ?: 1),
                     overrides: $overrides,
-                    products:  $products,
+                    products: $products,
                 );
 
                 if ($incentiveAmount <= 0) {
@@ -110,16 +112,16 @@ class DoctorIncentiveService
                 // 1 record per action, upsert via transaction_detail_id = item.id
                 UserIncentive::updateOrCreate(
                     [
-                        'transaction_id'        => $transaction->id,
+                        'transaction_id' => $transaction->id,
                         'transaction_detail_id' => $item->id,
-                        'status'                => 'dokter',
+                        'status' => 'dokter',
                     ],
                     [
-                        'user_id'    => $doctorUserId,
-                        'amount'     => $incentiveAmount,
-                        'description'=> "Insentif Dokter untuk Tindakan/Produk dari Transaksi #{$transaction?->code}",
-                        'month'      => $month,
-                        'year'       => $year,
+                        'user_id' => $doctorUserId,
+                        'amount' => $incentiveAmount,
+                        'description' => "Insentif Dokter untuk Tindakan/Produk dari Transaksi #{$transaction?->code}",
+                        'month' => $month,
+                        'year' => $year,
                         'company_id' => $transaction->company_id,
                     ]
                 );
@@ -131,7 +133,7 @@ class DoctorIncentiveService
             DB::rollBack();
             Log::error('DoctorIncentiveService error', [
                 'transaction_id' => $transaction->id,
-                'error'          => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -145,14 +147,15 @@ class DoctorIncentiveService
      */
     private function resolveIncentive(
         string $productId,
-        int    $price,
-        int    $quantity,
-        \Illuminate\Support\Collection $overrides,
-        \Illuminate\Support\Collection $products,
+        int $price,
+        int $quantity,
+        Collection $overrides,
+        Collection $products,
     ): int {
         // 1. Override per-user per-tindakan
         if ($overrides->has($productId)) {
             $ov = $overrides->get($productId);
+
             return $this->computeAmount($price, $quantity, $ov->type_incentive, (float) $ov->incentive_value);
         }
 
@@ -185,9 +188,6 @@ class DoctorIncentiveService
 
     /**
      * Hitung dan simpan insentif rujukan dokter berdasarkan persentase referral.
-     *
-     * @param string|Transaction $transaction
-     * @return void
      */
     public function calculateReferralIncentive(string|Transaction $transaction): void
     {
@@ -196,19 +196,21 @@ class DoctorIncentiveService
         }
 
         $referralDoctorId = $transaction->doctor_referral_id;
-        if (!$referralDoctorId) {
+        if (! $referralDoctorId) {
             return;
         }
 
-        $doctor = \App\Models\User::with('userDetail')->find($referralDoctorId);
-        if (!$doctor || !$doctor->userDetail) {
+        $doctor = User::with('userDetail')->find($referralDoctorId);
+        if (! $doctor || ! $doctor->userDetail) {
             Log::info('DoctorIncentiveService (Referral): Doctor or userDetail not found', ['user_id' => $referralDoctorId]);
+
             return;
         }
 
         $referralPercentage = $doctor->userDetail->referral_percentage ?? 0;
         if ($referralPercentage <= 0) {
             Log::info('DoctorIncentiveService (Referral): Percentage is zero', ['user_id' => $referralDoctorId]);
+
             return;
         }
 
@@ -221,27 +223,27 @@ class DoctorIncentiveService
 
         if ($incentiveAmount > 0) {
             $month = $transaction->created_at->format('m');
-            $year  = $transaction->created_at->format('Y');
+            $year = $transaction->created_at->format('Y');
 
             UserIncentive::updateOrCreate(
                 [
                     'transaction_id' => $transaction->id,
-                    'user_id'        => $referralDoctorId,
-                    'status'         => 'dokter',
+                    'user_id' => $referralDoctorId,
+                    'status' => 'dokter',
                 ],
                 [
-                    'amount'     => $incentiveAmount,
-                    'description'=> "Insentif Refferal Dokter dari konsultasi Transaksi #{$transaction?->code}",
-                    'month'      => $month,
-                    'year'       => $year,
+                    'amount' => $incentiveAmount,
+                    'description' => "Insentif Refferal Dokter dari konsultasi Transaksi #{$transaction?->code}",
+                    'month' => $month,
+                    'year' => $year,
                     'company_id' => $transaction->company_id,
                 ]
             );
 
             Log::info('DoctorIncentiveService (Referral): Incentive saved', [
                 'transaction_id' => $transaction->id,
-                'user_id'        => $referralDoctorId,
-                'amount'         => $incentiveAmount,
+                'user_id' => $referralDoctorId,
+                'amount' => $incentiveAmount,
             ]);
         }
     }

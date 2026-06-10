@@ -3,28 +3,38 @@
 namespace App\Livewire\Admin\Master\Printer;
 
 use App\Helpers\AlertHelper;
-use Livewire\Component;
 use App\Models\Printer\Printer;
-use Log;
 use DB;
+use Livewire\Component;
 use Livewire\WithPagination;
+use Log;
 
 class AdminMasterPrinterIndex extends Component
 {
     use WithPagination;
-    public $search, $perPage = 5;
-    public $data_id, $device_id, $device_name;
+
+    public $search;
+
+    public $perPage = 5;
+
+    public $data_id;
+
+    public $device_id;
+
+    public $device_name;
 
     public function openModal()
     {
         $this->reset(['device_id', 'device_name']);
         $this->dispatch('open-modal', ['id' => 'modal']);
     }
+
     public function getDevice($device)
     {
         $this->device_id = $device['id'];
         $this->device_name = $device['name'];
     }
+
     public function edit($id)
     {
         $device = Printer::find($id);
@@ -58,17 +68,19 @@ class AdminMasterPrinterIndex extends Component
                 ['id' => $this->data_id],
                 [
                     'device_id' => $this->device_id,
-                    'device_name' => $this->device_name
+                    'device_name' => $this->device_name,
                 ]
             );
 
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
             $this->reset(['data_id', 'device_id', 'device_name']);
+
             return AlertHelper::success('Berhasil', 'Device Berhasil Di tambahkan.');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving device: ' . $e->getMessage());
+            Log::error('Error saving device: '.$e->getMessage());
+
             return AlertHelper::error('Gagal', 'Device Gagal Di tambahkan.');
         }
     }
@@ -84,12 +96,15 @@ class AdminMasterPrinterIndex extends Component
         if ($device) {
             try {
                 $device->delete();
+
                 return AlertHelper::success('Berhasil', 'Device Berhasil Di Hapus.');
             } catch (\Exception $e) {
-                Log::error('Error deleting device: ' . $e->getMessage());
+                Log::error('Error deleting device: '.$e->getMessage());
+
                 return AlertHelper::error('Gagal', 'Device Gagal Di Hapus.');
             }
         }
+
         return AlertHelper::error('Gagal', 'Device Tidak Ditemukan.');
     }
 
@@ -98,8 +113,9 @@ class AdminMasterPrinterIndex extends Component
         $devices = Printer::search($this->search)
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);
+
         return view('livewire.admin.master.printer.admin-master-printer-index', [
-            'devices' => $devices
+            'devices' => $devices,
         ])
             ->extends('layout.app')
             ->section('content');

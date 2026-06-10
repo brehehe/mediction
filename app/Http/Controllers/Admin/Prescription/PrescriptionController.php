@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Admin\Prescription;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
-use App\Models\Poly\Poly;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +26,7 @@ class PrescriptionController extends Controller
                 'poly',
                 'transactionDetails' => function ($query) {
                     $query->whereIn('type_transaction', ['medicine', 'recipe']);
-                }
+                },
             ])->findOrFail($transactionId);
 
             // Get prescription details
@@ -55,7 +53,7 @@ class PrescriptionController extends Controller
                 'poly',
                 'transactionDetails' => function ($query) {
                     $query->whereIn('type_transaction', ['medicine', 'recipe']);
-                }
+                },
             ])->findOrFail($transactionId);
 
             // Get prescription details
@@ -82,11 +80,11 @@ class PrescriptionController extends Controller
                 'poly',
                 'transactionDetails' => function ($query) {
                     $query->whereIn('type_transaction', ['medicine', 'recipe']);
-                }
+                },
             ])->findOrFail($transactionId);
 
             // Check if user has permission to print this prescription
-            if (!$this->canViewPrescription($transaction)) {
+            if (! $this->canViewPrescription($transaction)) {
                 return response()->json(['error' => 'Unauthorized'], 403);
             }
 
@@ -113,7 +111,7 @@ class PrescriptionController extends Controller
                 'poly',
                 'transactionDetails' => function ($query) {
                     $query->whereIn('type_transaction', ['medicine', 'recipe']);
-                }
+                },
             ])->findOrFail($transactionId);
 
             // Get prescription details
@@ -190,7 +188,7 @@ class PrescriptionController extends Controller
             'name' => $patient?->company?->name ?? 'Klinik Sehat Mandiri',
             'address' => $patient?->company?->address ?? 'Jl. Kesehatan No. 123',
             'phone' => $patient?->company?->phone ?? '(021) 1234-5678',
-            'email' => $patient?->company?->email ?? 'info@klinik.com'
+            'email' => $patient?->company?->email ?? 'info@klinik.com',
         ];
 
         // Prepare medicines data
@@ -200,8 +198,8 @@ class PrescriptionController extends Controller
                 'name' => $detail->name,
                 'details' => $detail->description ?? 'Tablet, Generik',
                 'dosage' => $detail->dosage ?? '1 x 1',
-                'quantity' => $detail->quantity . ' ' . ($detail->unit ?? 'tablet'),
-                'instruction' => $detail->instruction ?? 'Diminum sesuai petunjuk dokter'
+                'quantity' => $detail->quantity.' '.($detail->unit ?? 'tablet'),
+                'instruction' => $detail->instruction ?? 'Diminum sesuai petunjuk dokter',
             ];
         });
 
@@ -210,35 +208,35 @@ class PrescriptionController extends Controller
                 'number' => $transaction->code_consultation ?? $transaction->code,
                 'date' => $transaction->created_at->format('d/m/Y'),
                 'time' => $transaction->created_at->format('H:i:s'),
-                'consultation_code' => $transaction->code_consultation ?? 'POLI0001'
+                'consultation_code' => $transaction->code_consultation ?? 'POLI0001',
             ],
             'clinic' => $clinicInfo,
             'doctor' => [
                 'name' => $doctor?->name ?? '-',
                 'specialization' => $doctor?->userDetail?->specialization ?? 'Dokter Umum',
                 'sip' => $doctor?->userDetail?->sip ?? '503/SIP/2023/DINKES-JKT',
-                'str' => $doctor?->userDetail?->str ?? '11234567890123'
+                'str' => $doctor?->userDetail?->str ?? '11234567890123',
             ],
             'location' => [
                 'name' => $poly?->name ?? $transaction->location?->name ?? '-',
                 'address' => $clinicInfo['address'],
-                'phone' => $clinicInfo['phone']
+                'phone' => $clinicInfo['phone'],
             ],
             'patient' => [
                 'name' => $patient->name,
-                'age' => $patientAge ? $patientAge . ' Tahun' : '-',
+                'age' => $patientAge ? $patientAge.' Tahun' : '-',
                 'gender' => $patientGender,
                 'address' => $patient->userDetail->address ?? '-',
                 'phone' => $patient->phone ?? '-',
-                'diagnosis' => $transaction->diagnosis ?? 'Diagnosis tidak tersedia'
+                'diagnosis' => $transaction->diagnosis ?? 'Diagnosis tidak tersedia',
             ],
             'medicines' => $medicines,
             'notes' => $this->generatePrescriptionNotes($transaction),
             'pharmacist' => [
                 'name' => 'Apt. Sarah Wijaya, S.Farm',
                 'position' => 'Apoteker',
-                'license' => 'SIA: 01.2023.APT.DKI'
-            ]
+                'license' => 'SIA: 01.2023.APT.DKI',
+            ],
         ];
     }
 
@@ -252,7 +250,7 @@ class PrescriptionController extends Controller
             'Simpan obat di tempat sejuk, kering, dan terhindar dari sinar matahari langsung',
             'Jika ada efek samping yang tidak biasa, segera hubungi dokter',
             'Habiskan obat sesuai petunjuk dokter, jangan menghentikan pengobatan tanpa konsultasi',
-            'Bawa resep ini jika kontrol kembali ke dokter'
+            'Bawa resep ini jika kontrol kembali ke dokter',
         ];
 
         // Add specific notes based on transaction type or condition
@@ -278,7 +276,7 @@ class PrescriptionController extends Controller
             $query->where('doctor_id', $user->id);
         } elseif ($user->hasRole('Pasien')) {
             $query->where('patient_id', $user->id);
-        } elseif (!$user->hasRole('Super Admin')) {
+        } elseif (! $user->hasRole('Super Admin')) {
             // Admin and Pharmacist can see all in their company
             $query->whereHas('patient', function ($q) use ($user) {
                 $q->where('company_id', $user->company_id);
@@ -289,10 +287,10 @@ class PrescriptionController extends Controller
         if ($request->search) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', '%' . $search . '%')
-                    ->orWhere('code_consultation', 'like', '%' . $search . '%')
-                    ->orWhere('patient_name', 'like', '%' . $search . '%')
-                    ->orWhere('doctor_name', 'like', '%' . $search . '%');
+                $q->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('code_consultation', 'like', '%'.$search.'%')
+                    ->orWhere('patient_name', 'like', '%'.$search.'%')
+                    ->orWhere('doctor_name', 'like', '%'.$search.'%');
             });
         }
 

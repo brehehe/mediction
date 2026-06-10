@@ -100,10 +100,12 @@ class Product extends Model
     {
         return $this->belongsTo(ProductFactory::class, 'product_factory_id');
     }
+
     public function productRack()
     {
         return $this->belongsTo(ProductRack::class, 'product_rack_id');
     }
+
     public function productType()
     {
         return $this->belongsTo(ProductType::class, 'product_type_id');
@@ -116,10 +118,10 @@ class Product extends Model
 
     public function getNameSkuAttribute()
     {
-        $sku_number = $this->sku_number ? $this->sku_number . ' - ' : null;
+        $sku_number = $this->sku_number ? $this->sku_number.' - ' : null;
         $name = $this->name;
 
-        return $sku_number . $name;
+        return $sku_number.$name;
     }
 
     protected static function boot()

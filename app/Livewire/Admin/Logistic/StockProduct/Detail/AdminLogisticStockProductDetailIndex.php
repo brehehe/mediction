@@ -14,24 +14,39 @@ use App\Models\StockOpname\StockOpnameItemDetail;
 use App\Traits\Product\ProductTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
-use Livewire\Component;
-use Illuminate\Support\Str;
-use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class AdminLogisticStockProductDetailIndex extends Component
 {
-    use WithPagination, ProductTrait;
+    use ProductTrait, WithPagination;
 
     protected $queryString = [
         'pageProduct' => ['except' => 1],
         'searchProduct' => ['except' => ''],
     ];
-    public $searchProduct = '', $perPageProduct = 5;
-    public $code, $description, $date, $stock_opname_id, $status;
+
+    public $searchProduct = '';
+
+    public $perPageProduct = 5;
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $stock_opname_id;
+
+    public $status;
+
     public $search_sku;
+
     public $detailOpnames = [];
+
     public $productOld;
 
     public static function generateUniqueCode(string $prefix = 'FIN', int $maxRetries = 10): string
@@ -48,14 +63,14 @@ class AdminLogisticStockProductDetailIndex extends Component
                     ->whereDate('created_at', now()->toDateString())
                     ->count() + 1 + $retry;
 
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
 
                 // Cek existence dengan lebih robust
                 $exists = StockOpname::withTrashed()
                     ->where('code', $code)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     return trim($code); // Pastikan tidak ada trailing whitespace
                 }
 
@@ -63,7 +78,7 @@ class AdminLogisticStockProductDetailIndex extends Component
             } while ($retry < $maxRetries);
 
             // Fallback ke timestamp microsecond jika semua retry gagal
-            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+            return $prefix.$date.'-'.now()->format('His').substr(microtime(), 2, 6);
         });
     }
 
@@ -119,7 +134,7 @@ class AdminLogisticStockProductDetailIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
 
@@ -129,7 +144,7 @@ class AdminLogisticStockProductDetailIndex extends Component
                 ->where('is_updated', true)
                 ->first();
 
-            if (!$productPrice) {
+            if (! $productPrice) {
                 return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
 
@@ -317,12 +332,11 @@ class AdminLogisticStockProductDetailIndex extends Component
     public function choiceProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number . ' ' . $product->name;
+        $this->search_sku = $product->sku_number.' '.$product->name;
 
         $this->choiceProductChange();
         $this->closeModal();
     }
-
 
     public function confirmDelete($id)
     {
@@ -348,7 +362,7 @@ class AdminLogisticStockProductDetailIndex extends Component
     public function confirmSave($type)
     {
 
-        return AlertHelper::confirmSave('save', "Apakah anda yakin ingin menyimpan " . Str::title($type) . " Stok Opname?", [
+        return AlertHelper::confirmSave('save', 'Apakah anda yakin ingin menyimpan '.Str::title($type).' Stok Opname?', [
             'type' => $type,
         ]);
     }
@@ -375,16 +389,16 @@ class AdminLogisticStockProductDetailIndex extends Component
         $totalLossValue = $this->stock_opname_id
             ? StockOpnameItem::where('stock_opname_id', $this->stock_opname_id)->sum('loss_value')
             : HistoryStockOpnameItem::whereNull('stock_opname_item_id')
-            ->where('company_id', $authUser->company_id)
-            ->where('branch_id', $branchId)
-            ->sum('loss_value');
+                ->where('company_id', $authUser->company_id)
+                ->where('branch_id', $branchId)
+                ->sum('loss_value');
 
         $totalExcessValue = $this->stock_opname_id
             ? StockOpnameItem::where('stock_opname_id', $this->stock_opname_id)->sum('excess_value')
             : HistoryStockOpnameItem::whereNull('stock_opname_item_id')
-            ->where('company_id', $authUser->company_id)
-            ->where('branch_id', $branchId)
-            ->sum('excess_value');
+                ->where('company_id', $authUser->company_id)
+                ->where('branch_id', $branchId)
+                ->sum('excess_value');
 
         $dataStock = [
             'code' => $this->code,
@@ -456,17 +470,17 @@ class AdminLogisticStockProductDetailIndex extends Component
             }
         }
 
-
         session()->flash('saved', [
             'title' => 'Stok Opname Berhasil!',
             'text' => 'Anda berhasil menyimpan Stok Opname!',
         ]);
+
         return redirect()->route('user.logistic.stock-product');
     }
 
     public function confirmApprove($type)
     {
-        return AlertHelper::confirmSave('approve', "Apakah anda yakin ingin menyetujui " . Str::title($type) . " Stok Opname?", [
+        return AlertHelper::confirmSave('approve', 'Apakah anda yakin ingin menyetujui '.Str::title($type).' Stok Opname?', [
             'type' => $type,
         ]);
     }
@@ -504,8 +518,9 @@ class AdminLogisticStockProductDetailIndex extends Component
 
         session()->flash('saved', [
             'title' => 'Berhasil!',
-            'text' => 'Stock Opname Berhasil ' . Str::title($data['type']) . '!',
+            'text' => 'Stock Opname Berhasil '.Str::title($data['type']).'!',
         ]);
+
         return redirect()->route('user.logistic.stock-product');
     }
 

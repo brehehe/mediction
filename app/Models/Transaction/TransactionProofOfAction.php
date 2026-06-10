@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionProofOfAction extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -20,7 +21,7 @@ class TransactionProofOfAction extends Model
 
     public function transaction()
     {
-        return $this->belongsTo(\App\Models\Transaction\Transaction::class, 'transaction_id');
+        return $this->belongsTo(Transaction::class, 'transaction_id');
     }
 
     protected static function boot()

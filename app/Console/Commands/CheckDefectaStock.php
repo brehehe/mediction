@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Notification;
-use App\Models\Product\ProductStock;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -28,7 +27,7 @@ class CheckDefectaStock extends Command
      */
     public function handle()
     {
-        $this->info("Checking defecta stock...");
+        $this->info('Checking defecta stock...');
 
         // Get defectas where stock is below minimum
         // Join with product_stocks to get current quantity
@@ -89,15 +88,15 @@ class CheckDefectaStock extends Command
             } catch (\Exception $e) {
                 Log::error('Failed to create defecta notification', [
                     'product_id' => $stock->product_id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
 
         $this->info("Created {$notificationCount} defecta notifications.");
-        Log::info("CheckDefectaStock completed", [
+        Log::info('CheckDefectaStock completed', [
             'total_checked' => $lowStockProducts->count(),
-            'notifications_created' => $notificationCount
+            'notifications_created' => $notificationCount,
         ]);
 
         return Command::SUCCESS;

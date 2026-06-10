@@ -10,13 +10,16 @@ use Session;
 class AdminFinanceDeadStockIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    
 
     public function mount()
     {
@@ -26,6 +29,7 @@ class AdminFinanceDeadStockIndex extends Component
     public function editFinance($financeId)
     {
         Session::put('finance_dead_stock_id', $financeId);
+
         return redirect()->route('user.finance.dead-stock.detail');
     }
 

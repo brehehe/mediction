@@ -10,13 +10,21 @@ use Livewire\WithPagination;
 class AdminSaleReportIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
 
     public function updatingSearch()
     {
@@ -38,22 +46,23 @@ class AdminSaleReportIndex extends Component
     public function edit($id)
     {
         Session::put('transaction_id', $id);
+
         return redirect()->route('user.sale.report-sale.detail');
     }
 
     public function render()
     {
         $transaction = Transaction::search($this->search)
-        ->select('id','code','branch_id','company_id','patient_name','sub_total_price','discount_value','grand_total_price','type','status')
-        ->where('company_id', auth()->user()->company_id)
-        ->with(['branch:id,name', 'company:id,name'])
-        ->where('status','completed')
-        ->orderBy('order', 'desc');
+            ->select('id', 'code', 'branch_id', 'company_id', 'patient_name', 'sub_total_price', 'discount_value', 'grand_total_price', 'type', 'status')
+            ->where('company_id', auth()->user()->company_id)
+            ->with(['branch:id,name', 'company:id,name'])
+            ->where('status', 'completed')
+            ->orderBy('order', 'desc');
 
         if ($this->start_date && $this->end_date) {
             $transaction->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
             ]);
         }
 
@@ -61,10 +70,10 @@ class AdminSaleReportIndex extends Component
             $transaction->where('type', $this->type);
         }
 
-        return view('livewire.admin.sale.report.admin-sale-report-index',[
+        return view('livewire.admin.sale.report.admin-sale-report-index', [
             'transactions' => $transaction->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

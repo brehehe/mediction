@@ -57,7 +57,7 @@ class EncryptIdentityCardCommand extends Command
 
                 // Check if already encrypted by trying to decrypt
                 $isAlreadyEncrypted = false;
-                if (!$force) {
+                if (! $force) {
                     try {
                         Crypt::decryptString($identityCard);
                         $isAlreadyEncrypted = true;
@@ -67,18 +67,18 @@ class EncryptIdentityCardCommand extends Command
                     }
                 }
 
-                if ($isAlreadyEncrypted && !$force) {
+                if ($isAlreadyEncrypted && ! $force) {
                     $alreadyEncrypted++;
                     $this->line("\nUser ID {$userDetail->user_id}: Already encrypted");
                 } else {
                     // Encrypt the identity card
                     $encryptedIdentityCard = Crypt::encryptString($identityCard);
 
-                    if (!$dryRun) {
+                    if (! $dryRun) {
                         DB::beginTransaction();
                         try {
                             $userDetail->update([
-                                'identity_card' => $encryptedIdentityCard
+                                'identity_card' => $encryptedIdentityCard,
                             ]);
                             DB::commit();
                             $encrypted++;
@@ -113,7 +113,7 @@ class EncryptIdentityCardCommand extends Command
                 ['Encrypted', $encrypted],
                 ['Already Encrypted', $alreadyEncrypted],
                 ['Errors', $errors],
-                ['Total Processed', $userDetails->count()]
+                ['Total Processed', $userDetails->count()],
             ]
         );
 
@@ -124,6 +124,7 @@ class EncryptIdentityCardCommand extends Command
 
         if ($errors > 0) {
             $this->error("There were {$errors} errors during processing. Please check the output above.");
+
             return 1;
         }
 
@@ -139,6 +140,6 @@ class EncryptIdentityCardCommand extends Command
             return str_repeat('*', strlen($identityCard));
         }
 
-        return substr($identityCard, 0, 4) . str_repeat('*', strlen($identityCard) - 8) . substr($identityCard, -4);
+        return substr($identityCard, 0, 4).str_repeat('*', strlen($identityCard) - 8).substr($identityCard, -4);
     }
 }

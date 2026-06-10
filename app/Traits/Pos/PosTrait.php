@@ -24,7 +24,7 @@ trait PosTrait
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
 
@@ -34,7 +34,7 @@ trait PosTrait
                 ->where('is_updated', true)
                 ->first();
 
-            if (!$productPrice) {
+            if (! $productPrice) {
                 return AlertHelper::error('Gagal', 'Harga produk tidak ditemukan.');
             }
 
@@ -61,9 +61,11 @@ trait PosTrait
             $this->details();
             $this->updateTotal();
             $this->reset('search_sku');
+
             return AlertHelper::success('Berhasil', 'Produk berhasil ditambahkan ke keranjang.');
         } else {
             $this->reset('search_sku');
+
             return AlertHelper::error('Gagal', 'Produk tidak ditemukan.');
         }
     }

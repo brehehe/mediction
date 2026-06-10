@@ -3,7 +3,6 @@
 namespace App\Services\OneHealth\Medication;
 
 use App\Models\Company\Company;
-use App\Models\Medication\Medication;
 use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
 use App\Traits\Company\CompanyTrait;
 use App\Traits\Encryption;
@@ -15,16 +14,19 @@ use Illuminate\Support\Facades\Log;
 class MedicationService
 {
     use AuthenticateTrait, CompanyTrait, Encryption;
+
     /**
      * Create a new class instance.
      */
-    public $url, $url_kfa_v2;
+    public $url;
+
+    public $url_kfa_v2;
 
     public function __construct()
     {
         //
-        $this->url        = config('app.one_health.url') . '/fhir-r4/v1';
-        $this->url_kfa_v2 = config('app.one_health.url') . '/kfa-v2/products';
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
+        $this->url_kfa_v2 = config('app.one_health.url').'/kfa-v2/products';
     }
 
     public function getProductDetailV2($request)
@@ -33,7 +35,7 @@ class MedicationService
 
         $params = [
             'identifier' => 'kfa',
-            'code'       => $request?->code_coding_code,
+            'code' => $request?->code_coding_code,
         ];
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
@@ -50,12 +52,14 @@ class MedicationService
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_MedicationService->getProductDetailV2', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_MedicationService->getProductDetailV2', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -70,56 +74,56 @@ class MedicationService
 
         if (empty($requestBody)) {
             $request = [
-                "resourceType" => "Medication",
-                "meta" => [
-                    "profile" => [
-                        $OHMedication?->meta_profile
-                    ]
+                'resourceType' => 'Medication',
+                'meta' => [
+                    'profile' => [
+                        $OHMedication?->meta_profile,
+                    ],
                 ],
-                "identifier" => [
+                'identifier' => [
                     [
-                        "system" => $OHMedication?->OHMedicationIdentifier?->system . $one_health_organization_id,
-                        "use"    => $OHMedication?->OHMedicationIdentifier?->use,
-                        "value"  => $OHMedication?->OHMedicationIdentifier?->value
-                    ]
+                        'system' => $OHMedication?->OHMedicationIdentifier?->system.$one_health_organization_id,
+                        'use' => $OHMedication?->OHMedicationIdentifier?->use,
+                        'value' => $OHMedication?->OHMedicationIdentifier?->value,
+                    ],
                 ],
-                "code" => [
-                    "coding" => [
+                'code' => [
+                    'coding' => [
                         [
-                            "system"  => $OHMedication?->OHMedicationCode?->coding_system,
-                            "code"    => $OHMedication?->OHMedicationCode?->coding_code,
-                            "display" => $OHMedication?->OHMedicationCode?->coding_display,
-                        ]
-                    ]
+                            'system' => $OHMedication?->OHMedicationCode?->coding_system,
+                            'code' => $OHMedication?->OHMedicationCode?->coding_code,
+                            'display' => $OHMedication?->OHMedicationCode?->coding_display,
+                        ],
+                    ],
                 ],
-                "status" => $OHMedication?->status,
-                "manufacturer" => [
-                    "reference" => "Organization/" . $this->decrypted($OHMedication?->manufacturer_reference)
+                'status' => $OHMedication?->status,
+                'manufacturer' => [
+                    'reference' => 'Organization/'.$this->decrypted($OHMedication?->manufacturer_reference),
                 ],
-                "form" => [
-                    "coding" => [
+                'form' => [
+                    'coding' => [
                         [
-                            "system"  => $OHMedication?->OHMedicationForm?->system,
-                            "code"    => $OHMedication?->OHMedicationForm?->code,
-                            "display" => $OHMedication?->OHMedicationForm?->display,
-                        ]
-                    ]
+                            'system' => $OHMedication?->OHMedicationForm?->system,
+                            'code' => $OHMedication?->OHMedicationForm?->code,
+                            'display' => $OHMedication?->OHMedicationForm?->display,
+                        ],
+                    ],
                 ],
-                "ingredient" => $this->getIngredient($OHMedication),
-                "extension" => [
+                'ingredient' => $this->getIngredient($OHMedication),
+                'extension' => [
                     [
-                        "url" => $OHMedication?->OHExtension?->url,
-                        "valueCodeableConcept" => [
-                            "coding" => [
+                        'url' => $OHMedication?->OHExtension?->url,
+                        'valueCodeableConcept' => [
+                            'coding' => [
                                 [
-                                    "system"  => $OHMedication?->OHExtension?->value_coding_system,
-                                    "code"    => $OHMedication?->OHExtension?->value_coding_code,
-                                    "display" => $OHMedication?->OHExtension?->value_coding_display,
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
+                                    'system' => $OHMedication?->OHExtension?->value_coding_system,
+                                    'code' => $OHMedication?->OHExtension?->value_coding_code,
+                                    'display' => $OHMedication?->OHExtension?->value_coding_display,
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
             ];
         } else {
             $request = $requestBody;
@@ -131,13 +135,13 @@ class MedicationService
 
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHMedication)],
-                    'model_ids'      => [$OHMedication?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHMedication)],
+                    'model_ids' => [$OHMedication?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutMedication',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 // dd($request);
@@ -150,13 +154,13 @@ class MedicationService
         } else {
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHMedication)],
-                    'model_ids'      => [$OHMedication?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHMedication)],
+                    'model_ids' => [$OHMedication?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutMedication',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 // dd($request);
@@ -176,28 +180,28 @@ class MedicationService
         $dataOHIngredients = [];
         foreach ($OHIngredients ?? [] as $key => $ingredient) {
             $dataOHIngredients[] = [
-                "itemCodeableConcept" => [
-                    "coding" => [
+                'itemCodeableConcept' => [
+                    'coding' => [
                         [
-                            "system"  => $ingredient?->item_coding_system,
-                            "code"    => $ingredient?->item_coding_code,
-                            "display" => $ingredient?->item_coding_display,
-                        ]
-                    ]
-                ],
-                "isActive" => $ingredient?->is_active,
-                "strength" => [
-                    "numerator" => [
-                        "value"  => $ingredient?->strength_numerator_value,
-                        "system" => $ingredient?->strength_numerator_system,
-                        "code"   => $ingredient?->strength_numerator_code,
+                            'system' => $ingredient?->item_coding_system,
+                            'code' => $ingredient?->item_coding_code,
+                            'display' => $ingredient?->item_coding_display,
+                        ],
                     ],
-                    "denominator" => [
-                        "value"  => $ingredient?->strength_denominator_value,
-                        "system" => $ingredient?->strength_denominator_system,
-                        "code"   => $ingredient?->strength_denominator_code,
-                    ]
-                ]
+                ],
+                'isActive' => $ingredient?->is_active,
+                'strength' => [
+                    'numerator' => [
+                        'value' => $ingredient?->strength_numerator_value,
+                        'system' => $ingredient?->strength_numerator_system,
+                        'code' => $ingredient?->strength_numerator_code,
+                    ],
+                    'denominator' => [
+                        'value' => $ingredient?->strength_denominator_value,
+                        'system' => $ingredient?->strength_denominator_system,
+                        'code' => $ingredient?->strength_denominator_code,
+                    ],
+                ],
             ];
         }
 
@@ -210,7 +214,7 @@ class MedicationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url . '/Medication', $request);
+            ->post($this->url.'/Medication', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedication?->medication?->company);
@@ -218,20 +222,22 @@ class MedicationService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->post($this->url . '/Medication', $request);
+                ->post($this->url.'/Medication', $request);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
         $OHMedication->updateQuietly([
-            'id_medication' => isset($responseBody['id']) ? $responseBody['id'] : null
+            'id_medication' => isset($responseBody['id']) ? $responseBody['id'] : null,
         ]);
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_MedicationService->postMedication', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_MedicationService->postMedication', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -242,7 +248,7 @@ class MedicationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->put($this->url . '/Medication/' . $OHMedication?->id_medication, $request);
+            ->put($this->url.'/Medication/'.$OHMedication?->id_medication, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHMedication?->medication?->company);
@@ -250,16 +256,18 @@ class MedicationService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->put($this->url . '/Medication/' . $OHMedication?->id_medication, $request);
+                ->put($this->url.'/Medication/'.$OHMedication?->id_medication, $request);
         }
 
         $responseBody = $response->json();                                       // sudah array
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_MedicationService->putMedication', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_MedicationService->putMedication', $responseBody);
+        }
 
         return $responseBody;
     }

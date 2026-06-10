@@ -9,11 +9,11 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
-use Exception;
 
 /**
  * ProductSeederNew - Seeder untuk update produk yang sudah ada
@@ -36,9 +36,13 @@ class ProductSeederNew extends Seeder
 
     // Cache untuk data yang sering digunakan
     private $company;
+
     private $branch;
+
     private $productTypes = [];
+
     private $units = [];
+
     private $existingProducts = [];
 
     /**
@@ -56,9 +60,10 @@ class ProductSeederNew extends Seeder
         $this->command->info("📊 Initial product count: {$initialProductCount}");
 
         // Parse CSV file
-        $productCsvPath = __DIR__ . '/csvs/product_new.csv';
-        if (!file_exists($productCsvPath)) {
-            $this->command->error('CSV file not found: ' . $productCsvPath);
+        $productCsvPath = __DIR__.'/csvs/product_new.csv';
+        if (! file_exists($productCsvPath)) {
+            $this->command->error('CSV file not found: '.$productCsvPath);
+
             return;
         }
 
@@ -86,7 +91,7 @@ class ProductSeederNew extends Seeder
         $finalProductCount = Product::where('company_id', $this->company->id)->count();
         $productDifference = $finalProductCount - $initialProductCount;
 
-        $this->command->info("=== Product Update Completed ===");
+        $this->command->info('=== Product Update Completed ===');
         $this->command->info("✅ Updated: {$updatedCount} products");
         $this->command->info("📦 Stock Updates: {$totalStockUpdates} products");
         $this->command->info("💰 Price Updates: {$totalPriceUpdates} products");
@@ -95,9 +100,9 @@ class ProductSeederNew extends Seeder
 
         if ($productDifference > 0) {
             $this->command->error("🚨 WARNING: {$productDifference} new products were created! This should NOT happen!");
-            $this->command->error("🚨 This seeder should only update existing products, never create new ones.");
+            $this->command->error('🚨 This seeder should only update existing products, never create new ones.');
         } else {
-            $this->command->info("✅ GOOD: No new products were created (as expected)");
+            $this->command->info('✅ GOOD: No new products were created (as expected)');
         }
 
         if ($skippedCount > 0) {
@@ -126,11 +131,11 @@ class ProductSeederNew extends Seeder
             $this->company = Company::first();
             $this->branch = Branch::first();
 
-            if (!$this->company) {
+            if (! $this->company) {
                 throw new Exception('No Company found. Please ensure you have basic data setup.');
             }
 
-            if (!$this->branch) {
+            if (! $this->branch) {
                 throw new Exception('No Branch found. Please ensure you have basic data setup.');
             }
 
@@ -217,22 +222,24 @@ class ProductSeederNew extends Seeder
         }
 
         // Skip if product doesn't exist - CRITICAL: DO NOT CREATE NEW PRODUCTS
-        if (!$existingProduct) {
+        if (! $existingProduct) {
             $this->command->line("  ❌ Product not found: SKU='{$skuNumber}', Name='{$name}' - SKIPPING");
+
             return [
                 'status' => 'skipped',
                 'stock_updated' => false,
-                'price_updated' => false
+                'price_updated' => false,
             ];
         }
 
         // SAFETY CHECK: Ensure we have a valid existing product with ID
-        if (!$existingProduct->id) {
+        if (! $existingProduct->id) {
             $this->command->error("  ⚠️  Invalid product found - no ID: {$name}");
+
             return [
                 'status' => 'skipped',
                 'stock_updated' => false,
-                'price_updated' => false
+                'price_updated' => false,
             ];
         }
 
@@ -249,7 +256,7 @@ class ProductSeederNew extends Seeder
 
             // Find product type
             $productTypeId = $existingProduct->product_type_id;
-            if (!empty($row['tipe produk'])) { // Fixed: use 'tipe produk' with space
+            if (! empty($row['tipe produk'])) { // Fixed: use 'tipe produk' with space
                 $productTypeName = strtolower(trim($row['tipe produk']));
                 if (isset($this->productTypes[$productTypeName])) {
                     $productTypeId = $this->productTypes[$productTypeName]->id;
@@ -258,7 +265,7 @@ class ProductSeederNew extends Seeder
 
             // Find unit if provided
             $unitId = $existingProduct->unit_id;
-            if (!empty($row['unit'])) {
+            if (! empty($row['unit'])) {
                 $unitName = strtolower(trim($row['unit']));
                 if (isset($this->units[$unitName])) {
                     $unitId = $this->units[$unitName]->id;
@@ -273,12 +280,12 @@ class ProductSeederNew extends Seeder
             ];
 
             // Update name if provided and not empty
-            if (!empty($name)) {
+            if (! empty($name)) {
                 $updateData['name'] = $name;
             }
 
             // Update sku_number if provided and not empty
-            if (!empty($skuNumber)) {
+            if (! empty($skuNumber)) {
                 $updateData['sku_number'] = $skuNumber;
                 $this->command->line("  🏷️  Updated SKU: {$skuNumber}");
             }
@@ -335,7 +342,7 @@ class ProductSeederNew extends Seeder
                     $priceData['recipe'] = $sellingPrice; // Recipe price same as selling price
                 }
 
-                if (!empty($priceData)) {
+                if (! empty($priceData)) {
                     $priceData['is_updated'] = true;
                     $priceData['updated_at'] = Carbon::now();
 
@@ -356,18 +363,20 @@ class ProductSeederNew extends Seeder
             }
 
             DB::commit();
+
             return [
                 'status' => 'updated',
                 'stock_updated' => $stockUpdated,
-                'price_updated' => $priceUpdated
+                'price_updated' => $priceUpdated,
             ];
         } catch (Exception $e) {
             DB::rollback();
-            $this->command->error("❌ Error updating product {$name} (SKU: {$skuNumber}): " . $e->getMessage());
+            $this->command->error("❌ Error updating product {$name} (SKU: {$skuNumber}): ".$e->getMessage());
+
             return [
                 'status' => 'skipped',
                 'stock_updated' => false,
-                'price_updated' => false
+                'price_updated' => false,
             ];
         }
     }
@@ -394,7 +403,7 @@ class ProductSeederNew extends Seeder
     private function parseCSV($filePath)
     {
         $handle = fopen($filePath, 'r');
-        if (!$handle) {
+        if (! $handle) {
             throw new Exception("Cannot open CSV file: {$filePath}");
         }
 
@@ -408,6 +417,7 @@ class ProductSeederNew extends Seeder
         }
 
         fclose($handle);
+
         return $data;
     }
 }

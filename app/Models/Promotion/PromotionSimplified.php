@@ -3,54 +3,54 @@
 namespace App\Models\Promotion;
 
 use App\Models\Company\Company;
-use App\Models\User;
 use App\Models\Product\Product;
-use App\Models\Product\ProductPrice;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class PromotionSimplified extends Model
 {
     use HasUuids, SoftDeletes;
 
     protected $table = 'promotion_simplified';
+
     protected $guarded = ['id'];
 
     protected $casts = [
         // Basic
-        'discount_value'      => 'decimal:2',
-        'max_discount'        => 'decimal:2',
-        'minimum_purchase'    => 'decimal:2',
-        'bundle_price'        => 'decimal:2',
+        'discount_value' => 'decimal:2',
+        'max_discount' => 'decimal:2',
+        'minimum_purchase' => 'decimal:2',
+        'bundle_price' => 'decimal:2',
         'cashback_percentage' => 'decimal:2',
-        'points_multiplier'   => 'integer', // di migration pakai integer
+        'points_multiplier' => 'integer', // di migration pakai integer
 
         // Time
         'start_date' => 'datetime',
-        'end_date'   => 'datetime',
+        'end_date' => 'datetime',
         'start_time' => 'datetime:H:i',
-        'end_time'   => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
 
         // Boolean
-        'is_unlimited'     => 'boolean',
-        'is_active'        => 'boolean',
+        'is_unlimited' => 'boolean',
+        'is_active' => 'boolean',
         'apply_time_to_days' => 'boolean',
-        'is_featured'      => 'boolean',
+        'is_featured' => 'boolean',
         'can_combine_with_other' => 'boolean',
 
         // JSON fields
-        'bundle_products'      => 'array',
-        'applicable_products'  => 'array',
-        'applicable_users'     => 'array',
+        'bundle_products' => 'array',
+        'applicable_products' => 'array',
+        'applicable_users' => 'array',
         'applicable_user_types' => 'array',
         'applicable_companies' => 'array',
-        'applicable_days'      => 'array',
-        'specific_days'        => 'array',
-        'terms_conditions'     => 'array',
-        'buy_x_get_y_rules'    => 'array',
-        'discount_products'    => 'array',
+        'applicable_days' => 'array',
+        'specific_days' => 'array',
+        'terms_conditions' => 'array',
+        'buy_x_get_y_rules' => 'array',
+        'discount_products' => 'array',
     ];
 
     protected $fillable = [
@@ -144,6 +144,7 @@ class PromotionSimplified extends Model
     public function scopeInDateRange($query)
     {
         $now = Carbon::now();
+
         return $query->where(function ($q) use ($now) {
             $q->whereNull('start_date')
                 ->orWhere('start_date', '<=', $now);
@@ -156,6 +157,7 @@ class PromotionSimplified extends Model
     public function scopeInTimeRange($query)
     {
         $now = Carbon::now()->format('H:i:s');
+
         return $query->where(function ($q) use ($now) {
             $q->whereNull('start_time')
                 ->orWhere('start_time', '<=', $now);
@@ -168,6 +170,7 @@ class PromotionSimplified extends Model
     public function scopeForToday($query)
     {
         $today = strtolower(Carbon::now()->format('l'));
+
         return $query->where(function ($q) use ($today) {
             $q->whereNull('applicable_days')
                 ->orWhereJsonContains('applicable_days', $today);
@@ -219,7 +222,7 @@ class PromotionSimplified extends Model
 
     public function isInTimeRange()
     {
-        if (!$this->start_time && !$this->end_time) {
+        if (! $this->start_time && ! $this->end_time) {
             return true;
         }
 
@@ -238,11 +241,12 @@ class PromotionSimplified extends Model
 
     public function isApplicableToday()
     {
-        if (!$this->applicable_days) {
+        if (! $this->applicable_days) {
             return true;
         }
 
         $today = strtolower(Carbon::now()->format('l'));
+
         return in_array($today, $this->applicable_days);
     }
 
@@ -278,7 +282,7 @@ class PromotionSimplified extends Model
                 'promotion_id' => $this->id,
                 'user_id' => $userId,
                 'promotion_code' => $this->code,
-                'used_at' => Carbon::now()
+                'used_at' => Carbon::now(),
             ]);
         }
     }
@@ -295,6 +299,7 @@ class PromotionSimplified extends Model
                 if ($this->max_discount && $discount > $this->max_discount) {
                     $discount = $this->max_discount;
                 }
+
                 return $discount;
 
             case 'fixed':
@@ -319,6 +324,7 @@ class PromotionSimplified extends Model
         }
 
         $discount = $this->calculateDiscount($originalPrice);
+
         return max(0, $originalPrice - $discount);
     }
 
@@ -330,15 +336,16 @@ class PromotionSimplified extends Model
                     case 'percentage':
                         $text = "{$this->discount_value}% OFF";
                         if ($this->max_discount) {
-                            $text .= " (Maks. Rp " . number_format($this->max_discount, 0, ',', '.') . ")";
+                            $text .= ' (Maks. Rp '.number_format($this->max_discount, 0, ',', '.').')';
                         }
+
                         return $text;
 
                     case 'fixed':
-                        return "Rp " . number_format($this->discount_value, 0, ',', '.') . " OFF";
+                        return 'Rp '.number_format($this->discount_value, 0, ',', '.').' OFF';
 
                     case 'fixed_price':
-                        return "Harga Spesial Rp " . number_format($this->discount_value, 0, ',', '.');
+                        return 'Harga Spesial Rp '.number_format($this->discount_value, 0, ',', '.');
                 }
                 break;
 
@@ -346,19 +353,20 @@ class PromotionSimplified extends Model
                 return "Beli {$this->buy_quantity} Gratis {$this->get_quantity}";
 
             case 'bundle':
-                return "Paket Bundle Rp " . number_format($this->bundle_price, 0, ',', '.');
+                return 'Paket Bundle Rp '.number_format($this->bundle_price, 0, ',', '.');
 
             case 'special':
                 switch ($this->special_type) {
                     case 'cashback':
                         $text = "Cashback {$this->cashback_percentage}%";
                         if ($this->max_cashback) {
-                            $text .= " (Maks. Rp " . number_format($this->max_cashback, 0, ',', '.') . ")";
+                            $text .= ' (Maks. Rp '.number_format($this->max_cashback, 0, ',', '.').')';
                         }
+
                         return $text;
 
                     case 'free_shipping':
-                        return "Gratis Ongkir min. Rp " . number_format($this->free_shipping_min, 0, ',', '.');
+                        return 'Gratis Ongkir min. Rp '.number_format($this->free_shipping_min, 0, ',', '.');
 
                     case 'loyalty_points':
                         return "Poin {$this->points_multiplier}x Lipat";

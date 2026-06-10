@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Medication;
 
-use App\Models\Company\Company;
 use App\Models\Medication\Medication;
 use App\Models\Medication\OneHealth\OneHealthMedication;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationStatus extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class MasterMedicationStatus extends Model
 
     /**
      * Get all of the medication for the MasterMedicationStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medication(): HasMany
     {
@@ -38,8 +36,6 @@ class MasterMedicationStatus extends Model
 
     /**
      * Get all of the medication for the MasterMedicationStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedication(): HasMany
     {

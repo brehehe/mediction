@@ -2,8 +2,6 @@
 
 namespace App\Models\Location\OneHealth;
 
-use App\Models\Company\OneHealth\OneHealthOrganizationAddressExtention;
-use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Location\MasterLocationAddressUse;
 use Exception;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -18,7 +16,8 @@ use Throwable;
 class OneHealthLocationAddress extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -42,12 +41,12 @@ class OneHealthLocationAddress extends Model
 
                 $model->updateOrCreateExtention();
 
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 DB::rollBack();
                 $error = [
                     'message' => $th->getMessage(),
-                    'file'    => $th->getFile(),
-                    'line'    => $th->getLine(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
                 ];
 
                 Log::error('Ada kesalahan saat boot OneHealthLocationAddress', $error);
@@ -57,8 +56,6 @@ class OneHealthLocationAddress extends Model
 
     /**
      * Get the OHLocation that owns the OneHealthLocationAddress
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHLocation(): BelongsTo
     {
@@ -67,8 +64,6 @@ class OneHealthLocationAddress extends Model
 
     /**
      * Get the addressUse that owns the OneHealthLocationAddress
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function use(): BelongsTo
     {
@@ -77,25 +72,23 @@ class OneHealthLocationAddress extends Model
 
     /**
      * Get all of the extentions for the OneHealthLocationAddress
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function extentions(): HasMany
     {
         return $this->hasMany(OneHealthLocationAddressExtention::class, 'one_health_location_address_id', 'id');
     }
 
-    function updateOrCreateExtention()
+    public function updateOrCreateExtention()
     {
         $extentions = $this?->OHLocation?->OHOrganization?->OHOrganizationAddress?->extentions ?? [];
         // dd($this?->OHLocation?->OHOrganization?->OHOrganizationAddress?->extentions);
         foreach ($extentions as $key => $extention) {
             $this->extentions()->updateOrCreate(
                 [
-                    'url' => $extention?->url
+                    'url' => $extention?->url,
                 ],
                 [
-                    'value_code' => $extention?->value_code
+                    'value_code' => $extention?->value_code,
                 ]
             );
         }

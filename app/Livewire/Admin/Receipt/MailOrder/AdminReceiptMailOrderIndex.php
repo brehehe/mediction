@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin\Receipt\MailOrder;
 
-use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseRequisition\PurchaseRequisition;
 use Livewire\Component;
 

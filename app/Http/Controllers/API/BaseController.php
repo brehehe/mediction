@@ -3,30 +3,34 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class BaseController extends Controller
 {
     //
-    public $found_msg    = "Terkait Telah Berhasil Didapatkan!";
-    public $created_msg  = "Terkait Telah Berhasil Dibuat!";
-    public $edited_msg   = "Terkait Telah Berhasil Diubah!";
-    public $notfound_msg = "Terkait Tidak Ditemukan Di Database...";
-    public $saved_msg    = "Terkait Berhasil Disimpan!";
-    public $deleted_msg  = "Terkait Berhasil Dihapus!";
+    public $found_msg = 'Terkait Telah Berhasil Didapatkan!';
+
+    public $created_msg = 'Terkait Telah Berhasil Dibuat!';
+
+    public $edited_msg = 'Terkait Telah Berhasil Diubah!';
+
+    public $notfound_msg = 'Terkait Tidak Ditemukan Di Database...';
+
+    public $saved_msg = 'Terkait Berhasil Disimpan!';
+
+    public $deleted_msg = 'Terkait Berhasil Dihapus!';
 
     /**
      * success response method.
      *
-     * @param string $message
-     *
-     * @return \Illuminate\Http\Response json()
+     * @param  string  $message
+     * @return Response json()
      */
     public function sendSuccess($message, $title = null)
     {
         $response = [
             'success' => true,
-            'title'   => $title,
+            'title' => $title,
             'message' => $message,
         ];
 
@@ -36,11 +40,10 @@ class BaseController extends Controller
     /**
      * success response method with data.
      *
-     * @param array $data
-     * @param string $message
-     * @param int $code
-     *
-     * @return \Illuminate\Http\Response json()
+     * @param  array  $data
+     * @param  string  $message
+     * @param  int  $code
+     * @return Response json()
      */
     public function sendResponse($message, mixed $data, $code = 200)
     {
@@ -59,11 +62,10 @@ class BaseController extends Controller
     /**
      * return error response.
      *
-     * @param string $message
-     * @param array $errors
-     * @param int $code
-     *
-     * @return \Illuminate\Http\Response json()
+     * @param  string  $message
+     * @param  array  $errors
+     * @param  int  $code
+     * @return Response json()
      */
     public function sendError($message, $errors = [], $code = 404)
     {
@@ -72,7 +74,7 @@ class BaseController extends Controller
             'message' => $message,
         ];
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $response['data'] = $errors;
         }
 

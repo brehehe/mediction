@@ -14,17 +14,26 @@ use App\Traits\Product\ProductTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Str;
 
 class AdminLogisticImportStockProductIndex extends Component
 {
-    use WithFileUploads, ProductTrait;
-    public $importStockProducts = [], $import;
-    public $productCategories = [], $productFactories = [], $productTypes = [], $productRacks = [];
+    use ProductTrait, WithFileUploads;
+
+    public $importStockProducts = [];
+
+    public $import;
+
+    public $productCategories = [];
+
+    public $productFactories = [];
+
+    public $productTypes = [];
+
+    public $productRacks = [];
 
     public function mount()
     {
@@ -68,7 +77,7 @@ class AdminLogisticImportStockProductIndex extends Component
     {
         $importStockProducts = Session::get('importStockProducts');
 
-        if (!empty($importStockProducts)) {
+        if (! empty($importStockProducts)) {
             foreach ($importStockProducts as $key => $value) {
                 $productType = isset($value['tipe_produk']) ? ProductType::where('name', 'Obat')->first() : ProductType::where('name', $value['tipe_produk'] ?? 'Obat')->first();
 
@@ -76,7 +85,7 @@ class AdminLogisticImportStockProductIndex extends Component
                 $hpp_average = $value['hpp_average'] ? intval(Str::replace('.', '', $value['hpp_average'])) : 0;
 
                 $cek_selling_price = $value['selling_price'] ? intval(Str::replace('.', '', $value['selling_price'])) : 0;
-                $normal = !isset($value['normal']) ? 0 : intval(Str::replace('.', '', $value['normal']));
+                $normal = ! isset($value['normal']) ? 0 : intval(Str::replace('.', '', $value['normal']));
 
                 $selling_price = $cek_selling_price > 0 ? $cek_selling_price : ($hpp_average + ($hpp_average * $normal / 100));
                 $selling_price_recipe = isset($value['selling_price_recipe'])
@@ -114,6 +123,7 @@ class AdminLogisticImportStockProductIndex extends Component
         $this->importStockProducts = array_values($this->importStockProducts); // reindex biar rapi
         Session::forget('importStockProducts');
         Session::put('importStockProducts', $this->importStockProducts);
+
         return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
     }
 
@@ -121,7 +131,6 @@ class AdminLogisticImportStockProductIndex extends Component
     {
         return AlertHelper::confirmSave('save', 'Apakah Anda Yakin Untuk Menyimpan Data Ini?');
     }
-
 
     public function updatedImportStockProducts()
     {
@@ -151,7 +160,6 @@ class AdminLogisticImportStockProductIndex extends Component
         Session::put('importStockProducts', $this->importStockProducts);
     }
 
-
     public function save()
     {
         try {
@@ -163,7 +171,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     ->orWhere('name', $value['name'])
                     ->first();
 
-                if (!$product) {
+                if (! $product) {
                     $product = Product::create([
                         'sku_number' => $value['sku_number'],
                         'product_type_id' => $value['product_type_id'] ?? ProductType::where('name', 'Obat')->first()->id,
@@ -225,7 +233,7 @@ class AdminLogisticImportStockProductIndex extends Component
                     'company_id' => auth()->user()->company_id,
                 ]);
 
-                $productService = new ProductService();
+                $productService = new ProductService;
 
                 $productService->createProductIncrement(
                     $product->id,
@@ -253,10 +261,11 @@ class AdminLogisticImportStockProductIndex extends Component
 
             Session::forget('importStockProducts');
             $this->reset('importStockProducts', 'import');
+
             return AlertHelper::success('Berhasil', 'Data berhasil diimport');
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal import produk stok: ' . $e->getMessage(), [
+            Log::error('Gagal import produk stok: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),

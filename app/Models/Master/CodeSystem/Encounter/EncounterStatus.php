@@ -10,11 +10,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class EncounterStatus extends Model
 {
     //
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
-
-    
 
     protected static function boot()
     {

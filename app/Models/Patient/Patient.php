@@ -9,30 +9,25 @@ use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Observation\Observation;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Models\Patient\PatientAddress;
-use App\Models\Patient\PatientContact;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\Patient\PatientIdentifier;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Patient\OneHealth\OneHealthPatient;
-use App\Models\Patient\PatientRelationshipContact;
+use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Traits\Encryption;
 use Exception;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Facades\Crypt;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class Patient extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, Encryption {
+    use Encryption, HasFactory, HasUuids, SoftDeletes {
         Encryption::encrypted as Encrypted;
         Encryption::decrypted as Decrypted;
     }
@@ -40,17 +35,15 @@ class Patient extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'identity_card'      => 'encrypted',
-        'passport_number'    => 'encrypted',
+        'identity_card' => 'encrypted',
+        'passport_number' => 'encrypted',
         'family_card_number' => 'encrypted',
-        'birth_date'         => 'date',
-        'deceased_date'      => 'date',
+        'birth_date' => 'date',
+        'deceased_date' => 'date',
     ];
 
     /**
      * Get the user that owns the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function user(): BelongsTo
     {
@@ -78,11 +71,11 @@ class Patient extends Model
                 }
 
                 // $model->updateOrCreateOHPatient();
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 $error = [
                     'message' => $th->getMessage(),
-                    'file'    => $th->getFile(),
-                    'line'    => $th->getLine(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
                 ];
 
                 Log::error('Ada kesalahan saat boot Patient', $error);
@@ -92,8 +85,6 @@ class Patient extends Model
 
     /**
      * Get all of the patientCompany for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function patientCompany(): HasMany
     {
@@ -102,8 +93,6 @@ class Patient extends Model
 
     /**
      * Get the gender that owns the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function gender(): BelongsTo
     {
@@ -112,8 +101,6 @@ class Patient extends Model
 
     /**
      * Get the maritalStatus that owns the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function maritalStatus(): BelongsTo
     {
@@ -122,8 +109,6 @@ class Patient extends Model
 
     /**
      * Get the OHPatient associated with the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHPatient(): HasOne
     {
@@ -132,8 +117,6 @@ class Patient extends Model
 
     /**
      * Get the patientDetail associated with the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function patientDetail(): HasOne
     {
@@ -142,23 +125,22 @@ class Patient extends Model
 
     /**
      * Get all of the patientContacts for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\hasOne
      */
-    public function patientContactRelationship(): hasOne
+    public function patientContactRelationship(): HasOne
     {
         return $this->hasOne(PatientContactRelationship::class, 'patient_id', 'id');
     }
 
     public static function findByIdentityCard($identity_card)
     {
-        $model = new Patient();
+        $model = new Patient;
         $found = null;
 
         static::chunk(100, function ($users) use ($identity_card, &$found, $model) {
             foreach ($users as $user) {
                 if ($model->decrypted($user->identity_card) === $identity_card) {
                     $found = $user;
+
                     return false;
                 }
             }
@@ -169,8 +151,6 @@ class Patient extends Model
 
     /**
      * Get all of the encounters for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function encounters(): HasMany
     {
@@ -179,8 +159,6 @@ class Patient extends Model
 
     /**
      * Get all of the medicationReqs for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqs(): HasMany
     {
@@ -199,8 +177,6 @@ class Patient extends Model
 
     /**
      * Get all of the medicationDispenses for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationDispenses(): HasMany
     {
@@ -209,8 +185,6 @@ class Patient extends Model
 
     /**
      * Get all of the conditions for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function conditions(): HasMany
     {
@@ -219,8 +193,6 @@ class Patient extends Model
 
     /**
      * Get all of the observation for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function observations(): HasMany
     {

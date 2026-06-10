@@ -2,7 +2,6 @@
 
 namespace App\Services\Promotion;
 
-use App\Models\Promotion\PromotionSimplified;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\User;

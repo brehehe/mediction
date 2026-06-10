@@ -33,7 +33,7 @@ return new class extends Migration
                 'clock_out_time',
                 'latitude',
                 'longitude',
-                'attendance_radius'
+                'attendance_radius',
             ]);
         });
     }

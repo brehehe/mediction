@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class CategoryAccount extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -30,10 +31,10 @@ class CategoryAccount extends Model
 
     public function scopeSearch($query, $search)
     {
-        return $query->where('name', 'like', '%' . $search . '%')
-            ->orWhere('cash_flow', 'like', '%' . $search . '%')
+        return $query->where('name', 'like', '%'.$search.'%')
+            ->orWhere('cash_flow', 'like', '%'.$search.'%')
             ->orWhereHas('detailCategoryAccount', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
+                $q->where('name', 'like', '%'.$search.'%');
             });
     }
 

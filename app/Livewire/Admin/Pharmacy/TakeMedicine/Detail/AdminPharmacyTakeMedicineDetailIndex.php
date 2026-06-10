@@ -24,33 +24,40 @@ use App\Services\Product\ProductService;
 use Auth;
 use Cache;
 use DB;
-use Illuminate\Console\View\Components\Alert;
-use Livewire\Component;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 use Str;
 
 class AdminPharmacyTakeMedicineDetailIndex extends Component
 {
     public $transaction_id;
+
     public $transaction;
+
     public $status; // Default status
+
     public $recipes = [];
+
     public $medicines = [];
+
     public $is_outside_pharmacy = false;
+
     public $medicine_types = [];
+
     public $supporting_products = [];
+
     public $product_types = [];
 
     public function mount()
     {
         $this->transaction_id = session('transaction_id');
-        if (!$this->transaction_id) {
+        if (! $this->transaction_id) {
             return redirect()->route('user.pharmacy.take-medicine.index');
         }
 
         $this->transaction = Transaction::find($this->transaction_id);
 
-        if (!$this->transaction) {
+        if (! $this->transaction) {
             return redirect()->route('user.pharmacy.take-medicine.index');
         }
 
@@ -158,11 +165,11 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
     public function save()
     {
         $transaction = Transaction::find($this->transaction_id);
-        if (!$transaction) {
+        if (! $transaction) {
             return;
         }
 
-        $productService = new ProductService();
+        $productService = new ProductService;
         $companyId = Auth::user()->company_id;
         $branch = Branch::where('company_id', $companyId)->firstOrFail();
 
@@ -210,7 +217,6 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                 $this->updateServiceTransactionRecipe($transaction);
             }
 
-
             $transaction->update([
                 'status' => 'completed',
             ]);
@@ -221,7 +227,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             AlertHelper::success('Berhasil', 'Pengambilan obat berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::info('Error saving take medicine: ' . $e->getMessage());
+            Log::info('Error saving take medicine: '.$e->getMessage());
+
             return AlertHelper::error('Error', 'Gagal menyimpan pengambilan obat. Silakan coba lagi.');
         }
 
@@ -237,7 +244,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
     {
         $transactionRecipe = TransactionRecipe::findOrFail($data['id']);
         $medicineType = MedicineType::findOrFail($data['medicine_type_id']);
-        if (!$medicineType->is_single) {
+        if (! $medicineType->is_single) {
             $product = Product::findOrFail($data['product_id']);
 
             $productPrice = ProductPrice::where('product_id', $product->id)
@@ -251,7 +258,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             $data['sub_total_price'] = $data->price * $quantity;
             $transactionRecipe->update([
                 'price_hpp' => $hppPrice,
-                'sub_total_price_hpp' => $hppPrice * $quantity
+                'sub_total_price_hpp' => $hppPrice * $quantity,
             ]);
 
             $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);
@@ -283,7 +290,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
         $transactionDetail->update([
             'price_hpp' => $hppPrice,
             'sub_total_price_hpp' => $hppPrice * $quantity,
-            'sub_total_price' => $subTotalPrice
+            'sub_total_price' => $subTotalPrice,
         ]);
 
         // Create transaction product for main product
@@ -304,7 +311,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                         'product_id' => $childProduct->id,
                         'quantity' => $childQuantity,
                         'price' => $childSellingPrice,
-                        'sub_total_price' => 0
+                        'sub_total_price' => 0,
                     ]);
 
                     // $this->createTransactionProduct($transaction, $childData, $childProduct, $childHppPrice, $childQuantity, $childSellingPrice);
@@ -372,7 +379,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
 
                 $medicationRequest = MedicationRequest::where('transaction_detail_id', $transactionDetail->id)->first();
 
-                if (!$medication || !$medicationRequest) {
+                if (! $medication || ! $medicationRequest) {
                     continue;
                 }
 
@@ -407,8 +414,8 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
                             'dose_rate_type_coding_code' => 'ordered',
                             'dose_rate_quantity_value' => $transactionDetail->quantity ?? 0,
                             'dose_rate_quantity_code' => trim($transactionDetail->product->denominator_code ?? ''),
-                        ]
-                    ]
+                        ],
+                    ],
                 ];
 
                 app(apiservice::class)->createMedicationDispense($data);
@@ -429,7 +436,7 @@ class AdminPharmacyTakeMedicineDetailIndex extends Component
             // Harian
             $jumlah_hari = ceil($total_obat / $frekuensi_per_hari);
             $tanggal_habis = clone $tanggal_mulai_obj;
-            $tanggal_habis->modify('+' . ($jumlah_hari - 1) . ' days');
+            $tanggal_habis->modify('+'.($jumlah_hari - 1).' days');
         } else {
             // Interval hari
             $jumlah_hari = ($total_obat - 1) * $interval_hari;

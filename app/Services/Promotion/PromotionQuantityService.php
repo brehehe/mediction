@@ -2,11 +2,13 @@
 
 namespace App\Services\Promotion;
 
+use App\Helpers\PromotionHelper;
+use App\Jobs\ProcessDiscountProductPromotion;
 use App\Models\Promotion\Promotion;
 use App\Models\Promotion\PromotionSimplified;
-use App\Helpers\PromotionHelper;
-use Illuminate\Support\Facades\Queue;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Class PromotionQuantityService.
@@ -16,7 +18,7 @@ class PromotionQuantityService
     /**
      * Recalculate all discounts with lightweight approach
      *
-     * @param array $options
+     * @param  array  $options
      * @return void
      */
     public function recalculateAllDiscounts($options = [])
@@ -38,6 +40,7 @@ class PromotionQuantityService
 
         if ($promotions->isEmpty()) {
             Log::info('No active discount_product promotions found for recalculation');
+
             return;
         }
 
@@ -54,7 +57,7 @@ class PromotionQuantityService
             }
         }
 
-        Log::info("Dispatched {$promotions->count()} promotions for discount recalculation in " . $chunks->count() . " batches");
+        Log::info("Dispatched {$promotions->count()} promotions for discount recalculation in ".$chunks->count().' batches');
     }
 
     /**
@@ -74,7 +77,7 @@ class PromotionQuantityService
             'valid_now' => 0,
             'invalid_time' => 0,
             'invalid_date' => 0,
-            'details' => []
+            'details' => [],
         ];
 
         foreach ($promotions as $promotion) {
@@ -84,7 +87,7 @@ class PromotionQuantityService
                 $results['valid_now']++;
             } else {
                 // Check specific reason for invalidity
-                if (!$this->isDateValid($promotion)) {
+                if (! $this->isDateValid($promotion)) {
                     $results['invalid_date']++;
                 } else {
                     $results['invalid_time']++;
@@ -95,7 +98,7 @@ class PromotionQuantityService
                 'id' => $promotion->id,
                 'code' => $promotion->code,
                 'name' => $promotion->name,
-                'is_valid' => $isValid
+                'is_valid' => $isValid,
             ];
         }
 
@@ -105,8 +108,7 @@ class PromotionQuantityService
     /**
      * Process specific promotion IDs only
      *
-     * @param array $promotionIds
-     * @param bool $useQueue
+     * @param  bool  $useQueue
      * @return void
      */
     public function recalculateSpecificPromotions(array $promotionIds, $useQueue = true)
@@ -123,7 +125,7 @@ class PromotionQuantityService
 
         foreach ($promotions as $promotion) {
             if ($useQueue) {
-                \App\Jobs\ProcessDiscountProductPromotion::dispatch($promotion->id);
+                ProcessDiscountProductPromotion::dispatch($promotion->id);
             } else {
                 // Process immediately
                 PromotionHelper::processDiscountProductPromotion($promotion);
@@ -148,7 +150,7 @@ class PromotionQuantityService
             ->get();
 
         foreach ($promotions as $promotion) {
-            \App\Jobs\ProcessDiscountProductPromotion::dispatch($promotion->id);
+            ProcessDiscountProductPromotion::dispatch($promotion->id);
         }
 
         Log::info("Dispatched {$promotions->count()} time-valid promotions for discount recalculation");
@@ -157,7 +159,6 @@ class PromotionQuantityService
     /**
      * Add time validation to query to reduce dataset
      *
-     * @param $query
      * @return mixed
      */
     private function addTimeValidationToQuery($query)
@@ -169,7 +170,6 @@ class PromotionQuantityService
     /**
      * Dispatch batch job for multiple promotions
      *
-     * @param $promotions
      * @return void
      */
     private function dispatchBatchJob($promotions)
@@ -177,12 +177,12 @@ class PromotionQuantityService
         $promotionIds = $promotions->pluck('id')->toArray();
 
         // Dispatch with delay to spread load
-        \App\Jobs\ProcessDiscountProductPromotion::dispatch($promotionIds[0])
+        ProcessDiscountProductPromotion::dispatch($promotionIds[0])
             ->delay(now()->addSeconds(rand(1, 5)));
 
         // For remaining items, add incremental delay
         foreach (array_slice($promotionIds, 1) as $index => $promotionId) {
-            \App\Jobs\ProcessDiscountProductPromotion::dispatch($promotionId)
+            ProcessDiscountProductPromotion::dispatch($promotionId)
                 ->delay(now()->addSeconds(($index + 1) * 2));
         }
     }
@@ -190,7 +190,6 @@ class PromotionQuantityService
     /**
      * Process promotions synchronously
      *
-     * @param $promotions
      * @return void
      */
     private function processSynchronously($promotions)
@@ -201,7 +200,7 @@ class PromotionQuantityService
                 $fullPromotion = PromotionSimplified::find($promotion->id);
                 PromotionHelper::processDiscountProductPromotion($fullPromotion);
             } catch (\Exception $e) {
-                Log::error("Failed to process promotion {$promotion->id}: " . $e->getMessage());
+                Log::error("Failed to process promotion {$promotion->id}: ".$e->getMessage());
             }
         }
     }
@@ -209,14 +208,13 @@ class PromotionQuantityService
     /**
      * Check if promotion date range is valid
      *
-     * @param $promotion
      * @return bool
      */
     private function isDateValid($promotion)
     {
         $now = now();
-        $startDate = \Carbon\Carbon::parse($promotion->start_date)->startOfDay();
-        $endDate = \Carbon\Carbon::parse($promotion->end_date)->endOfDay();
+        $startDate = Carbon::parse($promotion->start_date)->startOfDay();
+        $endDate = Carbon::parse($promotion->end_date)->endOfDay();
 
         return $now->between($startDate, $endDate);
     }

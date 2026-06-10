@@ -5,6 +5,7 @@ namespace App\Models\Transaction;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionDetail extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function transaction()
@@ -37,12 +39,12 @@ class TransactionDetail extends Model
 
     public function nurse()
     {
-        return $this->belongsTo(\App\Models\User::class, 'nurse_id');
+        return $this->belongsTo(User::class, 'nurse_id');
     }
 
     public function doctor()
     {
-        return $this->belongsTo(\App\Models\User::class, 'doctor_id');
+        return $this->belongsTo(User::class, 'doctor_id');
     }
 
     // Parent-child relationships for Buy X Get Y promotions
@@ -59,7 +61,7 @@ class TransactionDetail extends Model
     // Check if this is a free item from promotion
     public function isFreeItem()
     {
-        return !is_null($this->transaction_detail_id);
+        return ! is_null($this->transaction_detail_id);
     }
 
     // Check if this is a main item that can have free items

@@ -3,7 +3,6 @@
 namespace Database\Seeders\Consultation;
 
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationCategoryCondition;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MasterConsultationCategoryConditionSeeder extends Seeder

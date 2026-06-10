@@ -2,9 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosagePeriodUnit;
-use App\Models\Master\CodeSystem\Patient\ContactPointSystem;
-use App\Models\Transaction\Transaction;
 use Database\Seeders\Account\AccountSeeder;
 use Database\Seeders\Account\CategoryAccountSeeder;
 use Database\Seeders\Account\DetailCategoryAccountSeeder;
@@ -21,17 +18,9 @@ use Database\Seeders\CodeSystem\Encounter\EncounterTypeSeeder as Encounter_Encou
 use Database\Seeders\CodeSystem\Encounter\IdentifierUseSeeder as Encounter_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Encounter\ParticipantTypeSeeder as Encounter_ParticipantTypeSeeder;
 use Database\Seeders\CodeSystem\Encounter\ServiceTypeSeeder as Encounter_ServiceTypeSeeder;
-use Database\Seeders\CodeSystem\Encounter\SystemTypeSeeder;
 use Database\Seeders\CodeSystem\Location\AddressUseSeeder as Location_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Location\ContactPointSystemSeeder as Location_ContactPointSystemSeeder;
 use Database\Seeders\CodeSystem\Location\ContactPointUseSeeder as Location_ContactPointUseSeeder;
-use Database\Seeders\CodeSystem\Master\General\AddressTypeSeeder;
-use Database\Seeders\CodeSystem\Organization\AddressTypeSeeder as Organization_AddressTypeSeeder;
-use Database\Seeders\CodeSystem\Organization\AddressUseSeeder as Organization_AddressUseSeeder;
-use Database\Seeders\CodeSystem\Organization\ContactPointSystemSeeder as Organization_ContactPointSystemSeeder;
-use Database\Seeders\CodeSystem\Organization\ContactPointUseSeeder as Organization_ContactPointUseSeeder;
-use Database\Seeders\CodeSystem\Organization\IdentifierUseSeeder as Organization_IdentifierUseSeeder;
-use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder as Organization_TypeSeeder;
 use Database\Seeders\CodeSystem\Location\IdentifierUseSeeder as Location_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Location\LocationModeSeeder as Location_LocationModeSeeder;
 use Database\Seeders\CodeSystem\Location\LocationStatusSeeder as Location_LocationStatusSeeder;
@@ -68,6 +57,12 @@ use Database\Seeders\CodeSystem\Observation\CategorySeeder as Observation_Catego
 use Database\Seeders\CodeSystem\Observation\CodeSeeder as Observation_CodeSeeder;
 use Database\Seeders\CodeSystem\Observation\StatusSeeder as Observation_StatusSeeder;
 use Database\Seeders\CodeSystem\Observation\ValueQuantitySeeder as Observation_ValueQuantitySeeder;
+use Database\Seeders\CodeSystem\Organization\AddressTypeSeeder as Organization_AddressTypeSeeder;
+use Database\Seeders\CodeSystem\Organization\AddressUseSeeder as Organization_AddressUseSeeder;
+use Database\Seeders\CodeSystem\Organization\ContactPointSystemSeeder as Organization_ContactPointSystemSeeder;
+use Database\Seeders\CodeSystem\Organization\ContactPointUseSeeder as Organization_ContactPointUseSeeder;
+use Database\Seeders\CodeSystem\Organization\IdentifierUseSeeder as Organization_IdentifierUseSeeder;
+use Database\Seeders\CodeSystem\Organization\OrganizationTypeSeeder as Organization_TypeSeeder;
 use Database\Seeders\CodeSystem\Patient\AddressUseSeeder as Patient_AddressUseSeeder;
 use Database\Seeders\CodeSystem\Patient\AdministrativeGenderSeeder as Patient_AdministrativeGenderSeeder;
 use Database\Seeders\CodeSystem\Patient\ContactPointSystemSeeder as Patient_ContactPointSystem;
@@ -76,11 +71,6 @@ use Database\Seeders\CodeSystem\Patient\ContactRelationshipSeeder as Patient_Con
 use Database\Seeders\CodeSystem\Patient\IdentifierUseSeeder as Patient_IdentifierUseSeeder;
 use Database\Seeders\CodeSystem\Patient\MaritalStatusSeeder as Patient_MaritalStatusSeeder;
 use Database\Seeders\Company\CompanySeeder;
-use Database\Seeders\Consultation\MasterConsultationCategoryConditionSeeder;
-use Database\Seeders\Consultation\MasterConsultationConditionClinicalSeeder;
-use Database\Seeders\Consultation\MasterConsultationConditionVerStatusSeeder;
-use Database\Seeders\Consultation\MasterConsultationSnomedCTSeeder;
-use Database\Seeders\Consultation\MasterConsultationTerminologySeeder;
 use Database\Seeders\Country\CountrySeeder;
 use Database\Seeders\Icd\IcdSeeder;
 use Database\Seeders\Region\CitySeeder;
@@ -122,7 +112,7 @@ class DatabaseSeeder extends Seeder
             // DistrictSeeder::class,
             // SubDistrictSeeder::class,
 
-            //Organization
+            // Organization
             Organization_IdentifierUseSeeder::class,
             Organization_TypeSeeder::class,
             Organization_ContactPointSystemSeeder::class,
@@ -139,7 +129,7 @@ class DatabaseSeeder extends Seeder
             Location_AddressUseSeeder::class,
             Location_TypeSeeder::class,
 
-            //Patient
+            // Patient
             Patient_IdentifierUseSeeder::class,
             Patient_AdministrativeGenderSeeder::class,
             Patient_AddressUseSeeder::class,
@@ -148,7 +138,7 @@ class DatabaseSeeder extends Seeder
             Patient_ContactPointSystem::class,
             Patient_ContactPointUseSeeder::class,
 
-            //Encounter
+            // Encounter
             Encounter_EncounterStatusSeeder::class,
             Encounter_IdentifierUseSeeder::class,
             Encounter_ActCodeSeeder::class,
@@ -158,14 +148,14 @@ class DatabaseSeeder extends Seeder
             Encounter_ParticipantTypeSeeder::class,
             Encounter_DiagnosisRoleSeeder::class,
 
-            //Condition
+            // Condition
             Condition_ClinicalStatusSeeder::class,
             Condition_CategorySeeder::class,
             Condition_VerificationStatusSeeder::class,
             Condition_SeveritySeeder::class,
             Condition_CodeChiefComplaint::class,
 
-            //Medication
+            // Medication
             Medication_StatusSeeder::class,
             Medication_FormSeeder::class,
             Medication_IdentifierUseSeeder::class,
@@ -173,7 +163,7 @@ class DatabaseSeeder extends Seeder
             Medication_ValueQuantitySeeder::class,
             Medication_MedicationTypeSeeder::class,
 
-            //MedicationRequest
+            // MedicationRequest
             MedicationRequest_IdentifierUseSeeder::class,
             MedicationRequest_StatusSeeder::class,
             MedicationRequest_IntentSeeder::class,
@@ -189,7 +179,7 @@ class DatabaseSeeder extends Seeder
             MedicationRequest_DispenseIntervalSeeder::class,
             MedicationRequest_DispenseExpectSeeder::class,
 
-            //MedicationDispense
+            // MedicationDispense
             MedicationDispense_IdentifierUseSeeder::class,
             MedicationDispense_StatusSeeder::class,
             MedicationDispense_CategorySeeder::class,
@@ -199,7 +189,7 @@ class DatabaseSeeder extends Seeder
             MedicationDispense_DosagePeriodUnitSeeder::class,
             MedicationDispense_DosageDoseRateSeeder::class,
 
-            //Observation
+            // Observation
             Observation_StatusSeeder::class,
             Observation_CategorySeeder::class,
             Observation_CodeSeeder::class,

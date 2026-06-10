@@ -4,21 +4,26 @@ namespace App\Livewire\Admin\Master\Banner;
 
 use App\Helpers\AlertHelper;
 use App\Models\Banner\Banner;
+use Auth;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\Storage;
-use Auth;
 
 class AdminMasterBannerIndex extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     public $perPage = 10;
+
     public $search = '';
+
     public $banner_id;
+
     public $image;
+
     public $new_image;
+
     public $is_active = true;
 
     protected $listeners = ['delete'];
@@ -34,10 +39,10 @@ class AdminMasterBannerIndex extends Component
                     // Or maybe invalid since we removed title. Let's remove search constraint for now or search id?
                 })
                 ->latest()
-                ->paginate($this->perPage)
+                ->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 
     public function openModal()
@@ -72,7 +77,7 @@ class AdminMasterBannerIndex extends Component
             'is_active' => 'boolean',
         ];
 
-        if (!$this->banner_id) {
+        if (! $this->banner_id) {
             $rules['new_image'] = 'required|image|max:2048'; // 2MB Max
         } else {
             $rules['new_image'] = 'nullable|image|max:2048';
@@ -127,7 +132,7 @@ class AdminMasterBannerIndex extends Component
     public function toggleStatus($id)
     {
         $banner = Banner::findOrFail($id);
-        $banner->update(['is_active' => !$banner->is_active]);
+        $banner->update(['is_active' => ! $banner->is_active]);
         AlertHelper::success('Status banner berhasil diperbarui.');
     }
 

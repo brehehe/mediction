@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class UserControlSchedule extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -35,6 +36,7 @@ class UserControlSchedule extends Model
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');
     }
+
     public function doctor()
     {
         return $this->belongsTo(User::class, 'doctor_id');

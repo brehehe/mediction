@@ -11,19 +11,28 @@ use Livewire\WithPagination;
 class AdminMasterAccountCategoryAccountIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $data_id = null;
+
     public $name;
+
     public $cash_flow;
+
     public $detail_category_account_id;
 
     // Array
     public $detail_category_accounts = [];
+
     public $get_cash_flows = [
         'undefined',
         'operasi',
@@ -91,6 +100,7 @@ class AdminMasterAccountCategoryAccountIndex extends Component
         );
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil', 'Kategori Akun Biaya berhasil disimpan.');
     }
 
@@ -113,6 +123,7 @@ class AdminMasterAccountCategoryAccountIndex extends Component
             ->search($this->search)
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);
+
         return view('livewire.admin.master.account.category-account.admin-master-account-category-account-index', [
             'category_accounts' => $categoryAccounts,
         ])->extends('layout.app')

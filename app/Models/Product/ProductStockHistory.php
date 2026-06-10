@@ -30,14 +30,17 @@ class ProductStockHistory extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
     public function productStock()
     {
         return $this->belongsTo(ProductStock::class);
     }
+
     public function company()
     {
         return $this->belongsTo(Company::class);
     }
+
     public function branch()
     {
         return $this->belongsTo(Branch::class);
@@ -48,23 +51,24 @@ class ProductStockHistory extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeSearch($query, $search) {
+    public function scopeSearch($query, $search)
+    {
         return $query
-        ->where('code', 'ilike', "%$search%")
-        ->orWhere('description', 'ilike', "%$search%")
-        ->orWhere('quantity', 'ilike', "%$search%")
-        ->orWhere('price', 'ilike', "%$search%")
-        ->orWhere('sub_total_price', 'ilike', "%$search%")
-        ->whereHas('product', function ($q) use ($search) {
-            $q->where('name', 'ilike', "%$search%");
-            $q->where('sku_number', 'ilike', "%$search%");
-        })->orWhereHas('branch', function ($q) use ($search) {
-            $q->where('name', 'ilike', "%$search%");
-        })->orWhereHas('company', function ($q) use ($search) {
-            $q->where('name', 'ilike', "%$search%");
-        })
-        ->orWhereHas('user', function ($q) use ($search) {
-            $q->where('name', 'ilike', "%$search%");
-        });
+            ->where('code', 'ilike', "%$search%")
+            ->orWhere('description', 'ilike', "%$search%")
+            ->orWhere('quantity', 'ilike', "%$search%")
+            ->orWhere('price', 'ilike', "%$search%")
+            ->orWhere('sub_total_price', 'ilike', "%$search%")
+            ->whereHas('product', function ($q) use ($search) {
+                $q->where('name', 'ilike', "%$search%");
+                $q->where('sku_number', 'ilike', "%$search%");
+            })->orWhereHas('branch', function ($q) use ($search) {
+                $q->where('name', 'ilike', "%$search%");
+            })->orWhereHas('company', function ($q) use ($search) {
+                $q->where('name', 'ilike', "%$search%");
+            })
+            ->orWhereHas('user', function ($q) use ($search) {
+                $q->where('name', 'ilike', "%$search%");
+            });
     }
 }

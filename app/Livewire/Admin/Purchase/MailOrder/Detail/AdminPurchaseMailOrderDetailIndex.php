@@ -33,6 +33,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     public $address_supplier;
 
     public $number;
+
     public $status;
 
     public function mount()
@@ -63,7 +64,7 @@ class AdminPurchaseMailOrderDetailIndex extends Component
     {
         $this->validate([
             'name_supplier' => 'required',
-            'email_supplier' => 'nullable|email|unique:suppliers,email,NULL,id,company_id,' . Auth::user()->company_id,
+            'email_supplier' => 'nullable|email|unique:suppliers,email,NULL,id,company_id,'.Auth::user()->company_id,
             'phone_supplier' => 'required',
         ]);
 

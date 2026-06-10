@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthOrganizationAddressExtention extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -25,8 +26,6 @@ class OneHealthOrganizationAddressExtention extends Model
 
     /**
      * Get the OHAddress that owns the OneHealthOrganizationAddressExtention
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganizationAddress(): BelongsTo
     {

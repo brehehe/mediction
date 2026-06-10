@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class StockOpnameItem extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function product()
@@ -37,14 +38,14 @@ class StockOpnameItem extends Model
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($query) use ($search) {
-            $query->where('quantity', 'ilike', '%' . $search . '%')
-                ->orWhere('description', 'ilike', '%' . $search . '%')
-                ->orWhere('quantity', 'ilike', '%' . $search . '%')
-                ->orWhere('quantity_system', 'ilike', '%' . $search . '%')
-                ->orWhere('quantity_difference', 'ilike', '%' . $search . '%')
-                ->orWhere('hpp_average', 'ilike', '%' . $search . '%')
+            $query->where('quantity', 'ilike', '%'.$search.'%')
+                ->orWhere('description', 'ilike', '%'.$search.'%')
+                ->orWhere('quantity', 'ilike', '%'.$search.'%')
+                ->orWhere('quantity_system', 'ilike', '%'.$search.'%')
+                ->orWhere('quantity_difference', 'ilike', '%'.$search.'%')
+                ->orWhere('hpp_average', 'ilike', '%'.$search.'%')
                 ->orWhereHas('product', function ($query) use ($search) {
-                    $query->where('name', 'ilike', '%' . $search . '%');
+                    $query->where('name', 'ilike', '%'.$search.'%');
                 });
         });
     }

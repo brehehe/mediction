@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('type_coding_system')->default('http://terminology.hl7.org/CodeSystem/organization-type')->comment('Berisi data tipe organisasi dengan tipe data CodeableConcept.');
             $table->string('type_coding_code')->default('dept')->comment('Berisi data tipe organisasi dengan tipe data CodeableConcept.');
             $table->string('type_coding_display')->comment('Berisi data tipe organisasi dengan tipe data CodeableConcept.');
-            $table->string('name')->comment("Berisi data nama organisasi dengan tipe data string.");
-            $table->string('part_of_reference')->nullable()->comment("organisasi bagian dari organisasi lain (suborganisasi) dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization");
+            $table->string('name')->comment('Berisi data nama organisasi dengan tipe data string.');
+            $table->string('part_of_reference')->nullable()->comment('organisasi bagian dari organisasi lain (suborganisasi) dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization');
             $table->bigInteger('order')->default(0);
             $table->softDeletes();
             $table->timestamps();

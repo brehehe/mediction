@@ -5,15 +5,15 @@ namespace App\Models\Hr;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Hr\EmployeePayroll; // Added this use statement
-use App\Models\Hr\PayrollComponent; // Added this use statement
+
+// Added this use statement
+// Added this use statement
 
 class EmployeePayrollComponent extends Model
 {
     use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
-
 
     public function employeePayroll()
     {

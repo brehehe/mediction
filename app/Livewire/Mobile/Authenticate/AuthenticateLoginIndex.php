@@ -12,7 +12,10 @@ use Throwable;
 
 class AuthenticateLoginIndex extends Component
 {
-    public $contect, $password;
+    public $contect;
+
+    public $password;
+
     public function render()
     {
         return view('livewire.mobile.authenticate.authenticate-login-index')->layout('layout.mobile.app-mobile', [
@@ -30,42 +33,43 @@ class AuthenticateLoginIndex extends Component
         }
     }
 
-     public function login()
+    public function login()
     {
 
         $this->validate(
             [
-                'contect'  => 'required',
+                'contect' => 'required',
                 'password' => 'required',
             ],
             [
-                'contect.required'  => 'Email atau No. RM wajib diisi',
+                'contect.required' => 'Email atau No. RM wajib diisi',
                 'password.required' => 'Kata sandi wajib diisi',
             ]
         );
 
         try {
             $request = [
-                'contect'  => $this->contect,
+                'contect' => $this->contect,
                 'password' => $this->password,
                 'remember' => true,
             ];
 
             app(AuthenticateService::class)->loginProsses($request);
 
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             $this->reset(['password']);
             $errors = [
                 'message' => $th->getMessage(),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
             ];
 
             Log::error('Ada kesalahan saat login mobile', $errors);
+
             return AlertHelper::warning(
-                    'Pemberitahuan',
-                    'Email, No.RM, atau password tidak valid !'
-                );
+                'Pemberitahuan',
+                'Email, No.RM, atau password tidak valid !'
+            );
         }
 
         return redirect()->route('mobile.home');

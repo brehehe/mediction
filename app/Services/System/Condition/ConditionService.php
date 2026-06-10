@@ -19,18 +19,18 @@ class ConditionService
     {
         $condition = Condition::updateOrCreate(
             [
-                'id' => $request?->id
+                'id' => $request?->id,
             ],
             [
                 'transaction_condition_id' => $request?->transaction_condition_id,
-                'company_id'               => $request?->company_id,
-                'patient_id'               => $request?->patient_id,
-                'encounter_id'             => $request?->encounter_id,
-                'clinical_status'          => $request?->clinical_status,
-                'category'                 => $request?->category,
-                'codes'                    => $request?->codes ? json_encode($request?->codes) : null,
-                'onset_date_time'          => $request?->onset_date_time,
-                'notes'                    => $request?->notes,
+                'company_id' => $request?->company_id,
+                'patient_id' => $request?->patient_id,
+                'encounter_id' => $request?->encounter_id,
+                'clinical_status' => $request?->clinical_status,
+                'category' => $request?->category,
+                'codes' => $request?->codes ? json_encode($request?->codes) : null,
+                'onset_date_time' => $request?->onset_date_time,
+                'notes' => $request?->notes,
             ]
         );
 
@@ -43,32 +43,32 @@ class ConditionService
 
         $OHCondition = $condition->OHCondition()->updateOrCreate(
             [
-                'condition_id' => $condition?->id
+                'condition_id' => $condition?->id,
             ],
             [
                 'one_health_organization_id' => $condition?->company?->OHOrganization?->id,
-                'one_health_patient_id'      => $condition?->patient?->OHPatient?->id,
-                'one_health_encounter_id'    => $condition?->encounter?->OHEncounter?->id,
-                'subject_display'            => $condition?->patient?->name,
+                'one_health_patient_id' => $condition?->patient?->OHPatient?->id,
+                'one_health_encounter_id' => $condition?->encounter?->OHEncounter?->id,
+                'subject_display' => $condition?->patient?->name,
             ]
         );
 
         $OHCondition->OHConditionClinicalStatus()->updateOrCreate(
             [
-                'one_health_condition_id' => $OHCondition?->id
+                'one_health_condition_id' => $OHCondition?->id,
             ],
             [
-                'coding_code' => $condition?->clinical_status
+                'coding_code' => $condition?->clinical_status,
             ]
         );
 
         $OHCondition->OHConditionCategory()->updateOrCreate(
             [
-                'one_health_condition_id' => $OHCondition?->id
+                'one_health_condition_id' => $OHCondition?->id,
             ],
             [
                 'coding_system' => in_array($condition?->category, ['encounter-diagnosis', 'problem-list-item']) ? 'http://terminology.hl7.org/CodeSystem/condition-category' : 'http://terminology.kemkes.go.id',
-                'coding_code'   => $condition?->category
+                'coding_code' => $condition?->category,
             ]
         );
 
@@ -78,7 +78,7 @@ class ConditionService
             $OHCondition->OHConditionCodes()->updateOrCreate(
                 [
                     'coding_system' => $coding_system,
-                    'coding_code'   => $value
+                    'coding_code' => $value,
                 ]
             );
         }
@@ -87,10 +87,10 @@ class ConditionService
         foreach ($condition?->notes ?? [] as $key => $note) {
             $OHCondition?->OHConditionNotes()->updateOrCreate(
                 [
-                     'one_health_condition_id' => $OHCondition?->id
+                    'one_health_condition_id' => $OHCondition?->id,
                 ],
                 [
-                    'text' => $note
+                    'text' => $note,
                 ]
             );
         }

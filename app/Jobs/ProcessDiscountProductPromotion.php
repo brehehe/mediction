@@ -2,18 +2,19 @@
 
 namespace App\Jobs;
 
+use App\Helpers\PromotionHelper;
+use App\Models\Promotion\PromotionSimplified;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use App\Models\Promotion\PromotionSimplified;
-use App\Helpers\PromotionHelper;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class ProcessDiscountProductPromotion implements ShouldQueue
 {
     use Queueable;
 
     protected $promotionId;
+
     protected $options;
 
     /**
@@ -50,10 +51,11 @@ class ProcessDiscountProductPromotion implements ShouldQueue
         try {
             // Check if this promotion was recently processed to avoid duplicate work
             $cacheKey = "promotion_processed_{$this->promotionId}";
-            if (Cache::has($cacheKey) && !($this->options['force_reprocess'] ?? false)) {
-                Log::debug("Promotion already processed recently, skipping", [
-                    'promotion_id' => $this->promotionId
+            if (Cache::has($cacheKey) && ! ($this->options['force_reprocess'] ?? false)) {
+                Log::debug('Promotion already processed recently, skipping', [
+                    'promotion_id' => $this->promotionId,
                 ]);
+
                 return;
             }
 
@@ -71,22 +73,24 @@ class ProcessDiscountProductPromotion implements ShouldQueue
                 'specific_start_time',
                 'specific_end_time',
                 'code',
-                'name'
+                'name',
             ])->find($this->promotionId);
 
-            if (!$promotion) {
-                Log::warning("Promotion not found for discount processing", [
-                    'promotion_id' => $this->promotionId
+            if (! $promotion) {
+                Log::warning('Promotion not found for discount processing', [
+                    'promotion_id' => $this->promotionId,
                 ]);
+
                 return;
             }
 
             // Quick validation before processing
-            if (!$this->shouldProcessPromotion($promotion)) {
-                Log::debug("Promotion validation failed, skipping processing", [
+            if (! $this->shouldProcessPromotion($promotion)) {
+                Log::debug('Promotion validation failed, skipping processing', [
                     'promotion_id' => $this->promotionId,
-                    'promotion_code' => $promotion->code
+                    'promotion_code' => $promotion->code,
                 ]);
+
                 return;
             }
 
@@ -102,28 +106,28 @@ class ProcessDiscountProductPromotion implements ShouldQueue
 
                 $processingTime = round((microtime(true) - $startTime) * 1000, 2);
 
-                Log::info("Discount product promotion processed successfully via job", [
+                Log::info('Discount product promotion processed successfully via job', [
                     'promotion_id' => $this->promotionId,
                     'promotion_code' => $promotion->code,
                     'processing_time_ms' => $processingTime,
-                    'products_processed' => count($promotion->discount_products ?? [])
+                    'products_processed' => count($promotion->discount_products ?? []),
                 ]);
             }
         } catch (\Exception $e) {
             $processingTime = round((microtime(true) - $startTime) * 1000, 2);
 
-            Log::error("Failed to process discount product promotion via job", [
+            Log::error('Failed to process discount product promotion via job', [
                 'promotion_id' => $this->promotionId,
                 'error' => $e->getMessage(),
                 'processing_time_ms' => $processingTime,
-                'attempt' => $this->attempts()
+                'attempt' => $this->attempts(),
             ]);
 
             // Only log full trace on final attempt to reduce log noise
             if ($this->attempts() >= $this->tries) {
-                Log::error("Final attempt failed, full trace:", [
+                Log::error('Final attempt failed, full trace:', [
                     'promotion_id' => $this->promotionId,
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString(),
                 ]);
             }
 
@@ -138,7 +142,7 @@ class ProcessDiscountProductPromotion implements ShouldQueue
     private function shouldProcessPromotion($promotion): bool
     {
         // Check basic requirements
-        if ($promotion->type !== 'discount_product' || !$promotion->is_active) {
+        if ($promotion->type !== 'discount_product' || ! $promotion->is_active) {
             return false;
         }
 
@@ -165,10 +169,10 @@ class ProcessDiscountProductPromotion implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        Log::error("ProcessDiscountProductPromotion job failed permanently", [
+        Log::error('ProcessDiscountProductPromotion job failed permanently', [
             'promotion_id' => $this->promotionId,
             'error' => $exception->getMessage(),
-            'attempts' => $this->attempts()
+            'attempts' => $this->attempts(),
         ]);
 
         // Clear cache on permanent failure

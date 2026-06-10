@@ -3,31 +3,36 @@
 namespace App\Livewire\Admin\Master\Product\Category;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Product\ProductCategory;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminMasterProductCategoryIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
 
     public $perPage = 5;
+
     public $data_id;
+
     public $name;
+
     public $description;
+
     public $normal;
+
     public $recipe;
+
     public $price;
 
     public function edit($id)
@@ -61,7 +66,7 @@ class AdminMasterProductCategoryIndex extends Component
             'name' => 'required',
             'description' => 'nullable',
             // 'recipe' => 'required|numeric|min:1|max:100',
-            'price' => 'nullable'
+            'price' => 'nullable',
         ], [
             'name.required' => 'Nama wajib diisi',
             'normal.required' => 'Margin wajib diisi',
@@ -90,14 +95,16 @@ class AdminMasterProductCategoryIndex extends Component
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
             $this->reset(['data_id', 'name', 'description', 'normal', 'recipe', 'price']);
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving product category', [
                 'id' => $this->data_id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -119,19 +126,22 @@ class AdminMasterProductCategoryIndex extends Component
                 $productCategory->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
             Log::error('Product category not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product category', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }

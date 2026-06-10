@@ -5,16 +5,15 @@ namespace App\Models\Deposit;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\HowToUse\HowToUse;
-use App\Models\Product\Product;
-use App\Models\Recipe\Recipe;
 use App\Models\MedicineType\MedicineType;
+use App\Models\Product\Product;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DepositRecipe extends Model
 {
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -36,7 +35,7 @@ class DepositRecipe extends Model
         'description',
         'route_coding_code',
         'company_id',
-        'order'
+        'order',
     ];
 
     protected $casts = [
@@ -49,7 +48,7 @@ class DepositRecipe extends Model
         'price_hpp' => 'decimal:2',
         'sub_total_price' => 'decimal:2',
         'sub_total_price_hpp' => 'decimal:2',
-        'order' => 'integer'
+        'order' => 'integer',
     ];
 
     public function medicineType()

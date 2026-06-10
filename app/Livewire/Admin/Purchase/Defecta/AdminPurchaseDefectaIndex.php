@@ -4,12 +4,9 @@ namespace App\Livewire\Admin\Purchase\Defecta;
 
 use App\Helpers\AlertHelper;
 use App\Models\Branch\Branch;
-use App\Models\Company\Company;
 use App\Models\Defecta\Defecta;
 use App\Models\Product\ProductUnit;
-use App\Models\PurchaseRequisition\PurchaseRequisition;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
-use App\Services\Defecta\DefectaService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -24,9 +21,11 @@ class AdminPurchaseDefectaIndex extends Component
     ];
 
     public $perPage = 10;
+
     public $search = '';
 
     public $selectAll = false;
+
     public $selected = [];
 
     public function updatedSelectAll($value)
@@ -36,7 +35,7 @@ class AdminPurchaseDefectaIndex extends Component
                 ->select('id')
                 ->where('company_id', auth()->user()->company_id)
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-                ->where('status','new');
+                ->where('status', 'new');
 
             $this->selected = $query->pluck('id')->toArray();
         } else {
@@ -47,27 +46,29 @@ class AdminPurchaseDefectaIndex extends Component
     public function updatedSelected()
     {
         $query = Defecta::query()
-                ->select('id')
-                ->where('company_id', auth()->user()->company_id)
-                ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-                ->where('status','new')
-                ->count();
+            ->select('id')
+            ->where('company_id', auth()->user()->company_id)
+            ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
+            ->where('status', 'new')
+            ->count();
 
         $this->selectAll = count($this->selected) === $query;
     }
 
-    public function save() {
+    public function save()
+    {
         if (count($this->selected) === 0) {
             AlertHelper::error('Gagal', 'Pilih data yang ingin disubmit terlebih dahulu');
+
             return;
         }
 
         foreach ($this->selected as $key => $value) {
             $defecta = Defecta::find($value);
             $purchaseRequisitionItem = PurchaseRequisitionItem::where('product_id', $defecta->product_id)
-            ->where('company_id',Auth::user()->company_id)
-            ->where('status', 'draft')
-            ->first();
+                ->where('company_id', Auth::user()->company_id)
+                ->where('status', 'draft')
+                ->first();
 
             if ($purchaseRequisitionItem) {
                 $purchaseRequisitionItem->quantity = $purchaseRequisitionItem->quantity + $defecta->minimum_stock;
@@ -108,7 +109,6 @@ class AdminPurchaseDefectaIndex extends Component
             $defecta->save();
         }
 
-
         AlertHelper::success('Berhasil', 'Data berhasil Disimpan');
     }
 
@@ -116,20 +116,22 @@ class AdminPurchaseDefectaIndex extends Component
     {
         if (count($this->selected) === 0) {
             AlertHelper::error('Gagal', 'Pilih data yang ingin diproses terlebih dahulu');
+
             return;
         }
 
-        return AlertHelper::confirmSave('save','Yakin ingin mengirim data ini?');
+        return AlertHelper::confirmSave('save', 'Yakin ingin mengirim data ini?');
     }
 
     public function confirmReject()
     {
         if (count($this->selected) === 0) {
             AlertHelper::error('Gagal', 'Pilih data yang ingin diproses terlebih dahulu');
+
             return;
         }
 
-        return AlertHelper::confirmDelete('reject','Yakin ingin menolak data ini?');
+        return AlertHelper::confirmDelete('reject', 'Yakin ingin menolak data ini?');
     }
 
     public function reject()
@@ -144,16 +146,16 @@ class AdminPurchaseDefectaIndex extends Component
     public function render()
     {
         $defecta = Defecta::search(trim($this->search))
-        ->where('company_id', auth()->user()->company_id)
-        ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
-        ->where('status','new')
-        ->with(['product', 'branch'])
-        ->orderBy('order', 'desc');
+            ->where('company_id', auth()->user()->company_id)
+            ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
+            ->where('status', 'new')
+            ->with(['product', 'branch'])
+            ->orderBy('order', 'desc');
 
         return view('livewire.admin.purchase.defecta.admin-purchase-defecta-index', [
             'defectas' => $defecta->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

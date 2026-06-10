@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\Hr\Shift\AdminHrShiftIndex;
+use App\Models\Company\Company;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ShiftTest extends TestCase
@@ -12,21 +15,21 @@ class ShiftTest extends TestCase
 
     public function test_admin_can_create_shift(): void
     {
-        $company = \App\Models\Company\Company::create([
+        $company = Company::create([
             'name' => 'Test Company',
             'code' => 'TEST',
             'email' => 'test@company.com',
             'phone' => '08123456789',
-            'is_main' => true
+            'is_main' => true,
         ]);
 
-        $user = \App\Models\User::factory()->create([
+        $user = User::factory()->create([
             'company_id' => $company->id,
-            'type_user' => 'employee'
+            'type_user' => 'employee',
         ]);
 
-        \Livewire\Livewire::actingAs($user)
-            ->test(\App\Livewire\Admin\Hr\Shift\AdminHrShiftIndex::class)
+        Livewire::actingAs($user)
+            ->test(AdminHrShiftIndex::class)
             ->set('name', 'Morning Shift')
             ->set('clock_in_time', '08:00')
             ->set('clock_out_time', '17:00')

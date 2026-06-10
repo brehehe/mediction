@@ -4,13 +4,13 @@ namespace App\Livewire\Admin\Master\HowToUse;
 
 use App\Helpers\AlertHelper;
 use App\Models\HowToUse\HowToUse;
-use App\Models\HowToUse\HowToUser;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterHowToUseIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap'; // atau 'tailwind' sesuai UI
 
     protected $queryString = [
@@ -19,11 +19,17 @@ class AdminMasterHowToUseIndex extends Component
     ];
 
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $name;
+
     public $description;
+
     public $day;
+
     public $time;
 
     public function updatedPerPage()
@@ -45,6 +51,7 @@ class AdminMasterHowToUseIndex extends Component
     {
         $this->resetValidation();
         $this->reset(['data_id', 'name', 'description']);
+
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
@@ -79,6 +86,7 @@ class AdminMasterHowToUseIndex extends Component
         );
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil', 'Aturan Pakai berhasil disimpan.');
     }
 

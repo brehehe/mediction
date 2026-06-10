@@ -17,21 +17,31 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\Component;
 
 class AdminLogisticReturnDetailIndex extends Component
 {
     public $status;
+
     public $return_number;
+
     public $supplier_id;
+
     public $suppliers = [];
+
     public $purchase_order_id;
+
     public $purchaseOrders = [];
+
     public $date;
+
     public $type;
+
     public $purchase_order_items = [];
+
     public $description;
+
     public $purchase_return_id;
 
     public function mount()
@@ -52,7 +62,7 @@ class AdminLogisticReturnDetailIndex extends Component
             $this->updatedSupplierId();
             $this->updatedPurchaseOrderId();
         } else {
-            $this->return_number = 'PR' . date('ymd') . str_pad(PurchaseReturn::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $this->return_number = 'PR'.date('ymd').str_pad(PurchaseReturn::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
             $this->date = date('Y-m-d');
         }
         $this->suppliers = Supplier::select('name', 'id')->where('company_id', auth()->user()->company_id)->orderBy('name', 'asc')->get()->toArray();
@@ -65,12 +75,12 @@ class AdminLogisticReturnDetailIndex extends Component
         }
         $this->purchaseOrders = $this->supplier_id ?
             PurchaseOrder::select('id', 'number')
-            ->where('status', 'success')
-            ->where('supplier_id', $this->supplier_id)
-            ->where('company_id', auth()->user()->company_id)
-            ->orderBy('order', 'asc')
-            ->get()
-            ->toArray() : [];
+                ->where('status', 'success')
+                ->where('supplier_id', $this->supplier_id)
+                ->where('company_id', auth()->user()->company_id)
+                ->orderBy('order', 'asc')
+                ->get()
+                ->toArray() : [];
     }
 
     public function updatedPurchaseOrderId()
@@ -79,9 +89,9 @@ class AdminLogisticReturnDetailIndex extends Component
 
         $purchase_order_items = $this->purchase_order_id ?
             PurchaseOrderItem::where('purchase_order_id', $this->purchase_order_id)
-            ->where('company_id', auth()->user()->company_id)
-            ->orderBy('order', 'asc')
-            ->get() : [];
+                ->where('company_id', auth()->user()->company_id)
+                ->orderBy('order', 'asc')
+                ->get() : [];
 
         foreach ($purchase_order_items as $key => $value) {
             $purchase_return_index = PurchaseReturnIndex::where('purchase_order_item_id', $value->id)
@@ -121,7 +131,7 @@ class AdminLogisticReturnDetailIndex extends Component
 
             $this->purchase_order_items[$key]['quantity_return'] = $quantity_return;
             $this->purchase_order_items[$key]['sub_total'] = $quantity_return * $price;
-        };
+        }
     }
 
     public function confirmSave($status)
@@ -147,7 +157,7 @@ class AdminLogisticReturnDetailIndex extends Component
         try {
             DB::beginTransaction();
 
-            $productService = new ProductService();
+            $productService = new ProductService;
 
             $status = $status[0];
 
@@ -242,10 +252,11 @@ class AdminLogisticReturnDetailIndex extends Component
             DB::commit();
 
             AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
+
             return redirect()->route('user.purchase.return');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal menyimpan purchase return: ' . $e->getMessage(), [
+            Log::error('Gagal menyimpan purchase return: '.$e->getMessage(), [
                 'line' => $e->getLine(),
                 'file' => $e->getFile(),
                 'trace' => $e->getTraceAsString(),

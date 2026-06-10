@@ -3,24 +3,25 @@
 namespace App\Livewire\Admin\Promotion;
 
 use App\Helpers\AlertHelper;
-use App\Models\Promotion\PromotionSimplified;
-use App\Models\Company\Company;
 use App\Helpers\PromotionHelper;
+use App\Models\Company\Company;
+use App\Models\Promotion\PromotionSimplified;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class AdminPromotionIndex extends Component
 {
     use WithPagination;
 
     public $search = '';
+
     public $filterStatus = 'all'; // all, active, inactive, expired
+
     public $filterType = 'all'; // all, percentage, fixed_amount, free_shipping, buy_x_get_y
+
     public $filterCompany = 'all'; // all, specific company id
+
     public $perPage = 10;
 
     // Company selection
@@ -83,9 +84,9 @@ class AdminPromotionIndex extends Component
         // Search filter
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('name', 'ilike', '%' . $this->search . '%')
-                    ->orWhere('code', 'ilike', '%' . $this->search . '%')
-                    ->orWhere('description', 'ilike', '%' . $this->search . '%');
+                $q->where('name', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('code', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('description', 'ilike', '%'.$this->search.'%');
             });
         }
 
@@ -115,7 +116,8 @@ class AdminPromotionIndex extends Component
     {
         $promotion = PromotionSimplified::find($promotionId);
         if ($promotion) {
-            $promotion->update(['is_active' => !$promotion->is_active]);
+            $promotion->update(['is_active' => ! $promotion->is_active]);
+
             return AlertHelper::success('Berhasil', 'Status promosi berhasil diubah.');
         }
     }
@@ -132,14 +134,15 @@ class AdminPromotionIndex extends Component
             // Reset discounts before deleting if it's a discount_product type
             if ($promotion->type === 'discount_product') {
                 try {
-                    \App\Helpers\PromotionHelper::processDiscountProductPromotion($promotion);
+                    PromotionHelper::processDiscountProductPromotion($promotion);
                 } catch (\Exception $e) {
-                    \Log::warning("Failed to reset discounts for promotion {$promotion->id}: " . $e->getMessage());
+                    \Log::warning("Failed to reset discounts for promotion {$promotion->id}: ".$e->getMessage());
                     // Continue with deletion even if discount reset fails
                 }
             }
 
             $promotion->delete();
+
             return AlertHelper::success('Berhasil', 'Promosi berhasil dihapus dan discount telah direset.');
         }
 
@@ -155,17 +158,17 @@ class AdminPromotionIndex extends Component
                 'percentage' => '💰 Persentase (%)',
                 'fixed_amount' => '💵 Nominal Tetap',
                 'free_shipping' => '� Gratis Ongkir',
-                'buy_x_get_y' => '🎁 Beli X Dapat Y'
+                'buy_x_get_y' => '🎁 Beli X Dapat Y',
             ],
             'statusOptions' => [
                 'all' => 'Semua Status',
                 'active' => 'Aktif',
                 'inactive' => 'Nonaktif',
-                'expired' => 'Kedaluwarsa'
+                'expired' => 'Kedaluwarsa',
             ],
             'companyOptions' => [
-                'all' => 'Semua Company'
-            ] + $this->companies->pluck('name', 'id')->toArray()
+                'all' => 'Semua Company',
+            ] + $this->companies->pluck('name', 'id')->toArray(),
         ])
             ->extends('layout.app')
             ->section('content');

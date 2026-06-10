@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class EncounterCondition extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -32,8 +33,6 @@ class EncounterCondition extends Model
 
     /**
      * Get the encounter that owns the EncounterCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {

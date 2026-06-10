@@ -44,6 +44,7 @@ class ProductPrice extends Model
     {
         return $this->belongsTo(Company::class);
     }
+
     public function branch()
     {
         return $this->belongsTo(Branch::class);
@@ -53,22 +54,22 @@ class ProductPrice extends Model
     {
         return $query->where(function ($query) use ($search) {
             $query
-            ->where('hpp_average', 'ilike', "%{$search}%")
-            ->orWhere('price', 'ilike', "%{$search}%")
-            ->orWhere('recipe', 'ilike', "%{$search}%")
-            ->orWhereHas('product', function ($query) use ($search) {
-                $query->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('sku_number', 'ilike', "%{$search}%");
-            })
-            ->orWhereHas('product.productType', function ($query) use ($search) {
-                $query->where('name', 'ilike', "%{$search}%");
-            })
-            ->orWhereHas('branch', function ($query) use ($search) {
-                $query->where('name', 'ilike', "%{$search}%");
-            })
-            ->orWhereHas('company', function ($query) use ($search) {
-                $query->where('name', 'ilike', "%{$search}%");
-            });
+                ->where('hpp_average', 'ilike', "%{$search}%")
+                ->orWhere('price', 'ilike', "%{$search}%")
+                ->orWhere('recipe', 'ilike', "%{$search}%")
+                ->orWhereHas('product', function ($query) use ($search) {
+                    $query->where('name', 'ilike', "%{$search}%")
+                        ->orWhere('sku_number', 'ilike', "%{$search}%");
+                })
+                ->orWhereHas('product.productType', function ($query) use ($search) {
+                    $query->where('name', 'ilike', "%{$search}%");
+                })
+                ->orWhereHas('branch', function ($query) use ($search) {
+                    $query->where('name', 'ilike', "%{$search}%");
+                })
+                ->orWhereHas('company', function ($query) use ($search) {
+                    $query->where('name', 'ilike', "%{$search}%");
+                });
         });
     }
 
@@ -95,6 +96,7 @@ class ProductPrice extends Model
 
         if ($discountType === 'percentage') {
             $discountAmount = ($originalPrice * $promotionDiscount) / 100;
+
             return max(0, $originalPrice - $discountAmount);
         } elseif ($discountType === 'fixed_amount') {
             return max(0, $originalPrice - $promotionDiscount);
@@ -108,15 +110,19 @@ class ProductPrice extends Model
     public function calculateProfit($sellingPrice = null)
     {
         $sellingPrice = $sellingPrice ?? $this->price;
+
         return $sellingPrice - $this->hpp_average;
     }
 
     public function getProfitMargin($sellingPrice = null)
     {
         $sellingPrice = $sellingPrice ?? $this->price;
-        if ($sellingPrice <= 0) return 0;
+        if ($sellingPrice <= 0) {
+            return 0;
+        }
 
         $profit = $this->calculateProfit($sellingPrice);
+
         return ($profit / $sellingPrice) * 100;
     }
 
@@ -141,12 +147,12 @@ class ProductPrice extends Model
         $productPrice = static::firstOrCreate([
             'product_id' => $productId,
             'branch_id' => $branchId,
-            'company_id' => $companyId ?? auth()->user()->company_id
+            'company_id' => $companyId ?? auth()->user()->company_id,
         ]);
 
         $productPrice->update([
             'price' => $price,
-            'is_updated' => true
+            'is_updated' => true,
         ]);
 
         return $productPrice;

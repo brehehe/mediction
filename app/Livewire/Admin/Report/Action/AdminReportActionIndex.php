@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Admin\Report\Action;
 
+use App\Models\Product\Product;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,11 +14,17 @@ class AdminReportActionIndex extends Component
     use WithPagination;
 
     public $nurse_id;
+
     public $doctor_id;
+
     public $product_id;
+
     public $perPage = 10;
+
     public $nurses = [];
+
     public $doctors = [];
+
     public $products = [];
 
     protected $queryString = [
@@ -37,11 +45,11 @@ class AdminReportActionIndex extends Component
             ->orderBy('name')
             ->get();
 
-        $this->products = \App\Models\Product\Product::whereIn('id', TransactionDetail::whereNotNull('product_id')
-                ->whereNull('transaction_recipe_id')
-                ->whereNull('odontogram_code')
-                ->distinct()
-                ->pluck('product_id'))
+        $this->products = Product::whereIn('id', TransactionDetail::whereNotNull('product_id')
+            ->whereNull('transaction_recipe_id')
+            ->whereNull('odontogram_code')
+            ->distinct()
+            ->pluck('product_id'))
             ->select('id', 'name')
             ->orderBy('name')
             ->get();
@@ -70,25 +78,25 @@ class AdminReportActionIndex extends Component
 
         // 2. Chart Quantity
         $topQty = (clone $baseQuery)
-            ->select('product_id', 'name', \Illuminate\Support\Facades\DB::raw('SUM(quantity) as total_quantity'))
+            ->select('product_id', 'name', DB::raw('SUM(quantity) as total_quantity'))
             ->groupBy('product_id', 'name')
             ->orderByDesc('total_quantity')
             ->limit(10)
             ->with('product:id,name')
             ->get();
-        $chartQtyLabels = $topQty->map(fn($i) => $i->product->name ?? $i->name)->toArray();
-        $chartQtyData = $topQty->map(fn($i) => (int) $i->total_quantity)->toArray();
+        $chartQtyLabels = $topQty->map(fn ($i) => $i->product->name ?? $i->name)->toArray();
+        $chartQtyData = $topQty->map(fn ($i) => (int) $i->total_quantity)->toArray();
 
         // 3. Chart Revenue
         $topRev = (clone $baseQuery)
-            ->select('product_id', 'name', \Illuminate\Support\Facades\DB::raw('SUM(sub_total_price) as total_revenue'))
+            ->select('product_id', 'name', DB::raw('SUM(sub_total_price) as total_revenue'))
             ->groupBy('product_id', 'name')
             ->orderByDesc('total_revenue')
             ->limit(10)
             ->with('product:id,name')
             ->get();
-        $chartRevLabels = $topRev->map(fn($i) => $i->product->name ?? $i->name)->toArray();
-        $chartRevData = $topRev->map(fn($i) => (float) $i->total_revenue)->toArray();
+        $chartRevLabels = $topRev->map(fn ($i) => $i->product->name ?? $i->name)->toArray();
+        $chartRevData = $topRev->map(fn ($i) => (float) $i->total_revenue)->toArray();
 
         // Pass event so Chart.js runs again
         $this->dispatch('update-charts', [
@@ -105,7 +113,7 @@ class AdminReportActionIndex extends Component
             'chartRevLabels' => $chartRevLabels,
             'chartRevData' => $chartRevData,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

@@ -2,19 +2,18 @@
 
 namespace App\Models\Condition\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthConditionClinicalStatus extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -39,15 +38,13 @@ class OneHealthConditionClinicalStatus extends Model
             }
 
             $model->updateQuietly([
-                'coding_display' => $model?->clinical?->display
+                'coding_display' => $model?->clinical?->display,
             ]);
         });
     }
 
     /**
      * Get the OHCondition that owns the OneHealthConditionClinicalStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHCondition(): BelongsTo
     {
@@ -56,8 +53,6 @@ class OneHealthConditionClinicalStatus extends Model
 
     /**
      * Get the  that owns the OneHealthConditionClinicalStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function clinical(): BelongsTo
     {

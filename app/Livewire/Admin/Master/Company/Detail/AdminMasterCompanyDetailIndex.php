@@ -3,29 +3,28 @@
 namespace App\Livewire\Admin\Master\Company\Detail;
 
 use App\Helpers\AlertHelper;
-use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Branch\Branch;
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyDetail;
 use App\Models\Company\OneHealthy;
 use App\Models\Country\Country;
 use App\service\apiservice;
 use App\Traits\Region\RegionTrait;
-use Cache;
-use Session;
-use Crypt;
 use Auth;
+use Crypt;
 use DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Session;
 
 class AdminMasterCompanyDetailIndex extends Component
 {
-    use WithFileUploads, RegionTrait;
+    use RegionTrait, WithFileUploads;
+
     // General
     public $company_id;
+
     public $company_main_id;
 
     public $getProvinces = [];
@@ -213,7 +212,7 @@ class AdminMasterCompanyDetailIndex extends Component
             DB::beginTransaction();
 
             if ($this->logo) {
-                $randomName = Str::random(40) . '.' . $this->logo->getClientOriginalExtension();
+                $randomName = Str::random(40).'.'.$this->logo->getClientOriginalExtension();
                 $logoPath = $this->logo->storeAs('public/company', $randomName);
                 $this->logo = $logoPath; // untuk simpan di database
             } else {
@@ -248,7 +247,7 @@ class AdminMasterCompanyDetailIndex extends Component
             Branch::updateOrCreate([
                 'company_id' => $company->id,
             ], [
-                'name'       => 'Pusat',
+                'name' => 'Pusat',
             ]);
 
             CompanyDetail::updateOrCreate([
@@ -280,8 +279,9 @@ class AdminMasterCompanyDetailIndex extends Component
             $this->logo_old = $company->logo;
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error saving company details: ' . $e->getMessage());
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
+            \Log::error('Error saving company details: '.$e->getMessage());
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data: '.$e->getMessage());
         }
 
         session()->flash('saved', [

@@ -2,19 +2,18 @@
 
 namespace App\Models\MedicationDispense\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseCategory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthMedicationDispenseCategory extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -39,15 +38,13 @@ class OneHealthMedicationDispenseCategory extends Model
             }
 
             $model->updateQuietly([
-                'coding_display' => $model?->category?->display
+                'coding_display' => $model?->category?->display,
             ]);
         });
     }
 
     /**
      * Get the OHMedicationDispense that owns the OneHealthMedicationDispenseCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationDispense(): BelongsTo
     {
@@ -56,8 +53,6 @@ class OneHealthMedicationDispenseCategory extends Model
 
     /**
      * Get the category that owns the OneHealthMedicationDispenseCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function category(): BelongsTo
     {

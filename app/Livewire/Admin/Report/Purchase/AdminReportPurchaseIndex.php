@@ -10,13 +10,18 @@ use Livewire\WithPagination;
 class AdminReportPurchaseIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
 
     public function mount()
@@ -65,6 +70,7 @@ class AdminReportPurchaseIndex extends Component
     public function confirmDetail($id)
     {
         Session::put('purchase_order_id', $id);
+
         return redirect()->route('user.report.purchase.detail');
     }
 }

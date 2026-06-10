@@ -2,11 +2,8 @@
 
 namespace App\Models\Encounter\OneHealth;
 
-use App\Models\Company\Company;
-use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterParticipationType;
 use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
-use App\Models\Practitiont\OneHealth\OneHealthPractitiont;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthEnconterParticipant extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -34,19 +32,17 @@ class OneHealthEnconterParticipant extends Model
         });
     }
 
-    function setAutomatic()
+    public function setAutomatic()
     {
         // dd($this->OHPractitioner);
         $this->updateQuietly([
             'type_coding_display' => $this->typeCodingCode?->display,
-            'individual_display'  => $this->OHPractitioner?->name_text,
+            'individual_display' => $this->OHPractitioner?->name_text,
         ]);
     }
 
     /**
      * Get the OHEncounter that owns the OneHealthEnconterParticipant
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -55,8 +51,6 @@ class OneHealthEnconterParticipant extends Model
 
     /**
      * Get the OHPractitiiont that owns the OneHealthEnconterParticipant
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPractitioner(): BelongsTo
     {
@@ -65,8 +59,6 @@ class OneHealthEnconterParticipant extends Model
 
     /**
      * Get the typeCodingCode that owns the OneHealthEnconterParticipant
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function typeCodingCode(): BelongsTo
     {

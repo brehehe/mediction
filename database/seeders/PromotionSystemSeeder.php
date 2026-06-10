@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Company\Company;
+use App\Models\Promotion\PromotionSimplified;
 use Illuminate\Database\Seeder;
 
 class PromotionSystemSeeder extends Seeder
@@ -12,10 +13,10 @@ class PromotionSystemSeeder extends Seeder
      */
     public function run(): void
     {
-        $companyId = \App\Models\Company\Company::first()->id;
+        $companyId = Company::first()->id;
 
         // Create sample promotions
-        \App\Models\Promotion\PromotionSimplified::create([
+        PromotionSimplified::create([
             'company_id' => $companyId,
             'name' => 'Diskon 20% Weekend',
             'description' => 'Dapatkan diskon 20% untuk semua produk di akhir pekan',
@@ -38,13 +39,13 @@ class PromotionSystemSeeder extends Seeder
             'terms_conditions' => json_encode([
                 'Berlaku untuk semua produk',
                 'Tidak dapat digabung dengan promo lain',
-                'Minimal pembelian Rp 50.000'
+                'Minimal pembelian Rp 50.000',
             ]),
             'is_featured' => true,
-            'can_combine_with_other' => false
+            'can_combine_with_other' => false,
         ]);
 
-        \App\Models\Promotion\PromotionSimplified::create([
+        PromotionSimplified::create([
             'company_id' => $companyId,
             'name' => 'Beli 2 Gratis 1',
             'description' => 'Beli 2 produk gratis 1 produk termurah',
@@ -63,13 +64,13 @@ class PromotionSystemSeeder extends Seeder
             'applicable_user_types' => null,
             'terms_conditions' => json_encode([
                 'Berlaku untuk produk kategori tertentu',
-                'Gratis produk dengan harga termurah'
+                'Gratis produk dengan harga termurah',
             ]),
             'is_featured' => false,
-            'can_combine_with_other' => true
+            'can_combine_with_other' => true,
         ]);
 
-        \App\Models\Promotion\PromotionSimplified::create([
+        PromotionSimplified::create([
             'company_id' => $companyId,
             'name' => 'Cashback 10%',
             'description' => 'Dapatkan cashback 10% untuk pembelian minimal Rp 100.000',
@@ -90,13 +91,13 @@ class PromotionSystemSeeder extends Seeder
             'terms_conditions' => json_encode([
                 'Cashback maksimal Rp 50.000',
                 'Berlaku untuk member dan VIP',
-                'Cashback akan dikirim dalam 3 hari kerja'
+                'Cashback akan dikirim dalam 3 hari kerja',
             ]),
             'is_featured' => true,
-            'can_combine_with_other' => false
+            'can_combine_with_other' => false,
         ]);
 
-        \App\Models\Promotion\PromotionSimplified::create([
+        PromotionSimplified::create([
             'company_id' => $companyId,
             'name' => 'Paket Bundle Hemat',
             'description' => 'Paket bundle 3 produk dengan harga spesial',
@@ -106,7 +107,7 @@ class PromotionSystemSeeder extends Seeder
             'bundle_products' => json_encode([
                 ['product_id' => 1, 'quantity' => 1],
                 ['product_id' => 2, 'quantity' => 1],
-                ['product_id' => 3, 'quantity' => 1]
+                ['product_id' => 3, 'quantity' => 1],
             ]),
             'minimum_purchase' => 0,
             'is_active' => true,
@@ -120,10 +121,10 @@ class PromotionSystemSeeder extends Seeder
             'applicable_user_types' => null,
             'terms_conditions' => json_encode([
                 'Paket bundle tidak dapat diubah',
-                'Hemat hingga 30% dari harga normal'
+                'Hemat hingga 30% dari harga normal',
             ]),
             'is_featured' => false,
-            'can_combine_with_other' => false
+            'can_combine_with_other' => false,
         ]);
 
         echo "✅ Promotion system seeder completed!\n";

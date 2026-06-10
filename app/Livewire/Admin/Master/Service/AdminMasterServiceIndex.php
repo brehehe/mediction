@@ -7,24 +7,34 @@ use App\Models\Branch\Branch;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductType;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminMasterServiceIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $data_id = null;
+
     public $name;
+
     public $description;
+
     public $hpp_average;
+
     public $product_type_id;
+
     public $price;
 
     public function mount()
@@ -46,6 +56,7 @@ class AdminMasterServiceIndex extends Component
             'hpp_average',
             'price',
         ]);
+
         return $this->dispatch('close-modal', ['id' => $modal]);
     }
 
@@ -102,6 +113,7 @@ class AdminMasterServiceIndex extends Component
         );
 
         $this->closeModal('modal');
+
         return AlertHelper::success('Berhasil', 'Data Jasa berhasil disimpan.');
     }
 
@@ -115,8 +127,10 @@ class AdminMasterServiceIndex extends Component
         $product = Product::find($id[0]);
         if ($product) {
             $product->delete();
+
             return AlertHelper::success('Berhasil', 'Jasa berhasil dihapus.');
         }
+
         return AlertHelper::error('Gagal', 'Jasa tidak ditemukan.');
     }
 

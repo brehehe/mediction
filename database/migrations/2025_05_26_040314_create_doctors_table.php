@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('specialization')->nullable();
             $table->longText('hospital')->nullable();
-            $table->enum('type',['internal', 'external'])->default('internal');
+            $table->enum('type', ['internal', 'external'])->default('internal');
             $table->foreignUuid('user_id')->nullable();
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);

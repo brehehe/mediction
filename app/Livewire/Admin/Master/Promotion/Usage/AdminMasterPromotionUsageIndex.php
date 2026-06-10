@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Master\Promotion\Usage;
 
+use App\Models\Promotion\PromotionEvent;
 use App\Models\Promotion\PromotionUsageHistory;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,8 +12,11 @@ class AdminMasterPromotionUsageIndex extends Component
     use WithPagination;
 
     public $search = '';
+
     public $promotionFilter = '';
+
     public $dateFilter = '';
+
     public $perPage = 10;
 
     protected $queryString = [
@@ -44,8 +48,8 @@ class AdminMasterPromotionUsageIndex extends Component
         // Apply search filter
         if ($this->search) {
             $query->whereHas('promotion', function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('code', 'like', '%' . $this->search . '%');
+                $q->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('code', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -62,7 +66,7 @@ class AdminMasterPromotionUsageIndex extends Component
         $usageHistories = $query->paginate($this->perPage);
 
         // Get promotions for filter dropdown
-        $promotions = \App\Models\Promotion\PromotionEvent::select('id', 'name')->get();
+        $promotions = PromotionEvent::select('id', 'name')->get();
 
         return view('livewire.admin.master.promotion.usage.admin-master-promotion-usage-index', [
             'usageHistories' => $usageHistories,

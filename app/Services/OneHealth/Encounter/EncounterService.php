@@ -16,14 +16,14 @@ class EncounterService
     /**
      * Create a new class instance.
      */
-    use CompanyTrait, AuthenticateTrait;
+    use AuthenticateTrait, CompanyTrait;
 
     public $url;
 
     public function __construct()
     {
         //
-        $this->url = config('app.one_health.url') . '/fhir-r4/v1';
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
     }
 
     public function postPutEncounter($OHEncounter, $pending = false, $requestBody = [])
@@ -36,53 +36,53 @@ class EncounterService
 
         if (empty($requestBody)) {
             $request = [
-                "resourceType" => "Encounter",
-                "status"       => $OHEncounter?->status,
-                "class"        => [
-                    "system"  => $OHEncounter?->class_system,
-                    "code"    => $OHEncounter?->class_code,
-                    "display" => $OHEncounter?->class_display,
+                'resourceType' => 'Encounter',
+                'status' => $OHEncounter?->status,
+                'class' => [
+                    'system' => $OHEncounter?->class_system,
+                    'code' => $OHEncounter?->class_code,
+                    'display' => $OHEncounter?->class_display,
                 ],
-                "subject" => [
-                    "reference" => $OHEncounter?->subject_reference . $OHEncounter?->OHPatient?->id_patient,
-                    "display"   => $OHEncounter?->OHPatient?->name_text,
+                'subject' => [
+                    'reference' => $OHEncounter?->subject_reference.$OHEncounter?->OHPatient?->id_patient,
+                    'display' => $OHEncounter?->OHPatient?->name_text,
                 ],
-                "participant" => $this->getParticipant($OHEncounter),
-                "period" => [
-                    "start" => $OHEncounter?->period_start,
-                    "end"   => $OHEncounter?->period_end,
+                'participant' => $this->getParticipant($OHEncounter),
+                'period' => [
+                    'start' => $OHEncounter?->period_start,
+                    'end' => $OHEncounter?->period_end,
                 ],
-                "location"        => $this->getLocation($OHEncounter),
-                "statusHistory"   => $this->getStatusHistory($OHEncounter?->encounter),
-                "serviceProvider" => [
-                    "reference" => $OHEncounter?->service_provider_reference . $one_health_organization_id
+                'location' => $this->getLocation($OHEncounter),
+                'statusHistory' => $this->getStatusHistory($OHEncounter?->encounter),
+                'serviceProvider' => [
+                    'reference' => $OHEncounter?->service_provider_reference.$one_health_organization_id,
                 ],
-                "identifier" => [
+                'identifier' => [
                     [
-                        "system" => $OHEncounter?->OHEncounterIdentifier?->system . $one_health_organization_id,
-                        "value"  => $OHEncounter?->OHEncounterIdentifier?->value,
-                    ]
+                        'system' => $OHEncounter?->OHEncounterIdentifier?->system.$one_health_organization_id,
+                        'value' => $OHEncounter?->OHEncounterIdentifier?->value,
+                    ],
                 ],
-                "hospitalization" => [
-                    "dischargeDisposition" => [
-                        "coding" => [
+                'hospitalization' => [
+                    'dischargeDisposition' => [
+                        'coding' => [
                             [
-                                "system"  => $OHEncounter?->OHEncounterHospitalDischarge?->coding_system,
-                                "code"    => $OHEncounter?->OHEncounterHospitalDischarge?->coding_code,
-                                "display" => $OHEncounter?->OHEncounterHospitalDischarge?->coding_display,
-                            ]
+                                'system' => $OHEncounter?->OHEncounterHospitalDischarge?->coding_system,
+                                'code' => $OHEncounter?->OHEncounterHospitalDischarge?->coding_code,
+                                'display' => $OHEncounter?->OHEncounterHospitalDischarge?->coding_display,
+                            ],
                         ],
-                        "text" => $OHEncounter?->OHEncounterHospitalDischarge?->text
-                    ]
+                        'text' => $OHEncounter?->OHEncounterHospitalDischarge?->text,
+                    ],
                 ],
-                "diagnosis" => $this->getDiagnosis($OHEncounter)
+                'diagnosis' => $this->getDiagnosis($OHEncounter),
             ];
 
-            if (!$OHEncounter?->period_end) {
+            if (! $OHEncounter?->period_end) {
                 unset($request['period']['end']);
             }
 
-            if (!$OHEncounter?->encounter?->hospital_discharge_text) {
+            if (! $OHEncounter?->encounter?->hospital_discharge_text) {
                 unset($request['hospitalization']);
             }
 
@@ -100,13 +100,13 @@ class EncounterService
 
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHEncounter)],
-                    'model_ids'      => [$OHEncounter?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHEncounter)],
+                    'model_ids' => [$OHEncounter?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutEncounter',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 Log::error('EncounterService->postPutEncounter', $request);
@@ -122,13 +122,13 @@ class EncounterService
 
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHEncounter)],
-                    'model_ids'      => [$OHEncounter?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHEncounter)],
+                    'model_ids' => [$OHEncounter?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutEncounter',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 // dd($request);
@@ -147,7 +147,7 @@ class EncounterService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url . '/Encounter', $request);
+            ->post($this->url.'/Encounter', $request);
 
         if ($response->unauthorized()) {
 
@@ -156,21 +156,23 @@ class EncounterService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->post($this->url . '/Encounter', $request);
+                ->post($this->url.'/Encounter', $request);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        //edit id_encounter with response API
+        // edit id_encounter with response API
         $OHEncounter->updateQuietly([
-            'id_encounter' => isset($responseBody['id']) ? $responseBody['id'] : null
+            'id_encounter' => isset($responseBody['id']) ? $responseBody['id'] : null,
         ]);
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_EncounterService->postEncounter', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_EncounterService->postEncounter', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -181,7 +183,7 @@ class EncounterService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->put($this->url . '/Encounter/' . $OHEncounter?->id_encounter, $request);
+            ->put($this->url.'/Encounter/'.$OHEncounter?->id_encounter, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHEncounter?->encounter?->company);
@@ -189,16 +191,18 @@ class EncounterService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->put($this->url . '/Encounter/' . $OHEncounter?->id_encounter, $request);
+                ->put($this->url.'/Encounter/'.$OHEncounter?->id_encounter, $request);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_EncounterService->putEncounter', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_EncounterService->putEncounter', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -209,10 +213,10 @@ class EncounterService
 
         foreach ($OHEncounter?->OHEncounterLocations ?? [] as $key => $location) {
             $locations[] = [
-                "location" => [
-                    "reference" => $location?->location_reference . $location?->OHLocation?->id_location,
-                    "display"   => $location?->location_display
-                ]
+                'location' => [
+                    'reference' => $location?->location_reference.$location?->OHLocation?->id_location,
+                    'display' => $location?->location_display,
+                ],
             ];
         }
 
@@ -225,11 +229,11 @@ class EncounterService
 
         foreach ($encounter->statusHistories ?? [] as $key => $status) {
             $status_histories[] = [
-                "status" => $status?->status,
-                "period" => [
-                    "start" => $status?->period_start,
-                    "end" => $status?->period_end,
-                ]
+                'status' => $status?->status,
+                'period' => [
+                    'start' => $status?->period_start,
+                    'end' => $status?->period_end,
+                ],
             ];
         }
 
@@ -242,21 +246,21 @@ class EncounterService
 
         foreach ($OHEncounter?->OHEncounterParticipants ?? [] as $key => $participant) {
             $participants[] = [
-                "type" => [
+                'type' => [
                     [
-                        "coding" => [
+                        'coding' => [
                             [
-                                "system"  => $participant?->type_coding_system,
-                                "code"    => $participant?->type_coding_code,
-                                "display" => $participant?->type_coding_display,
-                            ]
-                        ]
-                    ]
+                                'system' => $participant?->type_coding_system,
+                                'code' => $participant?->type_coding_code,
+                                'display' => $participant?->type_coding_display,
+                            ],
+                        ],
+                    ],
                 ],
-                "individual" => [
-                    "reference" => $participant?->individual_reference . $participant?->OHPractitioner?->id_practitiont,
-                    "display"   => $participant?->individual_display
-                ]
+                'individual' => [
+                    'reference' => $participant?->individual_reference.$participant?->OHPractitioner?->id_practitiont,
+                    'display' => $participant?->individual_display,
+                ],
             ];
         }
 
@@ -269,10 +273,10 @@ class EncounterService
 
         foreach ($OHEncounter?->OHConditions ?? [] as $key => $OHCondition) {
             $diagnosis[] = [
-                "condition" => [
-                    "reference" => "Condition/" . $OHCondition?->id_condition
+                'condition' => [
+                    'reference' => 'Condition/'.$OHCondition?->id_condition,
                 ],
-                "rank" => $key + 1
+                'rank' => $key + 1,
             ];
         }
 

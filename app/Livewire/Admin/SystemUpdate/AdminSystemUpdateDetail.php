@@ -2,18 +2,23 @@
 
 namespace App\Livewire\Admin\SystemUpdate;
 
-use App\Models\SystemUpdate\SystemUpdate;
 use App\Helpers\AlertHelper;
+use App\Models\SystemUpdate\SystemUpdate;
 use Livewire\Component;
 use Session;
 
 class AdminSystemUpdateDetail extends Component
 {
     public $updateId;
+
     public $title;
+
     public $content;
+
     public $type = 'info';
+
     public $is_active = true;
+
     public $published_at;
 
     public $types = [
@@ -80,6 +85,7 @@ class AdminSystemUpdateDetail extends Component
     public function cancel()
     {
         Session::forget('system_update_id');
+
         return redirect()->route('admin.system-update.index');
     }
 

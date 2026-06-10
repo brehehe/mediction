@@ -17,23 +17,28 @@ class PurchaseOrder extends Model
 
     protected $guarded = ['id'];
 
-    public function purchaseRequisition() {
+    public function purchaseRequisition()
+    {
         return $this->hasOne(PurchaseRequisition::class);
     }
 
-    public function purchaseOrderItems() {
+    public function purchaseOrderItems()
+    {
         return $this->hasMany(PurchaseOrderItem::class);
     }
 
-    public function supplier() {
+    public function supplier()
+    {
         return $this->belongsTo(Supplier::class);
     }
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function company() {
+    public function company()
+    {
         return $this->belongsTo(Company::class);
     }
 

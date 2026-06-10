@@ -9,13 +9,18 @@ use Livewire\WithPagination;
 class AdminReportGoodsComeIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
 
     public function mount()
@@ -40,8 +45,9 @@ class AdminReportGoodsComeIndex extends Component
                 $query->whereDate('created_at', '<=', $end_date);
             })
             ->where('type', 'in');
+
         return view('livewire.admin.report.goods-come.admin-report-goods-come-index', [
-            'productStockHistorys' => $productStockHistorys->paginate($this->perPage)
+            'productStockHistorys' => $productStockHistorys->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

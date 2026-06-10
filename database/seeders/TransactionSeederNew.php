@@ -4,27 +4,25 @@ namespace Database\Seeders;
 
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductType;
-use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Unit\Unit;
 use App\Models\User;
-use App\Models\User\UserCompanyRole;
-use App\Models\User\UserDetail;
 use App\Models\User\UserType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * TransactionSeederNew - Seeder untuk update/create transaksi dari CSV
@@ -46,13 +44,21 @@ class TransactionSeederNew extends Seeder
 
     // Cache untuk data yang sering digunakan
     private $company;
+
     private $branch;
+
     private $adminUser;
+
     private $paymentMethods = [];
+
     private $productType;
+
     private $productUnit;
+
     private $existingProducts = [];
+
     private $existingTransactions = [];
+
     private $processedUsers = [];
 
     /**
@@ -66,11 +72,12 @@ class TransactionSeederNew extends Seeder
         $this->initializeCache();
 
         // Parse CSV files
-        $transactionCsvPath = __DIR__ . '/csvs/transaction_new.csv';
-        $transactionDetailCsvPath = __DIR__ . '/csvs/transaction_detail_new.csv';
+        $transactionCsvPath = __DIR__.'/csvs/transaction_new.csv';
+        $transactionDetailCsvPath = __DIR__.'/csvs/transaction_detail_new.csv';
 
-        if (!file_exists($transactionCsvPath) || !file_exists($transactionDetailCsvPath)) {
+        if (! file_exists($transactionCsvPath) || ! file_exists($transactionDetailCsvPath)) {
             $this->command->error('CSV files not found!');
+
             return;
         }
 
@@ -98,7 +105,7 @@ class TransactionSeederNew extends Seeder
             $skippedCount += $result['skipped'];
         }
 
-        $this->command->info("=== Transaction Import Completed ===");
+        $this->command->info('=== Transaction Import Completed ===');
         $this->command->info("✅ Created: {$createdCount} transactions");
         $this->command->info("⚠️  Skipped (already exists): {$skippedCount} transactions");
 
@@ -113,11 +120,11 @@ class TransactionSeederNew extends Seeder
      */
     private function initializeCache()
     {
-        $this->company = \App\Models\Company\Company::first();
+        $this->company = Company::first();
         $this->branch = Branch::where('company_id', $this->company->id)->first();
         $this->adminUser = User::where('company_id', $this->company->id)->first();
 
-        if (!$this->company || !$this->branch || !$this->adminUser) {
+        if (! $this->company || ! $this->branch || ! $this->adminUser) {
             throw new Exception('Company, Branch, or Admin User not found. Please ensure you have basic data setup.');
         }
 
@@ -147,10 +154,10 @@ class TransactionSeederNew extends Seeder
                 $this->existingTransactions[$code] = $id;
             });
 
-        $this->command->info("📦 Cache initialized");
-        $this->command->info("  - Products: " . count($this->existingProducts));
-        $this->command->info("  - Existing Transactions: " . count($this->existingTransactions));
-        $this->command->info("  - Payment Methods: " . count($this->paymentMethods));
+        $this->command->info('📦 Cache initialized');
+        $this->command->info('  - Products: '.count($this->existingProducts));
+        $this->command->info('  - Existing Transactions: '.count($this->existingTransactions));
+        $this->command->info('  - Payment Methods: '.count($this->paymentMethods));
     }
 
     /**
@@ -174,7 +181,7 @@ class TransactionSeederNew extends Seeder
 
         return [
             'created' => $createdCount,
-            'skipped' => $skippedCount
+            'skipped' => $skippedCount,
         ];
     }
 
@@ -200,13 +207,13 @@ class TransactionSeederNew extends Seeder
             $totalProductPrice = 0;
             if (isset($groupedDetails[$code])) {
                 foreach ($groupedDetails[$code] as $detail) {
-                    $totalProductPrice += (float)str_replace(',', '.', $detail['sub_total']);
+                    $totalProductPrice += (float) str_replace(',', '.', $detail['sub_total']);
                 }
             }
 
             // Convert and parse values
-            $cash = (float)str_replace(',', '.', $row['cash'] ?? '0');
-            $debit = (float)str_replace(',', '.', $row['debit'] ?? '0');
+            $cash = (float) str_replace(',', '.', $row['cash'] ?? '0');
+            $debit = (float) str_replace(',', '.', $row['debit'] ?? '0');
             $paymentAmount = $cash + $debit;
 
             // Create transaction
@@ -246,8 +253,8 @@ class TransactionSeederNew extends Seeder
                 'status' => 'completed',
                 'type' => 'non-resep',
                 'order' => $currentOrder,
-                'created_at' => $dateFormatted . ' 00:00:00',
-                'updated_at' => $dateFormatted . ' 00:00:00',
+                'created_at' => $dateFormatted.' 00:00:00',
+                'updated_at' => $dateFormatted.' 00:00:00',
             ];
 
             Transaction::create($transactionData);
@@ -264,10 +271,12 @@ class TransactionSeederNew extends Seeder
             $this->existingTransactions[$code] = $transactionId;
 
             DB::commit();
+
             return 'created';
         } catch (Exception $e) {
             DB::rollback();
-            $this->command->error("❌ Error creating transaction {$code}: " . $e->getMessage());
+            $this->command->error("❌ Error creating transaction {$code}: ".$e->getMessage());
+
             return 'skipped';
         }
     }
@@ -288,19 +297,20 @@ class TransactionSeederNew extends Seeder
         $existingUser = User::where('name', $patientName)->first();
         if ($existingUser) {
             $this->processedUsers[$patientName] = $existingUser->id;
+
             return $existingUser->id;
         }
 
         // Create new user
         $name = strtolower(str_replace(' ', '', $patientName));
-        $username = $name . uniqid();
+        $username = $name.uniqid();
         $userId = Str::uuid();
 
         $userData = [
             'id' => $userId,
             'name' => $patientName,
             'username' => $username,
-            'email' => $username . '@example.com',
+            'email' => $username.'@example.com',
             'password' => Hash::make('12345678'),
             'company_id' => $this->company->id,
             'type_user' => 'patient',
@@ -314,6 +324,7 @@ class TransactionSeederNew extends Seeder
         RoleHelper::assignRoleToUserInCompany($user, 'Pasien', $this->company->id, null, false, true);
 
         $this->processedUsers[$patientName] = $user->id;
+
         return $user->id;
     }
 
@@ -348,9 +359,9 @@ class TransactionSeederNew extends Seeder
     {
         foreach ($details as $detail) {
             $productId = $this->getOrCreateProduct($detail);
-            $quantity = (int)$detail['Qty'];
-            $price = (float)str_replace(',', '.', $detail['price']);
-            $subTotal = (float)str_replace(',', '.', $detail['sub_total']);
+            $quantity = (int) $detail['Qty'];
+            $price = (float) str_replace(',', '.', $detail['price']);
+            $subTotal = (float) str_replace(',', '.', $detail['sub_total']);
 
             $hppPrice = $this->getHppPrice($productId);
 
@@ -365,8 +376,8 @@ class TransactionSeederNew extends Seeder
                 'sub_total_price_hpp' => $hppPrice * $quantity,
                 'type_transaction' => 'medicine',
                 'company_id' => $this->company->id,
-                'created_at' => $dateFormatted . ' 00:00:00',
-                'updated_at' => $dateFormatted . ' 00:00:00',
+                'created_at' => $dateFormatted.' 00:00:00',
+                'updated_at' => $dateFormatted.' 00:00:00',
             ];
 
             $transactionDetail = TransactionDetail::create($detailData);
@@ -385,8 +396,8 @@ class TransactionSeederNew extends Seeder
                 'profit' => $subTotal,
                 'margin' => 100,
                 'company_id' => $this->company->id,
-                'created_at' => $dateFormatted . ' 00:00:00',
-                'updated_at' => $dateFormatted . ' 00:00:00',
+                'created_at' => $dateFormatted.' 00:00:00',
+                'updated_at' => $dateFormatted.' 00:00:00',
             ]);
 
             // Update or create product price
@@ -455,7 +466,7 @@ class TransactionSeederNew extends Seeder
     private function parseCSV($filePath)
     {
         $handle = fopen($filePath, 'r');
-        if (!$handle) {
+        if (! $handle) {
             throw new Exception("Cannot open CSV file: {$filePath}");
         }
 
@@ -469,6 +480,7 @@ class TransactionSeederNew extends Seeder
         }
 
         fclose($handle);
+
         return $data;
     }
 

@@ -2,8 +2,12 @@
 
 namespace App\Console\Commands\Defecta;
 
+use App\Models\Defecta\Defecta;
+use App\Models\Notification;
 use App\Services\Defecta\DefectaService;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class DefectaCommand extends Command
@@ -27,36 +31,40 @@ class DefectaCommand extends Command
      */
     public function handle()
     {
-        $defectaService = new DefectaService();
+        $defectaService = new DefectaService;
         $defectaService->runDefecta();
 
         $this->info('Defecta service berhasil dijalankan.');
         Log::info('Defecta service berhasil dijalankan.');
 
         // Notification Logic
-        $this->info("Checking for new defects to notify...");
+        $this->info('Checking for new defects to notify...');
 
-        $defectaCounts = \App\Models\Defecta\Defecta::where('status', 'new')
-             ->whereDate('updated_at', \Carbon\Carbon::today())
-             ->select('company_id', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
-             ->groupBy('company_id')
-             ->get();
+        $defectaCounts = Defecta::where('status', 'new')
+            ->whereDate('updated_at', Carbon::today())
+            ->select('company_id', DB::raw('count(*) as count'))
+            ->groupBy('company_id')
+            ->get();
 
         foreach ($defectaCounts as $defecta) {
-            if ($defecta->count <= 0) continue;
+            if ($defecta->count <= 0) {
+                continue;
+            }
 
             $companyId = $defecta->company_id;
 
             // Avoid duplicate notifications for today
-            $exists = \App\Models\Notification::where('type', 'defecta')
+            $exists = Notification::where('type', 'defecta')
                 ->where('company_id', $companyId)
-                ->whereDate('created_at', \Carbon\Carbon::today())
+                ->whereDate('created_at', Carbon::today())
                 ->exists();
 
-            if ($exists) continue;
+            if ($exists) {
+                continue;
+            }
 
             try {
-                \App\Models\Notification::create([
+                Notification::create([
                     'company_id' => $companyId,
                     'branch_id' => null,
                     'name' => 'System',
@@ -78,7 +86,7 @@ class DefectaCommand extends Command
             } catch (\Exception $e) {
                 Log::error('Failed to create defecta notification', [
                     'company_id' => $companyId,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }

@@ -4,18 +4,22 @@ namespace App\Models\Transaction;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Deposit\Deposit;
 use App\Models\Insurance\Insurance;
 use App\Models\Location\Location;
+use App\Models\Patient\PatientReferralIncentive;
 use App\Models\Poly\Poly;
+use App\Models\TransactionInstallment;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
-use App\Models\User\UserIncentive;
-use App\Models\User\UserPrice;
-use App\Models\User\UserType;
 // use App\Observers\Transaction\TransactionDetailObserver;
 // use App\Observers\Transaction\TransactionRecipeObserver;
 // use App\Observers\TransactionObserver;
+use App\Models\User\UserIncentive;
+use App\Models\User\UserPrice;
+use App\Models\User\UserType;
+use App\Models\User\UserTypeIncentive;
 use App\Services\DoctorIncentiveService;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -76,7 +80,7 @@ class Transaction extends Model
 
     public function transactionInstallments()
     {
-        return $this->hasMany(\App\Models\TransactionInstallment::class);
+        return $this->hasMany(TransactionInstallment::class);
     }
 
     public function transactionPrimary()
@@ -754,12 +758,12 @@ class Transaction extends Model
 
     public function deposit()
     {
-        return $this->belongsTo(\App\Models\Deposit\Deposit::class, 'deposit_id');
+        return $this->belongsTo(Deposit::class, 'deposit_id');
     }
 
     public function insurance()
     {
-        return $this->belongsTo(insurance::class);
+        return $this->belongsTo(Insurance::class);
     }
 
     /**
@@ -784,7 +788,7 @@ class Transaction extends Model
         $referralUserTypeId = $patient->user_type_id;
 
         // Check if a referral incentive has already been awarded for this patient
-        $existingIncentive = \App\Models\Patient\PatientReferralIncentive::where('referred_id', $modelUpdate->patient_id)->exists();
+        $existingIncentive = PatientReferralIncentive::where('referred_id', $modelUpdate->patient_id)->exists();
         if ($existingIncentive) {
             \Log::info('Referral incentive already awarded for this patient', ['patient_id' => $modelUpdate->patient_id]);
 
@@ -809,7 +813,7 @@ class Transaction extends Model
         $grandTotalPrice = $modelUpdate->grand_total_price ?? 0;
 
         // Find incentive rule based on the patient's referral user type
-        $userTypeIncentive = \App\Models\User\UserTypeIncentive::findIncentiveForUserType(
+        $userTypeIncentive = UserTypeIncentive::findIncentiveForUserType(
             $referralUserTypeId,
             $grandTotalPrice,
             $modelUpdate->company_id
@@ -827,7 +831,7 @@ class Transaction extends Model
         $incentiveAmount = $userTypeIncentive->calculateIncentive($grandTotalPrice);
 
         try {
-            $result = \App\Models\Patient\PatientReferralIncentive::updateOrCreate(
+            $result = PatientReferralIncentive::updateOrCreate(
                 [
                     'referred_id' => $modelUpdate->patient_id,
                     'transaction_id' => $modelUpdate->id,

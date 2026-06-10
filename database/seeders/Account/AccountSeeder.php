@@ -4,7 +4,6 @@ namespace Database\Seeders\Account;
 
 use App\Models\Account\Account;
 use App\Models\Company\Company;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -17,8 +16,9 @@ class AccountSeeder extends Seeder
     {
         $file = database_path('seeders/csvs/account.csv');
 
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
+
             return;
         }
 

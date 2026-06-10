@@ -16,12 +16,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Observation extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'effectived_date_time' => 'date',
-        'issued' => 'date'
+        'issued' => 'date',
     ];
 
     protected static function boot()
@@ -41,8 +42,6 @@ class Observation extends Model
 
     /**
      * Get the practitioner that owns the Observation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function practitioner(): BelongsTo
     {
@@ -51,8 +50,6 @@ class Observation extends Model
 
     /**
      * Get the petient that owns the Observation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -61,8 +58,6 @@ class Observation extends Model
 
     /**
      * Get the encounter that owns the Observation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {
@@ -71,8 +66,6 @@ class Observation extends Model
 
     /**
      * Get the OHObservation associated with the Observation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHObservation(): HasOne
     {

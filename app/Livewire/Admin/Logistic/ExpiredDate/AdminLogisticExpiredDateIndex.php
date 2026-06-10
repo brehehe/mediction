@@ -7,24 +7,32 @@ use App\Models\Notification;
 use App\Models\Product\Product;
 use App\Models\Product\ProductExpiredDate;
 use Auth;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminLogisticExpiredDateIndex extends Component
 {
-
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
         'showOnlyNotified' => ['except' => false],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
+
     public $products = [];
+
     public $product_id;
+
     public $showOnlyNotified = false;
 
     public function mount()
@@ -41,7 +49,7 @@ class AdminLogisticExpiredDateIndex extends Component
 
     public function toggleNotificationFilter()
     {
-        $this->showOnlyNotified = !$this->showOnlyNotified;
+        $this->showOnlyNotified = ! $this->showOnlyNotified;
         $this->resetPage();
     }
 
@@ -55,8 +63,9 @@ class AdminLogisticExpiredDateIndex extends Component
         try {
             $productExpiredDate = ProductExpiredDate::find($productExpiredDateId[0]);
 
-            if (!$productExpiredDate) {
+            if (! $productExpiredDate) {
                 AlertHelper::error('Gagal', 'Data expired date tidak ditemukan.');
+
                 return;
             }
 
@@ -73,7 +82,7 @@ class AdminLogisticExpiredDateIndex extends Component
 
             // Handle expired_date for precision
             if ($productExpiredDate->expired_date) {
-                $expiredDateStr = \Carbon\Carbon::parse($productExpiredDate->expired_date)->format('Y-m-d');
+                $expiredDateStr = Carbon::parse($productExpiredDate->expired_date)->format('Y-m-d');
                 $query->whereRaw("data->>'expired_date' = ?", [$expiredDateStr]);
             }
 
@@ -82,7 +91,7 @@ class AdminLogisticExpiredDateIndex extends Component
             AlertHelper::success('Berhasil', 'Notifikasi berhasil dihapus.');
 
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus notifikasi: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus notifikasi: '.$e->getMessage());
         }
     }
 
@@ -96,8 +105,9 @@ class AdminLogisticExpiredDateIndex extends Component
         try {
             $productExpiredDate = ProductExpiredDate::find($productExpiredDateId[0]);
 
-            if (!$productExpiredDate) {
+            if (! $productExpiredDate) {
                 AlertHelper::error('Gagal', 'Data expired date tidak ditemukan.');
+
                 return;
             }
 
@@ -107,13 +117,13 @@ class AdminLogisticExpiredDateIndex extends Component
                 ->whereRaw("data->>'product_id' = ?", [$productExpiredDate->product_id]);
 
             if ($productExpiredDate->batch_number) {
-                 $query->whereRaw("data->>'batch_number' = ?", [$productExpiredDate->batch_number]);
+                $query->whereRaw("data->>'batch_number' = ?", [$productExpiredDate->batch_number]);
             } else {
-                 $query->whereRaw("(data->>'batch_number' IS NULL OR data->>'batch_number' = 'null')");
+                $query->whereRaw("(data->>'batch_number' IS NULL OR data->>'batch_number' = 'null')");
             }
 
             if ($productExpiredDate->expired_date) {
-                $expiredDateStr = \Carbon\Carbon::parse($productExpiredDate->expired_date)->format('Y-m-d');
+                $expiredDateStr = Carbon::parse($productExpiredDate->expired_date)->format('Y-m-d');
                 $query->whereRaw("data->>'expired_date' = ?", [$expiredDateStr]);
             }
 
@@ -124,7 +134,7 @@ class AdminLogisticExpiredDateIndex extends Component
             AlertHelper::success('Berhasil', 'Data expired date berhasil dihapus.');
 
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data: '.$e->getMessage());
         }
     }
 
@@ -134,7 +144,8 @@ class AdminLogisticExpiredDateIndex extends Component
         $this->resetPage();
     }
 
-    public function render() {
+    public function render()
+    {
         $products = ProductExpiredDate::search($this->search)
             ->with('product:id,name,sku_number,unit_id', 'company:id,name', 'branch:id,name', 'product.unit:id,name');
 
@@ -174,7 +185,7 @@ class AdminLogisticExpiredDateIndex extends Component
             }
 
             if ($item->expired_date) {
-                $expiredDateStr = \Carbon\Carbon::parse($item->expired_date)->format('Y-m-d');
+                $expiredDateStr = Carbon::parse($item->expired_date)->format('Y-m-d');
                 $query->whereRaw("data->>'expired_date' = ?", [$expiredDateStr]);
             }
 

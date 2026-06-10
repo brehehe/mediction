@@ -21,28 +21,67 @@ use Throwable;
 
 class QueueRegisterCreatePatient extends Component
 {
-    use RegionTrait, AuthenticateTrait;
+    use AuthenticateTrait, RegionTrait;
+
     protected PatientService $patientService;
 
-    //Array
+    // Array
     public $provinces = [];
+
     public $cities = [];
+
     public $districts = [];
+
     public $subDistricts = [];
+
     public $maritalStatusDetails = [];
+
     public $administrativeGenderDetails = [];
 
-    //Data
+    // Data
     public bool $identity_card_mother = false; // default: NIK (OFF)
-    public $name, $identity_card, $email, $phone, $birth_date, $age, $family_status, $marital_status, $administrative_gender, $blood_group;
-    public $province_code, $city_code, $district_code, $sub_district_code;
-    public $address, $postal_code, $rt_code, $rw_code;
+
+    public $name;
+
+    public $identity_card;
+
+    public $email;
+
+    public $phone;
+
+    public $birth_date;
+
+    public $age;
+
+    public $family_status;
+
+    public $marital_status;
+
+    public $administrative_gender;
+
+    public $blood_group;
+
+    public $province_code;
+
+    public $city_code;
+
+    public $district_code;
+
+    public $sub_district_code;
+
+    public $address;
+
+    public $postal_code;
+
+    public $rt_code;
+
+    public $rw_code;
 
     public function render()
     {
         return view('livewire.mobile.queue-register.queue-register-create-patient')->layout('layout.mobile.app-mobile', [
-            'activeTab'  => 'queue-register-create-patient',
-            'title'      => 'Queue',
+            'activeTab' => 'queue-register-create-patient',
+            'title' => 'Queue',
             'showHeader' => false,
             'showBottom' => false,
         ]);
@@ -80,7 +119,7 @@ class QueueRegisterCreatePatient extends Component
     public function updatedProvinceCode()
     {
         $this->city_code = null;
-        $this->cities    = $this->getCityTrait($this->province_code);
+        $this->cities = $this->getCityTrait($this->province_code);
         $this->reset(['city_code', 'district_code', 'sub_district_code']);
     }
 
@@ -132,48 +171,47 @@ class QueueRegisterCreatePatient extends Component
                         }
                     },
                 ],
-                'province_code'         => 'required|string|max:500',
-                'city_code'             => 'required|string|max:500',
-                'district_code'         => 'required|string|max:500',
-                'sub_district_code'     => 'required|string|max:500',
-                'address'               => 'required|string|max:500',
-                'postal_code'           => 'required|string|max:20',
-                'blood_group'           => 'nullable|string|max:10',
+                'province_code' => 'required|string|max:500',
+                'city_code' => 'required|string|max:500',
+                'district_code' => 'required|string|max:500',
+                'sub_district_code' => 'required|string|max:500',
+                'address' => 'required|string|max:500',
+                'postal_code' => 'required|string|max:20',
+                'blood_group' => 'nullable|string|max:10',
                 'administrative_gender' => 'required|in:male,female',
-                'birth_date'            => 'required|date|before:today',
-                'family_status'         => 'required|string',
-                'marital_status'        => 'nullable',
-                'rt_code'               => 'required',
-                'rw_code'               => 'required',
+                'birth_date' => 'required|date|before:today',
+                'family_status' => 'required|string',
+                'marital_status' => 'nullable',
+                'rt_code' => 'required',
+                'rw_code' => 'required',
             ],
             [
-                'name.required'                  => 'Nama wajib diisi',
-                'identity_card.required'         => 'NIK wajib diisi',
-                'identity_card.digits'           => 'NIK harus terdiri dari 16 digit',
-                'identity_card.regex'            => 'NIK hanya boleh berisi angka',
-                'email.email'                    => 'Format email tidak valid',
-                'phone.required'                 => 'Nomor telepon wajib diisi',
-                'phone.regex'                    => 'Format nomor telepon tidak valid',
-                'province_code.required'         => 'Provinsi wajib diisi',
-                'city_code.required'             => 'Kota/kabupaten wajib diisi',
-                'district_code.required'         => 'Kecamatan wajib diisi',
-                'sub_district_code.required'     => 'Kelurahan wajib diisi',
-                'address.required'               => 'Alamat wajib diisi',
+                'name.required' => 'Nama wajib diisi',
+                'identity_card.required' => 'NIK wajib diisi',
+                'identity_card.digits' => 'NIK harus terdiri dari 16 digit',
+                'identity_card.regex' => 'NIK hanya boleh berisi angka',
+                'email.email' => 'Format email tidak valid',
+                'phone.required' => 'Nomor telepon wajib diisi',
+                'phone.regex' => 'Format nomor telepon tidak valid',
+                'province_code.required' => 'Provinsi wajib diisi',
+                'city_code.required' => 'Kota/kabupaten wajib diisi',
+                'district_code.required' => 'Kecamatan wajib diisi',
+                'sub_district_code.required' => 'Kelurahan wajib diisi',
+                'address.required' => 'Alamat wajib diisi',
                 'administrative_gender.required' => 'Jenis kelamin wajib dipilih',
-                'administrative_gender.in'       => 'Jenis kelamin harus male atau female',
-                'birth_date.required'            => 'Tanggal lahir wajjib diisi',
-                'birth_date.before'              => 'Tanggal lahir harus sebelum hari ini',
-                'family_status.required'         => 'Status keluarga wajib diisi',
-                'postal_code.required'           => 'Kode pos wajib diisi',
-                'marital_status.required'        => 'Status pernikahan wajib dipilih',
-                'location_id.required'           => 'Poli wajib dipilih',
-                'doctor_id.required'             => 'Dokter wajib dipilih',
-                'control_doctor_id.required'     => 'Control doctor wajib dipilih',
-                'rt_code.required'               => 'RT wajib diisi',
-                'rw_code.required'               => 'RW wajib diisi',
+                'administrative_gender.in' => 'Jenis kelamin harus male atau female',
+                'birth_date.required' => 'Tanggal lahir wajjib diisi',
+                'birth_date.before' => 'Tanggal lahir harus sebelum hari ini',
+                'family_status.required' => 'Status keluarga wajib diisi',
+                'postal_code.required' => 'Kode pos wajib diisi',
+                'marital_status.required' => 'Status pernikahan wajib dipilih',
+                'location_id.required' => 'Poli wajib dipilih',
+                'doctor_id.required' => 'Dokter wajib dipilih',
+                'control_doctor_id.required' => 'Control doctor wajib dipilih',
+                'rt_code.required' => 'RT wajib diisi',
+                'rw_code.required' => 'RW wajib diisi',
             ]
         );
-
 
         if (strlen($this->phone) > 15) {
             return AlertHelper::error('Gagal', 'Nomor telepon tidak boleh lebih dari 15 karakter.');
@@ -195,50 +233,51 @@ class QueueRegisterCreatePatient extends Component
 
         try {
             DB::beginTransaction();
-                $dataPatient = [
-                    'name'                  => $this->name,
-                    'identity_card'         => $this->identity_card,
-                    'identity_card_mother'  => $this->identity_card_mother,
-                    'email'                 => $this->email,
-                    'phone'                 => $this->phone,
-                    'user_id'               => null,
-                    'user_type_id'          => UserType::where('name', 'Umum')->first()?->id,
-                    'address'               => $this->address,
-                    'blood_group'           => $this->blood_group,
-                    'administrative_gender' => $this->administrative_gender,
-                    'birth_date'            => $this->birth_date,
-                    'marital_status'        => $this->marital_status,
-                    'province_code'         => $this->province_code,
-                    'city_code'             => $this->city_code,
-                    'district_code'         => $this->district_code,
-                    'sub_district_code'     => $this->sub_district_code,
-                    'rt_code'               => $this->rt_code,
-                    'rw_code'               => $this->rw_code,
-                    'postal_code'           => $this->postal_code,
-                    'family_status'         => $this->family_status,
-                ];
+            $dataPatient = [
+                'name' => $this->name,
+                'identity_card' => $this->identity_card,
+                'identity_card_mother' => $this->identity_card_mother,
+                'email' => $this->email,
+                'phone' => $this->phone,
+                'user_id' => null,
+                'user_type_id' => UserType::where('name', 'Umum')->first()?->id,
+                'address' => $this->address,
+                'blood_group' => $this->blood_group,
+                'administrative_gender' => $this->administrative_gender,
+                'birth_date' => $this->birth_date,
+                'marital_status' => $this->marital_status,
+                'province_code' => $this->province_code,
+                'city_code' => $this->city_code,
+                'district_code' => $this->district_code,
+                'sub_district_code' => $this->sub_district_code,
+                'rt_code' => $this->rt_code,
+                'rw_code' => $this->rw_code,
+                'postal_code' => $this->postal_code,
+                'family_status' => $this->family_status,
+            ];
 
-                $patient = $this->patientService->updateCreatePatient($dataPatient, null);
+            $patient = $this->patientService->updateCreatePatient($dataPatient, null);
 
-                if (!$patient) {
-                    throw new Exception("error updateCreatePatient", 1);
-                }
+            if (! $patient) {
+                throw new Exception('error updateCreatePatient', 1);
+            }
 
-                $this->patientService->createFamilyMember(Auth::user(), $patient, null, $dataPatient);
+            $this->patientService->createFamilyMember(Auth::user(), $patient, null, $dataPatient);
 
-                // $this->patientService->handlePatientAPIIntegration($patient, $dataPatient);
+            // $this->patientService->handlePatientAPIIntegration($patient, $dataPatient);
 
             DB::commit();
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             DB::rollBack();
             $errors = [
                 'message' => $th->getMessage(),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
             ];
 
-            Log::error("Ada kesalahan submit create patient", $errors);
-            return AlertHelper::error("Gagal", "Terjadi kesalahan saat tambah pasien");
+            Log::error('Ada kesalahan submit create patient', $errors);
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat tambah pasien');
         }
 
         return redirect()->route('mobile.queue.register');
@@ -274,7 +313,7 @@ class QueueRegisterCreatePatient extends Component
         $users = $query->with(['userDetail', 'patient'])->get();
 
         foreach ($users as $user) {
-            if (!$user->userDetail || !$user->userDetail->identity_card) {
+            if (! $user->userDetail || ! $user->userDetail->identity_card) {
                 continue;
             }
 
@@ -303,6 +342,7 @@ class QueueRegisterCreatePatient extends Component
                         // ]);
 
                         $fail($errorMessage);
+
                         return;
                     }
 
@@ -318,16 +358,17 @@ class QueueRegisterCreatePatient extends Component
                     //     'context' => 'Different person/status using same NIK (allowed)'
                     // ]);
                 }
-            } catch (\Exception $e) {
-                Log::warning("Failed to decrypt identity card", [
+            } catch (Exception $e) {
+                Log::warning('Failed to decrypt identity card', [
                     'user_id' => $user->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
+
                 continue;
             }
         }
 
-        Log::info("Identity card validation passed");
+        Log::info('Identity card validation passed');
     }
 
     protected function validateUniqueContactInfo($field, $value, $companyId, $fail)
@@ -382,6 +423,7 @@ class QueueRegisterCreatePatient extends Component
             // ]);
 
             $fail($errorMessage);
+
             return;
         }
 

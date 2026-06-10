@@ -10,13 +10,21 @@ use Livewire\WithPagination;
 class AdminReportSaleIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
 
     public function updatingSearch()
     {
@@ -38,6 +46,7 @@ class AdminReportSaleIndex extends Component
     public function edit($id)
     {
         Session::put('transaction_id', $id);
+
         return redirect()->route('user.sale.report-sale.detail');
     }
 
@@ -49,8 +58,8 @@ class AdminReportSaleIndex extends Component
 
         if ($this->start_date && $this->end_date) {
             $query->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
             ]);
         }
 

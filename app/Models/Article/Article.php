@@ -21,10 +21,10 @@ class Article extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('title', 'ilike', '%' . $search . '%')
-                ->orWhere('content', 'ilike', '%' . $search . '%')
+            return $query->where('title', 'ilike', '%'.$search.'%')
+                ->orWhere('content', 'ilike', '%'.$search.'%')
                 ->orWhereHas('category', function ($q) use ($search) {
-                    $q->where('name', 'ilike', '%' . $search . '%');
+                    $q->where('name', 'ilike', '%'.$search.'%');
                 });
         }
 

@@ -19,9 +19,9 @@ return new class extends Migration
             }
         });
 
-        if (\DB::getDriverName() === 'pgsql') {
-            \DB::statement('ALTER TABLE user_incentives DROP CONSTRAINT IF EXISTS user_incentives_status_check');
-            \DB::statement("ALTER TABLE user_incentives ADD CONSTRAINT user_incentives_status_check CHECK (status IN ('dokter', 'perawat', 'apoteker', 'kasir', 'perawat_produk', 'dokter_produk'))");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE user_incentives DROP CONSTRAINT IF EXISTS user_incentives_status_check');
+            DB::statement("ALTER TABLE user_incentives ADD CONSTRAINT user_incentives_status_check CHECK (status IN ('dokter', 'perawat', 'apoteker', 'kasir', 'perawat_produk', 'dokter_produk'))");
         }
     }
 
@@ -36,9 +36,9 @@ return new class extends Migration
                 $table->dropColumn('transaction_detail_id');
             }
 
-            if (\DB::getDriverName() === 'pgsql') {
-                \DB::statement('ALTER TABLE user_incentives DROP CONSTRAINT IF EXISTS user_incentives_status_check');
-                \DB::statement("ALTER TABLE user_incentives ADD CONSTRAINT user_incentives_status_check CHECK (status IN ('dokter', 'perawat', 'apoteker', 'kasir'))");
+            if (DB::getDriverName() === 'pgsql') {
+                DB::statement('ALTER TABLE user_incentives DROP CONSTRAINT IF EXISTS user_incentives_status_check');
+                DB::statement("ALTER TABLE user_incentives ADD CONSTRAINT user_incentives_status_check CHECK (status IN ('dokter', 'perawat', 'apoteker', 'kasir'))");
             }
         });
     }

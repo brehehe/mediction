@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Patient;
 
-use App\Models\Company\Company;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Patient\Patient;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterPatientAdministrativeGender extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class MasterPatientAdministrativeGender extends Model
 
     /**
      * Get all of the patient for the MasterPatientAdministrativeGender
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function patient(): HasMany
     {
@@ -38,8 +36,6 @@ class MasterPatientAdministrativeGender extends Model
 
     /**
      * Get all of the OHPatient for the MasterPatientAdministrativeGender
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHPatient(): HasMany
     {

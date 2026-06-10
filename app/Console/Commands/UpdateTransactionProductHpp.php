@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\Transaction\TransactionProduct;
 use App\Models\Product\ProductPrice;
+use App\Models\Transaction\TransactionProduct;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -34,8 +34,11 @@ class UpdateTransactionProductHpp extends Command
     protected $description = 'Update hpp_average and hpp_total for TransactionProduct records';
 
     protected $processedCount = 0;
+
     protected $updatedCount = 0;
+
     protected $skippedCount = 0;
+
     protected $errorCount = 0;
 
     /**
@@ -52,7 +55,7 @@ class UpdateTransactionProductHpp extends Command
 
             $this->updateTransactionProductHpp();
 
-            if (!$this->option('dry-run')) {
+            if (! $this->option('dry-run')) {
                 DB::commit();
                 $this->info('Transaction committed successfully.');
             } else {
@@ -61,11 +64,12 @@ class UpdateTransactionProductHpp extends Command
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->error('Error occurred: ' . $e->getMessage());
+            $this->error('Error occurred: '.$e->getMessage());
             Log::error('TransactionProduct HPP update failed', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return Command::FAILURE;
         }
 
@@ -97,14 +101,15 @@ class UpdateTransactionProductHpp extends Command
 
         if ($totalCount === 0) {
             $this->warn('No records found matching the criteria.');
+
             return;
         }
 
         // Apply limit if specified
-        $limit = $this->option('limit') ? (int)$this->option('limit') : 1000;
+        $limit = $this->option('limit') ? (int) $this->option('limit') : 1000;
         if ($totalCount > $limit) {
             $this->warn("Processing only {$limit} records out of {$totalCount} total records.");
-            $this->warn("Use --limit option to process more records.");
+            $this->warn('Use --limit option to process more records.');
         }
 
         $records = $query->limit($limit)->get();
@@ -118,11 +123,11 @@ class UpdateTransactionProductHpp extends Command
                 $progressBar->advance();
             } catch (\Exception $e) {
                 $this->errorCount++;
-                $this->error("\nError processing TransactionProduct ID {$transactionProduct->id}: " . $e->getMessage());
+                $this->error("\nError processing TransactionProduct ID {$transactionProduct->id}: ".$e->getMessage());
                 Log::error('Error processing transaction product HPP', [
                     'transaction_product_id' => $transactionProduct->id,
                     'product_id' => $transactionProduct->product_id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
@@ -139,14 +144,16 @@ class UpdateTransactionProductHpp extends Command
         $this->processedCount++;
 
         $transaction = $transactionProduct->transaction;
-        if (!$transaction) {
+        if (! $transaction) {
             $this->errorCount++;
+
             return;
         }
 
         // Skip if current hpp_average is not 0 and force-zero is not set
-        if (!$this->option('force-zero') && $transactionProduct->hpp_average > 0) {
+        if (! $this->option('force-zero') && $transactionProduct->hpp_average > 0) {
             $this->skippedCount++;
+
             return;
         }
 
@@ -170,6 +177,7 @@ class UpdateTransactionProductHpp extends Command
         // Check if update is needed
         if ($currentHppAverage == $newHppPrice && $currentHppTotal == $newHppTotal) {
             $this->skippedCount++;
+
             return;
         }
 
@@ -188,7 +196,7 @@ class UpdateTransactionProductHpp extends Command
                 'hpp_total' => $newHppTotal,
                 'profit' => $newProfit,
                 'margin' => $newMargin,
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         }
 
@@ -207,7 +215,7 @@ class UpdateTransactionProductHpp extends Command
             ->orderBy('updated_at', 'desc')
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             // Try without branch filter as fallback
             $productPrice = ProductPrice::where('product_id', $productId)
                 ->where('company_id', $companyId)
@@ -216,7 +224,7 @@ class UpdateTransactionProductHpp extends Command
                 ->first();
         }
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return 0;
         }
 
@@ -243,6 +251,7 @@ class UpdateTransactionProductHpp extends Command
 
         // Limit margin to range -100 to 100, then round
         $margin = max(min($margin, 100), -100);
+
         return round($margin);
     }
 
@@ -270,8 +279,8 @@ class UpdateTransactionProductHpp extends Command
         }
 
         if ($this->option('start_date') && $this->option('end_date')) {
-            $startDate = $this->option('start_date') . ' 00:00:00';
-            $endDate = $this->option('end_date') . ' 23:59:59';
+            $startDate = $this->option('start_date').' 00:00:00';
+            $endDate = $this->option('end_date').' 23:59:59';
 
             $query->whereBetween('created_at', [$startDate, $endDate]);
         }
@@ -313,7 +322,7 @@ class UpdateTransactionProductHpp extends Command
                 'end_date' => $this->option('end_date'),
                 'limit' => $this->option('limit'),
                 'force_zero' => $this->option('force-zero'),
-            ]
+            ],
         ]);
     }
 }

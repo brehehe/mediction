@@ -25,7 +25,7 @@ use Livewire\WithPagination;
 
 trait ProductTrait
 {
-    use WithPagination, BranchTrait;
+    use BranchTrait, WithPagination;
 
     public function getProductCategorys()
     {
@@ -147,7 +147,7 @@ trait ProductTrait
             $productStock->quantity += $productUnitQuantity;
             $productStock->save();
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product_id;
             $productStock->branch_id = $branch->id;
             $productStock->company_id = Auth::user()->company_id;
@@ -155,7 +155,7 @@ trait ProductTrait
             $productStock->save();
         }
 
-        if (!empty($batch_numbers)) {
+        if (! empty($batch_numbers)) {
             foreach ($batch_numbers as $key_batch_number => $batch_number) {
                 // Validasi format tanggal expired_date
                 try {
@@ -173,7 +173,6 @@ trait ProductTrait
                     ->where('product_stock_id', $productStock->id)
                     ->where('expired_date', $formattedExpiredDate)
                     ->first();
-
 
                 if ($productExpiredDate) {
                     // Update jumlah stok jika data ditemukan
@@ -197,9 +196,9 @@ trait ProductTrait
 
         // Generate code: IN/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'IN/' . $today . '/';
+        $prefix = 'IN/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -212,9 +211,9 @@ trait ProductTrait
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang masuk: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
+        $description = "Barang masuk: {$productUnitQuantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$productUnitPrice}.";
 
         ProductStockHistory::create([
             'product_id' => $product_id,
@@ -259,7 +258,7 @@ trait ProductTrait
             $productStock->quantity -= $productUnitQuantity;
             $productStock->save();
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product_id;
             $productStock->branch_id = $branch->id;
             $productStock->company_id = Auth::user()->company_id;
@@ -267,7 +266,7 @@ trait ProductTrait
             $productStock->save();
         }
 
-        if (!empty($batch_numbers)) {
+        if (! empty($batch_numbers)) {
             foreach ($batch_numbers as $key_batch_number => $batch_number) {
                 // Validasi format tanggal expired_date
                 try {
@@ -308,9 +307,9 @@ trait ProductTrait
 
         // Generate code: OUT/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'OUT/' . $today . '/';
+        $prefix = 'OUT/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -323,8 +322,8 @@ trait ProductTrait
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
-        $description = "Barang keluar: {$productUnitQuantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$productUnitPrice}.";
+        $code = $prefix.$nextNumber;
+        $description = "Barang keluar: {$productUnitQuantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$productUnitPrice}.";
         ProductStockHistory::create([
             'product_id' => $product_id,
             'product_stock_id' => $productStock->id,
@@ -361,7 +360,7 @@ trait ProductTrait
             $productPrice->is_updated = false;
             $productPrice->save();
         } else {
-            $productPrice = new ProductPrice();
+            $productPrice = new ProductPrice;
             $productPrice->product_id = $product_id;
             $productPrice->branch_id = $this->getBranchOne()->id;
             $productPrice->company_id = Auth::user()->company_id;

@@ -3,47 +3,58 @@
 namespace App\Livewire\Admin\Master\Poly;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
 use App\Models\Master\CodeSystem\Location\MasterLocationStatus;
 use App\Models\Master\CodeSystem\Location\MasterLocationType;
-use App\Models\Poly\Poly;
-use App\Models\User\UserType;
 use App\service\apiservice;
 use App\Traits\Company\CompanyTrait;
 use Auth;
 use DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
-use LaravelLang\Lang\Plugins\Breeze\Master;
-use Illuminate\Support\Facades\Log;
 
 class AdminMasterPolyIndex extends Component
 {
-    use WithPagination, WithFileUploads, CompanyTrait;
+    use CompanyTrait, WithFileUploads, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $company_id;
+
     public $name;
+
     public $description;
+
     public $status;
+
     public $mode;
+
     public $physical_type;
+
     public $image;
+
     public $image_old;
 
     // Array
     public $getCompanies = [];
+
     public $getStatuss = [];
+
     public $getModes = [];
+
     public $getPhysicalTypes = [];
 
     public function mount()
@@ -90,6 +101,7 @@ class AdminMasterPolyIndex extends Component
     {
         $poly = Location::findOrFail($id[0]);
         $poly->delete();
+
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
@@ -119,7 +131,7 @@ class AdminMasterPolyIndex extends Component
                     'mode' => $this->mode,
                     'physical_type' => $this->physical_type,
                     'status' => $this->status,
-                    'slug' => Str::slug($this->name) . '-' . Str::random(5),
+                    'slug' => Str::slug($this->name).'-'.Str::random(5),
                 ]
             );
 
@@ -127,7 +139,7 @@ class AdminMasterPolyIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving poly data: ' . $e->getMessage(), [
+            Log::error('Error saving poly data: '.$e->getMessage(), [
                 'data_id' => $this->data_id,
                 'company_id' => $this->company_id,
                 'name' => $this->name,
@@ -136,10 +148,12 @@ class AdminMasterPolyIndex extends Component
                 'mode' => $this->mode,
                 'physical_type' => $this->physical_type,
             ]);
+
             return AlertHelper::error('Gagal Menyimpan Data', $e->getMessage());
         }
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil Menyimpan Data', 'Data Berhasil Disimpan');
     }
 

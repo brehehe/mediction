@@ -26,13 +26,13 @@ class StorePromotionRequest extends FormRequest
                 'string',
                 'max:50',
                 'unique:promotions,code',
-                'regex:/^[A-Z0-9]+$/' // Only uppercase letters and numbers
+                'regex:/^[A-Z0-9]+$/', // Only uppercase letters and numbers
             ],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'type' => [
                 'required',
-                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points'])
+                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points']),
             ],
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after:start_date',
@@ -49,7 +49,7 @@ class StorePromotionRequest extends FormRequest
             // Customer targeting
             'customer_type' => [
                 'required',
-                Rule::in(['all', 'new', 'existing', 'vip', 'specific'])
+                Rule::in(['all', 'new', 'existing', 'vip', 'specific']),
             ],
             'customer_ids' => 'nullable|array',
             'customer_ids.*' => 'exists:users,id',
@@ -57,7 +57,7 @@ class StorePromotionRequest extends FormRequest
             // Product applicability
             'applicable_to' => [
                 'required',
-                Rule::in(['all_products', 'specific_products', 'categories', 'services'])
+                Rule::in(['all_products', 'specific_products', 'categories', 'services']),
             ],
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'string', // UUID format
@@ -84,7 +84,7 @@ class StorePromotionRequest extends FormRequest
 
             // Terms and conditions
             'terms_conditions' => 'nullable|array',
-            'terms_conditions.*' => 'string|max:500'
+            'terms_conditions.*' => 'string|max:500',
         ];
     }
 
@@ -107,7 +107,7 @@ class StorePromotionRequest extends FormRequest
             'bundle_price.required_if' => 'Harga bundle wajib diisi untuk promosi bundle',
             'image.image' => 'File harus berupa gambar',
             'image.mimes' => 'Format gambar harus jpeg, png, atau jpg',
-            'image.max' => 'Ukuran gambar maksimal 2MB'
+            'image.max' => 'Ukuran gambar maksimal 2MB',
         ];
     }
 

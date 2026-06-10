@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Print;
 
 use App\Http\Controllers\Controller;
-use App\Models\Transaction\Transaction;
-use Illuminate\Http\Request;
 
 class PrintControllerNew extends Controller
 {

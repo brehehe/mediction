@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Patient;
 
-use App\Models\Company\Company;
 use App\Models\Patient\PatientContactRelationship;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterPatientContactRelationship extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class MasterPatientContactRelationship extends Model
 
     /**
      * Get all of the patientContactRelationships for the MasterPatientContactRelationship
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function patientContactRelationships(): HasMany
     {

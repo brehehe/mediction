@@ -4,19 +4,24 @@ namespace App\Livewire\Queue;
 
 use App\Models\Company\Company;
 use App\Models\Location\Location;
-use Livewire\Component;
+use App\Traits\Company\CompanyTrait;
 use Carbon\Carbon;
+use Livewire\Component;
 
 class QueueIndex extends Component
 {
-    use \App\Traits\Company\CompanyTrait;
+    use CompanyTrait;
 
     public $selectedBranch = null;
+
     public $selectedBranchData = null;
+
     public $selectedPoly = null;
 
     public $companies = [];
+
     public $branches = [];
+
     public $polies = [];
 
     public function mount()
@@ -63,7 +68,7 @@ class QueueIndex extends Component
                 'specialties' => Location::where('company_id', $company?->id)->pluck('name')->toArray(),
                 'current_queue' => $company?->transactions()->whereIn('status', ['consultation'])->whereDate('date', Carbon::now())->first()?->code ?? '--',
                 'waiting_queue' => $company?->transactions()->whereIn('status', ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call'])->whereDate('date', Carbon::now())->count(),
-                'total_queue' =>  $company?->transactions()->whereIn('status', ['pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed'])->whereDate('date', Carbon::now())->count(),
+                'total_queue' => $company?->transactions()->whereIn('status', ['pharmacy', 'call_pharmacy', 'sale_pharmacy', 'draft', 'process', 'take_medicine', 'completed'])->whereDate('date', Carbon::now())->count(),
             ];
         }
 
@@ -117,7 +122,7 @@ class QueueIndex extends Component
     private function getPolies($branchId = null)
     {
         $this->polies = [];
-        if (!$branchId) {
+        if (! $branchId) {
             return [];
         }
 

@@ -11,11 +11,14 @@ use Session;
 class AdminLogisticStockMutationIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     public function mount()
@@ -33,6 +36,7 @@ class AdminLogisticStockMutationIndex extends Component
     public function edit($id)
     {
         Session::put('stock_mutation_id', $id);
+
         return redirect()->route('user.logistic.stock-mutation.detail');
     }
 

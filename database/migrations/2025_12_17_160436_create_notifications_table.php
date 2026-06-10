@@ -13,22 +13,22 @@ return new class extends Migration
     {
         Schema::table('notifications', function (Blueprint $table) {
             // Add new fields for product expiry and defecta notifications
-            if (!Schema::hasColumn('notifications', 'type')) {
+            if (! Schema::hasColumn('notifications', 'type')) {
                 $table->string('type', 50)->after('id')->nullable();
             }
-            if (!Schema::hasColumn('notifications', 'title')) {
+            if (! Schema::hasColumn('notifications', 'title')) {
                 $table->string('title')->after('type')->nullable();
             }
-            if (!Schema::hasColumn('notifications', 'message')) {
+            if (! Schema::hasColumn('notifications', 'message')) {
                 $table->text('message')->after('title')->nullable();
             }
-            if (!Schema::hasColumn('notifications', 'branch_id')) {
+            if (! Schema::hasColumn('notifications', 'branch_id')) {
                 $table->foreignUuid('branch_id')->after('company_id')->nullable();
             }
-            if (!Schema::hasColumn('notifications', 'data')) {
+            if (! Schema::hasColumn('notifications', 'data')) {
                 $table->jsonb('data')->after('message')->nullable();
             }
-            if (!Schema::hasColumn('notifications', 'read_at')) {
+            if (! Schema::hasColumn('notifications', 'read_at')) {
                 $table->timestamp('read_at')->after('is_read')->nullable();
             }
         });

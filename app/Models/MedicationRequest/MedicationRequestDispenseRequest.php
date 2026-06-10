@@ -13,12 +13,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MedicationRequestDispenseRequest extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'validity_start' => 'date',
-        'validity_end'   => 'date',
+        'validity_end' => 'date',
     ];
 
     protected static function boot()
@@ -33,8 +34,6 @@ class MedicationRequestDispenseRequest extends Model
 
     /**
      * Get the medicationReq that owns the MedicationRequestDispanseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationReq(): BelongsTo
     {
@@ -43,8 +42,6 @@ class MedicationRequestDispenseRequest extends Model
 
     /**
      * Get the company that owns the MedicationRequestDispanseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function company(): BelongsTo
     {
@@ -53,8 +50,6 @@ class MedicationRequestDispenseRequest extends Model
 
     /**
      * Get the OHMedicationReqDispanseRequest associated with the MedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqDispanseRequest(): HasOne
     {

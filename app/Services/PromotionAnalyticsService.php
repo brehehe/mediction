@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\PromotionEvent;
 use App\Models\PromotionUsageHistory;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class PromotionAnalyticsService
@@ -23,7 +22,7 @@ class PromotionAnalyticsService
         if ($dateRange) {
             $query->whereBetween('created_at', [
                 Carbon::parse($dateRange['start']),
-                Carbon::parse($dateRange['end'])
+                Carbon::parse($dateRange['end']),
             ]);
         }
 
@@ -81,7 +80,7 @@ class PromotionAnalyticsService
             $savings = $promotion->usageHistories->sum('discount_amount');
             $originalRevenue = $promotion->usageHistories->sum('original_amount');
 
-            if (!isset($revenueByType[$type])) {
+            if (! isset($revenueByType[$type])) {
                 $revenueByType[$type] = 0;
                 $savingsByType[$type] = 0;
             }
@@ -179,10 +178,10 @@ class PromotionAnalyticsService
             'most_loyal_customer_uses' => $customerFrequency->max(),
             'average_frequency' => round($customerFrequency->avg(), 2),
             'frequency_distribution' => [
-                'one_time' => $customerFrequency->filter(fn($count) => $count == 1)->count(),
-                'occasional' => $customerFrequency->filter(fn($count) => $count >= 2 && $count <= 5)->count(),
-                'frequent' => $customerFrequency->filter(fn($count) => $count >= 6 && $count <= 10)->count(),
-                'super_loyal' => $customerFrequency->filter(fn($count) => $count > 10)->count(),
+                'one_time' => $customerFrequency->filter(fn ($count) => $count == 1)->count(),
+                'occasional' => $customerFrequency->filter(fn ($count) => $count >= 2 && $count <= 5)->count(),
+                'frequent' => $customerFrequency->filter(fn ($count) => $count >= 6 && $count <= 10)->count(),
+                'super_loyal' => $customerFrequency->filter(fn ($count) => $count > 10)->count(),
             ],
         ];
     }
@@ -198,7 +197,7 @@ class PromotionAnalyticsService
             foreach ($promotion->usageHistories as $usage) {
                 if ($usage->product_ids) {
                     foreach ($usage->product_ids as $productId) {
-                        if (!isset($productMetrics[$productId])) {
+                        if (! isset($productMetrics[$productId])) {
                             $productMetrics[$productId] = [
                                 'usage_count' => 0,
                                 'total_revenue' => 0,

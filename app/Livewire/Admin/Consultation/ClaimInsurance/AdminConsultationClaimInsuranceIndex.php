@@ -3,53 +3,62 @@
 namespace App\Livewire\Admin\Consultation\ClaimInsurance;
 
 use App\Helpers\AlertHelper;
+use App\Models\Insurance\Insurance;
 use App\Models\Location\Location;
 use App\Models\Transaction\Transaction;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use App\Models\Insurance\Insurance;
 
 class AdminConsultationClaimInsuranceIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     public $search = '';
+
     public $perPage = 5;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
 
     public $date;
+
     public $location_id;
+
     public $locations = [];
+
     public $is_insurance_claim;
+
     public $patients = [];
+
     public $insurances = [];
+
     public $insurance_id;
+
     public $patient_id;
 
     public function mount()
     {
         // $this->date = date('Y-m-d');
         $this->locations = Location::where('company_id', auth()->user()->company_id)
-        ->pluck('name', 'id')
-        ->toArray();
+            ->pluck('name', 'id')
+            ->toArray();
 
-    $this->insurances = Insurance::where('company_id', auth()->user()->company_id)
-        ->pluck('name', 'id')
-        ->toArray();
+        $this->insurances = Insurance::where('company_id', auth()->user()->company_id)
+            ->pluck('name', 'id')
+            ->toArray();
 
-    $this->patients = User::query()
-        ->companyRole('Pasien', auth()->user()->company_id)
-        ->when($this->search, fn ($q) =>
-            $q->where('name', 'like', "%{$this->search}%")
-        )
-        ->pluck('name', 'id')
-        ->toArray();
-
+        $this->patients = User::query()
+            ->companyRole('Pasien', auth()->user()->company_id)
+            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
+            )
+            ->pluck('name', 'id')
+            ->toArray();
 
         Session::forget('transaction_id');
 
@@ -105,7 +114,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
                 'is_insurance_claim' => true,
             ]);
 
-            return AlertHelper::success('Berhasil', 'Klaim asuransi pasien ' . $transaction->patient_name . ' berhasil.');
+            return AlertHelper::success('Berhasil', 'Klaim asuransi pasien '.$transaction->patient_name.' berhasil.');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
         }
@@ -120,7 +129,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
                 'status' => 'canceled',
             ]);
 
-            return AlertHelper::success('Berhasil', 'Konsultasi pasien ' . $transaction->patient_name . ' berhasil dibatalkan.');
+            return AlertHelper::success('Berhasil', 'Konsultasi pasien '.$transaction->patient_name.' berhasil dibatalkan.');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
         }
@@ -135,7 +144,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
                 'status' => 'call_consultation',
             ]);
 
-            return AlertHelper::success('Berhasil', 'Pasien ' . $transaction->patient_name . ' berhasil dipanggil.');
+            return AlertHelper::success('Berhasil', 'Pasien '.$transaction->patient_name.' berhasil dipanggil.');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
         }
@@ -169,6 +178,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
             ]);
 
             Session::put('transaction_id', $transaction->id);
+
             return redirect()->route('user.consultation.consultation.detail');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
@@ -181,6 +191,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
 
         if ($transaction) {
             Session::put('transaction_id', $transaction->id);
+
             return redirect()->route('user.consultation.consultation.detail');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
@@ -199,7 +210,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
         if ($transaction) {
             $transaction->delete();
 
-            return AlertHelper::success('Berhasil', 'Konsultasi pasien ' . $transaction->patient_name . ' berhasil dihapus.');
+            return AlertHelper::success('Berhasil', 'Konsultasi pasien '.$transaction->patient_name.' berhasil dihapus.');
         } else {
             return AlertHelper::alertError('error', 'Data tidak ditemukan');
         }
@@ -218,7 +229,7 @@ class AdminConsultationClaimInsuranceIndex extends Component
             $transactions->where('doctor_id', Auth::user()->id);
         }
 
-        if($this->is_insurance_claim){
+        if ($this->is_insurance_claim) {
             $transactions->where('is_insurance_claim', $this->is_insurance_claim);
         }
 

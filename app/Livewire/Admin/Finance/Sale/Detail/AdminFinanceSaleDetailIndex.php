@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Finance\Sale\Detail;
 
 use App\Helpers\AlertHelper;
-use Livewire\Component;
 use App\Models\Account\Account;
 use App\Models\Company\Company;
 use App\Models\Finance\Finance;
@@ -16,11 +15,34 @@ use App\Services\Finance\FinanceAccountTransactionService;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 
 class AdminFinanceSaleDetailIndex extends Component
 {
     public $financeId;
-    public $code, $description, $date, $type, $grand_total, $recipes = [], $details = [], $payments = [], $account_id, $accounts = [], $status;
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $type;
+
+    public $grand_total;
+
+    public $recipes = [];
+
+    public $details = [];
+
+    public $payments = [];
+
+    public $account_id;
+
+    public $accounts = [];
+
+    public $status;
+
     public $finance;
 
     public function mount()
@@ -95,10 +117,10 @@ class AdminFinanceSaleDetailIndex extends Component
                 'product_code' => $recipe->product ? $recipe?->product?->code : 'Tidak Diketahui',
                 'product_name' => $recipe->product ? $recipe?->product?->name : 'Tidak Diketahui',
                 'how_to_use' => ($recipe->transactionRecipe && $recipe->transactionRecipe->howToUse)
-                    ? $recipe->transactionRecipe->howToUse->name . ' - ' . $recipe->transactionRecipe->howToUse->description
+                    ? $recipe->transactionRecipe->howToUse->name.' - '.$recipe->transactionRecipe->howToUse->description
                     : 'Tidak Diketahui',
                 'route_coding_code' => ($recipe->transactionRecipe && $recipe->transactionRecipe->routeCodingCode)
-                    ? $recipe->transactionRecipe->routeCodingCode->code . ' - ' . $recipe->transactionRecipe->routeCodingCode->display
+                    ? $recipe->transactionRecipe->routeCodingCode->code.' - '.$recipe->transactionRecipe->routeCodingCode->display
                     : 'Tidak Diketahui',
                 'quantity' => $recipe->quantity,
                 'price' => number_format($recipe->price, 0, ',', '.'),
@@ -186,7 +208,7 @@ class AdminFinanceSaleDetailIndex extends Component
                         $financePayment->id,
                         $company->id,
                         $financePayment->account_debt_id,
-                        'Piutang Usaha - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $finance->number,
+                        'Piutang Usaha - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$finance->number,
                         $finance->grand_total,
                         Carbon::now(),
                         $journal,
@@ -209,7 +231,7 @@ class AdminFinanceSaleDetailIndex extends Component
                         $financePayment->id,
                         $company->id,
                         $financePayment->account_payment_id,
-                        $financePayment->accountPayment->name . ' - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $finance->number,
+                        $financePayment->accountPayment->name.' - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$finance->number,
                         $finance->grand_total,
                         Carbon::now(),
                         $journal,
@@ -218,6 +240,7 @@ class AdminFinanceSaleDetailIndex extends Component
                 }
 
                 $this->status = $finance->status;
+
                 return AlertHelper::success('Berhasil', 'Pembelian berhasil diperbarui.');
             } else {
                 return AlertHelper::error('Gagal', 'Pembelian tidak ditemukan.');
@@ -236,7 +259,8 @@ class AdminFinanceSaleDetailIndex extends Component
                 ],
                 'trace' => $e->getTraceAsString(),
             ]);
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui pembelian: ' . $e->getMessage());
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui pembelian: '.$e->getMessage());
         }
     }
 

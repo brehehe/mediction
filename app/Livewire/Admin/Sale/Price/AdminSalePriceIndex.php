@@ -3,32 +3,42 @@
 namespace App\Livewire\Admin\Sale\Price;
 
 use App\Helpers\AlertHelper;
-use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Traits\Product\ProductPriceTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminSalePriceIndex extends Component
 {
-    use WithPagination, ProductPriceTrait;
+    use ProductPriceTrait, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $productPriceId;
+
     public $productSkuNumber = '';
+
     public $productName = '';
+
     public $margin = 0;
+
     public $margin_normal = 0;
+
     public $hpp_average;
+
     public $price_generate;
+
     public $selectedProducts = []; // array id productPrice yg dicentang
 
     public $selectAll = false;
@@ -64,7 +74,8 @@ class AdminSalePriceIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Generate gagal: ' . $e->getMessage());
+            Log::error('Generate gagal: '.$e->getMessage());
+
             return AlertHelper::error('Gagal', 'Gagal generate harga', $e->getMessage());
         }
 
@@ -74,7 +85,9 @@ class AdminSalePriceIndex extends Component
     public function generatePriceById($productPriceId, $margin)
     {
         $productPrice = ProductPrice::find($productPriceId);
-        if (!$productPrice) return;
+        if (! $productPrice) {
+            return;
+        }
 
         $price = $productPrice->hpp_average + ($productPrice->hpp_average * $margin / 100);
 
@@ -93,7 +106,8 @@ class AdminSalePriceIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal generate product price: ' . $e->getMessage());
+            Log::error('Gagal generate product price: '.$e->getMessage());
+
             return AlertHelper::error('Gagal', 'Gagal generate product price', $e->getMessage());
         }
 
@@ -130,6 +144,7 @@ class AdminSalePriceIndex extends Component
         if ($productPrice) {
             $productPrice->is_updated = true;
             $productPrice->save();
+
             return AlertHelper::success('Berhasil', 'Berhasil Menghapus Harga Jual');
         }
     }
@@ -176,10 +191,12 @@ class AdminSalePriceIndex extends Component
             );
             DB::commit();
             $this->closeModal();
+
             return AlertHelper::success('Berhasil', 'Berhasil menyimpan harga jual');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Gagal menyimpan harga jual: ' . $e->getMessage());
+            Log::error('Gagal menyimpan harga jual: '.$e->getMessage());
+
             return AlertHelper::error('Gagal', 'Gagal menyimpan harga jual', $e->getMessage());
         }
     }

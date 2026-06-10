@@ -4,7 +4,6 @@ namespace App\Models\Deposit;
 
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
-use App\Models\Patient\Patient;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserType;
@@ -14,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Deposit extends Model
 {
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -37,7 +36,7 @@ class Deposit extends Model
         'created_by',
         'branch_id',
         'company_id',
-        'order'
+        'order',
     ];
 
     protected $casts = [
@@ -49,7 +48,7 @@ class Deposit extends Model
         'grand_total_price' => 'decimal:2',
         'remaining_bill' => 'decimal:2',
         'payment_change' => 'decimal:2',
-        'order' => 'integer'
+        'order' => 'integer',
     ];
 
     // Relations
@@ -141,7 +140,8 @@ class Deposit extends Model
         $prefix = 'DEP';
         $date = now()->format('ymd');
         $count = static::whereDate('created_at', now())->count() + 1;
-        return $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+
+        return $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
     }
 
     public function calculateTotals()

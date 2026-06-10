@@ -2,7 +2,6 @@
 
 namespace App\Models\Medication;
 
-use App\Models\Company\Company;
 use App\Models\Medication\OneHealth\OneHealthMedicationIngredient;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MedicationIngredient extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class MedicationIngredient extends Model
 
     /**
      * Get the medication that owns the MedicationIngredient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medication(): BelongsTo
     {
@@ -38,8 +36,6 @@ class MedicationIngredient extends Model
 
     /**
      * Get the OHMedictionIngredient associated with the MedicationIngredient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedictionIngredient(): HasOne
     {

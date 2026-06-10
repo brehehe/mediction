@@ -233,7 +233,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
                     $purchase_requisition_item->delete();
                 }
                 \DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 \DB::rollBack();
 
                 return AlertHelper::error('Gagal', 'Gagal menghapus item: '.$e->getMessage());
@@ -404,7 +404,7 @@ class AdminLogisticDirectPurchaseDetailIndex extends Component
             \DB::commit();
 
             return redirect()->route('user.logistic.direct-purchase');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             \DB::rollBack();
             Log::info('error : '.$e->getMessage());
 

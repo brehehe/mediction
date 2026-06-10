@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 class JournalItem extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -62,14 +63,14 @@ class JournalItem extends Model
                     ->whereDate('created_at', now()->toDateString())
                     ->count() + 1 + $retry;
 
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
 
                 // Cek existence dengan lebih robust
                 $exists = static::withTrashed()
                     ->where('code', $code)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     return trim($code); // Pastikan tidak ada trailing whitespace
                 }
 
@@ -77,7 +78,7 @@ class JournalItem extends Model
             } while ($retry < $maxRetries);
 
             // Fallback ke timestamp microsecond jika semua retry gagal
-            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+            return $prefix.$date.'-'.now()->format('His').substr(microtime(), 2, 6);
         });
     }
 
@@ -95,12 +96,12 @@ class JournalItem extends Model
                 ->whereDate('created_at', now()->toDateString())
                 ->count() + 1;
 
-            $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
 
             // Double check setelah lock
             while (static::withTrashed()->where('code', $code)->exists()) {
                 $count++;
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
             }
 
             return trim($code);

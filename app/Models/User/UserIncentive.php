@@ -3,9 +3,11 @@
 namespace App\Models\User;
 
 use App\Models\Company\Company;
+use App\Models\Transaction\Transaction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class UserIncentive extends Model
@@ -25,9 +27,9 @@ class UserIncentive extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function transaction(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function transaction(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Transaction\Transaction::class, 'transaction_id');
+        return $this->belongsTo(Transaction::class, 'transaction_id');
     }
 
     public function scopeSearch($query, $search)

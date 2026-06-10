@@ -4,12 +4,10 @@ namespace App\Models\Promotion;
 
 use App\Models\Company\Company;
 use App\Models\Transaction\Transaction;
-use App\Models\User;
-use App\Models\Product\Product;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class Promotion extends Model
 {
@@ -94,6 +92,7 @@ class Promotion extends Model
     public function scopeValidDate($query)
     {
         $now = Carbon::now();
+
         return $query->where(function ($q) use ($now) {
             $q->where('start_date', '<=', $now)
                 ->where('end_date', '>=', $now);
@@ -116,7 +115,7 @@ class Promotion extends Model
     // Methods
     public function isValid(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -131,7 +130,7 @@ class Promotion extends Model
         }
 
         // Check quota
-        if (!$this->is_unlimited && $this->used_count >= $this->total_quota) {
+        if (! $this->is_unlimited && $this->used_count >= $this->total_quota) {
             return false;
         }
 
@@ -140,21 +139,21 @@ class Promotion extends Model
 
     public function calculateDiscount($amount, $products = []): array
     {
-        if (!$this->isValid()) {
+        if (! $this->isValid()) {
             return [
                 'success' => false,
                 'message' => 'Promo tidak valid',
                 'discount' => 0,
-                'final_amount' => $amount
+                'final_amount' => $amount,
             ];
         }
 
         if ($amount < $this->minimum_purchase) {
             return [
                 'success' => false,
-                'message' => "Minimal pembelian Rp " . number_format($this->minimum_purchase, 0, ',', '.'),
+                'message' => 'Minimal pembelian Rp '.number_format($this->minimum_purchase, 0, ',', '.'),
                 'discount' => 0,
-                'final_amount' => $amount
+                'final_amount' => $amount,
             ];
         }
 
@@ -182,7 +181,7 @@ class Promotion extends Model
             'success' => true,
             'message' => 'Promo berhasil diterapkan',
             'discount' => $discount,
-            'final_amount' => $finalAmount
+            'final_amount' => $finalAmount,
         ];
     }
 

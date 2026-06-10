@@ -4,35 +4,48 @@ namespace App\Livewire\Admin\Master\DoctorControl;
 
 use App\Helpers\AlertHelper;
 use App\Models\Location\Location;
-use App\Models\Poly\Poly;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use App\Traits\Company\CompanyTrait;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class AdminMasterDoctorControlIndex extends Component
 {
-    use WithPagination, CompanyTrait;
+    use CompanyTrait, WithPagination;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     public $data_id;
+
     public $user_id;
+
     public $location_id;
+
     public $locations = [];
+
     public $getDays = [];
+
     public $getTimes = [];
+
     public $users = [];
+
     public $days = [];
+
     public $start_time;
+
     public $end_time;
+
     public $max_patients = 0;
+
     public $is_unlimited = false;
 
     public function mount()
@@ -44,7 +57,7 @@ class AdminMasterDoctorControlIndex extends Component
             'Kamis',
             'Jumat',
             'Sabtu',
-            'Minggu'
+            'Minggu',
         ];
 
         $company_branches = $this->getCompanyBranches(Auth::user()?->company_id, ['id'])->pluck('id')->toArray();
@@ -68,6 +81,7 @@ class AdminMasterDoctorControlIndex extends Component
     public function closeModal($modal)
     {
         $this->dispatch('close-modal', ['id' => $modal]);
+
         return $this->reset([
             'data_id',
             'user_id',
@@ -139,6 +153,7 @@ class AdminMasterDoctorControlIndex extends Component
         );
 
         AlertHelper::success('Kontrol Dokter Berhasil Disimpan');
+
         return $this->closeModal('modal');
     }
 
@@ -150,7 +165,7 @@ class AdminMasterDoctorControlIndex extends Component
             ->paginate($this->perPage);
 
         return view('livewire.admin.master.doctor-control.admin-master-doctor-control-index', [
-            'controlDoctors' => $controlDoctors
+            'controlDoctors' => $controlDoctors,
         ])
             ->extends('layout.app')
             ->section('content');

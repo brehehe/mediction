@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PayrollComponent extends Model
 {
     use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()

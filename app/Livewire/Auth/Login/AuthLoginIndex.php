@@ -7,9 +7,10 @@ use App\Models\Company\Company;
 use App\Models\SystemUpdate\SystemUpdate;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
-use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Component;
 
 class AuthLoginIndex extends Component
 {
@@ -92,8 +93,9 @@ class AuthLoginIndex extends Component
         $this->validate();
 
         $company = Company::where('code', $this->code)->first();
-        if (!$company) {
+        if (! $company) {
             $this->showAlert('Kode perusahaan tidak ditemukan');
+
             return;
         }
 
@@ -110,7 +112,7 @@ class AuthLoginIndex extends Component
         // Find user with smart identity resolution
         $userResult = $this->findUserWithIdentityResolution($company->id);
 
-        if (!$userResult['success']) {
+        if (! $userResult['success']) {
             return AlertHelper::error('Akses Ditolak', $userResult['message']);
         }
 
@@ -125,12 +127,12 @@ class AuthLoginIndex extends Component
         // Check if user has access to this company
         $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
 
-        if (!$userRoleCompany) {
+        if (! $userRoleCompany) {
             return AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini. Silakan hubungi administrator perusahaan untuk mendapatkan akses.');
         }
 
         // Check if user role is active
-        if (!$userRoleCompany->is_active) {
+        if (! $userRoleCompany->is_active) {
             return AlertHelper::error('Akses Ditolak', 'Akun Anda sedang tidak aktif. Silakan hubungi administrator perusahaan.');
         }
 
@@ -177,7 +179,7 @@ class AuthLoginIndex extends Component
                 'success' => true,
                 'user' => $mainUser['user'],
                 'login_method' => $mainUser['method'],
-                'message' => 'Found via main fields'
+                'message' => 'Found via main fields',
             ];
         }
 
@@ -188,7 +190,7 @@ class AuthLoginIndex extends Component
                 'success' => true,
                 'user' => $altUser['user'],
                 'login_method' => $altUser['method'],
-                'message' => 'Found via alternative contacts'
+                'message' => 'Found via alternative contacts',
             ];
         }
 
@@ -199,7 +201,7 @@ class AuthLoginIndex extends Component
                 'success' => true,
                 'user' => $conflictUser['user'],
                 'login_method' => $conflictUser['method'],
-                'message' => 'Resolved identity conflict'
+                'message' => 'Resolved identity conflict',
             ];
         }
 
@@ -207,7 +209,7 @@ class AuthLoginIndex extends Component
             'success' => false,
             'user' => null,
             'login_method' => null,
-            'message' => 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.'
+            'message' => 'Username atau email tidak ditemukan. Silakan periksa kembali atau hubungi administrator perusahaan.',
         ];
     }
 
@@ -232,7 +234,7 @@ class AuthLoginIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => $method
+                    'method' => $method,
                 ];
             }
         }
@@ -248,7 +250,7 @@ class AuthLoginIndex extends Component
         // Cari di alternative contacts dengan context company ini (hanya employee)
         $users = User::where('type_user', 'employee')
             ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
-                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                return $contact['value'] === $identifier && $contact['context'] == $companyId;
             })->get();
 
         foreach ($users as $user) {
@@ -266,7 +268,7 @@ class AuthLoginIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'alternative_' . $contactType
+                    'method' => 'alternative_'.$contactType,
                 ];
             }
         }
@@ -280,7 +282,7 @@ class AuthLoginIndex extends Component
     protected function handleEmailPhoneConflict($identifier, $companyId)
     {
         // Check if identifier is email
-        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
             return null;
         }
 
@@ -396,14 +398,14 @@ class AuthLoginIndex extends Component
         $user->update(['last_login_at' => now()]);
 
         // Log login activity (optional)
-        \Illuminate\Support\Facades\Log::info('Employee login', [
+        Log::info('Employee login', [
             'user_id' => $user->id,
             'user_type' => $user->type_user,
             'company_id' => $company->id,
             'login_method' => $loginMethod,
             'identifier_used' => $this->username_or_email,
             'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent()
+            'user_agent' => request()->userAgent(),
         ]);
     }
 

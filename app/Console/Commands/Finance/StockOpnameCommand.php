@@ -12,8 +12,8 @@ use App\Models\Journal\JournalItem;
 use App\Models\StockOpname\StockOpname;
 use App\Models\StockOpname\StockOpnameItem;
 use App\Services\Finance\FinanceAccountTransactionService;
-use Illuminate\Console\Command;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class StockOpnameCommand extends Command
 {
@@ -60,6 +60,7 @@ class StockOpnameCommand extends Command
 
             if ($stockOpnames->isEmpty()) {
                 $this->info("No stock opname found for company ID: {$company->id}");
+
                 continue;
             }
 
@@ -81,7 +82,7 @@ class StockOpnameCommand extends Command
                     'company_id' => $company->id,
                     'type' => 'stock-opname',
                     'date' => Carbon::now(),
-                    'description' => 'Stock opname processing for company name: ' . $company->name . ' and Stock Opname Code: ' . $stockOpname->code . ' with total loss value: ' . $stockOpname->total_loss_value . ' and total excess value: ' . $stockOpname->total_excess_value,
+                    'description' => 'Stock opname processing for company name: '.$company->name.' and Stock Opname Code: '.$stockOpname->code.' with total loss value: '.$stockOpname->total_loss_value.' and total excess value: '.$stockOpname->total_excess_value,
                     'total_loss_value' => $stockOpname->total_loss_value,
                     'total_excess_value' => $stockOpname->total_excess_value,
                     'sub_total' => $stockOpname->total_loss_value + $stockOpname->total_excess_value,
@@ -93,14 +94,13 @@ class StockOpnameCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'description' => 'Jurnal for Stock Opname Processing for company name: ' . $company->name . ' - Stock Opname Code: ' . $stockOpname->code . ' - Finance Code: ' . $finance->code,
+                        'description' => 'Jurnal for Stock Opname Processing for company name: '.$company->name.' - Stock Opname Code: '.$stockOpname->code.' - Finance Code: '.$finance->code,
                     ]
                 );
 
                 $total_loss_value = $stockOpname->total_loss_value;
 
                 $display_value = abs($total_loss_value);
-
 
                 if ($display_value > 0) {
                     $financePaymentFirst = FinancePayment::create([
@@ -110,7 +110,7 @@ class StockOpnameCommand extends Command
                         'amount' => $finance->sub_total,
                         'total_loss_value' => $stockOpname->total_loss_value,
                         'date' => Carbon::now(),
-                        'description' => 'Payment for stock opname ID: ' . $stockOpname->id,
+                        'description' => 'Payment for stock opname ID: '.$stockOpname->id,
                     ]);
 
                     $journalItemFirst = JournalItem::create(
@@ -130,7 +130,7 @@ class StockOpnameCommand extends Command
                         $financePaymentFirst->id,
                         $company->id,
                         $accountDebtFirst->id,
-                        'Beban Selisih Persediaan - Stock Opname Processing for company name: ' . $company->name . ' - Total Loss Value: ' . $stockOpname->total_loss_value,
+                        'Beban Selisih Persediaan - Stock Opname Processing for company name: '.$company->name.' - Total Loss Value: '.$stockOpname->total_loss_value,
                         $display_value,
                         Carbon::now(),
                         $journal,
@@ -150,7 +150,7 @@ class StockOpnameCommand extends Command
                         'amount' => $finance->sub_total,
                         'total_excess_value' => $stockOpname->total_excess_value,
                         'date' => Carbon::now(),
-                        'description' => 'Payment for stock opname ID: ' . $stockOpname->id,
+                        'description' => 'Payment for stock opname ID: '.$stockOpname->id,
                     ]);
 
                     $journalItemSecond = JournalItem::create(
@@ -170,7 +170,7 @@ class StockOpnameCommand extends Command
                         $financePaymentSecond->id,
                         $company->id,
                         $accountDebtSecond->id,
-                        'Pendapatan Lain - Lain - Stock Opname Processing for company name: ' . $company->name . ' - Total Excess Value: ' . $stockOpname->total_excess_value,
+                        'Pendapatan Lain - Lain - Stock Opname Processing for company name: '.$company->name.' - Total Excess Value: '.$stockOpname->total_excess_value,
                         $display_excess_value,
                         Carbon::now(),
                         $journal,
@@ -216,7 +216,7 @@ class StockOpnameCommand extends Command
                             null, // Assuming no finance item ID for credit
                             $company->id,
                             $accountPersediaan->id,
-                            'Persediaan Barang - Stock Opname Processing for product ID: ' . $stockOpnameItem->product_id . ' - Total Loss Value: ' . $loss_value,
+                            'Persediaan Barang - Stock Opname Processing for product ID: '.$stockOpnameItem->product_id.' - Total Loss Value: '.$loss_value,
                             $loss_value,
                             Carbon::now(),
                             $journal,
@@ -246,7 +246,7 @@ class StockOpnameCommand extends Command
                             null, // Assuming no finance item ID for credit
                             $company->id,
                             $accountPersediaan->id,
-                            'Persediaan Barang - Stock Opname Processing for product ID: ' . $stockOpnameItem->product_id . ' - Total Excess Value: ' . $excess_value,
+                            'Persediaan Barang - Stock Opname Processing for product ID: '.$stockOpnameItem->product_id.' - Total Excess Value: '.$excess_value,
                             $excess_value,
                             Carbon::now(),
                             $journal,

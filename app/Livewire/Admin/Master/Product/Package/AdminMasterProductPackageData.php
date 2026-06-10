@@ -11,23 +11,35 @@ use App\Models\Product\ProductType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Component;
 use Illuminate\Support\Str;
+use Livewire\Component;
 
 class AdminMasterProductPackageData extends Component
 {
     public $product_id;
+
     public $data_id = null;
+
     public $name;
+
     public $description;
+
     public $hpp_average;
+
     public $hpp_average_total;
+
     public $price_generate;
+
     public $price;
+
     public $sub_total;
+
     public $sub_total_final;
+
     public $product_type_id;
+
     public $product_packages = [];
+
     public $products = [];
 
     public function mount()
@@ -115,7 +127,7 @@ class AdminMasterProductPackageData extends Component
                 'price' => $productPrice ? ($productPrice->price) : 0,
                 'sub_total_price' => $productPrice ? ($productPrice->price * $quantity) : 0,
             ];
-        };
+        }
         $this->updateTotalPrice();
     }
 
@@ -206,7 +218,7 @@ class AdminMasterProductPackageData extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: '.$e->getMessage());
             Log::info('Error saving product package', [
                 'error' => $e->getMessage(),
                 'data' => [
@@ -215,10 +227,12 @@ class AdminMasterProductPackageData extends Component
                     'product_packages' => $this->product_packages,
                 ],
             ]);
+
             return;
         }
 
         AlertHelper::success('Berhasil', 'Paket produk berhasil disimpan.');
+
         return redirect()->route('user.master.product.package');
     }
 
@@ -285,7 +299,7 @@ class AdminMasterProductPackageData extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan paket produk: '.$e->getMessage());
             Log::info('Error saving product package', [
                 'error' => $e->getMessage(),
                 'data' => [
@@ -294,10 +308,12 @@ class AdminMasterProductPackageData extends Component
                     'product_packages' => $this->product_packages,
                 ],
             ]);
+
             return;
         }
 
         AlertHelper::success('Berhasil', 'Paket produk berhasil disimpan.');
+
         return redirect()->route('user.master.product.package');
     }
 

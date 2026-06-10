@@ -9,11 +9,11 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
-use Exception;
 
 /**
  * ProductCreatorNew - Seeder untuk membuat produk baru yang belum ada
@@ -35,9 +35,13 @@ class ProductCreatorNew extends Seeder
 
     // Cache untuk data yang sering digunakan
     private $company;
+
     private $branch;
+
     private $productTypes = [];
+
     private $units = [];
+
     private $existingProducts = [];
 
     /**
@@ -55,9 +59,10 @@ class ProductCreatorNew extends Seeder
         $this->command->info("📊 Initial product count: {$initialProductCount}");
 
         // Parse CSV file
-        $productCsvPath = __DIR__ . '/csvs/product_new.csv';
-        if (!file_exists($productCsvPath)) {
-            $this->command->error('CSV file not found: ' . $productCsvPath);
+        $productCsvPath = __DIR__.'/csvs/product_new.csv';
+        if (! file_exists($productCsvPath)) {
+            $this->command->error('CSV file not found: '.$productCsvPath);
+
             return;
         }
 
@@ -81,7 +86,7 @@ class ProductCreatorNew extends Seeder
         $finalProductCount = Product::where('company_id', $this->company->id)->count();
         $productDifference = $finalProductCount - $initialProductCount;
 
-        $this->command->info("=== Product Creation Completed ===");
+        $this->command->info('=== Product Creation Completed ===');
         $this->command->info("✅ Created: {$createdCount} new products");
         $this->command->info("⚠️  Skipped (already exists): {$skippedCount} products");
         $this->command->info("📊 Product count: {$initialProductCount} → {$finalProductCount} (Δ {$productDifference})");
@@ -113,11 +118,11 @@ class ProductCreatorNew extends Seeder
             $this->company = Company::first();
             $this->branch = Branch::first();
 
-            if (!$this->company) {
+            if (! $this->company) {
                 throw new Exception('No Company found. Please ensure you have basic data setup.');
             }
 
-            if (!$this->branch) {
+            if (! $this->branch) {
                 throw new Exception('No Branch found. Please ensure you have basic data setup.');
             }
 
@@ -198,12 +203,14 @@ class ProductCreatorNew extends Seeder
         // Skip if product already exists
         if ($existingProduct) {
             $this->command->line("  ⚠️  Product already exists: {$name} (SKU: {$skuNumber}) - SKIPPING");
+
             return ['status' => 'skipped'];
         }
 
         // Validate required fields
         if (empty($name)) {
-            $this->command->line("  ❌ Missing product name - SKIPPING");
+            $this->command->line('  ❌ Missing product name - SKIPPING');
+
             return ['status' => 'skipped'];
         }
 
@@ -217,7 +224,7 @@ class ProductCreatorNew extends Seeder
 
             // Find or create product type
             $productTypeId = null;
-            if (!empty($row['tipe_produk'])) {
+            if (! empty($row['tipe_produk'])) {
                 $productTypeName = strtolower(trim($row['tipe_produk']));
                 if (isset($this->productTypes[$productTypeName])) {
                     $productTypeId = $this->productTypes[$productTypeName]->id;
@@ -233,7 +240,7 @@ class ProductCreatorNew extends Seeder
                 'name' => $name,
                 'sku_number' => $skuNumber ?: null,
                 'product_type_id' => $productTypeId,
-                'description' => "Imported from CSV",
+                'description' => 'Imported from CSV',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ]);
@@ -285,10 +292,12 @@ class ProductCreatorNew extends Seeder
             $this->existingProducts[$name] = $product;
 
             DB::commit();
+
             return ['status' => 'created'];
         } catch (Exception $e) {
             DB::rollback();
-            $this->command->error("❌ Error creating product {$name} (SKU: {$skuNumber}): " . $e->getMessage());
+            $this->command->error("❌ Error creating product {$name} (SKU: {$skuNumber}): ".$e->getMessage());
+
             return ['status' => 'skipped'];
         }
     }
@@ -315,7 +324,7 @@ class ProductCreatorNew extends Seeder
     private function parseCSV($filePath)
     {
         $handle = fopen($filePath, 'r');
-        if (!$handle) {
+        if (! $handle) {
             throw new Exception("Cannot open CSV file: {$filePath}");
         }
 
@@ -329,6 +338,7 @@ class ProductCreatorNew extends Seeder
         }
 
         fclose($handle);
+
         return $data;
     }
 }

@@ -5,40 +5,66 @@ namespace App\Livewire\Admin\Master\Promotion\Edit;
 use App\Models\Promotion\PromotionEvent;
 use App\Services\Promotion\PromotionService;
 use Livewire\Component;
-use Illuminate\Support\Str;
 
 class AdminMasterPromotionEditIndex extends Component
 {
     public $promotionId;
+
     public $promotion;
 
     // Form fields
     public $name = '';
+
     public $code = '';
+
     public $description = '';
+
     public $type = 'percentage';
+
     public $start_date = '';
+
     public $end_date = '';
+
     public $discount_value = '';
+
     public $minimum_purchase = '';
+
     public $maximum_discount = '';
+
     public $usage_limit = '';
+
     public $usage_limit_per_customer = '';
+
     public $customer_type = 'all';
+
     public $customer_ids = [];
+
     public $applicable_to = 'all_products';
+
     public $product_ids = [];
+
     public $category_ids = [];
+
     public $service_ids = [];
+
     public $buy_quantity = '';
+
     public $get_quantity = '';
+
     public $get_product_id = '';
+
     public $bundle_products = [];
+
     public $bundle_price = '';
+
     public $auto_apply = false;
+
     public $is_featured = false;
+
     public $current_image_path = '';
+
     public $terms_conditions = [];
+
     public $is_active = true;
 
     public function mount($id)
@@ -83,7 +109,7 @@ class AdminMasterPromotionEditIndex extends Component
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'nullable|string|max:50|unique:promotions,code,' . $this->promotionId,
+            'code' => 'nullable|string|max:50|unique:promotions,code,'.$this->promotionId,
             'description' => 'nullable|string|max:1000',
             'type' => 'required|in:percentage,fixed_amount,buy_x_get_y,free_shipping,bundle,cashback,loyalty_points',
             'start_date' => 'required|date',
@@ -103,7 +129,7 @@ class AdminMasterPromotionEditIndex extends Component
 
     public function generateCode()
     {
-        $this->code = 'PROMO' . strtoupper(\Str::random(6));
+        $this->code = 'PROMO'.strtoupper(\Str::random(6));
     }
 
     public function addTerm()
@@ -121,7 +147,7 @@ class AdminMasterPromotionEditIndex extends Component
     {
         $this->bundle_products[] = [
             'product_id' => '',
-            'quantity' => 1
+            'quantity' => 1,
         ];
     }
 
@@ -136,7 +162,7 @@ class AdminMasterPromotionEditIndex extends Component
         $this->validate();
 
         try {
-            $promotionService = new PromotionService();
+            $promotionService = new PromotionService;
 
             $data = [
                 'name' => $this->name,
@@ -173,7 +199,7 @@ class AdminMasterPromotionEditIndex extends Component
 
             return redirect()->route('user.master.promotion');
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -188,6 +214,7 @@ class AdminMasterPromotionEditIndex extends Component
             // Check if promotion has been used
             if ($this->promotion->usage_count > 0) {
                 session()->flash('error', 'Promosi tidak dapat dihapus karena sudah pernah digunakan');
+
                 return;
             }
 
@@ -209,7 +236,7 @@ class AdminMasterPromotionEditIndex extends Component
             'free_shipping' => 'Gratis Ongkir',
             'bundle' => 'Paket Bundle',
             'cashback' => 'Cashback',
-            'loyalty_points' => 'Poin Loyalitas'
+            'loyalty_points' => 'Poin Loyalitas',
         ];
 
         $customerTypes = [
@@ -217,14 +244,14 @@ class AdminMasterPromotionEditIndex extends Component
             'new' => 'Customer Baru',
             'existing' => 'Customer Lama',
             'vip' => 'Customer VIP',
-            'specific' => 'Customer Tertentu'
+            'specific' => 'Customer Tertentu',
         ];
 
         $applicableToOptions = [
             'all_products' => 'Semua Produk',
             'specific_products' => 'Produk Tertentu',
             'categories' => 'Kategori Tertentu',
-            'services' => 'Layanan Tertentu'
+            'services' => 'Layanan Tertentu',
         ];
 
         return view('livewire.admin.master.promotion.edit.admin-master-promotion-edit-index', [

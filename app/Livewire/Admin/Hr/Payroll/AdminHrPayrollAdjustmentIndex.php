@@ -14,15 +14,22 @@ class AdminHrPayrollAdjustmentIndex extends Component
     use WithPagination;
 
     public $search = '';
+
     public $filterPeriod;
+
     public $perPage = 10;
 
     // Modal Variables
     public $data_id;
+
     public $user_id;
+
     public $name;
+
     public $type = 'allowance';
+
     public $amount;
+
     public $description;
 
     protected $queryString = [
@@ -56,7 +63,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
     public function edit($id)
     {
         $adjustment = PayrollAdjustment::findOrFail($id);
-        
+
         $this->data_id = $adjustment->id;
         $this->user_id = $adjustment->user_id;
         $this->name = $adjustment->name;
@@ -75,7 +82,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
             'name' => 'required|string|max:255',
             'type' => 'required|in:allowance,deduction',
             'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
         ]);
 
         $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
@@ -97,7 +104,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
             $this->closeModal();
             AlertHelper::success('Berhasil', 'Data Tambahan/Potongan Khusus berhasil disimpan.');
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -117,7 +124,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
             AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             $this->resetPage();
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Gagal menghapus data: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Gagal menghapus data: '.$e->getMessage());
         }
     }
 
@@ -135,10 +142,10 @@ class AdminHrPayrollAdjustmentIndex extends Component
             ->where('company_id', $companyId)
             ->where('period', $this->filterPeriod)
             ->where(function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('user', function ($q) {
-                          $q->where('name', 'like', '%' . $this->search . '%');
-                      });
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhereHas('user', function ($q) {
+                        $q->where('name', 'like', '%'.$this->search.'%');
+                    });
             })
             ->orderBy('created_at', 'desc')
             ->paginate($this->perPage);

@@ -6,13 +6,14 @@ use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StockOpname extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -22,23 +23,28 @@ class StockOpname extends Model
         'total_excess_value' => 'decimal:2',
     ];
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function branch() {
+    public function branch()
+    {
         return $this->belongsTo(Branch::class, 'branch_id');
     }
 
-    public function stockOpnameItems() {
+    public function stockOpnameItems()
+    {
         return $this->hasMany(StockOpnameItem::class, 'stock_opname_id');
     }
 
-    public function approvedBy() {
+    public function approvedBy()
+    {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
-    public function company() {
+    public function company()
+    {
         return $this->belongsTo(Company::class, 'company_id');
     }
 

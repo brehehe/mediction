@@ -3,42 +3,55 @@
 namespace App\Livewire\Admin\Sale\ProductPrice;
 
 use App\Helpers\AlertHelper;
-use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductCategory;
 use App\Models\Product\ProductFactory;
+use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductRack;
 use App\Models\Product\ProductType;
 use App\Traits\Product\ProductPriceTrait;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminSaleProductPriceIndex extends Component
 {
-    use WithPagination, ProductPriceTrait;
+    use ProductPriceTrait, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     // Filter properties
     public $product_category_id;
+
     public $product_factory_id;
+
     public $product_rack_id;
+
     public $product_type_id;
 
     // Filter options loaded in mount
     public $categories = [];
+
     public $factories = [];
+
     public $racks = [];
+
     public $types = [];
 
     public $data_id;
+
     public $data_name;
+
     public $hpp_average;
+
     public $price;
+
     public $recipe;
 
     public function mount()
@@ -126,6 +139,7 @@ class AdminSaleProductPriceIndex extends Component
         }
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil', 'Harga produk berhasil diperbarui.');
     }
 
@@ -167,10 +181,12 @@ class AdminSaleProductPriceIndex extends Component
         });
         $totalHNA = $products->sum(function ($item) {
             $quantity = $item->product->productStock->quantity ?? 0;
+
             return $item->hpp_average * $quantity;
         });
         $totalPrice = $products->sum(function ($item) {
             $quantity = $item->product->productStock->quantity ?? 0;
+
             return $item->price * $quantity;
         });
 

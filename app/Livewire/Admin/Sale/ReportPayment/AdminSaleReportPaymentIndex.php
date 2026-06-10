@@ -4,7 +4,6 @@ namespace App\Livewire\Admin\Sale\ReportPayment;
 
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionPayment;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,17 +11,26 @@ use Livewire\WithPagination;
 class AdminSaleReportPaymentIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
 
     public $payments = [];
 
-    public function mount() {
+    public function mount()
+    {
         $this->start_date = now()->startOfMonth()->format('Y-m-d');
         $this->end_date = now()->endOfMonth()->format('Y-m-d');
         $this->getPayments();
@@ -59,27 +67,27 @@ class AdminSaleReportPaymentIndex extends Component
     {
         $this->reset(['payments']);
 
-        $case = "CASE WHEN transactions.code IS NOT NULL";
+        $case = 'CASE WHEN transactions.code IS NOT NULL';
 
-        if (!empty($this->search)) {
-            $case .= " AND transactions.code ILIKE ?";
+        if (! empty($this->search)) {
+            $case .= ' AND transactions.code ILIKE ?';
         }
 
-        if (!empty($this->type)) {
-            $case .= " AND transactions.type = ?";
+        if (! empty($this->type)) {
+            $case .= ' AND transactions.type = ?';
         }
 
-        $case .= " THEN transaction_payments.payment_real ELSE 0 END";
+        $case .= ' THEN transaction_payments.payment_real ELSE 0 END';
 
         $this->payments = DB::table('payment_methods')
             ->leftJoin('transaction_payments', function ($join) {
                 $join->on('transaction_payments.payment_method_id', '=', 'payment_methods.id')
                     ->where('transaction_payments.company_id', auth()->user()->company_id);
 
-                if (!empty($this->start_date) && !empty($this->end_date)) {
+                if (! empty($this->start_date) && ! empty($this->end_date)) {
                     $join->whereBetween('transaction_payments.created_at', [
-                        $this->start_date . ' 00:00:00',
-                        $this->end_date . ' 23:59:59'
+                        $this->start_date.' 00:00:00',
+                        $this->end_date.' 23:59:59',
                     ]);
                 }
             })
@@ -88,11 +96,11 @@ class AdminSaleReportPaymentIndex extends Component
                     ->where('transactions.company_id', auth()->user()->company_id)
                     ->where('transactions.status', 'completed');
 
-                if (!empty($this->search)) {
+                if (! empty($this->search)) {
                     $join->where('transactions.code', 'ilike', "%{$this->search}%");
                 }
 
-                if (!empty($this->type)) {
+                if (! empty($this->type)) {
                     $join->where('transactions.type', $this->type);
                 }
             })
@@ -101,8 +109,8 @@ class AdminSaleReportPaymentIndex extends Component
                 DB::raw("COALESCE(SUM($case), 0) as total_amount")
             )
             ->addBinding(array_values(array_filter([
-                !empty($this->search) ? "%{$this->search}%" : null,
-                !empty($this->type) ? $this->type : null
+                ! empty($this->search) ? "%{$this->search}%" : null,
+                ! empty($this->type) ? $this->type : null,
             ])), 'select')
             ->where('payment_methods.company_id', auth()->user()->company_id)
             ->groupBy('payment_methods.name')
@@ -112,7 +120,6 @@ class AdminSaleReportPaymentIndex extends Component
 
     }
 
-
     public function render()
     {
         $transactionPayments = Transaction::with(['transactionPayments', 'transactionPayments.paymentMethod'])
@@ -121,24 +128,24 @@ class AdminSaleReportPaymentIndex extends Component
             ->where('status', 'completed')
             ->orderBy('created_at', 'desc');
 
-            if ($this->start_date && $this->end_date) {
-               $transactionPayments->whereBetween('created_at', [
-                    $this->start_date . ' 00:00:00',
-                    $this->end_date . ' 23:59:59'
-                ]);
-            }
+        if ($this->start_date && $this->end_date) {
+            $transactionPayments->whereBetween('created_at', [
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
+            ]);
+        }
 
-            if ($this->type) {
-                $transactionPayments->where('type', $this->type);
-            }
+        if ($this->type) {
+            $transactionPayments->where('type', $this->type);
+        }
 
         $paymentMethods = PaymentMethod::select('id', 'name')->get();
 
-        return view('livewire.admin.sale.report-payment.admin-sale-report-payment-index',[
+        return view('livewire.admin.sale.report-payment.admin-sale-report-payment-index', [
             'transactionPayments' => $transactionPayments->paginate($this->perPage),
             'paymentMethods' => $paymentMethods,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

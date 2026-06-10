@@ -3,22 +3,27 @@
 namespace App\Livewire\Admin\Finance\StockOpname;
 
 use App\Models\Finance\Finance;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
 
-use Livewire\Attributes\Computed;
-
 class AdminFinanceStockOpnameIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
 
     public function mount()
@@ -83,6 +88,7 @@ class AdminFinanceStockOpnameIndex extends Component
     public function confirmDetail($financeId)
     {
         Session::put('finance_stock_opname_id', $financeId);
+
         return redirect()->route('user.finance.stock-opname.detail');
     }
 

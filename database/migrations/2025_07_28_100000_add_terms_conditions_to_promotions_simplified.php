@@ -44,7 +44,7 @@ return new class extends Migration
                 'can_combine_with_other',
                 'max_uses_per_order',
                 'send_notification',
-                'notification_message'
+                'notification_message',
             ]);
 
             $table->dropIndex(['target_type', 'is_active']);

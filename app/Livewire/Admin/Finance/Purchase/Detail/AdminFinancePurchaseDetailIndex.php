@@ -10,15 +10,32 @@ use App\Models\Finance\FinancePayment;
 use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
 use App\Services\Finance\FinanceAccountTransactionService;
-use Livewire\Component;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 
 class AdminFinancePurchaseDetailIndex extends Component
 {
     public $financeId;
-    public $code, $description, $date, $type, $grand_total, $details = [], $account_id, $accounts = [], $status;
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $type;
+
+    public $grand_total;
+
+    public $details = [];
+
+    public $account_id;
+
+    public $accounts = [];
+
+    public $status;
 
     public function mount()
     {
@@ -114,7 +131,7 @@ class AdminFinancePurchaseDetailIndex extends Component
                         $financePayment->id,
                         $company->id,
                         $financePayment->account_debt_id,
-                        'Hutang Usaha - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $finance->number,
+                        'Hutang Usaha - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$finance->number,
                         $finance->grand_total,
                         Carbon::now(),
                         $journal,
@@ -138,7 +155,7 @@ class AdminFinancePurchaseDetailIndex extends Component
                         $financePayment->id,
                         $company->id,
                         $financePayment->account_payment_id,
-                        'Hutang Usaha - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $finance->number,
+                        'Hutang Usaha - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$finance->number,
                         $finance->grand_total,
                         Carbon::now(),
                         $journal,
@@ -147,6 +164,7 @@ class AdminFinancePurchaseDetailIndex extends Component
                 }
 
                 $this->status = $finance->status;
+
                 return AlertHelper::success('Berhasil', 'Pembelian berhasil diperbarui.');
             } else {
                 return AlertHelper::error('Gagal', 'Pembelian tidak ditemukan.');
@@ -165,7 +183,8 @@ class AdminFinancePurchaseDetailIndex extends Component
                 ],
                 'trace' => $e->getTraceAsString(),
             ]);
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui pembelian: ' . $e->getMessage());
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan saat memperbarui pembelian: '.$e->getMessage());
         }
     }
 

@@ -3,7 +3,6 @@
 namespace App\Services\OneHealth\Encounter;
 
 use App\Models\Company\Company;
-use App\Models\Company\OneHealthy;
 use App\Models\Encounter\Encounter;
 use App\Models\Encounter\EncounterCondition;
 use App\Models\Encounter\EncounterConditionIcd10;
@@ -12,9 +11,7 @@ use App\Models\Encounter\OneHealth\OneHealthEncounterCategory;
 use App\Models\Encounter\OneHealth\OneHealthEncounterClinicalStatus;
 use App\Models\Encounter\OneHealth\OneHealthEncounterCode;
 use App\Models\Encounter\OneHealth\OneHealthEncounterNote;
-use App\Models\Master\CodeSystem\Condition\MasterConditionCategory;
 use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
-use App\Models\Master\CodeSystem\Condition\MasterConditionVerificationStatus;
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationSnomedCT;
 use App\Models\Patient\OneHealth\OneHealthPatient;
 use App\Models\Patient\Patient;
@@ -23,11 +20,10 @@ use App\Models\Practitiont\Practitioner;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\TransactionPrimary;
-use App\Models\User;
+use Carbon\Carbon;
 use Exception;
 use Http;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class EncounterConditionService
 {
@@ -36,7 +32,7 @@ class EncounterConditionService
     public function __construct()
     {
         //
-        $this->url = config('app.one_health.url') . '/fhir-r4/v1';
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
     }
 
     public function updateOrCreateEncounterCondition($request)
@@ -165,10 +161,11 @@ class EncounterConditionService
     {
         $encounter = Encounter::find($request->encounter_id);
 
-        if (!$encounter) {
+        if (! $encounter) {
             Log::error('Encounter not found', [
                 'encounter_id' => $request->encounter_id,
             ]);
+
             return response()->json([
                 'error' => 'Encounter not found',
                 'encounter_id' => $request->encounter_id,
@@ -177,10 +174,11 @@ class EncounterConditionService
 
         $company = Company::find($request->company_id);
 
-        if (!$company) {
+        if (! $company) {
             Log::error('Company not found', [
                 'company_id' => $request->company_id,
             ]);
+
             return response()->json([
                 'error' => 'Company not found',
                 'company_id' => $request->company_id,
@@ -201,11 +199,11 @@ class EncounterConditionService
         $oneHealthPractitioner = OneHealthPractitioner::where('practitioner_id', $practitioner->id)
             ->first();
 
-
-        if (!$transaction) {
+        if (! $transaction) {
             Log::error('Transaction not found', [
                 'transaction_id' => $request->transaction_id,
             ]);
+
             return response()->json([
                 'error' => 'Transaction not found',
                 'transaction_id' => $request->transaction_id,
@@ -224,55 +222,55 @@ class EncounterConditionService
             ->first();
 
         $data = [
-            "resourceType" => "Condition",
-            "clinicalStatus" => [
-                "coding" => [
+            'resourceType' => 'Condition',
+            'clinicalStatus' => [
+                'coding' => [
                     [
-                        "system" => $masterConsultationClinicalStatus->system ?? "http://terminology.hl7.org/CodeSystem/condition-clinical",
-                        "code" => $masterConsultationClinicalStatus->code ?? "active",
-                        "display" => $masterConsultationClinicalStatus->display ?? "Active",
-                    ]
-                ]
+                        'system' => $masterConsultationClinicalStatus->system ?? 'http://terminology.hl7.org/CodeSystem/condition-clinical',
+                        'code' => $masterConsultationClinicalStatus->code ?? 'active',
+                        'display' => $masterConsultationClinicalStatus->display ?? 'Active',
+                    ],
+                ],
             ],
-            "category" => [
+            'category' => [
                 [
-                    "coding" => [
+                    'coding' => [
                         [
-                            "system" => $oneHealthEncounterCategory->system ?? "http://terminology.kemkes.go.id",
-                            "code" => $oneHealthEncounterCategory->code ?? "chief-complaint",
-                            "display" => $oneHealthEncounterCategory->display ?? "Chief Complaint"
-                        ]
-                    ]
-                ]
+                            'system' => $oneHealthEncounterCategory->system ?? 'http://terminology.kemkes.go.id',
+                            'code' => $oneHealthEncounterCategory->code ?? 'chief-complaint',
+                            'display' => $oneHealthEncounterCategory->display ?? 'Chief Complaint',
+                        ],
+                    ],
+                ],
             ],
-            "code" => [
-                "coding" => $this->getConditionCode($encounterCondition, $OHEncounter, $company, ['snomed', 'icd']),
+            'code' => [
+                'coding' => $this->getConditionCode($encounterCondition, $OHEncounter, $company, ['snomed', 'icd']),
             ],
-            "subject" => [
-                "reference" => "Patient/" . $oneHealthPatient->id_patient,
-                "display" => $patient->name ?? $transaction->patient_name ?? "Unknown Patient"
+            'subject' => [
+                'reference' => 'Patient/'.$oneHealthPatient->id_patient,
+                'display' => $patient->name ?? $transaction->patient_name ?? 'Unknown Patient',
             ],
-            "encounter" => [
-                "reference" => "Encounter/" . $OHEncounter->id_encounter
+            'encounter' => [
+                'reference' => 'Encounter/'.$OHEncounter->id_encounter,
             ],
-            "onsetDateTime" => Carbon::now()->toIso8601String(),
-            "recordedDate" => Carbon::now()->toIso8601String(),
-            "recorder" => [
-                "reference" => "Practitioner/" . $oneHealthPractitioner->id_practitiont,
-                "display" => $practitioner->name ?? $transaction->doctor_name ?? "Unknown Practitioner"
+            'onsetDateTime' => Carbon::now()->toIso8601String(),
+            'recordedDate' => Carbon::now()->toIso8601String(),
+            'recorder' => [
+                'reference' => 'Practitioner/'.$oneHealthPractitioner->id_practitiont,
+                'display' => $practitioner->name ?? $transaction->doctor_name ?? 'Unknown Practitioner',
             ],
-            "note" => [
+            'note' => [
                 [
-                    "text" => $oneHealthEncounterNote->description ?? "Pasien mengeluhkan demam disertai menggigil",
-                ]
-            ]
+                    'text' => $oneHealthEncounterNote->description ?? 'Pasien mengeluhkan demam disertai menggigil',
+                ],
+            ],
         ];
         // Log::info($data);
 
-        $company  = Company::find($request->company_id);
+        $company = Company::find($request->company_id);
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url . '/Condition', $data);
+            ->post($this->url.'/Condition', $data);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);
@@ -281,16 +279,18 @@ class EncounterConditionService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->post($this->url . '/Condition', $data);
+                ->post($this->url.'/Condition', $data);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully EncounterConditionService->postCondition', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully EncounterConditionService->postCondition', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -306,9 +306,9 @@ class EncounterConditionService
 
         foreach ($oneHealthEncounterCodes as $oneHealthEncounterCode) {
             $details[] = [
-                "system" => $oneHealthEncounterCode->system ?? "http://snomed.info/sct",
-                "code" => $oneHealthEncounterCode->code ?? "274640006",
-                "display" => $oneHealthEncounterCode->display ?? "Fever with chills"
+                'system' => $oneHealthEncounterCode->system ?? 'http://snomed.info/sct',
+                'code' => $oneHealthEncounterCode->code ?? '274640006',
+                'display' => $oneHealthEncounterCode->display ?? 'Fever with chills',
             ];
         }
 

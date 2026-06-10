@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Report\DoctorPatient;
 
 use App\Models\Transaction\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -14,13 +15,18 @@ class AdminReportDoctorPatientIndex extends Component
     use WithPagination;
 
     public $doctor_id;
+
     public $perPage = 10;
+
     public $doctors = [];
 
     // Modal state
     public bool $showModal = false;
+
     public $modalDoctorName = '';
+
     public $modalPatientName = '';
+
     public $modalTransactions = [];
 
     protected $queryString = [
@@ -46,14 +52,14 @@ class AdminReportDoctorPatientIndex extends Component
             ->get(['id', 'code', 'date', 'doctor_id', 'patient_id', 'status', 'grand_total_price']);
 
         $first = $transactions->first();
-        $this->modalDoctorName  = $first?->doctor?->name  ?? '-';
+        $this->modalDoctorName = $first?->doctor?->name ?? '-';
         $this->modalPatientName = $first?->patient?->name ?? '-';
-        $this->modalTransactions = $transactions->map(fn($t) => [
-            'code'        => $t->code ?? '-',
-            'date'        => $t->date ? \Carbon\Carbon::parse($t->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+        $this->modalTransactions = $transactions->map(fn ($t) => [
+            'code' => $t->code ?? '-',
+            'date' => $t->date ? Carbon::parse($t->date)->locale('id')->isoFormat('D MMMM Y') : '-',
             'total_price' => number_format($t->grand_total_price, 0, ',', '.'),
-            'id'          => $t->id,
-            'detail_url'  => route('user.consultation.history.detail', ['transaction_id' => $t->id]),
+            'id' => $t->id,
+            'detail_url' => route('user.consultation.history.detail', ['transaction_id' => $t->id]),
         ])->toArray();
 
         $this->showModal = true;
@@ -82,12 +88,14 @@ class AdminReportDoctorPatientIndex extends Component
             ->paginate($this->perPage);
 
         return view('livewire.admin.report.doctor-patient.admin-report-doctor-patient-index', [
-            'details' => $details
+            'details' => $details,
         ])->extends('layout.app')->section('content');
     }
 
-    public function openTransactionDetail($trx_id) {
+    public function openTransactionDetail($trx_id)
+    {
         Session::put('transaction_id', $trx_id);
+
         return redirect()->route('user.consultation.consultation.detail');
     }
 }

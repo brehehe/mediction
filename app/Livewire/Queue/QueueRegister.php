@@ -2,56 +2,123 @@
 
 namespace App\Livewire\Queue;
 
-use Exception;
-use Throwable;
-use Carbon\Carbon;
-use App\Models\User;
-use Livewire\Component;
-use App\Helpers\RoleHelper;
-use App\Models\Spatie\Role;
-use App\service\apiservice;
 use App\Helpers\AlertHelper;
+use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
-use App\Models\User\UserPrice;
 use App\Models\Company\Company;
-use App\Models\Patient\Patient;
-use App\Models\User\UserDetail;
-use App\Models\Role\RoleCompany;
-use App\Models\Location\Location;
-use App\Models\User\ControlDoctor;
-use App\Traits\Region\RegionTrait;
-use Illuminate\Support\Facades\DB;
 use App\Models\Encounter\Encounter;
-use Illuminate\Support\Facades\Log;
-use App\Models\User\UserCompanyRole;
-use App\Models\Transaction\Transaction;
-use Illuminate\Support\Facades\Request;
-use App\Models\Practitiont\Practitioner;
-use App\Models\Transaction\TransactionDetail;
-use Illuminate\Validation\ValidationException;
-use App\Models\Patient\OneHealth\OneHealthPatient;
-use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
+use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Patient\Patient;
+use App\Models\Practitiont\Practitioner;
+use App\Models\Role\RoleCompany;
+use App\Models\Spatie\Role;
+use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
+use App\Models\User;
+use App\Models\User\ControlDoctor;
+use App\Models\User\UserCompanyRole;
+use App\Models\User\UserDetail;
+use App\Models\User\UserPrice;
 use App\Models\User\UserType;
+use App\service\apiservice;
+use App\Traits\Region\RegionTrait;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Request;
+use Livewire\Component;
+use Throwable;
 
 class QueueRegister extends Component
 {
     use RegionTrait;
-    public $step = 1, $progress_bar = 20, $open_form = true;
-    public $company_items = [], $poli_items = [], $doctors = [], $time_slots = [];
-    public $company, $poli, $selected_doctor, $visit_date, $days, $selected_time;
+
+    public $step = 1;
+
+    public $progress_bar = 20;
+
+    public $open_form = true;
+
+    public $company_items = [];
+
+    public $poli_items = [];
+
+    public $doctors = [];
+
+    public $time_slots = [];
+
+    public $company;
+
+    public $poli;
+
+    public $selected_doctor;
+
+    public $visit_date;
+
+    public $days;
+
+    public $selected_time;
 
     // array for patient
     public $maritalStatusDetails = [];
+
     public $administrativeGenderDetails = [];
+
     public $provinces = [];
+
     public $cities = [];
+
     public $districts = [];
+
     public $subDistricts = [];
 
     // patient
-    public $data_id, $user_id, $name, $identity_card, $identity_card_mother = false, $email, $phone, $province_code, $city_code, $district_code, $sub_district_code, $address, $postal_code, $rt_code, $rw_code, $blood_group, $marital_status, $birth_date, $patient_complaint, $administrative_gender, $user_type_id;
+    public $data_id;
+
+    public $user_id;
+
+    public $name;
+
+    public $identity_card;
+
+    public $identity_card_mother = false;
+
+    public $email;
+
+    public $phone;
+
+    public $province_code;
+
+    public $city_code;
+
+    public $district_code;
+
+    public $sub_district_code;
+
+    public $address;
+
+    public $postal_code;
+
+    public $rt_code;
+
+    public $rw_code;
+
+    public $blood_group;
+
+    public $marital_status;
+
+    public $birth_date;
+
+    public $patient_complaint;
+
+    public $administrative_gender;
+
+    public $user_type_id;
 
     public function render()
     {
@@ -90,14 +157,14 @@ class QueueRegister extends Component
     {
         if ($this->company) {
             $this->poli_items = Location::where('company_id', $this->company)->select('id', 'name', 'description')->get();
-            $this->doctors =  User::where('type_user', 'employee')
+            $this->doctors = User::where('type_user', 'employee')
                 ->orderBy('name', 'asc')->get();
             // dd($this->company, $this->doctors);
         }
 
         if ($this->poli) {
             // $this->reset('selected_doctor', 'visit_date', 'day', 'time_slots');
-            $this->doctors =  User::role('Dokter')->where('type_user', 'employee')->orderBy('name', 'asc')->get();
+            $this->doctors = User::role('Dokter')->where('type_user', 'employee')->orderBy('name', 'asc')->get();
         }
 
         if ($this->selected_doctor) {
@@ -128,13 +195,13 @@ class QueueRegister extends Component
         $this->time_slots = [];
         if ($this->poli && $this->selected_doctor && $this->visit_date) {
             $days = [
-                'Sunday'    => 'Minggu',
-                'Monday'    => 'Senin',
-                'Tuesday'   => 'Selasa',
+                'Sunday' => 'Minggu',
+                'Monday' => 'Senin',
+                'Tuesday' => 'Selasa',
                 'Wednesday' => 'Rabu',
-                'Thursday'  => 'Kamis',
-                'Friday'    => 'Jumat',
-                'Saturday'  => 'Sabtu',
+                'Thursday' => 'Kamis',
+                'Friday' => 'Jumat',
+                'Saturday' => 'Sabtu',
             ];
 
             $englishDay = date('l', strtotime($this->visit_date));
@@ -155,16 +222,17 @@ class QueueRegister extends Component
                         // If unlimited but days is specified, still check days
                         if ($item->days && is_array(json_decode($item->days, true))) {
                             $validDays = json_decode($item->days, true);
-                            if (!in_array($this->days, $validDays)) {
+                            if (! in_array($this->days, $validDays)) {
                                 return false; // Day not in allowed days
                             }
                         }
+
                         return true; // Unlimited and day is valid
                     }
 
                     // For regular doctors, check both days and quota
                     $validDays = json_decode($item->days, true);
-                    if (!$validDays || !in_array($this->days, $validDays)) {
+                    if (! $validDays || ! in_array($this->days, $validDays)) {
                         return false; // Day not in allowed days
                     }
 
@@ -173,6 +241,7 @@ class QueueRegister extends Component
                         ->where('doctor_id', $this->selected_doctor)
                         ->whereDate('date', $this->visit_date)
                         ->count();
+
                     return $count < $item->max_patients;
                 })
                 ->map(function ($item) {
@@ -218,7 +287,7 @@ class QueueRegister extends Component
         }
     }
 
-    //form patient
+    // form patient
     public function updatedProvinceCode()
     {
         $this->cities = $this->getCityTrait($this->province_code);
@@ -267,51 +336,51 @@ class QueueRegister extends Component
                     //     $this->validateUniquePatientInCompany('phone', $value, $currentCompanyId, $fail);
                     // },
                 ],
-                'address'               => 'required|string|max:500',
-                'postal_code'           => 'required|string|max:20',
-                'blood_group'           => 'nullable|string|max:10',
+                'address' => 'required|string|max:500',
+                'postal_code' => 'required|string|max:20',
+                'blood_group' => 'nullable|string|max:10',
                 'administrative_gender' => 'required|in:male,female',
-                'birth_date'            => 'nullable|date|before:today',
-                'marital_status'        => 'required',
-                'province_code'         => 'required',
-                'city_code'             => 'required',
-                'district_code'         => 'required',
-                'sub_district_code'     => 'required',
-                'rt_code'               => 'required',
-                'rw_code'               => 'required',
+                'birth_date' => 'nullable|date|before:today',
+                'marital_status' => 'required',
+                'province_code' => 'required',
+                'city_code' => 'required',
+                'district_code' => 'required',
+                'sub_district_code' => 'required',
+                'rt_code' => 'required',
+                'rw_code' => 'required',
                 // 'location_id'           => 'required|exists:locations,id',
                 // 'doctor_id'             => 'required|exists:users,id',
                 // 'control_doctor_id'     => 'required|exists:control_doctors,id',
                 // 'user_type_id'          => 'required|exists:user_types,id',
             ],
             [
-                'name.required'          => 'Nama wajib diisi',
+                'name.required' => 'Nama wajib diisi',
                 'identity_card.required' => 'NIK wajib diisi',
-                'identity_card.digits'   => 'NIK harus terdiri dari 16 digit',
-                'identity_card.regex'    => 'NIK hanya boleh berisi angka',
+                'identity_card.digits' => 'NIK harus terdiri dari 16 digit',
+                'identity_card.regex' => 'NIK hanya boleh berisi angka',
                 // 'username.required' => 'Username wajib diisi',
                 // 'username.min' => 'Username minimal 4 karakter',
                 // 'username.regex' => 'Username tidak boleh mengandung spasi',
-                'email.required'                 => 'Email wajib diisi',
-                'email.email'                    => 'Format email tidak valid',
-                'phone.required'                 => 'Nomor telepon wajib diisi',
-                'phone.regex'                    => 'Format nomor telepon tidak valid',
-                'address.required'               => 'Alamat wajib diisi',
+                'email.required' => 'Email wajib diisi',
+                'email.email' => 'Format email tidak valid',
+                'phone.required' => 'Nomor telepon wajib diisi',
+                'phone.regex' => 'Format nomor telepon tidak valid',
+                'address.required' => 'Alamat wajib diisi',
                 'administrative_gender.required' => 'Jenis kelamin wajib dipilih',
-                'administrative_gender.in'       => 'Jenis kelamin harus male atau female',
-                'birth_date.before'              => 'Tanggal lahir harus sebelum hari ini',
-                'postal_code.required'           => 'Kode pos wajib diisi',
-                'marital_status.required'        => 'Status pernikahan wajib dipilih',
-                'location_id.required'           => 'Poli wajib dipilih',
-                'doctor_id.required'             => 'Dokter wajib dipilih',
-                'control_doctor_id.required'     => 'Control doctor wajib dipilih',
-                'province_code'                  => 'Provinsi wajib diisi',
-                'city_code'                      => 'Kota/kabupaten wajib diisi',
-                'district_code'                  => 'Kecamatan wajib diisi',
-                'sub_district_code'              => 'Kelurahan wajib diisi',
-                'rt_code.required'               => 'RT wajib diisi',
-                'rw_code.required'               => 'RW wajib diisi',
-                'user_type_id.required'          => 'Tipe pasien wajib dipilih',
+                'administrative_gender.in' => 'Jenis kelamin harus male atau female',
+                'birth_date.before' => 'Tanggal lahir harus sebelum hari ini',
+                'postal_code.required' => 'Kode pos wajib diisi',
+                'marital_status.required' => 'Status pernikahan wajib dipilih',
+                'location_id.required' => 'Poli wajib dipilih',
+                'doctor_id.required' => 'Dokter wajib dipilih',
+                'control_doctor_id.required' => 'Control doctor wajib dipilih',
+                'province_code' => 'Provinsi wajib diisi',
+                'city_code' => 'Kota/kabupaten wajib diisi',
+                'district_code' => 'Kecamatan wajib diisi',
+                'sub_district_code' => 'Kelurahan wajib diisi',
+                'rt_code.required' => 'RT wajib diisi',
+                'rw_code.required' => 'RW wajib diisi',
+                'user_type_id.required' => 'Tipe pasien wajib dipilih',
             ]
         );
 
@@ -325,9 +394,9 @@ class QueueRegister extends Component
 
             $userResult = $this->handlePatientIdentityResolution($currentCompanyId);
 
-            if (!$userResult['success']) {
-                Log::error('Failed to handle patient identity: ' . $userResult['message']);
-                throw new Exception('Failed to handle patient identity: ' . $userResult['message']);
+            if (! $userResult['success']) {
+                Log::error('Failed to handle patient identity: '.$userResult['message']);
+                throw new Exception('Failed to handle patient identity: '.$userResult['message']);
             }
 
             $user = $userResult['user'];
@@ -339,7 +408,7 @@ class QueueRegister extends Component
             $patient = Patient::where('user_id', $user->id)->first();
 
             $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
-            if (!$patient || !$oneHealthPatient || !$oneHealthPatient->id_patient) {
+            if (! $patient || ! $oneHealthPatient || ! $oneHealthPatient->id_patient) {
                 Log::info('Creating user via API service...');
                 app(apiservice::class)->createUser($user);
             }
@@ -355,14 +424,15 @@ class QueueRegister extends Component
             }
 
             DB::commit();
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             DB::rollBack();
             $errors = [
                 'message' => $th->getMessage(),
-                'line'    => $th->getLine(),
-                'file'    => $th->getFile(),
+                'line' => $th->getLine(),
+                'file' => $th->getFile(),
             ];
             Log::error('Ada kesalahan saat daftyar antrian', $errors);
+
             return AlertHelper::error('Gagal', $th->getMessage());
         }
 
@@ -384,17 +454,17 @@ class QueueRegister extends Component
                 // Create new patient
                 return $this->createNewPatient($companyId);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in handlePatientIdentityResolution', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return [
-                'success'   => false,
-                'user'      => null,
-                'message'   => $e->getMessage(),
-                'is_update' => false
+                'success' => false,
+                'user' => null,
+                'message' => $e->getMessage(),
+                'is_update' => false,
             ];
         }
     }
@@ -402,20 +472,20 @@ class QueueRegister extends Component
     protected function updateUserDetail($user)
     {
         $detailData = [
-            'address'               => $this->address,
-            'identity_card'         => $this->identity_card,
-            'blood_group'           => $this->blood_group,
+            'address' => $this->address,
+            'identity_card' => $this->identity_card,
+            'blood_group' => $this->blood_group,
             'administrative_gender' => $this->administrative_gender,
-            'birth_date'            => $this->birth_date,
-            'marital_status'        => $this->marital_status,
-            'province_code'         => $this->province_code,
-            'city_code'             => $this->city_code,
-            'district_code'         => $this->district_code,
-            'sub_district_code'     => $this->sub_district_code,
-            'rt'                    => $this->rt_code,
-            'rw'                    => $this->rw_code,
-            'postal_code'           => $this->postal_code,
-            'updated_at'            => now()
+            'birth_date' => $this->birth_date,
+            'marital_status' => $this->marital_status,
+            'province_code' => $this->province_code,
+            'city_code' => $this->city_code,
+            'district_code' => $this->district_code,
+            'sub_district_code' => $this->sub_district_code,
+            'rt' => $this->rt_code,
+            'rw' => $this->rw_code,
+            'postal_code' => $this->postal_code,
+            'updated_at' => now(),
         ];
 
         UserDetail::updateOrCreate(
@@ -434,15 +504,15 @@ class QueueRegister extends Component
         try {
             $role = Role::where('name', 'Pasien')->first();
 
-            if (!$role) {
-                throw new \Exception('Role Pasien tidak ditemukan');
+            if (! $role) {
+                throw new Exception('Role Pasien tidak ditemukan');
             }
 
             $roleCompany = RoleCompany::where('company_id', $companyId)
                 ->where('role_id', $role->uuid)
                 ->first();
 
-            if (!$roleCompany) {
+            if (! $roleCompany) {
                 $roleCompany = RoleCompany::create([
                     'role_id' => $role->uuid,
                     'company_id' => $companyId,
@@ -455,7 +525,7 @@ class QueueRegister extends Component
                 ->where('role_id', $role->uuid)
                 ->first();
 
-            if (!$existingRole) {
+            if (! $existingRole) {
                 RoleHelper::assignRoleToUserInCompany(
                     $user,
                     $role->name,
@@ -468,13 +538,13 @@ class QueueRegister extends Component
                 Log::info('Patient role assigned', [
                     'user_id' => $user->id,
                     'role' => $role->name,
-                    'company_id' => $companyId
+                    'company_id' => $companyId,
                 ]);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error assigning patient role', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -485,7 +555,7 @@ class QueueRegister extends Component
      */
     protected function shouldCreateTransaction()
     {
-        return !empty($this->poli) && !empty($this->selected_doctor) && !empty($this->selected_time) && !empty($this->visit_date);
+        return ! empty($this->poli) && ! empty($this->selected_doctor) && ! empty($this->selected_time) && ! empty($this->visit_date);
     }
 
     /**
@@ -503,7 +573,7 @@ class QueueRegister extends Component
                 ->first();
 
             // Generate transaction code
-            $transactionCode = 'TRX' . date('ymd') . str_pad(
+            $transactionCode = 'TRX'.date('ymd').str_pad(
                 Transaction::whereDate('created_at', Carbon::now())->count() + 1,
                 4,
                 '0',
@@ -511,39 +581,38 @@ class QueueRegister extends Component
             );
 
             // Generate consultation code
-            $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
+            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $this->poli)
                 ->where('doctor_id', $this->selected_doctor)
                 ->where('control_doctor_id', $this->selected_time)
                 ->whereDate('date', $this->visit_date)
                 ->count() + 1;
 
-            $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+            $codeConsultation = $locationCode.str_pad($todayCount, 4, '0', STR_PAD_LEFT);
             // Create transaction
             $transactionData = [
-                'code'                    => $transactionCode,
-                'code_consultation'       => $codeConsultation,
-                'doctor_id'               => $this->selected_doctor,
-                'doctor_name'             => $doctor->name,
-                'location_id'             => $this->poli,
-                'location_name'           => $location->name,
-                'control_doctor_id'       => $this->selected_time,
-                'patient_id'              => $user->id,
-                'patient_name'            => $user->name,
+                'code' => $transactionCode,
+                'code_consultation' => $codeConsultation,
+                'doctor_id' => $this->selected_doctor,
+                'doctor_name' => $doctor->name,
+                'location_id' => $this->poli,
+                'location_name' => $location->name,
+                'control_doctor_id' => $this->selected_time,
+                'patient_id' => $user->id,
+                'patient_name' => $user->name,
                 'patient_company_role_id' => $patientCompanyRole?->id,
-                'user_type_id'            => $user->user_type_id,
-                'date'                    => $this->visit_date,
-                'days'                    => $this->days ?? date('l', strtotime($this->visit_date)),
-                'branch_id'               => $branch?->id,
-                'type_customer'           => $this->data_id ? 'member' : 'new',
-                'type_doctor'             => $this->data_id ? 'old' : 'new',
-                'type'                    => 'konsultasi',
-                'status'                  => 'waiting_consultation',
-                'consultation'            => 'yes',
-                'created_at'              => now(),
-                'updated_at'              => now()
+                'user_type_id' => $user->user_type_id,
+                'date' => $this->visit_date,
+                'days' => $this->days ?? date('l', strtotime($this->visit_date)),
+                'branch_id' => $branch?->id,
+                'type_customer' => $this->data_id ? 'member' : 'new',
+                'type_doctor' => $this->data_id ? 'old' : 'new',
+                'type' => 'konsultasi',
+                'status' => 'waiting_consultation',
+                'consultation' => 'yes',
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
-
 
             $transaction = Transaction::create($transactionData);
 
@@ -570,15 +639,15 @@ class QueueRegister extends Component
 
             $data = [
                 'pending' => true,
-                'id'              => null,
-                'transaction_id'  => $transaction->id,
-                'company_id'      => $transaction->company_id,
-                'location_id'     => $transaction->location_id,
-                'patient_id'      => $patient->id ?? null,
+                'id' => null,
+                'transaction_id' => $transaction->id,
+                'company_id' => $transaction->company_id,
+                'location_id' => $transaction->location_id,
+                'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
-                'type'            => 'outpatient',
-                'status'          => 'planned',
-                'class_code'      => 'AMB'
+                'type' => 'outpatient',
+                'status' => 'planned',
+                'class_code' => 'AMB',
             ];
 
             app(apiservice::class)->createTransaction($data);
@@ -587,15 +656,15 @@ class QueueRegister extends Component
 
             $data = [
                 'pending' => true,
-                'id'              => $encounter->id ?? null,
-                'transaction_id'  => $transaction->id,
-                'company_id'      => $transaction->company_id,
-                'location_id'     => $transaction->location_id,
-                'patient_id'      => $patient->id ?? null,
+                'id' => $encounter->id ?? null,
+                'transaction_id' => $transaction->id,
+                'company_id' => $transaction->company_id,
+                'location_id' => $transaction->location_id,
+                'patient_id' => $patient->id ?? null,
                 'practitioner_id' => $doctor->id ?? null,
-                'type'            => 'outpatient',
-                'status'          => 'Arrived',
-                'class_code'      => 'AMB'
+                'type' => 'outpatient',
+                'status' => 'Arrived',
+                'class_code' => 'AMB',
             ];
 
             app(apiservice::class)->createTransaction($data);
@@ -603,12 +672,12 @@ class QueueRegister extends Component
             Log::info('Patient transaction created', [
                 'transaction_id' => $transaction->id,
                 'transaction_code' => $transactionCode,
-                'patient_id' => $user->id
+                'patient_id' => $user->id,
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error creating patient transaction', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -632,7 +701,7 @@ class QueueRegister extends Component
             'profile' => null,
             'email_verified_at' => now(),
             'created_at' => now(),
-            'updated_at' => now()
+            'updated_at' => now(),
         ];
 
         $user = User::create($userData);
@@ -643,7 +712,7 @@ class QueueRegister extends Component
             'success' => true,
             'user' => $user,
             'message' => 'New patient created successfully',
-            'is_update' => false
+            'is_update' => false,
         ];
     }
 }

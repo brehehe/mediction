@@ -10,22 +10,27 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
+use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
-use Exception;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
 
-class ProductImport implements ToCollection, WithHeadingRow, WithValidation, WithBatchInserts, WithChunkReading
+class ProductImport implements ToCollection, WithBatchInserts, WithChunkReading, WithHeadingRow, WithValidation
 {
     private $company;
+
     private $branch;
+
     private $productTypes = [];
+
     private $units = [];
+
     private $existingProducts = [];
+
     private $productFactories = [];
 
     // Tracking counters
@@ -93,11 +98,11 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             $this->company = Company::first();
             $this->branch = Branch::first();
 
-            if (!$this->company) {
+            if (! $this->company) {
                 throw new Exception('No company found in database');
             }
 
-            if (!$this->branch) {
+            if (! $this->branch) {
                 throw new Exception('No branch found in database');
             }
         }
@@ -117,7 +122,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             if ($product->sku_number) {
                 $this->existingProducts[$product->sku_number] = $product;
             }
-            if ($product->name && !isset($this->existingProducts[$product->name])) {
+            if ($product->name && ! isset($this->existingProducts[$product->name])) {
                 $this->existingProducts[$product->name] = $product;
             }
         });
@@ -138,7 +143,8 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         $principle = trim($row['principle'] ?? '');
 
         if (empty($name)) {
-            $this->counters['errors'][] = "Product name is required";
+            $this->counters['errors'][] = 'Product name is required';
+
             return ['action' => 'error', 'stock_operation' => false, 'price_operation' => false];
         }
 
@@ -147,7 +153,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         try {
             // Handle ProductFactory
             $productFactory = null;
-            if (!empty($principle)) {
+            if (! empty($principle)) {
                 $productFactory = $this->handleProductFactory($principle);
             }
 
@@ -170,19 +176,24 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             $stockOperation = $this->handleProductStock($product, $row);
             $priceOperation = $this->handleProductPrice($product, $row);
 
-            if ($stockOperation) $this->counters['stock_operations']++;
-            if ($priceOperation) $this->counters['price_operations']++;
+            if ($stockOperation) {
+                $this->counters['stock_operations']++;
+            }
+            if ($priceOperation) {
+                $this->counters['price_operations']++;
+            }
 
             DB::commit();
 
             return [
                 'action' => $action,
                 'stock_operation' => $stockOperation,
-                'price_operation' => $priceOperation
+                'price_operation' => $priceOperation,
             ];
         } catch (Exception $e) {
             DB::rollBack();
-            $this->counters['errors'][] = "Error processing {$name}: " . $e->getMessage();
+            $this->counters['errors'][] = "Error processing {$name}: ".$e->getMessage();
+
             return ['action' => 'error', 'stock_operation' => false, 'price_operation' => false];
         }
     }
@@ -217,6 +228,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         }
 
         $this->productFactories[$principleKey] = $productFactory;
+
         return $productFactory;
     }
 
@@ -235,6 +247,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
                 ->first();
             if ($product) {
                 $this->existingProducts[$skuNumber] = $product;
+
                 return $product;
             }
         }
@@ -255,7 +268,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         $name = trim($row['name'] ?? '');
         $productTypeId = $this->getProductTypeId($row['tipe_produk'] ?? '');
 
-        if (!$productTypeId) {
+        if (! $productTypeId) {
             $productTypeId = $existingProduct->product_type_id;
         }
 
@@ -265,11 +278,11 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
             'branch_id' => $this->branch->id,
         ];
 
-        if (!empty($name)) {
+        if (! empty($name)) {
             $updateData['name'] = $name;
         }
 
-        if (!empty($skuNumber)) {
+        if (! empty($skuNumber)) {
             $updateData['sku_number'] = $skuNumber;
         }
 
@@ -278,6 +291,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         }
 
         $existingProduct->update($updateData);
+
         return $existingProduct;
     }
 
@@ -316,7 +330,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
         if ($skuNumber) {
             $this->existingProducts[$skuNumber] = $product;
         }
-        if ($name && !isset($this->existingProducts[$name])) {
+        if ($name && ! isset($this->existingProducts[$name])) {
             $this->existingProducts[$name] = $product;
         }
 
@@ -365,7 +379,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
      */
     private function handleProductStock($product, $row)
     {
-        if (!isset($row['quantity']) || $row['quantity'] === '') {
+        if (! isset($row['quantity']) || $row['quantity'] === '') {
             return false;
         }
 
@@ -393,7 +407,7 @@ class ProductImport implements ToCollection, WithHeadingRow, WithValidation, Wit
     {
         $hasPrice = isset($row['hpp_average']) || isset($row['selling_price']);
 
-        if (!$hasPrice) {
+        if (! $hasPrice) {
             return false;
         }
 

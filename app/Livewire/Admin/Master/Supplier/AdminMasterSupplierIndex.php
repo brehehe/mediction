@@ -3,9 +3,7 @@
 namespace App\Livewire\Admin\Master\Supplier;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Supplier\Supplier;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;

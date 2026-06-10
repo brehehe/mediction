@@ -4,13 +4,30 @@ namespace App\Livewire\Admin\Finance\ProfitLoss;
 
 use App\Models\Account\AccountTransaction;
 use App\Models\Account\DetailCategoryAccount;
-use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Component;
 
 class AdminFinanceProfitLossIndex extends Component
 {
-    public $detailCategoryAccounts = [], $categoryAccounts = [], $accounts = [], $total_accounts = [], $start_date, $end_date;
-    public $detailCategoryTotals = [], $categoryAccountTotals = [], $accountTotals = [], $grandTotal = [];
+    public $detailCategoryAccounts = [];
+
+    public $categoryAccounts = [];
+
+    public $accounts = [];
+
+    public $total_accounts = [];
+
+    public $start_date;
+
+    public $end_date;
+
+    public $detailCategoryTotals = [];
+
+    public $categoryAccountTotals = [];
+
+    public $accountTotals = [];
+
+    public $grandTotal = [];
 
     public function mount()
     {
@@ -62,7 +79,7 @@ class AdminFinanceProfitLossIndex extends Component
                             ->orderBy('code') // Urutkan berdasarkan kode akun jika ada
                             ->orderBy('name'); // Atau berdasarkan nama
                     }]);
-            }
+            },
         ])
             ->where('company_id', $companyId)
             ->where('type', 'profit-loss') // Hanya ambil kategori profit-loss
@@ -99,7 +116,7 @@ class AdminFinanceProfitLossIndex extends Component
                 'total_debit' => 0,
                 'total_credit' => 0,
                 'total' => 0,
-                'balance' => 0 // Tambahkan balance yang sudah disesuaikan dengan jenis akun
+                'balance' => 0, // Tambahkan balance yang sudah disesuaikan dengan jenis akun
             ];
 
             foreach ($detailCategory->categoryAccounts as $categoryAccount) {
@@ -110,7 +127,7 @@ class AdminFinanceProfitLossIndex extends Component
                     'total_debit' => 0,
                     'total_credit' => 0,
                     'total' => 0,
-                    'balance' => 0
+                    'balance' => 0,
                 ];
 
                 foreach ($categoryAccount->accounts as $account) {
@@ -120,7 +137,7 @@ class AdminFinanceProfitLossIndex extends Component
                     $accountTransaction = $transactions[$account->id] ?? [
                         'total_debit' => 0,
                         'total_credit' => 0,
-                        'total' => 0
+                        'total' => 0,
                     ];
 
                     // Hitung balance yang benar berdasarkan jenis akun
@@ -157,7 +174,7 @@ class AdminFinanceProfitLossIndex extends Component
             'total_debit' => array_sum(array_column($this->detailCategoryTotals, 'total_debit')),
             'total_credit' => array_sum(array_column($this->detailCategoryTotals, 'total_credit')),
             'total' => array_sum(array_column($this->detailCategoryTotals, 'total')),
-            'total_balance' => array_sum(array_column($this->detailCategoryTotals, 'balance'))
+            'total_balance' => array_sum(array_column($this->detailCategoryTotals, 'balance')),
         ];
 
         return $this->formatBalanceSheetData();
@@ -236,7 +253,7 @@ class AdminFinanceProfitLossIndex extends Component
             $categoryData = [
                 'name' => $detailCatName,
                 'totals' => $this->detailCategoryTotals[$detailCatId],
-                'category_accounts' => []
+                'category_accounts' => [],
             ];
 
             if (isset($this->categoryAccounts[$detailCatId])) {
@@ -244,14 +261,14 @@ class AdminFinanceProfitLossIndex extends Component
                     $categoryData['category_accounts'][$catAccId] = [
                         'name' => $catAccName,
                         'totals' => $this->categoryAccountTotals[$detailCatId][$catAccId],
-                        'accounts' => []
+                        'accounts' => [],
                     ];
 
                     if (isset($this->accounts[$detailCatId][$catAccId])) {
                         foreach ($this->accounts[$detailCatId][$catAccId] as $accId => $accName) {
                             $categoryData['category_accounts'][$catAccId]['accounts'][$accId] = [
                                 'name' => $accName,
-                                'totals' => $this->accountTotals[$detailCatId][$catAccId][$accId]
+                                'totals' => $this->accountTotals[$detailCatId][$catAccId][$accId],
                             ];
                         }
                     }
@@ -287,14 +304,14 @@ class AdminFinanceProfitLossIndex extends Component
                 'total_equity' => $totalEquity,
                 'total_liabilities_equity' => $totalLiabilities + $totalEquity,
                 'is_balanced' => abs($totalAssets - ($totalLiabilities + $totalEquity)) < 0.01,
-                'difference' => $totalAssets - ($totalLiabilities + $totalEquity)
+                'difference' => $totalAssets - ($totalLiabilities + $totalEquity),
             ],
             'period' => [
                 'start_date' => $this->start_date,
                 'end_date' => $this->end_date,
                 'generated_at' => now()->format('Y-m-d H:i:s'),
-                'generated_by' => auth()->user()->name ?? 'System'
-            ]
+                'generated_by' => auth()->user()->name ?? 'System',
+            ],
         ];
     }
 
@@ -330,7 +347,7 @@ class AdminFinanceProfitLossIndex extends Component
             $transactions[$result->account_id] = [
                 'total_debit' => (float) $result->total_debit,
                 'total_credit' => (float) $result->total_credit,
-                'total' => (float) $result->total
+                'total' => (float) $result->total,
             ];
         }
 
@@ -351,15 +368,15 @@ class AdminFinanceProfitLossIndex extends Component
                 'detail_category_totals' => $this->detailCategoryTotals,
                 'category_account_totals' => $this->categoryAccountTotals,
                 'account_totals' => $this->accountTotals,
-                'grand_total' => $this->grandTotal
+                'grand_total' => $this->grandTotal,
             ],
             'metadata' => [
                 'period_start' => $this->start_date,
                 'period_end' => $this->end_date,
                 'company_id' => auth()->user()->company_id,
                 'generated_at' => now()->toDateTimeString(),
-                'total_accounts_processed' => count($this->accounts)
-            ]
+                'total_accounts_processed' => count($this->accounts),
+            ],
         ];
     }
 
@@ -374,6 +391,7 @@ class AdminFinanceProfitLossIndex extends Component
                 $total += $totals['balance'] ?? 0;
             }
         }
+
         return abs($total); // Return positive value for revenue
     }
 
@@ -388,6 +406,7 @@ class AdminFinanceProfitLossIndex extends Component
                 $total += abs($totals['balance'] ?? 0);
             }
         }
+
         return $total;
     }
 
@@ -403,6 +422,7 @@ class AdminFinanceProfitLossIndex extends Component
         if ($this->totalRevenue == 0) {
             return 0;
         }
+
         return ($this->netProfit / $this->totalRevenue) * 100;
     }
 

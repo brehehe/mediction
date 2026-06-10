@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\API\OneHealth\OutPatient;
 
 use App\Http\Controllers\API\BaseController;
-use App\Http\Controllers\Controller;
 use App\Http\Requests\OutPatient\Encounter\CreateRequest as Encounter_CreateRequest;
 use App\Models\Company\Company;
 use App\Models\Patient\Patient;
 use App\Models\User;
-use App\Services\System\OutPatient\EncounterService as System_OutPatient_EncounterService;
 use App\Services\OneHealth\OutPatient\EncounterService as OneHealth_OutPatient_EncounterService;
+use App\Services\System\OutPatient\EncounterService as System_OutPatient_EncounterService;
 use Exception;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -20,13 +18,17 @@ use Throwable;
 class EncounterController extends BaseController
 {
     //
-    public $url, $oneHealthOutPatientEncounterService, $systemOutPatientEncounterService;
+    public $url;
+
+    public $oneHealthOutPatientEncounterService;
+
+    public $systemOutPatientEncounterService;
 
     public function __construct()
     {
-        $this->url                                 = config('app.one_health.url'). '/fhir-r4/v1';
-        $this->systemOutPatientEncounterService    = new System_OutPatient_EncounterService();
-        $this->oneHealthOutPatientEncounterService = new OneHealth_OutPatient_EncounterService();
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
+        $this->systemOutPatientEncounterService = new System_OutPatient_EncounterService;
+        $this->oneHealthOutPatientEncounterService = new OneHealth_OutPatient_EncounterService;
     }
 
     public function createEncounter(Encounter_CreateRequest $request)
@@ -69,17 +71,17 @@ class EncounterController extends BaseController
 
             $response = $this->oneHealthOutPatientEncounterService->createEncounter($body);
 
-
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             $error = [
-                'message' => json_decode($th->getMessage(),true),
-                'file'    => $th->getFile(),
-                'line'    => $th->getLine(),
+                'message' => json_decode($th->getMessage(), true),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
             ];
             Log::error('Ada Kesalahaan saat createEncounter', $error);
+
             return $this->sendError('Ada Kesalahaan saat createEncounter', $error, 500);
         }
 
-        return $this->sendResponse("Berhasil daftar kunjungan baru !", $response);
+        return $this->sendResponse('Berhasil daftar kunjungan baru !', $response);
     }
 }

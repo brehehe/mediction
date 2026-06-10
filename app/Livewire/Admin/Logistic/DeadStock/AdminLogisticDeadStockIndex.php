@@ -10,20 +10,28 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Services\Product\ProductService;
 use App\Traits\Product\ProductTrait;
-use Illuminate\Console\View\Components\Alert;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminLogisticDeadStockIndex extends Component
 {
-    use WithPagination, ProductTrait;
+    use ProductTrait, WithPagination;
 
     protected $queryString = [
         'pageProduct' => ['except' => 1],
         'searchProduct' => ['except' => ''],
     ];
-    public $searchProduct = '', $perPageProduct = 5, $productOld, $search_sku, $deadStocks = [];
+
+    public $searchProduct = '';
+
+    public $perPageProduct = 5;
+
+    public $productOld;
+
+    public $search_sku;
+
+    public $deadStocks = [];
 
     public function mount()
     {
@@ -63,7 +71,7 @@ class AdminLogisticDeadStockIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
 
@@ -130,7 +138,7 @@ class AdminLogisticDeadStockIndex extends Component
                 ->where('branch_id', Branch::where('company_id', auth()->user()->company_id)->first()->id)
                 ->first();
 
-            if (!$productStock || $productStock->quantity <= 0) {
+            if (! $productStock || $productStock->quantity <= 0) {
                 return AlertHelper::error('Gagal', 'Stok produk tidak ditemukan atau stok kosong.');
             }
 
@@ -169,7 +177,7 @@ class AdminLogisticDeadStockIndex extends Component
     public function choiceProduct($product_id)
     {
         $product = Product::find($product_id);
-        $this->search_sku = $product->sku_number . ' ' . $product->name;
+        $this->search_sku = $product->sku_number.' '.$product->name;
 
         $this->choiceProductChange();
         $this->closeModal();
@@ -209,7 +217,7 @@ class AdminLogisticDeadStockIndex extends Component
         }
 
         foreach ($deadStocks as $deadStock) {
-            $productService = new ProductService();
+            $productService = new ProductService;
 
             $productService->createProductDecrement($deadStock->product_id, $deadStock->quantity, null, null, $deadStock->price, null, null, null, null, null, $deadStock->id);
 

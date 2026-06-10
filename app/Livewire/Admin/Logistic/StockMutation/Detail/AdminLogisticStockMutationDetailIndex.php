@@ -12,23 +12,30 @@ use App\Models\Product\ProductStock;
 use App\Models\Product\ProductStockHistory;
 use App\Models\StockMutation\StockMutation;
 use App\Models\StockMutation\StockMutationDetail;
-use Livewire\Component;
 use Auth;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Facades\Log;
-use Str;
-use Carbon\Carbon;
+use Livewire\Component;
 use Session;
+use Str;
 
 class AdminLogisticStockMutationDetailIndex extends Component
 {
     public $companys = [];
+
     public $data_id;
+
     public $company_id;
+
     public $code;
+
     public $name;
+
     public $description;
+
     public $products = [];
+
     public $details = [];
 
     public function mount()
@@ -44,6 +51,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
                 $this->description = $stockMutation->description;
             } else {
                 AlertHelper::error('Gagal', 'Data tidak ditemukan.');
+
                 return redirect()->route('user.logistic.stock-mutation');
             }
         }
@@ -93,8 +101,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
     {
         foreach ($this->details as $key => $detail) {
             $product = Product::find($detail['product_id']);
-            if (!$product) {
-                AlertHelper::error('Gagal', 'Produk tidak ditemukan untuk ID: ' . $detail['product_id']);
+            if (! $product) {
+                AlertHelper::error('Gagal', 'Produk tidak ditemukan untuk ID: '.$detail['product_id']);
+
                 continue;
             }
 
@@ -115,7 +124,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
             }
 
             if ($detail['quantity'] > $this->details[$key]['quantity_system']) {
-                AlertHelper::error('Gagal', 'Jumlah yang dimasukkan melebihi stok sistem untuk produk: ' . $this->products[$detail['product_id']]);
+                AlertHelper::error('Gagal', 'Jumlah yang dimasukkan melebihi stok sistem untuk produk: '.$this->products[$detail['product_id']]);
                 $detail['quantity'] = $this->details[$key]['quantity_system'];
             }
             $this->details[$key] = [
@@ -142,8 +151,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
             AlertHelper::success('Berhasil', 'Data berhasil dihapus');
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Data gagal dihapus: ' . $e->getMessage());
-            return Log::error('Error deleting stock mutation detail: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Data gagal dihapus: '.$e->getMessage());
+
+            return Log::error('Error deleting stock mutation detail: '.$e->getMessage());
         }
     }
 
@@ -246,11 +256,13 @@ class AdminLogisticStockMutationDetailIndex extends Component
                 'title' => 'Sukses!',
                 'text' => 'Data berhasil disimpan!',
             ]);
+
             return redirect()->route('user.logistic.stock-mutation');
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Data gagal disimpan: ' . $e->getMessage());
-            return Log::error('Error saving stock mutation detail: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Data gagal disimpan: '.$e->getMessage());
+
+            return Log::error('Error saving stock mutation detail: '.$e->getMessage());
         }
     }
 
@@ -265,7 +277,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
             $productStock->quantity -= $quantity;
             $productStock->save();
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product->id;
             $productStock->branch_id = $branch->id;
             $productStock->company_id = Auth::user()->company_id;
@@ -275,9 +287,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
 
         // Generate code: OUT/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'OUT/' . $today . '/';
+        $prefix = 'OUT/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -290,9 +302,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang keluar: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$price}.";
+        $description = "Barang keluar: {$quantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$price}.";
 
         ProductStockHistory::create([
             'product_id' => $product->id,
@@ -322,7 +334,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
             $productStock->quantity += $quantity;
             $productStock->save();
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product->id;
             $productStock->branch_id = $branch->id;
             $productStock->company_id = $this->company_id;
@@ -332,9 +344,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
 
         // Generate code: IN/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'IN/' . $today . '/';
+        $prefix = 'IN/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', $this->company_id)
             ->where('branch_id', $branch->id)
             ->orderBy('code', 'desc')
@@ -347,9 +359,9 @@ class AdminLogisticStockMutationDetailIndex extends Component
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang masuk: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$price}.";
+        $description = "Barang masuk: {$quantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$price}.";
 
         ProductStockHistory::create([
             'product_id' => $product->id,
@@ -376,7 +388,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
             $productPrice->is_updated = false;
             $productPrice->save();
         } else {
-            $productPrice = new ProductPrice();
+            $productPrice = new ProductPrice;
             $productPrice->product_id = $product->id;
             $productPrice->branch_id = $branch->id;
             $productPrice->company_id = $this->company_id;
@@ -414,13 +426,13 @@ class AdminLogisticStockMutationDetailIndex extends Component
                 $count = StockMutation::whereDate('created_at', now()->toDateString())
                     ->count() + 1 + $retry;
 
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
 
                 // Cek existence dengan lebih robust
                 $exists = StockMutation::where('code', $code)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     return trim($code); // Pastikan tidak ada trailing whitespace
                 }
 
@@ -428,7 +440,7 @@ class AdminLogisticStockMutationDetailIndex extends Component
             } while ($retry < $maxRetries);
 
             // Fallback ke timestamp microsecond jika semua retry gagal
-            return $prefix . $date . '-' . now()->format('His') . substr(microtime(), 2, 6);
+            return $prefix.$date.'-'.now()->format('His').substr(microtime(), 2, 6);
         });
     }
 

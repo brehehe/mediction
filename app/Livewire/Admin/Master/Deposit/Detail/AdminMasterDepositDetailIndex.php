@@ -13,80 +13,123 @@ use App\Models\User\UserType;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterDepositDetailIndex extends Component
 {
     use WithPagination;
+
     public $deposit_id;
+
     public $deposit;
+
     public $mode = 'view'; // 'create' or 'view'
 
     // Form variables for deposit
     public $code;
+
     public $patient_id;
+
     public $user_type_id;
+
     public $text;
+
     public $description;
+
     public $quantity_request = 0;
+
     public $quantity_free = 0;
+
     public $quantity = 0;
+
     public $status = 'waiting';
+
     public $unit_price = 0; // Akan dihitung dari total deposit items
+
     public $remaining_bill = 0; // Sisa tagihan
+
     public $payment_change = 0; // Kembalian
 
     // Arrays for dropdowns
     public $patients = [];
+
     public $userTypes = [];
+
     public $products = [];
+
     public $paymentMethods = [];
 
     // Modal states
     public $showAddItemModal = false;
+
     public $showAddPaymentModal = false;
+
     public $showAddProductModal = false;
 
     // Item form variables
     public $item_id;
+
     public $product_id;
+
     public $product_name;
+
     public $item_name;
+
     public $item_quantity = 1;
+
     public $item_price = 0;
+
     public $item_discount = 0;
+
     public $item_type = 'single';
+
     public $type_transaction = 'medicine';
+
     public $is_free_item = false;
+
     public $is_narcotic = false;
+
     public $item_description;
 
     // Payment form variables
     public $payment_id;
+
     public $payment_method_id;
+
     public $payment_amount = 0;
+
     public $payment_real = 0;
+
     public $admin_fee = 0;
+
     public $payment_description;
+
     public $is_single_payment = false;
 
     // Search variables
     public $searchProduct = '';
+
     public $productSearchResults = [];
+
     public $product_sku = '';
 
     // Items and payments arrays
     public $depositItems = [];
+
     public $depositPayments = [];
+
     public $tempItems = []; // For create mode temporary items
 
     // Edit states
     public $isEditItem = false;
+
     public $isEditPayment = false;
+
     public $isEditTempItem = false;
+
     public $editTempItemIndex = null;
+
     public $isDepositEditable = true; // Track if deposit can be edited
 
     public function mount($id = null)
@@ -111,6 +154,7 @@ class AdminMasterDepositDetailIndex extends Component
         // In create mode, always editable
         if ($this->mode === 'create') {
             $this->isDepositEditable = true;
+
             return;
         }
 
@@ -127,7 +171,7 @@ class AdminMasterDepositDetailIndex extends Component
         // Initialize for create mode
         $this->deposit_id = null;
         $this->deposit = null;
-        $this->code = 'DEP-' . date('YmdHis');
+        $this->code = 'DEP-'.date('YmdHis');
         $this->loadDropdownData();
 
         // Initialize empty arrays
@@ -141,7 +185,7 @@ class AdminMasterDepositDetailIndex extends Component
         // Use provided depositId or get from session
         $this->deposit_id = $depositId ?: session('deposit_id');
 
-        if (!$this->deposit_id) {
+        if (! $this->deposit_id) {
             return redirect()->route('user.master.deposit');
         }
 
@@ -149,7 +193,7 @@ class AdminMasterDepositDetailIndex extends Component
             'patient:id,name,phone',
             'userType:id,name',
             'depositItems.product:id,name,sku_number',
-            'depositPayments.paymentMethod:id,name'
+            'depositPayments.paymentMethod:id,name',
         ])->find($this->deposit_id);
 
         if ($this->deposit) {
@@ -296,7 +340,7 @@ class AdminMasterDepositDetailIndex extends Component
     {
         // Jangan reset form jika dipanggil dari selectProduct
         // Hanya reset jika benar-benar tambah item baru manual
-        if (!$this->product_id) {
+        if (! $this->product_id) {
             $this->resetItemForm();
         }
         $this->showAddItemModal = true;
@@ -359,21 +403,23 @@ class AdminMasterDepositDetailIndex extends Component
     public function saveItem()
     {
         // Check if deposit is editable
-        if (!$this->isDepositEditable) {
+        if (! $this->isDepositEditable) {
             AlertHelper::error('error', 'Deposit yang sudah lunas tidak dapat diubah');
+
             return;
         }
 
         // For create mode, add to temporary items first
         if ($this->mode === 'create') {
             $this->addTempItem();
+
             return;
         }
 
         // For view mode, we need to create the deposit first if it doesn't exist
-        if ($this->mode === 'view' && !$this->deposit_id) {
+        if ($this->mode === 'view' && ! $this->deposit_id) {
             $this->createDeposit();
-            if (!$this->deposit_id) {
+            if (! $this->deposit_id) {
                 return; // Failed to create deposit
             }
         }
@@ -419,7 +465,7 @@ class AdminMasterDepositDetailIndex extends Component
             $this->getDepositItems();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving item: ' . $e->getMessage());
+            Log::error('Error saving item: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat menyimpan item');
         }
     }
@@ -427,8 +473,9 @@ class AdminMasterDepositDetailIndex extends Component
     public function deleteItem($itemId)
     {
         // Check if deposit is editable
-        if (!$this->isDepositEditable) {
+        if (! $this->isDepositEditable) {
             AlertHelper::error('error', 'Deposit yang sudah lunas tidak dapat diubah');
+
             return;
         }
 
@@ -437,7 +484,7 @@ class AdminMasterDepositDetailIndex extends Component
             AlertHelper::success('success', 'Item berhasil dihapus');
             $this->getDepositItems();
         } catch (\Exception $e) {
-            Log::error('Error deleting item: ' . $e->getMessage());
+            Log::error('Error deleting item: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat menghapus item');
         }
     }
@@ -486,9 +533,9 @@ class AdminMasterDepositDetailIndex extends Component
     public function savePayment()
     {
         // For create mode, we need to create the deposit first
-        if ($this->mode === 'create' && !$this->deposit_id) {
+        if ($this->mode === 'create' && ! $this->deposit_id) {
             $this->createDeposit();
-            if (!$this->deposit_id) {
+            if (! $this->deposit_id) {
                 return; // Failed to create deposit
             }
         }
@@ -536,7 +583,7 @@ class AdminMasterDepositDetailIndex extends Component
             $this->checkDepositStatusAndRedirect();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving payment: ' . $e->getMessage());
+            Log::error('Error saving payment: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat menyimpan pembayaran');
         }
     }
@@ -554,7 +601,7 @@ class AdminMasterDepositDetailIndex extends Component
             AlertHelper::success('success', 'Pembayaran berhasil dihapus');
             $this->getDepositPayments();
         } catch (\Exception $e) {
-            Log::error('Error deleting payment: ' . $e->getMessage());
+            Log::error('Error deleting payment: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat menghapus pembayaran');
         }
     }
@@ -571,7 +618,7 @@ class AdminMasterDepositDetailIndex extends Component
             $this->deposit->update([
                 'status' => 'success',
                 'remaining_bill' => 0,
-                'payment_change' => $totalPayments > $grandTotal ? ($totalPayments - $grandTotal) : 0
+                'payment_change' => $totalPayments > $grandTotal ? ($totalPayments - $grandTotal) : 0,
             ]);
 
             // Update status editable after deposit becomes paid
@@ -582,14 +629,14 @@ class AdminMasterDepositDetailIndex extends Component
             // Redirect ke menu deposit setelah 2 detik
             $this->dispatch('redirect-after-delay', [
                 'url' => route('user.master.deposit'),
-                'delay' => 2000
+                'delay' => 2000,
             ]);
         } elseif ($totalPayments > 0) {
             // Sebagian terbayar
             $this->deposit->update([
                 'status' => 'partial',
                 'remaining_bill' => $grandTotal - $totalPayments,
-                'payment_change' => 0
+                'payment_change' => 0,
             ]);
         }
     }
@@ -619,8 +666,8 @@ class AdminMasterDepositDetailIndex extends Component
             try {
                 $this->productSearchResults = Product::where('company_id', Auth::user()->company_id)
                     ->where(function ($query) {
-                        $query->where('name', 'ilike', '%' . $this->searchProduct . '%')
-                            ->orWhere('sku_number', 'ilike', '%' . $this->searchProduct . '%');
+                        $query->where('name', 'ilike', '%'.$this->searchProduct.'%')
+                            ->orWhere('sku_number', 'ilike', '%'.$this->searchProduct.'%');
                     })
                     ->with(['productPrice:id,product_id,price'])
                     ->select('id', 'name', 'sku_number')
@@ -634,13 +681,13 @@ class AdminMasterDepositDetailIndex extends Component
                             'product_price' => $product->productPrice ? [
                                 'id' => $product->productPrice->id,
                                 'product_id' => $product->productPrice->product_id,
-                                'price' => $product->productPrice->price
-                            ] : null
+                                'price' => $product->productPrice->price,
+                            ] : null,
                         ];
                     })
                     ->toArray();
             } catch (\Exception $e) {
-                Log::error('Error searching products: ' . $e->getMessage());
+                Log::error('Error searching products: '.$e->getMessage());
                 $this->productSearchResults = [];
                 AlertHelper::error('error', 'Terjadi kesalahan saat mencari produk');
             }
@@ -694,12 +741,12 @@ class AdminMasterDepositDetailIndex extends Component
                 // Open item modal
                 $this->openAddItemModal();
 
-                AlertHelper::success('success', 'Produk ' . $product['name'] . ' berhasil dipilih');
+                AlertHelper::success('success', 'Produk '.$product['name'].' berhasil dipilih');
             } else {
                 AlertHelper::error('error', 'Produk tidak ditemukan');
             }
         } catch (\Exception $e) {
-            Log::error('Error selecting product: ' . $e->getMessage());
+            Log::error('Error selecting product: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat memilih produk');
         }
     }
@@ -718,7 +765,7 @@ class AdminMasterDepositDetailIndex extends Component
 
             // Hitung total dari semua deposit items (ini adalah total harga barang per unit)
             $tempItemsTotal = 0;
-            if (!empty($this->tempItems)) {
+            if (! empty($this->tempItems)) {
                 $tempItemsTotal = collect($this->tempItems)->sum('sub_total_price');
             }
 
@@ -793,7 +840,7 @@ class AdminMasterDepositDetailIndex extends Component
             $this->dispatch('deposit-created-success', depositId: $this->deposit_id);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating deposit: ' . $e->getMessage());
+            Log::error('Error creating deposit: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat membuat deposit');
         }
     }
@@ -802,12 +849,14 @@ class AdminMasterDepositDetailIndex extends Component
     {
         if ($this->mode === 'create') {
             $this->createDeposit();
+
             return;
         }
 
         // Check if deposit is editable
-        if (!$this->isDepositEditable) {
+        if (! $this->isDepositEditable) {
             AlertHelper::error('error', 'Deposit yang sudah lunas tidak dapat diubah');
+
             return;
         }
 
@@ -834,7 +883,7 @@ class AdminMasterDepositDetailIndex extends Component
             AlertHelper::success('success', 'Deposit berhasil diperbarui');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating deposit: ' . $e->getMessage());
+            Log::error('Error updating deposit: '.$e->getMessage());
             AlertHelper::error('error', 'Terjadi kesalahan saat memperbarui deposit');
         }
     }
@@ -966,7 +1015,7 @@ class AdminMasterDepositDetailIndex extends Component
     {
         // Hitung total dari semua deposit items (ini adalah total harga barang per unit)
         $tempItemsTotal = 0;
-        if (!empty($this->tempItems)) {
+        if (! empty($this->tempItems)) {
             $tempItemsTotal = collect($this->tempItems)->sum('sub_total_price');
         }
 
@@ -992,7 +1041,7 @@ class AdminMasterDepositDetailIndex extends Component
     {
         // Hitung total dari semua deposit items (harga per unit)
         $tempItemsTotal = 0;
-        if (!empty($this->tempItems)) {
+        if (! empty($this->tempItems)) {
             $tempItemsTotal = collect($this->tempItems)->sum('sub_total_price');
         }
 

@@ -30,8 +30,9 @@ class TestIdentityCardDisplayCommand extends Command
 
         $userDetail = UserDetail::first();
 
-        if (!$userDetail) {
+        if (! $userDetail) {
             $this->error('No user detail found');
+
             return 1;
         }
 
@@ -50,6 +51,7 @@ class TestIdentityCardDisplayCommand extends Command
             $this->info('Test completed successfully!');
         } catch (\Exception $e) {
             $this->error("Error: {$e->getMessage()}");
+
             return 1;
         }
 

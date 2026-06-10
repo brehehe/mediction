@@ -5,6 +5,7 @@ namespace App\Models\User;
 use App\Models\Company\Company;
 use App\Models\Location\Location;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,13 +13,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ControlDoctor extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'day' => 'json',
         'start_time' => 'datetime:H:i',
-        'end_time'   => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
     ];
 
     public function company()
@@ -52,30 +54,31 @@ class ControlDoctor extends Model
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->whereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'like', '%' . $search . '%');
-                })->orWhere('day', 'like', '%' . $search . '%')
-                    ->orWhere('start_time', 'like', '%' . $search . '%')
-                    ->orWhere('end_time', 'like', '%' . $search . '%')
-                    ->orWhere('max_patients', 'like', '%' . $search . '%')
+                    $q->where('name', 'like', '%'.$search.'%');
+                })->orWhere('day', 'like', '%'.$search.'%')
+                    ->orWhere('start_time', 'like', '%'.$search.'%')
+                    ->orWhere('end_time', 'like', '%'.$search.'%')
+                    ->orWhere('max_patients', 'like', '%'.$search.'%')
                     ->orWhereHas('company', function ($q) use ($search) {
-                        $q->where('name', 'like', '%' . $search . '%');
+                        $q->where('name', 'like', '%'.$search.'%');
                     });
             });
         }
+
         return $query;
     }
 
     public function getStartTimeGetAttribute()
     {
         return $this->start_time
-            ? \Carbon\Carbon::parse($this->start_time)->format('H:i')
+            ? Carbon::parse($this->start_time)->format('H:i')
             : null;
     }
 
     public function getEndTimeGetAttribute()
     {
         return $this->end_time
-            ? \Carbon\Carbon::parse($this->end_time)->format('H:i')
+            ? Carbon::parse($this->end_time)->format('H:i')
             : null;
     }
 }

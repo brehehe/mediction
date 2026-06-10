@@ -7,13 +7,20 @@ namespace App\Models;
 use App\Helpers\RoleHelper;
 use App\Models\Company\Company;
 use App\Models\Doctor\Doctor;
+use App\Models\Family\Family;
+use App\Models\Family\FamilyMember;
+use App\Models\Hr\EmployeePayroll;
+use App\Models\Hr\Shift;
 use App\Models\Patient\Patient;
+use App\Models\Patient\PatientReferralIncentive;
 use App\Models\User\ControlDoctor;
 use App\Models\User\UserCompanyRole;
+use App\Models\User\UserControlSchedule;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Models\User\UserType;
 use Carbon\Carbon;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -25,7 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, HasUuids, Notifiable, SoftDeletes;
 
     /**
@@ -293,9 +300,9 @@ class User extends Authenticatable
                 ->orWhere('username', 'ilike', "%{$search}%")
                 ->orWhereHas('companyRoles', function ($r) use ($search) {
                     $r->where('medical_record_number', 'ilike', "%{$search}%")
-                      ->orWhereHas('role', function ($qr) use ($search) {
-                          $qr->where('name', 'ilike', "%{$search}%");
-                      });
+                        ->orWhereHas('role', function ($qr) use ($search) {
+                            $qr->where('name', 'ilike', "%{$search}%");
+                        });
                 })
                 ->orWhereHas('userDetail', function ($qd) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
                     $qd->where('identity_card', 'ilike', "%{$search}%")
@@ -345,19 +352,19 @@ class User extends Authenticatable
 
     public function userControlSchedules()
     {
-        return $this->hasMany(\App\Models\User\UserControlSchedule::class, 'user_id');
+        return $this->hasMany(UserControlSchedule::class, 'user_id');
     }
 
     public function familyMembers()
     {
-        return $this->hasMany(\App\Models\Family\FamilyMember::class, 'user_id');
+        return $this->hasMany(FamilyMember::class, 'user_id');
     }
 
     public function family()
     {
         return $this->hasOneThrough(
-            \App\Models\Family\Family::class,
-            \App\Models\Family\FamilyMember::class,
+            Family::class,
+            FamilyMember::class,
             'user_id', // Foreign key on family_members table...
             'id', // Foreign key on families table...
             'id', // Local key on users table...
@@ -372,22 +379,22 @@ class User extends Authenticatable
 
     public function attendances()
     {
-        return $this->hasMany(\App\Models\Attendance::class, 'user_id');
+        return $this->hasMany(Attendance::class, 'user_id');
     }
 
     public function leaves()
     {
-        return $this->hasMany(\App\Models\Leave::class, 'user_id');
+        return $this->hasMany(Leave::class, 'user_id');
     }
 
     public function employeePayroll()
     {
-        return $this->hasOne(\App\Models\Hr\EmployeePayroll::class, 'user_id');
+        return $this->hasOne(EmployeePayroll::class, 'user_id');
     }
 
     public function shift()
     {
-        return $this->belongsTo(\App\Models\Hr\Shift::class, 'shift_id');
+        return $this->belongsTo(Shift::class, 'shift_id');
     }
 
     /**
@@ -395,7 +402,7 @@ class User extends Authenticatable
      */
     public function patientReferralIncentivesGiven()
     {
-        return $this->hasMany(\App\Models\Patient\PatientReferralIncentive::class, 'referrer_id');
+        return $this->hasMany(PatientReferralIncentive::class, 'referrer_id');
     }
 
     /**
@@ -403,6 +410,6 @@ class User extends Authenticatable
      */
     public function patientReferralIncentiveReceived()
     {
-        return $this->hasOne(\App\Models\Patient\PatientReferralIncentive::class, 'referred_id');
+        return $this->hasOne(PatientReferralIncentive::class, 'referred_id');
     }
 }

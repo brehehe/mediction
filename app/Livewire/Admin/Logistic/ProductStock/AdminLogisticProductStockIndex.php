@@ -24,12 +24,16 @@ class AdminLogisticProductStockIndex extends Component
     ];
 
     public $search = '';
+
     public $perPage = 5;
 
     // Filter properties
     public $product_category_id = '';
+
     public $product_factory_id = '';
+
     public $product_rack_id = '';
+
     public $product_type_id = '';
 
     // Reset pagination when filter changes

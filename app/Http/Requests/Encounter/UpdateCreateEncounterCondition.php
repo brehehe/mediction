@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Encounter;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -19,16 +20,16 @@ class UpdateCreateEncounterCondition extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             //
-            'id'              => 'nullable|uuid',
-            'encounter_id'    => 'required|uuid',
-            'company_id'      => 'required|uuid',
-            'transaction_id'  => 'required|uuid',
+            'id' => 'nullable|uuid',
+            'encounter_id' => 'required|uuid',
+            'company_id' => 'required|uuid',
+            'transaction_id' => 'required|uuid',
         ];
     }
 
@@ -39,16 +40,16 @@ class UpdateCreateEncounterCondition extends FormRequest
      */
     public function messages()
     {
-        //status
+        // status
         return [
             //
-            'id.uuid'                  => 'ID harus berupa UUID.',
-            'encounter_id.required'     => 'Encounter ID wajib diisi.',
-            'encounter_id.uuid'         => 'Encounter ID harus berupa UUID.',
-            'company_id.required'       => 'Data organisasi wajib diisi.',
-            'company_id.uuid'           => 'Data organisasi harus berupa UUID.',
-            'transaction_id.required'   => 'Data transaksi wajib diisi.',
-            'transaction_id.uuid'       => 'Data transaksi harus berupa UUID.',
+            'id.uuid' => 'ID harus berupa UUID.',
+            'encounter_id.required' => 'Encounter ID wajib diisi.',
+            'encounter_id.uuid' => 'Encounter ID harus berupa UUID.',
+            'company_id.required' => 'Data organisasi wajib diisi.',
+            'company_id.uuid' => 'Data organisasi harus berupa UUID.',
+            'transaction_id.required' => 'Data transaksi wajib diisi.',
+            'transaction_id.uuid' => 'Data transaksi harus berupa UUID.',
         ];
     }
 
@@ -57,7 +58,7 @@ class UpdateCreateEncounterCondition extends FormRequest
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Input tidak sesuai dengan ketentuan.',
-            'errors'  => $validator->errors()
+            'errors' => $validator->errors(),
         ], 422));
     }
 }

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Livewire;
 
+use App\Livewire\Admin\Hr\Leave\AdminHrLeaveIndex;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdminHrLeaveIndexTest extends TestCase
@@ -12,7 +14,7 @@ class AdminHrLeaveIndexTest extends TestCase
 
     public function test_can_render_leave_page()
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->get(route('user.hr.leave.index'));
@@ -22,10 +24,10 @@ class AdminHrLeaveIndexTest extends TestCase
 
     public function test_can_submit_leave_request()
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
-        \Livewire\Livewire::test(\App\Livewire\Admin\Hr\Leave\AdminHrLeaveIndex::class)
+        Livewire::test(AdminHrLeaveIndex::class)
             ->set('type', 'annual')
             ->set('start_date', '2026-04-01')
             ->set('end_date', '2026-04-05')

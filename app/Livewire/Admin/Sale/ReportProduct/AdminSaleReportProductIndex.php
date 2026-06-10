@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Sale\ReportProduct;
 
 use App\Models\Product\Product;
-use App\Models\Transaction\TransactionPayment;
 use App\Models\Transaction\TransactionProduct;
 use App\Traits\Product\ProductTrait;
 use Livewire\Component;
@@ -11,14 +10,26 @@ use Livewire\WithPagination;
 
 class AdminSaleReportProductIndex extends Component
 {
-    use WithPagination, ProductTrait;
+    use ProductTrait, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type, $products = [], $product_id;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
+
+    public $products = [];
+
+    public $product_id;
 
     public function mount()
     {
@@ -42,7 +53,7 @@ class AdminSaleReportProductIndex extends Component
             ->select('id', 'transaction_id', 'product_id', 'product_name', 'quantity', 'price', 'total', 'hpp_average', 'hpp_total', 'profit', 'margin')
             ->where('company_id', auth()->user()->company_id)
             ->with(['transaction:id,code,branch_id,company_id,patient_name,sub_total_price,discount_value,grand_total_price,type,status',
-                    'product:id,name,sku_number'])
+                'product:id,name,sku_number'])
             ->whereHas('transaction', function ($query) {
                 $query->where('status', 'completed');
 
@@ -54,8 +65,8 @@ class AdminSaleReportProductIndex extends Component
 
         if ($this->start_date && $this->end_date) {
             $transactionProduct->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
+                $this->start_date.' 00:00:00',
+                $this->end_date.' 23:59:59',
             ]);
         }
 
@@ -63,10 +74,10 @@ class AdminSaleReportProductIndex extends Component
             $transactionProduct->where('product_id', $this->product_id);
         }
 
-        return view('livewire.admin.sale.report-product.admin-sale-report-product-index',[
+        return view('livewire.admin.sale.report-product.admin-sale-report-product-index', [
             'transactionProducts' => $transactionProduct->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

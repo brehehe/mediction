@@ -3,20 +3,26 @@
 namespace App\Livewire\Admin\Finance\AdjustmentJournal;
 
 use App\Models\Journal\Journal;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Computed;
 
 class AdminFinanceAdjustmentJournalIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
 
     public function mount()
@@ -53,7 +59,7 @@ class AdminFinanceAdjustmentJournalIndex extends Component
 
             $this->dispatch('success', message: 'Jurnal penyesuaian berhasil dihapus');
         } catch (\Exception $e) {
-            $this->dispatch('error', message: 'Gagal menghapus jurnal: ' . $e->getMessage());
+            $this->dispatch('error', message: 'Gagal menghapus jurnal: '.$e->getMessage());
         }
     }
 
@@ -72,7 +78,7 @@ class AdminFinanceAdjustmentJournalIndex extends Component
                 $query->select([
                     'id',
                     'journal_id',
-                    'account_id'
+                    'account_id',
                 ]);
             }, 'items.account', 'items.accountTransaction'])
             ->orderBy('order', 'desc');
@@ -94,14 +100,16 @@ class AdminFinanceAdjustmentJournalIndex extends Component
     public function totalDebit()
     {
         $journals = $this->getBaseQuery()->get();
-        return $journals->sum(fn($journal) => $journal->items->sum(fn($item) => $item->accountTransaction->debit ?? 0));
+
+        return $journals->sum(fn ($journal) => $journal->items->sum(fn ($item) => $item->accountTransaction->debit ?? 0));
     }
 
     #[Computed]
     public function totalCredit()
     {
         $journals = $this->getBaseQuery()->get();
-        return $journals->sum(fn($journal) => $journal->items->sum(fn($item) => $item->accountTransaction->credit ?? 0));
+
+        return $journals->sum(fn ($journal) => $journal->items->sum(fn ($item) => $item->accountTransaction->credit ?? 0));
     }
 
     #[Computed]

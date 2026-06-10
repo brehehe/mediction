@@ -4,28 +4,36 @@ namespace App\Livewire\Admin\Logistic\ReplaceProduct;
 
 use App\Helpers\AlertHelper;
 use App\Imports\ProductImport;
+use App\Models\Product\Product;
+use App\Models\Product\ProductStock;
 use App\Traits\Product\ProductStockTrait;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Log;
 use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\DB;
-use Livewire\WithFileUploads;
 
 class AdminLogisticReplaceProductIndex extends Component
 {
-    use ProductStockTrait, WithPagination, WithFileUploads;
+    use ProductStockTrait, WithFileUploads, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $import;
 
     // Stock update modal
     public $selectedProductId;
+
     public $newQuantity;
+
     public $updateReason;
 
     public function openModal()
@@ -36,6 +44,7 @@ class AdminLogisticReplaceProductIndex extends Component
     public function closeModal()
     {
         $this->reset(['import']);
+
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
@@ -45,7 +54,7 @@ class AdminLogisticReplaceProductIndex extends Component
         $this->selectedProductId = $productId;
 
         // Load current product data
-        $product = \App\Models\Product\Product::with(['productStock'])->find($productId);
+        $product = Product::with(['productStock'])->find($productId);
         if ($product && $product->productStock) {
             $this->newQuantity = $product->productStock->quantity;
         }
@@ -56,6 +65,7 @@ class AdminLogisticReplaceProductIndex extends Component
     public function closeUpdateStockModal()
     {
         $this->reset(['selectedProductId', 'newQuantity', 'updateReason']);
+
         return $this->dispatch('close-modal', ['id' => 'update-stock-modal']);
     }
 
@@ -75,9 +85,9 @@ class AdminLogisticReplaceProductIndex extends Component
         try {
             DB::beginTransaction();
 
-            $product = \App\Models\Product\Product::with(['productStock'])->find($this->selectedProductId);
+            $product = Product::with(['productStock'])->find($this->selectedProductId);
 
-            if (!$product) {
+            if (! $product) {
                 throw new \Exception('Produk tidak ditemukan');
             }
 
@@ -87,7 +97,7 @@ class AdminLogisticReplaceProductIndex extends Component
             if ($product->productStock) {
                 $product->productStock->update(['quantity' => $this->newQuantity]);
             } else {
-                \App\Models\Product\ProductStock::create([
+                ProductStock::create([
                     'product_id' => $product->id,
                     'quantity' => $this->newQuantity,
                     'company_id' => auth()->user()->company_id,
@@ -128,12 +138,13 @@ class AdminLogisticReplaceProductIndex extends Component
         try {
             DB::beginTransaction();
             $file = $this->import;
-            $import = new ProductImport();
+            $import = new ProductImport;
             Excel::import($import, $file);
             $results = $import->getResults();
             DB::commit();
             $this->closeModal();
             AlertHelper::success('Berhasil', 'Sesuaikan Produk Berhasil!');
+
             return;
         } catch (\Exception $e) {
             DB::rollBack();

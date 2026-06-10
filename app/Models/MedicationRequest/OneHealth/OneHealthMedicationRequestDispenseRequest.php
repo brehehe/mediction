@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationRequest\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDispenseExpect;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDispenseInterval;
@@ -15,12 +14,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationRequestDispenseRequest extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'validity_start' => 'date',
-        'validity_end'   => 'date',
+        'validity_end' => 'date',
     ];
 
     protected static function boot()
@@ -36,14 +36,12 @@ class OneHealthMedicationRequestDispenseRequest extends Model
 
         static::updating(function ($model) {
             $model->dispense_interval_unit = $model?->dispenseIntervalCode?->display;
-            $model->expect_unit            = $model?->expectCode?->display;
+            $model->expect_unit = $model?->expectCode?->display;
         });
     }
 
     /**
      * Get the OHMedictionReq that owns the OneHealthMedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedictionReq(): BelongsTo
     {
@@ -52,8 +50,6 @@ class OneHealthMedicationRequestDispenseRequest extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthMedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -62,8 +58,6 @@ class OneHealthMedicationRequestDispenseRequest extends Model
 
     /**
      * Get the dispenseIntervalCode that owns the OneHealthMedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function dispenseIntervalCode(): BelongsTo
     {
@@ -72,8 +66,6 @@ class OneHealthMedicationRequestDispenseRequest extends Model
 
     /**
      * Get the medicationReqDispenseRequest that owns the OneHealthMedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationReqDispenseRequest(): BelongsTo
     {
@@ -82,8 +74,6 @@ class OneHealthMedicationRequestDispenseRequest extends Model
 
     /**
      * Get the user that owns the OneHealthMedicationRequestDispenseRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function expectCode(): BelongsTo
     {

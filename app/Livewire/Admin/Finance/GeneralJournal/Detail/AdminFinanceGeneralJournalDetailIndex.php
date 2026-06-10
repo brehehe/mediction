@@ -2,18 +2,22 @@
 
 namespace App\Livewire\Admin\Finance\GeneralJournal\Detail;
 
+use App\Helpers\AlertHelper;
 use App\Models\Account\Account;
 use App\Models\Account\AccountTransaction;
+use App\Models\Finance\Finance;
 use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
 use Livewire\Component;
-use App\Helpers\AlertHelper;
 
 class AdminFinanceGeneralJournalDetailIndex extends Component
 {
     public $journal_id;
+
     public $date;
+
     public $description;
+
     public $items = [];
 
     public function mount($id = null)
@@ -71,7 +75,8 @@ class AdminFinanceGeneralJournalDetailIndex extends Component
         $totalCredit = collect($this->items)->sum('credit');
 
         if ($totalDebit != $totalCredit) {
-            AlertHelper::error('Gagal','Total debit dan kredit harus sama');
+            AlertHelper::error('Gagal', 'Total debit dan kredit harus sama');
+
             return;
         }
 
@@ -92,15 +97,15 @@ class AdminFinanceGeneralJournalDetailIndex extends Component
                     }
                 } else {
                     // Create new journal
-                    $finance = \App\Models\Finance\Finance::where('company_id', auth()->user()->company_id)
+                    $finance = Finance::where('company_id', auth()->user()->company_id)
                         ->whereDate('date', $this->date)
                         ->first();
 
-                    if (!$finance) {
-                        $finance = \App\Models\Finance\Finance::create([
+                    if (! $finance) {
+                        $finance = Finance::create([
                             'company_id' => auth()->user()->company_id,
                             'date' => $this->date,
-                            'description' => 'Finance for ' . $this->date,
+                            'description' => 'Finance for '.$this->date,
                         ]);
                     }
 
@@ -133,10 +138,11 @@ class AdminFinanceGeneralJournalDetailIndex extends Component
                 }
             });
 
-            AlertHelper::success('Berhasil','Jurnal umum berhasil disimpan');
+            AlertHelper::success('Berhasil', 'Jurnal umum berhasil disimpan');
+
             return redirect()->route('user.finance.general-journal');
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal','Gagal menyimpan jurnal: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Gagal menyimpan jurnal: '.$e->getMessage());
         }
     }
 

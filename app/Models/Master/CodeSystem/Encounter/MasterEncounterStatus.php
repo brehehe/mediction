@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Encounter;
 
-use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\Encounter\EncounterStatusHistory;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
@@ -14,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterEncounterStatus extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -29,8 +29,6 @@ class MasterEncounterStatus extends Model
 
     /**
      * Get all of the encounter for the MasterEncounterStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function encounters(): HasMany
     {
@@ -39,8 +37,6 @@ class MasterEncounterStatus extends Model
 
     /**
      * Get all of the encounterStatusHistories for the MasterEncounterStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function encounterStatusHistories(): HasMany
     {
@@ -49,8 +45,6 @@ class MasterEncounterStatus extends Model
 
     /**
      * Get all of the OHEncounter for the MasterEncounterStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounters(): HasMany
     {

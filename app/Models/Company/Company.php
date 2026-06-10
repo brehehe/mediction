@@ -10,7 +10,6 @@ use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\MedicationRequestDispenseRequest;
 use App\Models\MedicineType\MedicineType;
 use App\Models\Patient\PatientCompany;
-use App\Models\Product\ProductImportStock;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Services\System\Organizaion\OneHealthOrganizationService;
@@ -62,7 +61,7 @@ class Company extends Model
                 }
 
                 // app(OneHealthOrganizationService::class)->updateOrCreate($model);
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 DB::rollBack();
                 $error = [
                     'message' => $th->getMessage(),
@@ -88,14 +87,13 @@ class Company extends Model
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
-    public function companies ()
+    public function companies()
     {
         return $this->hasMany(Company::class, 'company_id', 'id');
     }
+
     /**
      * Get the user associated with the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function user(): HasOne
     {
@@ -104,8 +102,6 @@ class Company extends Model
 
     /**
      * Get the companyDetail associated with the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function companyDetail(): HasOne
     {
@@ -119,8 +115,6 @@ class Company extends Model
 
     /**
      * Get the OHOrganization associated with the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHOrganization(): HasOne
     {
@@ -129,8 +123,6 @@ class Company extends Model
 
     /**
      * Get all of the patientCompany for the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function patientCompany(): HasMany
     {
@@ -139,8 +131,6 @@ class Company extends Model
 
     /**
      * Get all of the conditions for the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function conditions(): HasMany
     {
@@ -149,8 +139,6 @@ class Company extends Model
 
     /**
      * Get all of the medications for the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medications(): HasMany
     {
@@ -159,8 +147,6 @@ class Company extends Model
 
     /**
      * Get all of the medicationRequests for the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqs(): HasMany
     {
@@ -179,8 +165,6 @@ class Company extends Model
 
     /**
      * Get all of the medicationReqDispanse for the Company
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqDispanse(): HasMany
     {
@@ -190,20 +174,20 @@ class Company extends Model
     public function scopeSearch($query, $search)
     {
         return $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', '%' . $search . '%')
-                ->orWhere('code', 'like', '%' . $search . '%')
-                ->orWhere('email', 'like', '%' . $search . '%')
-                ->orWhere('phone', 'like', '%' . $search . '%')
-                ->orWhere('website', 'like', '%' . $search . '%')
-                ->orWhere('pic_name', 'like', '%' . $search . '%')
-                ->orWhere('pic_email', 'like', '%' . $search . '%')
-                ->orWhere('pic_phone', 'like', '%' . $search . '%')
-                ->orWhere('pic_position', 'like', '%' . $search . '%')
+            $q->where('name', 'like', '%'.$search.'%')
+                ->orWhere('code', 'like', '%'.$search.'%')
+                ->orWhere('email', 'like', '%'.$search.'%')
+                ->orWhere('phone', 'like', '%'.$search.'%')
+                ->orWhere('website', 'like', '%'.$search.'%')
+                ->orWhere('pic_name', 'like', '%'.$search.'%')
+                ->orWhere('pic_email', 'like', '%'.$search.'%')
+                ->orWhere('pic_phone', 'like', '%'.$search.'%')
+                ->orWhere('pic_position', 'like', '%'.$search.'%')
                 ->orWhereHas('companyDetail', function ($q) use ($search) {
-                    $q->where('address', 'like', '%' . $search . '%')
-                        ->orWhere('city', 'like', '%' . $search . '%')
-                        ->orWhere('province', 'like', '%' . $search . '%')
-                        ->orWhere('postal_code', 'like', '%' . $search . '%');
+                    $q->where('address', 'like', '%'.$search.'%')
+                        ->orWhere('city', 'like', '%'.$search.'%')
+                        ->orWhere('province', 'like', '%'.$search.'%')
+                        ->orWhere('postal_code', 'like', '%'.$search.'%');
                 });
         });
     }
@@ -211,7 +195,8 @@ class Company extends Model
     public function getNameMainAttribute(): string
     {
         $is_main = $this->is_main ? ' (Utama)' : ' (Cabang)';
-        return $this->name . $is_main;
+
+        return $this->name.$is_main;
     }
 
     public function transactions()

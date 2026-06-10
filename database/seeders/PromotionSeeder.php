@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Promotion\Promotion;
 use App\Models\Company\Company;
-use Illuminate\Database\Seeder;
+use App\Models\Promotion\Promotion;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class PromotionSeeder extends Seeder
 {
@@ -41,7 +41,7 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Berlaku untuk semua produk',
                     'Tidak dapat digabung dengan promo lain',
-                    'Berlaku hingga ' . Carbon::now()->addDays(30)->format('d M Y')
+                    'Berlaku hingga '.Carbon::now()->addDays(30)->format('d M Y'),
                 ],
                 'company_id' => $company->id,
             ]);
@@ -144,7 +144,7 @@ class PromotionSeeder extends Seeder
                     'Berlaku khusus hari Sabtu dan Minggu',
                     'Jam operasional: 10:00 - 22:00',
                     'Minimal pembelian Rp 150.000',
-                    'Maksimal diskon Rp 75.000'
+                    'Maksimal diskon Rp 75.000',
                 ],
                 'company_id' => $company->id,
             ]);

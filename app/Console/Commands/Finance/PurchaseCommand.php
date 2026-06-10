@@ -2,18 +2,18 @@
 
 namespace App\Console\Commands\Finance;
 
+use App\Models\Account\Account;
 use App\Models\Company\Company;
 use App\Models\Finance\Finance;
+use App\Models\Finance\FinanceItem;
 use App\Models\Finance\FinancePayment;
+use App\Models\Journal\Journal;
+use App\Models\Journal\JournalItem;
 use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Services\Finance\FinanceAccountTransactionService;
-use Illuminate\Console\Command;
-use App\Models\Account\Account;
-use App\Models\Finance\FinanceItem;
-use App\Models\Journal\Journal;
-use App\Models\Journal\JournalItem;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseCommand extends Command
@@ -39,6 +39,7 @@ class PurchaseCommand extends Command
     {
         if ($this->option('reset')) {
             $this->_resetPurchase();
+
             return;
         }
 
@@ -103,6 +104,7 @@ class PurchaseCommand extends Command
 
             if ($purchaseOrders->isEmpty()) {
                 $this->info("No purchase orders found for company name: {$company->name}");
+
                 continue;
             }
 
@@ -134,8 +136,8 @@ class PurchaseCommand extends Command
                     }
 
                     // Updated Description as requested: No ID, use Number/Code and Supplier info
-                    $description = 'Purchase order processing for company name: ' . $company->name .
-                        ' - Purchase Order Code: ' . $purchaseOrder->number;
+                    $description = 'Purchase order processing for company name: '.$company->name.
+                        ' - Purchase Order Code: '.$purchaseOrder->number;
 
                     $finance = Finance::create([
                         'type' => 'purchase',
@@ -166,7 +168,7 @@ class PurchaseCommand extends Command
                             'finance_id' => $finance->id,
                             'company_id' => $company->id,
                             'date' => Carbon::now(),
-                            'description' => 'Jurnal for Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $purchaseOrder->number . ' - Finance Code: ' . $finance->code,
+                            'description' => 'Jurnal for Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$purchaseOrder->number.' - Finance Code: '.$finance->code,
                         ]
                     );
 
@@ -187,7 +189,7 @@ class PurchaseCommand extends Command
                         $financePayment->id,
                         $company->id,
                         $accountDebt->id,
-                        'Hutang Usaha - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $purchaseOrder->number,
+                        'Hutang Usaha - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$purchaseOrder->number,
                         $purchaseOrder->grand_total_real,
                         Carbon::now(),
                         $journal,
@@ -240,7 +242,7 @@ class PurchaseCommand extends Command
                             null,
                             $company->id,
                             $accountPersediaan->id,
-                            'Persediaan Barang - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $purchaseOrder->number,
+                            'Persediaan Barang - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$purchaseOrder->number,
                             $persediaanTotal,
                             Carbon::now(),
                             $journal,
@@ -265,7 +267,7 @@ class PurchaseCommand extends Command
                             null,
                             $company->id,
                             $accountPPN->id,
-                            'PPN Masukan - Purchase Order Processing for company name: ' . $company->name . ' - Purchase Order Code: ' . $purchaseOrder->number,
+                            'PPN Masukan - Purchase Order Processing for company name: '.$company->name.' - Purchase Order Code: '.$purchaseOrder->number,
                             $ppnTotal,
                             Carbon::now(),
                             $journal,

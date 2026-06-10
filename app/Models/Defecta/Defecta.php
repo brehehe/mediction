@@ -33,7 +33,8 @@ class Defecta extends Model
         return $this->belongsTo(Branch::class);
     }
 
-    public function productStock() {
+    public function productStock()
+    {
         return $this->belongsTo(ProductStock::class, 'product_stock_id');
     }
 

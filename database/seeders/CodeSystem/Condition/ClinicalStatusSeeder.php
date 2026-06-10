@@ -3,7 +3,6 @@
 namespace Database\Seeders\CodeSystem\Condition;
 
 use App\Models\Master\CodeSystem\Condition\MasterConditionClinicalStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -28,11 +27,11 @@ class ClinicalStatusSeeder extends Seeder
         foreach ($datas as $key => $value) {
 
             $master_clinical_status = MasterConditionClinicalStatus::create([
-                'code'                                => isset($value['code']) ? $value['code'] : null,
+                'code' => isset($value['code']) ? $value['code'] : null,
                 'master_condition_clinical_status_id' => $master_condition_status_clinic,
-                'display'                             => isset($value['display']) ? $value['display'] : null,
-                'definition'                          => isset($value['definition']) ? $value['definition'] : null,
-                'comments'                            => isset($value['comments']) ? $value['comments'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
+                'definition' => isset($value['definition']) ? $value['definition'] : null,
+                'comments' => isset($value['comments']) ? $value['comments'] : null,
             ]);
 
             if (isset($value['concept'])) {

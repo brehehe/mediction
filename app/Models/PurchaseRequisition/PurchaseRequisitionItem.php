@@ -2,14 +2,13 @@
 
 namespace App\Models\PurchaseRequisition;
 
+use App\Models\Company\Company;
+use App\Models\Product\Product;
+use App\Models\Product\ProductUnit;
+use App\Models\PurchaseOrder\PurchaseOrderItem;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Product\Product;
-use App\Models\Company\Company;
-use App\Models\Product\ProductUnit;
-use App\Models\PurchaseOrder\PurchaseOrder;
-use App\Models\PurchaseOrder\PurchaseOrderItem;
 
 class PurchaseRequisitionItem extends Model
 {

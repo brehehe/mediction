@@ -9,18 +9,25 @@ use Livewire\WithPagination;
 
 class AdminLogisticStockInIndex extends Component
 {
-    use ProductStockTrait, WithPagination, ProductTrait;
+    use ProductStockTrait, ProductTrait, WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
+
     public $product_id;
 
-    public function resetDates() {
+    public function resetDates()
+    {
         $this->reset(['start_date', 'end_date']);
     }
 
@@ -31,7 +38,7 @@ class AdminLogisticStockInIndex extends Component
                 'products' => $this->getProductSelects(),
                 'productStockHistorys' => $this->getProductStockHistorys('in'),
             ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

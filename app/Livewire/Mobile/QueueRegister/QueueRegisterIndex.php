@@ -3,11 +3,8 @@
 namespace App\Livewire\Mobile\QueueRegister;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Family\Family;
-use App\Models\Family\FamilyMember;
 use App\Models\User;
-use App\Models\User\ControlDoctor;
 use App\Services\Mobile\Doctor\DoctorService;
 use App\Services\Mobile\Patient\PatientService;
 use App\Services\Mobile\Polyclinic\PolyclinicService;
@@ -24,31 +21,43 @@ use Throwable;
 class QueueRegisterIndex extends Component
 {
     use CompanyTrait;
-    //service
+
+    // service
     protected DoctorService $doctorService;
+
     protected QueueRegisterService $queueRegisterService;
-    //array
-    public $patients = [], $dates = [], $polyclinics = [], $doctorSchedules = [];
+
+    // array
+    public $patients = [];
+
+    public $dates = [];
+
+    public $polyclinics = [];
+
+    public $doctorSchedules = [];
 
     // data mount
     public $user;
+
     public $family;
 
-    //data
+    // data
     public ?string $selectedPatientId = null;
+
     public ?string $selectedPolyclinic = null;
+
     public $selectedDateKey;
+
     public ?string $selectedScheduleId = null;
 
-    //conditions
+    // conditions
     public ?bool $buttonCreate = false;
-
 
     public function render()
     {
         return view('livewire.mobile.queue-register.queue-register-index')->layout('layout.mobile.app-mobile', [
-            'activeTab'  => 'queue-register',
-            'title'      => 'Queue',
+            'activeTab' => 'queue-register',
+            'title' => 'Queue',
             'showHeader' => false,     // login tanpa topbar
             'showBottom' => true,
         ]);
@@ -62,34 +71,34 @@ class QueueRegisterIndex extends Component
         $this->patients = [];
         $getFamilyMember = $patientService->getFamilyMember($this->user?->id);
 
-        if (!empty($getFamilyMember)) {
+        if (! empty($getFamilyMember)) {
             foreach ($getFamilyMember as $key => $member) {
                 $user = User::find($member?->user_id);
                 $this->patients[] = [
-                    'id'       => $user?->id,
-                    'name'     => $user?->name,
-                    'rm'       => $user?->companyRoles?->first()?->medical_record_number ?? '-',
-                    'tag'      => ucfirst(Str::title(Str::replace('_', ' ', $member->relationship))),
+                    'id' => $user?->id,
+                    'name' => $user?->name,
+                    'rm' => $user?->companyRoles?->first()?->medical_record_number ?? '-',
+                    'tag' => ucfirst(Str::title(Str::replace('_', ' ', $member->relationship))),
                     'tagClass' => 'bg-pink-100 text-pink-600',
-                    'avatar'   => in_array($member->relationship, ['kepala_keluarga', 'suami', 'ayah', 'kakek', 'anak']) ? asset('asset/img/mobile/male-profile.png') : asset('asset/img/mobile/female-profile.png')
+                    'avatar' => in_array($member->relationship, ['kepala_keluarga', 'suami', 'ayah', 'kakek', 'anak']) ? asset('asset/img/mobile/male-profile.png') : asset('asset/img/mobile/female-profile.png'),
                 ];
             }
         } else {
             $getPatient = $patientService->getPatient($this->user?->id);
             $user = User::find($getPatient?->id);
             $this->patients[] = [
-                'id'       => $getPatient?->id,
-                'name'     => $getPatient?->name,
-                'rm'       => $user?->companyRoles?->first()?->medical_record_number ?? '-',
-                'tag'      => '-',
+                'id' => $getPatient?->id,
+                'name' => $getPatient?->name,
+                'rm' => $user?->companyRoles?->first()?->medical_record_number ?? '-',
+                'tag' => '-',
                 'tagClass' => 'bg-pink-100 text-pink-600',
-                'avatar'   => asset('asset/img/mobile/male-profile.png')
+                'avatar' => asset('asset/img/mobile/male-profile.png'),
             ];
 
             $this->selectedPatientId = $getPatient?->id;
         }
 
-        //dates
+        // dates
         $start = now(); // atau Carbon::today()
         $this->dates = collect(range(0, 13)) // 2 minggu contoh
             ->map(function ($i) use ($start) {
@@ -108,7 +117,7 @@ class QueueRegisterIndex extends Component
 
         $this->selectedDateKey ??= now()->format('Y-m-d');
 
-        //polyclinic
+        // polyclinic
         $getPolyclinic = $polyclinicService->getPolyclinic();
 
         foreach ($getPolyclinic as $key => $getPolyclinic) {
@@ -126,16 +135,16 @@ class QueueRegisterIndex extends Component
                 $icon = asset('asset/img/mobile/icon/default.png');
             }
             $this->polyclinics[] = [
-                'key'   => $getPolyclinic?->id,
+                'key' => $getPolyclinic?->id,
                 'label' => $getPolyclinic?->name,
-                'icon'  => $icon,      // plus icon (contoh path)
+                'icon' => $icon,      // plus icon (contoh path)
             ];
         }
     }
 
     public function boot(DoctorService $doctorService, QueueRegisterService $queueRegisterService): void
     {
-        $this->doctorService        = $doctorService;
+        $this->doctorService = $doctorService;
         $this->queueRegisterService = $queueRegisterService;
     }
 
@@ -168,19 +177,19 @@ class QueueRegisterIndex extends Component
     public function getDoctorSchedule()
     {
         $this->selectedScheduleId = null;
-        $this->buttonCreate       = false;
-        if($this->selectedPatientId != null && $this->selectedDateKey != null && $this->selectedPolyclinic != null){
-             //doctor schedules
+        $this->buttonCreate = false;
+        if ($this->selectedPatientId != null && $this->selectedDateKey != null && $this->selectedPolyclinic != null) {
+            // doctor schedules
             $getDoctorSchedules = $this->doctorService->getDoctorSchedule($this->selectedPolyclinic, $this->selectedDateKey);
 
             $this->doctorSchedules = [];
             foreach ($getDoctorSchedules as $key => $getDoctorSchedule) {
                 $this->doctorSchedules[] = [
-                    'id'       => $getDoctorSchedule?->id,
-                    'doctor'   => $getDoctorSchedule?->doctor_name,
-                    'desc'     => $getDoctorSchedule?->specialization,
-                    'time'     => "{$getDoctorSchedule?->start_time} WIB - {$getDoctorSchedule?->end_time} WIB",
-                    'avatar'   => asset('asset/img/mobile/doctor-image.jpeg'),
+                    'id' => $getDoctorSchedule?->id,
+                    'doctor' => $getDoctorSchedule?->doctor_name,
+                    'desc' => $getDoctorSchedule?->specialization,
+                    'time' => "{$getDoctorSchedule?->start_time} WIB - {$getDoctorSchedule?->end_time} WIB",
+                    'avatar' => asset('asset/img/mobile/doctor-image.jpeg'),
                     'selected' => false,
                 ];
             }
@@ -201,15 +210,15 @@ class QueueRegisterIndex extends Component
     {
         $this->closeModal();
         try {
-            //code...
-            //doctor_id
+            // code...
+            // doctor_id
             $getDoctorSchedules = $this->doctorService->getDoctorSchedule($this->selectedPolyclinic, $this->selectedDateKey);
             $doctorId = collect($getDoctorSchedules)->where('id', $this->selectedScheduleId)->first()?->doctor_id;
 
             DB::beginTransaction();
-                $createQueue = $this->queueRegisterService->createQueue($this->selectedPolyclinic, $doctorId, $this->selectedPatientId, $this->selectedDateKey, $this->selectedScheduleId);
+            $createQueue = $this->queueRegisterService->createQueue($this->selectedPolyclinic, $doctorId, $this->selectedPatientId, $this->selectedDateKey, $this->selectedScheduleId);
             DB::commit();
-        } catch (Exception | Throwable $th) {
+        } catch (Exception|Throwable $th) {
             DB::rollBack();
             $errors = [
                 'message' => $th->getMessage(),
@@ -217,10 +226,10 @@ class QueueRegisterIndex extends Component
                 'line' => $th->getLine(),
             ];
             Log::error('Ada kesalahan (QueueRegisterService => createQueue)', $errors);
+
             return AlertHelper::error('Gagal', 'Ada kesalahan saat mendaftar antrian');
         }
 
         return redirect()->route('mobile.queue.register.detail', $createQueue?->id);
     }
-
 }

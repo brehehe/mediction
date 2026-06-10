@@ -8,23 +8,23 @@ use App\Models\Defecta\Defecta;
 use App\Models\Product\ProductStock;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
 use App\Models\PurchaseRequisition\PurchaseRequisitionItem;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * Class DefectaService.
  */
 class DefectaService
 {
-    public function runDefecta() {
+    public function runDefecta()
+    {
         $companys = Company::select('id')->get();
 
         foreach ($companys as $company) {
             $branchId = Branch::where('company_id', $company->id)->first()->id;
 
             $product_stocks = ProductStock::where('branch_id', $branchId)
-            ->where('company_id', $company->id)
-            ->where('quantity', '>', 0)
-            ->get();
+                ->where('company_id', $company->id)
+                ->where('quantity', '>', 0)
+                ->get();
 
             foreach ($product_stocks as $key => $product_stock) {
                 $product = $product_stock->product;
@@ -35,7 +35,6 @@ class DefectaService
                     // ->where('company_id', $company->id)
                     // ->where('status', 'draft')
                     ->first();
-
 
                 if ($purchase_requisition_item) {
                     continue;

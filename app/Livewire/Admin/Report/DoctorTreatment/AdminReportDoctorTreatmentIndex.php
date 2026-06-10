@@ -6,6 +6,7 @@ use App\Exports\DoctorTreatmentExport;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
+use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -355,7 +356,7 @@ class AdminReportDoctorTreatmentIndex extends Component
                 ->get()
                 ->keyBy('period');
 
-            $period = \Carbon\CarbonPeriod::create($startDate, $endDate);
+            $period = CarbonPeriod::create($startDate, $endDate);
             $trendLabels = [];
             $trendValues = [];
             foreach ($period as $date) {

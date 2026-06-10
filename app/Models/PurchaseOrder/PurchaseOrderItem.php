@@ -43,20 +43,20 @@ class PurchaseOrderItem extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            $query->where('purchase_order_id', 'ilike', '%' . $search . '%')
-                ->orWhere('product_id', 'ilike', '%' . $search . '%')
-                ->orWhere('quantity', 'ilike', '%' . $search . '%')
-                ->orWhere('price', 'ilike', '%' . $search . '%')
-                ->orWhere('hna', 'ilike', '%' . $search . '%')
-                ->orWhere('ppn', 'ilike', '%' . $search . '%')
-                ->orWhere('hna_ppn', 'ilike', '%' . $search . '%')
-                ->orWhere('sub_total', 'ilike', '%' . $search . '%')
+            $query->where('purchase_order_id', 'ilike', '%'.$search.'%')
+                ->orWhere('product_id', 'ilike', '%'.$search.'%')
+                ->orWhere('quantity', 'ilike', '%'.$search.'%')
+                ->orWhere('price', 'ilike', '%'.$search.'%')
+                ->orWhere('hna', 'ilike', '%'.$search.'%')
+                ->orWhere('ppn', 'ilike', '%'.$search.'%')
+                ->orWhere('hna_ppn', 'ilike', '%'.$search.'%')
+                ->orWhere('sub_total', 'ilike', '%'.$search.'%')
                 ->orWhereHas('product', function ($query) use ($search) {
-                    $query->where('name', 'ilike', '%' . $search . '%');
+                    $query->where('name', 'ilike', '%'.$search.'%');
                 })
                 ->orWhereHas('productUnit', function ($query) use ($search) {
                     $query->whereHas('unit', function ($q) use ($search) {
-                        $q->where('name', 'ilike', '%' . $search . '%');
+                        $q->where('name', 'ilike', '%'.$search.'%');
                     });
                 });
         }

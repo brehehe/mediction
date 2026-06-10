@@ -4,7 +4,6 @@ namespace App\Livewire\Admin\Family;
 
 use App\Models\Family\Family;
 use App\Models\Family\FamilyMember;
-use App\Models\Patient\Patient;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -15,13 +14,19 @@ class AdminFamilyIndex extends Component
     use WithPagination;
 
     public $search;
+
     public $family;
+
     public $family_id;
 
     public $search_member;
+
     public $user_results = [];
+
     public $selected_user_id;
+
     public $selected_user;
+
     public $relationship;
 
     public $is_modal_open = false;
@@ -42,19 +47,21 @@ class AdminFamilyIndex extends Component
         $this->reset('foundUser', 'family', 'family_id', 'search_results');
 
         // Search by RM or NIK
-        if (strlen($this->search) < 3) return;
+        if (strlen($this->search) < 3) {
+            return;
+        }
 
         // Perform search across multiple fields and return collection
-        $this->search_results = User::where('name', 'ilike', '%' . $this->search . '%')
-            ->orWhere('email', 'ilike', '%' . $this->search . '%')
-            ->orWhereHas('companyRoles', function($q) {
-                $q->where('medical_record_number', 'ilike', '%' . $this->search . '%')
-                  ->where('company_id', auth()->user()->company_id);
+        $this->search_results = User::where('name', 'ilike', '%'.$this->search.'%')
+            ->orWhere('email', 'ilike', '%'.$this->search.'%')
+            ->orWhereHas('companyRoles', function ($q) {
+                $q->where('medical_record_number', 'ilike', '%'.$this->search.'%')
+                    ->where('company_id', auth()->user()->company_id);
             })
-            ->orWhereHas('userDetail', function($q) {
-                $q->where('identity_card', 'ilike', '%' . $this->search . '%');
+            ->orWhereHas('userDetail', function ($q) {
+                $q->where('identity_card', 'ilike', '%'.$this->search.'%');
             })
-            ->with(['companyRoles' => function($q) {
+            ->with(['companyRoles' => function ($q) {
                 $q->where('company_id', auth()->user()->company_id);
             }, 'userDetail'])
             ->take(10)
@@ -75,19 +82,20 @@ class AdminFamilyIndex extends Component
     {
         if (strlen($this->search_member) < 3) {
             $this->user_results = [];
+
             return;
         }
 
-        $this->user_results = User::where('name', 'ilike', '%' . $this->search_member . '%')
-            ->orWhere('email', 'ilike', '%' . $this->search_member . '%')
-            ->orWhereHas('companyRoles', function($q) {
-                $q->where('medical_record_number', 'ilike', '%' . $this->search_member . '%')
-                  ->where('company_id', auth()->user()->company_id);
+        $this->user_results = User::where('name', 'ilike', '%'.$this->search_member.'%')
+            ->orWhere('email', 'ilike', '%'.$this->search_member.'%')
+            ->orWhereHas('companyRoles', function ($q) {
+                $q->where('medical_record_number', 'ilike', '%'.$this->search_member.'%')
+                    ->where('company_id', auth()->user()->company_id);
             })
-            ->orWhereHas('userDetail', function($q) {
-                $q->where('identity_card', 'ilike', '%' . $this->search_member . '%');
+            ->orWhereHas('userDetail', function ($q) {
+                $q->where('identity_card', 'ilike', '%'.$this->search_member.'%');
             })
-            ->with(['companyRoles' => function($q) {
+            ->with(['companyRoles' => function ($q) {
                 $q->where('company_id', auth()->user()->company_id);
             }])
             ->take(10)
@@ -96,7 +104,7 @@ class AdminFamilyIndex extends Component
 
     public function selectMember($userId)
     {
-        $this->selected_user = User::with(['companyRoles' => function($q) {
+        $this->selected_user = User::with(['companyRoles' => function ($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'userDetail'])->find($userId);
 
@@ -116,7 +124,7 @@ class AdminFamilyIndex extends Component
         $familyMember = FamilyMember::where('user_id', $user->id)->first();
 
         if ($familyMember) {
-            $this->family = Family::with(['members.user.companyRoles' => function($q) {
+            $this->family = Family::with(['members.user.companyRoles' => function ($q) {
                 $q->where('company_id', auth()->user()->company_id);
             }, 'headUser'])->find($familyMember->family_id);
             $this->family_id = $this->family->id;
@@ -131,11 +139,13 @@ class AdminFamilyIndex extends Component
     public function createFamilyForUser($userId)
     {
         $user = User::find($userId);
-        if (!$user) return;
+        if (! $user) {
+            return;
+        }
 
         DB::transaction(function () use ($user) {
             $family = Family::create([
-                'name' => 'Keluarga ' . $user->name,
+                'name' => 'Keluarga '.$user->name,
                 'head_user_id' => $user->id,
                 'company_id' => $user->company_id ?? auth()->user()->company_id,
             ]);
@@ -147,7 +157,7 @@ class AdminFamilyIndex extends Component
                 'company_id' => $family->company_id,
             ]);
 
-            $this->family = $family->fresh(['members.user.companyRoles' => function($q) {
+            $this->family = $family->fresh(['members.user.companyRoles' => function ($q) {
                 $q->where('company_id', auth()->user()->company_id);
             }, 'headUser']);
             $this->family_id = $family->id;
@@ -161,13 +171,16 @@ class AdminFamilyIndex extends Component
             'relationship' => 'required',
         ]);
 
-        if (!$this->family) return;
+        if (! $this->family) {
+            return;
+        }
 
         // Check if user is already in a family
         $existing = FamilyMember::where('user_id', $this->selected_user_id)->first();
         if ($existing) {
-             $this->addError('selected_user_id', 'User sudah terdaftar di keluarga lain.');
-             return;
+            $this->addError('selected_user_id', 'User sudah terdaftar di keluarga lain.');
+
+            return;
         }
 
         FamilyMember::create([
@@ -177,7 +190,7 @@ class AdminFamilyIndex extends Component
             'company_id' => $this->family->company_id,
         ]);
 
-        $this->family->load(['members.user.companyRoles' => function($q) {
+        $this->family->load(['members.user.companyRoles' => function ($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'headUser']);
         $this->reset('selected_user_id', 'relationship', 'search_member', 'user_results', 'is_modal_open');
@@ -186,7 +199,7 @@ class AdminFamilyIndex extends Component
     public function removeMember($memberId)
     {
         FamilyMember::destroy($memberId);
-        $this->family->load(['members.user.companyRoles' => function($q) {
+        $this->family->load(['members.user.companyRoles' => function ($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'headUser']);
     }
@@ -194,7 +207,9 @@ class AdminFamilyIndex extends Component
     public function setHead($memberId)
     {
         $member = FamilyMember::find($memberId);
-        if (!$member || $member->family_id !== $this->family->id) return;
+        if (! $member || $member->family_id !== $this->family->id) {
+            return;
+        }
 
         DB::transaction(function () use ($member) {
             $this->family->update(['head_user_id' => $member->user_id]);
@@ -207,7 +222,7 @@ class AdminFamilyIndex extends Component
             // For now, let's just set the head_user_id
         });
 
-        $this->family->load(['members.user.companyRoles' => function($q) {
+        $this->family->load(['members.user.companyRoles' => function ($q) {
             $q->where('company_id', auth()->user()->company_id);
         }, 'headUser']);
     }

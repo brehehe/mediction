@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionPayment extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -42,7 +43,7 @@ class TransactionPayment extends Model
 
     public function scopeSearch($query, $search)
     {
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($query) use ($search) {
                 $query->where('payment_real', 'ilike', "%{$search}%")
                     ->orWhere('payment_amount', 'ilike', "%{$search}%")
@@ -51,6 +52,7 @@ class TransactionPayment extends Model
                     });
             });
         }
+
         return $query;
     }
 }

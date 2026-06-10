@@ -2,6 +2,9 @@
 
 namespace App\Models\Product;
 
+use App\Models\Branch\Branch;
+use App\Models\Company\Company;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -35,16 +38,16 @@ class ProductPriceHistory extends Model
 
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 
     public function branch()
     {
-        return $this->belongsTo(\App\Models\Branch\Branch::class);
+        return $this->belongsTo(Branch::class);
     }
 
     public function company()
     {
-        return $this->belongsTo(\App\Models\Company\Company::class);
+        return $this->belongsTo(Company::class);
     }
 }

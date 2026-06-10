@@ -2,19 +2,18 @@
 
 namespace App\Providers;
 
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionRecipe;
-use App\Models\Promotion\PromotionSimplified;
+use App\Observers\Promotion\PromotionObserver;
 use App\Observers\Transaction\TransactionDetailObserver;
 use App\Observers\Transaction\TransactionRecipeObserver;
 use App\Observers\TransactionObserver;
-use App\Observers\Promotion\PromotionObserver;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Blade;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {

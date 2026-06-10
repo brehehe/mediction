@@ -9,77 +9,119 @@ use App\Models\Doctor\Doctor;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
 use App\Models\Master\CodeSystem\Patient\MasterPatientMaritalStatus;
 use App\Models\Role\RoleCompany;
-use Livewire\Component;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Traits\Region\RegionTrait;
+use DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Livewire\WithFileUploads;
 use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 use Log;
-use DB;
 
 class AdminProfileIndex extends Component
 {
-    use WithFileUploads, RegionTrait;
+    use RegionTrait, WithFileUploads;
+
     public $data_id;
+
     public $name;
+
     public $username;
+
     public $email;
+
     public $password;
+
     public $profile;
+
     public $profile_old;
+
     public $phone;
+
     public $company_id;
 
     // User Detail
     public $address;
+
     public $identity_card;
+
     public $blood_group;
+
     public $administrative_gender;
+
     public $birth_date;
+
     public $deceased_date;
+
     public $marital_status;
+
     public $role_id;
+
     public $is_head = false;
+
     public $is_active = false;
+
     public $province_code;
+
     public $city_code;
+
     public $district_code;
+
     public $sub_district_code;
+
     public $rt_code;
+
     public $rw_code;
 
     public $maritalStatusDetails = [];
+
     public $administrativeGenderDetails = [];
+
     public $roles = [];
+
     public $provinces = [];
+
     public $cities = [];
+
     public $districts = [];
+
     public $subDistricts = [];
+
     public $companys = [];
 
     // Doctor
     public $sip_number;
+
     public $specialization;
+
     public $doctor_type = 'general';
+
     public $type = 'in';
+
     public $role_name;
 
     // Price
     public $incentive_doctor = 0;
+
     public $incentive_pharmacy = 0;
+
     public $incentive_nurse = 0;
+
     public $incentive_cashier = 0;
+
     public $price_doctor = 0;
 
     // Type Incentive
     public $type_incentive_doctor = 'rupiah';
+
     public $type_incentive_nurse = 'rupiah';
+
     public $type_incentive_pharmacy = 'rupiah';
+
     public $type_incentive_cashier = 'rupiah';
 
     public $license_number;
@@ -204,14 +246,14 @@ class AdminProfileIndex extends Component
 
         $this->role_id =
             $user
-            ->companyRoles()
-            ->where('company_id', Auth::user()->company_id)
-            ->first()->role_company_id ?? null;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->role_company_id ?? null;
         $this->role_name =
             $user
-            ->companyRoles()
-            ->where('company_id', Auth::user()->company_id)
-            ->first()->role->name ?? null;
+                ->companyRoles()
+                ->where('company_id', Auth::user()->company_id)
+                ->first()->role->name ?? null;
 
         if ($user->userDetail) {
             $this->address = $user->userDetail->address;
@@ -233,14 +275,14 @@ class AdminProfileIndex extends Component
             $this->license_number = $user->userDetail->license_number;
             $this->is_head =
                 $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->is_head ?? false;
+                    ->companyRoles()
+                    ->where('company_id', Auth::user()->company_id)
+                    ->first()->is_head ?? false;
             $this->is_active =
                 $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->is_active ?? false;
+                    ->companyRoles()
+                    ->where('company_id', Auth::user()->company_id)
+                    ->first()->is_active ?? false;
             if ($this->role_name == 'Dokter') {
                 $this->sip_number = $user->userDetail->sip_number;
                 $this->specialization = $user->userDetail->specialization;
@@ -342,7 +384,7 @@ class AdminProfileIndex extends Component
         $currentCompanyId = Auth::user()->company_id;
 
         // Cleanup orphaned users before attempting to create new one
-        if (!$this->data_id) { // Only for new employees, not updates
+        if (! $this->data_id) { // Only for new employees, not updates
             $this->cleanupOrphanedUsers(
                 $this->email,
                 $this->phone,
@@ -411,15 +453,16 @@ class AdminProfileIndex extends Component
             // Handle user creation/update with smart identity resolution
             $userResult = $this->handleUserIdentityResolution($currentCompanyId);
 
-            if (!$userResult['success']) {
+            if (! $userResult['success']) {
                 DB::rollBack();
+
                 return AlertHelper::error('Gagal', $userResult['message']);
             }
 
             $user = $userResult['user'];
 
             // Simpan referensi user baru untuk cleanup jika diperlukan
-            if (!$userResult['is_update']) {
+            if (! $userResult['is_update']) {
                 $createdUser = $user;
             }
 
@@ -449,8 +492,8 @@ class AdminProfileIndex extends Component
                 $this->cleanupFailedUser($createdUser);
             }
 
-            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
-            Log::error('Error saving user: ' . $th->getMessage(), [
+            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. '.$th->getMessage());
+            Log::error('Error saving user: '.$th->getMessage(), [
                 'user_id' => Auth::id(),
                 'data' => [
                     'name' => $this->name,
@@ -486,7 +529,7 @@ class AdminProfileIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error cleaning up failed user', [
                 'user_id' => $user->id,
-                'cleanup_error' => $e->getMessage()
+                'cleanup_error' => $e->getMessage(),
             ]);
         }
     }
@@ -502,9 +545,15 @@ class AdminProfileIndex extends Component
             $cleanupCriteria = [];
 
             // Kumpulkan kriteria untuk pencarian
-            if ($email) $cleanupCriteria['email'] = $email;
-            if ($phone) $cleanupCriteria['phone'] = $phone;
-            if ($username) $cleanupCriteria['username'] = $username;
+            if ($email) {
+                $cleanupCriteria['email'] = $email;
+            }
+            if ($phone) {
+                $cleanupCriteria['phone'] = $phone;
+            }
+            if ($username) {
+                $cleanupCriteria['username'] = $username;
+            }
 
             if (empty($cleanupCriteria)) {
                 return;
@@ -528,7 +577,7 @@ class AdminProfileIndex extends Component
                         'phone' => $user->phone,
                         'username' => $user->username,
                         'name' => $user->name,
-                        'created_at' => $user->created_at
+                        'created_at' => $user->created_at,
                     ]);
 
                     // Gunakan method cleanup yang sudah ada
@@ -538,7 +587,7 @@ class AdminProfileIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error in cleanupOrphanedUsers', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
             // Don't throw exception, just log it
         }
@@ -570,12 +619,12 @@ class AdminProfileIndex extends Component
             $fieldLabel = $this->getFieldLabel($field);
             $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
 
-            Log::warning("Employee validation failed", [
+            Log::warning('Employee validation failed', [
                 'field' => $field,
                 'value' => $value,
                 'existing_user_id' => $existingUser->id,
                 'existing_user_name' => $existingUser->name,
-                'is_soft_deleted' => !is_null($existingUser->deleted_at)
+                'is_soft_deleted' => ! is_null($existingUser->deleted_at),
             ]);
 
             $fail($errorMessage);
@@ -644,7 +693,7 @@ class AdminProfileIndex extends Component
     protected function updateExistingUser($companyId)
     {
         $user = User::find($this->data_id);
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('User tidak ditemukan');
         }
 

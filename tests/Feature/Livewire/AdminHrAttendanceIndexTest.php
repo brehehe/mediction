@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Livewire;
 
+use App\Livewire\Admin\Hr\Attendance\AdminHrAttendanceIndex;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdminHrAttendanceIndexTest extends TestCase
@@ -12,7 +14,7 @@ class AdminHrAttendanceIndexTest extends TestCase
 
     public function test_can_render_attendance_page()
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->get(route('user.hr.attendance.index'));
@@ -22,10 +24,10 @@ class AdminHrAttendanceIndexTest extends TestCase
 
     public function test_can_clock_in()
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
-        \Livewire\Livewire::test(\App\Livewire\Admin\Hr\Attendance\AdminHrAttendanceIndex::class)
+        Livewire::test(AdminHrAttendanceIndex::class)
             ->set('photo', 'data:image/jpeg;base64,xxxxxxxxxxxxxxx')
             ->set('latitude', -6.200000)
             ->set('longitude', 106.816666)

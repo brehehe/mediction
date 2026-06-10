@@ -3,13 +3,28 @@
 namespace App\Livewire\Admin\Finance\StockOpname\Detail;
 
 use App\Models\Finance\Finance;
-use Livewire\Component;
 use Carbon\Carbon;
+use Livewire\Component;
 
 class AdminFinanceStockOpnameDetailIndex extends Component
 {
     public $financeId;
-    public $code, $description, $date, $type, $grand_total, $total_excess_value, $total_loss_value, $details = [];
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $type;
+
+    public $grand_total;
+
+    public $total_excess_value;
+
+    public $total_loss_value;
+
+    public $details = [];
 
     public function mount()
     {

@@ -3,7 +3,6 @@
 namespace App\Models\Hr;
 
 use App\Models\Company\Company;
-use App\Models\Hr\PayrollDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Payroll extends Model
 {
     use HasUuids, SoftDeletes;
-    
+
     protected $guarded = ['id'];
 
     public function user()

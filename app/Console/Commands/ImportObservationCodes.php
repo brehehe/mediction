@@ -2,14 +2,14 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Master\CodeSystem\Observation\MasterObservationCode;
 use App\Jobs\ProcessObservationCodeChunk;
+use App\Models\Master\CodeSystem\Observation\MasterObservationCode;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use League\Csv\Reader;
-use Carbon\Carbon;
 
 class ImportObservationCodes extends Command
 {
@@ -38,12 +38,13 @@ class ImportObservationCodes extends Command
         $truncate = $this->option('truncate');
 
         // Validate file
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->error("File tidak ditemukan: {$file}");
+
             return 1;
         }
 
-        $this->info("🚀 Memulai import observation codes...");
+        $this->info('🚀 Memulai import observation codes...');
         $this->info("📁 File: {$file}");
         $this->info("⚡ Method: {$method}");
         $this->info("📦 Chunk size: {$chunkSize}");
@@ -52,7 +53,7 @@ class ImportObservationCodes extends Command
 
         // Truncate if requested
         if ($truncate) {
-            $this->warn("🗑️  Truncating table...");
+            $this->warn('🗑️  Truncating table...');
             MasterObservationCode::truncate();
         }
 
@@ -72,6 +73,7 @@ class ImportObservationCodes extends Command
                 break;
             default:
                 $this->error("Unknown method: {$method}");
+
                 return 1;
         }
 
@@ -79,10 +81,10 @@ class ImportObservationCodes extends Command
         $executionTime = round($endTime - $startTime, 2);
         $totalRecords = MasterObservationCode::count();
 
-        $this->info("✅ Import selesai!");
+        $this->info('✅ Import selesai!');
         $this->info("⏱️  Waktu eksekusi: {$executionTime} detik");
         $this->info("📊 Total records: {$totalRecords}");
-        $this->info("🏃 Speed: " . round($totalRecords / $executionTime, 2) . " records/detik");
+        $this->info('🏃 Speed: '.round($totalRecords / $executionTime, 2).' records/detik');
 
         return 0;
     }
@@ -92,7 +94,7 @@ class ImportObservationCodes extends Command
      */
     private function bulkInsert($file, $chunkSize)
     {
-        $this->info("📋 Menggunakan bulk insert method...");
+        $this->info('📋 Menggunakan bulk insert method...');
 
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         MasterObservationCode::unguard();
@@ -128,7 +130,7 @@ class ImportObservationCodes extends Command
         }
 
         // Insert remaining data
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             DB::table('master_observation_codes')->insert($dataChunk);
             $totalRows += count($dataChunk);
             $progressBar->advance(count($dataChunk));
@@ -147,10 +149,11 @@ class ImportObservationCodes extends Command
      */
     private function leagueCSVInsert($file, $chunkSize)
     {
-        $this->info("📋 Menggunakan League CSV method...");
+        $this->info('📋 Menggunakan League CSV method...');
 
-        if (!class_exists(Reader::class)) {
-            $this->error("League CSV tidak terinstall. Jalankan: composer require league/csv");
+        if (! class_exists(Reader::class)) {
+            $this->error('League CSV tidak terinstall. Jalankan: composer require league/csv');
+
             return;
         }
 
@@ -183,7 +186,7 @@ class ImportObservationCodes extends Command
         }
 
         // Insert remaining data
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             DB::table('master_observation_codes')->insert($dataChunk);
             $totalRows += count($dataChunk);
             $progressBar->advance(count($dataChunk));
@@ -201,14 +204,15 @@ class ImportObservationCodes extends Command
      */
     private function loadDataInfile($file)
     {
-        $this->info("⚡ Menggunakan LOAD DATA INFILE method...");
+        $this->info('⚡ Menggunakan LOAD DATA INFILE method...');
 
         if (DB::getDriverName() !== 'mysql') {
-            $this->error("LOAD DATA INFILE hanya support MySQL");
+            $this->error('LOAD DATA INFILE hanya support MySQL');
+
             return;
         }
 
-        $tableName = (new MasterObservationCode())->getTable();
+        $tableName = (new MasterObservationCode)->getTable();
 
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
@@ -231,10 +235,10 @@ class ImportObservationCodes extends Command
 
         try {
             DB::statement($sql);
-            $this->info("✅ LOAD DATA INFILE berhasil!");
+            $this->info('✅ LOAD DATA INFILE berhasil!');
         } catch (\Exception $e) {
-            $this->error("❌ LOAD DATA INFILE gagal: " . $e->getMessage());
-            $this->info("🔄 Fallback ke bulk insert...");
+            $this->error('❌ LOAD DATA INFILE gagal: '.$e->getMessage());
+            $this->info('🔄 Fallback ke bulk insert...');
             $this->bulkInsert($file, 1000);
         }
 
@@ -246,24 +250,24 @@ class ImportObservationCodes extends Command
      */
     private function processWithJobs($file, $chunkSize)
     {
-        $this->info("🔄 Menggunakan queue jobs method...");
+        $this->info('🔄 Menggunakan queue jobs method...');
 
         // Create chunks directory
         $chunksDir = storage_path('app/chunks');
-        if (!File::exists($chunksDir)) {
+        if (! File::exists($chunksDir)) {
             File::makeDirectory($chunksDir, 0755, true);
         }
 
         $chunkFiles = $this->splitFileIntoChunks($file, $chunkSize);
 
-        $this->info("📂 File dibagi menjadi " . count($chunkFiles) . " chunks");
+        $this->info('📂 File dibagi menjadi '.count($chunkFiles).' chunks');
 
         // Dispatch jobs
         foreach ($chunkFiles as $index => $chunkFile) {
             ProcessObservationCodeChunk::dispatch($chunkFile, $index);
         }
 
-        $this->info("🚀 " . count($chunkFiles) . " jobs telah di-dispatch ke queue");
+        $this->info('🚀 '.count($chunkFiles).' jobs telah di-dispatch ke queue');
         $this->info("📊 Gunakan 'php artisan queue:work' untuk memproses jobs");
         $this->info("📈 Monitor progress dengan 'php artisan queue:monitor'");
     }
@@ -312,6 +316,7 @@ class ImportObservationCodes extends Command
         $this->line('');
 
         fclose($handle);
+
         return $chunks;
     }
 
@@ -322,11 +327,12 @@ class ImportObservationCodes extends Command
     {
         $lines = 0;
         $handle = fopen($file, 'r');
-        while (!feof($handle)) {
+        while (! feof($handle)) {
             fgets($handle);
             $lines++;
         }
         fclose($handle);
+
         return $lines;
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationRequest\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestCategory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 class OneHealthMedicationRequestCategory extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -36,17 +36,15 @@ class OneHealthMedicationRequestCategory extends Model
                     DB::commit();
                 }
             }
-            
+
             $model->updateQuietly([
-                'coding_display' => $model?->category?->display
+                'coding_display' => $model?->category?->display,
             ]);
         });
     }
 
     /**
      * Get the OHMedicationReq that owns the OneHealthMedicationRequestCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationReq(): BelongsTo
     {
@@ -55,8 +53,6 @@ class OneHealthMedicationRequestCategory extends Model
 
     /**
      * Get the category that owns the OneHealthMedicationRequestCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function category(): BelongsTo
     {

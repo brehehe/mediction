@@ -8,7 +8,6 @@ use App\Models\Product\ProductType;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionRecipe;
-use Illuminate\Http\Request;
 
 class PrintController extends Controller
 {
@@ -17,6 +16,7 @@ class PrintController extends Controller
     {
         $transaction_id = $id;
         $transaction = Transaction::findOrFail($id);
+
         return view('print.invoice', compact('transaction', 'transaction_id'));
     }
 
@@ -48,6 +48,7 @@ class PrintController extends Controller
     {
         $transaction_id = $id;
         $transaction = Transaction::findOrFail($id);
+
         return view('print.invoice-a5', compact('transaction', 'transaction_id'));
     }
 

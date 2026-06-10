@@ -23,7 +23,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Encounter extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -40,18 +41,18 @@ class Encounter extends Model
             $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->period_start = Carbon::now();
 
-            //create status history
+            // create status history
             $modelCreate->statusHistories()->create([
-                'status'       => $modelCreate->status,
+                'status' => $modelCreate->status,
                 'period_start' => Carbon::now(),
-                'period_end'   => Carbon::now(),
+                'period_end' => Carbon::now(),
             ]);
 
-            //create class history
+            // create class history
             $modelCreate->classHistories()->create([
-                'class_code'   => $modelCreate->class_code,
+                'class_code' => $modelCreate->class_code,
                 'period_start' => Carbon::now(),
-                'period_end'   => Carbon::now(),
+                'period_end' => Carbon::now(),
             ]);
         });
 
@@ -63,8 +64,6 @@ class Encounter extends Model
 
     /**
      * Get the patient that owns the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -73,8 +72,6 @@ class Encounter extends Model
 
     /**
      * Get the location that owns the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function location(): BelongsTo
     {
@@ -83,29 +80,25 @@ class Encounter extends Model
 
     /**
      * Get all of the statusHistory for the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function statusHistories(): HasMany
     {
         return $this->hasMany(EncounterStatusHistory::class, 'encounter_id', 'id');
     }
 
-    function createStatusHistory()
+    public function createStatusHistory()
     {
         if ($this->isDirty('status')) {
             $this->statusHistories()->create([
-                'status'       => $this->status,
+                'status' => $this->status,
                 'period_start' => Carbon::now(),
-                'period_end'   => Carbon::now(),
+                'period_end' => Carbon::now(),
             ]);
         }
     }
 
     /**
      * Get the status that owns the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -114,29 +107,25 @@ class Encounter extends Model
 
     /**
      * Get all of the actClasses for the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function classHistories(): HasMany
     {
         return $this->hasMany(EncounterClassHistory::class, 'encounter_id', 'id');
     }
 
-    function createClassHistory()
+    public function createClassHistory()
     {
         if ($this->isDirty('class_code')) {
             $this->classHistories()->create([
-                'class_code'   => $this->class_code,
+                'class_code' => $this->class_code,
                 'period_start' => Carbon::now(),
-                'period_end'   => Carbon::now(),
+                'period_end' => Carbon::now(),
             ]);
         }
     }
 
     /**
      * Get the actCode that owns the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function classCode(): BelongsTo
     {
@@ -145,8 +134,6 @@ class Encounter extends Model
 
     /**
      * Get the parcicipant associated with the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function encounterPractitiont(): HasOne
     {
@@ -155,8 +142,6 @@ class Encounter extends Model
 
     /**
      * Get the OHEncounter associated with the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHEncounter(): HasOne
     {
@@ -165,8 +150,6 @@ class Encounter extends Model
 
     /**
      * Get all of the medicationRequests for the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqs(): HasMany
     {
@@ -175,8 +158,6 @@ class Encounter extends Model
 
     /**
      * Get the encounterConditon associated with the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function encounterConditon(): HasOne
     {
@@ -185,8 +166,6 @@ class Encounter extends Model
 
     /**
      * Get all of the medicationDispenses for the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationDispenses(): HasMany
     {
@@ -195,8 +174,6 @@ class Encounter extends Model
 
     /**
      * Get all of the conditions for the Encounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function conditions(): HasMany
     {
@@ -205,8 +182,6 @@ class Encounter extends Model
 
     /**
      * Get all of the observation for the Patient
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function observations(): HasMany
     {

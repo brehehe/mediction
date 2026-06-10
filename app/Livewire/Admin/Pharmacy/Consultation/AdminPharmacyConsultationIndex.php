@@ -12,9 +12,13 @@ use Livewire\WithPagination;
 class AdminPharmacyConsultationIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     public $search = '';
+
     public $perPage = 5;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
@@ -51,6 +55,7 @@ class AdminPharmacyConsultationIndex extends Component
                 'status' => 'call_pharmacy',
             ]);
             Session::put('transaction_id', $transaction->id);
+
             return redirect()->route('user.pharmacy.consultation.detail');
         } else {
             AlertHelper::error('Error', 'Transaksi tidak ditemukan.');
@@ -67,6 +72,7 @@ class AdminPharmacyConsultationIndex extends Component
         $transaction = Transaction::find($id[0]);
         if ($transaction) {
             Session::put('transaction_id', $transaction->id);
+
             return redirect()->route('user.pharmacy.consultation.detail');
         } else {
             AlertHelper::error('Error', 'Transaksi tidak ditemukan.');
@@ -83,7 +89,7 @@ class AdminPharmacyConsultationIndex extends Component
             ->paginate($this->perPage);
 
         return view('livewire.admin.pharmacy.consultation.admin-pharmacy-consultation-index', [
-            'transactions' => $transactions
+            'transactions' => $transactions,
         ])
             ->extends('layout.app')
             ->section('content');

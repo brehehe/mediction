@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Encounter;
 
-use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\Encounter\EncounterClassHistory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterEncounterActCode extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class MasterEncounterActCode extends Model
 
     /**
      * Get all of the encounter for the MasterEncounterActCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function encounters(): HasMany
     {
@@ -38,8 +36,6 @@ class MasterEncounterActCode extends Model
 
     /**
      * Get all of the classHistories for the MasterEncounterActCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function classHistories(): HasMany
     {

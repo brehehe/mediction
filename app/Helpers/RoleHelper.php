@@ -6,12 +6,9 @@ use App\Models\Role\RoleCompany;
 use App\Models\Spatie\Role;
 use App\Models\User\UserCompanyRole;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class RoleHelper
 {
-
     public static function assignRoleToUserInCompany($user, $roleName, $companyId, $medicalRecordNumber = null, $is_head = null, $is_active = null, $getRoleName = null)
     {
         $is_head = $is_head ?? false;
@@ -24,14 +21,14 @@ class RoleHelper
         // Cari role global dulu
         $role = Role::where('name', $roleName)->first();
 
-        if (!empty($getRoleName)) {
+        if (! empty($getRoleName)) {
             $user->syncRoles($getRoleName);
         } else {
             $user->syncRoles($role->name);
         }
         // Cari mapping role_company sesuai role_id dan company_id
         $roleCompany = RoleCompany::firstOrCreate([
-            'role_id'    => $role->uuid,
+            'role_id' => $role->uuid,
             'company_id' => $companyId,
         ]);
 
@@ -45,15 +42,15 @@ class RoleHelper
 
         // 🔄 Buat mapping baru
         UserCompanyRole::updateOrCreate([
-            'user_id'        => $user->id,
-            'company_id'     => $companyId,
-            'role_id'        => $role->uuid,
+            'user_id' => $user->id,
+            'company_id' => $companyId,
+            'role_id' => $role->uuid,
             'role_company_id' => $roleCompany->id,
         ], [
             'medical_record_number' => $oldMrn // gunakan MRN lama kalau ada
                 ?? ($medicalRecordNumber // kalau input manual ada, pakai itu
                     ?? ($role->name == 'Pasien'
-                        ? 'PMR' . date('ymd') . str_pad(
+                        ? 'PMR'.date('ymd').str_pad(
                             UserCompanyRole::where('company_id', $companyId)
                                 ->whereDate('created_at', Carbon::now())
                                 ->count() + 1,
@@ -62,7 +59,7 @@ class RoleHelper
                             STR_PAD_LEFT
                         )
                         : null)),
-            'is_head'   => $is_head,
+            'is_head' => $is_head,
             'is_active' => $is_active,
         ]);
     }
@@ -72,7 +69,7 @@ class RoleHelper
         // Cari role global
         $role = Role::where('name', $roleName)->first();
 
-        if (!$role) {
+        if (! $role) {
             return false;
         }
 
@@ -81,7 +78,7 @@ class RoleHelper
             ->where('company_id', $companyId)
             ->first();
 
-        if (!$roleCompany) {
+        if (! $roleCompany) {
             $roleCompany = RoleCompany::create([
                 'role_id' => $role->uuid,
                 'company_id' => $companyId,

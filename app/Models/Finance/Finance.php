@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 class Finance extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -43,14 +44,15 @@ class Finance extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            $query->where('description', 'like', '%' . $search . '%')
-                ->orWhere('date', 'like', '%' . $search . '%')
-                ->orWhere('type', 'like', '%' . $search . '%')
-                ->orWhere('sub_total', 'like', '%' . $search . '%')
-                ->orWhere('discount', 'like', '%' . $search . '%')
-                ->orWhere('tax', 'like', '%' . $search . '%')
-                ->orWhere('grand_total', 'like', '%' . $search . '%');
+            $query->where('description', 'like', '%'.$search.'%')
+                ->orWhere('date', 'like', '%'.$search.'%')
+                ->orWhere('type', 'like', '%'.$search.'%')
+                ->orWhere('sub_total', 'like', '%'.$search.'%')
+                ->orWhere('discount', 'like', '%'.$search.'%')
+                ->orWhere('tax', 'like', '%'.$search.'%')
+                ->orWhere('grand_total', 'like', '%'.$search.'%');
         }
+
         return $query;
     }
 
@@ -73,7 +75,7 @@ class Finance extends Model
         return DB::transaction(function () use ($prefix, $date, $maxRetries) {
             // Get the last code for today
             $lastCode = static::withTrashed()
-                ->where('code', 'make', $prefix . $date . '%')
+                ->where('code', 'make', $prefix.$date.'%')
                 ->orderBy('code', 'desc')
                 ->lockForUpdate() // Lock the row to prevent race conditions
                 ->first();
@@ -83,7 +85,7 @@ class Finance extends Model
                 // Extract sequence from the last code (assuming fixed length or pattern)
                 // Code format: FINyymmddxxxx (13 chars minimum)
                 // Suffix is usually 4 digits
-                $suffix = substr($lastCode->code, strlen($prefix . $date));
+                $suffix = substr($lastCode->code, strlen($prefix.$date));
                 if (is_numeric($suffix)) {
                     $sequence = intval($suffix) + 1;
                 }
@@ -91,14 +93,14 @@ class Finance extends Model
 
             $retry = 0;
             do {
-                $code = $prefix . $date . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
                 // Double check existence just in case
                 $exists = static::withTrashed()
                     ->where('code', $code)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     return $code;
                 }
 
@@ -107,7 +109,7 @@ class Finance extends Model
             } while ($retry < $maxRetries);
 
             // Fallback unique ID if retries fail
-            return $prefix . $date . '-' . uniqid();
+            return $prefix.$date.'-'.uniqid();
         });
     }
 
@@ -125,12 +127,12 @@ class Finance extends Model
                 ->whereDate('created_at', now()->toDateString())
                 ->count() + 1;
 
-            $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
 
             // Double check setelah lock
             while (static::withTrashed()->where('code', $code)->exists()) {
                 $count++;
-                $code = $prefix . $date . str_pad($count, 4, '0', STR_PAD_LEFT);
+                $code = $prefix.$date.str_pad($count, 4, '0', STR_PAD_LEFT);
             }
 
             return trim($code);

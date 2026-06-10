@@ -10,16 +10,24 @@ use Livewire\WithPagination;
 class AdminMasterMedicineTypeIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $name;
+
     public $service_price;
+
     public $price_other;
+
     public $is_single = false;
 
     public function openModal()
@@ -50,10 +58,12 @@ class AdminMasterMedicineTypeIndex extends Component
     {
         return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
+
     public function delete($id)
     {
         $medicineType = MedicineType::findOrFail($id[0]);
         $medicineType->delete();
+
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
@@ -80,6 +90,7 @@ class AdminMasterMedicineTypeIndex extends Component
         );
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil', 'Data Berhasil Disimpan');
     }
 
@@ -88,7 +99,7 @@ class AdminMasterMedicineTypeIndex extends Component
         $medicineTypes = MedicineType::query()
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('name', 'ilike', '%' . $this->search . '%');
+                $query->where('name', 'ilike', '%'.$this->search.'%');
             })
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);

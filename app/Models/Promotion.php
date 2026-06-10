@@ -53,7 +53,7 @@ class Promotion extends Model
         return $this->is_active
             && $this->start_date <= now()
             && $this->end_date >= now()
-            && (!$this->max_usage || $this->current_usage < $this->max_usage);
+            && (! $this->max_usage || $this->current_usage < $this->max_usage);
     }
 
     public function canBeUsedBy($userId)
@@ -73,7 +73,7 @@ class Promotion extends Model
         }
 
         // Check if user is in target users list
-        if ($this->target_users && !in_array($userId, $this->target_users)) {
+        if ($this->target_users && ! in_array($userId, $this->target_users)) {
             return false;
         }
 
@@ -92,24 +92,24 @@ class Promotion extends Model
                 if ($this->buy_get_mode === 'same_product') {
                     return "Beli {$this->buy_quantity} Gratis {$this->get_quantity}";
                 } else {
-                    return "Beli produk tertentu, dapatkan produk gratis/diskon";
+                    return 'Beli produk tertentu, dapatkan produk gratis/diskon';
                 }
 
             case 'bundle':
-                return "Paket Bundle - Hemat dengan membeli produk dalam satu paket";
+                return 'Paket Bundle - Hemat dengan membeli produk dalam satu paket';
 
             case 'cashback':
-                return "Cashback {$this->cashback_percentage}%" .
-                    ($this->max_cashback ? " (Max Rp " . number_format($this->max_cashback) . ")" : "");
+                return "Cashback {$this->cashback_percentage}%".
+                    ($this->max_cashback ? ' (Max Rp '.number_format($this->max_cashback).')' : '');
 
             case 'minimum_purchase_discount':
-                return "Diskon bertingkat berdasarkan total pembelian";
+                return 'Diskon bertingkat berdasarkan total pembelian';
 
             case 'free_shipping':
-                return "Gratis ongkir untuk pembelian min Rp " . number_format($this->free_shipping_threshold ?? 0);
+                return 'Gratis ongkir untuk pembelian min Rp '.number_format($this->free_shipping_threshold ?? 0);
 
             case 'loyalty_points':
-                return "Dapatkan poin loyalitas " . ($this->points_multiplier ?? 1) . "x lipat";
+                return 'Dapatkan poin loyalitas '.($this->points_multiplier ?? 1).'x lipat';
 
             default:
                 return $this->name;

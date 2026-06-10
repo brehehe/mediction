@@ -19,7 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Medication extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -36,7 +37,7 @@ class Medication extends Model
         });
     }
 
-    function setAutomatic()
+    public function setAutomatic()
     {
         $this->form_coding_display = $this?->formCodingCode?->display;
         $this->medication_type_display = $this?->medicationType?->display;
@@ -44,8 +45,6 @@ class Medication extends Model
 
     /**
      * Get the company that owns the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function company(): BelongsTo
     {
@@ -54,8 +53,6 @@ class Medication extends Model
 
     /**
      * Get the OHMedication associated with the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedication(): HasOne
     {
@@ -64,8 +61,6 @@ class Medication extends Model
 
     /**
      * Get the status that owns the OneHealthMedication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -74,8 +69,6 @@ class Medication extends Model
 
     /**
      * Get all of the medicationIngredients for the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationIngredients(): HasMany
     {
@@ -84,8 +77,6 @@ class Medication extends Model
 
     /**
      * Get the medicationType that owns the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationType(): BelongsTo
     {
@@ -94,8 +85,6 @@ class Medication extends Model
 
     /**
      * Get the formCodingCode that owns the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function formCodingCode(): BelongsTo
     {
@@ -104,8 +93,6 @@ class Medication extends Model
 
     /**
      * Get all of the medicationReqs for the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqs(): HasMany
     {
@@ -114,8 +101,6 @@ class Medication extends Model
 
     /**
      * Get all of the medicationDispenses for the Medication
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationDispenses(): HasMany
     {

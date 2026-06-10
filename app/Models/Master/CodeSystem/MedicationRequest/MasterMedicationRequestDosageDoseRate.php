@@ -2,8 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\MedicationRequest;
 
-use App\Models\Company\Company;
-use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\MedicationRequestDosageInstruction;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationRequestDosageDoseRate extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -29,8 +28,6 @@ class MasterMedicationRequestDosageDoseRate extends Model
 
     /**
      * Get all of the medicationReqs for the MasterMedicationRequestDosageDoseRate
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqDosageInstructions(): HasMany
     {
@@ -39,8 +36,6 @@ class MasterMedicationRequestDosageDoseRate extends Model
 
     /**
      * Get all of the  for the MasterMedicationRequestDosageDoseRate
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqDosageInstructions(): HasMany
     {

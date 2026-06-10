@@ -3,25 +3,33 @@
 namespace App\Livewire\Admin\Finance\Sale;
 
 use App\Models\Finance\Finance;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Computed;
 use Session;
 
 class AdminFinanceSaleIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
         'date_from' => ['except' => ''],
         'date_to' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $get_statuss = ['draft', 'confirmed'];
+
     public $status;
+
     public $date_from = '';
+
     public $date_to = '';
 
     public function mount()
@@ -57,6 +65,7 @@ class AdminFinanceSaleIndex extends Component
     public function editFinance($financeId)
     {
         Session::put('finance_sale_id', $financeId);
+
         return redirect()->route('user.finance.sale.detail');
     }
 
@@ -100,6 +109,7 @@ class AdminFinanceSaleIndex extends Component
     public function averageTransaction()
     {
         $count = $this->totalCount;
+
         return $count > 0 ? $this->totalGrandTotal / $count : 0;
     }
 

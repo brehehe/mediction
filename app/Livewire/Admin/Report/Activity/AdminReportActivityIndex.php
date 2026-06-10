@@ -3,16 +3,18 @@
 namespace App\Livewire\Admin\Report\Activity;
 
 use App\Models\Company\Company;
-use Carbon\Carbon;
-use Livewire\Component;
-use Illuminate\Support\Str;
-use App\Models\Transaction\TransactionIcd10;
 use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionIcd10;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
+use Livewire\Component;
 
 class AdminReportActivityIndex extends Component
 {
     public $selectedMonth;
+
     public $year;
+
     public $months = [
         'january' => 'Januari',
         'february' => 'Februari',
@@ -26,9 +28,11 @@ class AdminReportActivityIndex extends Component
         'october' => 'Oktober',
         'november' => 'November',
         'december' => 'Desember',
-        'total' => 'Total'
+        'total' => 'Total',
     ];
+
     public $companies;
+
     public $activities = [];
 
     public function mount()
@@ -72,7 +76,7 @@ class AdminReportActivityIndex extends Component
         if ($this->selectedMonth === 'total') {
             $dateRange = [
                 Carbon::create($this->year)->startOfYear(),
-                Carbon::create($this->year)->endOfYear()
+                Carbon::create($this->year)->endOfYear(),
             ];
         } else {
             $monthNumber = array_search(
@@ -82,7 +86,7 @@ class AdminReportActivityIndex extends Component
 
             $dateRange = [
                 Carbon::create($this->year, $monthNumber)->startOfMonth(),
-                Carbon::create($this->year, $monthNumber)->endOfMonth()
+                Carbon::create($this->year, $monthNumber)->endOfMonth(),
             ];
         }
 
@@ -93,10 +97,10 @@ class AdminReportActivityIndex extends Component
             ->pluck('first_visit_at', 'patient_id');
 
         $transactions = Transaction::with([
-                'patient.userDetail',
-                'transactionIcd10.icd10',
-                'insurance'
-            ])
+            'patient.userDetail',
+            'transactionIcd10.icd10',
+            'insurance',
+        ])
             ->whereBetween('created_at', $dateRange)
             ->where('type', 'konsultasi')
             ->get();
@@ -110,7 +114,9 @@ class AdminReportActivityIndex extends Component
         ];
 
         foreach ($transactions as $t) {
-            if (!$t->patient || !isset($firstVisitMap[$t->patient_id])) continue;
+            if (! $t->patient || ! isset($firstVisitMap[$t->patient_id])) {
+                continue;
+            }
 
             $detail = $t->patient->userDetail;
             $gender = strtolower($detail->administrative_gender ?? $detail->sex ?? '');
@@ -152,8 +158,6 @@ class AdminReportActivityIndex extends Component
         return collect($rows)->values();
     }
 
-
-
     public function getAllMonthsExportData()
     {
         $originalMonth = $this->selectedMonth;
@@ -164,12 +168,12 @@ class AdminReportActivityIndex extends Component
 
             // Header for Sheet
             $sheetRows = [];
-            $sheetRows[] = ["LAPORAN BULANAN KEGIATAN KLINIK - " . strtoupper($label) . " " . $this->year];
+            $sheetRows[] = ['LAPORAN BULANAN KEGIATAN KLINIK - '.strtoupper($label).' '.$this->year];
             $sheetRows[] = []; // Spacer
 
             // A. Data Umum
-            $sheetRows[] = ["A. DATA UMUM"];
-            $sheetRows[] = ["No", "Uraian", "Data"];
+            $sheetRows[] = ['A. DATA UMUM'];
+            $sheetRows[] = ['No', 'Uraian', 'Data'];
             $dataUmum = [
                 'Nama Klinik' => $this->companies['name'] ?? '-',
                 'Kode Faskes' => $this->companies['code_health_facility'] ?? '-',
@@ -177,287 +181,293 @@ class AdminReportActivityIndex extends Component
                 'Nama Pimpinan Klinik' => $this->companies['pic_name'] ?? '-',
                 'Telepon/ Ponsel Klinik' => $this->companies['phone'] ?? '-',
                 'e-mail Klinik' => $this->companies['email'] ?? '-',
-                'Bulan & Tahun Pelaporan' => $label . ' ' . $this->year
+                'Bulan & Tahun Pelaporan' => $label.' '.$this->year,
             ];
             $i = 1;
-            foreach($dataUmum as $k => $v) {
+            foreach ($dataUmum as $k => $v) {
                 $sheetRows[] = [$i++, $k, $v];
             }
             $sheetRows[] = [];
 
             // B. Data Kelahiran
-            $sheetRows[] = ["B. DATA KELAHIRAN DI KLINIK"];
-            $sheetRows[] = ["No", "Nama Bayi", "L/P", "Nama Orang Tua", "Alamat Lengkap", "Tgl & Jam Lahir", "Umur Kehamilan", "BB/TB", "Normal/Dirujuk"];
+            $sheetRows[] = ['B. DATA KELAHIRAN DI KLINIK'];
+            $sheetRows[] = ['No', 'Nama Bayi', 'L/P', 'Nama Orang Tua', 'Alamat Lengkap', 'Tgl & Jam Lahir', 'Umur Kehamilan', 'BB/TB', 'Normal/Dirujuk'];
             $sheetRows[] = [];
 
-            $sheetRows[] = ["Jumlah Bayi Baru Lahir Mendapat IMD", ""];
+            $sheetRows[] = ['Jumlah Bayi Baru Lahir Mendapat IMD', ''];
             $sheetRows[] = [];
 
             // C. Data Kematian
-            $sheetRows[] = ["C. DATA KEMATIAN DI KLINIK"];
-            $sheetRows[] = ["No", "Nama", "NIK", "Umur", "Alamat", "L/P", "Tgl Meninggal", "Tempat", "Sebab (Diagnosa)", "Sebab (ICD 10)"];
+            $sheetRows[] = ['C. DATA KEMATIAN DI KLINIK'];
+            $sheetRows[] = ['No', 'Nama', 'NIK', 'Umur', 'Alamat', 'L/P', 'Tgl Meninggal', 'Tempat', 'Sebab (Diagnosa)', 'Sebab (ICD 10)'];
             $sheetRows[] = [];
 
             // D. Data Kesakitan
-            $sheetRows[] = ["D. DATA KESAKITAN DI KLINIK"];
+            $sheetRows[] = ['D. DATA KESAKITAN DI KLINIK'];
 
             // D.1 Top 10
-            $sheetRows[] = ["2. Data Kesakitan Terbanyak (Top 10)"];
-            $sheetRows[] = ["No", "Jenis Penyakit", "ICD 10", "L", "P", "Total"];
+            $sheetRows[] = ['2. Data Kesakitan Terbanyak (Top 10)'];
+            $sheetRows[] = ['No', 'Jenis Penyakit', 'ICD 10', 'L', 'P', 'Total'];
 
             $topPain = $this->getTopPainData();
-            foreach($topPain as $idx => $row) {
-                $sheetRows[] = [$idx+1, $row['icd10_name'], $row['icd10_code'], $row['total_male'], $row['total_female'], $row['total_cases']];
+            foreach ($topPain as $idx => $row) {
+                $sheetRows[] = [$idx + 1, $row['icd10_name'], $row['icd10_code'], $row['total_male'], $row['total_female'], $row['total_cases']];
             }
             $sheetRows[] = [];
 
             // D.2 All Pain
-            $sheetRows[] = ["1. Data Kesakitan Lengkap"];
-            $sheetRows[] = ["No", "Jenis Penyakit", "ICD 10",
-                 "0-7hr(L+P)", "8-28hr(L+P)", "1-11bln(L+P)", "1-4th(L+P)", "5-9th(L+P)",
-                 "10-14th(L+P)", "15-19th(L+P)", "20-44th(L+P)", "45-59th(L+P)", ">59th(L+P)",
-                 "L", "P", "Total"
+            $sheetRows[] = ['1. Data Kesakitan Lengkap'];
+            $sheetRows[] = ['No', 'Jenis Penyakit', 'ICD 10',
+                '0-7hr(L+P)', '8-28hr(L+P)', '1-11bln(L+P)', '1-4th(L+P)', '5-9th(L+P)',
+                '10-14th(L+P)', '15-19th(L+P)', '20-44th(L+P)', '45-59th(L+P)', '>59th(L+P)',
+                'L', 'P', 'Total',
             ];
 
             $painData = $this->getPainData();
-            foreach($painData as $idx => $row) {
-                 $ag = $row['age_groups'];
-                 $sheetRows[] = [
-                     $idx+1,
-                     $row['icd10_name'],
-                     $row['icd10_code'],
-                     $ag['0-7_days']['male'] + $ag['0-7_days']['female'],
-                     $ag['8-28_days']['male'] + $ag['8-28_days']['female'],
-                     $ag['1-11_months']['male'] + $ag['1-11_months']['female'],
-                     $ag['1-4_years']['male'] + $ag['1-4_years']['female'],
-                     $ag['5-9_years']['male'] + $ag['5-9_years']['female'],
-                     $ag['10-14_years']['male'] + $ag['10-14_years']['female'],
-                     $ag['15-19_years']['male'] + $ag['15-19_years']['female'],
-                     $ag['20-44_years']['male'] + $ag['20-44_years']['female'],
-                     $ag['45-59_years']['male'] + $ag['45-59_years']['female'],
-                     $ag['above_59_years']['male'] + $ag['above_59_years']['female'],
-                     $row['total_male'],
-                     $row['total_female'],
-                     $row['grand_total']
-                 ];
+            foreach ($painData as $idx => $row) {
+                $ag = $row['age_groups'];
+                $sheetRows[] = [
+                    $idx + 1,
+                    $row['icd10_name'],
+                    $row['icd10_code'],
+                    $ag['0-7_days']['male'] + $ag['0-7_days']['female'],
+                    $ag['8-28_days']['male'] + $ag['8-28_days']['female'],
+                    $ag['1-11_months']['male'] + $ag['1-11_months']['female'],
+                    $ag['1-4_years']['male'] + $ag['1-4_years']['female'],
+                    $ag['5-9_years']['male'] + $ag['5-9_years']['female'],
+                    $ag['10-14_years']['male'] + $ag['10-14_years']['female'],
+                    $ag['15-19_years']['male'] + $ag['15-19_years']['female'],
+                    $ag['20-44_years']['male'] + $ag['20-44_years']['female'],
+                    $ag['45-59_years']['male'] + $ag['45-59_years']['female'],
+                    $ag['above_59_years']['male'] + $ag['above_59_years']['female'],
+                    $row['total_male'],
+                    $row['total_female'],
+                    $row['grand_total'],
+                ];
             }
             $sheetRows[] = [];
 
             // E. DATA PELAYANAN KESEHATAN KLINIK
-            $sheetRows[] = ["E. DATA PELAYANAN KESEHATAN KLINIK"];
+            $sheetRows[] = ['E. DATA PELAYANAN KESEHATAN KLINIK'];
 
             // E.1 Kunjungan
-            $sheetRows[] = ["1. Data Kunjungan Klinik"];
-            $sheetRows[] = ["No", "Kegiatan", "Kunjungan Baru (L)", "Kunjungan Baru (P)", "Kunjungan Lama (L)", "Kunjungan Lama (P)"];
+            $sheetRows[] = ['1. Data Kunjungan Klinik'];
+            $sheetRows[] = ['No', 'Kegiatan', 'Kunjungan Baru (L)', 'Kunjungan Baru (P)', 'Kunjungan Lama (L)', 'Kunjungan Lama (P)'];
 
             $visits = $this->getClinicVisitData();
-            $totalNewL = 0; $totalNewP = 0; $totalOldL = 0; $totalOldP = 0;
+            $totalNewL = 0;
+            $totalNewP = 0;
+            $totalOldL = 0;
+            $totalOldP = 0;
 
-            foreach($visits as $idx => $row) {
-                $sheetRows[] = [$idx+1, $row['name'], $row['new_l'], $row['new_p'], $row['old_l'], $row['old_p']];
+            foreach ($visits as $idx => $row) {
+                $sheetRows[] = [$idx + 1, $row['name'], $row['new_l'], $row['new_p'], $row['old_l'], $row['old_p']];
                 if ($idx < 2) {
-                   $totalNewL += $row['new_l']; $totalNewP += $row['new_p'];
-                   $totalOldL += $row['old_l']; $totalOldP += $row['old_p'];
+                    $totalNewL += $row['new_l'];
+                    $totalNewP += $row['new_p'];
+                    $totalOldL += $row['old_l'];
+                    $totalOldP += $row['old_p'];
                 }
             }
-            $sheetRows[] = ["", "Total", $totalNewL, $totalNewP, $totalOldL, $totalOldP];
+            $sheetRows[] = ['', 'Total', $totalNewL, $totalNewP, $totalOldL, $totalOldP];
             $sheetRows[] = [];
 
             // Data Rujukan (No number in view)
-            $sheetRows[] = ["Data Rujukan"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['Data Rujukan'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $rujukanItems = [
-                 "Jumlah pasien yang dirujuk ke Puskesmas, klinik rawat inap (terkait Program Nasional)",
-                 "Jumlah pasien penyakit menular yang dirujuk ke Rumah Sakit",
-                 "Jumlah pasien penyakit tidak menular dirujuk ke Rumah Sakit",
-                 "Jumlah pasien yang dirujuk balik dari Puskesmas dan klinik rawat inap.",
-                 "Jumlah pasien yang dirujuk balik dari Rumah Sakit"
+                'Jumlah pasien yang dirujuk ke Puskesmas, klinik rawat inap (terkait Program Nasional)',
+                'Jumlah pasien penyakit menular yang dirujuk ke Rumah Sakit',
+                'Jumlah pasien penyakit tidak menular dirujuk ke Rumah Sakit',
+                'Jumlah pasien yang dirujuk balik dari Puskesmas dan klinik rawat inap.',
+                'Jumlah pasien yang dirujuk balik dari Rumah Sakit',
             ];
-            foreach($rujukanItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+            foreach ($rujukanItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
             // E.2 Rawat Inap
-            $sheetRows[] = ["2. Data Pasien Rawat Inap"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['2. Data Pasien Rawat Inap'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $rawatInapItems = [
-                "Jumlah pasien rawat inap",
-                "Jumlah ibu hamil, melahirkan, nifas dengan gangguan kesehatan dirawat inap",
-                "Jumlah anak berumur < 5 tahun sakit dirawat inap",
-                "Jumlah pasien yang menderita cedera/ kecelakaan dirawat inap",
-                "Jumlah pasien penyakit tidak menular dirawat inap",
-                "Jumlah pasien yang keluar sembuh dari rawat inap Klinik"
+                'Jumlah pasien rawat inap',
+                'Jumlah ibu hamil, melahirkan, nifas dengan gangguan kesehatan dirawat inap',
+                'Jumlah anak berumur < 5 tahun sakit dirawat inap',
+                'Jumlah pasien yang menderita cedera/ kecelakaan dirawat inap',
+                'Jumlah pasien penyakit tidak menular dirawat inap',
+                'Jumlah pasien yang keluar sembuh dari rawat inap Klinik',
             ];
-            foreach($rawatInapItems as $idx => $item) {
-                $sheetRows[] = [$idx+1, $item, "", ""];
+            foreach ($rawatInapItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
             // E.3 KB
-            $sheetRows[] = ["3. Data Pelayanan Keluarga Berencana"];
-            $sheetRows[] = ["No", "Kegiatan", "Data"];
+            $sheetRows[] = ['3. Data Pelayanan Keluarga Berencana'];
+            $sheetRows[] = ['No', 'Kegiatan', 'Data'];
             $kbItems = [
-                "Jumlah pelayanan IUD",
-                "Jumlah pelayanan PIL KB",
-                "Jumlah pelayanan kondom",
-                "Jumlah pelayanan obat vaginal",
-                "Jumlah pelayanan Metode Operasi Pria (MOP)",
-                "Jumlah pelayanan Metode Operasi Wanita (MOW)",
-                "Jumlah pelayanan suntik KB",
-                "Jumlah pelayanan implant KB",
-                "Lain-lain"
+                'Jumlah pelayanan IUD',
+                'Jumlah pelayanan PIL KB',
+                'Jumlah pelayanan kondom',
+                'Jumlah pelayanan obat vaginal',
+                'Jumlah pelayanan Metode Operasi Pria (MOP)',
+                'Jumlah pelayanan Metode Operasi Wanita (MOW)',
+                'Jumlah pelayanan suntik KB',
+                'Jumlah pelayanan implant KB',
+                'Lain-lain',
             ];
-            foreach($kbItems as $idx => $item) {
-                $sheetRows[] = [$idx+1, $item, ""];
+            foreach ($kbItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, ''];
             }
-            $sheetRows[] = ["", "Total", "0"];
+            $sheetRows[] = ['', 'Total', '0'];
             $sheetRows[] = [];
 
             // 4. Gigi
-            $sheetRows[] = ["4. Data Pelayanan Kesehatan Gigi dan Mulut"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['4. Data Pelayanan Kesehatan Gigi dan Mulut'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $gigiItems = [
-                "Jumlah penambalan gigi tetap",
-                "Jumlah penambalan gigi sulung",
-                "Jumlah pencabutan gigi tetap",
-                "Jumlah pencabutan gigi sulung",
-                "Jumlah pembersihan karang gigi",
-                "Jumlah premedikasi/ pengobatan",
-                "Jumlah pelayanan rujukan gigi",
-                "Jumlah pemasangan gigi tiruan",
-                "Lain-lain"
+                'Jumlah penambalan gigi tetap',
+                'Jumlah penambalan gigi sulung',
+                'Jumlah pencabutan gigi tetap',
+                'Jumlah pencabutan gigi sulung',
+                'Jumlah pembersihan karang gigi',
+                'Jumlah premedikasi/ pengobatan',
+                'Jumlah pelayanan rujukan gigi',
+                'Jumlah pemasangan gigi tiruan',
+                'Lain-lain',
             ];
-            foreach($gigiItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+            foreach ($gigiItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
             // 5. Laboratorium
-            $sheetRows[] = ["5. Data Pelayanan Laboratorium"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['5. Data Pelayanan Laboratorium'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $labItems = [
-                 "Jumlah pemeriksaan hematologi",
-                 "Jumlah pemeriksaan kimia klinik",
-                 "Jumlah pemeriksaan urinalisa",
-                 "Jumlah pemeriksaan mikrobiologi dan parasitologi",
-                 "Jumlah pemeriksaan imunologi",
-                 "Jumlah pemeriksaan tinja",
-                 "Lain-lain"
-             ];
-            foreach($labItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+                'Jumlah pemeriksaan hematologi',
+                'Jumlah pemeriksaan kimia klinik',
+                'Jumlah pemeriksaan urinalisa',
+                'Jumlah pemeriksaan mikrobiologi dan parasitologi',
+                'Jumlah pemeriksaan imunologi',
+                'Jumlah pemeriksaan tinja',
+                'Lain-lain',
+            ];
+            foreach ($labItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
             // 6. Penunjang
-            $sheetRows[] = ["6. Data Pelayanan Penunjang"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['6. Data Pelayanan Penunjang'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $penunjangItems = [
-                "Jumlah pemeriksaan radiologi",
-                "Jumlah pemeriksaan USG",
-                "Jumlah pelayanan rehabilitasi medik",
-                "Jumlah pelayanan akupunktur medik",
-                "Jumlah pelayanan treadmill",
-                "Jumlah pelayanan terapi ozon",
-                "Jumlah pelayanan terapi alternatif",
-                "Lain-lain"
+                'Jumlah pemeriksaan radiologi',
+                'Jumlah pemeriksaan USG',
+                'Jumlah pelayanan rehabilitasi medik',
+                'Jumlah pelayanan akupunktur medik',
+                'Jumlah pelayanan treadmill',
+                'Jumlah pelayanan terapi ozon',
+                'Jumlah pelayanan terapi alternatif',
+                'Lain-lain',
             ];
-            foreach($penunjangItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+            foreach ($penunjangItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
             // 7. Farmasi
-            $sheetRows[] = ["7. Data Pelayanan Kefarmasian"];
-            $sheetRows[] = ["No", "Kegiatan", "Data"];
+            $sheetRows[] = ['7. Data Pelayanan Kefarmasian'];
+            $sheetRows[] = ['No', 'Kegiatan', 'Data'];
             $farmasiItems = [
-                "Jumlah pengkajian dan pelayanan resep",
-                "Jumlah konseling",
-                "Jumlah Pelayanan Informasi Obat (PIO)"
+                'Jumlah pengkajian dan pelayanan resep',
+                'Jumlah konseling',
+                'Jumlah Pelayanan Informasi Obat (PIO)',
             ];
-            foreach($farmasiItems as $idx => $item) {
-                $sheetRows[] = [$idx+1, $item, ""];
+            foreach ($farmasiItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, ''];
             }
-            $sheetRows[] = ["", "Total", "0"];
+            $sheetRows[] = ['', 'Total', '0'];
             $sheetRows[] = [];
 
             // 8. Estetika
-            $sheetRows[] = ["8. Data Pelayanan Estetika"];
-            $sheetRows[] = ["No", "Kegiatan", "L", "P"];
+            $sheetRows[] = ['8. Data Pelayanan Estetika'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
             $estItems = [
-                "Jumlah perawatan Akne",
-                "Jumlah perawatan Parut Akne",
-                "Jumlah perawatan Hiperpigmentasi",
-                "Jumlah perawatan Penuaan Kulit",
-                "Jumlah perawatan Nevus",
-                "Jumlah perawatan Keratoris Seborik",
-                "Jumlah perawatan Veruka/Kutil",
-                "Jumlah perawatan Bau Badan",
-                "Jumlah perawatan Hiperhidrosis",
-                "Jumlah perawatan Selulit",
-                "Jumlah perawatan Strecth Mark",
-                "Jumlah perawatan Kerontokan Rambut",
-                "Jumlah perawatan Ketombe",
-                "Jumlah perawatan Keloid",
-                "Jumlah perawatan Tatto",
-                "Jumlah perawatan Hirsutisme",
-                "Jumlah perawatan Obesitas",
-                "Lain-lain"
+                'Jumlah perawatan Akne',
+                'Jumlah perawatan Parut Akne',
+                'Jumlah perawatan Hiperpigmentasi',
+                'Jumlah perawatan Penuaan Kulit',
+                'Jumlah perawatan Nevus',
+                'Jumlah perawatan Keratoris Seborik',
+                'Jumlah perawatan Veruka/Kutil',
+                'Jumlah perawatan Bau Badan',
+                'Jumlah perawatan Hiperhidrosis',
+                'Jumlah perawatan Selulit',
+                'Jumlah perawatan Strecth Mark',
+                'Jumlah perawatan Kerontokan Rambut',
+                'Jumlah perawatan Ketombe',
+                'Jumlah perawatan Keloid',
+                'Jumlah perawatan Tatto',
+                'Jumlah perawatan Hirsutisme',
+                'Jumlah perawatan Obesitas',
+                'Lain-lain',
             ];
-            foreach($estItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+            foreach ($estItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
             $sheetRows[] = [];
 
-             // 9. Tindakan Estetika
-             $sheetRows[] = ["9. Data Tindakan Medik Pelayanan Estetika"];
-             $sheetRows[] = ["No", "Kegiatan", "L", "P"];
-             $tindakanEstItems = [
-                 "Facial",
-                 "  a. manual",
-                 "  b. mekanik",
-                 "  c. elektrik",
-                 "Perawatan Badan",
-                 "  a. manual",
-                 "  b. mekanik",
-                 "  c. elektrik",
-                 "Dermabrasi",
-                 "Mikrodermabrasi",
-                 "Chemical Peeling",
-                 "  - superfisial",
-                 "  - medium",
-                 "  - deep",
-                 "Dengan Laser",
-                 "Dengan IPL",
-                 "Dengan LHE",
-                 "Dengan Cauter",
-                 "Filler Augmentasi",
-                 "Mesoterapi",
-                 "Tindakan Operasi",
-                 "  1. ...",
-                 "  2. ...",
-                 "  3. dst",
-                 "Liposuction",
-                 "Suntik Botox",
-                 "Implan",
-                 "Lain-lain"
-             ];
-             foreach($tindakanEstItems as $idx => $item) {
-                 $sheetRows[] = [$idx+1, $item, "", ""];
+            // 9. Tindakan Estetika
+            $sheetRows[] = ['9. Data Tindakan Medik Pelayanan Estetika'];
+            $sheetRows[] = ['No', 'Kegiatan', 'L', 'P'];
+            $tindakanEstItems = [
+                'Facial',
+                '  a. manual',
+                '  b. mekanik',
+                '  c. elektrik',
+                'Perawatan Badan',
+                '  a. manual',
+                '  b. mekanik',
+                '  c. elektrik',
+                'Dermabrasi',
+                'Mikrodermabrasi',
+                'Chemical Peeling',
+                '  - superfisial',
+                '  - medium',
+                '  - deep',
+                'Dengan Laser',
+                'Dengan IPL',
+                'Dengan LHE',
+                'Dengan Cauter',
+                'Filler Augmentasi',
+                'Mesoterapi',
+                'Tindakan Operasi',
+                '  1. ...',
+                '  2. ...',
+                '  3. dst',
+                'Liposuction',
+                'Suntik Botox',
+                'Implan',
+                'Lain-lain',
+            ];
+            foreach ($tindakanEstItems as $idx => $item) {
+                $sheetRows[] = [$idx + 1, $item, '', ''];
             }
-            $sheetRows[] = ["", "Total", "0", "0"];
+            $sheetRows[] = ['', 'Total', '0', '0'];
 
             $allData[$label] = $sheetRows;
         }
 
         $this->selectedMonth = $originalMonth;
+
         return $allData;
     }
 
@@ -498,14 +508,18 @@ class AdminReportActivityIndex extends Component
                 ];
 
                 foreach ($items as $item) {
-                    if (!$item->transaction || !$item->transaction->patient) continue;
+                    if (! $item->transaction || ! $item->transaction->patient) {
+                        continue;
+                    }
 
                     $patient = $item->transaction->patient;
                     $patient_detail = $patient->userDetail;
                     $dob = $patient_detail->birth_date ?? $patient_detail->dob ?? null;
                     $gender = strtolower($patient_detail->administrative_gender ?? $patient_detail->sex ?? '');
 
-                    if (!$dob) continue;
+                    if (! $dob) {
+                        continue;
+                    }
 
                     $birthDate = Carbon::parse($dob);
                     $ageInDays = $birthDate->diffInDays(now());
@@ -582,7 +596,9 @@ class AdminReportActivityIndex extends Component
                 $femaleCount = 0;
 
                 foreach ($items as $item) {
-                    if (!$item->transaction || !$item->transaction->patient) continue;
+                    if (! $item->transaction || ! $item->transaction->patient) {
+                        continue;
+                    }
 
                     $patient = $item->transaction->patient;
                     $patient_detail = $patient->userDetail;
@@ -612,7 +628,7 @@ class AdminReportActivityIndex extends Component
     public function render()
     {
         return view('livewire.admin.report.activity.admin-report-activity-index')
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

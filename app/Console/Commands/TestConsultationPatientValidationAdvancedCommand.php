@@ -2,12 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\User;
-use App\Models\User\UserDetail;
-use App\Models\Patient\Patient;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
 
 class TestConsultationPatientValidationAdvancedCommand extends Command
 {
@@ -47,12 +44,12 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
         $testIdentityCardMother = $this->option('identity-card-mother') === 'true';
         $testCompanyId = $this->option('company-id') ?? 1;
 
-        $this->info("Test Parameters:");
+        $this->info('Test Parameters:');
         $this->line("Phone: {$testPhone}");
         $this->line("Email: {$testEmail}");
         $this->line("Name: {$testName}");
         $this->line("Identity Card: {$testIdentityCard}");
-        $this->line("Identity Card Mother: " . ($testIdentityCardMother ? 'true' : 'false'));
+        $this->line('Identity Card Mother: '.($testIdentityCardMother ? 'true' : 'false'));
         $this->line("Company ID: {$testCompanyId}");
         $this->line('');
 
@@ -118,7 +115,7 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
         if ($user->userDetail && $user->userDetail->identity_card) {
             try {
                 $decrypted = Crypt::decryptString($user->userDetail->identity_card);
-                $identityCard = substr($decrypted, 0, 4) . '****' . substr($decrypted, -4);
+                $identityCard = substr($decrypted, 0, 4).'****'.substr($decrypted, -4);
             } catch (\Exception $e) {
                 $identityCard = 'Error decrypting';
             }
@@ -134,7 +131,7 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
             'company_id' => $user->company_id,
             'identity_card' => $identityCard,
             'identity_card_mother' => $identityCardMother,
-            'deleted_at' => $user->deleted_at
+            'deleted_at' => $user->deleted_at,
         ];
     }
 
@@ -146,29 +143,30 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
         if ($conflicts->isEmpty()) {
             $this->line("No existing users found with the same {$fieldName}.");
             $this->line('');
+
             return;
         }
 
         $this->line("Found {$conflicts->count()} existing user(s) with the same {$fieldName}:");
 
         foreach ($conflicts as $index => $conflict) {
-            $this->line("  " . ($index + 1) . ". User ID: {$conflict['id']}");
+            $this->line('  '.($index + 1).". User ID: {$conflict['id']}");
             $this->line("     Name: {$conflict['name']}");
             $this->line("     Phone: {$conflict['phone']}");
             $this->line("     Email: {$conflict['email']}");
             $this->line("     Company ID: {$conflict['company_id']}");
             $this->line("     Identity Card: {$conflict['identity_card']}");
-            $this->line("     Identity Card Mother: " . ($conflict['identity_card_mother'] ? 'true' : 'false'));
-            $this->line("     Status: " . ($conflict['deleted_at'] ? 'Deleted' : 'Active'));
+            $this->line('     Identity Card Mother: '.($conflict['identity_card_mother'] ? 'true' : 'false'));
+            $this->line('     Status: '.($conflict['deleted_at'] ? 'Deleted' : 'Active'));
 
             // Check differences
             $differences = $this->findDifferences($conflict, $testName, $testIdentityCard, $testIdentityCardMother);
 
             if (empty($differences)) {
-                $this->error("     ❌ CONFLICT: No significant differences found - sharing would be REJECTED");
+                $this->error('     ❌ CONFLICT: No significant differences found - sharing would be REJECTED');
             } else {
-                $this->info("     ✅ ALLOWED: Differences found - sharing would be ALLOWED");
-                $this->line("     Differences: " . implode(', ', $differences));
+                $this->info('     ✅ ALLOWED: Differences found - sharing would be ALLOWED');
+                $this->line('     Differences: '.implode(', ', $differences));
             }
             $this->line('');
         }
@@ -189,7 +187,7 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
         // Check NIK
         if ($existingUser['identity_card'] !== 'N/A' && $existingUser['identity_card'] !== 'Error decrypting') {
             $existingMasked = $existingUser['identity_card'];
-            $testMasked = substr($testIdentityCard, 0, 4) . '****' . substr($testIdentityCard, -4);
+            $testMasked = substr($testIdentityCard, 0, 4).'****'.substr($testIdentityCard, -4);
             if ($existingMasked !== $testMasked) {
                 $differences[] = 'NIK different';
             }
@@ -239,15 +237,15 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
         }
 
         // Display results
-        $this->line("Phone validation: " . ($phoneAllowed ? '✅ ALLOWED' : '❌ REJECTED'));
-        if (!$phoneAllowed) {
+        $this->line('Phone validation: '.($phoneAllowed ? '✅ ALLOWED' : '❌ REJECTED'));
+        if (! $phoneAllowed) {
             foreach ($phoneReasons as $reason) {
                 $this->line("  - {$reason}");
             }
         }
 
-        $this->line("Email validation: " . ($emailAllowed ? '✅ ALLOWED' : '❌ REJECTED'));
-        if (!$emailAllowed) {
+        $this->line('Email validation: '.($emailAllowed ? '✅ ALLOWED' : '❌ REJECTED'));
+        if (! $emailAllowed) {
             foreach ($emailReasons as $reason) {
                 $this->line("  - {$reason}");
             }
@@ -255,7 +253,7 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
 
         $overallAllowed = $phoneAllowed && $emailAllowed;
         $this->line('');
-        $this->line("Overall validation: " . ($overallAllowed ? '✅ WOULD BE ALLOWED' : '❌ WOULD BE REJECTED'));
+        $this->line('Overall validation: '.($overallAllowed ? '✅ WOULD BE ALLOWED' : '❌ WOULD BE REJECTED'));
         $this->line('');
     }
 
@@ -265,20 +263,21 @@ class TestConsultationPatientValidationAdvancedCommand extends Command
     protected function showRecommendations($phoneConflicts, $emailConflicts)
     {
         if ($phoneConflicts->isEmpty() && $emailConflicts->isEmpty()) {
-            $this->info("✅ No conflicts found. The patient can be created without issues.");
+            $this->info('✅ No conflicts found. The patient can be created without issues.');
+
             return;
         }
 
-        $this->line("To resolve conflicts, ensure that the new patient differs from existing patients in at least one of:");
-        $this->line("  1. Name (case insensitive)");
-        $this->line("  2. NIK (Identity Card)");
-        $this->line("  3. Status NIK (Identity Card Mother: true/false)");
-        $this->line("  4. Company ID");
+        $this->line('To resolve conflicts, ensure that the new patient differs from existing patients in at least one of:');
+        $this->line('  1. Name (case insensitive)');
+        $this->line('  2. NIK (Identity Card)');
+        $this->line('  3. Status NIK (Identity Card Mother: true/false)');
+        $this->line('  4. Company ID');
         $this->line('');
-        $this->line("Current validation rules:");
-        $this->line("  - NIK must be unique within company (strict rule)");
-        $this->line("  - Phone/Email can be shared if other criteria differ");
-        $this->line("  - Same NIK + same name + same identity_card_mother status = NOT ALLOWED");
-        $this->line("  - Different company = always allowed");
+        $this->line('Current validation rules:');
+        $this->line('  - NIK must be unique within company (strict rule)');
+        $this->line('  - Phone/Email can be shared if other criteria differ');
+        $this->line('  - Same NIK + same name + same identity_card_mother status = NOT ALLOWED');
+        $this->line('  - Different company = always allowed');
     }
 }

@@ -9,10 +9,11 @@ trait BranchTrait
     //
     public function getBranch()
     {
-        return Branch::where('company_id', auth()->user()->company_id)->orderBy('order','desc')->get();
+        return Branch::where('company_id', auth()->user()->company_id)->orderBy('order', 'desc')->get();
     }
 
-    public function getBranchOne() {
+    public function getBranchOne()
+    {
         return Branch::where('company_id', auth()->user()->company_id)->first();
     }
 }

@@ -2,11 +2,8 @@
 
 namespace Database\Seeders\CodeSystem\Patient;
 
-use Illuminate\Support\Str;
-use Illuminate\Database\Seeder;
-use App\Models\Master\CodeSystem\Patient\AddressUse;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAddressUse;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
 class AddressUseSeeder extends Seeder
@@ -24,12 +21,12 @@ class AddressUseSeeder extends Seeder
 
         foreach ($datas as $key => $value) {
 
-        MasterPatientAddressUse::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+            MasterPatientAddressUse::create([
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-                'comments'   => isset($value['comments']) ? $value['comments'] : null,
-            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+                'comments' => isset($value['comments']) ? $value['comments'] : null,
+                //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

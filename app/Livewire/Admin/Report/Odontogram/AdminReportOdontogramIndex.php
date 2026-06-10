@@ -2,8 +2,6 @@
 
 namespace App\Livewire\Admin\Report\Odontogram;
 
-use App\Helpers\AlertHelper;
-use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
 use Livewire\Component;
@@ -12,22 +10,28 @@ use Livewire\WithPagination;
 class AdminReportOdontogramIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'patient_id' => ['except' => ''],
     ];
 
     public $patient_id;
+
     public $patients = [];
+
     public $odontogram_map = [];
+
     public $frequent_odontogram = null;
+
     public $perPage = 5;
 
     public function mount()
     {
         $this->patients = User::role('Pasien')
             ->where('company_id', auth()->user()->company_id)
-            ->orderBy('name','asc')
+            ->orderBy('name', 'asc')
             ->get();
 
         if ($this->patient_id) {
@@ -47,7 +51,9 @@ class AdminReportOdontogramIndex extends Component
 
     public function loadOdontogramData()
     {
-        if (!$this->patient_id) return;
+        if (! $this->patient_id) {
+            return;
+        }
 
         // 1. Load Map (Current State)
         $details = TransactionDetail::whereHas('transaction', function ($query) {
@@ -89,7 +95,7 @@ class AdminReportOdontogramIndex extends Component
 
     public function getHistoryOdontograms()
     {
-        if (!$this->patient_id) {
+        if (! $this->patient_id) {
             return collect();
         }
 

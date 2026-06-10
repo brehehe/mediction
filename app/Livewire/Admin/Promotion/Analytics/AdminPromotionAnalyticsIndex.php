@@ -3,14 +3,17 @@
 namespace App\Livewire\Admin\Promotion\Analytics;
 
 use App\Services\PromotionAnalyticsService;
-use Livewire\Component;
 use Carbon\Carbon;
+use Livewire\Component;
 
 class AdminPromotionAnalyticsIndex extends Component
 {
     public $dateRange = '30';
+
     public $selectedCompany = null;
+
     public $analytics = null;
+
     public $realTimeData = null;
 
     protected $listeners = ['refreshAnalytics' => 'loadAnalytics'];
@@ -28,7 +31,7 @@ class AdminPromotionAnalyticsIndex extends Component
 
     public function loadAnalytics()
     {
-        $analyticsService = new PromotionAnalyticsService();
+        $analyticsService = new PromotionAnalyticsService;
 
         $dateRange = $this->getDateRange();
         $this->analytics = $analyticsService->getPromotionAnalytics(null, $dateRange);
@@ -58,7 +61,7 @@ class AdminPromotionAnalyticsIndex extends Component
 
         return [
             'start' => $start->format('Y-m-d'),
-            'end' => $end->format('Y-m-d')
+            'end' => $end->format('Y-m-d'),
         ];
     }
 
@@ -68,12 +71,12 @@ class AdminPromotionAnalyticsIndex extends Component
             // Implementation for exporting analytics data
             $this->dispatch('export-started', [
                 'message' => 'Export analytics dimulai...',
-                'type' => 'info'
+                'type' => 'info',
             ]);
         } catch (\Exception $e) {
             $this->dispatch('export-error', [
                 'message' => 'Gagal mengexport data analytics',
-                'type' => 'error'
+                'type' => 'error',
             ]);
         }
     }

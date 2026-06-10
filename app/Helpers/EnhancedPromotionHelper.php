@@ -2,12 +2,11 @@
 
 namespace App\Helpers;
 
-use App\Models\Promotion\Promotion;
-use App\Models\Product\ProductPrice;
 use App\Models\Product\Product;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use App\Models\Product\ProductPrice;
+use App\Models\Promotion\Promotion;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class EnhancedPromotionHelper
 {
@@ -24,13 +23,13 @@ class EnhancedPromotionHelper
         // Get base price from ProductPrice
         $productPrice = ProductPrice::getProductPrice($productId, $branchId, $companyId);
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return [
                 'original_price' => 0,
                 'final_price' => 0,
                 'discount_amount' => 0,
                 'promotion' => null,
-                'error' => 'Product price not found'
+                'error' => 'Product price not found',
             ];
         }
 
@@ -63,7 +62,7 @@ class EnhancedPromotionHelper
             'quantity' => $quantity,
             'total_original' => $originalPrice * $quantity,
             'total_final' => $finalPrice * $quantity,
-            'total_savings' => $bestDiscount * $quantity
+            'total_savings' => $bestDiscount * $quantity,
         ];
     }
 
@@ -94,7 +93,7 @@ class EnhancedPromotionHelper
                         'fixed_amount',
                         'membership_discount',
                         'volume_discount',
-                        'seasonal_discount'
+                        'seasonal_discount',
                     ])
                     // Or promotions targeting this product specifically
                     ->orWhereJsonContains('product_ids', $productId);
@@ -112,20 +111,20 @@ class EnhancedPromotionHelper
         int $quantity = 1,
         $customerId = null
     ): array {
-        if (!$promotion->isValid()) {
+        if (! $promotion->isValid()) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Promotion not valid'
+                'message' => 'Promotion not valid',
             ];
         }
 
         // Check customer eligibility
-        if (!self::isCustomerEligible($promotion, $customerId)) {
+        if (! self::isCustomerEligible($promotion, $customerId)) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Customer not eligible'
+                'message' => 'Customer not eligible',
             ];
         }
 
@@ -149,7 +148,7 @@ class EnhancedPromotionHelper
                 return [
                     'eligible' => false,
                     'discount_amount' => 0,
-                    'message' => 'Promotion type not supported for individual products'
+                    'message' => 'Promotion type not supported for individual products',
                 ];
         }
     }
@@ -174,7 +173,7 @@ class EnhancedPromotionHelper
                     return [
                         'eligible' => false,
                         'discount_amount' => 0,
-                        'message' => "Quantity must be between {$minQty} and {$maxQty}"
+                        'message' => "Quantity must be between {$minQty} and {$maxQty}",
                     ];
                 }
 
@@ -207,7 +206,7 @@ class EnhancedPromotionHelper
                     'discount_amount' => $unitDiscount,
                     'discount_type' => $discountType,
                     'discount_value' => $discountValue,
-                    'message' => "Product specific discount applied"
+                    'message' => 'Product specific discount applied',
                 ];
             }
         }
@@ -215,7 +214,7 @@ class EnhancedPromotionHelper
         return [
             'eligible' => false,
             'discount_amount' => 0,
-            'message' => 'Product not found in promotion'
+            'message' => 'Product not found in promotion',
         ];
     }
 
@@ -238,7 +237,7 @@ class EnhancedPromotionHelper
             'discount_amount' => $unitDiscount,
             'discount_type' => 'percentage',
             'discount_value' => $promotion->promotion_value,
-            'message' => "Discount {$promotion->promotion_value}%"
+            'message' => "Discount {$promotion->promotion_value}%",
         ];
     }
 
@@ -257,7 +256,7 @@ class EnhancedPromotionHelper
             'discount_amount' => $unitDiscount,
             'discount_type' => 'fixed_amount',
             'discount_value' => $promotion->promotion_value,
-            'message' => "Fixed discount Rp " . number_format($unitDiscount, 0, ',', '.')
+            'message' => 'Fixed discount Rp '.number_format($unitDiscount, 0, ',', '.'),
         ];
     }
 
@@ -275,7 +274,7 @@ class EnhancedPromotionHelper
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => "Minimum quantity required: {$requiredQuantity}"
+                'message' => "Minimum quantity required: {$requiredQuantity}",
             ];
         }
 
@@ -286,7 +285,7 @@ class EnhancedPromotionHelper
             'discount_amount' => $unitDiscount,
             'discount_type' => 'volume',
             'discount_value' => $promotion->promotion_value,
-            'message' => "Volume discount {$promotion->promotion_value}% for {$quantity} items"
+            'message' => "Volume discount {$promotion->promotion_value}% for {$quantity} items",
         ];
     }
 
@@ -299,11 +298,11 @@ class EnhancedPromotionHelper
         $customerId
     ): array {
         // Check if customer has eligible membership level
-        if (!$customerId) {
+        if (! $customerId) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Customer login required'
+                'message' => 'Customer login required',
             ];
         }
 
@@ -320,7 +319,7 @@ class EnhancedPromotionHelper
             'discount_amount' => $unitDiscount,
             'discount_type' => 'membership',
             'discount_value' => $promotion->promotion_value,
-            'message' => "Member discount {$promotion->promotion_value}%"
+            'message' => "Member discount {$promotion->promotion_value}%",
         ];
     }
 
@@ -385,19 +384,19 @@ class EnhancedPromotionHelper
         $promotion = Promotion::find($promotionId);
         $productPrice = ProductPrice::getProductPrice($productId, $branchId, $companyId);
 
-        if (!$promotion || !$productPrice) {
+        if (! $promotion || ! $productPrice) {
             return [
                 'success' => false,
-                'message' => 'Promotion or product price not found'
+                'message' => 'Promotion or product price not found',
             ];
         }
 
         $discountResult = self::calculateProductPromotion($promotion, $productPrice);
 
-        if (!$discountResult['eligible']) {
+        if (! $discountResult['eligible']) {
             return [
                 'success' => false,
-                'message' => $discountResult['message']
+                'message' => $discountResult['message'],
             ];
         }
 
@@ -406,7 +405,7 @@ class EnhancedPromotionHelper
         // Update the price in database
         $productPrice->update([
             'price' => $newPrice,
-            'is_updated' => true
+            'is_updated' => true,
         ]);
 
         return [
@@ -414,7 +413,7 @@ class EnhancedPromotionHelper
             'original_price' => $productPrice->price + $discountResult['discount_amount'],
             'new_price' => $newPrice,
             'discount_amount' => $discountResult['discount_amount'],
-            'promotion' => $promotion
+            'promotion' => $promotion,
         ];
     }
 
@@ -425,7 +424,7 @@ class EnhancedPromotionHelper
     {
         $priceInfo = self::getProductPriceWithPromotion($productId, $branchId, $companyId, $customerId, 1);
 
-        if (!$priceInfo['product_price']) {
+        if (! $priceInfo['product_price']) {
             return $priceInfo;
         }
 
@@ -448,8 +447,8 @@ class EnhancedPromotionHelper
                 'Base price from ProductPrice model',
                 'Automatic promotion calculation applied',
                 'Real-time discount calculation',
-                'Customer-specific pricing if applicable'
-            ]
+                'Customer-specific pricing if applicable',
+            ],
         ];
     }
 }

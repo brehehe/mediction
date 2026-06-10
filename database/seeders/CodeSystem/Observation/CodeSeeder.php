@@ -3,15 +3,11 @@
 namespace Database\Seeders\CodeSystem\Observation;
 
 use App\Models\Master\CodeSystem\Observation\MasterObservationCode;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use League\Csv\Reader;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 
 class CodeSeeder extends Seeder
 {
@@ -22,12 +18,13 @@ class CodeSeeder extends Seeder
     {
         $file = database_path('seeders/csvs/tableConvert.com_ixsmxz.csv');
 
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
+
             return;
         }
 
-        $this->command->info("🚀 Memulai optimized seeding...");
+        $this->command->info('🚀 Memulai optimized seeding...');
         $startTime = microtime(true);
 
         // Gunakan method tercepat yang tersedia
@@ -41,10 +38,10 @@ class CodeSeeder extends Seeder
         $executionTime = round($endTime - $startTime, 2);
         $totalRecords = MasterObservationCode::count();
 
-        $this->command->info("✅ Seeding selesai!");
+        $this->command->info('✅ Seeding selesai!');
         $this->command->info("⏱️  Waktu eksekusi: {$executionTime} detik");
         $this->command->info("📊 Total records: {$totalRecords}");
-        $this->command->info("🏃 Speed: " . round($totalRecords / max($executionTime, 0.1), 2) . " records/detik");
+        $this->command->info('🏃 Speed: '.round($totalRecords / max($executionTime, 0.1), 2).' records/detik');
     }
 
     /**
@@ -58,7 +55,8 @@ class CodeSeeder extends Seeder
 
         try {
             $result = DB::select("SHOW VARIABLES LIKE 'local_infile'");
-            return !empty($result) && $result[0]->Value === 'ON';
+
+            return ! empty($result) && $result[0]->Value === 'ON';
         } catch (\Exception $e) {
             return false;
         }
@@ -69,9 +67,9 @@ class CodeSeeder extends Seeder
      */
     private function loadDataInfile($file): void
     {
-        $this->command->info("⚡ Menggunakan LOAD DATA INFILE (tercepat)...");
+        $this->command->info('⚡ Menggunakan LOAD DATA INFILE (tercepat)...');
 
-        $tableName = (new MasterObservationCode())->getTable();
+        $tableName = (new MasterObservationCode)->getTable();
 
         // Optimasi MySQL untuk import
         $this->optimizeDatabaseForImport();
@@ -98,11 +96,12 @@ class CodeSeeder extends Seeder
 
         try {
             DB::statement($sql, [$absolutePath]);
-            $this->command->info("✅ LOAD DATA INFILE berhasil!");
+            $this->command->info('✅ LOAD DATA INFILE berhasil!');
         } catch (\Exception $e) {
-            $this->command->error("❌ LOAD DATA INFILE gagal: " . $e->getMessage());
-            $this->command->info("🔄 Fallback ke bulk insert...");
+            $this->command->error('❌ LOAD DATA INFILE gagal: '.$e->getMessage());
+            $this->command->info('🔄 Fallback ke bulk insert...');
             $this->bulkInsertOptimized($file);
+
             return;
         }
 
@@ -115,7 +114,7 @@ class CodeSeeder extends Seeder
      */
     private function bulkInsertOptimized($file): void
     {
-        $this->command->info("📋 Menggunakan optimized bulk insert...");
+        $this->command->info('📋 Menggunakan optimized bulk insert...');
 
         // Optimasi database berdasarkan driver
         $this->optimizeDatabaseForImport();
@@ -141,8 +140,9 @@ class CodeSeeder extends Seeder
 
         // Baca file dengan stream untuk efisiensi memory
         $handle = fopen($file, 'r');
-        if (!$handle) {
+        if (! $handle) {
             $this->command->error("Tidak bisa membuka file: {$file}");
+
             return;
         }
 
@@ -159,6 +159,7 @@ class CodeSeeder extends Seeder
             // Skip baris kosong atau tidak valid
             if (count($row) < 2) {
                 $progressBar->advance();
+
                 continue;
             }
 
@@ -166,7 +167,7 @@ class CodeSeeder extends Seeder
 
             $dataChunk[] = [
                 'id' => Str::uuid()->toString(),
-                'code'  => $data['LOINC_NUM'] ?? '',
+                'code' => $data['LOINC_NUM'] ?? '',
                 'display' => $data['LONG_COMMON_NAME'] ?? '',
                 'order' => $orderCounter++, // Increment order for each record
                 'created_at' => $now,
@@ -190,7 +191,7 @@ class CodeSeeder extends Seeder
         }
 
         // Insert data terakhir
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             $this->insertChunk($dataChunk, $batchCount);
             $totalRows += count($dataChunk);
             $progressBar->advance(count($dataChunk));
@@ -339,14 +340,14 @@ class CodeSeeder extends Seeder
         try {
             DB::table('master_observation_codes')->insert($dataChunk);
         } catch (\Exception $e) {
-            $this->command->error("❌ Error pada batch {$batchNumber}: " . $e->getMessage());
+            $this->command->error("❌ Error pada batch {$batchNumber}: ".$e->getMessage());
 
             // Coba insert satu per satu untuk identify masalah
             foreach ($dataChunk as $index => $row) {
                 try {
                     DB::table('master_observation_codes')->insert($row);
                 } catch (\Exception $rowError) {
-                    $this->command->warn("⚠️  Skipping row " . ($index + 1) . " in batch {$batchNumber}: " . $rowError->getMessage());
+                    $this->command->warn('⚠️  Skipping row '.($index + 1)." in batch {$batchNumber}: ".$rowError->getMessage());
                 }
             }
         }
@@ -402,17 +403,18 @@ class CodeSeeder extends Seeder
         $lines = 0;
         $handle = fopen($file, 'r');
 
-        if (!$handle) {
+        if (! $handle) {
             return 0;
         }
 
-        while (!feof($handle)) {
+        while (! feof($handle)) {
             if (fgets($handle) !== false) {
                 $lines++;
             }
         }
 
         fclose($handle);
+
         return $lines;
     }
 }

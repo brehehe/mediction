@@ -21,7 +21,8 @@ return new class extends Migration
             $table->foreignUuid('purchase_order_item_id')->nullable();
             $table->foreignUuid('transaction_detail_id')->nullable();
             $table->foreignUuid('product_import_stock_id')->nullable();
-            $table->decimal('price', 15, 2)->default(0);           $table->decimal('quantity', 15, 2)->default(0);
+            $table->decimal('price', 15, 2)->default(0);
+            $table->decimal('quantity', 15, 2)->default(0);
             $table->decimal('sub_total_price', 15, 2)->default(0);
             $table->decimal('hpp_average', 15, 2)->default(0);
             $table->boolean('is_updated')->default(false);

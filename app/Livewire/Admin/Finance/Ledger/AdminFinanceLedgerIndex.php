@@ -4,21 +4,28 @@ namespace App\Livewire\Admin\Finance\Ledger;
 
 use App\Models\Account\Account;
 use App\Models\Account\AccountTransaction;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Computed;
 
 class AdminFinanceLedgerIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $start_date;
+
     public $end_date;
+
     public $account_id;
 
     public $accountOptions = [];

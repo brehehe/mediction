@@ -8,9 +8,12 @@ use Livewire\Component;
 
 class AdminSaleReportDetailIndex extends Component
 {
-    public $transactionId, $transaction;
+    public $transactionId;
 
-    public function mount() {
+    public $transaction;
+
+    public function mount()
+    {
         $transaction_id = Session::get('transaction_id');
 
         if ($transaction_id) {
@@ -31,7 +34,7 @@ class AdminSaleReportDetailIndex extends Component
     public function render()
     {
         return view('livewire.admin.sale.report.detail.admin-sale-report-detail-index')
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

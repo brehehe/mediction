@@ -12,16 +12,25 @@ use Livewire\WithPagination;
 class AdminMasterAccountAccountIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $data_id = null;
+
     public $name;
+
     public $code;
+
     public $is_cash = false;
+
     public $category_account_id;
 
     // array
@@ -107,7 +116,6 @@ class AdminMasterAccountAccountIndex extends Component
             AlertHelper::error('Gagal menghapus akun.');
         }
 
-        return;
     }
 
     public function render()
@@ -119,7 +127,6 @@ class AdminMasterAccountAccountIndex extends Component
             }])
             ->where('company_id', Auth::user()->company_id)
             ->orderBy('code', 'asc');
-
 
         return view(
             'livewire.admin.master.account.account.admin-master-account-account-index',

@@ -16,8 +16,8 @@ class ArticleCategory extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('name', 'ilike', '%' . $search . '%')
-                ->orWhere('description', 'ilike', '%' . $search . '%');
+            return $query->where('name', 'ilike', '%'.$search.'%')
+                ->orWhere('description', 'ilike', '%'.$search.'%');
         }
 
         return $query;

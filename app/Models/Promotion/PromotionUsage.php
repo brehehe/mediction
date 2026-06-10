@@ -69,7 +69,7 @@ class PromotionUsage extends Model
     {
         $this->update([
             'status' => 'cancelled',
-            'notes' => $reason
+            'notes' => $reason,
         ]);
 
         // Decrement usage count on promotion
@@ -80,7 +80,7 @@ class PromotionUsage extends Model
     {
         $this->update([
             'status' => 'refunded',
-            'notes' => $reason
+            'notes' => $reason,
         ]);
 
         // Decrement usage count on promotion

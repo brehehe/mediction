@@ -67,10 +67,8 @@
                 <label class="block text-sm font-medium text-gray-700">Umur</label>
                 <p class="mt-1 text-gray-900">
                     @php
-                        use Carbon\Carbon;
-
-                        $birthDate = Carbon::parse($transaction->patient->userDetail->birth_date);
-                        $now = Carbon::now();
+                        $birthDate = \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date);
+                        $now = \Carbon\Carbon::now();
 
                         $years = $birthDate->diff($now)->y;
                         $months = $birthDate->diff($now)->m;
@@ -1290,6 +1288,7 @@
                         <tr>
                             <th class="w-1 center">No</th>
                             <th>Nama Tindakan</th>
+                            <th>Gigi</th>
                             <th>Harga</th>
                             <th>Diskon</th>
                             <th style="width: 100px">Jumlah</th>
@@ -1307,6 +1306,26 @@
                             <tr>
                                 <td class="center">{{ $key_transaction_action + 1 }}</td>
                                 <td>{{ $transaction_action['name'] ?? '-' }}</td>
+                                <td>
+                                    <div wire:key="select-tooth-{{ $transaction_action['id'] }}" wire:ignore>
+                                        <select {{ in_array($status, ['completed', 'cancelled']) ? 'disabled' : null }}
+                                            class="{{ in_array($status, ['completed', 'cancelled']) ? 'bg-gray-100 cursor-not-allowed' : null }} mt-1 form-control"
+                                            x-data x-ref="input" x-init="$($refs.input).selectize({
+                                                dropdownParent: 'body',
+                                                allowClear: true,
+                                                plugins: ['clear_button'],
+                                                onChange: function(e) {
+                                                    @this.set('transaction_actions.{{ $key_transaction_action }}.tooth_number', e ? e : null);
+                                                }
+                                            });" wire:model.lazy="transaction_actions.{{ $key_transaction_action }}.tooth_number"
+                                            id="transaction_actions.{{ $key_transaction_action }}.tooth_number">
+                                            <option value="">-- Pilih Gigi --</option>
+                                            @foreach ($tooth_options as $tooth)
+                                                <option value="{{ $tooth }}">{{ $tooth }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </td>
                                 <td>
                                     @if (!in_array($status, ['completed', 'cancelled']))
                                         <input type="number" class="form-control" style="width: 150px"
@@ -1411,7 +1430,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="no-data">Tidak ada data</td>
+                                <td colspan="11" class="no-data">Tidak ada data</td>
                             </tr>
                         @endforelse
                     </tbody>

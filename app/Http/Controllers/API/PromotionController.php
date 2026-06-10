@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Models\Promotion;
 use App\Services\PromotionService;
 use Illuminate\Http\Request;
 
@@ -30,12 +31,12 @@ class PromotionController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $result,
-                'message' => 'Promosi berhasil diterapkan'
+                'message' => 'Promosi berhasil diterapkan',
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menerapkan promosi: ' . $e->getMessage()
+                'message' => 'Gagal menerapkan promosi: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -50,7 +51,7 @@ class PromotionController extends Controller
         $userProfile = $request->input('user_profile');
 
         try {
-            $promotion = \App\Models\Promotion::findOrFail($promotionId);
+            $promotion = Promotion::findOrFail($promotionId);
 
             $result = [];
 
@@ -81,13 +82,13 @@ class PromotionController extends Controller
                 'promotion' => [
                     'id' => $promotion->id,
                     'name' => $promotion->name,
-                    'description' => $this->promotionService->generatePromotionDescription($promotion)
-                ]
+                    'description' => $this->promotionService->generatePromotionDescription($promotion),
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghitung promosi: ' . $e->getMessage()
+                'message' => 'Gagal menghitung promosi: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -107,12 +108,12 @@ class PromotionController extends Controller
                         'type' => 'buy_x_get_y',
                         'buy_get_mode' => 'same_product',
                         'buy_quantity' => 2,
-                        'get_quantity' => 1
+                        'get_quantity' => 1,
                     ],
                     'cart_example' => [
-                        ['product_id' => 1, 'quantity' => 3, 'price' => 10000]
+                        ['product_id' => 1, 'quantity' => 3, 'price' => 10000],
                     ],
-                    'expected_discount' => 10000
+                    'expected_discount' => 10000,
                 ],
 
                 'buy_x_get_y_different_product' => [
@@ -122,17 +123,17 @@ class PromotionController extends Controller
                         'type' => 'buy_x_get_y',
                         'buy_get_mode' => 'different_product',
                         'buy_products' => [
-                            ['product_id' => 1, 'quantity' => 1]
+                            ['product_id' => 1, 'quantity' => 1],
                         ],
                         'get_products' => [
-                            ['product_id' => 2, 'quantity' => 1, 'discount_type' => 'free']
-                        ]
+                            ['product_id' => 2, 'quantity' => 1, 'discount_type' => 'free'],
+                        ],
                     ],
                     'cart_example' => [
                         ['product_id' => 1, 'quantity' => 1, 'price' => 50000],
-                        ['product_id' => 2, 'quantity' => 1, 'price' => 25000]
+                        ['product_id' => 2, 'quantity' => 1, 'price' => 25000],
                     ],
-                    'expected_discount' => 25000
+                    'expected_discount' => 25000,
                 ],
 
                 'bundle_promotion' => [
@@ -142,15 +143,15 @@ class PromotionController extends Controller
                         'type' => 'bundle',
                         'bundle_products' => [
                             ['product_id' => 1, 'quantity' => 1, 'price' => 45000],
-                            ['product_id' => 2, 'quantity' => 1, 'price' => 20000]
+                            ['product_id' => 2, 'quantity' => 1, 'price' => 20000],
                         ],
-                        'bundle_price' => 60000
+                        'bundle_price' => 60000,
                     ],
                     'cart_example' => [
                         ['product_id' => 1, 'quantity' => 1, 'price' => 50000],
-                        ['product_id' => 2, 'quantity' => 1, 'price' => 25000]
+                        ['product_id' => 2, 'quantity' => 1, 'price' => 25000],
                     ],
-                    'expected_discount' => 15000
+                    'expected_discount' => 15000,
                 ],
 
                 'tier_discount' => [
@@ -161,11 +162,11 @@ class PromotionController extends Controller
                         'discount_tiers' => [
                             ['min_amount' => 100000, 'discount_value' => 10, 'max_discount' => 50000],
                             ['min_amount' => 200000, 'discount_value' => 15, 'max_discount' => 100000],
-                            ['min_amount' => 500000, 'discount_value' => 20, 'max_discount' => 200000]
-                        ]
+                            ['min_amount' => 500000, 'discount_value' => 20, 'max_discount' => 200000],
+                        ],
                     ],
                     'cart_total_example' => 250000,
-                    'expected_discount' => 37500
+                    'expected_discount' => 37500,
                 ],
 
                 'cashback_promotion' => [
@@ -174,12 +175,12 @@ class PromotionController extends Controller
                     'config' => [
                         'type' => 'cashback',
                         'cashback_percentage' => 5,
-                        'max_cashback' => 50000
+                        'max_cashback' => 50000,
                     ],
                     'cart_total_example' => 200000,
-                    'expected_cashback' => 10000
-                ]
-            ]
+                    'expected_cashback' => 10000,
+                ],
+            ],
         ]);
     }
 }

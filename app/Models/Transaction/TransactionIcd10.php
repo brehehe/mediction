@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionIcd10 extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()

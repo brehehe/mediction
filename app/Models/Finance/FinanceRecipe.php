@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class FinanceRecipe extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -35,6 +36,7 @@ class FinanceRecipe extends Model
     {
         return $this->belongsTo(Finance::class, 'finance_id');
     }
+
     public function transactionRecipe()
     {
         return $this->belongsTo(TransactionRecipe::class, 'transaction_recipe_id');

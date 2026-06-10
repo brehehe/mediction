@@ -9,7 +9,11 @@ use Livewire\Component;
 
 class AdminReceiptRecipeIndex extends Component
 {
-    public $transaction_id, $transaction, $transactionDiagnosas;
+    public $transaction_id;
+
+    public $transaction;
+
+    public $transactionDiagnosas;
 
     public function mount($transaction_id)
     {
@@ -17,7 +21,7 @@ class AdminReceiptRecipeIndex extends Component
         $this->transaction = Transaction::find($transaction_id);
         $this->transactionDiagnosas = TransactionDiagnosis::where('transaction_id', $transaction_id)->first();
 
-        if (!$this->transaction) {
+        if (! $this->transaction) {
             abort(404, 'Transaction not found');
         }
     }
@@ -26,7 +30,7 @@ class AdminReceiptRecipeIndex extends Component
     {
         $user = User::role(['Apoteker'])->where('is_head', true)->first();
 
-        if (!$user) {
+        if (! $user) {
             $user = User::find(Auth::user()->id);
         }
 

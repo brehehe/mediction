@@ -7,7 +7,9 @@ use Livewire\Component;
 
 class AdminReceiptInvoiceIndex extends Component
 {
-    public $transaction_id, $transaction;
+    public $transaction_id;
+
+    public $transaction;
 
     public function mount($transaction_id)
     {

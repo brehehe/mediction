@@ -6,14 +6,27 @@ use App\Models\MedicineType\MedicineType;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionRecipe;
 use App\Models\User;
-use Livewire\Component;
 use Carbon\Carbon;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminReportTypeRecipeIndex extends Component
 {
     use WithPagination;
-    public $start_date, $end_date, $patients = [], $patient_id, $medicine_types = [], $medicine_type_id, $perPage = 5;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $patients = [];
+
+    public $patient_id;
+
+    public $medicine_types = [];
+
+    public $medicine_type_id;
+
+    public $perPage = 5;
 
     public function mount()
     {
@@ -40,8 +53,7 @@ class AdminReportTypeRecipeIndex extends Component
 
         $transactionRecipes->when(
             $this->medicine_type_id,
-            fn($query) =>
-            $query->where('medicine_type_id', $this->medicine_type_id)
+            fn ($query) => $query->where('medicine_type_id', $this->medicine_type_id)
         );
 
         $total = (clone $transactionRecipes)->count();

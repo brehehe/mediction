@@ -11,10 +11,15 @@ class PromotionList extends Component
     use WithPagination;
 
     public $search = '';
+
     public $type = '';
+
     public $status = '';
+
     public $sortBy = 'created_at';
+
     public $sortDirection = 'desc';
+
     public $perPage = 10;
 
     protected $queryString = [
@@ -68,11 +73,11 @@ class PromotionList extends Component
     public function toggleStatus($promotionId)
     {
         $promotion = PromotionEvent::findOrFail($promotionId);
-        $promotion->update(['is_active' => !$promotion->is_active]);
+        $promotion->update(['is_active' => ! $promotion->is_active]);
 
         $this->dispatch('promotion-updated', [
             'message' => 'Status promosi berhasil diubah',
-            'type' => 'success'
+            'type' => 'success',
         ]);
     }
 
@@ -85,8 +90,9 @@ class PromotionList extends Component
             if ($promotion->usage_count > 0) {
                 $this->dispatch('promotion-error', [
                     'message' => 'Promosi tidak dapat dihapus karena sudah pernah digunakan',
-                    'type' => 'error'
+                    'type' => 'error',
                 ]);
+
                 return;
             }
 
@@ -94,12 +100,12 @@ class PromotionList extends Component
 
             $this->dispatch('promotion-deleted', [
                 'message' => 'Promosi berhasil dihapus',
-                'type' => 'success'
+                'type' => 'success',
             ]);
         } catch (\Exception $e) {
             $this->dispatch('promotion-error', [
                 'message' => 'Terjadi kesalahan saat menghapus promosi',
-                'type' => 'error'
+                'type' => 'error',
             ]);
         }
     }
@@ -112,9 +118,9 @@ class PromotionList extends Component
         // Apply search filter
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('code', 'like', '%' . $this->search . '%')
-                    ->orWhere('description', 'like', '%' . $this->search . '%');
+                $q->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('code', 'like', '%'.$this->search.'%')
+                    ->orWhere('description', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -153,7 +159,7 @@ class PromotionList extends Component
             ->map(function ($type) {
                 return [
                     'value' => $type,
-                    'label' => ucfirst(str_replace('_', ' ', $type))
+                    'label' => ucfirst(str_replace('_', ' ', $type)),
                 ];
             });
 

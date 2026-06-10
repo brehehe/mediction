@@ -2,13 +2,11 @@
 
 namespace App\Livewire\User\Home;
 
-use App\Models\User;
-use App\Models\Poly\Poly;
 use App\Models\Company\Company;
+use App\Models\Poly\Poly;
 use App\Models\Transaction\Transaction;
-use App\Helpers\AlertHelper;
+use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
@@ -17,23 +15,38 @@ class UserHomeIndex extends Component
 {
     // Booking form properties
     public $booking_name;
+
     public $booking_nik;
+
     public $booking_phone;
+
     public $booking_email;
+
     public $booking_birthdate;
+
     public $booking_gender;
+
     public $booking_address;
+
     public $booking_doctor;
+
     public $booking_date;
+
     public $booking_time;
+
     public $booking_notes;
+
     public $booking_agreement = false;
 
     // Selected booking data
     public $selected_branch_id;
+
     public $selected_poly_id;
+
     public $selected_doctor_id;
+
     public $selected_date;
+
     public $selected_time;
 
     // Company data
@@ -89,7 +102,7 @@ class UserHomeIndex extends Component
             DB::beginTransaction();
 
             // Create transaction for booking
-            $transactionCode = 'BKG' . date('ymd') . str_pad(
+            $transactionCode = 'BKG'.date('ymd').str_pad(
                 Transaction::whereDate('created_at', Carbon::now())->count() + 1,
                 4,
                 '0',
@@ -102,7 +115,7 @@ class UserHomeIndex extends Component
             // Create booking transaction
             $transaction = Transaction::create([
                 'code' => $transactionCode,
-                'code_consultation' => 'ONLINE' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT),
+                'code_consultation' => 'ONLINE'.str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT),
                 'doctor_id' => $this->booking_doctor,
                 'doctor_name' => $doctor->name,
                 'poly_id' => $poly ? $poly->id : null,
@@ -118,7 +131,7 @@ class UserHomeIndex extends Component
                 'consultation' => 'yes',
                 'type_customer' => 'online',
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
 
             DB::commit();
@@ -130,7 +143,7 @@ class UserHomeIndex extends Component
                 'booking_email',
                 'booking_doctor',
                 'booking_time',
-                'booking_notes'
+                'booking_notes',
             ]);
 
             // Set next day as default
@@ -139,7 +152,7 @@ class UserHomeIndex extends Component
             // Show success notification
             $this->dispatch('notification', [
                 'type' => 'success',
-                'message' => 'Booking berhasil! Kami akan menghubungi Anda untuk konfirmasi.'
+                'message' => 'Booking berhasil! Kami akan menghubungi Anda untuk konfirmasi.',
             ]);
 
             // Send notification email/SMS (you can implement this)
@@ -147,11 +160,11 @@ class UserHomeIndex extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Booking submission error: ' . $e->getMessage());
+            Log::error('Booking submission error: '.$e->getMessage());
 
             $this->dispatch('notification', [
                 'type' => 'error',
-                'message' => 'Terjadi kesalahan. Silakan coba lagi.'
+                'message' => 'Terjadi kesalahan. Silakan coba lagi.',
             ]);
         }
     }
@@ -168,7 +181,7 @@ class UserHomeIndex extends Component
                 'image' => asset('img/branch-1.jpg'),
                 'hours' => 'Senin - Sabtu: 08:00 - 20:00',
                 'distance' => '2.5 km',
-                'specialties' => ['Umum', 'Anak', 'Mata']
+                'specialties' => ['Umum', 'Anak', 'Mata'],
             ],
             [
                 'id' => 2,
@@ -179,7 +192,7 @@ class UserHomeIndex extends Component
                 'image' => asset('img/branch-2.jpg'),
                 'hours' => 'Senin - Sabtu: 08:00 - 20:00',
                 'distance' => '3.8 km',
-                'specialties' => ['Umum', 'Jantung', 'Bedah']
+                'specialties' => ['Umum', 'Jantung', 'Bedah'],
             ],
             [
                 'id' => 3,
@@ -190,8 +203,8 @@ class UserHomeIndex extends Component
                 'image' => asset('img/branch-3.jpg'),
                 'hours' => 'Senin - Sabtu: 08:00 - 20:00',
                 'distance' => '5.2 km',
-                'specialties' => ['Umum', 'Kulit', 'THT']
-            ]
+                'specialties' => ['Umum', 'Kulit', 'THT'],
+            ],
         ];
     }
 
@@ -205,7 +218,7 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-user-md',
                 'doctor_count' => 5,
                 'avg_duration' => 15,
-                'price' => 100000
+                'price' => 100000,
             ],
             [
                 'id' => 2,
@@ -214,7 +227,7 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-baby',
                 'doctor_count' => 3,
                 'avg_duration' => 20,
-                'price' => 120000
+                'price' => 120000,
             ],
             [
                 'id' => 3,
@@ -223,7 +236,7 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-eye',
                 'doctor_count' => 2,
                 'avg_duration' => 25,
-                'price' => 150000
+                'price' => 150000,
             ],
             [
                 'id' => 4,
@@ -232,7 +245,7 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-heartbeat',
                 'doctor_count' => 2,
                 'avg_duration' => 30,
-                'price' => 200000
+                'price' => 200000,
             ],
             [
                 'id' => 5,
@@ -241,7 +254,7 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-hand-paper',
                 'doctor_count' => 2,
                 'avg_duration' => 20,
-                'price' => 130000
+                'price' => 130000,
             ],
             [
                 'id' => 6,
@@ -250,8 +263,8 @@ class UserHomeIndex extends Component
                 'icon' => 'fas fa-head-side-mask',
                 'doctor_count' => 2,
                 'avg_duration' => 25,
-                'price' => 140000
-            ]
+                'price' => 140000,
+            ],
         ];
     }
 
@@ -274,7 +287,7 @@ class UserHomeIndex extends Component
                     ['time' => '14:00', 'available_slots' => 3],
                     ['time' => '15:00', 'available_slots' => 2],
                     ['time' => '16:00', 'available_slots' => 1],
-                ]
+                ],
             ],
             [
                 'id' => 2,
@@ -292,7 +305,7 @@ class UserHomeIndex extends Component
                     ['time' => '13:00', 'available_slots' => 4],
                     ['time' => '14:00', 'available_slots' => 3],
                     ['time' => '15:00', 'available_slots' => 2],
-                ]
+                ],
             ],
             [
                 'id' => 3,
@@ -310,8 +323,8 @@ class UserHomeIndex extends Component
                     ['time' => '14:00', 'available_slots' => 3],
                     ['time' => '15:00', 'available_slots' => 2],
                     ['time' => '16:00', 'available_slots' => 1],
-                ]
-            ]
+                ],
+            ],
         ];
     }
 
@@ -323,43 +336,43 @@ class UserHomeIndex extends Component
                 'name' => 'Konsultasi Umum',
                 'description' => 'Pemeriksaan kesehatan umum dengan dokter berpengalaman',
                 'icon' => 'fas fa-stethoscope',
-                'price' => 150000
+                'price' => 150000,
             ],
             [
                 'id' => 2,
                 'name' => 'Pemeriksaan Laboratorium',
                 'description' => 'Berbagai tes laboratorium dengan hasil akurat',
                 'icon' => 'fas fa-flask',
-                'price' => 200000
+                'price' => 200000,
             ],
             [
                 'id' => 3,
                 'name' => 'Medical Check Up',
                 'description' => 'Pemeriksaan kesehatan menyeluruh untuk deteksi dini',
                 'icon' => 'fas fa-heart',
-                'price' => 500000
+                'price' => 500000,
             ],
             [
                 'id' => 4,
                 'name' => 'Konsultasi Spesialis',
                 'description' => 'Konsultasi dengan dokter spesialis sesuai kebutuhan',
                 'icon' => 'fas fa-user-md',
-                'price' => 300000
+                'price' => 300000,
             ],
             [
                 'id' => 5,
                 'name' => 'Farmasi',
                 'description' => 'Penyediaan obat-obatan dengan resep dokter',
                 'icon' => 'fas fa-pills',
-                'price' => 50000
+                'price' => 50000,
             ],
             [
                 'id' => 6,
                 'name' => 'Home Care',
                 'description' => 'Layanan kesehatan di rumah untuk kenyamanan Anda',
                 'icon' => 'fas fa-home',
-                'price' => 400000
-            ]
+                'price' => 400000,
+            ],
         ];
     }
 
@@ -382,7 +395,7 @@ class UserHomeIndex extends Component
                     'experience' => '10+ tahun pengalaman',
                     'rating' => '4.9',
                     'reviews' => '150',
-                    'photo' => asset('img/doctor1.jpg')
+                    'photo' => asset('img/doctor1.jpg'),
                 ],
                 [
                     'id' => 2,
@@ -391,7 +404,7 @@ class UserHomeIndex extends Component
                     'experience' => '8+ tahun pengalaman',
                     'rating' => '4.8',
                     'reviews' => '120',
-                    'photo' => asset('img/doctor2.jpg')
+                    'photo' => asset('img/doctor2.jpg'),
                 ],
                 [
                     'id' => 3,
@@ -400,8 +413,8 @@ class UserHomeIndex extends Component
                     'experience' => '12+ tahun pengalaman',
                     'rating' => '4.9',
                     'reviews' => '200',
-                    'photo' => asset('img/doctor3.jpg')
-                ]
+                    'photo' => asset('img/doctor3.jpg'),
+                ],
             ];
         }
 
@@ -413,7 +426,7 @@ class UserHomeIndex extends Component
                 'experience' => '5+ tahun pengalaman',
                 'rating' => '4.8',
                 'reviews' => '100',
-                'photo' => asset('img/doctor-placeholder.jpg')
+                'photo' => asset('img/doctor-placeholder.jpg'),
             ];
         })->toArray();
     }
@@ -426,7 +439,7 @@ class UserHomeIndex extends Component
             'branches' => $this->getBranches(),
             'polies' => $this->getPolies(),
             'doctorSchedules' => $this->getDoctorSchedules(),
-            'company' => $this->company
+            'company' => $this->company,
         ])->extends('layout.user.app');
     }
 }

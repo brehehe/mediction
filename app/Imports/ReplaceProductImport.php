@@ -3,21 +3,21 @@
 namespace App\Imports;
 
 use App\Models\Product\Product;
-use App\Models\Product\ProductStock;
 use App\Models\Product\ProductFactory;
+use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
+use Exception;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
-use Exception;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
 
-class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidation, WithBatchInserts, WithChunkReading
+class ReplaceProductImport implements ToCollection, WithBatchInserts, WithChunkReading, WithHeadingRow, WithValidation
 {
     private $results = [
         'total_rows' => 0,
@@ -26,13 +26,12 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
         'skipped' => 0,
         'errors' => [],
         'created_products' => 0,
-        'updated_stocks' => 0
+        'updated_stocks' => 0,
     ];
 
     /**
      * Process the imported collection
      *
-     * @param Collection $collection
      * @return void
      */
     public function collection(Collection $collection)
@@ -48,14 +47,14 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
                     $this->results['errors'][] = [
                         'row' => $index + 2,
                         'error' => $e->getMessage(),
-                        'data' => $row->toArray()
+                        'data' => $row->toArray(),
                     ];
                     $this->results['skipped']++;
 
                     Log::error('Error processing row in replace product import', [
                         'row' => $index + 2,
                         'error' => $e->getMessage(),
-                        'data' => $row->toArray()
+                        'data' => $row->toArray(),
                     ]);
                 }
             }
@@ -65,8 +64,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
     /**
      * Process a single row from the Excel file
      *
-     * @param array $row
-     * @param int $rowNumber
      * @return void
      */
     private function processRow(array $row, int $rowNumber)
@@ -89,9 +86,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Normalize array keys to handle different header formats
-     *
-     * @param array $row
-     * @return array
      */
     private function normalizeKeys(array $row): array
     {
@@ -105,7 +99,7 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
             'notes' => ['notes', 'catatan', 'keterangan', 'note'],
             'principle' => ['principle', 'pabrik', 'manufacturer', 'factory'],
             'unit' => ['unit', 'satuan', 'unit_name'],
-            'category' => ['category', 'kategori', 'product_type', 'tipe_produk']
+            'category' => ['category', 'kategori', 'product_type', 'tipe_produk'],
         ];
 
         foreach ($keyMap as $standardKey => $possibleKeys) {
@@ -123,9 +117,8 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
     /**
      * Validate row data
      *
-     * @param array $row
-     * @param int $rowNumber
      * @return void
+     *
      * @throws Exception
      */
     private function validateRowData(array $row, int $rowNumber)
@@ -139,12 +132,12 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
         }
 
         // Validate numeric fields
-        if (!is_numeric($row['new_stock']) || $row['new_stock'] < 0) {
+        if (! is_numeric($row['new_stock']) || $row['new_stock'] < 0) {
             throw new Exception("Baris {$rowNumber}: New stock harus berupa angka positif");
         }
 
-        if (isset($row['old_stock']) && !empty($row['old_stock'])) {
-            if (!is_numeric($row['old_stock']) || $row['old_stock'] < 0) {
+        if (isset($row['old_stock']) && ! empty($row['old_stock'])) {
+            if (! is_numeric($row['old_stock']) || $row['old_stock'] < 0) {
                 throw new Exception("Baris {$rowNumber}: Old stock harus berupa angka positif");
             }
         }
@@ -152,21 +145,18 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Find existing product or create new one
-     *
-     * @param array $row
-     * @return Product|null
      */
     private function findOrCreateProduct(array $row): ?Product
     {
         // First, try to find by SKU number
         $product = Product::where('sku_number', $row['sku_number'])->first();
 
-        if (!$product) {
+        if (! $product) {
             // Try to find by name
-            $product = Product::where('name', 'LIKE', '%' . $row['product_name'] . '%')->first();
+            $product = Product::where('name', 'LIKE', '%'.$row['product_name'].'%')->first();
         }
 
-        if (!$product) {
+        if (! $product) {
             // Create new product
             $product = $this->createNewProduct($row);
             if ($product) {
@@ -179,9 +169,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Create a new product
-     *
-     * @param array $row
-     * @return Product|null
      */
     private function createNewProduct(array $row): ?Product
     {
@@ -210,8 +197,9 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
         } catch (Exception $e) {
             Log::error('Failed to create new product in replace product import', [
                 'error' => $e->getMessage(),
-                'data' => $row
+                'data' => $row,
             ]);
+
             return null;
         }
     }
@@ -219,9 +207,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
     /**
      * Update product stock
      *
-     * @param Product $product
-     * @param array $row
-     * @param int $rowNumber
      * @return void
      */
     private function updateProductStock(Product $product, array $row, int $rowNumber)
@@ -263,15 +248,12 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
             $this->results['updated_stocks']++;
         } catch (Exception $e) {
-            throw new Exception("Gagal mengupdate stock produk: " . $e->getMessage());
+            throw new Exception('Gagal mengupdate stock produk: '.$e->getMessage());
         }
     }
 
     /**
      * Get or create product factory
-     *
-     * @param string $name
-     * @return ProductFactory
      */
     private function getOrCreateProductFactory(string $name): ProductFactory
     {
@@ -288,9 +270,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Get or create unit
-     *
-     * @param string $name
-     * @return Unit
      */
     private function getOrCreateUnit(string $name): Unit
     {
@@ -299,9 +278,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Get or create product type
-     *
-     * @param string $name
-     * @return ProductType
      */
     private function getOrCreateProductType(string $name): ProductType
     {
@@ -310,8 +286,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Get import results
-     *
-     * @return array
      */
     public function getResults(): array
     {
@@ -320,8 +294,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Validation rules for the import
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -340,8 +312,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Batch size for processing
-     *
-     * @return int
      */
     public function batchSize(): int
     {
@@ -350,8 +320,6 @@ class ReplaceProductImport implements ToCollection, WithHeadingRow, WithValidati
 
     /**
      * Chunk size for reading
-     *
-     * @return int
      */
     public function chunkSize(): int
     {

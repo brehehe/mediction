@@ -9,6 +9,7 @@ use App\Traits\Company\CompanyTrait;
 class PolyclinicService
 {
     use CompanyTrait;
+
     /**
      * Create a new class instance.
      */

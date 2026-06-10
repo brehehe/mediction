@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin\Promotion\Index;
 
-use App\Livewire\Promotion\PromotionList;
 use Livewire\Component;
 
 class AdminPromotionIndex extends Component

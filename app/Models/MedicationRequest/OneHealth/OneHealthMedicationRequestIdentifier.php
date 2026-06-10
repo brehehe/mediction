@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationRequest\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationRequestIdentifier extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class OneHealthMedicationRequestIdentifier extends Model
 
     /**
      * Get the OHMedicationReq that owns the OneHealthMedicationRequestIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationReq(): BelongsTo
     {
@@ -37,8 +35,6 @@ class OneHealthMedicationRequestIdentifier extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthMedicationRequestIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {

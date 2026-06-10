@@ -3,12 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Livewire\Admin\Consultation\Patient\AdminConsultationPatientIndex;
-use Illuminate\Console\Command;
 use App\Models\User;
+use Illuminate\Console\Command;
 
 class TestValidationInActionCommand extends Command
 {
     protected $signature = 'test:validation-in-action {user_id?}';
+
     protected $description = 'Test validation directly using AdminConsultationPatientIndex component';
 
     public function handle()
@@ -16,15 +17,16 @@ class TestValidationInActionCommand extends Command
         try {
             $userId = $this->argument('user_id');
 
-            if (!$userId) {
+            if (! $userId) {
                 $user = User::where('type_user', 'patient')->with('userDetail')->first();
                 $userId = $user->id;
             } else {
                 $user = User::find($userId);
             }
 
-            if (!$user) {
+            if (! $user) {
                 $this->error('User not found!');
+
                 return;
             }
 
@@ -46,7 +48,7 @@ class TestValidationInActionCommand extends Command
             }
 
             // Buat instance component tanpa mount (yang memerlukan Auth)
-            $component = new AdminConsultationPatientIndex();
+            $component = new AdminConsultationPatientIndex;
 
             // Set properties yang diperlukan untuk validasi
             $component->name = $testData['name'];
@@ -63,9 +65,9 @@ class TestValidationInActionCommand extends Command
                     $testData['email'],
                     $testData['company_id']
                 );
-                $this->line("Email validation result: " . ($emailValidation ? 'VALID' : 'INVALID (duplicate found)'));
+                $this->line('Email validation result: '.($emailValidation ? 'VALID' : 'INVALID (duplicate found)'));
             } catch (\Exception $e) {
-                $this->error("Email validation error: " . $e->getMessage());
+                $this->error('Email validation error: '.$e->getMessage());
             }
 
             // Test validasi phone
@@ -76,9 +78,9 @@ class TestValidationInActionCommand extends Command
                     $testData['phone'],
                     $testData['company_id']
                 );
-                $this->line("Phone validation result: " . ($phoneValidation ? 'VALID' : 'INVALID (duplicate found)'));
+                $this->line('Phone validation result: '.($phoneValidation ? 'VALID' : 'INVALID (duplicate found)'));
             } catch (\Exception $e) {
-                $this->error("Phone validation error: " . $e->getMessage());
+                $this->error('Phone validation error: '.$e->getMessage());
             }
 
             // Test validasi NIK
@@ -89,15 +91,15 @@ class TestValidationInActionCommand extends Command
                     $testData['identity_card'],
                     $testData['company_id']
                 );
-                $this->line("NIK validation result: " . ($nikValidation ? 'VALID' : 'INVALID (duplicate found)'));
+                $this->line('NIK validation result: '.($nikValidation ? 'VALID' : 'INVALID (duplicate found)'));
             } catch (\Exception $e) {
-                $this->error("NIK validation error: " . $e->getMessage());
+                $this->error('NIK validation error: '.$e->getMessage());
             }
 
             $this->info("\n=== Test Complete ===");
         } catch (\Exception $e) {
-            $this->error("Fatal error: " . $e->getMessage());
-            $this->error("Stack trace: " . $e->getTraceAsString());
+            $this->error('Fatal error: '.$e->getMessage());
+            $this->error('Stack trace: '.$e->getTraceAsString());
         }
     }
 }

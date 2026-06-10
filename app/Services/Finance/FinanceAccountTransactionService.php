@@ -4,7 +4,6 @@ namespace App\Services\Finance;
 
 use App\Models\Account\AccountTransaction;
 use Str;
-use Auth;
 
 /**
  * Class FinanceAccountTransactionService.

@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\MedicationRequest;
 
-use App\Models\Company\Company;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationRequestDispenseExpect extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class MasterMedicationRequestDispenseExpect extends Model
 
     /**
      * Get all of the OHMedicationRequestDispenceRequest for the MasterMedicationRequestDispenseExpect
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationRequestDispenceRequest(): HasMany
     {

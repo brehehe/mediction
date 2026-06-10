@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterLocationType extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -26,8 +27,6 @@ class MasterLocationType extends Model
 
     /**
      * Get all of the OHLocations for the MasterLocationType
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHLocations(): HasMany
     {

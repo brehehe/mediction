@@ -4,16 +4,16 @@ namespace App\Jobs;
 
 use App\Imports\ReplaceProductImport;
 use App\Models\User;
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use Exception;
 use Throwable;
 
 class ProcessReplaceProductImport implements ShouldQueue
@@ -51,10 +51,6 @@ class ProcessReplaceProductImport implements ShouldQueue
 
     /**
      * Create a new job instance.
-     *
-     * @param string $filePath
-     * @param int $userId
-     * @param string $progressKey
      */
     public function __construct(string $filePath, int $userId, string $progressKey)
     {
@@ -75,30 +71,30 @@ class ProcessReplaceProductImport implements ShouldQueue
             $this->updateProgress([
                 'status' => 'processing',
                 'message' => 'Memproses file Excel...',
-                'progress' => 10
+                'progress' => 10,
             ]);
 
             // Authenticate the user for the import
             $user = User::find($this->userId);
-            if (!$user) {
+            if (! $user) {
                 throw new Exception('User tidak ditemukan');
             }
 
             auth()->login($user);
 
             // Check if file exists
-            if (!Storage::exists($this->filePath)) {
+            if (! Storage::exists($this->filePath)) {
                 throw new Exception('File tidak ditemukan');
             }
 
             $this->updateProgress([
                 'status' => 'processing',
                 'message' => 'Membaca file Excel...',
-                'progress' => 20
+                'progress' => 20,
             ]);
 
             // Create import instance
-            $import = new ReplaceProductImport();
+            $import = new ReplaceProductImport;
 
             // Process the Excel file
             Excel::import($import, $this->filePath);
@@ -109,7 +105,7 @@ class ProcessReplaceProductImport implements ShouldQueue
             $this->updateProgress([
                 'status' => 'processing',
                 'message' => 'Menyelesaikan import...',
-                'progress' => 90
+                'progress' => 90,
             ]);
 
             // Clean up the file
@@ -123,7 +119,7 @@ class ProcessReplaceProductImport implements ShouldQueue
                 'message' => 'Import berhasil diselesaikan',
                 'progress' => 100,
                 'results' => $results,
-                'completed_at' => now()->toISOString()
+                'completed_at' => now()->toISOString(),
             ];
 
             $this->updateProgress($finalProgress);
@@ -132,7 +128,7 @@ class ProcessReplaceProductImport implements ShouldQueue
             Log::info('Replace product import completed successfully', [
                 'user_id' => $this->userId,
                 'results' => $results,
-                'progress_key' => $this->progressKey
+                'progress_key' => $this->progressKey,
             ]);
         } catch (Exception $e) {
             $this->handleFailure($e);
@@ -142,7 +138,6 @@ class ProcessReplaceProductImport implements ShouldQueue
     /**
      * Handle a job failure.
      *
-     * @param Throwable $exception
      * @return void
      */
     public function failed(Throwable $exception)
@@ -153,7 +148,6 @@ class ProcessReplaceProductImport implements ShouldQueue
     /**
      * Handle failure and update progress
      *
-     * @param Throwable $exception
      * @return void
      */
     private function handleFailure(Throwable $exception)
@@ -166,10 +160,10 @@ class ProcessReplaceProductImport implements ShouldQueue
         // Update progress with error
         $this->updateProgress([
             'status' => 'failed',
-            'message' => 'Import gagal: ' . $exception->getMessage(),
+            'message' => 'Import gagal: '.$exception->getMessage(),
             'progress' => 0,
             'error' => $exception->getMessage(),
-            'failed_at' => now()->toISOString()
+            'failed_at' => now()->toISOString(),
         ]);
 
         // Log the error
@@ -178,14 +172,13 @@ class ProcessReplaceProductImport implements ShouldQueue
             'error' => $exception->getMessage(),
             'trace' => $exception->getTraceAsString(),
             'progress_key' => $this->progressKey,
-            'file_path' => $this->filePath
+            'file_path' => $this->filePath,
         ]);
     }
 
     /**
      * Update job progress in cache
      *
-     * @param array $data
      * @return void
      */
     private function updateProgress(array $data)
@@ -201,7 +194,7 @@ class ProcessReplaceProductImport implements ShouldQueue
      */
     public function tags()
     {
-        return ['replace-product-import', 'user:' . $this->userId];
+        return ['replace-product-import', 'user:'.$this->userId];
     }
 
     /**

@@ -14,9 +14,13 @@ class AdminReportStockOpnameProductIndex extends Component
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $startDate;
+
     public $endDate;
 
     public function render()

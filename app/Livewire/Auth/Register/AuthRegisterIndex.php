@@ -207,7 +207,7 @@ class AuthRegisterIndex extends Component
             'password' => $this->password,
         ];
 
-         $company = Company::where('email', $data['email_company'])
+        $company = Company::where('email', $data['email_company'])
             ->orWhere('phone', $data['phone'])
             ->orWhere('name', $data['name'])
             ->first();
@@ -220,11 +220,10 @@ class AuthRegisterIndex extends Component
         try {
             DB::beginTransaction();
 
-            $companyService = new CompanyService();
+            $companyService = new CompanyService;
             $companyService->createCompany($data);
 
             DB::commit();
-
 
             AlertHelper::success('Berhasil', 'Pendaftaran Berhasil, Silahkan Login, dan Konfirmasi Akun Anda');
 
@@ -233,7 +232,8 @@ class AuthRegisterIndex extends Component
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            Log::error('Gagal mendaftarkan klinik: ' . $th->getMessage());
+            Log::error('Gagal mendaftarkan klinik: '.$th->getMessage());
+
             return AlertHelper::error('Gagal', 'Gagal Mendaftarkan Klinik, Silahkan Coba Lagi');
         }
     }

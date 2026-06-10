@@ -21,12 +21,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MedicationDispense extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'when_prepare'   => 'date',
-        'when_hand_over' => 'date'
+        'when_prepare' => 'date',
+        'when_hand_over' => 'date',
     ];
 
     protected static function boot()
@@ -46,8 +47,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the location that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function location(): BelongsTo
     {
@@ -56,8 +55,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the practitioner that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function practitioner(): BelongsTo
     {
@@ -66,8 +63,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the encounter that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {
@@ -76,8 +71,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the medication that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medication(): BelongsTo
     {
@@ -86,8 +79,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the medicationReq that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationReq(): BelongsTo
     {
@@ -96,8 +87,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the patient that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -111,8 +100,6 @@ class MedicationDispense extends Model
 
     /**
      * Get all of the medicationDispenseInstructions for the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function dispenseDosageInstructions(): HasMany
     {
@@ -121,8 +108,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the OHMedicationDispense associated with the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationDispense(): HasOne
     {
@@ -131,8 +116,6 @@ class MedicationDispense extends Model
 
     /**
      * Get the status that owns the MedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {

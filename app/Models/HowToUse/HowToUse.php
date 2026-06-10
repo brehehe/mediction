@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class HowToUse extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -21,9 +22,10 @@ class HowToUse extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('name', 'ilike', '%' . $search . '%')
-                ->orWhere('description', 'ilike', '%' . $search . '%');
+            return $query->where('name', 'ilike', '%'.$search.'%')
+                ->orWhere('description', 'ilike', '%'.$search.'%');
         }
+
         return $query;
     }
 
@@ -40,6 +42,6 @@ class HowToUse extends Model
 
     public function getNameDisplayAttribute(): string
     {
-        return $this->name . ' - ' . $this->description;
+        return $this->name.' - '.$this->description;
     }
 }

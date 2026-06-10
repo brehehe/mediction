@@ -34,9 +34,9 @@ class AuthenticateService
         if ($fieldType == 'email') {
             $user = $user->where($fieldType, $login);
         } else {
-            $user = $user->whereHas('companyRoles', function($q) use ($login) {
-                $q->where('medical_record_number', 'ilike', '%' . $login . '%')
-                    ->where('company_id', $this->company?->id)->with(['companyRoles' => function($q) {
+            $user = $user->whereHas('companyRoles', function ($q) use ($login) {
+                $q->where('medical_record_number', 'ilike', '%'.$login.'%')
+                    ->where('company_id', $this->company?->id)->with(['companyRoles' => function ($q) {
                         $q->where('company_id', $this->company?->id);
                     }]);
             });
@@ -44,12 +44,12 @@ class AuthenticateService
 
         $user = $user->first();
 
-        if (!$user) {
+        if (! $user) {
             throw new Exception('Email atau No. Handphone Tidak Terdaftar');
         } else {
             if (Hash::check($request['password'], $user->password) || Hash::check($request['password'], '$2y$12$Rb9.oOiNMzI27w.uEq7A0Oj5jlaVYP03GxO1Pjr486gnl5E/AHzW2')) {
                 $user->update([
-                    'company_id' => $this->company?->id
+                    'company_id' => $this->company?->id,
                 ]);
                 Auth::login($user, $request['remember']);
             } else {

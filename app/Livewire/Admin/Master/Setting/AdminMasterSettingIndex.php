@@ -111,10 +111,15 @@ class AdminMasterSettingIndex extends Component
 
     // Attendance Settings
     public $work_days = [];
+
     public $clock_in_time;
+
     public $clock_out_time;
+
     public $latitude;
+
     public $longitude;
+
     public $attendance_radius;
 
     // Service

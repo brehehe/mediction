@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DepositPayment extends Model
 {
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -25,7 +25,7 @@ class DepositPayment extends Model
         'payment_real',
         'is_single_payment',
         'company_id',
-        'order'
+        'order',
     ];
 
     protected $casts = [
@@ -33,7 +33,7 @@ class DepositPayment extends Model
         'payment_amount' => 'decimal:2',
         'payment_real' => 'decimal:2',
         'is_single_payment' => 'boolean',
-        'order' => 'integer'
+        'order' => 'integer',
     ];
 
     // Relations

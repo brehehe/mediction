@@ -2,21 +2,33 @@
 
 namespace App\Livewire\Admin\Report\ProfitLoss;
 
+use App\Models\Product\Product;
+use App\Models\Transaction\TransactionProduct;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Transaction\TransactionProduct;
-use App\Models\Product\Product;
 
 class AdminReportProfitLossIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type, $products = [], $product_id;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
+
+    public $products = [];
+
+    public $product_id;
 
     public function mount()
     {
@@ -33,7 +45,6 @@ class AdminReportProfitLossIndex extends Component
     {
         $this->resetPage();
     }
-
 
     public function render()
     {
@@ -61,8 +72,8 @@ class AdminReportProfitLossIndex extends Component
             })
             ->when($this->start_date && $this->end_date, function ($query) {
                 $query->whereBetween('created_at', [
-                    $this->start_date . ' 00:00:00',
-                    $this->end_date . ' 23:59:59'
+                    $this->start_date.' 00:00:00',
+                    $this->end_date.' 23:59:59',
                 ]);
             })
             ->when($this->product_id, function ($query) {

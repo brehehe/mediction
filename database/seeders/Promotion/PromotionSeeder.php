@@ -2,11 +2,11 @@
 
 namespace Database\Seeders\Promotion;
 
-use App\Models\Promotion\PromotionEvent;
 use App\Models\Company\Company;
+use App\Models\Promotion\PromotionEvent;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class PromotionSeeder extends Seeder
@@ -20,8 +20,9 @@ class PromotionSeeder extends Seeder
         $company = Company::first();
         $user = User::first();
 
-        if (!$company || !$user) {
+        if (! $company || ! $user) {
             $this->command->error('Company atau User tidak ditemukan. Jalankan CompanySeeder terlebih dahulu.');
+
             return;
         }
 
@@ -48,8 +49,8 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Berlaku untuk semua produk',
                     'Tidak dapat digabung dengan promosi lain',
-                    'Berlaku hingga ' . Carbon::now()->addMonths(1)->format('d M Y')
-                ]
+                    'Berlaku hingga '.Carbon::now()->addMonths(1)->format('d M Y'),
+                ],
             ],
             [
                 'code' => 'POTONGAN50K',
@@ -71,8 +72,8 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Khusus untuk customer existing',
                     'Maksimal 2x penggunaan per customer',
-                    'Auto apply jika memenuhi syarat'
-                ]
+                    'Auto apply jika memenuhi syarat',
+                ],
             ],
             [
                 'code' => 'BELI2GRATIS1',
@@ -97,8 +98,8 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Berlaku untuk produk pilihan saja',
                     'Produk gratis dengan nilai terendah',
-                    'Tidak berlaku untuk produk sale'
-                ]
+                    'Tidak berlaku untuk produk sale',
+                ],
             ],
             [
                 'code' => 'PAKETSEHAT',
@@ -114,7 +115,7 @@ class PromotionSeeder extends Seeder
                 'bundle_products' => [
                     ['product_id' => 'vitamin-c-id', 'quantity' => 1],
                     ['product_id' => 'vitamin-d-id', 'quantity' => 1],
-                    ['product_id' => 'multivitamin-id', 'quantity' => 1]
+                    ['product_id' => 'multivitamin-id', 'quantity' => 1],
                 ],
                 'usage_limit' => null,
                 'usage_limit_per_customer' => 5,
@@ -126,8 +127,8 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Paket harus dibeli lengkap',
                     'Tidak bisa beli sebagian',
-                    'Hemat 30% dari harga normal'
-                ]
+                    'Hemat 30% dari harga normal',
+                ],
             ],
             [
                 'code' => 'CASHBACK10',
@@ -149,8 +150,8 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Khusus member VIP',
                     'Cashback dikreditkan dalam 3 hari kerja',
-                    'Maksimal 3x per bulan'
-                ]
+                    'Maksimal 3x per bulan',
+                ],
             ],
             [
                 'code' => 'PELANGGANSETIA',
@@ -172,9 +173,9 @@ class PromotionSeeder extends Seeder
                 'terms_conditions' => [
                     'Poin akan dikreditkan otomatis',
                     'Berlaku untuk semua pembelian',
-                    'Poin dapat ditukar dengan reward'
-                ]
-            ]
+                    'Poin dapat ditukar dengan reward',
+                ],
+            ],
         ];
 
         foreach ($promotions as $promotionData) {
@@ -190,6 +191,6 @@ class PromotionSeeder extends Seeder
             $this->command->info("✅ Created promotion: {$promotionData['name']}");
         }
 
-        $this->command->info("🎉 Promotion seeding completed! Created " . count($promotions) . " promotions.");
+        $this->command->info('🎉 Promotion seeding completed! Created '.count($promotions).' promotions.');
     }
 }

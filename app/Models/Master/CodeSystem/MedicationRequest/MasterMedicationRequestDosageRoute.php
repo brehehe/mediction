@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\MedicationRequest;
 
-use App\Models\Company\Company;
 use App\Models\MedicationRequest\MedicationRequestDosageInstruction;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationRequestDosageRoute extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class MasterMedicationRequestDosageRoute extends Model
 
     /**
      * Get all of the medicationReqDosageInstructions for the MasterMedicationRequestDosageRoute
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqDosageInstructions(): HasMany
     {
@@ -38,8 +36,6 @@ class MasterMedicationRequestDosageRoute extends Model
 
     /**
      * Get all of the OHMedicationReqDosageInstructions for the MasterMedicationRequestDosageRoute
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqDosageInstructions(): HasMany
     {
@@ -48,6 +44,6 @@ class MasterMedicationRequestDosageRoute extends Model
 
     public function getCodeDisplayAttribute(): string
     {
-        return $this->code . ' - ' . $this->display;
+        return $this->code.' - '.$this->display;
     }
 }

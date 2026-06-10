@@ -3,7 +3,6 @@
 namespace Database\Seeders\Consultation;
 
 use App\Models\Master\CodeSystem\Consultation\MasterConsultationConditionVerStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MasterConsultationConditionVerStatusSeeder extends Seeder

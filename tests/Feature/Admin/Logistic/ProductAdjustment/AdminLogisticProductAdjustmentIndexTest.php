@@ -11,6 +11,7 @@ use App\Models\Product\ProductStock;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AdminLogisticProductAdjustmentIndexTest extends TestCase
@@ -22,7 +23,7 @@ class AdminLogisticProductAdjustmentIndexTest extends TestCase
         $company = Company::factory()->create();
         $branch = Branch::factory()->create(['company_id' => $company->id]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
         $user = User::factory()->create(['company_id' => $company->id]);
         $user->assignRole('Super Admin');
@@ -39,7 +40,7 @@ class AdminLogisticProductAdjustmentIndexTest extends TestCase
         $company = Company::factory()->create();
         $branch = Branch::factory()->create(['company_id' => $company->id]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
 
         $user = User::factory()->create(['company_id' => $company->id]);
         $user->assignRole('Super Admin');

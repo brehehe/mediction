@@ -29,7 +29,7 @@ return new class extends Migration
         // Indexes for transactions table
         Schema::table('transactions', function (Blueprint $table) {
             // Index for joining with patients (users)
-            if (!Schema::hasColumn('transactions', 'patient_id')) {
+            if (! Schema::hasColumn('transactions', 'patient_id')) {
                 // Skip if column doesn't exist
                 return;
             }
@@ -43,7 +43,7 @@ return new class extends Migration
         // Indexes for user_details table
         Schema::table('user_details', function (Blueprint $table) {
             // Index for joining with users
-            if (!Schema::hasColumn('user_details', 'user_id')) {
+            if (! Schema::hasColumn('user_details', 'user_id')) {
                 // Skip if column doesn't exist
                 return;
             }

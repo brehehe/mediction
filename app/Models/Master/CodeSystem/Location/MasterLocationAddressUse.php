@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterLocationAddressUse extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -26,8 +27,6 @@ class MasterLocationAddressUse extends Model
 
     /**
      * Get all of the OHLocationAddresses for the MasterLocationAddressUse
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHLocationAddresses(): HasMany
     {

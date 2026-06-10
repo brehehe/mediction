@@ -10,13 +10,25 @@ use Livewire\WithPagination;
 class AdminSaleReportProfitLossIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
-    public $start_date, $end_date, $type, $products= [], $product_id;
+
+    public $start_date;
+
+    public $end_date;
+
+    public $type;
+
+    public $products = [];
+
+    public $product_id;
 
     public function mount()
     {
@@ -34,12 +46,11 @@ class AdminSaleReportProfitLossIndex extends Component
         $this->resetPage();
     }
 
-
     public function render()
     {
 
         $transactionProduct = TransactionProduct::search($this->search)
-        ->selectRaw('
+            ->selectRaw('
             product_id,
             product_name,
             SUM(quantity) as total_quantity,
@@ -50,31 +61,31 @@ class AdminSaleReportProfitLossIndex extends Component
             SUM(profit) as total_profit,
             AVG(margin) as average_margin
         ')
-        ->where('company_id', auth()->user()->company_id)
-        ->with('product:id,name,sku_number,product_type_id','product.productType:id,name')
-        ->whereHas('transaction', function ($query) {
-            $query->where('status', 'completed');
+            ->where('company_id', auth()->user()->company_id)
+            ->with('product:id,name,sku_number,product_type_id', 'product.productType:id,name')
+            ->whereHas('transaction', function ($query) {
+                $query->where('status', 'completed');
 
-            if ($this->type) {
-                $query->where('type', $this->type);
-            }
-        })
-        ->when($this->start_date && $this->end_date, function ($query) {
-            $query->whereBetween('created_at', [
-                $this->start_date . ' 00:00:00',
-                $this->end_date . ' 23:59:59'
-            ]);
-        })
-        ->when($this->product_id, function ($query) {
-            $query->where('product_id', $this->product_id);
-        })
-        ->groupBy('product_id', 'product_name')
-        ->orderBy('total_quantity', 'desc');
+                if ($this->type) {
+                    $query->where('type', $this->type);
+                }
+            })
+            ->when($this->start_date && $this->end_date, function ($query) {
+                $query->whereBetween('created_at', [
+                    $this->start_date.' 00:00:00',
+                    $this->end_date.' 23:59:59',
+                ]);
+            })
+            ->when($this->product_id, function ($query) {
+                $query->where('product_id', $this->product_id);
+            })
+            ->groupBy('product_id', 'product_name')
+            ->orderBy('total_quantity', 'desc');
 
         return view('livewire.admin.sale.report-profit-loss.admin-sale-report-profit-loss-index', [
             'transactionProducts' => $transactionProduct->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

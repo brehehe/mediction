@@ -18,7 +18,7 @@ return new class extends Migration
             $table->decimal('amount', 15, 2)->nullable()->comment('Jumlah insentif, bisa kosong jika tidak ada insentif');
             $table->string('month')->nullable()->comment('Bulan insentif, bisa kosong jika tidak ada insentif');
             $table->string('year')->nullable()->comment('Tahun insentif, bisa kosong jika tidak ada insentif');
-            $table->enum('status',['dokter','perawat','apoteker','kasir'])->default('perawat')->comment('Status perawat dalam transaksi ini');
+            $table->enum('status', ['dokter', 'perawat', 'apoteker', 'kasir'])->default('perawat')->comment('Status perawat dalam transaksi ini');
             $table->foreignUuid('company_id')->nullable();
             $table->bigInteger('order')->default(0);
             $table->softDeletes();

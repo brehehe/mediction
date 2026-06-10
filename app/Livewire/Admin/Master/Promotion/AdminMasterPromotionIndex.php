@@ -3,20 +3,20 @@
 namespace App\Livewire\Admin\Master\Promotion;
 
 use App\Models\Promotion\PromotionSimplified;
-use App\Helpers\PromotionHelper;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class AdminMasterPromotionIndex extends Component
 {
     use WithPagination;
 
     public $search = '';
+
     public $filterStatus = 'all'; // all, active, inactive, expired
+
     public $filterType = 'all'; // all, discount, buy_x_get_y, bundle, special
+
     public $perPage = 10;
 
     protected $queryString = [
@@ -48,9 +48,9 @@ class AdminMasterPromotionIndex extends Component
         // Search filter
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('name', 'ilike', '%' . $this->search . '%')
-                    ->orWhere('code', 'ilike', '%' . $this->search . '%')
-                    ->orWhere('description', 'ilike', '%' . $this->search . '%');
+                $q->where('name', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('code', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('description', 'ilike', '%'.$this->search.'%');
             });
         }
 
@@ -80,7 +80,7 @@ class AdminMasterPromotionIndex extends Component
     {
         $promotion = PromotionSimplified::find($promotionId);
         if ($promotion) {
-            $promotion->update(['is_active' => !$promotion->is_active]);
+            $promotion->update(['is_active' => ! $promotion->is_active]);
             session()->flash('message', 'Status promosi berhasil diubah.');
         }
     }
@@ -102,14 +102,14 @@ class AdminMasterPromotionIndex extends Component
                 'discount' => '💰 Diskon',
                 'buy_x_get_y' => '🎁 Beli X Dapat Y',
                 'bundle' => '📦 Bundle',
-                'special' => '⭐ Khusus'
+                'special' => '⭐ Khusus',
             ],
             'statusOptions' => [
                 'all' => 'Semua Status',
                 'active' => 'Aktif',
                 'inactive' => 'Nonaktif',
-                'expired' => 'Kedaluwarsa'
-            ]
+                'expired' => 'Kedaluwarsa',
+            ],
         ])
             ->extends('layout.app')
             ->section('content');

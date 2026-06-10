@@ -297,7 +297,7 @@ class AdminLogisticDirectPurchaseIndex extends Component
             DB::commit();
 
             return AlertHelper::success('Berhasil', 'Data berhasil dihapus & rollback stok.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Gagal rollback PR', [
                 'id' => $itemId,

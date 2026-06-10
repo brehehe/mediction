@@ -10,15 +10,22 @@ use Livewire\WithPagination;
 class AdminMasterInsuranceIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $name;
+
     public $code;
+
     public $description;
 
     public function openModal()
@@ -48,10 +55,12 @@ class AdminMasterInsuranceIndex extends Component
     {
         return AlertHelper::confirmDelete('delete', 'Anda Yakin Menghapus Data Ini?', $id);
     }
+
     public function delete($id)
     {
         $insurance = Insurance::findOrFail($id[0]);
         $insurance->delete();
+
         return AlertHelper::success('Berhasil Menghapus Data', 'Data Berhasil Dihapus');
     }
 
@@ -73,6 +82,7 @@ class AdminMasterInsuranceIndex extends Component
         );
 
         $this->closeModal();
+
         return AlertHelper::success('Berhasil', 'Data Berhasil Disimpan');
     }
 
@@ -81,7 +91,7 @@ class AdminMasterInsuranceIndex extends Component
         $insurances = Insurance::query()
             ->where('company_id', auth()->user()->company_id)
             ->when($this->search, function ($query) {
-                $query->where('name', 'ilike', '%' . $this->search . '%');
+                $query->where('name', 'ilike', '%'.$this->search.'%');
             })
             ->orderBy('order', 'asc')
             ->paginate($this->perPage);

@@ -3,8 +3,8 @@
 namespace App\Services\Promotion;
 
 use App\Models\Promotion\PromotionSimplified;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class PromotionSimplifiedService
 {
@@ -62,12 +62,12 @@ class PromotionSimplifiedService
      */
     public function calculatePromotionDiscount($promotionId, $totalAmount, $companyId = null, $userType = null)
     {
-        if (!$promotionId) {
+        if (! $promotionId) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => '',
-                'promotion' => null
+                'promotion' => null,
             ];
         }
 
@@ -81,16 +81,16 @@ class PromotionSimplifiedService
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'ID promosi tidak valid',
-                'promotion' => null
+                'promotion' => null,
             ];
         }
 
-        if (!$promotion || !$promotion->isValid()) {
+        if (! $promotion || ! $promotion->isValid()) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promosi tidak valid atau sudah berakhir',
-                'promotion' => null
+                'promotion' => null,
             ];
         }
 
@@ -99,27 +99,27 @@ class PromotionSimplifiedService
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promosi bukan tipe discount',
-                'promotion' => null
+                'promotion' => null,
             ];
         }
 
         // Check company eligibility
-        if (!$this->isCompanyEligible($promotion, $companyId)) {
+        if (! $this->isCompanyEligible($promotion, $companyId)) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promosi tidak berlaku untuk perusahaan ini',
-                'promotion' => $promotion
+                'promotion' => $promotion,
             ];
         }
 
         // Check user type eligibility
-        if (!$this->isUserTypeEligible($promotion, $userType)) {
+        if (! $this->isUserTypeEligible($promotion, $userType)) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promosi tidak berlaku untuk tipe user ini',
-                'promotion' => $promotion
+                'promotion' => $promotion,
             ];
         }
 
@@ -128,8 +128,8 @@ class PromotionSimplifiedService
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Minimal pembelian Rp ' . number_format($promotion->minimum_purchase, 0, ',', '.'),
-                'promotion' => $promotion
+                'message' => 'Minimal pembelian Rp '.number_format($promotion->minimum_purchase, 0, ',', '.'),
+                'promotion' => $promotion,
             ];
         }
 
@@ -140,7 +140,7 @@ class PromotionSimplifiedService
             'eligible' => true,
             'discount_amount' => $discountAmount,
             'message' => 'Promosi berhasil diterapkan',
-            'promotion' => $promotion
+            'promotion' => $promotion,
         ];
     }
 
@@ -155,6 +155,7 @@ class PromotionSimplifiedService
                 if ($promotion->max_discount && $discount > $promotion->max_discount) {
                     $discount = $promotion->max_discount;
                 }
+
                 return $discount;
 
             case 'fixed':
@@ -175,17 +176,18 @@ class PromotionSimplifiedService
     {
         switch ($promotion->discount_type) {
             case 'percentage':
-                $text = $promotion->discount_value . '% OFF';
+                $text = $promotion->discount_value.'% OFF';
                 if ($promotion->max_discount) {
-                    $text .= ' (Maks. Rp ' . number_format($promotion->max_discount, 0, ',', '.') . ')';
+                    $text .= ' (Maks. Rp '.number_format($promotion->max_discount, 0, ',', '.').')';
                 }
+
                 return $text;
 
             case 'fixed':
-                return 'Rp ' . number_format($promotion->discount_value, 0, ',', '.') . ' OFF';
+                return 'Rp '.number_format($promotion->discount_value, 0, ',', '.').' OFF';
 
             case 'fixed_price':
-                return 'Harga Spesial Rp ' . number_format($promotion->discount_value, 0, ',', '.');
+                return 'Harga Spesial Rp '.number_format($promotion->discount_value, 0, ',', '.');
 
             default:
                 return $promotion->name;
@@ -222,9 +224,9 @@ class PromotionSimplifiedService
         }
 
         // Check applicable days
-        if ($promotion->applicable_days && !empty($promotion->applicable_days)) {
+        if ($promotion->applicable_days && ! empty($promotion->applicable_days)) {
             $today = strtolower($now->format('l'));
-            if (!in_array($today, $promotion->applicable_days)) {
+            if (! in_array($today, $promotion->applicable_days)) {
                 return false;
             }
         }
@@ -237,7 +239,7 @@ class PromotionSimplifiedService
      */
     public function applyPromotionToTransaction($transaction, $promotionId)
     {
-        if (!$promotionId) {
+        if (! $promotionId) {
             // Clear promotion
             $transaction->update([
                 'promotion_simplified_id' => null,
@@ -246,12 +248,13 @@ class PromotionSimplifiedService
                 'promotion_type' => 'rupiah',
                 'promotion_value' => 0,
             ]);
+
             return true;
         }
 
         $result = $this->calculatePromotionDiscount($promotionId, $transaction->sub_total_price);
 
-        if (!$result['eligible']) {
+        if (! $result['eligible']) {
             return false;
         }
 
@@ -274,13 +277,13 @@ class PromotionSimplifiedService
      */
     public function getPromotionSummary($promotionId, $totalAmount)
     {
-        if (!$promotionId) {
+        if (! $promotionId) {
             return null;
         }
 
         $result = $this->calculatePromotionDiscount($promotionId, $totalAmount);
 
-        if (!$result['eligible'] || !$result['promotion']) {
+        if (! $result['eligible'] || ! $result['promotion']) {
             return null;
         }
 
@@ -310,7 +313,7 @@ class PromotionSimplifiedService
             ? json_decode($promotion->applicable_companies, true)
             : $promotion->applicable_companies;
 
-        if (!is_array($applicableCompanies)) {
+        if (! is_array($applicableCompanies)) {
             return true; // If malformed, allow promotion to be safe
         }
 
@@ -332,7 +335,7 @@ class PromotionSimplifiedService
             ? json_decode($promotion->applicable_user_types, true)
             : $promotion->applicable_user_types;
 
-        if (!is_array($applicableUserTypes)) {
+        if (! is_array($applicableUserTypes)) {
             return true; // If malformed, allow promotion to be safe
         }
 
@@ -349,31 +352,31 @@ class PromotionSimplifiedService
 
         $promotion = PromotionSimplified::find($promotionId);
 
-        if (!$promotion) {
+        if (! $promotion) {
             return [
                 'eligible' => false,
-                'reasons' => ['Promosi tidak ditemukan']
+                'reasons' => ['Promosi tidak ditemukan'],
             ];
         }
 
         $reasons = [];
 
-        if (!$this->isCompanyEligible($promotion, $companyId)) {
+        if (! $this->isCompanyEligible($promotion, $companyId)) {
             $reasons[] = 'Promosi tidak berlaku untuk perusahaan ini';
         }
 
-        if (!$this->isUserTypeEligible($promotion, $userType)) {
+        if (! $this->isUserTypeEligible($promotion, $userType)) {
             $reasons[] = 'Promosi tidak berlaku untuk tipe user ini';
         }
 
-        if (!$promotion->isValid()) {
+        if (! $promotion->isValid()) {
             $reasons[] = 'Promosi tidak valid atau sudah berakhir';
         }
 
         return [
             'eligible' => empty($reasons),
             'reasons' => $reasons,
-            'promotion' => $promotion
+            'promotion' => $promotion,
         ];
     }
 }

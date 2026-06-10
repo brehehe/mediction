@@ -9,20 +9,25 @@ use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionRecipe;
+use App\Models\User;
 use App\Services\Product\ProductService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 
 class AdminPharmacyTakeMedicineIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     public $search = '';
+
     public $perPage = 5;
+
     protected $queryString = [
         'search' => ['except' => ''],
         'doctor_id' => ['except' => ''],
@@ -32,8 +37,11 @@ class AdminPharmacyTakeMedicineIndex extends Component
     ];
 
     public $doctor_id = '';
+
     public $searchPatient = '';
+
     public $start_date = '';
+
     public $end_date = '';
 
     public function mount()
@@ -98,7 +106,7 @@ class AdminPharmacyTakeMedicineIndex extends Component
                         ->where('company_id', Auth::user()->company_id)
                         ->pluck('id')
                         ->toArray();
-                    $productService = new ProductService();
+                    $productService = new ProductService;
 
                     $transactionRecipes = TransactionRecipe::whereIn('product_id', $productWithStock)->where('transaction_id', $transaction->id)->whereNotNull('product_id')->get();
                     foreach ($transactionRecipes as $recipe) {
@@ -133,16 +141,16 @@ class AdminPharmacyTakeMedicineIndex extends Component
                     TransactionProduct::where('transaction_id', $transaction->id)->delete();
                 }
 
-
                 $transaction->delete();
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Transaksi berhasil dihapus.');
             } else {
                 AlertHelper::error('Gagal', 'Transaksi tidak ditemukan.');
             }
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Gagal menghapus transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal menghapus transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
@@ -150,12 +158,12 @@ class AdminPharmacyTakeMedicineIndex extends Component
         }
     }
 
-
     public function detail($id)
     {
         $transaction = Transaction::find($id[0]);
         if ($transaction) {
             Session::put('transaction_id', $transaction->id);
+
             return redirect()->route('user.pharmacy.take-medicine.detail');
         } else {
             AlertHelper::error('Error', 'Transaksi tidak ditemukan.');
@@ -164,7 +172,7 @@ class AdminPharmacyTakeMedicineIndex extends Component
 
     public function render()
     {
-        $doctors = \App\Models\User::companyRole('Dokter', auth()->user()->company_id)->get();
+        $doctors = User::companyRole('Dokter', auth()->user()->company_id)->get();
 
         $transactions = Transaction::search($this->search)
             // ->where('consultation', 'yes')
@@ -174,11 +182,11 @@ class AdminPharmacyTakeMedicineIndex extends Component
                 $query->where('doctor_id', $this->doctor_id);
             })
             ->when($this->searchPatient, function ($query) {
-                $query->where('patient_name', 'ilike', '%' . $this->searchPatient . '%');
+                $query->where('patient_name', 'ilike', '%'.$this->searchPatient.'%');
             })
             ->when($this->start_date && $this->end_date, function ($query) {
                 $query->whereDate('created_at', '>=', $this->start_date)
-                      ->whereDate('created_at', '<=', $this->end_date);
+                    ->whereDate('created_at', '<=', $this->end_date);
             })
             ->orderBy('created_at', 'desc')
             ->where('company_id', auth()->user()->company_id)
@@ -186,7 +194,7 @@ class AdminPharmacyTakeMedicineIndex extends Component
 
         return view('livewire.admin.pharmacy.take-medicine.admin-pharmacy-take-medicine-index', [
             'transactions' => $transactions,
-            'doctors' => $doctors
+            'doctors' => $doctors,
         ])
             ->extends('layout.app')
             ->section('content');

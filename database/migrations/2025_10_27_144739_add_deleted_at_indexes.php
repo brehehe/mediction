@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -303,15 +303,19 @@ return new class extends Migration
     public function up(): void
     {
         foreach ($this->tables as $table) {
-            if (!Schema::hasTable($table)) continue;
-            if (!Schema::hasColumn($table, 'deleted_at')) continue;
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+            if (! Schema::hasColumn($table, 'deleted_at')) {
+                continue;
+            }
 
             Schema::table($table, function (Blueprint $tableBlueprint) use ($table) {
                 $indexName = "{$table}_deleted_at_index";
                 try {
                     DB::statement("CREATE INDEX IF NOT EXISTS {$indexName} ON {$table} (deleted_at)");
                 } catch (Exception $e) {
-                    logger()->warning("⚠️ Gagal membuat index untuk tabel {$table}: " . $e->getMessage());
+                    logger()->warning("⚠️ Gagal membuat index untuk tabel {$table}: ".$e->getMessage());
                 }
             });
         }
@@ -320,12 +324,14 @@ return new class extends Migration
     public function down(): void
     {
         foreach ($this->tables as $table) {
-            if (!Schema::hasTable($table)) continue;
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
             $indexName = "{$table}_deleted_at_index";
             try {
                 DB::statement("DROP INDEX IF EXISTS {$indexName}");
             } catch (Exception $e) {
-                logger()->warning("⚠️ Gagal menghapus index dari tabel {$table}: " . $e->getMessage());
+                logger()->warning("⚠️ Gagal menghapus index dari tabel {$table}: ".$e->getMessage());
             }
         }
     }

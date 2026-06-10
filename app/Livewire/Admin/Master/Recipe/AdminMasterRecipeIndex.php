@@ -6,20 +6,22 @@ use App\Helpers\AlertHelper;
 use App\Models\Product\Product;
 use App\Models\Product\ProductType;
 use DB;
-use Livewire\Component;
-use LivewireAlert;
 use Illuminate\Support\Facades\Log;
-use Session;
+use Livewire\Component;
 use Livewire\WithPagination;
+use Session;
 
 class AdminMasterRecipeIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     public function mount()
@@ -44,19 +46,22 @@ class AdminMasterRecipeIndex extends Component
                 $productFactory->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
             Log::error('Product not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }
@@ -64,12 +69,14 @@ class AdminMasterRecipeIndex extends Component
     public function createProduct()
     {
         Session::forget('product_id');
+
         return redirect()->route('user.master.recipe.detail');
     }
 
     public function editProduct($id)
     {
         Session::put('product_id', $id);
+
         return redirect()->route('user.master.recipe.detail');
     }
 

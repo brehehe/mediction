@@ -16,7 +16,9 @@ class AdminLogisticReturnIndex extends Component
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     public function mount()
@@ -31,6 +33,7 @@ class AdminLogisticReturnIndex extends Component
         } else {
             Session::forget('purchase_return_id');
         }
+
         return redirect()->route('user.purchase.return.detail');
     }
 
@@ -46,6 +49,7 @@ class AdminLogisticReturnIndex extends Component
         if ($purchaseReturn) {
             $purchaseReturn->purchaseReturnsItems()->delete();
             $purchaseReturn->delete();
+
             return AlertHelper::success('Berhasil', 'Data berhasil dihapus');
         }
 

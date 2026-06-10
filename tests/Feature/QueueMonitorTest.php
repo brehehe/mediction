@@ -2,16 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\Queue\AdminQueueMonitorIndex;
+use App\Models\Company\Company;
 use App\Models\Location\Location;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
-use App\Models\Company\Company;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
-use App\Livewire\Admin\Queue\AdminQueueMonitorIndex;
 
 class QueueMonitorTest extends TestCase
 {
@@ -20,25 +20,25 @@ class QueueMonitorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Setup initial data
         $this->company = Company::factory()->create(['name' => 'Starkids Medical Center']);
         $this->user = User::factory()->create([
             'company_id' => $this->company->id,
-            'type_user' => 'admin'
+            'type_user' => 'admin',
         ]);
-        
+
         $this->doctor = User::factory()->create([
             'company_id' => $this->company->id,
-            'type_user' => 'employee'
+            'type_user' => 'employee',
         ]);
-        
+
         $this->location = Location::create([
             'company_id' => $this->company->id,
             'name' => 'Poli Umum',
             'status' => 'active',
             'mode' => 'instance',
-            'physical_type' => 'ro'
+            'physical_type' => 'ro',
         ]);
 
         // Map English day to Indonesian
@@ -60,7 +60,7 @@ class QueueMonitorTest extends TestCase
             'days' => json_encode([$todayIndo]),
             'start_time' => '08:00',
             'end_time' => '17:00',
-            'max_patients' => 20
+            'max_patients' => 20,
         ]);
     }
 
@@ -81,7 +81,7 @@ class QueueMonitorTest extends TestCase
     public function test_queue_monitor_updates_when_patient_is_called()
     {
         $patient = User::factory()->create(['company_id' => $this->company->id]);
-        
+
         $transaction = Transaction::create([
             'company_id' => $this->company->id,
             'branch_id' => $this->location->company_id, // Assuming same for test
@@ -91,7 +91,7 @@ class QueueMonitorTest extends TestCase
             'control_doctor_id' => $this->schedule->id,
             'status' => 'call_consultation',
             'order' => 5,
-            'date' => Carbon::today()
+            'date' => Carbon::today(),
         ]);
 
         Livewire::actingAs($this->user)

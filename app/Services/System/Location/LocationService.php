@@ -18,15 +18,15 @@ class LocationService
     {
         $location = Location::updateOrCreate(
             [
-                'id'         => $validatedData['id'] ?? null,
+                'id' => $validatedData['id'] ?? null,
             ],
             [
-                'company_id'    => $validatedData['company_id'] ?? null,
-                'location_id'   => $validatedData['location_id'] ?? null,
-                'name'          => $validatedData['name'] ?? null,
-                'description'   => $validatedData['description'] ?? null,
-                'status'        => $validatedData['status'] ?? null,
-                'mode'          => $validatedData['mode'] ?? null,
+                'company_id' => $validatedData['company_id'] ?? null,
+                'location_id' => $validatedData['location_id'] ?? null,
+                'name' => $validatedData['name'] ?? null,
+                'description' => $validatedData['description'] ?? null,
+                'status' => $validatedData['status'] ?? null,
+                'mode' => $validatedData['mode'] ?? null,
                 'physical_type' => $validatedData['physical_type'] ?? null,
             ]
         );

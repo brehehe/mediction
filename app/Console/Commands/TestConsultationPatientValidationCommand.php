@@ -4,14 +4,13 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Models\User\UserDetail;
-use App\Models\Patient\Patient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
 
 class TestConsultationPatientValidationCommand extends Command
 {
     protected $signature = 'test:consultation-patient-validation {user_id?}';
+
     protected $description = 'Test patient validation for consultation module';
 
     public function handle()
@@ -29,8 +28,9 @@ class TestConsultationPatientValidationCommand extends Command
     {
         $user = User::with(['userDetail', 'patient'])->find($userId);
 
-        if (!$user) {
+        if (! $user) {
             $this->error("User dengan ID {$userId} tidak ditemukan");
+
             return;
         }
 
@@ -44,17 +44,17 @@ class TestConsultationPatientValidationCommand extends Command
             try {
                 // Coba decrypt dengan format baru
                 $decryptedNik = Crypt::decryptString($user->userDetail->identity_card);
-                $maskedNik = substr($decryptedNik, 0, 4) . str_repeat('*', 8) . substr($decryptedNik, -4);
+                $maskedNik = substr($decryptedNik, 0, 4).str_repeat('*', 8).substr($decryptedNik, -4);
                 $this->info("NIK: {$maskedNik}");
             } catch (\Exception $e) {
                 // Jika gagal dengan Crypt::decryptString, tampilkan raw data untuk debug
                 $encryptedData = $user->userDetail->identity_card;
-                $this->info("NIK: [ENCRYPTED - " . strlen($encryptedData) . " chars]");
-                $this->info("Sample: " . substr($encryptedData, 0, 50) . "...");
-                $this->error("Gagal decrypt NIK: " . $e->getMessage());
+                $this->info('NIK: [ENCRYPTED - '.strlen($encryptedData).' chars]');
+                $this->info('Sample: '.substr($encryptedData, 0, 50).'...');
+                $this->error('Gagal decrypt NIK: '.$e->getMessage());
             }
         } else {
-            $this->info("NIK: Tidak ada");
+            $this->info('NIK: Tidak ada');
         }
 
         if ($user->patient) {
@@ -71,7 +71,7 @@ class TestConsultationPatientValidationCommand extends Command
 
     private function testAllValidation()
     {
-        $this->info("=== Testing All Patient Validation ===");
+        $this->info('=== Testing All Patient Validation ===');
 
         $patients = User::where('type_user', 'patient')
             ->with(['userDetail', 'patient'])
@@ -84,10 +84,10 @@ class TestConsultationPatientValidationCommand extends Command
             if ($user->userDetail && $user->userDetail->identity_card) {
                 try {
                     $decryptedNik = Crypt::decryptString($user->userDetail->identity_card);
-                    $maskedNik = substr($decryptedNik, 0, 4) . str_repeat('*', 8) . substr($decryptedNik, -4);
+                    $maskedNik = substr($decryptedNik, 0, 4).str_repeat('*', 8).substr($decryptedNik, -4);
                     $this->info("NIK: {$maskedNik}");
                 } catch (\Exception $e) {
-                    $this->error("Gagal decrypt NIK: " . $e->getMessage());
+                    $this->error('Gagal decrypt NIK: '.$e->getMessage());
                 }
             }
         }
@@ -95,8 +95,9 @@ class TestConsultationPatientValidationCommand extends Command
 
     private function testEmailValidation($user)
     {
-        if (!$user->email) {
-            $this->info("Email: Tidak ada email untuk ditest");
+        if (! $user->email) {
+            $this->info('Email: Tidak ada email untuk ditest');
+
             return;
         }
 
@@ -107,18 +108,19 @@ class TestConsultationPatientValidationCommand extends Command
             ->with(['userDetail', 'patient'])
             ->get();
 
-        $this->info("Email '{$user->email}' - Duplikasi ditemukan: " . $duplicates->count());
+        $this->info("Email '{$user->email}' - Duplikasi ditemukan: ".$duplicates->count());
 
         foreach ($duplicates as $duplicate) {
             $differences = $this->findDifferences($user, $duplicate);
-            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: " . implode(', ', $differences));
+            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: ".implode(', ', $differences));
         }
     }
 
     private function testPhoneValidation($user)
     {
-        if (!$user->phone) {
-            $this->info("Phone: Tidak ada phone untuk ditest");
+        if (! $user->phone) {
+            $this->info('Phone: Tidak ada phone untuk ditest');
+
             return;
         }
 
@@ -129,18 +131,19 @@ class TestConsultationPatientValidationCommand extends Command
             ->with(['userDetail', 'patient'])
             ->get();
 
-        $this->info("Phone '{$user->phone}' - Duplikasi ditemukan: " . $duplicates->count());
+        $this->info("Phone '{$user->phone}' - Duplikasi ditemukan: ".$duplicates->count());
 
         foreach ($duplicates as $duplicate) {
             $differences = $this->findDifferences($user, $duplicate);
-            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: " . implode(', ', $differences));
+            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: ".implode(', ', $differences));
         }
     }
 
     private function testNikValidation($user)
     {
-        if (!$user->userDetail || !$user->userDetail->identity_card) {
-            $this->info("NIK: Tidak ada NIK untuk ditest");
+        if (! $user->userDetail || ! $user->userDetail->identity_card) {
+            $this->info('NIK: Tidak ada NIK untuk ditest');
+
             return;
         }
 
@@ -155,12 +158,14 @@ class TestConsultationPatientValidationCommand extends Command
                 if (strlen($user->userDetail->identity_card) === 16 && is_numeric($user->userDetail->identity_card)) {
                     $userNik = $user->userDetail->identity_card;
                 } else {
-                    $this->error("Gagal decrypt NIK user dan bukan format plain text: " . $e->getMessage());
+                    $this->error('Gagal decrypt NIK user dan bukan format plain text: '.$e->getMessage());
+
                     return;
                 }
             }
         } catch (\Exception $e) {
-            $this->error("Gagal mendapatkan NIK user: " . $e->getMessage());
+            $this->error('Gagal mendapatkan NIK user: '.$e->getMessage());
+
             return;
         }
 
@@ -169,7 +174,7 @@ class TestConsultationPatientValidationCommand extends Command
         $duplicates = collect();
 
         foreach ($allUserDetails as $userDetail) {
-            if (!$userDetail->identity_card || $userDetail->user_id === $user->id) {
+            if (! $userDetail->identity_card || $userDetail->user_id === $user->id) {
                 continue;
             }
 
@@ -196,12 +201,12 @@ class TestConsultationPatientValidationCommand extends Command
             }
         }
 
-        $maskedNik = substr($userNik, 0, 4) . str_repeat('*', 8) . substr($userNik, -4);
-        $this->info("NIK '{$maskedNik}' - Duplikasi ditemukan: " . $duplicates->count());
+        $maskedNik = substr($userNik, 0, 4).str_repeat('*', 8).substr($userNik, -4);
+        $this->info("NIK '{$maskedNik}' - Duplikasi ditemukan: ".$duplicates->count());
 
         foreach ($duplicates as $duplicate) {
             $differences = $this->findDifferences($user, $duplicate);
-            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: " . implode(', ', $differences));
+            $this->info("  -> {$duplicate->name} (ID: {$duplicate->id}) - Perbedaan: ".implode(', ', $differences));
         }
     }
 
@@ -241,7 +246,7 @@ class TestConsultationPatientValidationCommand extends Command
 
         if ($nik1 && $nik2 && $nik1 !== $nik2) {
             $differences[] = 'NIK berbeda';
-        } elseif (!$nik1 || !$nik2) {
+        } elseif (! $nik1 || ! $nik2) {
             $differences[] = 'NIK tidak tersedia untuk perbandingan';
         }
 

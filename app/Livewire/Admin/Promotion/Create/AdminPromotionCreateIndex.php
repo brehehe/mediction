@@ -3,55 +3,78 @@
 namespace App\Livewire\Admin\Promotion\Create;
 
 use App\Helpers\AlertHelper;
-use Livewire\Component;
-use App\Models\Promotion\PromotionSimplified;
 use App\Models\Company\Company;
-use App\Models\User;
-use App\Models\User\UserType;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
-use App\Helpers\PromotionHelper;
+use App\Models\Promotion\PromotionSimplified;
+use App\Models\User;
+use App\Models\User\UserType;
 use Auth;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Collection;
-use Carbon\Carbon;
+use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class AdminPromotionCreateIndex extends Component
 {
     use WithFileUploads;
+
     // Basic promotion fields
     public $promotion_id = null;
+
     public $name = '';
+
     public $code = '';
+
     public $description = '';
+
     public $type = 'discount'; // percentage, fixed_amount, free_shipping, buy_x_get_y
+
     public $value = 0;
+
     public $minimum_purchase = 0;
+
     public $maximum_discount = null;
+
     public $usage_limit = null;
+
     public $usage_limit_per_user = null;
+
     public $start_date = '';
+
     public $end_date = '';
+
     public $start_time = '';
+
     public $end_time = '';
+
     public $is_active = true;
+
     public $is_unlimited = true;
+
     public $total_quota = null;
+
     public $quota_per_user = 1;
+
     public $search = null;
 
     // Additional promotion fields
     public $priority = 1;
+
     public $banner_text = '';
+
     public $image = null;
+
     public $can_combine_with_other = false;
 
     // Buy X Get Y fields
     public $buy_quantity = 1;
+
     public $get_quantity = 1;
+
     public $buy_product_id = null;
+
     public $get_product_id = null;
 
     // Multiple Buy X Get Y rules
@@ -59,42 +82,61 @@ class AdminPromotionCreateIndex extends Component
 
     // Bundle fields
     public $bundle_price = 0;
+
     public $bundle_products = [];
 
     // Special promotion fields
     public $special_type = 'cashback';
+
     public $cashback_percentage = 0;
+
     public $max_cashback = null;
+
     public $free_shipping_min = 0;
+
     public $points_multiplier = 1;
 
     // Discount fields
     public $discount_type = 'percentage';
+
     public $discount_value = 0;
+
     public $max_discount = null;
 
     // Discount products for new discount_product type
     public $discount_products = [];
+
     public $selected_discount_products = [];
+
     public $bulk_discount_type = 'percentage';
+
     public $bulk_discount_value = 0;
 
     // COMPANY TARGETING (PRIORITAS UTAMA)
     public $company_target_type = 'current'; // current, all, specific
+
     public $applicable_companies = [];
+
     public $current_company_only = true;
 
     // Additional targeting
     public $applicable_products = [];
+
     public $applicable_user_types = [];
+
     public $applicable_users = [];
+
     public $applicable_days = []; // Array of days when promotion is applicable
 
     // Schedule type options
     public $schedule_type = 'always'; // always, days_only, time_only, days_and_time
+
     public $specific_days = []; // For days_only and days_and_time
+
     public $specific_start_time = '';
+
     public $specific_end_time = '';
+
     public $apply_time_to_days = false; // Apply time restrictions to specific days only
 
     // Terms and conditions
@@ -102,14 +144,20 @@ class AdminPromotionCreateIndex extends Component
 
     // Selection arrays for UI
     public $selectedCompanies = [];
+
     public $selectedProducts = [];
+
     public $selectedUserTypes = [];
+
     public $selectedUsers = [];
 
     // Available options
     public $companies = [];
+
     public $products = [];
+
     public $userTypes = [];
+
     public $users = [];
 
     protected $rules = [
@@ -254,7 +302,7 @@ class AdminPromotionCreateIndex extends Component
             ->get();
 
         $users = User::select('id', 'name', 'email', 'company_id')
-            ->with(['company:id,name',])
+            ->with(['company:id,name'])
             ->orderBy('name');
 
         if ($this->selectedUserTypes) {
@@ -270,10 +318,10 @@ class AdminPromotionCreateIndex extends Component
 
     public function setupDefaultDates()
     {
-        if (!$this->start_date) {
+        if (! $this->start_date) {
             $this->start_date = now()->format('Y-m-d');
         }
-        if (!$this->end_date) {
+        if (! $this->end_date) {
             $this->end_date = now()->addMonth()->format('Y-m-d');
         }
     }
@@ -349,7 +397,7 @@ class AdminPromotionCreateIndex extends Component
 
     public function generateCode()
     {
-        $this->code = 'PROMO' . strtoupper(substr(md5(time()), 0, 6));
+        $this->code = 'PROMO'.strtoupper(substr(md5(time()), 0, 6));
     }
 
     public function save()
@@ -357,7 +405,7 @@ class AdminPromotionCreateIndex extends Component
         // Custom validation for code uniqueness
         if ($this->promotion_id) {
             // For editing existing promotion
-            $this->rules['code'] = 'required|string|max:50|unique:promotion_simplified,code,' . $this->promotion_id;
+            $this->rules['code'] = 'required|string|max:50|unique:promotion_simplified,code,'.$this->promotion_id;
         } else {
             // For creating new promotion
             $this->rules['code'] = 'required|string|max:50|unique:promotion_simplified,code';
@@ -375,17 +423,17 @@ class AdminPromotionCreateIndex extends Component
             }
 
             foreach ($this->buy_x_get_y_rules as $index => $rule) {
-                if (!is_array($rule)) {
-                    return AlertHelper::error("Aturan #" . ($index + 1) . " memiliki format yang tidak valid.");
+                if (! is_array($rule)) {
+                    return AlertHelper::error('Aturan #'.($index + 1).' memiliki format yang tidak valid.');
                 }
                 if (empty($rule['buy_quantity']) || $rule['buy_quantity'] < 1) {
-                    return AlertHelper::error("Jumlah beli pada aturan #" . ($index + 1) . " harus minimal 1.");
+                    return AlertHelper::error('Jumlah beli pada aturan #'.($index + 1).' harus minimal 1.');
                 }
                 if (empty($rule['get_quantity']) || $rule['get_quantity'] < 1) {
-                    return AlertHelper::error("Jumlah gratis pada aturan #" . ($index + 1) . " harus minimal 1.");
+                    return AlertHelper::error('Jumlah gratis pada aturan #'.($index + 1).' harus minimal 1.');
                 }
                 if (empty($rule['buy_product_id']) || empty($rule['get_product_id'])) {
-                    return AlertHelper::error("Produk beli dan produk gratis harus dipilih pada aturan #" . ($index + 1) . ".");
+                    return AlertHelper::error('Produk beli dan produk gratis harus dipilih pada aturan #'.($index + 1).'.');
                 }
             }
         }
@@ -423,7 +471,7 @@ class AdminPromotionCreateIndex extends Component
 
             // Filter empty terms and conditions
             $filteredTerms = array_filter($this->terms_conditions, function ($term) {
-                return !empty(trim($term));
+                return ! empty(trim($term));
             });
 
             $data = [
@@ -463,19 +511,19 @@ class AdminPromotionCreateIndex extends Component
                     ? ($this->points_multiplier !== '' ? $this->points_multiplier : 1)
                     : null,
                 // Additional fields from migrations
-                'applicable_companies' => !empty($this->applicable_companies) ? $this->applicable_companies : null,
-                'applicable_products' => !empty($this->applicable_products) ? $this->applicable_products : null,
-                'applicable_user_types' => !empty($this->applicable_user_types) ? $this->applicable_user_types : null,
-                'applicable_users' => !empty($this->applicable_users) ? $this->applicable_users : null,
-                'applicable_days' => !empty($this->applicable_days) ? $this->applicable_days : null,
+                'applicable_companies' => ! empty($this->applicable_companies) ? $this->applicable_companies : null,
+                'applicable_products' => ! empty($this->applicable_products) ? $this->applicable_products : null,
+                'applicable_user_types' => ! empty($this->applicable_user_types) ? $this->applicable_user_types : null,
+                'applicable_users' => ! empty($this->applicable_users) ? $this->applicable_users : null,
+                'applicable_days' => ! empty($this->applicable_days) ? $this->applicable_days : null,
                 'schedule_type' => $this->schedule_type,
-                'specific_days' => !empty($this->specific_days) ? $this->specific_days : null,
+                'specific_days' => ! empty($this->specific_days) ? $this->specific_days : null,
                 'specific_start_time' => $this->specific_start_time ?: null,
                 'specific_end_time' => $this->specific_end_time ?: null,
                 'apply_time_to_days' => $this->apply_time_to_days,
-                'terms_conditions' => !empty($filteredTerms) ? array_values($filteredTerms) : null,
-                'buy_x_get_y_rules' => ($this->type === 'buy_x_get_y' && !empty($this->buy_x_get_y_rules)) ? $this->buy_x_get_y_rules : null,
-                'discount_products' => ($this->type === 'discount_product' && !empty($this->discount_products)) ? $this->discount_products : null,
+                'terms_conditions' => ! empty($filteredTerms) ? array_values($filteredTerms) : null,
+                'buy_x_get_y_rules' => ($this->type === 'buy_x_get_y' && ! empty($this->buy_x_get_y_rules)) ? $this->buy_x_get_y_rules : null,
+                'discount_products' => ($this->type === 'discount_product' && ! empty($this->discount_products)) ? $this->discount_products : null,
             ];
 
             if ($this->promotion_id) {
@@ -490,12 +538,13 @@ class AdminPromotionCreateIndex extends Component
             DB::commit();
 
             session()->flash('message', $message);
+
             return redirect()->route('admin.promotion.index');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving promotion: ' . $e->getMessage());
+            Log::error('Error saving promotion: '.$e->getMessage());
 
-            return AlertHelper::error('Gagal menyimpan promosi: ' . $e->getMessage());
+            return AlertHelper::error('Gagal menyimpan promosi: '.$e->getMessage());
         }
     }
 
@@ -519,7 +568,7 @@ class AdminPromotionCreateIndex extends Component
             'buy_quantity' => 1,
             'get_quantity' => 1,
             'buy_product_id' => '',
-            'get_product_id' => ''
+            'get_product_id' => '',
         ];
     }
 
@@ -542,19 +591,19 @@ class AdminPromotionCreateIndex extends Component
 
     public function initializeBuyXGetYRules()
     {
-        if (empty($this->buy_x_get_y_rules) || !is_array($this->buy_x_get_y_rules)) {
+        if (empty($this->buy_x_get_y_rules) || ! is_array($this->buy_x_get_y_rules)) {
             $this->buy_x_get_y_rules = [];
             $this->addBuyXGetYRule();
         }
 
         // Ensure all rules have proper structure
         foreach ($this->buy_x_get_y_rules as $index => $rule) {
-            if (!is_array($rule)) {
+            if (! is_array($rule)) {
                 $this->buy_x_get_y_rules[$index] = [
                     'buy_quantity' => 1,
                     'get_quantity' => 1,
                     'buy_product_id' => '',
-                    'get_product_id' => ''
+                    'get_product_id' => '',
                 ];
             }
         }
@@ -574,12 +623,12 @@ class AdminPromotionCreateIndex extends Component
             $field = $keys[1];
 
             // Ensure the rule exists and has proper structure
-            if (!isset($this->buy_x_get_y_rules[$index]) || !is_array($this->buy_x_get_y_rules[$index])) {
+            if (! isset($this->buy_x_get_y_rules[$index]) || ! is_array($this->buy_x_get_y_rules[$index])) {
                 $this->buy_x_get_y_rules[$index] = [
                     'buy_quantity' => 1,
                     'get_quantity' => 1,
                     'buy_product_id' => '',
-                    'get_product_id' => ''
+                    'get_product_id' => '',
                 ];
             }
 
@@ -599,8 +648,9 @@ class AdminPromotionCreateIndex extends Component
     // Method to validate and fix array structure
     public function validateBuyXGetYRulesStructure()
     {
-        if (!is_array($this->buy_x_get_y_rules)) {
+        if (! is_array($this->buy_x_get_y_rules)) {
             $this->buy_x_get_y_rules = [];
+
             return;
         }
 
@@ -682,7 +732,7 @@ class AdminPromotionCreateIndex extends Component
                     }
                 }
 
-                if (!$exists) {
+                if (! $exists) {
                     $originalPrice = $this->getProductPrice($product->id);
                     $this->discount_products[] = [
                         'product_id' => $product->id,
@@ -691,7 +741,7 @@ class AdminPromotionCreateIndex extends Component
                         'original_price' => $originalPrice,
                         'discount_type' => 'percentage',
                         'discount_value' => 10, // Default 10% discount
-                        'final_price' => $this->calculateProductFinalPrice($product->id, 'percentage', 10)
+                        'final_price' => $this->calculateProductFinalPrice($product->id, 'percentage', 10),
                     ];
                 }
             }
@@ -709,7 +759,7 @@ class AdminPromotionCreateIndex extends Component
 
     public function addSelectedDiscountProducts()
     {
-        if (!empty($this->selected_discount_products)) {
+        if (! empty($this->selected_discount_products)) {
             foreach ($this->selected_discount_products as $productId) {
                 // Check if product is not already in discount_products
                 $exists = false;
@@ -720,7 +770,7 @@ class AdminPromotionCreateIndex extends Component
                     }
                 }
 
-                if (!$exists) {
+                if (! $exists) {
                     // Get product details
                     $product = null;
                     foreach ($this->products as $p) {
@@ -740,7 +790,7 @@ class AdminPromotionCreateIndex extends Component
                             'original_price' => $originalPrice,
                             'discount_type' => 'percentage',
                             'discount_value' => 10, // Default 10% discount
-                            'final_price' => $this->calculateProductFinalPrice($productId, 'percentage', 10)
+                            'final_price' => $this->calculateProductFinalPrice($productId, 'percentage', 10),
                         ];
                     }
                 }
@@ -832,7 +882,7 @@ class AdminPromotionCreateIndex extends Component
     // Method for blade template compatibility
     public function calculateFinalPriceFromArray($discountProduct, $originalPrice)
     {
-        if (!isset($discountProduct['discount_type']) || !isset($discountProduct['discount_value'])) {
+        if (! isset($discountProduct['discount_type']) || ! isset($discountProduct['discount_value'])) {
             return $originalPrice;
         }
 
@@ -846,6 +896,7 @@ class AdminPromotionCreateIndex extends Component
         }
 
         $finalPrice = $originalPrice - $discount;
+
         return max(0, $finalPrice); // Ensure price doesn't go below 0
     }
 
@@ -878,7 +929,7 @@ class AdminPromotionCreateIndex extends Component
             'discount_products',
             'discount_type',
             'discount_value',
-            'max_discount'
+            'max_discount',
         ]);
 
         $this->terms_conditions = [''];
@@ -917,7 +968,7 @@ class AdminPromotionCreateIndex extends Component
             'companyTargetTypes' => [
                 'current' => 'Company Saat Ini',
                 'all' => 'Semua Company',
-                'specific' => 'Company Tertentu'
+                'specific' => 'Company Tertentu',
             ],
             'discountTypes' => [
                 'percentage' => 'Persentase (%)',
@@ -936,15 +987,15 @@ class AdminPromotionCreateIndex extends Component
                 'thursday' => 'Kamis',
                 'friday' => 'Jumat',
                 'saturday' => 'Sabtu',
-                'sunday' => 'Minggu'
+                'sunday' => 'Minggu',
             ],
             'scheduleTypes' => [
                 'always' => 'Selalu Aktif (24/7)',
                 'days_only' => 'Hanya Hari Tertentu',
                 'time_only' => 'Hanya Waktu Tertentu',
-                'days_and_time' => 'Hari dan Waktu Spesifik'
+                'days_and_time' => 'Hari dan Waktu Spesifik',
             ],
-            'availableProducts' => $availableProducts
+            'availableProducts' => $availableProducts,
         ])
             ->extends('layout.app')
             ->section('content');

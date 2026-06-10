@@ -5,7 +5,6 @@ namespace App\Models\MedicationRequest;
 use App\Models\Company\Company;
 use App\Models\Encounter\Encounter;
 use App\Models\Icd\Icd10;
-use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDispanseInterval;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
@@ -24,11 +23,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MedicationRequest extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'author_on' => 'date'
+        'author_on' => 'date',
     ];
 
     protected static function boot()
@@ -36,8 +36,8 @@ class MedicationRequest extends Model
         parent::boot();
 
         static::creating(function ($modelCreate) {
-            $lastOrder              = static::max('order');
-            $modelCreate->order     = $lastOrder ? $lastOrder + 1 : 1;
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->author_on = Carbon::now();
         });
     }
@@ -49,8 +49,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the OHMedicationRequests associated with the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReq(): HasOne
     {
@@ -59,8 +57,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the encounter that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {
@@ -69,8 +65,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the status that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -79,8 +73,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the intent that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function intent(): BelongsTo
     {
@@ -89,8 +81,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the priority that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function priority(): BelongsTo
     {
@@ -99,8 +89,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the medication that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medication(): BelongsTo
     {
@@ -109,8 +97,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the encounter that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -124,8 +110,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the reasonCode that owns the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function reasonCode(): BelongsTo
     {
@@ -134,8 +118,6 @@ class MedicationRequest extends Model
 
     /**
      * Get all of the dosageInstructions for the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function dosageInstructions(): HasMany
     {
@@ -144,8 +126,6 @@ class MedicationRequest extends Model
 
     /**
      * Get the medicationReqDispanse associated with the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function medicationReqDispense(): HasOne
     {
@@ -154,8 +134,6 @@ class MedicationRequest extends Model
 
     /**
      * Get all of the medicationDispenses for the MedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationDispenses(): HasMany
     {

@@ -9,61 +9,95 @@ use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestOrdera
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestValueQuantity;
 use App\Models\Medication\Medication;
 use App\Models\Product\Product;
-use App\Models\Product\ProductCategory;
-use App\Models\Product\ProductFactory;
 use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductRack;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
 use App\service\apiservice;
 use App\Traits\Product\ProductTrait;
 use Auth;
-use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class AdminMasterProductDetailData extends Component
 {
     use ProductTrait;
+
     public $data_id;
+
     public $registration_path;
+
     public $sku_number;
+
     public $name;
+
     public $unit_id;
+
     public $description;
+
     public $product_category_id;
+
     public $product_factory_id;
+
     public $product_rack_id;
+
     public $product_type_id;
+
     public $is_narcotics;
+
     public $medicine_dosage;
+
     public $dosage_unit;
+
     public $is_non_stock = false;
+
     public $minimun_stock;
+
     public $safety_stock;
+
     public $maximum_stock;
+
     public $normal;
+
     public $recipe;
+
     public $code_coding_code;
+
     public $form_coding_code;
+
     public $item_code;
+
     public $item_display;
+
     public $numerator_code;
+
     public $numerator_value;
+
     public $denominator_code;
+
     public $getProductType;
 
     public $productCategorys = [];
+
     public $productFactorys = [];
+
     public $productRacks = [];
+
     public $productTypes = [];
+
     public $units = [];
+
     public $master_medication_forms = [];
+
     public $master_medication_request_value_quantities = [];
+
     public $master_medication_request_orderable_drug_forms = [];
-    public $hpp_average = 0, $selling_price = 0;
+
+    public $hpp_average = 0;
+
+    public $selling_price = 0;
 
     public function mount()
     {
@@ -137,9 +171,9 @@ class AdminMasterProductDetailData extends Component
             }
         }
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             AlertHelper::error('Gagal', implode("\n", $errors));
-            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+            throw ValidationException::withMessages($errors);
         }
     }
 
@@ -177,13 +211,13 @@ class AdminMasterProductDetailData extends Component
         // Validasi SKU harus unique per company (kecuali untuk produk yang sedang di-edit)
         $existingSku = Product::where('sku_number', $this->sku_number)
             ->where('company_id', auth()->user()->company_id)
-            ->when($this->data_id, function($query) {
+            ->when($this->data_id, function ($query) {
                 return $query->where('id', '!=', $this->data_id);
             })
             ->first();
 
         if ($existingSku) {
-            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: ' . $existingSku->name);
+            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: '.$existingSku->name);
         }
 
         $this->validate([
@@ -309,11 +343,12 @@ class AdminMasterProductDetailData extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data produk: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
+            Log::error('Terjadi kesalahan saat menyimpan data produk: '.$e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
             ]);
 
             AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data produk. Silakan coba lagi.');
+
             return redirect()->back();
         }
     }

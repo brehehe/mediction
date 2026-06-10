@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 trait ProductPriceTrait
 {
     use BranchTrait;
+
     //
     public function getProductPrices()
     {
@@ -61,6 +62,7 @@ trait ProductPriceTrait
 
         $normal = $product ? ($product->normal > 0 ? $product->normal : ($product->productCategory?->normal ?? $margin)) : 0;
         dd($normal);
+
         return $productPrice->hpp_average + ($productPrice->hpp_average * $normal / 100);
     }
 

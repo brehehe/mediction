@@ -2,7 +2,6 @@
 
 namespace App\Models\Practitiont\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Encounter\Onehealth\OneHealthEnconterParticipant;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\Observation\OneHealth\OneHealthObservation;
@@ -17,11 +16,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthPractitioner extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'birth_date' => 'date'
+        'birth_date' => 'date',
     ];
 
     protected static function boot()
@@ -36,8 +36,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get the practitiont that owns the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function practitioner(): BelongsTo
     {
@@ -46,8 +44,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHPractitiontIdentifiers for the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHPractitiontIdentifiers(): HasMany
     {
@@ -56,8 +52,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get the OHPractitiont associated with the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHPractitiontAddress(): HasOne
     {
@@ -66,8 +60,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHPractitiontQualificationCodeCodings for the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHPractitiontQualificationCodeCodings(): HasMany
     {
@@ -76,8 +68,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHPractitiontQualificationIdentifiers for the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHPractitiontQualificationIdentifiers(): HasMany
     {
@@ -86,8 +76,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHEncounterParticipants for the OneHealthPractitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounterParticipants(): HasMany
     {
@@ -96,8 +84,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthPractitioner
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {
@@ -106,8 +92,6 @@ class OneHealthPractitioner extends Model
 
     /**
      * Get all of the OHObservation for the OneHealthPractitioner
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHObservation(): HasMany
     {

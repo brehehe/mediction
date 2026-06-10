@@ -71,6 +71,7 @@ class UserTypeIncentive extends Model
     {
         if ($this->incentive_type === 'persen') {
             $percentage = min($this->incentive_value, 100); // Maksimal 100%
+
             return ($totalAmount * $percentage) / 100;
         } else {
             return $this->incentive_value;
@@ -86,6 +87,7 @@ class UserTypeIncentive extends Model
 
         if ($this->price_max) {
             $max = number_format($this->price_max, 0, ',', '.');
+
             return "Rp {$min} - Rp {$max}";
         } else {
             return "≥ Rp {$min}";
@@ -98,9 +100,9 @@ class UserTypeIncentive extends Model
     public function getIncentiveDescriptionAttribute()
     {
         if ($this->incentive_type === 'persen') {
-            return $this->incentive_value . '%';
+            return $this->incentive_value.'%';
         } else {
-            return 'Rp ' . number_format($this->incentive_value, 0, ',', '.');
+            return 'Rp '.number_format($this->incentive_value, 0, ',', '.');
         }
     }
 
@@ -135,11 +137,12 @@ class UserTypeIncentive extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('description', 'like', '%' . $search . '%')
+            return $query->where('description', 'like', '%'.$search.'%')
                 ->orWhereHas('userType', function ($q) use ($search) {
-                    $q->where('name', 'like', '%' . $search . '%');
+                    $q->where('name', 'like', '%'.$search.'%');
                 });
         }
+
         return $query;
     }
 }

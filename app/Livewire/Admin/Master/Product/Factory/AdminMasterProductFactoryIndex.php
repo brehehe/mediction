@@ -3,27 +3,29 @@
 namespace App\Livewire\Admin\Master\Product\Factory;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Product\ProductFactory;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminMasterProductFactoryIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
 
     public $perPage = 5;
+
     public $data_id;
+
     public $name;
+
     public $description;
 
     public function edit($id)
@@ -70,14 +72,16 @@ class AdminMasterProductFactoryIndex extends Component
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
             $this->reset(['data_id', 'name', 'description']);
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving product factory', [
                 'id' => $this->data_id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -99,19 +103,22 @@ class AdminMasterProductFactoryIndex extends Component
                 $productFactory->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
             Log::error('Product factory not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product factory', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }

@@ -2,31 +2,30 @@
 
 namespace App\Services\OneHealth\Organization;
 
-use Exception;
 use App\Models\Company\Company;
-use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Services\System\ApiOutboxTask\ApiOutboxTaskService;
-use Illuminate\Support\Facades\Log;
 use App\Traits\Company\CompanyTrait;
-use Illuminate\Support\Facades\Http;
 use App\Traits\OneHealth\AuthenticateTrait;
+use Exception;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class OrganizationService
 {
     /**
      * Create a new class instance.
      */
-    use CompanyTrait, AuthenticateTrait;
+    use AuthenticateTrait, CompanyTrait;
 
     public $url;
 
     public function __construct()
     {
         //
-        $this->url = config('app.one_health.url'). '/fhir-r4/v1';
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
     }
 
-    //POST PUT
+    // POST PUT
     public function postPutOrganization($OHOrganization, $pending = false, $requestBody = [])
     {
         // dd($OHOrganization);
@@ -42,67 +41,67 @@ class OrganizationService
         foreach ($OHOrganization?->OHOrganizationTelecoms ?? [] as $key => $telecom) {
             $telecoms[] = [
                 'system' => $telecom?->system,
-                'value'  => $telecom?->value,
-                'use'    => $telecom?->use,
+                'value' => $telecom?->value,
+                'use' => $telecom?->use,
             ];
         }
 
         // address_extentions
         foreach ($OHOrganization?->OHOrganizationAddress?->extentions ?? [] as $key => $extention) {
             $address_extentions[] = [
-                "url" => $extention?->url,
-                "valueCode" => $extention?->value_code,
+                'url' => $extention?->url,
+                'valueCode' => $extention?->value_code,
             ];
         }
 
         if (empty($requestBody)) {
             $request = [
-                "resourceType" => "Organization",
-                "active"       => $OHOrganization?->active == 1 ? true : false,
-                "identifier"   => [
+                'resourceType' => 'Organization',
+                'active' => $OHOrganization?->active == 1 ? true : false,
+                'identifier' => [
                     [
-                        "use"    => $OHOrganization?->OHOrganizationIdentifier?->use,
-                        "system" => $OHOrganization?->OHOrganizationIdentifier?->system .'/'. $one_health_organization_id,
-                        "value"  => $OHOrganization?->OHOrganizationIdentifier?->value
-                    ]
+                        'use' => $OHOrganization?->OHOrganizationIdentifier?->use,
+                        'system' => $OHOrganization?->OHOrganizationIdentifier?->system.'/'.$one_health_organization_id,
+                        'value' => $OHOrganization?->OHOrganizationIdentifier?->value,
+                    ],
                 ],
-                 "type" => [
+                'type' => [
                     [
-                        "coding" => [
+                        'coding' => [
                             [
-                                "system"  => "http://terminology.hl7.org/CodeSystem/organization-type",
-                                "code"    => $OHOrganization?->type_coding_code,
-                                "display" => $OHOrganization?->type_coding_display
-                            ]
-                        ]
-                    ]
-                ],
-                "name"    => $OHOrganization?->name,
-                "telecom" => $telecoms,
-                "address" => [
-                    [
-                        "use"  => $OHOrganization?->OHOrganizationAddress?->use,
-                        "type" => $OHOrganization?->OHOrganizationAddress?->type,
-                        "line" => [
-                            $OHOrganization?->OHOrganizationAddress?->line
+                                'system' => 'http://terminology.hl7.org/CodeSystem/organization-type',
+                                'code' => $OHOrganization?->type_coding_code,
+                                'display' => $OHOrganization?->type_coding_display,
+                            ],
                         ],
-                        "city"       => $OHOrganization?->OHOrganizationAddress?->city,
-                        "postalCode" => $OHOrganization?->OHOrganizationAddress?->postal_code,
-                        "country"    => $OHOrganization?->OHOrganizationAddress?->country,
-                        "extension"  => [
+                    ],
+                ],
+                'name' => $OHOrganization?->name,
+                'telecom' => $telecoms,
+                'address' => [
+                    [
+                        'use' => $OHOrganization?->OHOrganizationAddress?->use,
+                        'type' => $OHOrganization?->OHOrganizationAddress?->type,
+                        'line' => [
+                            $OHOrganization?->OHOrganizationAddress?->line,
+                        ],
+                        'city' => $OHOrganization?->OHOrganizationAddress?->city,
+                        'postalCode' => $OHOrganization?->OHOrganizationAddress?->postal_code,
+                        'country' => $OHOrganization?->OHOrganizationAddress?->country,
+                        'extension' => [
                             [
-                                "url"       => $OHOrganization?->OHOrganizationAddress?->extention_url,
-                                "extension" => $address_extentions
-                            ]
-                        ]
-                    ]
+                                'url' => $OHOrganization?->OHOrganizationAddress?->extention_url,
+                                'extension' => $address_extentions,
+                            ],
+                        ],
+                    ],
                 ],
             ];
 
             if ($OHOrganization?->part_of_reference) {
-                $request["partOf"] = [
+                $request['partOf'] = [
                     // "reference" => "Organization/". $one_health_organization_id //no organization one heath
-                    "reference" => "Organization/". $OHOrganization?->part_of_reference //no organization one heath
+                    'reference' => 'Organization/'.$OHOrganization?->part_of_reference, // no organization one heath
                 ];
             }
         } else {
@@ -116,13 +115,13 @@ class OrganizationService
 
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHOrganization)],
-                    'model_ids'      => [$OHOrganization?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHOrganization)],
+                    'model_ids' => [$OHOrganization?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutOrganization',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 // dd($request);
@@ -139,13 +138,13 @@ class OrganizationService
 
             if ($pending == true) {
                 $request_outbox = [
-                    'model_classes'  => [get_class($OHOrganization)],
-                    'model_ids'      => [$OHOrganization?->id],
-                    'service_class'  => get_class(),
+                    'model_classes' => [get_class($OHOrganization)],
+                    'model_ids' => [$OHOrganization?->id],
+                    'service_class' => get_class(),
                     'service_method' => 'postPutOrganization',
-                    'request_body'   => $request ? json_encode($request) : [],
-                    'status'         => 'pending',
-                    'execution'      => 0,
+                    'request_body' => $request ? json_encode($request) : [],
+                    'status' => 'pending',
+                    'execution' => 0,
                 ];
 
                 app(ApiOutboxTaskService::class)->createApiOutbox($request_outbox);
@@ -164,28 +163,30 @@ class OrganizationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url .'/Organization', $request);
+            ->post($this->url.'/Organization', $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
             $company = Company::find($OHOrganization?->company?->id);
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->post($this->url .'/Organization', $request);
+                ->withOptions(['verify' => false])
+                ->post($this->url.'/Organization', $request);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
         $OHOrganization->updateQuietly([
-            'id_organization' => isset($responseBody['id']) ? $responseBody['id'] : null
+            'id_organization' => isset($responseBody['id']) ? $responseBody['id'] : null,
         ]);
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->postOrganization', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_OrganizationService->postOrganization', $responseBody);
+        }
 
         return $responseBody;
     }
@@ -196,34 +197,36 @@ class OrganizationService
 
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-        ->put($this->url .'/Organization/'. $OHOrganization?->id_organization, $request);
+            ->put($this->url.'/Organization/'.$OHOrganization?->id_organization, $request);
 
         if ($response->unauthorized()) {
             $this->accessToken($OHOrganization?->company);
             $company = $OHOrganization?->company;
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
-            ->withOptions(['verify' => false])
-            ->put($this->url .'/Organization/'. $OHOrganization?->id_organization, $request);
+                ->withOptions(['verify' => false])
+                ->put($this->url.'/Organization/'.$OHOrganization?->id_organization, $request);
         }
 
         $responseBody = $response->json();                                       // sudah array
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->putOrganization', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_OrganizationService->putOrganization', $responseBody);
+        }
 
         return $responseBody;
     }
 
-    //GET
+    // GET
     public function getOrganization($company)
     {
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+            ->get($this->url.'/Organization/'.$company?->OHOrganization?->id_organization);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);
@@ -231,26 +234,28 @@ class OrganizationService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->get($this->url .'/Organization/'. $company?->OHOrganization?->id_organization);
+                ->get($this->url.'/Organization/'.$company?->OHOrganization?->id_organization);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->getOrganization', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_OrganizationService->getOrganization', $responseBody);
+        }
 
         return $responseBody;
     }
 
-    //Get Organization by ID
+    // Get Organization by ID
     public function getOrganizationId($company, $param)
     {
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->get($this->url .'/Organization/'. $param?->id_organization);
+            ->get($this->url.'/Organization/'.$param?->id_organization);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);
@@ -258,18 +263,19 @@ class OrganizationService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->get($this->url .'/Organization/'. $param?->id_organization);
+                ->get($this->url.'/Organization/'.$param?->id_organization);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
-            $message      = $responseBody['message'] ?? json_encode($responseBody);
+        if (! $response->successful()) {
+            $message = $responseBody['message'] ?? json_encode($responseBody);
             throw new Exception($message, 500);
         }
 
-        if (config('app.name') != 'production') Log::info('Successfully OneHealth_OrganizationService->getOrganizationId', $responseBody);
+        if (config('app.name') != 'production') {
+            Log::info('Successfully OneHealth_OrganizationService->getOrganizationId', $responseBody);
+        }
 
         return $responseBody;
     }
-
 }

@@ -4,11 +4,11 @@ namespace Database\Seeders\Icd;
 
 use App\Models\Icd\Icd10;
 use App\Models\Icd\Icd9;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 
 class IcdSeeder extends Seeder
 {
@@ -17,7 +17,7 @@ class IcdSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->command->info("🚀 Memulai optimized ICD seeding...");
+        $this->command->info('🚀 Memulai optimized ICD seeding...');
         $startTime = microtime(true);
 
         // Seed ICD9
@@ -32,12 +32,12 @@ class IcdSeeder extends Seeder
         $totalIcd10 = Icd10::count();
         $totalRecords = $totalIcd9 + $totalIcd10;
 
-        $this->command->info("✅ Seeding selesai!");
+        $this->command->info('✅ Seeding selesai!');
         $this->command->info("⏱️  Waktu eksekusi: {$executionTime} detik");
         $this->command->info("📊 Total ICD9 records: {$totalIcd9}");
         $this->command->info("📊 Total ICD10 records: {$totalIcd10}");
         $this->command->info("📊 Total records: {$totalRecords}");
-        $this->command->info("🏃 Speed: " . round($totalRecords / max($executionTime, 0.1), 2) . " records/detik");
+        $this->command->info('🏃 Speed: '.round($totalRecords / max($executionTime, 0.1), 2).' records/detik');
     }
 
     /**
@@ -47,12 +47,13 @@ class IcdSeeder extends Seeder
     {
         $file = database_path('seeders/csvs/icd9.csv');
 
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
+
             return;
         }
 
-        $this->command->info("📋 Memulai import ICD9...");
+        $this->command->info('📋 Memulai import ICD9...');
 
         // Optimasi database
         $this->optimizeDatabaseForImport();
@@ -86,6 +87,7 @@ class IcdSeeder extends Seeder
 
             if (count($row) < 3) {
                 $progressBar->advance();
+
                 continue;
             }
 
@@ -118,7 +120,7 @@ class IcdSeeder extends Seeder
         }
 
         // Insert data terakhir
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             $this->insertChunk('icd9s', $dataChunk, $batchCount, 'ICD9');
             $totalRows += count($dataChunk);
             $progressBar->advance(count($dataChunk));
@@ -140,12 +142,13 @@ class IcdSeeder extends Seeder
     {
         $file = database_path('seeders/csvs/icd10.csv');
 
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
+
             return;
         }
 
-        $this->command->info("📋 Memulai import ICD10...");
+        $this->command->info('📋 Memulai import ICD10...');
 
         // Truncate table
         Icd10::truncate();
@@ -176,6 +179,7 @@ class IcdSeeder extends Seeder
 
             if (count($row) < 3) {
                 $progressBar->advance();
+
                 continue;
             }
 
@@ -208,7 +212,7 @@ class IcdSeeder extends Seeder
         }
 
         // Insert data terakhir
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             $this->insertChunk('icd10s', $dataChunk, $batchCount, 'ICD10');
             $totalRows += count($dataChunk);
             $progressBar->advance(count($dataChunk));
@@ -317,7 +321,7 @@ class IcdSeeder extends Seeder
             DB::table($tableName)->insert($dataChunk);
         } catch (\Exception $e) {
             // Log error tanpa menampilkan detail SQL
-            $this->command->error("❌ Error batch {$batchNumber} ({$type}): " . substr($e->getMessage(), 0, 100) . "...");
+            $this->command->error("❌ Error batch {$batchNumber} ({$type}): ".substr($e->getMessage(), 0, 100).'...');
 
             // Silent fallback - insert per row tanpa output verbose
             $successCount = 0;
@@ -332,7 +336,7 @@ class IcdSeeder extends Seeder
             }
 
             if ($successCount > 0) {
-                $this->command->info("✅ Recovered {$successCount}/" . count($dataChunk) . " rows");
+                $this->command->info("✅ Recovered {$successCount}/".count($dataChunk).' rows');
             }
         }
     }
@@ -387,17 +391,18 @@ class IcdSeeder extends Seeder
         $lines = 0;
         $handle = fopen($file, 'r');
 
-        if (!$handle) {
+        if (! $handle) {
             return 0;
         }
 
-        while (!feof($handle)) {
+        while (! feof($handle)) {
             if (fgets($handle) !== false) {
                 $lines++;
             }
         }
 
         fclose($handle);
+
         return $lines;
     }
 }

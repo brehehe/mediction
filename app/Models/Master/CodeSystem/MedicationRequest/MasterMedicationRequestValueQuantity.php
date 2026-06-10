@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\MedicationRequest;
 
-use App\Models\Company\Company;
 use App\Models\MedicationRequest\MedicationRequestDosageInstruction;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterMedicationRequestValueQuantity extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class MasterMedicationRequestValueQuantity extends Model
 
     /**
      * Get all of the medicationReq for the MasterMedicationRequestOrderableDrugForm
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqDosageInstructions(): HasMany
     {
@@ -37,6 +35,6 @@ class MasterMedicationRequestValueQuantity extends Model
 
     public function getCodeDisplayAttribute()
     {
-        return $this->code . ' - ' . $this->display;
+        return $this->code.' - '.$this->display;
     }
 }

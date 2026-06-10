@@ -2,22 +2,20 @@
 
 namespace App\Models\Condition\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Icd\Icd10;
 use App\Models\Master\CodeSystem\Condition\MasterConditionCodeChiefComplaint;
 use App\Models\Master\CodeSystem\Condition\MasterConditionCodePreviousCondition;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthConditionCode extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -42,15 +40,13 @@ class OneHealthConditionCode extends Model
             }
 
             $model->updateQuietly([
-                'coding_display' => $model?->icd10?->display ?? $model?->chiefComplaint?->display ?? $model?->previousCondition?->display
+                'coding_display' => $model?->icd10?->display ?? $model?->chiefComplaint?->display ?? $model?->previousCondition?->display,
             ]);
         });
     }
 
     /**
      * Get the user that owns the OneHealthConditionCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHCondition(): BelongsTo
     {
@@ -59,8 +55,6 @@ class OneHealthConditionCode extends Model
 
     /**
      * Get the icd10 that owns the OneHealthConditionCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function icd10(): BelongsTo
     {
@@ -69,8 +63,6 @@ class OneHealthConditionCode extends Model
 
     /**
      * Get the chiefComplaint that owns the OneHealthConditionCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function chiefComplaint(): BelongsTo
     {
@@ -79,8 +71,6 @@ class OneHealthConditionCode extends Model
 
     /**
      * Get the previousCondition that owns the OneHealthConditionCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function previousCondition(): BelongsTo
     {

@@ -2,7 +2,6 @@
 
 namespace App\Models\Practitiont;
 
-use App\Models\Company\Company;
 use App\Models\Encounter\EncounterPractitiont;
 use App\Models\MedicationDispense\MedicationDispense;
 use App\Models\MedicationRequest\MedicationRequest;
@@ -17,7 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Practitioner extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -32,8 +32,6 @@ class Practitioner extends Model
 
     /**
      * Get the OHPractitiont associated with the Practitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHPractitioner(): HasOne
     {
@@ -42,8 +40,6 @@ class Practitioner extends Model
 
     /**
      * Get all of the practitionts for the Practitiont
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function encounterPractitionts(): HasMany
     {
@@ -62,8 +58,6 @@ class Practitioner extends Model
 
     /**
      * Get all of the medicationDispenses for the Practitioner
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationDispenses(): HasMany
     {
@@ -72,8 +66,6 @@ class Practitioner extends Model
 
     /**
      * Get all of the observations for the Practitioner
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function observations(): HasMany
     {

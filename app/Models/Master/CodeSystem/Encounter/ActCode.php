@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ActCode extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()

@@ -12,30 +12,45 @@ use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
 use App\Services\Finance\FinanceAccountTransactionService;
 use Auth;
-use Livewire\Component;
-use Redirect;
-use Session;
-use Str;
 use Carbon\Carbon;
 use DB;
+use Livewire\Component;
+use Session;
+use Str;
 
 class AdminFinanceFinanceDetailIndex extends Component
 {
     public $financeId;
+
     public $details = [];
+
     public $account_cashs = [];
+
     public $accounts = [];
+
     public $get_types = [];
-    public $code, $description, $date, $type, $grand_total, $account_id;
+
+    public $code;
+
+    public $description;
+
+    public $date;
+
+    public $type;
+
+    public $grand_total;
+
+    public $account_id;
+
     public $finance_payment_id;
 
-    public function  mount()
+    public function mount()
     {
         $this->financeId = Session::get('finance_finance_id');
 
         if ($this->financeId === null) {
             $this->createDetail();
-            $this->code = 'FIN' . date('ymd') . str_pad(Finance::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $this->code = 'FIN'.date('ymd').str_pad(Finance::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT);
             $this->date = Carbon::now()->format('Y-m-d');
         } else {
             $finance = Finance::find($this->financeId);
@@ -259,7 +274,7 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'date' => $this->date,
-                        'description' => 'Jurnal for Dead Stock Processing for company ID: ' . Auth::user()->company_id . ' - Finance Code: ' . $finance->code,
+                        'description' => 'Jurnal for Dead Stock Processing for company ID: '.Auth::user()->company_id.' - Finance Code: '.$finance->code,
                     ]
                 );
 
@@ -341,7 +356,7 @@ class AdminFinanceFinanceDetailIndex extends Component
                     ],
                     [
                         'date' => $this->date,
-                        'description' => 'Jurnal for Dead Stock Processing for company ID: ' . Auth::user()->company_id . ' - Finance Code: ' . $finance->code,
+                        'description' => 'Jurnal for Dead Stock Processing for company ID: '.Auth::user()->company_id.' - Finance Code: '.$finance->code,
                     ]
                 );
 
@@ -399,10 +414,12 @@ class AdminFinanceFinanceDetailIndex extends Component
             AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
-            AlertHelper::error('Gagal menyimpan data. ' . $e->getMessage());
+            AlertHelper::error('Gagal menyimpan data. '.$e->getMessage());
+
             return redirect()->route('user.finance.finance.detail');
         }
         Session::forget('finance_finance_id');
+
         return redirect()->route('user.finance.finance');
     }
 

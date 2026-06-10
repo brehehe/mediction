@@ -2,19 +2,16 @@
 
 namespace App\Models\Encounter\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Encounter\Encounter;
 use App\Models\Encounter\Onehealth\OneHealthEnconterParticipant;
-use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterActCode;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
 use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Patient\OneHealth\OneHealthPatient;
-use App\Models\Practitiont\OneHealth\OneHealthPractitiont;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthEncounter extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -49,18 +47,16 @@ class OneHealthEncounter extends Model
         });
     }
 
-    function setAutomic ()
+    public function setAutomic()
     {
-        $this->class_display   = $this->classCode->display;
+        $this->class_display = $this->classCode->display;
         $this->subject_display = $this->OHPatient->name_text;
-        $this->period_start    = $this->encounter->period_start;
-        $this->period_end      = $this->encounter->period_end;
+        $this->period_start = $this->encounter->period_start;
+        $this->period_end = $this->encounter->period_end;
     }
 
     /**
      * Get the encounter that owns the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {
@@ -69,8 +65,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the OHCounterIdentifier associated with the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHEncounterIdentifier(): HasOne
     {
@@ -79,8 +73,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -89,8 +81,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the OHPatient that owns the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatient(): BelongsTo
     {
@@ -99,8 +89,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the status that owns the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -109,8 +97,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the classCode that owns the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function classCode(): BelongsTo
     {
@@ -119,8 +105,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHEncounterParticipants for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounterParticipants(): HasMany
     {
@@ -129,8 +113,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHEncounterLocations for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounterLocations(): HasMany
     {
@@ -139,8 +121,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHMedicationReqs for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqs(): HasMany
     {
@@ -149,8 +129,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {
@@ -159,8 +137,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHConditions for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditions(): HasMany
     {
@@ -169,8 +145,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get the OHEncounterHospitalDischarge associated with the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHEncounterHospitalDischarge(): HasOne
     {
@@ -179,8 +153,6 @@ class OneHealthEncounter extends Model
 
     /**
      * Get all of the OHObservation for the OneHealthEncounter
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHObservation(): HasMany
     {

@@ -10,14 +10,14 @@ class AlertHelper
      * Palet warna standar untuk semua jenis alert
      */
     private static array $colors = [
-        'primary'   => '#4F46E5', // Indigo-600
+        'primary' => '#4F46E5', // Indigo-600
         'secondary' => '#6B7280', // Gray-500
-        'success'   => '#10B981', // Emerald-500
-        'error'     => '#EF4444', // Red-500
-        'warning'   => '#F59E0B', // Amber-500
-        'info'      => '#3B82F6', // Blue-500
-        'question'  => '#6366F1', // Indigo-500
-        'dark'      => '#1F2937', // Gray-800
+        'success' => '#10B981', // Emerald-500
+        'error' => '#EF4444', // Red-500
+        'warning' => '#F59E0B', // Amber-500
+        'info' => '#3B82F6', // Blue-500
+        'question' => '#6366F1', // Indigo-500
+        'dark' => '#1F2937', // Gray-800
     ];
 
     /**
@@ -28,31 +28,31 @@ class AlertHelper
             'icon' => 'success',
             'timer' => 3000,
             'title' => 'Berhasil',
-            'confirmText' => 'OK'
+            'confirmText' => 'OK',
         ],
         'error' => [
             'icon' => 'error',
             'timer' => 3000,
             'title' => 'Gagal',
-            'confirmText' => 'OK'
+            'confirmText' => 'OK',
         ],
         'warning' => [
             'icon' => 'warning',
             'timer' => 3000,
             'title' => 'Perhatian',
-            'confirmText' => 'OK'
+            'confirmText' => 'OK',
         ],
         'info' => [
             'icon' => 'info',
             'timer' => 3000,
             'title' => 'Informasi',
-            'confirmText' => 'OK'
+            'confirmText' => 'OK',
         ],
         'question' => [
             'icon' => 'question',
             'timer' => 3000,
             'title' => 'Konfirmasi',
-            'confirmText' => 'OK'
+            'confirmText' => 'OK',
         ],
     ];
 
@@ -81,7 +81,7 @@ class AlertHelper
                     'popup' => 'animate__animated animate__fadeInRight rounded-lg shadow-xl',
                     'title' => 'text-base font-bold',
                     'content' => 'text-sm',
-                    'timerProgressBar' => 'progress-bar-' . $type,
+                    'timerProgressBar' => 'progress-bar-'.$type,
                 ],
                 'showConfirmButton' => false,
                 'timerProgressBar' => $timer > 0,
@@ -100,14 +100,14 @@ class AlertHelper
     /**
      * Menampilkan dialog konfirmasi kustom
      *
-     * @param string $title Judul dialog
-     * @param string $text Text dialog
-     * @param string|null $confirmText Text tombol konfirmasi
-     * @param string $cancelText Text tombol batal
-     * @param string|null $confirmColor Warna tombol konfirmasi
-     * @param string|null $cancelColor Warna tombol batal
-     * @param string|array $confirmAction Nama action atau array [action, params]
-     * @param string $type Tipe konfirmasi (question, warning, dll)
+     * @param  string  $title  Judul dialog
+     * @param  string  $text  Text dialog
+     * @param  string|null  $confirmText  Text tombol konfirmasi
+     * @param  string  $cancelText  Text tombol batal
+     * @param  string|null  $confirmColor  Warna tombol konfirmasi
+     * @param  string|null  $cancelColor  Warna tombol batal
+     * @param  string|array  $confirmAction  Nama action atau array [action, params]
+     * @param  string  $type  Tipe konfirmasi (question, warning, dll)
      */
     public static function confirm(
         ?string $title,
@@ -118,8 +118,7 @@ class AlertHelper
         ?string $cancelColor = null,
         $confirmAction = 'save',
         ?string $type = 'question'
-    ): void
-    {
+    ): void {
         $type = strtolower($type);
         $config = self::$alertConfig[$type] ?? self::$alertConfig['question'];
 
@@ -137,10 +136,10 @@ class AlertHelper
                 'icon' => $config['icon'],
                 'iconColor' => $confirmColor,
                 'showClass' => [
-                    'popup' => 'animate__animated animate__fadeInDown animate__faster'
+                    'popup' => 'animate__animated animate__fadeInDown animate__faster',
                 ],
                 'hideClass' => [
-                    'popup' => 'animate__animated animate__fadeOutUp animate__faster'
+                    'popup' => 'animate__animated animate__fadeOutUp animate__faster',
                 ],
                 // 'backdrop' => 'rgba(0,0,0,0.7)',
                 'customClass' => [
@@ -148,7 +147,7 @@ class AlertHelper
                     'content' => 'text-gray-600 text-base',
                     'confirmButton' => 'rounded-lg px-6 py-3 font-medium text-white',
                     'cancelButton' => 'rounded-lg px-6 py-3 font-medium text-white',
-                    'popup' => 'rounded-xl shadow-2xl border-0'
+                    'popup' => 'rounded-xl shadow-2xl border-0',
                 ],
                 'buttonsStyling' => true,
             ]);
@@ -160,7 +159,7 @@ class AlertHelper
                 $alert->onConfirm($confirmAction[0], $confirmAction[1]);
             }
             // Format: ['actionName', 'param1']
-            else if (count($confirmAction) == 2) {
+            elseif (count($confirmAction) == 2) {
                 $alert->onConfirm($confirmAction[0], [$confirmAction[1]]);
             }
             // Format: ['actionName']
@@ -177,9 +176,9 @@ class AlertHelper
     /**
      * Menampilkan dialog konfirmasi hapus data
      *
-     * @param string $text Pesan konfirmasi
-     * @param mixed $id ID data yang akan dihapus atau parameter lainnya
-     * @param string $action Nama action Livewire
+     * @param  string  $text  Pesan konfirmasi
+     * @param  mixed  $id  ID data yang akan dihapus atau parameter lainnya
+     * @param  string  $action  Nama action Livewire
      */
     public static function confirmDelete(?string $action = 'delete', ?string $text = 'Apakah Anda yakin ingin menghapus data ini?', $id = null): void
     {
@@ -200,9 +199,9 @@ class AlertHelper
     /**
      * Menampilkan dialog konfirmasi simpan data
      *
-     * @param string $text Pesan konfirmasi
-     * @param mixed $params Parameter tambahan (opsional)
-     * @param string $action Nama action Livewire
+     * @param  string  $text  Pesan konfirmasi
+     * @param  mixed  $params  Parameter tambahan (opsional)
+     * @param  string  $action  Nama action Livewire
      */
     public static function confirmSave(?string $action = 'save', ?string $text = 'Apakah Anda yakin ingin menyimpan perubahan ini?', $params = null): void
     {
@@ -223,9 +222,9 @@ class AlertHelper
     /**
      * Menampilkan dialog konfirmasi simpan dan keluar
      *
-     * @param string $text Pesan konfirmasi
-     * @param mixed $params Parameter tambahan (opsional)
-     * @param string $action Nama action Livewire
+     * @param  string  $text  Pesan konfirmasi
+     * @param  mixed  $params  Parameter tambahan (opsional)
+     * @param  string  $action  Nama action Livewire
      */
     public static function confirmSaveAndExit(?string $action = 'saveAndExit', ?string $text = 'Simpan perubahan dan keluar?', $params = null): void
     {
@@ -246,9 +245,9 @@ class AlertHelper
     /**
      * Menampilkan dialog konfirmasi publikasi
      *
-     * @param string $text Pesan konfirmasi
-     * @param mixed $params Parameter tambahan (opsional)
-     * @param string $action Nama action Livewire
+     * @param  string  $text  Pesan konfirmasi
+     * @param  mixed  $params  Parameter tambahan (opsional)
+     * @param  string  $action  Nama action Livewire
      */
     public static function confirmPublish(?string $action = 'publish', ?string $text = 'Apakah Anda yakin ingin mempublikasikan data ini?', $params = null): void
     {

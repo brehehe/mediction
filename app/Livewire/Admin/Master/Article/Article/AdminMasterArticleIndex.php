@@ -12,10 +12,13 @@ use Livewire\WithPagination;
 class AdminMasterArticleIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 10;
 
     public function updatedSearch()
@@ -45,18 +48,21 @@ class AdminMasterArticleIndex extends Component
                 $article->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Artikel berhasil dihapus.');
             }
 
             DB::rollBack();
+
             return AlertHelper::error('Gagal', 'Artikel tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting article', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus artikel.');
         }
     }

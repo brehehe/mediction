@@ -3,36 +3,43 @@
 namespace App\Livewire\Admin\Finance\Finance;
 
 use App\Helpers\AlertHelper;
-use App\Models\Account\Account;
 use App\Models\Account\AccountTransaction;
 use App\Models\Finance\Finance;
 use App\Models\Finance\FinanceItem;
 use App\Models\Finance\FinancePayment;
 use App\Models\Journal\Journal;
-use Livewire\Component;
 use Livewire\Attributes\Computed;
-use Session;
+use Livewire\Component;
 use Livewire\WithPagination;
+use Session;
 
 class AdminFinanceFinanceIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
         'date_from' => ['except' => ''],
         'date_to' => ['except' => ''],
         'type_filter' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $date_from = '';
+
     public $date_to = '';
+
     public $type_filter = '';
+
     public $finance_types = [
         'expenditure' => 'Pengeluaran',
         'reception' => 'Penerimaan',
-        'fund-transfer' => 'Pemindahan Dana'
+        'fund-transfer' => 'Pemindahan Dana',
     ];
 
     public function mount()
@@ -72,6 +79,7 @@ class AdminFinanceFinanceIndex extends Component
     public function editFinance($financeId)
     {
         Session::put('finance_finance_id', $financeId);
+
         return redirect()->route('user.finance.finance.detail');
     }
 
@@ -174,7 +182,7 @@ class AdminFinanceFinanceIndex extends Component
             ->orderBy('order', 'desc');
 
         return view('livewire.admin.finance.finance.admin-finance-finance-index', [
-            'finances' => $finance->paginate($this->perPage)
+            'finances' => $finance->paginate($this->perPage),
         ])
             ->extends('layout.app')
             ->section('content');

@@ -2,19 +2,18 @@
 
 namespace App\Models\Observation\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Master\CodeSystem\Observation\MasterObservationCode;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthObservationCode extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,7 +26,7 @@ class OneHealthObservationCode extends Model
             $modelCreate->coding_display = $modelCreate?->code?->display;
         });
 
-         static::saved(function ($model) {
+        static::saved(function ($model) {
 
             // Force commit any pending transactions before proceeding
             $initialTransactionLevel = DB::transactionLevel();
@@ -39,15 +38,13 @@ class OneHealthObservationCode extends Model
             }
 
             $model->updateQuietly([
-                'coding_display' => $model?->code?->display
+                'coding_display' => $model?->code?->display,
             ]);
         });
     }
 
     /**
      * Get the OHObservation that owns the OneHealthObservationCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHObservation(): BelongsTo
     {
@@ -56,8 +53,6 @@ class OneHealthObservationCode extends Model
 
     /**
      * Get the code that owns the OneHealthObservationCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function code(): BelongsTo
     {

@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Observation;
 
-use App\Models\Company\Company;
 use App\Models\Observation\OneHealth\OneHealthObservationCategory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterObservationCategory extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class MasterObservationCategory extends Model
 
     /**
      * Get all of the OHObservationCategory for the MasterObservationCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHObservationCategories(): HasMany
     {

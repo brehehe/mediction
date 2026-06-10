@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 
 class AdminController extends Controller
 {
@@ -22,7 +21,7 @@ class AdminController extends Controller
         $queues = $this->getQueues();
         $today = now()->format('Y-m-d');
 
-        return array_filter($queues, function($queue) use ($today) {
+        return array_filter($queues, function ($queue) use ($today) {
             return substr($queue['queue_time'], 0, 10) === $today;
         });
     }
@@ -35,7 +34,7 @@ class AdminController extends Controller
             'waiting' => 0,
             'in_progress' => 0,
             'completed' => 0,
-            'cancelled' => 0
+            'cancelled' => 0,
         ];
 
         foreach ($todayQueues as $queue) {
@@ -43,11 +42,11 @@ class AdminController extends Controller
         }
 
         // Sort by queue number
-        usort($todayQueues, function($a, $b) {
+        usort($todayQueues, function ($a, $b) {
             return $a['queue_number'] <=> $b['queue_number'];
         });
 
-        if (!view()->exists('admin.dashboard')) {
+        if (! view()->exists('admin.dashboard')) {
             return redirect('/user');
         }
 
@@ -69,10 +68,10 @@ class AdminController extends Controller
             }
         }
 
-        if (!$nextQueue) {
+        if (! $nextQueue) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tidak ada antrian yang menunggu'
+                'message' => 'Tidak ada antrian yang menunggu',
             ]);
         }
 
@@ -97,14 +96,14 @@ class AdminController extends Controller
         return response()->json([
             'success' => true,
             'message' => "Antrian nomor {$nextQueue['queue_number']} dipanggil!",
-            'queue_number' => $nextQueue['queue_number']
+            'queue_number' => $nextQueue['queue_number'],
         ]);
     }
 
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:waiting,in_progress,completed,cancelled'
+            'status' => 'required|in:waiting,in_progress,completed,cancelled',
         ]);
 
         $queues = $this->getQueues();
@@ -127,7 +126,7 @@ class AdminController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Status antrian berhasil diupdate!'
+            'message' => 'Status antrian berhasil diupdate!',
         ]);
     }
 }

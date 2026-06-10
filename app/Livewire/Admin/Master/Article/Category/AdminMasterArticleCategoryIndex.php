@@ -6,21 +6,26 @@ use App\Helpers\AlertHelper;
 use App\Models\Article\ArticleCategory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminMasterArticleCategoryIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
+
     public $search = '';
 
     public $perPage = 10;
+
     public $data_id;
+
     public $name;
+
     public $description;
 
     public function edit($id)
@@ -68,14 +73,16 @@ class AdminMasterArticleCategoryIndex extends Component
             DB::commit();
             $this->dispatch('close-modal', ['id' => 'modal']);
             $this->reset(['data_id', 'name', 'description']);
+
             return AlertHelper::success('Berhasil', 'Data berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving article category', [
                 'id' => $this->data_id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan data.');
         }
     }
@@ -97,18 +104,21 @@ class AdminMasterArticleCategoryIndex extends Component
                 $category->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting article category', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }

@@ -4,13 +4,14 @@ namespace App\Livewire\Admin\Promotion\Dashboard;
 
 use App\Models\Promotion\Promotion;
 use App\Models\Promotion\PromotionUsage;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
-use Carbon\Carbon;
 
 class AdminPromotionDashboardIndex extends Component
 {
     public $stats = [];
+
     public $chartData = [];
 
     public function mount()
@@ -55,7 +56,7 @@ class AdminPromotionDashboardIndex extends Component
 
             $last7Days->push([
                 'date' => $date->format('M d'),
-                'usage' => $usage
+                'usage' => $usage,
             ]);
         }
 

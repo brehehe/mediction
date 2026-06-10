@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationDispense\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseIdentifierUse;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationDispenseIdentifier extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -28,8 +28,6 @@ class OneHealthMedicationDispenseIdentifier extends Model
 
     /**
      * Get the OHMedicationDispense that owns the OneHealthMedicationDispenseIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationDispense(): BelongsTo
     {
@@ -38,8 +36,6 @@ class OneHealthMedicationDispenseIdentifier extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthMedicationDispenseIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -48,8 +44,6 @@ class OneHealthMedicationDispenseIdentifier extends Model
 
     /**
      * Get the user that owns the OneHealthMedicationDispenseIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function user(): BelongsTo
     {

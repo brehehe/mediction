@@ -2,7 +2,6 @@
 
 namespace App\Models\Patient;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\Patient\MasterPatientContactRelationship;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PatientContactRelationship extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class PatientContactRelationship extends Model
 
     /**
      * Get the patient that owns the PatientContact
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -37,8 +35,6 @@ class PatientContactRelationship extends Model
 
     /**
      * Get the relationshipCodingCode that owns the PatientContact
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function relationshipCodingCode(): BelongsTo
     {

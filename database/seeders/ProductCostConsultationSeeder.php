@@ -9,7 +9,6 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductType;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Unit\Unit;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ProductCostConsultationSeeder extends Seeder

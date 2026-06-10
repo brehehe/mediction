@@ -28,6 +28,7 @@ use App\Services\Product\ProductService;
 use App\Services\Promotion\BuyXGetYService;
 use App\Services\Promotion\PromotionSimplifiedService;
 use App\Traits\Product\ProductTrait;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -2484,7 +2485,7 @@ class AdminSalePosRecipeIndexNew extends Component
             TransactionInstallment::create([
                 'transaction_id' => $transaction->id,
                 'tenor' => $item['tenor'],
-                'due_date' => \Carbon\Carbon::createFromFormat('d/m/Y', $item['date'])->format('Y-m-d'),
+                'due_date' => Carbon::createFromFormat('d/m/Y', $item['date'])->format('Y-m-d'),
                 'amount' => $item['amount'],
                 'status' => 'unpaid',
             ]);

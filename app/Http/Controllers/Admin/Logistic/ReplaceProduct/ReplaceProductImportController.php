@@ -4,18 +4,21 @@ namespace App\Http\Controllers\Admin\Logistic\ReplaceProduct;
 
 use App\Http\Controllers\Controller;
 use App\Imports\ReplaceProductImport;
-use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Log;
 use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReplaceProductImportController extends Controller
 {
     /**
      * Import replace product data from Excel file
      *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function import(Request $request)
     {
@@ -35,7 +38,7 @@ class ReplaceProductImportController extends Controller
             ]);
 
             // Process the import
-            $import = new ReplaceProductImport();
+            $import = new ReplaceProductImport;
             Excel::import($import, $file);
 
             // Get import results
@@ -50,7 +53,7 @@ class ReplaceProductImportController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Import berhasil!',
-                'data' => $results
+                'data' => $results,
             ]);
         } catch (Exception $e) {
             // Log the error
@@ -62,8 +65,8 @@ class ReplaceProductImportController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Import gagal: ' . $e->getMessage(),
-                'error' => $e->getMessage()
+                'message' => 'Import gagal: '.$e->getMessage(),
+                'error' => $e->getMessage(),
             ], 422);
         }
     }
@@ -71,14 +74,14 @@ class ReplaceProductImportController extends Controller
     /**
      * Download template for replace product import
      *
-     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     * @return BinaryFileResponse
      */
     public function downloadTemplate()
     {
         try {
             $templatePath = storage_path('app/templates/replace_product_template.xlsx');
 
-            if (!file_exists($templatePath)) {
+            if (! file_exists($templatePath)) {
                 // Create template if not exists
                 $this->createTemplate();
             }
@@ -90,7 +93,7 @@ class ReplaceProductImportController extends Controller
                 'user_id' => auth()->id(),
             ]);
 
-            return back()->with('error', 'Gagal mengunduh template: ' . $e->getMessage());
+            return back()->with('error', 'Gagal mengunduh template: '.$e->getMessage());
         }
     }
 
@@ -111,7 +114,7 @@ class ReplaceProductImportController extends Controller
             'Notes',
             'Principle',
             'Unit',
-            'Category'
+            'Category',
         ];
 
         $sampleData = [
@@ -124,7 +127,7 @@ class ReplaceProductImportController extends Controller
                 'Hasil perhitungan fisik',
                 'Kimia Farma',
                 'Strip',
-                'Obat'
+                'Obat',
             ],
             [
                 'SKU002',
@@ -135,19 +138,19 @@ class ReplaceProductImportController extends Controller
                 'Beberapa unit sudah expired',
                 'Dexa Medica',
                 'Botol',
-                'Obat'
-            ]
+                'Obat',
+            ],
         ];
 
         // Create Excel file with PhpSpreadsheet
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         // Set headers
         $column = 'A';
         foreach ($headers as $header) {
-            $sheet->setCellValue($column . '1', $header);
-            $sheet->getStyle($column . '1')->getFont()->setBold(true);
+            $sheet->setCellValue($column.'1', $header);
+            $sheet->getStyle($column.'1')->getFont()->setBold(true);
             $sheet->getColumnDimension($column)->setAutoSize(true);
             $column++;
         }
@@ -157,7 +160,7 @@ class ReplaceProductImportController extends Controller
         foreach ($sampleData as $data) {
             $column = 'A';
             foreach ($data as $value) {
-                $sheet->setCellValue($column . $row, $value);
+                $sheet->setCellValue($column.$row, $value);
                 $column++;
             }
             $row++;
@@ -165,19 +168,18 @@ class ReplaceProductImportController extends Controller
 
         // Save template
         $templateDir = storage_path('app/templates');
-        if (!is_dir($templateDir)) {
+        if (! is_dir($templateDir)) {
             mkdir($templateDir, 0755, true);
         }
 
-        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer = new Xlsx($spreadsheet);
         $writer->save(storage_path('app/templates/replace_product_template.xlsx'));
     }
 
     /**
      * Get import history
      *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getImportHistory(Request $request)
     {
@@ -187,7 +189,7 @@ class ReplaceProductImportController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => [],
-                'message' => 'Import history retrieved successfully'
+                'message' => 'Import history retrieved successfully',
             ]);
         } catch (Exception $e) {
             Log::error('Failed to get import history', [
@@ -197,7 +199,7 @@ class ReplaceProductImportController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengambil riwayat import: ' . $e->getMessage()
+                'message' => 'Gagal mengambil riwayat import: '.$e->getMessage(),
             ], 500);
         }
     }

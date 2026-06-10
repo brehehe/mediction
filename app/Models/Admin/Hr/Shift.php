@@ -3,6 +3,7 @@
 namespace App\Models\Admin\Hr;
 
 use App\Models\Company\Company;
+use Database\Factories\Admin\Hr\ShiftFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Shift extends Model
 {
-    /** @use HasFactory<\Database\Factories\Admin\Hr\ShiftFactory> */
+    /** @use HasFactory<ShiftFactory> */
     use HasFactory;
 
     use HasUuids, SoftDeletes;

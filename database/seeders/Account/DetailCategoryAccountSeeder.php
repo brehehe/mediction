@@ -7,10 +7,8 @@ use App\Models\Account\CategoryAccount;
 use App\Models\Account\DetailCategoryAccount;
 use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
-use PhpOffice\PhpSpreadsheet\Calculation\Category;
 
 class DetailCategoryAccountSeeder extends Seeder
 {
@@ -21,24 +19,27 @@ class DetailCategoryAccountSeeder extends Seeder
     {
         //
         $file = database_path('seeders/csvs/detail_category_account.csv');
-        if (!File::exists($file)) {
+        if (! File::exists($file)) {
             $this->command->error("File $file tidak ditemukan.");
+
             return;
         }
         $csv = array_map('str_getcsv', file($file));
         $header = array_map('trim', array_shift($csv));
 
         $fileCategory = database_path('seeders/csvs/category_account.csv');
-        if (!File::exists($fileCategory)) {
+        if (! File::exists($fileCategory)) {
             $this->command->error("File $fileCategory tidak ditemukan.");
+
             return;
         }
         $csvCategory = array_map('str_getcsv', file($fileCategory));
         $headerCategory = array_map('trim', array_shift($csvCategory));
 
         $fileAccount = database_path('seeders/csvs/account.csv');
-        if (!File::exists($fileAccount)) {
+        if (! File::exists($fileAccount)) {
             $this->command->error("File $fileAccount tidak ditemukan.");
+
             return;
         }
         $csvAccount = array_map('str_getcsv', file($fileAccount));
@@ -87,7 +88,6 @@ class DetailCategoryAccountSeeder extends Seeder
                     'company_id' => $company->id,
                 ]);
             }
-
 
             $paymentMethods = PaymentMethod::where('company_id', $company->id)->get();
             foreach ($paymentMethods as $paymentMethod) {

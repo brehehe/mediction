@@ -4,20 +4,33 @@ namespace App\Livewire\Admin\Report\Incentive;
 
 use App\Models\User;
 use App\Models\User\UserIncentive;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Collection;
 
 class AdminReportIncentiveIndex extends Component
 {
     use WithPagination;
 
-    public $user_id, $search;
-    public $perPage = 5, $year, $month, $type;
+    public $user_id;
+
+    public $search;
+
+    public $perPage = 5;
+
+    public $year;
+
+    public $month;
+
+    public $type;
 
     // Array
-    public $getYears = [], $getMonths = [], $getUsers = [];
+    public $getYears = [];
+
+    public $getMonths = [];
+
+    public $getUsers = [];
 
     public function mount()
     {
@@ -45,7 +58,7 @@ class AdminReportIncentiveIndex extends Component
         foreach ($months as $number => $name) {
             $this->getMonths[] = [
                 'number' => $number,
-                'name' => $name
+                'name' => $name,
             ];
         }
 
@@ -61,7 +74,7 @@ class AdminReportIncentiveIndex extends Component
     {
         $userIncentive = $this->getFilteredQuery();
 
-        $filename = 'incentive_report_' . $this->year . '_' . sprintf('%02d', $this->month) . '.xlsx';
+        $filename = 'incentive_report_'.$this->year.'_'.sprintf('%02d', $this->month).'.xlsx';
 
         // Return collection for export - you'll need to implement IncentiveExport class
         return $userIncentive->get();
@@ -73,7 +86,7 @@ class AdminReportIncentiveIndex extends Component
         $data = [
             'userIncentives' => $userIncentive->get(),
             'statistics' => $this->getStatistics(),
-            'period' => $this->getMonths[$this->month - 1]['name'] . ' ' . $this->year
+            'period' => $this->getMonths[$this->month - 1]['name'].' '.$this->year,
         ];
 
         // Return data for PDF - you'll need to implement PDF generation
@@ -135,7 +148,7 @@ class AdminReportIncentiveIndex extends Component
             if (isset($this->getMonths[$monthIndex])) {
                 $result[] = [
                     'month' => $this->getMonths[$monthIndex]['name'],
-                    'total' => $item->total
+                    'total' => $item->total,
                 ];
             }
         }

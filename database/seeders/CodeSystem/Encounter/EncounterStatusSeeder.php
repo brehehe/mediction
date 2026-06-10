@@ -2,11 +2,8 @@
 
 namespace Database\Seeders\CodeSystem\Encounter;
 
-use Illuminate\Support\Str;
-use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use App\Models\Master\CodeSystem\Encounter\EncounterStatus;
 use App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
 class EncounterStatusSeeder extends Seeder
@@ -26,8 +23,8 @@ class EncounterStatusSeeder extends Seeder
             // $property = collect($value['property'])->firstWhere('code', 'notSelectable');
 
             MasterEncounterStatus::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
                 // 'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);

@@ -28,10 +28,11 @@ class SystemUpdate extends Model
     {
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'ilike', '%' . $search . '%')
-                    ->orWhere('content', 'ilike', '%' . $search . '%');
+                $q->where('title', 'ilike', '%'.$search.'%')
+                    ->orWhere('content', 'ilike', '%'.$search.'%');
             });
         }
+
         return $query;
     }
 
@@ -43,7 +44,7 @@ class SystemUpdate extends Model
             $lastOrder = static::max('order');
             $model->order = $lastOrder ? $lastOrder + 1 : 1;
 
-            if (!$model->published_at) {
+            if (! $model->published_at) {
                 $model->published_at = now();
             }
         });
@@ -51,7 +52,7 @@ class SystemUpdate extends Model
 
     public function getTypeColorAttribute()
     {
-        return match($this->type) {
+        return match ($this->type) {
             'info' => 'blue',
             'warning' => 'yellow',
             'success' => 'green',
@@ -62,7 +63,7 @@ class SystemUpdate extends Model
 
     public function getTypeIconAttribute()
     {
-        return match($this->type) {
+        return match ($this->type) {
             'info' => 'fa-info-circle',
             'warning' => 'fa-exclamation-triangle',
             'success' => 'fa-check-circle',

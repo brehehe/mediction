@@ -4,13 +4,15 @@ namespace App\Livewire\Promotion;
 
 use App\Models\PromotionEvent;
 use App\Services\PromotionAnalyticsService;
-use Livewire\Component;
 use Carbon\Carbon;
+use Livewire\Component;
 
 class PromotionDashboard extends Component
 {
     public $dateRange = '30';
+
     public $selectedMetric = 'revenue';
+
     public $refreshInterval = 30000; // 30 seconds
 
     protected $listeners = ['refreshDashboard' => 'loadDashboardData'];
@@ -32,7 +34,7 @@ class PromotionDashboard extends Component
 
     public function loadDashboardData()
     {
-        $analyticsService = new PromotionAnalyticsService();
+        $analyticsService = new PromotionAnalyticsService;
 
         // Get date range
         $dateRange = $this->getDateRange();
@@ -67,26 +69,26 @@ class PromotionDashboard extends Component
 
         return [
             'start' => $start->format('Y-m-d'),
-            'end' => $end->format('Y-m-d')
+            'end' => $end->format('Y-m-d'),
         ];
     }
 
     public function exportAnalytics()
     {
         try {
-            $analyticsService = new PromotionAnalyticsService();
+            $analyticsService = new PromotionAnalyticsService;
             $dateRange = $this->getDateRange();
             $data = $analyticsService->getPromotionAnalytics(null, $dateRange);
 
             // Here you would implement export logic (CSV, Excel, PDF)
             $this->dispatch('export-started', [
                 'message' => 'Export analytics dimulai...',
-                'type' => 'info'
+                'type' => 'info',
             ]);
         } catch (\Exception $e) {
             $this->dispatch('export-error', [
                 'message' => 'Gagal mengexport data analytics',
-                'type' => 'error'
+                'type' => 'error',
             ]);
         }
     }

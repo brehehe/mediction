@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Admin\Hr\Monitoring;
 
-use Livewire\Component;
 use App\Models\Leave;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminHrLeaveMonitorIndex extends Component
@@ -11,14 +11,16 @@ class AdminHrLeaveMonitorIndex extends Component
     use WithPagination;
 
     public $search = '';
+
     public $perPage = 10;
+
     public $filterStatus = 'all';
 
     public function updatingSearch()
     {
         $this->resetPage();
     }
-    
+
     public function updatingFilterStatus()
     {
         $this->resetPage();
@@ -46,7 +48,7 @@ class AdminHrLeaveMonitorIndex extends Component
     {
         $leaves = Leave::with('user')
             ->whereHas('user', function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%');
             })
             ->when($this->filterStatus !== 'all', function ($query) {
                 $query->where('status', $this->filterStatus);
@@ -55,7 +57,7 @@ class AdminHrLeaveMonitorIndex extends Component
             ->paginate($this->perPage);
 
         return view('livewire.admin.hr.monitoring.admin-hr-leave-monitor-index', [
-            'leaves' => $leaves
+            'leaves' => $leaves,
         ])->extends('layout.app')
             ->section('content');
     }

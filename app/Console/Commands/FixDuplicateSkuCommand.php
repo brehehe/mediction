@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Product\Product;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class FixDuplicateSkuCommand extends Command
 {
@@ -78,11 +77,11 @@ class FixDuplicateSkuCommand extends Command
                 ];
 
                 if ($isDryRun) {
-                    $this->warn("  → {$product->name} (ID: {$product->id}) - Akan diubah: " . ($oldSku ?: '[KOSONG]') . " → {$newSku}");
+                    $this->warn("  → {$product->name} (ID: {$product->id}) - Akan diubah: ".($oldSku ?: '[KOSONG]')." → {$newSku}");
                 } else {
                     $product->sku_number = $newSku;
                     $product->save();
-                    $this->info("  ✓ {$product->name} (ID: {$product->id}) - Diubah: " . ($oldSku ?: '[KOSONG]') . " → {$newSku}");
+                    $this->info("  ✓ {$product->name} (ID: {$product->id}) - Diubah: ".($oldSku ?: '[KOSONG]')." → {$newSku}");
                     $totalChanged++;
                 }
             }
@@ -91,7 +90,7 @@ class FixDuplicateSkuCommand extends Command
         if ($isDryRun) {
             $this->newLine();
             $this->warn('🔸 DRY RUN MODE - Tidak ada perubahan yang disimpan');
-            $this->info("📊 Total produk yang akan diubah: " . count($changes));
+            $this->info('📊 Total produk yang akan diubah: '.count($changes));
         } else {
             $this->newLine();
             $this->info("✅ Selesai! Total {$totalChanged} SKU berhasil diperbarui");
@@ -117,7 +116,7 @@ class FixDuplicateSkuCommand extends Command
      */
     private function makeSkuUnique($sku, $companyId, $excludeProductId, $attempt = 1)
     {
-        $finalSku = $attempt === 1 ? $sku : $sku . '-' . ($attempt - 1);
+        $finalSku = $attempt === 1 ? $sku : $sku.'-'.($attempt - 1);
 
         if ($this->isSkuDuplicate($finalSku, $companyId, $excludeProductId)) {
             return $this->makeSkuUnique($sku, $companyId, $excludeProductId, $attempt + 1);
@@ -143,7 +142,7 @@ class FixDuplicateSkuCommand extends Command
         $prefix = preg_replace('/[^A-Za-z0-9]/', '', $firstWord);
         $prefix = strtoupper(substr($prefix, 0, 3));
 
-        return !empty($prefix) ? $prefix : 'PRD';
+        return ! empty($prefix) ? $prefix : 'PRD';
     }
 
     /**
@@ -151,28 +150,28 @@ class FixDuplicateSkuCommand extends Command
      */
     private function generateNextIncrementalSku($companyId, $prefix)
     {
-        $lastProduct = Product::where('sku_number', 'like', $prefix . '%')
+        $lastProduct = Product::where('sku_number', 'like', $prefix.'%')
             ->where('company_id', $companyId)
             ->whereRaw("sku_number ~ '^{$prefix}[0-9]+$'") // Gunakan regex untuk memastikan format Prefix + Angka
             ->orderByRaw('LENGTH(sku_number) DESC')
             ->orderBy('sku_number', 'DESC')
             ->first();
 
-        if (!$lastProduct) {
-            return $prefix . '001';
+        if (! $lastProduct) {
+            return $prefix.'001';
         }
 
         $lastSku = $lastProduct->sku_number;
         $numberPart = str_replace($prefix, '', $lastSku);
 
-        if (!is_numeric($numberPart)) {
-            return $prefix . '001';
+        if (! is_numeric($numberPart)) {
+            return $prefix.'001';
         }
 
         $number = (int) $numberPart;
         $nextNumber = str_pad((string) ($number + 1), 3, '0', STR_PAD_LEFT);
 
-        return $prefix . $nextNumber;
+        return $prefix.$nextNumber;
     }
 
     /**
@@ -184,7 +183,7 @@ class FixDuplicateSkuCommand extends Command
             return;
         }
 
-        $logPath = storage_path('logs/sku_fix_' . now()->format('Y-m-d_His') . '.json');
+        $logPath = storage_path('logs/sku_fix_'.now()->format('Y-m-d_His').'.json');
         file_put_contents($logPath, json_encode($changes, JSON_PRETTY_PRINT));
 
         $this->info("📝 Log perubahan disimpan di: {$logPath}");

@@ -4,11 +4,11 @@ namespace App\Livewire\Admin\Master\Company;
 
 use App\Helpers\AlertHelper;
 use App\Models\Company\Company;
+use DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Session;
-use DB;
-use Illuminate\Support\Facades\Log;
 
 class AdminMasterCompanyIndex extends Component
 {
@@ -51,13 +51,15 @@ class AdminMasterCompanyIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
             AlertHelper::error('Data Gagal Dihapus');
-            return Log::error('Error deleting company: ' . $e->getMessage());
+
+            return Log::error('Error deleting company: '.$e->getMessage());
         }
     }
 
     public function edit($id)
     {
         Session::put('company_id', $id);
+
         return redirect()->route('user.master.company.detail');
     }
 

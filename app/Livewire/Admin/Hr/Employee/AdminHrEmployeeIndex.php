@@ -15,19 +15,18 @@ use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use App\Traits\Region\RegionTrait;
-use Illuminate\Console\View\Components\Alert;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 class AdminHrEmployeeIndex extends Component
 {
-    use WithPagination, WithFileUploads, RegionTrait;
+    use RegionTrait, WithFileUploads, WithPagination;
 
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
@@ -40,59 +39,99 @@ class AdminHrEmployeeIndex extends Component
 
     // User
     public $data_id;
+
     public $name;
+
     public $username;
+
     public $email;
+
     public $password;
+
     public $profile;
+
     public $profile_old;
+
     public $phone;
+
     public $company_id;
 
     // User Detail
     public $address;
+
     public $identity_card;
+
     public $blood_group;
+
     public $administrative_gender;
+
     public $birth_date;
+
     public $deceased_date;
+
     public $marital_status;
+
     public $role_ids = [];
+
     public $is_head = false;
+
     public $is_active = false;
+
     public $province_code;
+
     public $city_code;
+
     public $district_code;
+
     public $sub_district_code;
+
     public $rt_code;
+
     public $rw_code;
 
     public $maritalStatusDetails = [];
+
     public $administrativeGenderDetails = [];
+
     public $roles = [];
+
     public $provinces = [];
+
     public $cities = [];
+
     public $districts = [];
+
     public $subDistricts = [];
+
     public $companys = [];
 
     // Doctor
     public $sip_number;
+
     public $specialization;
+
     public $doctor_type = 'general';
+
     public $type = 'in';
 
     // Price
     public $incentive_doctor = 0;
+
     public $incentive_pharmacy = 0;
+
     public $incentive_nurse = 0;
+
     public $incentive_cashier = 0;
+
     public $price_doctor = 0;
 
     // Type Incentive
     public $type_incentive_doctor = 'rupiah';
+
     public $type_incentive_nurse = 'rupiah';
+
     public $type_incentive_pharmacy = 'rupiah';
+
     public $type_incentive_cashier = 'rupiah';
 
     public $license_number;
@@ -160,6 +199,7 @@ class AdminHrEmployeeIndex extends Component
         $this->type_incentive_pharmacy = 'rupiah';
         $this->type_incentive_cashier = 'rupiah';
         $this->provinces = $this->getProvinceTrait();
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
@@ -168,6 +208,7 @@ class AdminHrEmployeeIndex extends Component
         $this->reset(['data_id', 'name', 'username', 'email', 'password', 'profile', 'profile_old', 'phone', 'address', 'identity_card', 'blood_group', 'administrative_gender', 'birth_date', 'deceased_date', 'marital_status', 'role_ids', 'is_head', 'is_active', 'sip_number', 'specialization', 'doctor_type', 'type', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier', 'price_doctor', 'province_code', 'city_code', 'district_code', 'sub_district_code', 'provinces', 'cities', 'districts', 'subDistricts', 'rt_code', 'rw_code', 'license_number', 'company_id']);
         $this->resetErrorBag();
         $this->resetValidation();
+
         return $this->dispatch('close-modal', ['id' => 'modal']);
     }
 
@@ -225,14 +266,14 @@ class AdminHrEmployeeIndex extends Component
             $this->license_number = $user->userDetail->license_number;
             $this->is_head =
                 $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->is_head ?? false;
+                    ->companyRoles()
+                    ->where('company_id', Auth::user()->company_id)
+                    ->first()->is_head ?? false;
             $this->is_active =
                 $user
-                ->companyRoles()
-                ->where('company_id', Auth::user()->company_id)
-                ->first()->is_active ?? false;
+                    ->companyRoles()
+                    ->where('company_id', Auth::user()->company_id)
+                    ->first()->is_active ?? false;
         }
 
         if ($user->userPrice) {
@@ -329,7 +370,7 @@ class AdminHrEmployeeIndex extends Component
         $currentCompanyId = Auth::user()->company_id;
 
         // Cleanup orphaned users before attempting to create new one
-        if (!$this->data_id) { // Only for new employees, not updates
+        if (! $this->data_id) { // Only for new employees, not updates
             $this->cleanupOrphanedUsers(
                 $this->email,
                 $this->phone,
@@ -393,21 +434,21 @@ class AdminHrEmployeeIndex extends Component
             // Handle user creation/update with smart identity resolution
             $userResult = $this->handleUserIdentityResolution($currentCompanyId);
 
-            if (!$userResult['success']) {
+            if (! $userResult['success']) {
                 DB::rollBack();
+
                 return AlertHelper::error('Gagal', $userResult['message']);
             }
 
             $user = $userResult['user'];
 
             // Simpan referensi user baru untuk cleanup jika diperlukan
-            if (!$userResult['is_update']) {
+            if (! $userResult['is_update']) {
                 $createdUser = $user;
             }
 
             // Update user detail
             $this->updateUserDetail($user);
-
 
             // Update user prices
             $this->updateUserPrices($user, $currentCompanyId);
@@ -439,8 +480,8 @@ class AdminHrEmployeeIndex extends Component
                 $this->cleanupFailedUser($createdUser);
             }
 
-            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. ' . $th->getMessage());
-            Log::error('Error saving user: ' . $th->getMessage(), [
+            AlertHelper::error('Gagal', 'Pengguna gagal disimpan. '.$th->getMessage());
+            Log::error('Error saving user: '.$th->getMessage(), [
                 'user_id' => Auth::id(),
                 'data' => [
                     'name' => $this->name,
@@ -476,7 +517,7 @@ class AdminHrEmployeeIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error cleaning up failed user', [
                 'user_id' => $user->id,
-                'cleanup_error' => $e->getMessage()
+                'cleanup_error' => $e->getMessage(),
             ]);
         }
     }
@@ -492,9 +533,15 @@ class AdminHrEmployeeIndex extends Component
             $cleanupCriteria = [];
 
             // Kumpulkan kriteria untuk pencarian
-            if ($email) $cleanupCriteria['email'] = $email;
-            if ($phone) $cleanupCriteria['phone'] = $phone;
-            if ($username) $cleanupCriteria['username'] = $username;
+            if ($email) {
+                $cleanupCriteria['email'] = $email;
+            }
+            if ($phone) {
+                $cleanupCriteria['phone'] = $phone;
+            }
+            if ($username) {
+                $cleanupCriteria['username'] = $username;
+            }
 
             if (empty($cleanupCriteria)) {
                 return;
@@ -518,7 +565,7 @@ class AdminHrEmployeeIndex extends Component
                         'phone' => $user->phone,
                         'username' => $user->username,
                         'name' => $user->name,
-                        'created_at' => $user->created_at
+                        'created_at' => $user->created_at,
                     ]);
 
                     // Gunakan method cleanup yang sudah ada
@@ -528,7 +575,7 @@ class AdminHrEmployeeIndex extends Component
         } catch (\Exception $e) {
             Log::error('Error in cleanupOrphanedUsers', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
             // Don't throw exception, just log it
         }
@@ -560,12 +607,12 @@ class AdminHrEmployeeIndex extends Component
             $fieldLabel = $this->getFieldLabel($field);
             $errorMessage = "{$fieldLabel} '{$value}' sudah digunakan oleh karyawan lain dalam perusahaan ini ({$existingUser->name}).";
 
-            Log::warning("Employee validation failed", [
+            Log::warning('Employee validation failed', [
                 'field' => $field,
                 'value' => $value,
                 'existing_user_id' => $existingUser->id,
                 'existing_user_name' => $existingUser->name,
-                'is_soft_deleted' => !is_null($existingUser->deleted_at)
+                'is_soft_deleted' => ! is_null($existingUser->deleted_at),
             ]);
 
             $fail($errorMessage);
@@ -634,7 +681,7 @@ class AdminHrEmployeeIndex extends Component
     protected function updateExistingUser($companyId)
     {
         $user = User::find($this->data_id);
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('User tidak ditemukan');
         }
 
@@ -790,6 +837,7 @@ class AdminHrEmployeeIndex extends Component
         $this->reset(['data_id', 'incentive_doctor', 'incentive_pharmacy', 'incentive_nurse', 'incentive_cashier', 'type_incentive_doctor', 'type_incentive_nurse', 'type_incentive_pharmacy', 'type_incentive_cashier']);
         $this->resetErrorBag();
         $this->resetValidation();
+
         return $this->dispatch('close-modal', ['id' => 'modal-price']);
     }
 
@@ -828,18 +876,19 @@ class AdminHrEmployeeIndex extends Component
             );
 
             DB::commit();
+
             return AlertHelper::success('Berhasil', 'Insentif berhasil disimpan.');
         } catch (\Throwable $th) {
             DB::rollBack();
-            AlertHelper::error('Gagal', 'Insentif gagal disimpan. ' . $th->getMessage());
-            Log::error('Error saving user price: ' . $th->getMessage(), [
+            AlertHelper::error('Gagal', 'Insentif gagal disimpan. '.$th->getMessage());
+            Log::error('Error saving user price: '.$th->getMessage(), [
                 'user_id' => Auth::id(),
                 'data' => [
                     'user_id' => $user->id,
                 ],
             ]);
         }
-        return;
+
     }
 
     public function render()
@@ -848,9 +897,9 @@ class AdminHrEmployeeIndex extends Component
 
         $companyIds = $company->is_main
             ? Company::where('company_id', $company->id)
-            ->orWhere('id', $company->id)
-            ->pluck('id')
-            ->toArray() // <--- tambahkan ini
+                ->orWhere('id', $company->id)
+                ->pluck('id')
+                ->toArray() // <--- tambahkan ini
             : [$company->id]; // hanya cabang
 
         $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir', 'Resepsionis'])

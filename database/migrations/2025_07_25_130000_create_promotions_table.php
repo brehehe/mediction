@@ -32,7 +32,7 @@ return new class extends Migration
                 'first_time_buyer',
                 'volume_discount',
                 'membership_discount',
-                'seasonal_discount'
+                'seasonal_discount',
             ]);
             $table->enum('promotion_type', ['persen', 'rupiah'])->default('persen');
             $table->decimal('promotion_value', 15, 2)->nullable(); // Nilai potongan

@@ -13,6 +13,7 @@ class AdminNotificationIndex extends Component
     use WithPagination;
 
     public $status = 'unread'; // 'all', 'unread', 'read'
+
     public $search = '';
 
     public function mount()
@@ -38,19 +39,19 @@ class AdminNotificationIndex extends Component
 
     public function markAllRead()
     {
-         Notification::where('company_id', Auth::user()->company_id)
+        Notification::where('company_id', Auth::user()->company_id)
             ->where('is_read', false)
             ->update(['is_read' => true, 'read_at' => now()]);
 
-         $this->dispatch('notificationCheckRequired');
+        $this->dispatch('notificationCheckRequired');
     }
 
     public function deleteAll()
     {
-         Notification::where('company_id', Auth::user()->company_id)->delete();
+        Notification::where('company_id', Auth::user()->company_id)->delete();
 
-         $this->dispatch('notificationCheckRequired');
-         session()->flash('message', 'Semua notifikasi berhasil dihapus.');
+        $this->dispatch('notificationCheckRequired');
+        session()->flash('message', 'Semua notifikasi berhasil dihapus.');
     }
 
     public function runCheck()
@@ -69,7 +70,7 @@ class AdminNotificationIndex extends Component
 
     public function render()
     {
-        $query = Notification::where('company_id', Auth::user()->company_id) ->whereNotNull('title')
+        $query = Notification::where('company_id', Auth::user()->company_id)->whereNotNull('title')
             ->whereNotNull('data') // Filter out empty notifications
             ->whereNotNull('type');
 
@@ -79,19 +80,19 @@ class AdminNotificationIndex extends Component
             $query->where('is_read', true);
         }
 
-        if (!empty($this->search)) {
-            $query->where(function($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('message', 'like', '%' . $this->search . '%');
+        if (! empty($this->search)) {
+            $query->where(function ($q) {
+                $q->where('title', 'like', '%'.$this->search.'%')
+                    ->orWhere('message', 'like', '%'.$this->search.'%');
             });
         }
 
         $notifications = $query->latest()->paginate(10);
 
         return view('livewire.admin.notification.admin-notification-index', [
-            'notifications' => $notifications
+            'notifications' => $notifications,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

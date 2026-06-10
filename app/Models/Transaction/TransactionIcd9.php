@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionIcd9 extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -23,6 +24,7 @@ class TransactionIcd9 extends Model
     {
         return $this->belongsTo(Icd9::class, 'icd9_id');
     }
+
     public function transaction()
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');

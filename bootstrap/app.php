@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 // 'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
                 // 'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
                 // 'api.key'            => \App\Http\Middleware\ApiKeyMiddleware::class
-                'authenticate-mobile' => AuthenticateMobile::class
+                'authenticate-mobile' => AuthenticateMobile::class,
             ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

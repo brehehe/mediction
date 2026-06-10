@@ -13,8 +13,8 @@ class DoctorService
     /**
      * Create a new class instance.
      */
-
     public $company;
+
     public function __construct()
     {
         //
@@ -25,14 +25,14 @@ class DoctorService
     {
 
         if ($location_id && $date) {
-           $days = [
-                'Sunday'    => 'Minggu',
-                'Monday'    => 'Senin',
-                'Tuesday'   => 'Selasa',
+            $days = [
+                'Sunday' => 'Minggu',
+                'Monday' => 'Senin',
+                'Tuesday' => 'Selasa',
                 'Wednesday' => 'Rabu',
-                'Thursday'  => 'Kamis',
-                'Friday'    => 'Jumat',
-                'Saturday'  => 'Sabtu',
+                'Thursday' => 'Kamis',
+                'Friday' => 'Jumat',
+                'Saturday' => 'Sabtu',
             ];
 
             $englishDay = Carbon::parse($date)->englishDayOfWeek;
@@ -59,15 +59,15 @@ class DoctorService
                 ->pluck('total', 'control_doctor_id'); // [control_doctor_id => total]
 
             return $controlDoctorRows->filter(function ($item) use ($transactionCounts) {
-                    // dokter unlimited tetap tampil
-                    if ($item->is_unlimited) {
-                        return true;
-                    }
+                // dokter unlimited tetap tampil
+                if ($item->is_unlimited) {
+                    return true;
+                }
 
-                    $count = (int) ($transactionCounts[$item->id] ?? 0);
+                $count = (int) ($transactionCounts[$item->id] ?? 0);
 
-                    return $count < (int) $item->max_patients;
-                })
+                return $count < (int) $item->max_patients;
+            })
                 ->map(function ($item) use ($transactionCounts, $days, $date) {
                     $countTransactions = (int) ($transactionCounts[$item->id] ?? 0);
 
@@ -75,7 +75,7 @@ class DoctorService
                     $remainingQuota = $item->is_unlimited ? null : max(0, ((int) $item->max_patients - $countTransactions));
                     $isFull = $item->is_unlimited ? false : ($countTransactions >= (int) $item->max_patients);
 
-                    return (object)[
+                    return (object) [
                         // jadwal / control
                         'id' => $item->id, // id control_doctor (jadwal)
                         'days' => $days,

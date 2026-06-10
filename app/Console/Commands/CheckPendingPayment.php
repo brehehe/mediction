@@ -4,10 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\Notification;
 use App\Models\Transaction\Transaction;
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CheckPendingPayment extends Command
 {
@@ -30,7 +30,7 @@ class CheckPendingPayment extends Command
      */
     public function handle()
     {
-        $this->info("Checking pending payments...");
+        $this->info('Checking pending payments...');
 
         // Group by company to send summary notification per company
         $pendingTransactions = Transaction::where('is_pending_payment', true)
@@ -42,7 +42,9 @@ class CheckPendingPayment extends Command
         $notificationCount = 0;
 
         foreach ($pendingTransactions as $pending) {
-            if ($pending->total_count <= 0) continue;
+            if ($pending->total_count <= 0) {
+                continue;
+            }
 
             $companyId = $pending->company_id;
             $count = $pending->total_count;
@@ -87,14 +89,14 @@ class CheckPendingPayment extends Command
             } catch (\Exception $e) {
                 Log::error('Failed to create pending payment notification', [
                     'company_id' => $companyId,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
 
         $this->info("Created {$notificationCount} pending payment notifications.");
-        Log::info("CheckPendingPayment completed", [
-            'notifications_created' => $notificationCount
+        Log::info('CheckPendingPayment completed', [
+            'notifications_created' => $notificationCount,
         ]);
 
         return Command::SUCCESS;

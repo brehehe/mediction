@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationRequest;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageDoseRate;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosagePeriodUnit;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestDosageRoute;
@@ -16,7 +15,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MedicationRequestDosageInstruction extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -31,8 +31,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the medicationReq that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationReq(): BelongsTo
     {
@@ -41,8 +39,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the timingRepeatCode that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function timingRepeatPeriodUnit(): BelongsTo
     {
@@ -51,8 +47,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the  that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function routeTimingCode(): BelongsTo
     {
@@ -61,8 +55,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the doseTypeCodingCode that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function doseTypeCodingCode(): BelongsTo
     {
@@ -71,8 +63,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the user that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function doseRateQuantityOrderable(): BelongsTo
     {
@@ -81,8 +71,6 @@ class MedicationRequestDosageInstruction extends Model
 
     /**
      * Get the dosageRateQuantityValue that owns the MedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function dosageRateQuantityValue(): BelongsTo
     {

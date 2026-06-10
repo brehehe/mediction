@@ -17,7 +17,7 @@ class syncQuantityLockService
     public function syncQuantityLock($productId, $branchId)
     {
         $product = Product::find($productId);
-        if (!$product || $product->is_non_stock) {
+        if (! $product || $product->is_non_stock) {
             return;
         }
 

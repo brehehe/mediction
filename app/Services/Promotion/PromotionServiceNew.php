@@ -2,9 +2,8 @@
 
 namespace App\Services\Promotion;
 
-use App\Models\Promotion\PromotionSimplified;
 use App\Models\Product\Product;
-use App\Models\Product\ProductPrice;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -19,26 +18,26 @@ class PromotionServiceNew
     {
         try {
             $product = Product::with('productPrice')->find($productId);
-            if (!$product || !$product->productPrice) {
+            if (! $product || ! $product->productPrice) {
                 return [
                     'original_price' => 0,
                     'final_price' => 0,
                     'discount_amount' => 0,
                     'discount_percentage' => 0,
-                    'applied_promotions' => []
+                    'applied_promotions' => [],
                 ];
             }
 
             $originalPrice = $product->productPrice->price * $quantity;
             $bestPromotion = $this->findBestPromotion($productId, $originalPrice, $userId, $companyId);
 
-            if (!$bestPromotion) {
+            if (! $bestPromotion) {
                 return [
                     'original_price' => $originalPrice,
                     'final_price' => $originalPrice,
                     'discount_amount' => 0,
                     'discount_percentage' => 0,
-                    'applied_promotions' => []
+                    'applied_promotions' => [],
                 ];
             }
 
@@ -58,17 +57,18 @@ class PromotionServiceNew
                     'code' => $bestPromotion->code,
                     'type' => $bestPromotion->type,
                     'discount_type' => $bestPromotion->discount_type,
-                    'discount_value' => $bestPromotion->discount_value
-                ]
+                    'discount_value' => $bestPromotion->discount_value,
+                ],
             ];
         } catch (\Exception $e) {
-            Log::error('Error applying promotion to product: ' . $e->getMessage());
+            Log::error('Error applying promotion to product: '.$e->getMessage());
+
             return [
                 'original_price' => 0,
                 'final_price' => 0,
                 'discount_amount' => 0,
                 'discount_percentage' => 0,
-                'applied_promotions' => []
+                'applied_promotions' => [],
             ];
         }
     }
@@ -116,17 +116,17 @@ class PromotionServiceNew
 
         foreach ($promotions as $promotion) {
             // Check if promotion applies to this product
-            if (!$this->isPromotionApplicableToProduct($promotion, $productId)) {
+            if (! $this->isPromotionApplicableToProduct($promotion, $productId)) {
                 continue;
             }
 
             // Check if promotion applies to this user
-            if (!$this->isPromotionApplicableToUser($promotion, $userId)) {
+            if (! $this->isPromotionApplicableToUser($promotion, $userId)) {
                 continue;
             }
 
             // Check quota limits
-            if (!$this->isPromotionQuotaAvailable($promotion, $userId)) {
+            if (! $this->isPromotionQuotaAvailable($promotion, $userId)) {
                 continue;
             }
 
@@ -153,6 +153,7 @@ class PromotionServiceNew
 
         if ($promotion->target_type === 'products') {
             $selectedProducts = $promotion->selected_products ?? [];
+
             return in_array($productId, $selectedProducts);
         }
 
@@ -164,12 +165,13 @@ class PromotionServiceNew
      */
     private function isPromotionApplicableToUser($promotion, $userId)
     {
-        if (!$userId || $promotion->target_type === 'all') {
+        if (! $userId || $promotion->target_type === 'all') {
             return true;
         }
 
         if ($promotion->target_type === 'users') {
             $selectedUsers = $promotion->selected_users ?? [];
+
             return in_array($userId, $selectedUsers);
         }
 
@@ -177,6 +179,7 @@ class PromotionServiceNew
             $user = User::find($userId);
             if ($user) {
                 $selectedCompanies = $promotion->selected_companies ?? [];
+
                 return in_array($user->company_id, $selectedCompanies);
             }
         }
@@ -233,6 +236,7 @@ class PromotionServiceNew
                 if ($promotion->max_discount && $discount > $promotion->max_discount) {
                     $discount = $promotion->max_discount;
                 }
+
                 return $discount;
 
             case 'fixed':
@@ -288,6 +292,7 @@ class PromotionServiceNew
                 if ($promotion->max_cashback && $cashback > $promotion->max_cashback) {
                     $cashback = $promotion->max_cashback;
                 }
+
                 return $cashback;
 
             case 'free_shipping':
@@ -313,20 +318,20 @@ class PromotionServiceNew
             ->where('company_id', $companyId ?? Auth::user()->company_id ?? 1)
             ->first();
 
-        if (!$promotion) {
+        if (! $promotion) {
             return [
                 'success' => false,
                 'message' => 'Kode promosi tidak valid atau sudah tidak aktif',
-                'discount_amount' => 0
+                'discount_amount' => 0,
             ];
         }
 
         // Check if promotion is currently valid
-        if (!$this->isPromotionCurrentlyValid($promotion)) {
+        if (! $this->isPromotionCurrentlyValid($promotion)) {
             return [
                 'success' => false,
                 'message' => 'Kode promosi sudah tidak berlaku',
-                'discount_amount' => 0
+                'discount_amount' => 0,
             ];
         }
 
@@ -340,8 +345,8 @@ class PromotionServiceNew
         if ($promotion->minimum_purchase > 0 && $totalAmount < $promotion->minimum_purchase) {
             return [
                 'success' => false,
-                'message' => 'Minimal pembelian Rp ' . number_format($promotion->minimum_purchase, 0, ',', '.') . ' untuk menggunakan kode ini',
-                'discount_amount' => 0
+                'message' => 'Minimal pembelian Rp '.number_format($promotion->minimum_purchase, 0, ',', '.').' untuk menggunakan kode ini',
+                'discount_amount' => 0,
             ];
         }
 
@@ -352,7 +357,7 @@ class PromotionServiceNew
             'success' => true,
             'message' => 'Kode promosi berhasil diterapkan',
             'discount_amount' => $discountAmount,
-            'promotion' => $promotion
+            'promotion' => $promotion,
         ];
     }
 
@@ -382,7 +387,7 @@ class PromotionServiceNew
         }
 
         // Check applicable days
-        if ($promotion->applicable_days && !in_array($currentDay, $promotion->applicable_days)) {
+        if ($promotion->applicable_days && ! in_array($currentDay, $promotion->applicable_days)) {
             return false;
         }
 
@@ -407,7 +412,7 @@ class PromotionServiceNew
                 // ]);
             }
         } catch (\Exception $e) {
-            Log::error('Error updating promotion usage: ' . $e->getMessage());
+            Log::error('Error updating promotion usage: '.$e->getMessage());
         }
     }
 }

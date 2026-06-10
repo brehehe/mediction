@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterOrganizationAddressType extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()

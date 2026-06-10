@@ -3,7 +3,6 @@
 namespace App\Models\Location\OneHealth;
 
 use App\Models\Company\OneHealth\OneHealthOrganization;
-use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Encounter\OneHealth\OneHealthEncounterLocation;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Location\MasterLocationMode;
@@ -18,14 +17,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class OneHealthLocation extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -54,12 +53,12 @@ class OneHealthLocation extends Model
                 $model->updateOrCreateAddress($model);
                 $model->updateOrCreateIdentifier();
 
-            } catch (Exception | Throwable $th) {
+            } catch (Exception|Throwable $th) {
                 DB::rollBack();
                 $error = [
                     'message' => $th->getMessage(),
-                    'file'    => $th->getFile(),
-                    'line'    => $th->getLine(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
                 ];
 
                 Log::error('Ada kesalahan saat boot OneHealthLocation', $error);
@@ -69,8 +68,6 @@ class OneHealthLocation extends Model
 
     /**
      * Get the location that owns the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function location(): BelongsTo
     {
@@ -79,8 +76,6 @@ class OneHealthLocation extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -89,25 +84,21 @@ class OneHealthLocation extends Model
 
     /**
      * Get the OHLIdentifier associated with the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHLIdentifier(): HasOne
     {
         return $this->hasOne(OneHealthLocationIdentifier::class, 'one_health_location_id', 'id');
     }
 
-    function updateOrCreateIdentifier()
+    public function updateOrCreateIdentifier()
     {
         $this->OHLIdentifier()->updateOrCreate([
-            'value' => $this->id
+            'value' => $this->id,
         ]);
     }
 
     /**
      * Get the status that owns the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -116,8 +107,6 @@ class OneHealthLocation extends Model
 
     /**
      * Get the mode that owns the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function mode(): BelongsTo
     {
@@ -126,15 +115,13 @@ class OneHealthLocation extends Model
 
     /**
      * Get all of the OHLocationTelecoms for the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHLocationTelecoms(): HasMany
     {
         return $this->hasMany(OneHealthLocationTelecom::class, 'one_health_location_id', 'id');
     }
 
-    function updateOrCreateTelecoms($model)
+    public function updateOrCreateTelecoms($model)
     {
         $telecoms = $model?->OHOrganization?->OHOrganizationTelecoms ?? [];
         foreach ($telecoms as $key => $telecom) {
@@ -143,7 +130,7 @@ class OneHealthLocation extends Model
                     'system' => $telecom?->system,
                 ],
                 [
-                    'value'  => $telecom?->value,
+                    'value' => $telecom?->value,
                 ]
             );
         }
@@ -151,66 +138,60 @@ class OneHealthLocation extends Model
 
     /**
      * Get the OHLocationAddress associated with the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHLocationAddress(): HasOne
     {
         return $this->hasOne(OneHealthLocationAddress::class, 'one_health_location_id', 'id');
     }
 
-    function updateOrCreateAddress($model)
+    public function updateOrCreateAddress($model)
     {
         $address = $model?->OHOrganization?->OHOrganizationAddress;
         $model->OHLocationAddress()->updateOrCreate(
             [
-                'one_health_location_id' => $model?->id
+                'one_health_location_id' => $model?->id,
             ],
             [
-                'use'         => $address?->use ?? 'work',
-                'line'        => $address?->line,
-                'city'        => $address?->city,
+                'use' => $address?->use ?? 'work',
+                'line' => $address?->line,
+                'city' => $address?->city,
                 'postal_code' => $address?->postal_code,
-                'country'     => $address?->country,
+                'country' => $address?->country,
             ]
         );
     }
 
     /**
      * Get the asd that owns the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function physicalType(): BelongsTo
     {
         return $this->belongsTo(MasterLocationType::class, 'physicalType_coding_code', 'code');
     }
 
-    function updateOrCreateType()
+    public function updateOrCreateType()
     {
         $this->updateQuietly(
             [
-                'physicalType_coding_code'    => $this?->physicalType?->code,
-                'physicalType_coding_display' => $this?->physicalType?->display
+                'physicalType_coding_code' => $this?->physicalType?->code,
+                'physicalType_coding_display' => $this?->physicalType?->display,
             ]
         );
     }
 
-    function updateOrCreateCoordinate()
+    public function updateOrCreateCoordinate()
     {
         $this->updateQuietly(
             [
                 'position_longitude' => $this?->OHOrganization?->company?->companyDetail?->longitude ?? 0,
-                'position_latitude'  => $this?->OHOrganization?->company?->companyDetail?->latitude ?? 0,
-                'position_altitude'  => $this?->OHOrganization?->company?->companyDetail?->altitude ?? 0,
+                'position_latitude' => $this?->OHOrganization?->company?->companyDetail?->latitude ?? 0,
+                'position_altitude' => $this?->OHOrganization?->company?->companyDetail?->altitude ?? 0,
             ]
         );
     }
 
     /**
      * Get all of the OHEncounterLocations for the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounterLocations(): HasMany
     {
@@ -219,8 +200,6 @@ class OneHealthLocation extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {

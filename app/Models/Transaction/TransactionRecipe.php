@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionRecipe extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()

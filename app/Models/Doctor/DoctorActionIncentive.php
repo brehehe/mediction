@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DoctorActionIncentive extends Model
 {
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -35,6 +35,7 @@ class DoctorActionIncentive extends Model
         if ($this->type_incentive === 'percentage') {
             return (int) round($price * $this->incentive_value / 100);
         }
+
         return (int) $this->incentive_value;
     }
 }

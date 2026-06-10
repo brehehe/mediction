@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class HistoryStockOpnameItem extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function product()

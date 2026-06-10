@@ -27,14 +27,14 @@ class UpdatePromotionRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:50',
-                'unique:promotions,code,' . $promotionId,
-                'regex:/^[A-Z0-9]+$/'
+                'unique:promotions,code,'.$promotionId,
+                'regex:/^[A-Z0-9]+$/',
             ],
             'name' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'type' => [
                 'sometimes|required',
-                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points'])
+                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points']),
             ],
             'start_date' => 'sometimes|required|date',
             'end_date' => 'sometimes|required|date|after:start_date',
@@ -51,7 +51,7 @@ class UpdatePromotionRequest extends FormRequest
             // Customer targeting
             'customer_type' => [
                 'sometimes|required',
-                Rule::in(['all', 'new', 'existing', 'vip', 'specific'])
+                Rule::in(['all', 'new', 'existing', 'vip', 'specific']),
             ],
             'customer_ids' => 'nullable|array',
             'customer_ids.*' => 'exists:users,id',
@@ -59,7 +59,7 @@ class UpdatePromotionRequest extends FormRequest
             // Product applicability
             'applicable_to' => [
                 'sometimes|required',
-                Rule::in(['all_products', 'specific_products', 'categories', 'services'])
+                Rule::in(['all_products', 'specific_products', 'categories', 'services']),
             ],
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'string',
@@ -89,7 +89,7 @@ class UpdatePromotionRequest extends FormRequest
             'terms_conditions.*' => 'string|max:500',
 
             // Status
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
         ];
     }
 
@@ -107,7 +107,7 @@ class UpdatePromotionRequest extends FormRequest
             'applicable_to.in' => 'Target produk tidak valid',
             'image.image' => 'File harus berupa gambar',
             'image.mimes' => 'Format gambar harus jpeg, png, atau jpg',
-            'image.max' => 'Ukuran gambar maksimal 2MB'
+            'image.max' => 'Ukuran gambar maksimal 2MB',
         ];
     }
 }

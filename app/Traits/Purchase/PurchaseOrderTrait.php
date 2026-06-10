@@ -15,12 +15,14 @@ trait PurchaseOrderTrait
     public function getPurchaseOrder($purchase_order_id)
     {
         $details = PurchaseOrder::find($purchase_order_id);
+
         return $details;
     }
 
     public function getPurchaseOrderItem($purchase_order_id, $purchase_order_item_id)
     {
         $details = PurchaseOrder::find($purchase_order_id)->purchaseOrderItems()->where('id', $purchase_order_item_id)->first();
+
         return $details;
     }
 
@@ -33,7 +35,6 @@ trait PurchaseOrderTrait
         $price = $this->price ? intval(Str::replace('.', '', $this->price)) : 0;
 
         $purchaseOrderItem = $this->purchase_order_item;
-
 
         $this->getProductIncrement($purchaseOrderItem->product_id, $purchaseOrderItem->product_unit_id, $this->batch_numbers, $quantity_arrival, $price, $purchaseOrderItem->id, null, $purchaseOrderItem->product_unit_quantity);
 
@@ -99,7 +100,7 @@ trait PurchaseOrderTrait
         //     return AlertHelper::error('Gagal', 'Sub Total tidak boleh kosong');
         // }
 
-        if (!$quantity_arrival) {
+        if (! $quantity_arrival) {
             return AlertHelper::error('Gagal', 'Jumlah tidak boleh kosong');
         }
 
@@ -111,15 +112,15 @@ trait PurchaseOrderTrait
         $stok = 0;
 
         foreach ($batch_numbers as $key => $batch) {
-            if (!$batch['expired_date']) {
+            if (! $batch['expired_date']) {
                 return AlertHelper::error('Gagal', 'Tanggal Expired tidak boleh kosong');
             }
 
-            if (!$batch['batch_number']) {
+            if (! $batch['batch_number']) {
                 return AlertHelper::error('Gagal', 'Batch Number tidak boleh kosong');
             }
 
-            if (!$batch['stok']) {
+            if (! $batch['stok']) {
                 return AlertHelper::error('Gagal', 'Stok tidak boleh kosong');
             }
 

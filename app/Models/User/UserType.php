@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class UserType extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -26,9 +27,10 @@ class UserType extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('name', 'like', '%' . $search . '%')
-                ->orWhere('description', 'like', '%' . $search . '%');
+            return $query->where('name', 'like', '%'.$search.'%')
+                ->orWhere('description', 'like', '%'.$search.'%');
         }
+
         return $query;
     }
 

@@ -43,7 +43,7 @@ return new class extends Migration
             $table->boolean('is_main')->default(false); //
             $table->boolean('is_lifetime')->default(false);
 
-            //akses token
+            // akses token
             $table->longText('one_health_access_token')->nullable()->comment('save auth access token');
             $table->timestamps();
             $table->softDeletes();

@@ -15,8 +15,8 @@ class ServiceMonth extends Model
 
     public function scopeSearch($query, $search)
     {
-        return $query->where('name', 'like', '%' . $search . '%')
-            ->orWhere('description', 'like', '%' . $search . '%');
+        return $query->where('name', 'like', '%'.$search.'%')
+            ->orWhere('description', 'like', '%'.$search.'%');
     }
 
     protected static function boot()

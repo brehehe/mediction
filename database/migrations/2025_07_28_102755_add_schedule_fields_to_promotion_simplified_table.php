@@ -32,7 +32,7 @@ return new class extends Migration
                 'specific_days',
                 'specific_start_time',
                 'specific_end_time',
-                'apply_time_to_days'
+                'apply_time_to_days',
             ]);
         });
     }

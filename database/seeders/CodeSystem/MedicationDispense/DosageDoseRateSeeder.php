@@ -3,7 +3,6 @@
 namespace Database\Seeders\CodeSystem\MedicationDispense;
 
 use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseDosageDoseRate;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -22,12 +21,12 @@ class DosageDoseRateSeeder extends Seeder
 
         foreach ($datas as $key => $value) {
 
-        MasterMedicationDispenseDosageDoseRate::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+            MasterMedicationDispenseDosageDoseRate::create([
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-                'comments'   => isset($value['comments']) ? $value['comments'] : null,
-            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+                'comments' => isset($value['comments']) ? $value['comments'] : null,
+                //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

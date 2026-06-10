@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Hr\Leave;
 
 use App\Models\Leave;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -12,9 +11,13 @@ class AdminHrLeaveIndex extends Component
     use WithFileUploads;
 
     public $type = 'annual';
+
     public $start_date;
+
     public $end_date;
+
     public $reason;
+
     public $attachment;
 
     public function submitLeave()
@@ -43,7 +46,7 @@ class AdminHrLeaveIndex extends Component
         ]);
 
         $this->reset(['type', 'start_date', 'end_date', 'reason', 'attachment']);
-        
+
         $this->js("alert('Pengajuan ijin/cuti berhasil dikirim.');");
     }
 
@@ -54,9 +57,9 @@ class AdminHrLeaveIndex extends Component
             ->get();
 
         return view('livewire.admin.hr.leave.admin-hr-leave-index', [
-            'leaves' => $leaves
+            'leaves' => $leaves,
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

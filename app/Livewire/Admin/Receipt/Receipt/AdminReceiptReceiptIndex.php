@@ -8,7 +8,13 @@ use Livewire\Component;
 
 class AdminReceiptReceiptIndex extends Component
 {
-    public $transaction_id, $transaction, $description, $transactionDiagnosas;
+    public $transaction_id;
+
+    public $transaction;
+
+    public $description;
+
+    public $transactionDiagnosas;
 
     public function mount($transaction_id)
     {
@@ -19,7 +25,7 @@ class AdminReceiptReceiptIndex extends Component
 
         $this->transactionDiagnosas = TransactionDiagnosis::where('transaction_id', $transaction_id)->first();
 
-        if (!$this->transaction) {
+        if (! $this->transaction) {
             abort(404, 'Transaction not found');
         }
     }

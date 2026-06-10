@@ -4,9 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Notification;
 use App\Models\Product\ProductExpiredDate;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class CheckProductExpiry extends Command
 {
@@ -51,6 +51,7 @@ class CheckProductExpiry extends Command
                 $batch = $data['batch_number'] ?? '-';
                 $status = $data['status'] ?? '';
                 $expiredDate = $data['expired_date'] ?? '';
+
                 return "{$data['product_id']}|{$batch}|{$expiredDate}|{$status}";
             })
             ->flip(); // Flip for O(1) lookup
@@ -70,7 +71,9 @@ class CheckProductExpiry extends Command
                 $notificationsToCreate = [];
 
                 foreach ($expiringProducts as $expired) {
-                    if (!$expired->product) continue;
+                    if (! $expired->product) {
+                        continue;
+                    }
 
                     $daysUntilExpiry = now()->diffInDays($expired->expired_date, false);
 
@@ -99,7 +102,7 @@ class CheckProductExpiry extends Command
 
                     // Check duplicate using memory lookup
                     $expiredDateStr = Carbon::parse($expired->expired_date)->format('Y-m-d');
-                    $key = "{$expired->product_id}|" . ($expired->batch_number ?? '-') . "|{$expiredDateStr}|{$status}";
+                    $key = "{$expired->product_id}|".($expired->batch_number ?? '-')."|{$expiredDateStr}|{$status}";
                     if ($existingNotifications->has($key)) {
                         continue;
                     }
@@ -136,19 +139,18 @@ class CheckProductExpiry extends Command
                         $existingNotifications->put($key, true);
 
                     } catch (\Exception $e) {
-                         Log::error('Failed to create expiry notification', [
+                        Log::error('Failed to create expiry notification', [
                             'product_id' => $expired->product_id,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
                 }
             });
 
-
         $this->info("Created {$notificationCount} expiry notifications.");
-        Log::info("CheckProductExpiry completed", [
+        Log::info('CheckProductExpiry completed', [
             'total_checked' => $totalChecked,
-            'notifications_created' => $notificationCount
+            'notifications_created' => $notificationCount,
         ]);
 
         return Command::SUCCESS;

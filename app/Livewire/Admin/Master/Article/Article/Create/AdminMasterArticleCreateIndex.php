@@ -8,20 +8,26 @@ use App\Models\Article\ArticleCategory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Str;
 
 class AdminMasterArticleCreateIndex extends Component
 {
     use WithFileUploads;
 
     public $article_id;
+
     public $title;
+
     public $content;
+
     public $article_category_id;
+
     public $banner;
+
     public $new_banner;
+
     public $is_published = false;
 
     public function mount($id = null)
@@ -58,8 +64,8 @@ class AdminMasterArticleCreateIndex extends Component
             $bannerPath = $this->banner;
             if ($this->new_banner) {
                 // Delete old banner if exists
-                if ($this->banner && Storage::exists('public/' . $this->banner)) {
-                    Storage::delete('public/' . $this->banner);
+                if ($this->banner && Storage::exists('public/'.$this->banner)) {
+                    Storage::delete('public/'.$this->banner);
                 }
                 // Store new banner
                 $bannerPath = $this->new_banner->store('articles/banners', 'public');
@@ -80,14 +86,16 @@ class AdminMasterArticleCreateIndex extends Component
             );
 
             DB::commit();
+
             return redirect()->route('user.master.article.index')->with('success', 'Artikel berhasil disimpan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error saving article', [
                 'id' => $this->article_id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menyimpan artikel.');
         }
     }

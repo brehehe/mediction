@@ -2,8 +2,9 @@
 
 namespace App\Livewire\Admin\Report\Polyclinic;
 
-use App\Models\Transaction\Transaction;
 use App\Models\Location\Location;
+use App\Models\Transaction\Transaction;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -14,14 +15,20 @@ class AdminReportPolyclinicIndex extends Component
     use WithPagination;
 
     public $location_id;
+
     public $perPage = 10;
+
     public $polyclinics = [];
 
     // Modal state
     public bool $showModal = false;
-    public $modalPolyName    = '';
-    public $modalDoctorName  = '';
+
+    public $modalPolyName = '';
+
+    public $modalDoctorName = '';
+
     public $modalPatientName = '';
+
     public $modalTransactions = [];
 
     protected $queryString = [
@@ -40,23 +47,23 @@ class AdminReportPolyclinicIndex extends Component
     {
         $transactions = Transaction::query()
             ->where('location_id', $location_id)
-            ->where('doctor_id',   $doctor_id)
-            ->where('patient_id',  $patient_id)
+            ->where('doctor_id', $doctor_id)
+            ->where('patient_id', $patient_id)
             ->where('status', 'completed')
             ->with(['location:id,name', 'doctor:id,name', 'patient:id,name'])
             ->orderByDesc('date')
             ->get(['id', 'code', 'date', 'location_id', 'doctor_id', 'patient_id', 'status', 'grand_total_price']);
 
         $first = $transactions->first();
-        $this->modalPolyName    = $first?->location?->name ?? '-';
-        $this->modalDoctorName  = $first?->doctor?->name   ?? '-';
-        $this->modalPatientName = $first?->patient?->name  ?? '-';
-        $this->modalTransactions = $transactions->map(fn($t) => [
-            'code'        => $t->code ?? '-',
-            'date'        => $t->date ? \Carbon\Carbon::parse($t->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+        $this->modalPolyName = $first?->location?->name ?? '-';
+        $this->modalDoctorName = $first?->doctor?->name ?? '-';
+        $this->modalPatientName = $first?->patient?->name ?? '-';
+        $this->modalTransactions = $transactions->map(fn ($t) => [
+            'code' => $t->code ?? '-',
+            'date' => $t->date ? Carbon::parse($t->date)->locale('id')->isoFormat('D MMMM Y') : '-',
             'total_price' => number_format($t->grand_total_price, 0, ',', '.'),
-            'id'          => $t->id,
-            'detail_url'  => route('user.consultation.history.detail', ['transaction_id' => $t->id]),
+            'id' => $t->id,
+            'detail_url' => route('user.consultation.history.detail', ['transaction_id' => $t->id]),
         ])->toArray();
 
         $this->showModal = true;
@@ -86,12 +93,14 @@ class AdminReportPolyclinicIndex extends Component
             ->paginate($this->perPage);
 
         return view('livewire.admin.report.polyclinic.admin-report-polyclinic-index', [
-            'details' => $details
+            'details' => $details,
         ])->extends('layout.app')->section('content');
     }
 
-    public function openTransactionDetail($trx_id) {
+    public function openTransactionDetail($trx_id)
+    {
         Session::put('transaction_id', $trx_id);
+
         return redirect()->route('user.consultation.consultation.detail');
     }
 }

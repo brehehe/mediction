@@ -3,12 +3,17 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\Admin\Report\DoctorTreatment\AdminReportDoctorTreatmentIndex;
+use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Product\Product;
+use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
+use App\Models\User\UserType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class AdminReportDoctorTreatmentIndexTest extends TestCase
@@ -77,18 +82,18 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             'pic_email' => 'pic@company.com',
             'pic_phone' => '123456789',
         ]);
-        $branch = \App\Models\Branch\Branch::create([
+        $branch = Branch::create([
             'name' => 'Main Branch',
             'company_id' => $company->id,
         ]);
 
-        $userType = \App\Models\User\UserType::create([
+        $userType = UserType::create([
             'name' => 'Umum',
             'company_id' => $company->id,
         ]);
 
         // Setup doctor
-        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
         $doctor = User::factory()->create([
             'company_id' => $company->id,
             'name' => 'Test Doctor',
@@ -96,7 +101,7 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
         $doctor->assignRole('Dokter');
 
         // Setup admin to view reports
-        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         $admin = User::factory()->create([
             'company_id' => $company->id,
         ]);
@@ -115,7 +120,7 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             'user_type_id' => $userType->id,
         ]);
 
-        $product = \App\Models\Product\Product::create([
+        $product = Product::create([
             'name' => 'Scaling Gigi',
             'company_id' => $company->id,
             'sku_number' => 'SC123',
@@ -172,7 +177,7 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             'pic_phone' => '123456789',
         ]);
 
-        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
 
         $doctor1 = User::factory()->create([
             'company_id' => $company->id,
@@ -188,7 +193,7 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
 
         $this->actingAs($doctor1);
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         // Mount component as doctor 1. doctor_id should be locked to doctor1->id
         Livewire::actingAs($doctor1)

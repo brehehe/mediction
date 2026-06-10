@@ -3,14 +3,14 @@
 namespace App\Services\Promotion;
 
 use App\Helpers\AlertHelper;
-use App\Models\Promotion\PromotionSimplified;
-use App\Models\Transaction\TransactionDetail;
+use App\Models\Branch\Branch;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
-use App\Models\Branch\Branch;
 use App\Models\Product\ProductStock;
+use App\Models\Promotion\PromotionSimplified;
+use App\Models\Transaction\Transaction;
+use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionRecipe;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -37,18 +37,18 @@ class BuyXGetYService
     {
         try {
             // Get company_id with proper fallback
-            if (!$companyId) {
+            if (! $companyId) {
                 $user = Auth::user();
                 if ($user) {
                     $companyId = $user->company_id;
                 } else {
                     // Fallback: get company_id from transaction
-                    $transaction = \App\Models\Transaction\Transaction::find($transactionId);
+                    $transaction = Transaction::find($transactionId);
                     $companyId = $transaction ? $transaction->company_id : null;
                 }
             }
 
-            if (!$companyId) {
+            if (! $companyId) {
                 throw new \Exception('Company ID not found');
             }
 
@@ -65,9 +65,10 @@ class BuyXGetYService
                     return [
                         'success' => true,
                         'message' => $consolidationResult['message'],
-                        'applied_promotions' => [$consolidationResult]
+                        'applied_promotions' => [$consolidationResult],
                     ];
                 }
+
                 return ['success' => true, 'message' => 'No active promotions found', 'applied_promotions' => []];
             }
 
@@ -94,19 +95,19 @@ class BuyXGetYService
                 'applied_promotions' => $appliedPromotions,
                 'message' => count($appliedPromotions) > 0
                     ? 'Promosi berhasil diterapkan'
-                    : 'Tidak ada promosi yang memenuhi syarat'
+                    : 'Tidak ada promosi yang memenuhi syarat',
             ];
         } catch (\Exception $e) {
-            Log::error('BuyXGetY Service Error: ' . $e->getMessage(), [
+            Log::error('BuyXGetY Service Error: '.$e->getMessage(), [
                 'transaction_id' => $transactionId,
                 'company_id' => $companyId,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Terjadi kesalahan saat menerapkan promosi: ' . $e->getMessage(),
-                'applied_promotions' => []
+                'message' => 'Terjadi kesalahan saat menerapkan promosi: '.$e->getMessage(),
+                'applied_promotions' => [],
             ];
         }
     }
@@ -129,7 +130,7 @@ class BuyXGetYService
         Log::info('BuyXGetY: Found promotions', [
             'company_id' => $companyId,
             'count' => $promotions->count(),
-            'promotions' => $promotions->pluck('name', 'id')->toArray()
+            'promotions' => $promotions->pluck('name', 'id')->toArray(),
         ]);
 
         return $promotions;
@@ -141,7 +142,7 @@ class BuyXGetYService
     public function applyPromotionToTransaction($promotion, $transactionId)
     {
         // Handle different Buy X Get Y configurations
-        if (!empty($promotion->buy_x_get_y_rules)) {
+        if (! empty($promotion->buy_x_get_y_rules)) {
             return $this->applyMultipleRules($promotion, $transactionId);
         } else {
             return $this->applySingleRule($promotion, $transactionId);
@@ -156,7 +157,7 @@ class BuyXGetYService
         Log::info('BuyXGetY: Applying single rule', [
             'promotion_id' => $promotion->id,
             'promotion_name' => $promotion->name,
-            'transaction_id' => $transactionId
+            'transaction_id' => $transactionId,
         ]);
 
         $buyQuantity = $promotion->buy_quantity ?? 1;
@@ -173,7 +174,7 @@ class BuyXGetYService
             $rule = $rules[0];
             $buyProductId = $rule['buy_product_id'] ?? null;
             $getProductId = $rule['get_product_id'] ?? $buyProductId;
-        } else if (isset($rules['buy_product_id'])) {
+        } elseif (isset($rules['buy_product_id'])) {
             // Single rule format
             $buyProductId = $rules['buy_product_id'];
             $getProductId = $rules['get_product_id'] ?? $buyProductId;
@@ -188,11 +189,12 @@ class BuyXGetYService
             'get_quantity' => $getQuantity,
             'buy_product_id' => $buyProductId,
             'get_product_id' => $getProductId,
-            'raw_rules' => $promotion->buy_x_get_y_rules
+            'raw_rules' => $promotion->buy_x_get_y_rules,
         ]);
 
-        if (!$buyProductId) {
+        if (! $buyProductId) {
             Log::warning('BuyXGetY: No buy_product_id configured', ['promotion_id' => $promotion->id]);
+
             return ['applied' => false, 'message' => 'Konfigurasi produk tidak valid'];
         }
 
@@ -205,7 +207,7 @@ class BuyXGetYService
 
         Log::info('BuyXGetY: Found buy items', [
             'count' => $buyItems->count(),
-            'items' => $buyItems->pluck('quantity', 'id')->toArray()
+            'items' => $buyItems->pluck('quantity', 'id')->toArray(),
         ]);
 
         if ($buyItems->isEmpty()) {
@@ -218,13 +220,13 @@ class BuyXGetYService
         Log::info('BuyXGetY: Calculation', [
             'total_buy_quantity' => $totalBuyQuantity,
             'required_buy_quantity' => $buyQuantity,
-            'eligible_sets' => $eligibleSets
+            'eligible_sets' => $eligibleSets,
         ]);
 
         if ($eligibleSets <= 0) {
             return [
                 'applied' => false,
-                'message' => "Minimal beli {$buyQuantity} item untuk mendapat gratis {$getQuantity} item"
+                'message' => "Minimal beli {$buyQuantity} item untuk mendapat gratis {$getQuantity} item",
             ];
         }
 
@@ -244,7 +246,7 @@ class BuyXGetYService
 
         Log::info('BuyXGetY: Free items check', [
             'total_free_quantity_needed' => $totalFreeQuantity,
-            'existing_free_item' => $existingFreeItem ? $existingFreeItem->quantity : 0
+            'existing_free_item' => $existingFreeItem ? $existingFreeItem->quantity : 0,
         ]);
 
         if ($existingFreeItem) {
@@ -259,7 +261,7 @@ class BuyXGetYService
 
             Log::info('BuyXGetY: Updated existing free item', [
                 'free_item_id' => $existingFreeItem->id,
-                'new_quantity' => $totalFreeQuantity
+                'new_quantity' => $totalFreeQuantity,
             ]);
 
             return [
@@ -268,7 +270,7 @@ class BuyXGetYService
                 'promotion_name' => $promotion->name,
                 'free_quantity' => $totalFreeQuantity,
                 'action' => 'updated',
-                'message' => "Promosi diperbarui: {$totalFreeQuantity} item gratis dari {$promotion->name}"
+                'message' => "Promosi diperbarui: {$totalFreeQuantity} item gratis dari {$promotion->name}",
             ];
         } else {
             // Create new consolidated free item
@@ -279,7 +281,7 @@ class BuyXGetYService
 
             Log::info('BuyXGetY: Promotion applied successfully', [
                 'promotion_id' => $promotion->id,
-                'free_items_added' => $totalFreeQuantity
+                'free_items_added' => $totalFreeQuantity,
             ]);
 
             return [
@@ -288,7 +290,7 @@ class BuyXGetYService
                 'promotion_name' => $promotion->name,
                 'free_quantity' => $totalFreeQuantity,
                 'action' => 'created',
-                'message' => "Gratis {$totalFreeQuantity} item dari promosi {$promotion->name}"
+                'message' => "Gratis {$totalFreeQuantity} item dari promosi {$promotion->name}",
             ];
         }
 
@@ -301,7 +303,7 @@ class BuyXGetYService
     private function createConsolidatedFreeItem($transactionId, $productId, $quantity, $parentItem, $promotion)
     {
         $product = Product::find($productId);
-        if (!$product) {
+        if (! $product) {
             throw new \Exception("Product with ID {$productId} not found");
         }
 
@@ -335,14 +337,14 @@ class BuyXGetYService
                 'type_transaction' => $parentItem->type_transaction ?? 'medicine',
                 'is_free_item' => true,
                 'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
             Log::info('BuyXGetY: Created consolidated free item', [
                 'free_item_id' => $freeItem->id,
                 'product_id' => $productId,
                 'quantity' => $quantity,
-                'parent_item_id' => $parentItem->id
+                'parent_item_id' => $parentItem->id,
             ]);
         }
 
@@ -375,14 +377,15 @@ class BuyXGetYService
             }
         }
 
-        if (!empty($appliedRules)) {
+        if (! empty($appliedRules)) {
             $promotion->incrementUsage(Auth::id());
+
             return [
                 'applied' => true,
                 'promotion_id' => $promotion->id,
                 'promotion_name' => $promotion->name,
                 'applied_rules' => $appliedRules,
-                'message' => "Promosi {$promotion->name} berhasil diterapkan"
+                'message' => "Promosi {$promotion->name} berhasil diterapkan",
             ];
         }
 
@@ -399,7 +402,7 @@ class BuyXGetYService
         $buyProductId = $rule['buy_product_id'] ?? null;
         $getProductId = $rule['get_product_id'] ?? $buyProductId;
 
-        if (!$buyProductId) {
+        if (! $buyProductId) {
             return ['applied' => false, 'message' => 'Konfigurasi produk tidak valid'];
         }
 
@@ -444,7 +447,7 @@ class BuyXGetYService
                 'buy_product_id' => $buyProductId,
                 'get_product_id' => $getProductId,
                 'free_quantity' => $freeItemsToAdd,
-                'message' => "Gratis {$freeItemsToAdd} item"
+                'message' => "Gratis {$freeItemsToAdd} item",
             ];
         }
 
@@ -457,7 +460,7 @@ class BuyXGetYService
     private function createFreeItem($transactionId, $productId, $quantity, $parentItem, $promotion)
     {
         $product = Product::find($productId);
-        if (!$product) {
+        if (! $product) {
             throw new \Exception("Produk gratis tidak ditemukan: {$productId}");
         }
 
@@ -478,7 +481,7 @@ class BuyXGetYService
             ->where('is_updated', true)
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             throw new \Exception("Harga produk gratis tidak ditemukan: {$product->name}");
         }
 
@@ -505,17 +508,16 @@ class BuyXGetYService
 
             // Hitung locked stock dari transaksi aktif lainnya
             $lockedStock = TransactionDetail::where('product_id', $productId)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
                 ->when(
                     $existingFreeItem,
-                    fn($query) =>
-                    $query->where('id', '!=', $existingFreeItem->id)
+                    fn ($query) => $query->where('id', '!=', $existingFreeItem->id)
                 )
                 ->sum('quantity');
 
             // Hitung locked stock dari resep aktif
             $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
-                ->whereHas('transaction', fn($query) => $query->whereIn('status', $this->validStatuses))
+                ->whereHas('transaction', fn ($query) => $query->whereIn('status', $this->validStatuses))
                 ->sum('quantity');
 
             // Hitung stok tersedia
@@ -547,14 +549,14 @@ class BuyXGetYService
                 'type_transaction' => $parentItem->type_transaction ?? 'medicine',
                 'is_free_item' => true,
                 'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
             Log::info('BuyXGetY: Created consolidated free item', [
                 'free_item_id' => $freeItem->id,
                 'product_id' => $productId,
                 'quantity' => $quantity,
-                'parent_item_id' => $parentItem->id
+                'parent_item_id' => $parentItem->id,
             ]);
         }
 
@@ -563,7 +565,7 @@ class BuyXGetYService
             'product_id' => $productId,
             'quantity' => $quantity,
             'promotion_id' => $promotion->id,
-            'parent_item_id' => $parentItem->id
+            'parent_item_id' => $parentItem->id,
         ]);
     }
 
@@ -574,18 +576,18 @@ class BuyXGetYService
     {
         try {
             // Get company_id with proper fallback
-            if (!$companyId) {
+            if (! $companyId) {
                 $user = Auth::user();
                 if ($user) {
                     $companyId = $user->company_id;
                 } else {
                     // Fallback: get company_id from transaction
-                    $transaction = \App\Models\Transaction\Transaction::find($transactionId);
+                    $transaction = Transaction::find($transactionId);
                     $companyId = $transaction ? $transaction->company_id : null;
                 }
             }
 
-            if (!$companyId) {
+            if (! $companyId) {
                 throw new \Exception('Company ID not found');
             }
 
@@ -602,14 +604,15 @@ class BuyXGetYService
             foreach ($freeItems as $freeItem) {
                 $parentDetail = $freeItem->parentDetail;
 
-                if (!$parentDetail) {
+                if (! $parentDetail) {
                     // Parent no longer exists, remove free item
                     $removedItems[] = [
                         'product_name' => $freeItem->product->name ?? 'Unknown',
                         'quantity' => $freeItem->quantity,
-                        'reason' => 'Parent item tidak ditemukan'
+                        'reason' => 'Parent item tidak ditemukan',
                     ];
                     $freeItem->delete();
+
                     continue;
                 }
 
@@ -620,14 +623,15 @@ class BuyXGetYService
                     $companyId
                 );
 
-                if (!$applicablePromotion) {
+                if (! $applicablePromotion) {
                     // No valid promotion found
                     $removedItems[] = [
                         'product_name' => $freeItem->product->name ?? 'Unknown',
                         'quantity' => $freeItem->quantity,
-                        'reason' => 'Promosi tidak aktif atau tidak berlaku'
+                        'reason' => 'Promosi tidak aktif atau tidak berlaku',
                     ];
                     $freeItem->delete();
+
                     continue;
                 }
 
@@ -648,14 +652,14 @@ class BuyXGetYService
                         $removedItems[] = [
                             'product_name' => $freeItem->product->name ?? 'Unknown',
                             'quantity' => $removedQuantity,
-                            'reason' => 'Jumlah disesuaikan dengan syarat promosi'
+                            'reason' => 'Jumlah disesuaikan dengan syarat promosi',
                         ];
                     } else {
                         // Remove entirely
                         $removedItems[] = [
                             'product_name' => $freeItem->product->name ?? 'Unknown',
                             'quantity' => $freeItem->quantity,
-                            'reason' => 'Tidak memenuhi syarat promosi'
+                            'reason' => 'Tidak memenuhi syarat promosi',
                         ];
                         $freeItem->delete();
                     }
@@ -665,18 +669,18 @@ class BuyXGetYService
             return [
                 'success' => true,
                 'removed_items' => $removedItems,
-                'message' => count($removedItems) > 0 ? 'Item gratis disesuaikan' : 'Semua item gratis valid'
+                'message' => count($removedItems) > 0 ? 'Item gratis disesuaikan' : 'Semua item gratis valid',
             ];
         } catch (\Exception $e) {
-            Log::error('BuyXGetY Cleanup Error: ' . $e->getMessage(), [
+            Log::error('BuyXGetY Cleanup Error: '.$e->getMessage(), [
                 'transaction_id' => $transactionId,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return [
                 'success' => false,
-                'message' => 'Terjadi kesalahan saat validasi: ' . $e->getMessage(),
-                'removed_items' => []
+                'message' => 'Terjadi kesalahan saat validasi: '.$e->getMessage(),
+                'removed_items' => [],
             ];
         }
     }
@@ -730,6 +734,7 @@ class BuyXGetYService
             $freePerSet = $promotion->get_quantity ?? 1;
 
             $eligibleSets = intval($buyQuantity / $requiredBuy);
+
             return $eligibleSets * $freePerSet;
         }
 
@@ -745,6 +750,7 @@ class BuyXGetYService
                 $freePerSet = $rule['get_quantity'] ?? 1;
 
                 $eligibleSets = intval($buyQuantity / $requiredBuy);
+
                 return $eligibleSets * $freePerSet;
             }
         }
@@ -777,7 +783,7 @@ class BuyXGetYService
                 'free_quantity' => $freeItem->quantity,
                 'original_price' => $freeItem->price_discount ?? 0,
                 'savings' => ($freeItem->price_discount ?? 0) * $freeItem->quantity,
-                'promotion_text' => $freeItem->name ?? 'Promosi Gratis'
+                'promotion_text' => $freeItem->name ?? 'Promosi Gratis',
             ];
         }
 
@@ -798,14 +804,14 @@ class BuyXGetYService
                 ->with(['parentDetail', 'product'])
                 ->get();
 
-
             $removedCount = 0;
 
             foreach ($freeItems as $freeItem) {
-                if (!$freeItem->parentDetail) {
+                if (! $freeItem->parentDetail) {
                     // Parent tidak ada, hapus free item
                     $freeItem->delete();
                     $removedCount++;
+
                     continue;
                 }
 
@@ -849,7 +855,7 @@ class BuyXGetYService
             ->hasQuota()
             ->first();
 
-        if (!$promotion) {
+        if (! $promotion) {
             return 0;
         }
 
@@ -872,6 +878,7 @@ class BuyXGetYService
         }
 
         $eligibleSets = intval($parentQuantity / $buyQuantity);
+
         return $eligibleSets * $getQuantity;
     }
 
@@ -895,7 +902,7 @@ class BuyXGetYService
 
             // Group by product and parent
             $groupedItems = $existingFreeItems->groupBy(function ($item) {
-                return $item->product_id . '_' . $item->transaction_detail_id;
+                return $item->product_id.'_'.$item->transaction_detail_id;
             });
 
             $consolidatedCount = 0;
@@ -911,7 +918,7 @@ class BuyXGetYService
                     $keepItem->quantity = $totalQuantity;
                     $keepItem->name = $this->generateFreeItemName(
                         $keepItem->product_id,
-                        (object)['name' => 'Buy X Get Y'],
+                        (object) ['name' => 'Buy X Get Y'],
                         $totalQuantity
                     );
                     $keepItem->save();
@@ -931,7 +938,7 @@ class BuyXGetYService
                     'consolidated' => true,
                     'message' => "Berhasil mengkonsolidasi {$consolidatedCount} item gratis duplikat",
                     'items_consolidated' => $consolidatedCount,
-                    'groups_processed' => $groupedItems->count()
+                    'groups_processed' => $groupedItems->count(),
                 ];
             }
 
@@ -939,7 +946,7 @@ class BuyXGetYService
         } catch (\Exception $e) {
             return [
                 'consolidated' => false,
-                'message' => 'Error during consolidation: ' . $e->getMessage()
+                'message' => 'Error during consolidation: '.$e->getMessage(),
             ];
         }
     }

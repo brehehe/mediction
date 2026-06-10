@@ -4,12 +4,12 @@ namespace App\Models\Promotion;
 
 use App\Models\Company\Company;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class PromotionEvent extends Model
 {
@@ -103,6 +103,7 @@ class PromotionEvent extends Model
     public function scopeCurrent($query)
     {
         $now = Carbon::now();
+
         return $query->where('start_date', '<=', $now)
             ->where('end_date', '>=', $now);
     }
@@ -150,22 +151,25 @@ class PromotionEvent extends Model
     public function getIsCurrentAttribute(): bool
     {
         $now = Carbon::now();
+
         return $now->gte($this->start_date) && $now->lte($this->end_date);
     }
 
     public function getRemainingUsageAttribute(): ?int
     {
-        if (!$this->usage_limit) {
+        if (! $this->usage_limit) {
             return null;
         }
+
         return max(0, $this->usage_limit - $this->used_count);
     }
 
     public function getUsagePercentageAttribute(): float
     {
-        if (!$this->usage_limit) {
+        if (! $this->usage_limit) {
             return 0;
         }
+
         return ($this->used_count / $this->usage_limit) * 100;
     }
 
@@ -174,7 +178,7 @@ class PromotionEvent extends Model
      */
     public function canBeUsed(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -191,14 +195,14 @@ class PromotionEvent extends Model
 
     public function canBeUsedByCustomer($customerId): bool
     {
-        if (!$this->canBeUsed()) {
+        if (! $this->canBeUsed()) {
             return false;
         }
 
         // Check customer eligibility
         if ($this->customer_type === 'specific') {
             $customerIds = $this->customer_ids ?? [];
-            if (!in_array($customerId, $customerIds)) {
+            if (! in_array($customerId, $customerIds)) {
                 return false;
             }
         }
@@ -213,11 +217,11 @@ class PromotionEvent extends Model
 
     public function calculateDiscount($orderAmount, $products = []): array
     {
-        if (!$this->canBeUsed()) {
+        if (! $this->canBeUsed()) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Promosi tidak tersedia'
+                'message' => 'Promosi tidak tersedia',
             ];
         }
 
@@ -225,7 +229,7 @@ class PromotionEvent extends Model
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Minimal pembelian Rp ' . number_format($this->minimum_purchase, 0, ',', '.')
+                'message' => 'Minimal pembelian Rp '.number_format($this->minimum_purchase, 0, ',', '.'),
             ];
         }
 
@@ -243,7 +247,7 @@ class PromotionEvent extends Model
 
             case 'fixed_amount':
                 $discountAmount = min($this->discount_value, $orderAmount);
-                $message = "Diskon Rp " . number_format($this->discount_value, 0, ',', '.');
+                $message = 'Diskon Rp '.number_format($this->discount_value, 0, ',', '.');
                 break;
 
             case 'buy_x_get_y':
@@ -255,12 +259,12 @@ class PromotionEvent extends Model
                 if ($this->isBundleEligible($products)) {
                     $normalPrice = $this->calculateNormalBundlePrice($products);
                     $discountAmount = max(0, $normalPrice - $this->bundle_price);
-                    $message = "Paket hemat bundle";
+                    $message = 'Paket hemat bundle';
                 }
                 break;
 
             default:
-                $message = "Jenis promosi tidak dikenali";
+                $message = 'Jenis promosi tidak dikenali';
                 break;
         }
 
@@ -268,14 +272,14 @@ class PromotionEvent extends Model
             'eligible' => $discountAmount > 0,
             'discount_amount' => $discountAmount,
             'final_amount' => max(0, $orderAmount - $discountAmount),
-            'message' => $message
+            'message' => $message,
         ];
     }
 
     private function calculateBuyXGetYDiscount($products): int
     {
         // Implementation for Buy X Get Y logic
-        if (!$this->buy_quantity || !$this->get_quantity) {
+        if (! $this->buy_quantity || ! $this->get_quantity) {
             return 0;
         }
 
@@ -303,7 +307,7 @@ class PromotionEvent extends Model
         $productIds = collect($products)->pluck('id')->toArray();
 
         foreach ($bundleProducts as $bundleProduct) {
-            if (!in_array($bundleProduct['product_id'], $productIds)) {
+            if (! in_array($bundleProduct['product_id'], $productIds)) {
                 return false;
             }
         }

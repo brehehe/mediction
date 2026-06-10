@@ -9,7 +9,6 @@ use App\Traits\Supplier\SupplierTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -28,7 +27,6 @@ class AdminPurchaseMailOrderIndex extends Component
 
     // Supplier
     public $suppliers;
-
 
     public function mount()
     {
@@ -68,19 +66,22 @@ class AdminPurchaseMailOrderIndex extends Component
                 $purchaseRequisition->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Surat Pesanan Berhasil Di hapus.');
             }
 
             DB::rollBack();
             Log::error('Product category not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting Purchase Requisition', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }
@@ -103,19 +104,22 @@ class AdminPurchaseMailOrderIndex extends Component
                 $purchaseRequisition->save();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil Dibatalkan Surat Pesanan.');
             }
 
             DB::rollBack();
             Log::error('Product category not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting Purchase Requisition', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }

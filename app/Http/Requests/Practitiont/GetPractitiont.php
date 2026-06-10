@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Practitiont;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -19,15 +20,15 @@ class GetPractitiont extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             //
             'company_id' => 'required|uuid',
-            'nik'        => 'required|numeric',
-            'name'       => 'required'
+            'nik' => 'required|numeric',
+            'name' => 'required',
         ];
     }
 
@@ -41,10 +42,10 @@ class GetPractitiont extends FormRequest
         return [
             //
             'company_id.required' => 'Id perusahaan wajib diisi.',
-            'company_id.uuid'     => 'Id perusahaan harus berupa UUID.',
-            'nik.required'        => 'Nomor NIK wajib diisi.',
-            'nik.numeric'         => 'Nomor NIK harus berupa angka.',
-            'name.required'       => 'Nama praktisi wajib diisi.',
+            'company_id.uuid' => 'Id perusahaan harus berupa UUID.',
+            'nik.required' => 'Nomor NIK wajib diisi.',
+            'nik.numeric' => 'Nomor NIK harus berupa angka.',
+            'name.required' => 'Nama praktisi wajib diisi.',
         ];
     }
 
@@ -54,7 +55,7 @@ class GetPractitiont extends FormRequest
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Input tidak sesuai dengan ketentuan.',
-            'errors'  => $validator->errors()
+            'errors' => $validator->errors(),
         ], 422));
     }
 }

@@ -2,17 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionDetail;
-use App\Models\Transaction\TransactionRecipe;
-use App\Models\Transaction\TransactionProduct;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
-use App\Models\Branch\Branch;
+use App\Models\Transaction\TransactionDetail;
+use App\Models\Transaction\TransactionProduct;
+use App\Models\Transaction\TransactionRecipe;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class GenerateTransactionProductReport extends Command
 {
@@ -37,8 +34,11 @@ class GenerateTransactionProductReport extends Command
     protected $description = 'Generate TransactionProduct records from TransactionRecipe and TransactionDetail data';
 
     protected $processedCount = 0;
+
     protected $createdCount = 0;
+
     protected $skippedCount = 0;
+
     protected $errorCount = 0;
 
     /**
@@ -59,7 +59,7 @@ class GenerateTransactionProductReport extends Command
             // Process TransactionDetail data
             $this->processTransactionDetails();
 
-            if (!$this->option('dry-run')) {
+            if (! $this->option('dry-run')) {
                 DB::commit();
                 $this->info('Transaction committed successfully.');
             } else {
@@ -68,11 +68,12 @@ class GenerateTransactionProductReport extends Command
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->error('Error occurred: ' . $e->getMessage());
+            $this->error('Error occurred: '.$e->getMessage());
             Log::error('TransactionProduct generation failed', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return Command::FAILURE;
         }
 
@@ -113,11 +114,11 @@ class GenerateTransactionProductReport extends Command
                 $progressBar->advance();
             } catch (\Exception $e) {
                 $this->errorCount++;
-                $this->error("\nError processing recipe ID {$recipe->id}: " . $e->getMessage());
+                $this->error("\nError processing recipe ID {$recipe->id}: ".$e->getMessage());
                 Log::error('Error processing transaction recipe', [
                     'recipe_id' => $recipe->id,
                     'transaction_id' => $recipe->transaction_id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
@@ -155,11 +156,11 @@ class GenerateTransactionProductReport extends Command
                 $progressBar->advance();
             } catch (\Exception $e) {
                 $this->errorCount++;
-                $this->error("\nError processing detail ID {$detail->id}: " . $e->getMessage());
+                $this->error("\nError processing detail ID {$detail->id}: ".$e->getMessage());
                 Log::error('Error processing transaction detail', [
                     'detail_id' => $detail->id,
                     'transaction_id' => $detail->transaction_id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
@@ -181,13 +182,14 @@ class GenerateTransactionProductReport extends Command
             ->where('product_id', $recipe->product_id)
             ->first();
 
-        if ($existingProduct && !$this->option('force')) {
+        if ($existingProduct && ! $this->option('force')) {
             $this->skippedCount++;
+
             return;
         }
 
         if ($existingProduct && $this->option('force')) {
-            if (!$this->option('dry-run')) {
+            if (! $this->option('dry-run')) {
                 $existingProduct->delete();
             }
         }
@@ -195,8 +197,9 @@ class GenerateTransactionProductReport extends Command
         $transaction = $recipe->transaction;
         $product = $recipe->product;
 
-        if (!$transaction || !$product) {
+        if (! $transaction || ! $product) {
             $this->errorCount++;
+
             return;
         }
 
@@ -232,7 +235,7 @@ class GenerateTransactionProductReport extends Command
             'updated_at' => $recipe->updated_at,
         ];
 
-        if (!$this->option('dry-run')) {
+        if (! $this->option('dry-run')) {
             TransactionProduct::create($data);
         }
 
@@ -252,13 +255,14 @@ class GenerateTransactionProductReport extends Command
             ->where('product_id', $detail->product_id)
             ->first();
 
-        if ($existingProduct && !$this->option('force')) {
+        if ($existingProduct && ! $this->option('force')) {
             $this->skippedCount++;
+
             return;
         }
 
         if ($existingProduct && $this->option('force')) {
-            if (!$this->option('dry-run')) {
+            if (! $this->option('dry-run')) {
                 $existingProduct->delete();
             }
         }
@@ -266,8 +270,9 @@ class GenerateTransactionProductReport extends Command
         $transaction = $detail->transaction;
         $product = $detail->product;
 
-        if (!$transaction || !$product) {
+        if (! $transaction || ! $product) {
             $this->errorCount++;
+
             return;
         }
 
@@ -303,7 +308,7 @@ class GenerateTransactionProductReport extends Command
             'updated_at' => $detail->updated_at,
         ];
 
-        if (!$this->option('dry-run')) {
+        if (! $this->option('dry-run')) {
             TransactionProduct::create($data);
         }
 
@@ -321,7 +326,7 @@ class GenerateTransactionProductReport extends Command
             ->where('is_updated', true)
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return 0;
         }
 
@@ -341,6 +346,7 @@ class GenerateTransactionProductReport extends Command
 
         // Batasi margin ke rentang -100 s/d 100, lalu bulatkan
         $margin = max(min($margin, 100), -100);
+
         return round($margin);
     }
 
@@ -364,8 +370,8 @@ class GenerateTransactionProductReport extends Command
         }
 
         if ($this->option('start_date') && $this->option('end_date')) {
-            $startDate = $this->option('start_date') . ' 00:00:00';
-            $endDate = $this->option('end_date') . ' 23:59:59';
+            $startDate = $this->option('start_date').' 00:00:00';
+            $endDate = $this->option('end_date').' 23:59:59';
 
             if ($relationName) {
                 $query->whereHas($relationName, function ($q) use ($startDate, $endDate) {
@@ -410,7 +416,7 @@ class GenerateTransactionProductReport extends Command
                 'start_date' => $this->option('start_date'),
                 'end_date' => $this->option('end_date'),
                 'force' => $this->option('force'),
-            ]
+            ],
         ]);
     }
 }

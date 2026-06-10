@@ -12,8 +12,5 @@ class QueueService
         //
     }
 
-    public function listLocation()
-    {
-        
-    }
+    public function listLocation() {}
 }

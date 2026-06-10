@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Report\DoctorRevenue;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -257,7 +258,7 @@ class AdminReportDoctorRevenueIndex extends Component
                 ->keyBy('date');
 
             // Generate full date range data
-            $period = \Carbon\CarbonPeriod::create($this->start_date, $this->end_date);
+            $period = CarbonPeriod::create($this->start_date, $this->end_date);
             $chartLabels = [];
             $chartBillingData = [];
             $chartIncentiveData = [];

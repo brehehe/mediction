@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationRequest\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Icd\Icd10;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationRequestReasonCode extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -32,8 +32,6 @@ class OneHealthMedicationRequestReasonCode extends Model
 
     /**
      * Get the OHMedicationReq that owns the OneHealthMedicationRequestReasonCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationReq(): BelongsTo
     {
@@ -42,8 +40,6 @@ class OneHealthMedicationRequestReasonCode extends Model
 
     /**
      * Get the codingCode that owns the OneHealthMedicationRequestReasonCode
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function codingCode(): BelongsTo
     {

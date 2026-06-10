@@ -2,19 +2,18 @@
 
 namespace App\Models\Observation\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Observation\OneHealth\OneHealthObservation;
 use App\Models\Master\CodeSystem\Observation\MasterObservationValueQuantity;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthObservationValueQuantity extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -39,15 +38,13 @@ class OneHealthObservationValueQuantity extends Model
             }
 
             $model->updateQuietly([
-                'unit' => $model?->codeValue?->display
+                'unit' => $model?->codeValue?->display,
             ]);
         });
     }
 
     /**
      * Get the OHObservation that owns the OneHealthObservationValueQuantity
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHObservation(): BelongsTo
     {
@@ -56,8 +53,6 @@ class OneHealthObservationValueQuantity extends Model
 
     /**
      * Get the code that owns the OneHealthObservationValueQuantity
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function codeValue(): BelongsTo
     {

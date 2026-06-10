@@ -2,7 +2,6 @@
 
 namespace App\Models\Patient\OneHealth;
 
-use App\Models\Company\Company;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthPatientContactTelecom extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -26,8 +26,6 @@ class OneHealthPatientContactTelecom extends Model
 
     /**
      * Get the OHPatientContactRelationship that owns the OneHealthPatientContactTelecom
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatientContactRelationship(): BelongsTo
     {

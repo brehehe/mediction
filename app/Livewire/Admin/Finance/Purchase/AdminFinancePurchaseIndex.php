@@ -2,29 +2,38 @@
 
 namespace App\Livewire\Admin\Finance\Purchase;
 
-use Livewire\Component;
-use Livewire\WithPagination;
-use Livewire\Attributes\Computed;
 use App\Models\Finance\Finance;
 use App\Models\Supplier\Supplier;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+use Livewire\WithPagination;
 use Session;
 
 class AdminFinancePurchaseIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     protected $queryString = [
         'search' => ['except' => ''],
         'date_from' => ['except' => ''],
         'date_to' => ['except' => ''],
         'supplier_id' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
+
     public $get_statuss = ['draft', 'confirmed'];
+
     public $status;
+
     public $date_from = '';
+
     public $date_to = '';
+
     public $supplier_id = '';
 
     public function mount()
@@ -66,6 +75,7 @@ class AdminFinancePurchaseIndex extends Component
     public function editFinance($financeId)
     {
         Session::put('finance_purchase_id', $financeId);
+
         return redirect()->route('user.finance.purchase.detail');
     }
 
@@ -123,6 +133,7 @@ class AdminFinancePurchaseIndex extends Component
     public function averageTransaction()
     {
         $count = $this->totalCount;
+
         return $count > 0 ? $this->totalGrandTotal / $count : 0;
     }
 

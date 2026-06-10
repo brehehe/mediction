@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Models\Product\Product;
 use App\Models\Promotion;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class PromotionService
@@ -35,7 +33,7 @@ class PromotionService
         return [
             'discount' => $discount,
             'applied_discounts' => $appliedDiscounts,
-            'promotion_type' => 'buy_x_get_y'
+            'promotion_type' => 'buy_x_get_y',
         ];
     }
 
@@ -137,7 +135,9 @@ class PromotionService
         // Apply discount to cheapest items
         $remainingFreeItems = $freeItems;
         foreach ($categoryItems as $item) {
-            if ($remainingFreeItems <= 0) break;
+            if ($remainingFreeItems <= 0) {
+                break;
+            }
 
             $freeQuantity = min($remainingFreeItems, $item['quantity']);
             $totalDiscount += $freeQuantity * $item['price'];
@@ -169,7 +169,7 @@ class PromotionService
                 }
             }
 
-            if (!$cartItem || $cartItem['quantity'] < $bundleProduct['quantity']) {
+            if (! $cartItem || $cartItem['quantity'] < $bundleProduct['quantity']) {
                 $bundleAvailable = false;
                 break;
             }
@@ -178,11 +178,11 @@ class PromotionService
                 'product_id' => $bundleProduct['product_id'],
                 'quantity' => $bundleProduct['quantity'],
                 'original_price' => $cartItem['price'],
-                'bundle_price' => $bundleProduct['price']
+                'bundle_price' => $bundleProduct['price'],
             ];
         }
 
-        if (!$bundleAvailable) {
+        if (! $bundleAvailable) {
             return ['discount' => 0, 'bundle_applied' => false];
         }
 
@@ -200,7 +200,7 @@ class PromotionService
         return [
             'discount' => max(0, $totalDiscount),
             'bundle_applied' => true,
-            'bundle_items' => $bundleItems
+            'bundle_items' => $bundleItems,
         ];
     }
 
@@ -222,7 +222,7 @@ class PromotionService
         return [
             'cashback_amount' => $cashbackAmount,
             'cashback_type' => $cashbackType,
-            'cashback_percentage' => $cashbackPercentage
+            'cashback_percentage' => $cashbackPercentage,
         ];
     }
 
@@ -237,13 +237,13 @@ class PromotionService
         // Find the highest applicable tier
         foreach ($discountTiers as $tier) {
             if ($cartTotal >= $tier['min_amount']) {
-                if (!$applicableTier || $tier['min_amount'] > $applicableTier['min_amount']) {
+                if (! $applicableTier || $tier['min_amount'] > $applicableTier['min_amount']) {
                     $applicableTier = $tier;
                 }
             }
         }
 
-        if (!$applicableTier) {
+        if (! $applicableTier) {
             return ['discount' => 0, 'tier_applied' => false];
         }
 
@@ -262,7 +262,7 @@ class PromotionService
         return [
             'discount' => $discount,
             'tier_applied' => true,
-            'applied_tier' => $applicableTier
+            'applied_tier' => $applicableTier,
         ];
     }
 
@@ -307,14 +307,14 @@ class PromotionService
                 $appliedDiscounts[] = [
                     'product_id' => $productId,
                     'discount' => $itemDiscount,
-                    'type' => $discountConfig['type']
+                    'type' => $discountConfig['type'],
                 ];
             }
         }
 
         return [
             'discount' => $totalDiscount,
-            'applied_discounts' => $appliedDiscounts
+            'applied_discounts' => $appliedDiscounts,
         ];
     }
 
@@ -334,7 +334,7 @@ class PromotionService
             'points_earned' => $totalPoints,
             'base_points' => $basePoints,
             'bonus_points' => $bonusPoints,
-            'multiplier' => $pointsMultiplier
+            'multiplier' => $pointsMultiplier,
         ];
     }
 
@@ -352,7 +352,7 @@ class PromotionService
                 }
             }
 
-            if (!$cartItem || $cartItem['quantity'] < $buyProduct['quantity']) {
+            if (! $cartItem || $cartItem['quantity'] < $buyProduct['quantity']) {
                 return false;
             }
         }
@@ -377,7 +377,7 @@ class PromotionService
 
         foreach ($activePromotions as $promotion) {
             // Check usage limits
-            if (!$this->checkUsageLimits($promotion, $userProfile)) {
+            if (! $this->checkUsageLimits($promotion, $userProfile)) {
                 continue;
             }
 
@@ -417,11 +417,11 @@ class PromotionService
                     break;
             }
 
-            if (!empty($result) && ($result['discount'] ?? 0) > 0) {
+            if (! empty($result) && ($result['discount'] ?? 0) > 0) {
                 $totalDiscount += $result['discount'];
                 $appliedPromotions[] = [
                     'promotion' => $promotion,
-                    'result' => $result
+                    'result' => $result,
                 ];
             }
         }
@@ -431,7 +431,7 @@ class PromotionService
             'applied_promotions' => $appliedPromotions,
             'earned_points' => $earnedPoints,
             'cashback_amount' => $cashbackAmount,
-            'final_total' => max(0, $cartTotal - $totalDiscount)
+            'final_total' => max(0, $cartTotal - $totalDiscount),
         ];
     }
 
@@ -470,24 +470,24 @@ class PromotionService
                 if ($promotion->buy_get_mode === 'same_product') {
                     return "Beli {$promotion->buy_quantity} Gratis {$promotion->get_quantity}";
                 } else {
-                    return "Beli produk tertentu, dapatkan produk gratis/diskon";
+                    return 'Beli produk tertentu, dapatkan produk gratis/diskon';
                 }
 
             case 'bundle':
-                return "Paket Bundle - Hemat dengan membeli produk dalam satu paket";
+                return 'Paket Bundle - Hemat dengan membeli produk dalam satu paket';
 
             case 'cashback':
-                return "Cashback {$promotion->cashback_percentage}%" .
-                    ($promotion->max_cashback ? " (Max Rp " . number_format($promotion->max_cashback) . ")" : "");
+                return "Cashback {$promotion->cashback_percentage}%".
+                    ($promotion->max_cashback ? ' (Max Rp '.number_format($promotion->max_cashback).')' : '');
 
             case 'minimum_purchase_discount':
-                return "Diskon bertingkat berdasarkan total pembelian";
+                return 'Diskon bertingkat berdasarkan total pembelian';
 
             case 'free_shipping':
-                return "Gratis ongkir untuk pembelian min Rp " . number_format($promotion->free_shipping_threshold ?? 0);
+                return 'Gratis ongkir untuk pembelian min Rp '.number_format($promotion->free_shipping_threshold ?? 0);
 
             case 'loyalty_points':
-                return "Dapatkan poin loyalitas " . ($promotion->points_multiplier ?? 1) . "x lipat";
+                return 'Dapatkan poin loyalitas '.($promotion->points_multiplier ?? 1).'x lipat';
 
             default:
                 return $promotion->name;

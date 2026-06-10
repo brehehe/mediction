@@ -2,9 +2,10 @@
 
 namespace App\Observers\Promotion;
 
+use App\Helpers\PromotionHelper;
+use App\Jobs\ProcessDiscountProductPromotion;
 use App\Models\Promotion\Promotion;
 use App\Models\Promotion\PromotionSimplified;
-use App\Helpers\PromotionHelper;
 
 class PromotionObserver
 {
@@ -63,14 +64,13 @@ class PromotionObserver
     /**
      * Process discount product promotion
      *
-     * @param PromotionSimplified $promotion
      * @return void
      */
     private function processDiscountProductPromotion(PromotionSimplified $promotion)
     {
         if ($promotion->type === 'discount_product' && $promotion->is_active) {
             // Dispatch job to process discount in background
-            \App\Jobs\ProcessDiscountProductPromotion::dispatch($promotion->id);
+            ProcessDiscountProductPromotion::dispatch($promotion->id);
         }
     }
 }

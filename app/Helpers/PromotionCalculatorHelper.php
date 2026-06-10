@@ -38,7 +38,7 @@ class PromotionCalculatorHelper
         return [
             'best_promotion' => $bestPromotion,
             'applicable_promotions' => $applicablePromotions,
-            'total_savings' => $maxDiscount
+            'total_savings' => $maxDiscount,
         ];
     }
 
@@ -51,12 +51,12 @@ class PromotionCalculatorHelper
         float $orderAmount,
         $customerId = null
     ): array {
-        if (!$promotion->isValid()) {
+        if (! $promotion->isValid()) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promosi tidak aktif atau sudah berakhir',
-                'details' => []
+                'details' => [],
             ];
         }
 
@@ -65,18 +65,18 @@ class PromotionCalculatorHelper
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
-                'message' => 'Minimal pembelian Rp ' . number_format($promotion->minimum_purchase, 0, ',', '.'),
-                'details' => []
+                'message' => 'Minimal pembelian Rp '.number_format($promotion->minimum_purchase, 0, ',', '.'),
+                'details' => [],
             ];
         }
 
         // Check customer eligibility
-        if (!self::isCustomerEligible($promotion, $customerId)) {
+        if (! self::isCustomerEligible($promotion, $customerId)) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Promo tidak berlaku untuk customer ini',
-                'details' => []
+                'details' => [],
             ];
         }
 
@@ -128,7 +128,7 @@ class PromotionCalculatorHelper
                     'eligible' => false,
                     'discount_amount' => 0,
                     'message' => 'Jenis promosi tidak dikenali',
-                    'details' => []
+                    'details' => [],
                 ];
         }
     }
@@ -148,12 +148,12 @@ class PromotionCalculatorHelper
             'eligible' => true,
             'discount_amount' => $discountAmount,
             'final_amount' => $orderAmount - $discountAmount,
-            'message' => "Diskon {$promotion->promotion_value}% - Hemat Rp " . number_format($discountAmount, 0, ',', '.'),
+            'message' => "Diskon {$promotion->promotion_value}% - Hemat Rp ".number_format($discountAmount, 0, ',', '.'),
             'details' => [
                 'type' => 'percentage',
                 'percentage' => $promotion->promotion_value,
-                'max_discount' => $promotion->max_discount
-            ]
+                'max_discount' => $promotion->max_discount,
+            ],
         ];
     }
 
@@ -168,11 +168,11 @@ class PromotionCalculatorHelper
             'eligible' => true,
             'discount_amount' => $discountAmount,
             'final_amount' => $orderAmount - $discountAmount,
-            'message' => "Potongan Rp " . number_format($discountAmount, 0, ',', '.'),
+            'message' => 'Potongan Rp '.number_format($discountAmount, 0, ',', '.'),
             'details' => [
                 'type' => 'fixed_amount',
-                'amount' => $promotion->promotion_value
-            ]
+                'amount' => $promotion->promotion_value,
+            ],
         ];
     }
 
@@ -187,18 +187,18 @@ class PromotionCalculatorHelper
         // Find the highest tier that customer qualifies for
         foreach ($tiers as $tier) {
             if ($orderAmount >= ($tier['min_amount'] ?? 0)) {
-                if (!$applicableTier || ($tier['min_amount'] ?? 0) > ($applicableTier['min_amount'] ?? 0)) {
+                if (! $applicableTier || ($tier['min_amount'] ?? 0) > ($applicableTier['min_amount'] ?? 0)) {
                     $applicableTier = $tier;
                 }
             }
         }
 
-        if (!$applicableTier) {
+        if (! $applicableTier) {
             return [
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => 'Tidak memenuhi tier minimum',
-                'details' => []
+                'details' => [],
             ];
         }
 
@@ -212,12 +212,12 @@ class PromotionCalculatorHelper
             'eligible' => true,
             'discount_amount' => $discountAmount,
             'final_amount' => $orderAmount - $discountAmount,
-            'message' => "Tier discount {$applicableTier['discount_value']}% - Hemat Rp " . number_format($discountAmount, 0, ',', '.'),
+            'message' => "Tier discount {$applicableTier['discount_value']}% - Hemat Rp ".number_format($discountAmount, 0, ',', '.'),
             'details' => [
                 'type' => 'tier_discount',
                 'tier' => $applicableTier,
-                'tier_amount' => $applicableTier['min_amount'] ?? 0
-            ]
+                'tier_amount' => $applicableTier['min_amount'] ?? 0,
+            ],
         ];
     }
 
@@ -242,7 +242,7 @@ class PromotionCalculatorHelper
                         $appliedProducts[] = [
                             'product_id' => $product['id'],
                             'quantity' => $quantity,
-                            'discount' => $productDiscount
+                            'discount' => $productDiscount,
                         ];
                     }
                 }
@@ -252,13 +252,13 @@ class PromotionCalculatorHelper
         return [
             'eligible' => $totalDiscount > 0,
             'discount_amount' => $totalDiscount,
-            'message' => $totalDiscount > 0 ? "Diskon produk spesifik - Hemat Rp " . number_format($totalDiscount, 0, ',', '.') : 'Tidak ada produk yang memenuhi syarat',
+            'message' => $totalDiscount > 0 ? 'Diskon produk spesifik - Hemat Rp '.number_format($totalDiscount, 0, ',', '.') : 'Tidak ada produk yang memenuhi syarat',
             'details' => [
                 'type' => 'product_specific',
                 'applied_products' => $appliedProducts,
                 'mode' => $promotion->product_discount_mode,
-                'application' => $promotion->discount_application
-            ]
+                'application' => $promotion->discount_application,
+            ],
         ];
     }
 
@@ -277,6 +277,7 @@ class PromotionCalculatorHelper
                 if (isset($discount['max_discount']) && $unitDiscount > $discount['max_discount']) {
                     $unitDiscount = $discount['max_discount'];
                 }
+
                 return $unitDiscount * $quantity;
 
             case 'fixed_amount':
@@ -284,6 +285,7 @@ class PromotionCalculatorHelper
 
             case 'fixed_price':
                 $unitDiscount = max(0, $originalPrice - $discountValue);
+
                 return $unitDiscount * $quantity;
 
             default:
@@ -304,11 +306,11 @@ class PromotionCalculatorHelper
                 'eligible' => false,
                 'discount_amount' => 0,
                 'message' => "Minimal beli {$requiredQuantity} item",
-                'details' => []
+                'details' => [],
             ];
         }
 
-        $totalValue = array_sum(array_map(fn($p) => $p['price'] * $p['quantity'], $products));
+        $totalValue = array_sum(array_map(fn ($p) => $p['price'] * $p['quantity'], $products));
         $discountAmount = ($totalValue * $promotion->promotion_value) / 100;
 
         return [
@@ -319,8 +321,8 @@ class PromotionCalculatorHelper
             'details' => [
                 'type' => 'volume_discount',
                 'total_quantity' => $totalQuantity,
-                'required_quantity' => $requiredQuantity
-            ]
+                'required_quantity' => $requiredQuantity,
+            ],
         ];
     }
 
@@ -340,13 +342,13 @@ class PromotionCalculatorHelper
             'discount_amount' => 0, // Cashback doesn't reduce order amount
             'cashback_amount' => $cashbackAmount,
             'final_amount' => $orderAmount,
-            'message' => "Cashback Rp " . number_format($cashbackAmount, 0, ',', '.'),
+            'message' => 'Cashback Rp '.number_format($cashbackAmount, 0, ',', '.'),
             'details' => [
                 'type' => 'cashback',
                 'cashback_percentage' => $promotion->cashback_percentage,
                 'cashback_type' => $promotion->cashback_type,
-                'max_cashback' => $promotion->max_cashback
-            ]
+                'max_cashback' => $promotion->max_cashback,
+            ],
         ];
     }
 

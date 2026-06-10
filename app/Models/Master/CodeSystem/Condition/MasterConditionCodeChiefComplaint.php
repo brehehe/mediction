@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Condition;
 
-use App\Models\Company\Company;
 use App\Models\Condition\OneHealth\OneHealthConditionCode;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterConditionCodeChiefComplaint extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -25,10 +25,8 @@ class MasterConditionCodeChiefComplaint extends Model
         });
     }
 
-     /**
+    /**
      * Get all of the OHConditionCode for the Icd10
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditionCode(): HasMany
     {

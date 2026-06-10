@@ -2,19 +2,18 @@
 
 namespace App\Models\Condition\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Condition\OneHealth\OneHealthCondition;
 use App\Models\Master\CodeSystem\Condition\MasterConditionCategory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthConditionCategory extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -22,8 +21,8 @@ class OneHealthConditionCategory extends Model
         parent::boot();
 
         static::creating(function ($modelCreate) {
-            $lastOrder                   = static::max('order');
-            $modelCreate->order          = $lastOrder ? $lastOrder + 1 : 1;
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->coding_display = $modelCreate?->category?->display;
         });
 
@@ -39,15 +38,13 @@ class OneHealthConditionCategory extends Model
             }
 
             $model->updateQuietly([
-                'coding_display' => $model?->category?->display
+                'coding_display' => $model?->category?->display,
             ]);
         });
     }
 
     /**
      * Get the OHCondition that owns the OneHealthConditionCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHCondition(): BelongsTo
     {
@@ -56,8 +53,6 @@ class OneHealthConditionCategory extends Model
 
     /**
      * Get the category that owns the OneHealthConditionCategory
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function category(): BelongsTo
     {

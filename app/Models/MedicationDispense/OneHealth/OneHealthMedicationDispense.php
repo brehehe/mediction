@@ -2,37 +2,34 @@
 
 namespace App\Models\MedicationDispense\OneHealth;
 
-use App\Models\Company\Company;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Patient\OneHealth\OneHealthPatient;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Location\OneHealth\OneHealthLocation;
-use App\Models\MedicationDispense\MedicationDispense;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Company\OneHealth\OneHealthOrganization;
-use App\Models\Medication\OneHealth\OneHealthMedication;
-use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
-use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispenseCategory;
-use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispensePerformer;
-use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispenseIdentifier;
-use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus;
+use App\Models\Encounter\OneHealth\OneHealthEncounter;
+use App\Models\Location\OneHealth\OneHealthLocation;
 use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseDaysSupply;
+use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus;
+use App\Models\Medication\OneHealth\OneHealthMedication;
+use App\Models\MedicationDispense\MedicationDispense;
+use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequest;
+use App\Models\Patient\OneHealth\OneHealthPatient;
+use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthMedicationDispense extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
-     protected $casts = [
-        'when_prepare'   => 'date',
-        'when_hand_over' => 'date'
+    protected $casts = [
+        'when_prepare' => 'date',
+        'when_hand_over' => 'date',
     ];
 
     protected static function boot()
@@ -57,15 +54,13 @@ class OneHealthMedicationDispense extends Model
             }
 
             $model->updateQuietly([
-                'day_unit' => $model?->daysCode?->display
+                'day_unit' => $model?->daysCode?->display,
             ]);
         });
     }
 
     /**
      * Get the medicationDispense that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationDispense(): BelongsTo
     {
@@ -74,8 +69,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -84,8 +77,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHLocation that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHLocation(): BelongsTo
     {
@@ -94,8 +85,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHPatient that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatient(): BelongsTo
     {
@@ -104,8 +93,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHPractitioner that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPractitioner(): BelongsTo
     {
@@ -114,8 +101,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHEncounter that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -124,8 +109,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHMedication that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedication(): BelongsTo
     {
@@ -134,8 +117,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHMedicationReq that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationReq(): BelongsTo
     {
@@ -144,8 +125,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the status that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -154,26 +133,22 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get all of the OHMedicationDispenseIdentifiers for the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenseIdentifiers(): HasMany
     {
         return $this->hasMany(OneHealthMedicationDispenseIdentifier::class, 'one_health_medication_dispense_id', 'id');
     }
 
-    function createOHIdentifier()
+    public function createOHIdentifier()
     {
         $this->OHMedicationDispenseIdentifiers()->create([
             'one_health_organization_id' => $this->medicationDispense?->company?->OHOrganization?->id,
-            'value'                      => $this->id,
+            'value' => $this->id,
         ]);
     }
 
     /**
      * Get the OHMedicationDispenseCategory associated with the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationDispenseCategory(): HasOne
     {
@@ -182,8 +157,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the OHMedicationDispensePerformer associated with the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationDispensePerformer(): HasOne
     {
@@ -192,8 +165,6 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get the daysCode that owns the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function daysCode(): BelongsTo
     {
@@ -202,12 +173,9 @@ class OneHealthMedicationDispense extends Model
 
     /**
      * Get all of the OHMedicationDosageInstructions for the OneHealthMedicationDispense
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDosageInstructions(): HasMany
     {
         return $this->hasMany(OneHealthMedicationDispenseDosageInstruction::class, 'one_health_medication_dispense_id', 'id');
     }
-
 }

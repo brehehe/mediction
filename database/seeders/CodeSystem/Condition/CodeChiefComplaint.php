@@ -3,7 +3,6 @@
 namespace Database\Seeders\CodeSystem\Condition;
 
 use App\Models\Master\CodeSystem\Condition\MasterConditionCodeChiefComplaint;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -24,8 +23,8 @@ class CodeChiefComplaint extends Seeder
             // $property = isset($value['property']) ? collect($value['property'])->firstWhere('code', 'notSelectable') : null;
 
             MasterConditionCodeChiefComplaint::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
                 // 'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);

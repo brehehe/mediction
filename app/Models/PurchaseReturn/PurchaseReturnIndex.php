@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PurchaseReturnIndex extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -20,7 +21,8 @@ class PurchaseReturnIndex extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    public function product () {
+    public function product()
+    {
         return $this->belongsTo(Product::class, 'product_id');
     }
 

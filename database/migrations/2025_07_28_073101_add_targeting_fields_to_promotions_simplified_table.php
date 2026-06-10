@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::table('promotions_simplified', function (Blueprint $table) {
             // Tambahkan kolom JSON untuk targeting yang belum ada
-            if (!Schema::hasColumn('promotions_simplified', 'applicable_companies')) {
+            if (! Schema::hasColumn('promotions_simplified', 'applicable_companies')) {
                 $table->json('applicable_companies')->nullable()->after('is_active');
             }
-            if (!Schema::hasColumn('promotions_simplified', 'applicable_products')) {
+            if (! Schema::hasColumn('promotions_simplified', 'applicable_products')) {
                 $table->json('applicable_products')->nullable()->after('applicable_companies');
             }
-            if (!Schema::hasColumn('promotions_simplified', 'applicable_user_types')) {
+            if (! Schema::hasColumn('promotions_simplified', 'applicable_user_types')) {
                 $table->json('applicable_user_types')->nullable()->after('applicable_products');
             }
-            if (!Schema::hasColumn('promotions_simplified', 'applicable_users')) {
+            if (! Schema::hasColumn('promotions_simplified', 'applicable_users')) {
                 $table->json('applicable_users')->nullable()->after('applicable_user_types');
             }
         });
@@ -38,7 +38,7 @@ return new class extends Migration
                 'applicable_companies',
                 'applicable_products',
                 'applicable_user_types',
-                'applicable_users'
+                'applicable_users',
             ];
 
             foreach ($columns as $column) {

@@ -13,22 +13,30 @@ use Livewire\Component;
 
 class HomeIndex extends Component
 {
-    //service
+    // service
     protected PatientService $patientService;
+
     protected QueueRegisterService $queueRegisterService;
+
     protected PolyclinicService $polyclinicService;
+
     protected DoctorService $doctorService;
 
-    //data
+    // data
     public $user;
-    public $queueRegisters = [], $polyclinics = [], $doctors = [];
+
+    public $queueRegisters = [];
+
+    public $polyclinics = [];
+
+    public $doctors = [];
 
     public function boot(PatientService $patientService, QueueRegisterService $queueRegisterService, PolyclinicService $polyclinicService, DoctorService $doctorService)
     {
-        $this->patientService       = $patientService;
+        $this->patientService = $patientService;
         $this->queueRegisterService = $queueRegisterService;
-        $this->polyclinicService    = $polyclinicService;
-        $this->doctorService        = $doctorService;
+        $this->polyclinicService = $polyclinicService;
+        $this->doctorService = $doctorService;
     }
 
     public function render()
@@ -38,28 +46,29 @@ class HomeIndex extends Component
         $userIds = empty($familyMembers) ? [$this->user?->id] : $familyMembers?->pluck('user_id')->toArray();
 
         $query = [
-            'status' => ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call', 'consultation']
+            'status' => ['waiting_consultation', 'draft_consultation', 'call_consultation', 'confirmation_call', 'consultation'],
         ];
 
         foreach ($this->queueRegisterService->getQueueRegisterFamilyMember($userIds, $query) ?? [] as $key => $queueRegister) {
 
-            $currentQueueNumber = Transaction::whereDate('date', $queueRegister?->date)->where('doctor_id', $queueRegister?->doctor_id)->where('status', 'consultation')->first()?->code_consultation ?? "-------";
+            $currentQueueNumber = Transaction::whereDate('date', $queueRegister?->date)->where('doctor_id', $queueRegister?->doctor_id)->where('status', 'consultation')->first()?->code_consultation ?? '-------';
             $queueCount = Transaction::whereDate('date', $queueRegister?->date)->where('doctor_id', $queueRegister?->doctor_id)->count();
 
             $this->queueRegisters[] = [
-                'id'                  => $queueRegister?->id,
-                'patient_name'        => $queueRegister?->patient?->name,
-                'queue_number'        => $queueRegister?->code_consultation ?? '-',
-                'total_queue'         => $queueCount,
-                'current_queue'       => $currentQueueNumber,
-                'check_date'          => Carbon::parse($queueRegister?->date)->format('d/m/Y'),
-                'doctor_status'       => 'Belum Datang',
+                'id' => $queueRegister?->id,
+                'patient_name' => $queueRegister?->patient?->name,
+                'queue_number' => $queueRegister?->code_consultation ?? '-',
+                'total_queue' => $queueCount,
+                'current_queue' => $currentQueueNumber,
+                'check_date' => Carbon::parse($queueRegister?->date)->format('d/m/Y'),
+                'doctor_status' => 'Belum Datang',
                 'doctor_status_color' => 'text-rose-500',
             ];
         }
+
         return view('livewire.mobile.home.home-index')->layout('layout.mobile.app-mobile', [
-            'activeTab'  => 'home',
-            'title'      => 'Home',
+            'activeTab' => 'home',
+            'title' => 'Home',
             'showHeader' => false,      // login tanpa topbar
             'showBottom' => true,
         ]);
@@ -69,7 +78,7 @@ class HomeIndex extends Component
     {
         $this->user = Auth::user();
 
-        //polyclinic
+        // polyclinic
         foreach ($this->polyclinicService->getPolyclinic() as $key => $getPolyclinic) {
             if ($getPolyclinic?->slug == 'instalasi-farmasi') {
                 $icon = asset('asset/img/mobile/icon/farmasi.png');
@@ -86,20 +95,20 @@ class HomeIndex extends Component
             }
 
             $this->polyclinics[] = [
-                'key'   => $getPolyclinic?->id,
+                'key' => $getPolyclinic?->id,
                 'label' => $getPolyclinic?->name,
-                'icon'  => $icon,
+                'icon' => $icon,
             ];
         }
 
-        //doctor
+        // doctor
         foreach ($this->doctorService->getDoctor() as $key => $doctor) {
             // dd($doctor?->userDetail);
-            $this->doctors[] = (object)[
-                'id'         => $doctor?->id,
-                'profile'    => $doctor?->profile ? asset('storage/'.$doctor?->profile) : (in_array($doctor?->userDetail?->administrative_gender, ['female']) ? asset('asset/img/mobile/female-doctor.png') : asset('asset/img/mobile/male-doctor.png')) ,
-                'name'       => $doctor?->name,
-                'typeDoctor' => $doctor?->userDetail?->doctor_type == 'specialist' ? "Spesialis {$doctor?->userDetail?->specialization}" : "Dokter {$doctor?->userDetail?->specialization}"
+            $this->doctors[] = (object) [
+                'id' => $doctor?->id,
+                'profile' => $doctor?->profile ? asset('storage/'.$doctor?->profile) : (in_array($doctor?->userDetail?->administrative_gender, ['female']) ? asset('asset/img/mobile/female-doctor.png') : asset('asset/img/mobile/male-doctor.png')),
+                'name' => $doctor?->name,
+                'typeDoctor' => $doctor?->userDetail?->doctor_type == 'specialist' ? "Spesialis {$doctor?->userDetail?->specialization}" : "Dokter {$doctor?->userDetail?->specialization}",
             ];
         }
     }

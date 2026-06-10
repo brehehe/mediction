@@ -3,16 +3,16 @@
 namespace App\Console\Commands\Finance;
 
 use App\Models\Account\Account;
-use App\Models\Finance\Finance;
-use App\Models\Product\ProductImportStock;
-use Illuminate\Console\Command;
 use App\Models\Company\Company;
+use App\Models\Finance\Finance;
 use App\Models\Finance\FinanceItem;
 use App\Models\Finance\FinancePayment;
 use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
+use App\Models\Product\ProductImportStock;
 use App\Services\Finance\FinanceAccountTransactionService;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class ImportStockCommand extends Command
 {
@@ -64,7 +64,7 @@ class ImportStockCommand extends Command
                     'grand_total' => $total,
                     'company_id' => $company->id,
                     'date' => Carbon::now(),
-                    'description' => 'Import stock processing for company name: ' . $company->name
+                    'description' => 'Import stock processing for company name: '.$company->name,
                 ]);
 
                 $account_debt = Account::where('company_id', $company->id)
@@ -77,7 +77,7 @@ class ImportStockCommand extends Command
                     'account_debt_id' => $account_debt->id,
                     'amount' => $total,
                     'date' => Carbon::now(),
-                    'description' => 'Payment for import stock processing'
+                    'description' => 'Payment for import stock processing',
                 ]);
 
                 $journal = Journal::create(
@@ -85,7 +85,7 @@ class ImportStockCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'description' => 'Jurnal for Import Stok Produk Processing for company name: ' . $company->name . ' - Finance Code: ' . $finance->code,
+                        'description' => 'Jurnal for Import Stok Produk Processing for company name: '.$company->name.' - Finance Code: '.$finance->code,
                     ]
                 );
 
@@ -106,7 +106,7 @@ class ImportStockCommand extends Command
                     $financePayment->id,
                     $company->id,
                     $account_debt->id,
-                    'Hutang Usaha - Import Stock Processing for company name: ' . $company->name . ' - Total: ' . $total,
+                    'Hutang Usaha - Import Stock Processing for company name: '.$company->name.' - Total: '.$total,
                     $total,
                     Carbon::now(),
                     $journal,
@@ -129,7 +129,7 @@ class ImportStockCommand extends Command
                         'product_id' => $importStock->product_id,
                         'quantity' => $importStock->quantity,
                         'price' => $importStock->hpp_average,
-                        'sub_total' => $getTotal
+                        'sub_total' => $getTotal,
                     ]);
 
                     $journalItem = JournalItem::create(
@@ -149,7 +149,7 @@ class ImportStockCommand extends Command
                         null,
                         $company->id,
                         $account->id,
-                        'Persediaan Barang - Import Stock Processing for product name: ' . $importStock->product->name . ' - Total: ' . $getTotal,
+                        'Persediaan Barang - Import Stock Processing for product name: '.$importStock->product->name.' - Total: '.$getTotal,
                         $getTotal,
                         Carbon::now(),
                         $journal,

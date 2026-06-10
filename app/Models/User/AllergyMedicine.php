@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AllergyMedicine extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -31,6 +32,6 @@ class AllergyMedicine extends Model
 
     public function scopeSearch($query, $searchTerm)
     {
-        return $query->where('description', 'like', '%' . $searchTerm . '%');
+        return $query->where('description', 'like', '%'.$searchTerm.'%');
     }
 }

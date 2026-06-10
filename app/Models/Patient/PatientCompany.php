@@ -27,8 +27,6 @@ class PatientCompany extends Model
 
     /**
      * Get the patient that owns the PatientCompany
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -37,8 +35,6 @@ class PatientCompany extends Model
 
     /**
      * Get the company that owns the PatientCompany
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function company(): BelongsTo
     {

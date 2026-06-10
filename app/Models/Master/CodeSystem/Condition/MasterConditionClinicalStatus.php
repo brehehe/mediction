@@ -2,7 +2,6 @@
 
 namespace App\Models\Master\CodeSystem\Condition;
 
-use App\Models\Company\Company;
 use App\Models\Condition\OneHealth\OneHealthConditionClinicalStatus;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class MasterConditionClinicalStatus extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class MasterConditionClinicalStatus extends Model
 
     /**
      * Get all of the OHMedicationClinicalStatus for the MasterConditionClinicalStatus
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationClinicalStatus(): HasMany
     {

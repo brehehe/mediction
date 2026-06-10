@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Company\Company;
-
 return [
 
     /*
@@ -126,13 +124,13 @@ return [
     ],
 
     'one_health' => [
-        'url'             => env('ONE_HEALTH_URL'),
+        'url' => env('ONE_HEALTH_URL'),
         'organization_id' => env('ORGANIZATION_ID'),
-        'client_id'       => env('CLIENT_ID'),
-        'client_secret'   => env('CLIENT_SECRET'),
+        'client_id' => env('CLIENT_ID'),
+        'client_secret' => env('CLIENT_SECRET'),
     ],
 
-    'slug'         => env('APP_SLUG', 'mediction'),
+    'slug' => env('APP_SLUG', 'mediction'),
     'company_code' => 'Strkds',
 
     'salerecipe' => env('SALERECIPE', false),

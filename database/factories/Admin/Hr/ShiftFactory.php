@@ -2,10 +2,11 @@
 
 namespace Database\Factories\Admin\Hr;
 
+use App\Models\Admin\Hr\Shift;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Admin\Hr\Shift>
+ * @extends Factory<Shift>
  */
 class ShiftFactory extends Factory
 {

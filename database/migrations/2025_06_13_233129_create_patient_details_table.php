@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('patient_id')->nullable();
 
-            //REGION
+            // REGION
             $table->string('province_code')->nullable()->comment('Kode provinsi by one health');
             $table->string('province')->nullable();  // Provinsi
             $table->string('city_code')->nullable()->comment('Kode kabupaten by one health');

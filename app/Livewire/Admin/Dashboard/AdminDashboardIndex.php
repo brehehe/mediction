@@ -3,23 +3,19 @@
 namespace App\Livewire\Admin\Dashboard;
 
 use App\Helpers\AlertHelper;
+use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
-use App\Models\Transaction\TransactionProduct;
 use App\Models\Transaction\TransactionPayment;
-use App\Models\Transaction\TransactionRecipe;
-use App\Models\Product\Product;
-use App\Models\PaymentMethod\PaymentMethod;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class AdminDashboardIndex extends Component
 {
     use WithPagination;
+
     public function mount()
     {
         if (session()->has('saved')) {

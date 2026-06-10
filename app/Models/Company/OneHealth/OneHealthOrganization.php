@@ -28,51 +28,50 @@ use Throwable;
 class OneHealthOrganization extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
     {
         parent::boot();
 
-            static::creating(function ($modelCreate) {
-                $lastOrder = static::max('order');
-                $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
-            });
+        static::creating(function ($modelCreate) {
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
+        });
 
-            static::saved(function ($model) {
-                try {
-                    if ($model->wasChanged(['organization_id']) && count($model->getChanges()) === 2) {
-                        return;
-                    }
-
-                    // Force commit any pending transactions before proceeding
-                    $initialTransactionLevel = DB::transactionLevel();
-                    if ($initialTransactionLevel > 0) {
-
-                        while (DB::transactionLevel() > 0) {
-                            DB::commit();
-                        }
-                    }
-                    // dd('OH');
-                    // app(OneHealthOrganizationService::class)->postPutOrganization($model);
-                } catch (Exception | Throwable $th) {
-                    DB::rollBack();
-                    $error = [
-                        'message' => $th->getMessage(),
-                        'file'    => $th->getFile(),
-                        'line'    => $th->getLine(),
-                    ];
-
-                    Log::error('Ada kesalahan saat boot OneHealthOrganization', $error);
+        static::saved(function ($model) {
+            try {
+                if ($model->wasChanged(['organization_id']) && count($model->getChanges()) === 2) {
+                    return;
                 }
-            });
+
+                // Force commit any pending transactions before proceeding
+                $initialTransactionLevel = DB::transactionLevel();
+                if ($initialTransactionLevel > 0) {
+
+                    while (DB::transactionLevel() > 0) {
+                        DB::commit();
+                    }
+                }
+                // dd('OH');
+                // app(OneHealthOrganizationService::class)->postPutOrganization($model);
+            } catch (Exception|Throwable $th) {
+                DB::rollBack();
+                $error = [
+                    'message' => $th->getMessage(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
+                ];
+
+                Log::error('Ada kesalahan saat boot OneHealthOrganization', $error);
+            }
+        });
     }
 
     /**
      * Get the company that owns the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function company(): BelongsTo
     {
@@ -81,8 +80,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get the OHOrganizationIdentifier associated with the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHOrganizationIdentifier(): HasOne
     {
@@ -91,8 +88,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHOrganizationTelecoms for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHOrganizationTelecoms(): HasMany
     {
@@ -101,8 +96,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get the organizationtype associated with the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHOrganizationAddress(): HasOne
     {
@@ -111,8 +104,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get the user that owns the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function typeCodingCode(): BelongsTo
     {
@@ -121,8 +112,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHLocations for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHLocations(): HasMany
     {
@@ -131,8 +120,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHEncounter for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHEncounter(): HasMany
     {
@@ -141,8 +128,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationIdentifiers for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationIdentifiers(): HasMany
     {
@@ -151,8 +136,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationReqIndentifiers for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqIdentifiers(): HasMany
     {
@@ -161,8 +144,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationReqDispenseRequest for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqDispenseRequest(): HasMany
     {
@@ -171,8 +152,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationReqs for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqs(): HasMany
     {
@@ -181,8 +160,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {
@@ -191,8 +168,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHMedicationDispenseIdentifiers for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenseIdentifiers(): HasMany
     {
@@ -201,8 +176,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHCondition for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditions(): HasMany
     {
@@ -211,8 +184,6 @@ class OneHealthOrganization extends Model
 
     /**
      * Get all of the OHObservation for the OneHealthOrganization
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHObservation(): HasMany
     {

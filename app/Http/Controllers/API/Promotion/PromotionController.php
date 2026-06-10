@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\API\Promotion;
 
 use App\Http\Controllers\Controller;
-use App\Services\Promotion\PromotionService;
 use App\Models\Promotion\PromotionEvent;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\Rule;
+use App\Services\Promotion\PromotionService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PromotionController extends Controller
 {
@@ -48,15 +48,15 @@ class PromotionController extends Controller
                         'auto_apply' => $promotion->auto_apply,
                         'remaining_usage' => $promotion->remaining_usage,
                         'terms_conditions' => $promotion->terms_conditions,
-                        'image' => $promotion->image
+                        'image' => $promotion->image,
                     ];
-                })
+                }),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to get promotions',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -72,7 +72,7 @@ class PromotionController extends Controller
             'products' => 'array',
             'products.*.id' => 'required',
             'products.*.quantity' => 'required|integer|min:1',
-            'products.*.price' => 'required|numeric|min:0'
+            'products.*.price' => 'required|numeric|min:0',
         ]);
 
         try {
@@ -92,20 +92,20 @@ class PromotionController extends Controller
                         'promotion_name' => $result['promotion']->name,
                         'discount_amount' => $result['discount_amount'],
                         'final_amount' => $result['final_amount'],
-                        'message' => $result['message']
-                    ]
+                        'message' => $result['message'],
+                    ],
                 ]);
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => $result['message']
+                    'message' => $result['message'],
                 ], 400);
             }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to apply promotion',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -146,15 +146,15 @@ class PromotionController extends Controller
                         'type' => $promotion->type,
                         'discount_amount' => $discountResult['discount_amount'],
                         'final_amount' => $discountResult['final_amount'],
-                        'message' => $discountResult['message']
+                        'message' => $discountResult['message'],
                     ];
-                })
+                }),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to get auto promotions',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -204,13 +204,13 @@ class PromotionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $promotions
+                'data' => $promotions,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to get promotions',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -226,7 +226,7 @@ class PromotionController extends Controller
             'description' => 'nullable|string',
             'type' => [
                 'required',
-                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points'])
+                Rule::in(['percentage', 'fixed_amount', 'buy_x_get_y', 'free_shipping', 'bundle', 'cashback', 'loyalty_points']),
             ],
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after:start_date',
@@ -237,15 +237,15 @@ class PromotionController extends Controller
             'usage_limit_per_customer' => 'nullable|integer|min:1',
             'customer_type' => [
                 'required',
-                Rule::in(['all', 'new', 'existing', 'vip', 'specific'])
+                Rule::in(['all', 'new', 'existing', 'vip', 'specific']),
             ],
             'applicable_to' => [
                 'required',
-                Rule::in(['all_products', 'specific_products', 'categories', 'services'])
+                Rule::in(['all_products', 'specific_products', 'categories', 'services']),
             ],
             'auto_apply' => 'boolean',
             'is_featured' => 'boolean',
-            'terms_conditions' => 'nullable|array'
+            'terms_conditions' => 'nullable|array',
         ]);
 
         try {
@@ -255,11 +255,11 @@ class PromotionController extends Controller
                 $request->end_date
             );
 
-            if (!empty($dateErrors)) {
+            if (! empty($dateErrors)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Validation failed',
-                    'errors' => $dateErrors
+                    'errors' => $dateErrors,
                 ], 422);
             }
 
@@ -268,13 +268,13 @@ class PromotionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Promotion created successfully',
-                'data' => $promotion
+                'data' => $promotion,
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create promotion',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -294,14 +294,14 @@ class PromotionController extends Controller
                 'success' => true,
                 'data' => [
                     'promotion' => $promotion,
-                    'analytics' => $analytics
-                ]
+                    'analytics' => $analytics,
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Promotion not found',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 404);
         }
     }
@@ -321,7 +321,7 @@ class PromotionController extends Controller
             'maximum_discount' => 'nullable|numeric|min:0',
             'usage_limit' => 'nullable|integer|min:1',
             'is_active' => 'boolean',
-            'is_featured' => 'boolean'
+            'is_featured' => 'boolean',
         ]);
 
         try {
@@ -330,13 +330,13 @@ class PromotionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Promotion updated successfully',
-                'data' => $promotion
+                'data' => $promotion,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update promotion',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -352,13 +352,13 @@ class PromotionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Promotion deleted successfully'
+                'message' => 'Promotion deleted successfully',
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete promotion',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -375,13 +375,13 @@ class PromotionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Promotion cloned successfully',
-                'data' => $clonedPromotion
+                'data' => $clonedPromotion,
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to clone promotion',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -404,13 +404,13 @@ class PromotionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $summary
+                'data' => $summary,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to get analytics',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }

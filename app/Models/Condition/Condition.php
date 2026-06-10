@@ -16,11 +16,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Condition extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'notes' => 'array'
+        'notes' => 'array',
     ];
 
     public function company()
@@ -33,16 +34,14 @@ class Condition extends Model
         parent::boot();
 
         static::creating(function ($modelCreate) {
-            $lastOrder                  = static::max('order');
-            $modelCreate->order         = $lastOrder ? $lastOrder + 1 : 1;
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->recorded_date = Carbon::now();
         });
     }
 
     /**
      * Get the OHCondition associated with the Condition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHCondition(): HasOne
     {
@@ -51,8 +50,6 @@ class Condition extends Model
 
     /**
      * Get the patient that owns the Condition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -61,8 +58,6 @@ class Condition extends Model
 
     /**
      * Get the encounter that owns the Condition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function encounter(): BelongsTo
     {

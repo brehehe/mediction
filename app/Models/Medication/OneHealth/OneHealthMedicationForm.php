@@ -2,9 +2,7 @@
 
 namespace App\Models\Medication\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\Medication\MasterMedicationForm;
-use App\Models\Master\CodeSystem\Medication\MasterMedicationOrderableDrugForm;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationForm extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -32,8 +31,6 @@ class OneHealthMedicationForm extends Model
 
     /**
      * Get the OHMedication that owns the OneHealthMedicationFormCoding
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedication(): BelongsTo
     {
@@ -42,18 +39,16 @@ class OneHealthMedicationForm extends Model
 
     /**
      * Get the masterForm that owns the OneHealthMedicationForm
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function masterForm(): BelongsTo
     {
         return $this->belongsTo(MasterMedicationForm::class, 'code', 'code');
     }
 
-    function setAutomatic()
+    public function setAutomatic()
     {
         $this->updateQuietly([
-            'display' => $this->masterForm->display
+            'display' => $this->masterForm->display,
         ]);
     }
 }

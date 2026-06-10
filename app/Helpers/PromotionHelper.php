@@ -2,10 +2,10 @@
 
 namespace App\Helpers;
 
+use App\Models\Product\ProductPrice;
 use App\Models\Promotion\PromotionSimplified;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
 
 class PromotionHelper
 {
@@ -31,13 +31,15 @@ class PromotionHelper
      */
     public static function formatPromotionValue($promotion)
     {
-        if (!$promotion) return '-';
+        if (! $promotion) {
+            return '-';
+        }
 
         switch ($promotion->type) {
             case 'percentage':
-                return $promotion->value . '%';
+                return $promotion->value.'%';
             case 'fixed_amount':
-                return 'Rp ' . number_format($promotion->value, 0, ',', '.');
+                return 'Rp '.number_format($promotion->value, 0, ',', '.');
             case 'free_shipping':
                 return 'Gratis Ongkir';
             case 'buy_x_get_y':
@@ -52,28 +54,31 @@ class PromotionHelper
      */
     public static function formatPromotionDiscount($promotion)
     {
-        if (!$promotion) return '-';
+        if (! $promotion) {
+            return '-';
+        }
 
         switch ($promotion->type) {
             case 'percentage':
-                return 'Diskon ' . $promotion->value . '%';
+                return 'Diskon '.$promotion->value.'%';
             case 'fixed_amount':
-                return 'Diskon Rp ' . number_format($promotion->value, 0, ',', '.');
+                return 'Diskon Rp '.number_format($promotion->value, 0, ',', '.');
             case 'free_shipping':
                 return 'Gratis Ongkos Kirim';
             case 'buy_x_get_y':
                 return "Beli {$promotion->buy_quantity} Gratis {$promotion->get_quantity}";
             case 'discount':
                 if ($promotion->value) {
-                    return 'Diskon ' . ($promotion->discount_type === 'percentage' ? $promotion->value . '%' : 'Rp ' . number_format($promotion->value, 0, ',', '.'));
+                    return 'Diskon '.($promotion->discount_type === 'percentage' ? $promotion->value.'%' : 'Rp '.number_format($promotion->value, 0, ',', '.'));
                 }
+
                 return 'Diskon Khusus';
             case 'bundle':
                 return 'Paket Hemat';
             case 'special':
                 return 'Promo Spesial';
             default:
-                return 'Promo ' . ucfirst($promotion->type);
+                return 'Promo '.ucfirst($promotion->type);
         }
     }
 
@@ -82,7 +87,7 @@ class PromotionHelper
      */
     public static function getPromotionStatus($promotion)
     {
-        if (!$promotion->is_active) {
+        if (! $promotion->is_active) {
             return 'inactive';
         }
 
@@ -148,7 +153,7 @@ class PromotionHelper
 
         return [
             'text' => self::formatPromotionStatus($promotion),
-            'class' => self::getStatusBadgeClass($promotion)
+            'class' => self::getStatusBadgeClass($promotion),
         ];
     }
 
@@ -157,7 +162,7 @@ class PromotionHelper
      */
     public static function canUsePromotion($promotion, $user = null, $totalAmount = 0)
     {
-        if (!$promotion || !$promotion->is_active) {
+        if (! $promotion || ! $promotion->is_active) {
             return false;
         }
 
@@ -193,7 +198,9 @@ class PromotionHelper
      */
     public static function calculateDiscount($promotion, $amount)
     {
-        if (!$promotion) return 0;
+        if (! $promotion) {
+            return 0;
+        }
 
         switch ($promotion->type) {
             case 'percentage':
@@ -219,7 +226,7 @@ class PromotionHelper
      */
     public static function getApplicableCompanies($promotion)
     {
-        if (!$promotion || !$promotion->applicable_companies) {
+        if (! $promotion || ! $promotion->applicable_companies) {
             return [];
         }
 
@@ -233,7 +240,7 @@ class PromotionHelper
      */
     public static function getApplicableProducts($promotion)
     {
-        if (!$promotion || !$promotion->applicable_products) {
+        if (! $promotion || ! $promotion->applicable_products) {
             return [];
         }
 
@@ -247,7 +254,7 @@ class PromotionHelper
      */
     public static function getApplicableUsers($promotion)
     {
-        if (!$promotion || !$promotion->applicable_users) {
+        if (! $promotion || ! $promotion->applicable_users) {
             return [];
         }
 
@@ -261,7 +268,7 @@ class PromotionHelper
      */
     public static function getApplicableUserTypes($promotion)
     {
-        if (!$promotion || !$promotion->applicable_user_types) {
+        if (! $promotion || ! $promotion->applicable_user_types) {
             return [];
         }
 
@@ -305,7 +312,7 @@ class PromotionHelper
      */
     public static function getApplicableDays($promotion)
     {
-        if (!$promotion || !$promotion->applicable_days) {
+        if (! $promotion || ! $promotion->applicable_days) {
             return [];
         }
 
@@ -346,19 +353,20 @@ class PromotionHelper
             'kamis' => 'thursday',
             'jumat' => 'friday',
             'sabtu' => 'saturday',
-            'minggu' => 'sunday'
+            'minggu' => 'sunday',
         ];
 
         $normalizedDay = $dayMapping[strtolower($dayOfWeek)] ?? strtolower($dayOfWeek);
 
         return in_array($normalizedDay, $applicableDays);
     }
+
     /**
      * Format terms and conditions for display
      */
     public static function formatTermsConditions($promotion)
     {
-        if (!$promotion || !$promotion->terms_conditions) {
+        if (! $promotion || ! $promotion->terms_conditions) {
             return [];
         }
 
@@ -396,15 +404,12 @@ class PromotionHelper
 
     /**
      * Calculate and accumulate discount for discount_product type promotions
-     *
-     * @param PromotionSimplified $promotion
-     * @return bool
      */
     public static function processDiscountProductPromotion(PromotionSimplified $promotion): bool
     {
         try {
             // Check if promotion is discount_product type and active
-            if ($promotion->type !== 'discount_product' || !$promotion->is_active) {
+            if ($promotion->type !== 'discount_product' || ! $promotion->is_active) {
                 return false;
             }
 
@@ -414,7 +419,7 @@ class PromotionHelper
             }
 
             // Check if promotion is valid based on date, day, and time
-            if (!self::isPromotionValidNow($promotion)) {
+            if (! self::isPromotionValidNow($promotion)) {
                 return false;
             }
 
@@ -423,33 +428,31 @@ class PromotionHelper
                 self::updateProductPriceDiscount($discountProduct, $promotion);
             }
 
-            Log::info("Discount product promotion processed successfully", [
+            Log::info('Discount product promotion processed successfully', [
                 'promotion_id' => $promotion->id,
-                'promotion_code' => $promotion->code
+                'promotion_code' => $promotion->code,
             ]);
 
             return true;
         } catch (\Exception $e) {
-            \Log::error("Failed to process discount product promotion", [
+            \Log::error('Failed to process discount product promotion', [
                 'promotion_id' => $promotion->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return false;
         }
     }
 
     /**
      * Check if promotion is valid based on current date, day, and time
-     *
-     * @param PromotionSimplified $promotion
-     * @return bool
      */
     public static function isPromotionValidNow(PromotionSimplified $promotion): bool
     {
         $now = Carbon::now();
 
         // Check date range
-        if (!self::isDateValid($promotion, $now)) {
+        if (! self::isDateValid($promotion, $now)) {
             return false;
         }
 
@@ -474,10 +477,6 @@ class PromotionHelper
 
     /**
      * Check if current date is within promotion date range
-     *
-     * @param PromotionSimplified $promotion
-     * @param Carbon $now
-     * @return bool
      */
     private static function isDateValid(PromotionSimplified $promotion, Carbon $now): bool
     {
@@ -489,10 +488,6 @@ class PromotionHelper
 
     /**
      * Check if current day is valid for promotion
-     *
-     * @param PromotionSimplified $promotion
-     * @param Carbon $now
-     * @return bool
      */
     private static function isDayValid(PromotionSimplified $promotion, Carbon $now): bool
     {
@@ -501,15 +496,12 @@ class PromotionHelper
         }
 
         $currentDay = strtolower($now->format('l')); // monday, tuesday, etc.
+
         return in_array($currentDay, $promotion->specific_days);
     }
 
     /**
      * Check if current time is valid for promotion
-     *
-     * @param PromotionSimplified $promotion
-     * @param Carbon $now
-     * @return bool
      */
     private static function isTimeValid(PromotionSimplified $promotion, Carbon $now): bool
     {
@@ -531,10 +523,6 @@ class PromotionHelper
 
     /**
      * Update product price discount based on promotion
-     *
-     * @param array $discountProduct
-     * @param PromotionSimplified $promotion
-     * @return void
      */
     private static function updateProductPriceDiscount(array $discountProduct, PromotionSimplified $promotion): void
     {
@@ -543,16 +531,17 @@ class PromotionHelper
         $discountValue = $discountProduct['discount_value'] ?? 0;
 
         // Get current product price
-        $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+        $productPrice = ProductPrice::where('product_id', $productId)
             ->where('company_id', $promotion->company_id)
             ->latest()
             ->first();
 
-        if (!$productPrice) {
-            \Log::warning("Product price not found for discount processing", [
+        if (! $productPrice) {
+            \Log::warning('Product price not found for discount processing', [
                 'product_id' => $productId,
-                'promotion_id' => $promotion->id
+                'promotion_id' => $promotion->id,
             ]);
+
             return;
         }
 
@@ -568,10 +557,10 @@ class PromotionHelper
 
         // Update product price_discount to the new discounted price
         $productPrice->update([
-            'price_discount' => $finalDiscountedPrice
+            'price_discount' => $finalDiscountedPrice,
         ]);
 
-        \Log::info("Product price discount applied", [
+        \Log::info('Product price discount applied', [
             'product_id' => $productId,
             'promotion_id' => $promotion->id,
             'original_price' => $productPrice->price,
@@ -579,23 +568,19 @@ class PromotionHelper
             'discount_value' => $discountValue,
             'discount_amount' => $discountAmount,
             'final_price' => $finalDiscountedPrice,
-            'savings' => $discountAmount
+            'savings' => $discountAmount,
         ]);
     }
 
     /**
      * Calculate final price after discount (not discount amount)
-     *
-     * @param float $originalPrice
-     * @param string $discountType
-     * @param float $discountValue
-     * @return float
      */
     private static function calculateDiscountAmount(float $originalPrice, string $discountType, float $discountValue): float
     {
         if ($discountType === 'percentage') {
             // Calculate discounted price: original price - (original price * percentage / 100)
             $discountAmount = ($originalPrice * $discountValue) / 100;
+
             return max(0, $originalPrice - $discountAmount);
         } else {
             // Fixed amount discount: original price - fixed amount
@@ -606,9 +591,6 @@ class PromotionHelper
     /**
      * Reset product price discounts for a specific promotion
      * Sets price_discount back to original price (removes discount)
-     *
-     * @param PromotionSimplified $promotion
-     * @return void
      */
     public static function resetPromotionDiscounts(PromotionSimplified $promotion): void
     {
@@ -620,27 +602,27 @@ class PromotionHelper
             $productId = $discountProduct['product_id'];
 
             // Get current product price
-            $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+            $productPrice = ProductPrice::where('product_id', $productId)
                 ->where('company_id', $promotion->company_id)
                 ->latest()
                 ->first();
 
-            if (!$productPrice) {
+            if (! $productPrice) {
                 continue;
             }
 
             // Reset price_discount to original price (remove discount)
             $originalDiscount = $productPrice->price_discount;
             $productPrice->update([
-                'price_discount' => $productPrice->price
+                'price_discount' => $productPrice->price,
             ]);
 
-            \Log::info("Product price discount reset for promotion", [
+            \Log::info('Product price discount reset for promotion', [
                 'product_id' => $productId,
                 'promotion_id' => $promotion->id,
                 'original_price' => $productPrice->price,
                 'previous_discounted_price' => $originalDiscount,
-                'reset_to_price' => $productPrice->price
+                'reset_to_price' => $productPrice->price,
             ]);
         }
     }
@@ -648,8 +630,6 @@ class PromotionHelper
     /**
      * Recalculate all active discount product promotions for all products
      * This can be used for maintenance or when schedule changes
-     *
-     * @return void
      */
     public static function recalculateAllDiscountPromotions(): void
     {
@@ -665,27 +645,23 @@ class PromotionHelper
             self::processDiscountProductPromotion($promotion);
         }
 
-        \Log::info("Recalculated all discount product promotions", [
-            'processed_promotions' => $activePromotions->count()
+        \Log::info('Recalculated all discount product promotions', [
+            'processed_promotions' => $activePromotions->count(),
         ]);
     }
 
     /**
      * Get current discounted price for a product
      * Returns the actual selling price after all discounts
-     *
-     * @param string $productId
-     * @param string $companyId
-     * @return float
      */
     public static function getCurrentProductPrice(string $productId, string $companyId): float
     {
-        $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+        $productPrice = ProductPrice::where('product_id', $productId)
             ->where('company_id', $companyId)
             ->latest()
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return 0;
         }
 
@@ -701,19 +677,15 @@ class PromotionHelper
     /**
      * Get discount amount for a product
      * Returns how much discount is applied
-     *
-     * @param string $productId
-     * @param string $companyId
-     * @return float
      */
     public static function getProductDiscountAmount(string $productId, string $companyId): float
     {
-        $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+        $productPrice = ProductPrice::where('product_id', $productId)
             ->where('company_id', $companyId)
             ->latest()
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return 0;
         }
 
@@ -728,19 +700,15 @@ class PromotionHelper
     /**
      * Get discount percentage for a product
      * Returns discount percentage
-     *
-     * @param string $productId
-     * @param string $companyId
-     * @return float
      */
     public static function getProductDiscountPercentage(string $productId, string $companyId): float
     {
-        $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+        $productPrice = ProductPrice::where('product_id', $productId)
             ->where('company_id', $companyId)
             ->latest()
             ->first();
 
-        if (!$productPrice || $productPrice->price <= 0) {
+        if (! $productPrice || $productPrice->price <= 0) {
             return 0;
         }
 
@@ -756,10 +724,6 @@ class PromotionHelper
     /**
      * Get final selling price for a product (after discount)
      * Returns the actual price customer will pay
-     *
-     * @param string $productId
-     * @param string $companyId
-     * @return float
      */
     public static function getFinalProductPrice(string $productId, string $companyId): float
     {
@@ -769,25 +733,21 @@ class PromotionHelper
     /**
      * Get product price info (original, discount, final)
      * Returns array with complete price information
-     *
-     * @param string $productId
-     * @param string $companyId
-     * @return array
      */
     public static function getProductPriceInfo(string $productId, string $companyId): array
     {
-        $productPrice = \App\Models\Product\ProductPrice::where('product_id', $productId)
+        $productPrice = ProductPrice::where('product_id', $productId)
             ->where('company_id', $companyId)
             ->latest()
             ->first();
 
-        if (!$productPrice) {
+        if (! $productPrice) {
             return [
                 'original_price' => 0,
                 'final_price' => 0,
                 'discount_amount' => 0,
                 'discount_percentage' => 0,
-                'has_discount' => false
+                'has_discount' => false,
             ];
         }
 
@@ -806,7 +766,7 @@ class PromotionHelper
             'final_price' => $finalPrice,
             'discount_amount' => $discountAmount,
             'discount_percentage' => $discountPercentage,
-            'has_discount' => $discountAmount > 0 && $finalPrice < $originalPrice
+            'has_discount' => $discountAmount > 0 && $finalPrice < $originalPrice,
         ];
     }
 }

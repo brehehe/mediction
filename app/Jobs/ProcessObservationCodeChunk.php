@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Models\Master\CodeSystem\Observation\MasterObservationCode;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -10,13 +10,13 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class ProcessObservationCodeChunk implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $chunkFile;
+
     protected $chunkIndex;
 
     /**
@@ -35,8 +35,9 @@ class ProcessObservationCodeChunk implements ShouldQueue
     {
         Log::info("Processing chunk {$this->chunkIndex}: {$this->chunkFile}");
 
-        if (!file_exists($this->chunkFile)) {
+        if (! file_exists($this->chunkFile)) {
             Log::error("Chunk file not found: {$this->chunkFile}");
+
             return;
         }
 
@@ -65,7 +66,7 @@ class ProcessObservationCodeChunk implements ShouldQueue
         }
 
         // Insert remaining data
-        if (!empty($dataChunk)) {
+        if (! empty($dataChunk)) {
             DB::table('master_observation_codes')->insert($dataChunk);
             $totalRows += count($dataChunk);
         }
@@ -83,6 +84,6 @@ class ProcessObservationCodeChunk implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        Log::error("Chunk processing failed for {$this->chunkFile}: " . $exception->getMessage());
+        Log::error("Chunk processing failed for {$this->chunkFile}: ".$exception->getMessage());
     }
 }

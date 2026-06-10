@@ -7,7 +7,6 @@ use App\Helpers\RoleHelper;
 use App\Models\Doctor\Doctor;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
-use App\Models\Poly\Poly;
 use App\Models\Transaction\Transaction;
 use App\Models\User;
 use App\Models\User\UserCompanyRole;
@@ -15,25 +14,76 @@ use App\Models\User\UserDetail;
 use Auth;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\Log;
 use Session;
 
 class AdminPharmacySaleIndex extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
+
     public $search = '';
+
     public $perPage = 5;
+
     protected $queryString = [
         'search' => ['except' => ''],
     ];
 
-    public $status, $date, $type_transaction, $patient_company_role_transaction_id;
+    public $status;
+
+    public $date;
+
+    public $type_transaction;
+
+    public $patient_company_role_transaction_id;
+
     public $type;
-    public $type_customer, $patient_id, $patient_company_role_id, $patient_name, $patient_address, $patient_phone, $patient_email, $catatan, $patient_gender, $patients = [], $genders = [];
-    public $doctor_id, $doctors = [], $name_doctor, $type_doctor, $specialization, $hospital, $number_recipe, $cashBank, $amount, $description;
+
+    public $type_customer;
+
+    public $patient_id;
+
+    public $patient_company_role_id;
+
+    public $patient_name;
+
+    public $patient_address;
+
+    public $patient_phone;
+
+    public $patient_email;
+
+    public $catatan;
+
+    public $patient_gender;
+
+    public $patients = [];
+
+    public $genders = [];
+
+    public $doctor_id;
+
+    public $doctors = [];
+
+    public $name_doctor;
+
+    public $type_doctor;
+
+    public $specialization;
+
+    public $hospital;
+
+    public $number_recipe;
+
+    public $cashBank;
+
+    public $amount;
+
+    public $description;
 
     public function mount()
     {
@@ -50,6 +100,7 @@ class AdminPharmacySaleIndex extends Component
         if (session()->has('saved')) {
             AlertHelper::success(session('saved.title'), session('saved.text'));
             session()->forget('saved');
+
             return;
         }
     }
@@ -62,6 +113,7 @@ class AdminPharmacySaleIndex extends Component
     public function openModal()
     {
         $this->type = 'non-resep';
+
         return $this->dispatch('open-modal', ['id' => 'modal']);
     }
 
@@ -97,6 +149,7 @@ class AdminPharmacySaleIndex extends Component
             $transaction->update([
                 'status' => 'canceled',
             ]);
+
             return AlertHelper::success('Berhasil', 'Transaksi berhasil dibatalkan.');
         } else {
             return AlertHelper::error('Error', 'Transaksi tidak ditemukan.');
@@ -179,7 +232,7 @@ class AdminPharmacySaleIndex extends Component
             DB::beginTransaction();
 
             $transaction = Transaction::create([
-                'code' => 'TRX' . date('ymd') . str_pad(Transaction::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
+                'code' => 'TRX'.date('ymd').str_pad(Transaction::whereDate('created_at', Carbon::now())->count() + 1, 4, '0', STR_PAD_LEFT),
                 'type_customer' => $this->type_customer,
                 'patient_name' => $this->patient_name,
                 'type' => $this->type,
@@ -194,7 +247,7 @@ class AdminPharmacySaleIndex extends Component
                 $counter = 1;
 
                 while (User::where('username', $username)->exists()) {
-                    $username = $name . $counter;
+                    $username = $name.$counter;
                     $counter++;
                 }
 
@@ -202,7 +255,7 @@ class AdminPharmacySaleIndex extends Component
 
                 $user = User::where('phone', $this->patient_phone)->orWhere('name', $this->patient_name)->first();
 
-                if (!$user) {
+                if (! $user) {
                     $user = User::create([
                         'name' => $this->patient_name,
                         'username' => $username,
@@ -214,7 +267,7 @@ class AdminPharmacySaleIndex extends Component
 
                 $patient = UserDetail::where('user_id', $user->id)->first();
 
-                if (!$patient) {
+                if (! $patient) {
                     $patient = UserDetail::create([
                         'user_id' => $user->id,
                         'address' => $this->patient_address,
@@ -222,7 +275,7 @@ class AdminPharmacySaleIndex extends Component
                     ]);
                 }
 
-                RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR' . date('ymd') . str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
+                RoleHelper::assignRoleToUserInCompany($user, 'Pasien', Auth::user()->company_id, 'PMR'.date('ymd').str_pad(User::where('company_id', Auth::user()->company_id)->whereDate('created_at', Carbon::now())->count() + 1, 5, '0', STR_PAD_LEFT));
 
                 $patient_company = UserCompanyRole::companyRole('Pasien', Auth::user()->company_id)->where('user_id', $user->id)->where('company_id', Auth::user()->company_id)->first();
             } else {
@@ -256,12 +309,12 @@ class AdminPharmacySaleIndex extends Component
 
             $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
 
-            $locationCode = strtoupper(implode('', array_map(fn($word) => $word[0], explode(' ', $location->name))));
+            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0], explode(' ', $location->name))));
             $todayCount = Transaction::where('location_id', $location->id)
                 ->whereDate('date', Carbon::now())
                 ->count() + 1;
 
-            $codeConsultation = $locationCode . str_pad($todayCount, 4, '0', STR_PAD_LEFT);
+            $codeConsultation = $locationCode.str_pad($todayCount, 4, '0', STR_PAD_LEFT);
 
             $transaction->location_id = $location->id;
             $transaction->location_name = $location->name;
@@ -286,7 +339,7 @@ class AdminPharmacySaleIndex extends Component
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            Log::error('Gagal membuat transaksi: ' . $e->getMessage(), [
+            Log::error('Gagal membuat transaksi: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);

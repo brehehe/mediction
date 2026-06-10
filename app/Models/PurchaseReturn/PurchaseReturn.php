@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PurchaseReturn extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -45,13 +46,14 @@ class PurchaseReturn extends Model
     {
         if (trim($search) !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('return_number', 'like', '%' . $search . '%')
-                    ->orWhere('date', 'like', '%' . $search . '%')
+                $q->where('return_number', 'like', '%'.$search.'%')
+                    ->orWhere('date', 'like', '%'.$search.'%')
                     ->orWhereHas('supplier', function ($q) use ($search) {
-                        $q->where('name', 'like', '%' . $search . '%');
+                        $q->where('name', 'like', '%'.$search.'%');
                     });
             });
         }
+
         return $query;
     }
 

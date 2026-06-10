@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -51,30 +52,55 @@ class AdminPurchaseDraftMailOrderIndex extends Component
     public $purchase_requisition_item_id;
 
     public $product_id;
+
     public $registration_path;
+
     public $sku_number;
+
     public $name;
+
     public $unit_id;
+
     public $description;
+
     public $product_category_id;
+
     public $product_factory_id;
+
     public $product_rack_id;
+
     public $product_type_id;
+
     public $is_narcotics;
+
     public $medicine_dosage;
+
     public $dosage_unit;
+
     public $minimun_stock;
+
     public $safety_stock;
+
     public $maximum_stock;
+
     public $normal;
+
     public $recipe;
+
     public $code_coding_code;
+
     public $form_coding_code;
+
     public $item_code;
+
     public $item_display;
+
     public $numerator_code;
+
     public $numerator_value;
+
     public $denominator_code;
+
     public $stock;
 
     // Product Old
@@ -610,9 +636,9 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             }
         }
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             AlertHelper::error('Gagal', implode("\n", $errors));
-            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+            throw ValidationException::withMessages($errors);
         }
     }
 
@@ -628,7 +654,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             $getProductType = $productType->name;
         }
 
-         // Validasi SKU tidak boleh mengandung spasi
+        // Validasi SKU tidak boleh mengandung spasi
         if (strpos($this->sku_number, ' ') !== false) {
             return AlertHelper::error('Gagal', 'SKU Number tidak boleh mengandung spasi.');
         }
@@ -636,13 +662,13 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         // Validasi SKU harus unique per company (kecuali untuk produk yang sedang di-edit)
         $existingSku = Product::where('sku_number', $this->sku_number)
             ->where('company_id', auth()->user()->company_id)
-            ->when($this->data_id, function($query) {
+            ->when($this->data_id, function ($query) {
                 return $query->where('id', '!=', $this->data_id);
             })
             ->first();
 
         if ($existingSku) {
-            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: ' . $existingSku->name);
+            return AlertHelper::error('Gagal', 'SKU Number sudah digunakan oleh produk lain: '.$existingSku->name);
         }
 
         $this->validate([
@@ -724,7 +750,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             //     ->first();
 
             // $datas = [
-            //"pending" => true,
+            // "pending" => true,
             //     "id" => $medication?->id ?? null,
             //     "product_id" => $product->id,
             //     "company_id" => Auth::user()->company_id,
@@ -766,7 +792,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
+            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -833,7 +859,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
 
-            Log::error('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage(), [
+            Log::error('Terjadi kesalahan saat menyimpan data: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -862,7 +888,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
 
             Log::info("Berhasil update item ID: $itemId dengan unit ID: $unitId");
         } catch (\Throwable $e) {
-            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: " . $e->getMessage());
+            Log::error("Gagal update item ID: $itemId dengan unit ID: $unitId. Error: ".$e->getMessage());
         }
     }
 
@@ -931,7 +957,7 @@ class AdminPurchaseDraftMailOrderIndex extends Component
             'product.productUnits.unit:id,name',
             'productUnit:id,quantity,unit_id',
             'productUnit.unit:id,name',
-            'company:id,name'
+            'company:id,name',
         ])->where('status', 'draft')
             ->where('type', 'draft')
             ->where('company_id', Auth::user()->company_id);
@@ -996,23 +1022,23 @@ class AdminPurchaseDraftMailOrderIndex extends Component
         $items = PurchaseRequisitionItem::whereIn('id', $this->selected)->get();
 
         // Cek jika ada item yang belum memiliki product_unit_id
-        if ($items->contains(fn($item) => ! $item->product_unit_id)) {
+        if ($items->contains(fn ($item) => ! $item->product_unit_id)) {
             return AlertHelper::info('Info', 'Satuan Order belum terpilih!');
         }
 
         // Buat Purchase Requisition baru
         $purchaseRequisition = PurchaseRequisition::create([
             'company_id' => auth()->user()->company_id,
-            'user_id'    => auth()->user()->id,
-            'branch_id'  => Branch::where('company_id', auth()->user()->company_id)->value('id'),
-            'status'     => 'draft',
+            'user_id' => auth()->user()->id,
+            'branch_id' => Branch::where('company_id', auth()->user()->company_id)->value('id'),
+            'status' => 'draft',
         ]);
 
         // Update semua item terpilih
         foreach ($items as $item) {
             $item->update([
                 'purchase_requisition_id' => $purchaseRequisition->id,
-                'status'                  => 'success',
+                'status' => 'success',
             ]);
         }
 
@@ -1053,19 +1079,22 @@ class AdminPurchaseDraftMailOrderIndex extends Component
                 $purchaseRequisitionItem->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
             Log::error('Purchase Requisition not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting Purchase Requisition', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }

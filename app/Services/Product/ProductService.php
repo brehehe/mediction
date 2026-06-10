@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Auth;
  */
 class ProductService
 {
-
     public $branch;
 
     public function __construct()
@@ -44,7 +43,7 @@ class ProductService
                 $productStock->save();
             }
         } else {
-            $productStock = new ProductStock();
+            $productStock = new ProductStock;
             $productStock->product_id = $product_id;
             $productStock->branch_id = $this->branch->id;
             $productStock->company_id = Auth::user()->company_id;
@@ -90,9 +89,9 @@ class ProductService
 
         // Generate code: IN/YYYYMMDD/00001
         $today = date('ymd'); // Tahun 2 digit
-        $prefix = 'IN/' . $today . '/';
+        $prefix = 'IN/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $this->branch->id)
             ->orderBy('code', 'desc')
@@ -105,9 +104,9 @@ class ProductService
             $nextNumber = '0001';
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang masuk: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$price}.";
+        $description = "Barang masuk: {$quantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$price}.";
 
         ProductStockHistory::create([
             'product_id' => $product_id,
@@ -153,7 +152,7 @@ class ProductService
             ->where('branch_id', $this->branch->id)
             ->first();
 
-        if (!$productStock) {
+        if (! $productStock) {
             return null;
         }
 
@@ -179,20 +178,20 @@ class ProductService
 
             if ($productExpiredDate) {
                 if ($productExpiredDate->quantity < $quantity) {
-                    throw new \Exception('Stok berdasarkan batch/expired tidak mencukupi.');
+                    throw new Exception('Stok berdasarkan batch/expired tidak mencukupi.');
                 }
 
                 $productExpiredDate->quantity -= $quantity;
                 $productExpiredDate->save();
             } else {
-                throw new \Exception('Data batch dan tanggal kedaluwarsa tidak ditemukan.');
+                throw new Exception('Data batch dan tanggal kedaluwarsa tidak ditemukan.');
             }
         }
 
         $today = date('ymd');
-        $prefix = 'OUT/' . $today . '/';
+        $prefix = 'OUT/'.$today.'/';
 
-        $lastHistory = ProductStockHistory::where('code', 'like', $prefix . '%')
+        $lastHistory = ProductStockHistory::where('code', 'like', $prefix.'%')
             ->where('company_id', Auth::user()->company_id)
             ->where('branch_id', $this->branch->id)
             ->orderBy('code', 'desc')
@@ -203,9 +202,9 @@ class ProductService
             $nextNumber = str_pad(intval($matches[1]) + 1, 4, '0', STR_PAD_LEFT);
         }
 
-        $code = $prefix . $nextNumber;
+        $code = $prefix.$nextNumber;
 
-        $description = "Barang keluar: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$price}.";
+        $description = "Barang keluar: {$quantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$price}.";
 
         ProductStockHistory::create([
             'product_id' => $product_id,
@@ -241,7 +240,7 @@ class ProductService
             $productPrice->is_updated = true;
             $productPrice->save();
         } else {
-            $productPrice = new ProductPrice();
+            $productPrice = new ProductPrice;
             $productPrice->product_id = $product_id;
             $productPrice->branch_id = $this->branch->id;
             $productPrice->company_id = Auth::user()->company_id;

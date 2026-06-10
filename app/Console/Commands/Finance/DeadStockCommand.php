@@ -11,8 +11,8 @@ use App\Models\Finance\FinancePayment;
 use App\Models\Journal\Journal;
 use App\Models\Journal\JournalItem;
 use App\Services\Finance\FinanceAccountTransactionService;
-use Illuminate\Console\Command;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class DeadStockCommand extends Command
 {
@@ -77,7 +77,7 @@ class DeadStockCommand extends Command
                     'grand_total' => $total,
                     'company_id' => $company->id,
                     'date' => Carbon::now(),
-                    'description' => 'Dead stock processing for company name: ' . $company->name
+                    'description' => 'Dead stock processing for company name: '.$company->name,
                 ]);
 
                 $account_payment = Account::where('company_id', $company->id)
@@ -90,7 +90,7 @@ class DeadStockCommand extends Command
                     'account_payment_id' => $account_payment->id,
                     'amount' => $total,
                     'date' => Carbon::now(),
-                    'description' => 'Payment for dead stock processing'
+                    'description' => 'Payment for dead stock processing',
                 ]);
 
                 $journal = Journal::create(
@@ -98,7 +98,7 @@ class DeadStockCommand extends Command
                         'finance_id' => $finance->id,
                         'company_id' => $company->id,
                         'date' => Carbon::now(),
-                        'description' => 'Jurnal for Dead Stock Processing for company name: ' . $company->name . ' - Finance Code: ' . $finance->code,
+                        'description' => 'Jurnal for Dead Stock Processing for company name: '.$company->name.' - Finance Code: '.$finance->code,
                     ]
                 );
 
@@ -119,7 +119,7 @@ class DeadStockCommand extends Command
                     $financePayment->id,
                     $company->id,
                     $account_payment->id,
-                    'Beban Persediaan Barang - Dead Stock Processing for company name: ' . $company->name . ' - Total: ' . $total,
+                    'Beban Persediaan Barang - Dead Stock Processing for company name: '.$company->name.' - Total: '.$total,
                     $total,
                     Carbon::now(),
                     $journal,
@@ -143,7 +143,7 @@ class DeadStockCommand extends Command
                         'product_id' => $deadStock->product_id,
                         'quantity' => $deadStock->quantity,
                         'price' => $deadStock->price,
-                        'sub_total' => $deadStock->total
+                        'sub_total' => $deadStock->total,
                     ]);
 
                     $journalItem = JournalItem::create(
@@ -163,7 +163,7 @@ class DeadStockCommand extends Command
                         null,
                         $company->id,
                         $account->id,
-                        'Dead stock processing for product name: ' . $deadStock->product->name . ' - Total Produk Rugi: ' . $deadStock->total,
+                        'Dead stock processing for product name: '.$deadStock->product->name.' - Total Produk Rugi: '.$deadStock->total,
                         $deadStock->total,
                         Carbon::now()
                     );

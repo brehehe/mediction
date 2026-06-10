@@ -6,13 +6,13 @@ use App\Models\Master\CodeSystem\Organization\MasterOrganizationIndentifierUse;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class OneHealthOrganizationIdentifier extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class OneHealthOrganizationIdentifier extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthOrganizationIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -37,8 +35,6 @@ class OneHealthOrganizationIdentifier extends Model
 
     /**
      * Get the masterorganizationIndentifierUse associated with the OneHealthOrganizationIdentifier
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function use(): BelongsTo
     {

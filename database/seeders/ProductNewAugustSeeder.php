@@ -10,11 +10,11 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductStock;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
-use Exception;
 
 /**
  * ProductNewAugustSeeder - Comprehensive seeder for Product ecosystem
@@ -37,10 +37,15 @@ class ProductNewAugustSeeder extends Seeder
 
     // Cache untuk data yang sering digunakan
     private $company;
+
     private $branch;
+
     private $productTypes = [];
+
     private $units = [];
+
     private $existingProducts = [];
+
     private $productFactories = [];
 
     // Tracking counters
@@ -69,9 +74,10 @@ class ProductNewAugustSeeder extends Seeder
         $this->command->info("📊 Initial counts - Products: {$initialProductCount}, Factories: {$initialFactoryCount}");
 
         // Parse CSV file
-        $productCsvPath = __DIR__ . '/csvs/product_new_august.csv';
-        if (!file_exists($productCsvPath)) {
-            $this->command->error('CSV file not found: ' . $productCsvPath);
+        $productCsvPath = __DIR__.'/csvs/product_new_august.csv';
+        if (! file_exists($productCsvPath)) {
+            $this->command->error('CSV file not found: '.$productCsvPath);
+
             return;
         }
 
@@ -100,15 +106,15 @@ class ProductNewAugustSeeder extends Seeder
      */
     private function displayResults($initialProductCount, $finalProductCount, $initialFactoryCount, $finalFactoryCount)
     {
-        $this->command->info("=== Processing Complete ===");
+        $this->command->info('=== Processing Complete ===');
         $this->command->info("📦 Products Created: {$this->counters['products_created']}");
         $this->command->info("🔄 Products Updated: {$this->counters['products_updated']}");
         $this->command->info("🏭 Factories Created: {$this->counters['factories_created']}");
         $this->command->info("🔧 Factories Updated: {$this->counters['factories_updated']}");
         $this->command->info("📊 Stock Operations: {$this->counters['stock_operations']}");
         $this->command->info("💰 Price Operations: {$this->counters['price_operations']}");
-        $this->command->info("📈 Product count: {$initialProductCount} → {$finalProductCount} (Δ " . ($finalProductCount - $initialProductCount) . ")");
-        $this->command->info("🏭 Factory count: {$initialFactoryCount} → {$finalFactoryCount} (Δ " . ($finalFactoryCount - $initialFactoryCount) . ")");
+        $this->command->info("📈 Product count: {$initialProductCount} → {$finalProductCount} (Δ ".($finalProductCount - $initialProductCount).')');
+        $this->command->info("🏭 Factory count: {$initialFactoryCount} → {$finalFactoryCount} (Δ ".($finalFactoryCount - $initialFactoryCount).')');
     }
 
     /**
@@ -131,11 +137,11 @@ class ProductNewAugustSeeder extends Seeder
             $this->company = Company::first();
             $this->branch = Branch::first();
 
-            if (!$this->company) {
+            if (! $this->company) {
                 throw new Exception('No Company found. Please ensure you have basic data setup.');
             }
 
-            if (!$this->branch) {
+            if (! $this->branch) {
                 throw new Exception('No Branch found. Please ensure you have basic data setup.');
             }
 
@@ -148,13 +154,13 @@ class ProductNewAugustSeeder extends Seeder
         ProductType::all()->each(function ($type) {
             $this->productTypes[strtolower($type->name)] = $type;
         });
-        $this->command->info("📋 Available product types: " . implode(', ', array_keys($this->productTypes)));
+        $this->command->info('📋 Available product types: '.implode(', ', array_keys($this->productTypes)));
 
         // Cache units
         Unit::all()->each(function ($unit) {
             $this->units[strtolower($unit->name)] = $unit;
         });
-        $this->command->info("📏 Available units: " . implode(', ', array_keys($this->units)));
+        $this->command->info('📏 Available units: '.implode(', ', array_keys($this->units)));
 
         // Cache existing products with SKU as primary key, name as secondary
         $products = Product::with(['productStock', 'productPrice', 'productFactory'])->get();
@@ -171,7 +177,7 @@ class ProductNewAugustSeeder extends Seeder
             if ($product->name) {
                 $nameKey = trim($product->name);
                 // Only cache by name if no existing product with this name, or if this product has no SKU
-                if (!isset($this->existingProducts[$nameKey]) || empty($product->sku_number)) {
+                if (! isset($this->existingProducts[$nameKey]) || empty($product->sku_number)) {
                     $this->existingProducts[$nameKey] = $product;
                 }
             }
@@ -231,7 +237,8 @@ class ProductNewAugustSeeder extends Seeder
         $principle = trim($row['Principle'] ?? '');
 
         if (empty($name)) {
-            $this->command->error("❌ Empty product name, skipping row");
+            $this->command->error('❌ Empty product name, skipping row');
+
             return ['action' => 'skipped', 'stock_operation' => false, 'price_operation' => false];
         }
 
@@ -266,11 +273,12 @@ class ProductNewAugustSeeder extends Seeder
             return [
                 'action' => $action,
                 'stock_operation' => $stockOperation,
-                'price_operation' => $priceOperation
+                'price_operation' => $priceOperation,
             ];
         } catch (Exception $e) {
             DB::rollback();
-            $this->command->error("❌ Error processing product {$name} (SKU: {$skuNumber}): " . $e->getMessage());
+            $this->command->error("❌ Error processing product {$name} (SKU: {$skuNumber}): ".$e->getMessage());
+
             return ['action' => 'error', 'stock_operation' => false, 'price_operation' => false];
         }
     }
@@ -334,6 +342,7 @@ class ProductNewAugustSeeder extends Seeder
             if ($productBySku) {
                 // Update cache and return
                 $this->existingProducts[$skuNumber] = $productBySku;
+
                 return $productBySku;
             }
         }
@@ -361,7 +370,7 @@ class ProductNewAugustSeeder extends Seeder
         $productTypeId = $this->getProductTypeId($row['tipe produk'] ?? '');
 
         // If no product type found from CSV, keep existing one
-        if (!$productTypeId) {
+        if (! $productTypeId) {
             $productTypeId = $existingProduct->product_type_id;
         }
 
@@ -373,12 +382,12 @@ class ProductNewAugustSeeder extends Seeder
         ];
 
         // Update name if provided and not empty
-        if (!empty($name)) {
+        if (! empty($name)) {
             $updateData['name'] = $name;
         }
 
         // Update sku_number if provided and not empty
-        if (!empty($skuNumber)) {
+        if (! empty($skuNumber)) {
             $updateData['sku_number'] = $skuNumber;
         }
 
@@ -420,7 +429,7 @@ class ProductNewAugustSeeder extends Seeder
         $productData = [
             'sku_number' => $skuNumber ?: null,
             'name' => $name,
-            'description' => "Product created from CSV import - " . ($row['tipe produk'] ?? 'Unknown Type'),
+            'description' => 'Product created from CSV import - '.($row['tipe produk'] ?? 'Unknown Type'),
             'product_type_id' => $productTypeId,
             'product_factory_id' => $productFactory ? $productFactory->id : null,
             'company_id' => $this->company->id,
@@ -438,7 +447,7 @@ class ProductNewAugustSeeder extends Seeder
             $this->existingProducts[$skuNumber] = $product;
         }
         // Only cache by name if no conflict risk
-        if ($name && !isset($this->existingProducts[$name])) {
+        if ($name && ! isset($this->existingProducts[$name])) {
             $this->existingProducts[$name] = $product;
         }
 
@@ -496,7 +505,7 @@ class ProductNewAugustSeeder extends Seeder
      */
     private function handleProductStock($product, $row)
     {
-        if (!isset($row['quantity']) || $row['quantity'] === '') {
+        if (! isset($row['quantity']) || $row['quantity'] === '') {
             return false;
         }
 
@@ -533,7 +542,7 @@ class ProductNewAugustSeeder extends Seeder
     {
         $hasPrice = isset($row['hpp average']) || isset($row['selling price']);
 
-        if (!$hasPrice) {
+        if (! $hasPrice) {
             return false;
         }
 
@@ -587,7 +596,7 @@ class ProductNewAugustSeeder extends Seeder
     private function parseCSV($filePath)
     {
         $handle = fopen($filePath, 'r');
-        if (!$handle) {
+        if (! $handle) {
             throw new Exception("Cannot open CSV file: {$filePath}");
         }
 
@@ -601,6 +610,7 @@ class ProductNewAugustSeeder extends Seeder
         }
 
         fclose($handle);
+
         return $data;
     }
 }

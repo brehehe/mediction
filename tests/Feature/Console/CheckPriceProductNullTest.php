@@ -9,6 +9,7 @@ use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductPriceHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class CheckPriceProductNullTest extends TestCase
@@ -43,7 +44,7 @@ class CheckPriceProductNullTest extends TestCase
 
         // Create ProductPrice with price 0 and is_updated true
         $productPrice = ProductPrice::create([
-            'id' => \Illuminate\Support\Str::uuid(),
+            'id' => Str::uuid(),
             'product_id' => $product->id,
             'company_id' => $company->id,
             'branch_id' => $branch->id,
@@ -55,7 +56,7 @@ class CheckPriceProductNullTest extends TestCase
         // Create ProductPriceHistory entries
         // Entry 1: Qty 10, Price 100 -> SubTotal 1000
         ProductPriceHistory::create([
-            'id' => \Illuminate\Support\Str::uuid(),
+            'id' => Str::uuid(),
             'product_id' => $product->id,
             'product_price_id' => $productPrice->id,
             'company_id' => $company->id,
@@ -70,7 +71,7 @@ class CheckPriceProductNullTest extends TestCase
 
         // Entry 2: Qty 10, Price 120 -> SubTotal 1200
         ProductPriceHistory::create([
-            'id' => \Illuminate\Support\Str::uuid(),
+            'id' => Str::uuid(),
             'product_id' => $product->id,
             'product_price_id' => $productPrice->id,
             'company_id' => $company->id,
@@ -87,12 +88,12 @@ class CheckPriceProductNullTest extends TestCase
 
         // 2. Run Command
         $this->artisan('check:price-product-null')
-             ->assertSuccessful();
+            ->assertSuccessful();
 
         // 3. Assertions
         $productPrice->refresh();
 
         $this->assertEquals(110, $productPrice->hpp_average);
-        $this->assertFalse((bool)$productPrice->is_updated);
+        $this->assertFalse((bool) $productPrice->is_updated);
     }
 }

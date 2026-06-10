@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Admin\Logistic;
 use App\Http\Controllers\Controller;
 use App\Imports\ProductImport;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductImportController extends Controller
 {
@@ -32,7 +33,7 @@ class ProductImportController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'File tidak valid',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -43,7 +44,7 @@ class ProductImportController extends Controller
             $path = $file->store('temp/imports');
 
             // Create import instance
-            $import = new ProductImport();
+            $import = new ProductImport;
 
             // Execute import
             Excel::import($import, $path);
@@ -64,8 +65,8 @@ class ProductImportController extends Controller
                     'factories_updated' => $results['factories_updated'],
                     'stock_operations' => $results['stock_operations'],
                     'price_operations' => $results['price_operations'],
-                    'errors' => $results['errors']
-                ]
+                    'errors' => $results['errors'],
+                ],
             ]);
         } catch (\Exception $e) {
             // Clean up file if exists
@@ -75,7 +76,7 @@ class ProductImportController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan saat import: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan saat import: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -92,7 +93,7 @@ class ProductImportController extends Controller
             'tipe_produk',
             'quantity',
             'hpp_average',
-            'selling_price'
+            'selling_price',
         ];
 
         $sampleData = [
@@ -103,7 +104,7 @@ class ProductImportController extends Controller
                 'tipe_produk' => 'Obat',
                 'quantity' => 100,
                 'hpp_average' => 1500,
-                'selling_price' => 2000
+                'selling_price' => 2000,
             ],
             [
                 'name' => 'Amoxicillin 250mg',
@@ -112,13 +113,15 @@ class ProductImportController extends Controller
                 'tipe_produk' => 'Obat',
                 'quantity' => 50,
                 'hpp_average' => 2500,
-                'selling_price' => 3500
-            ]
+                'selling_price' => 3500,
+            ],
         ];
 
         // Create simple Excel export
-        return Excel::download(new class($headers, $sampleData) implements \Maatwebsite\Excel\Concerns\FromArray {
+        return Excel::download(new class($headers, $sampleData) implements FromArray
+        {
             private $headers;
+
             private $data;
 
             public function __construct($headers, $data)
@@ -142,7 +145,7 @@ class ProductImportController extends Controller
         // This can be enhanced with job queues for large files
         return response()->json([
             'status' => 'completed',
-            'progress' => 100
+            'progress' => 100,
         ]);
     }
 }

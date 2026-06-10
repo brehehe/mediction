@@ -70,7 +70,7 @@ return new class extends Migration
                 'specific_days',
                 'days_only',
                 'time_only',
-                'days_and_time'
+                'days_and_time',
             ])->default('always');
             $table->jsonb('specific_days')->nullable();
             $table->time('specific_start_time')->nullable();

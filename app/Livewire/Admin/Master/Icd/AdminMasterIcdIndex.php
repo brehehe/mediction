@@ -10,19 +10,25 @@ use Livewire\WithPagination;
 class AdminMasterIcdIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $tab;
 
-    public function mount() {
+    public function mount()
+    {
         $this->changeTab('icd-10');
     }
 
-    public function changeTab($tab) {
+    public function changeTab($tab)
+    {
         $this->reset('search');
         $this->resetPage();
         $this->tab = $tab;
@@ -41,7 +47,7 @@ class AdminMasterIcdIndex extends Component
         return view('livewire.admin.master.icd.admin-master-icd-index', [
             'querys' => $querys->paginate($this->perPage),
         ])
-        ->extends('layout.app')
-        ->section('content');
+            ->extends('layout.app')
+            ->section('content');
     }
 }

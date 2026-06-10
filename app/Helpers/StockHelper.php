@@ -30,7 +30,7 @@ class StockHelper
 
     public static function updateStockForTransaction(Transaction $transaction): bool
     {
-        if (!self::shouldAffectStock($transaction)) {
+        if (! self::shouldAffectStock($transaction)) {
             return true;
         }
 
@@ -42,7 +42,9 @@ class StockHelper
             foreach ($products as $productId => $qty) {
                 $product = $transaction->company->products()->find($productId);
 
-                if (!$product || $product->is_non_stock) continue;
+                if (! $product || $product->is_non_stock) {
+                    continue;
+                }
 
                 $stock = ProductStock::where('product_id', $productId)
                     ->where('branch_id', $transaction->branch_id)
@@ -50,9 +52,10 @@ class StockHelper
                     ->lockForUpdate() // ⛔ prevent race condition
                     ->first();
 
-                if (!$stock || $stock->quantity < $qty) {
+                if (! $stock || $stock->quantity < $qty) {
                     DB::rollBack();
                     Log::warning("Insufficient stock for product ID: $productId in transaction {$transaction->id}");
+
                     return false;
                 }
 
@@ -60,17 +63,19 @@ class StockHelper
             }
 
             DB::commit();
+
             return true;
         } catch (Throwable $e) {
             DB::rollBack();
-            Log::error("Stock update failed for transaction {$transaction->id}: " . $e->getMessage());
+            Log::error("Stock update failed for transaction {$transaction->id}: ".$e->getMessage());
+
             return false;
         }
     }
 
     public static function rollbackStockForTransaction(Transaction $transaction): void
     {
-        if (!self::shouldAffectStock($transaction)) {
+        if (! self::shouldAffectStock($transaction)) {
             return;
         }
 
@@ -79,7 +84,9 @@ class StockHelper
         foreach ($products as $productId => $qty) {
             $product = $transaction->company->products()->find($productId);
 
-            if (!$product || $product->is_non_stock) continue;
+            if (! $product || $product->is_non_stock) {
+                continue;
+            }
 
             $stock = ProductStock::where('product_id', $productId)
                 ->where('branch_id', $transaction->branch_id)
@@ -120,11 +127,11 @@ class StockHelper
     public static function syncStockFromTransaction(Transaction $transaction): void
     {
         foreach ($transaction->transactionDetails as $detail) {
-            if ($detail->product && !$detail->product->is_non_stock) {
+            if ($detail->product && ! $detail->product->is_non_stock) {
                 $productStock = ProductStock::firstOrCreate([
                     'product_id' => $detail->product_id,
                     'company_id' => $transaction->company_id,
-                    'branch_id'  => $transaction->branch_id,
+                    'branch_id' => $transaction->branch_id,
                 ]);
 
                 $lockedStock = TransactionDetail::where('product_id', $detail->product_id)
@@ -214,15 +221,15 @@ class StockHelper
         $validStatuses = ['pending', 'approved']; // sesuaikan
 
         $locked = TransactionDetail::where('product_id', $productId)
-            ->whereHas('transaction', fn($q) => $q->whereIn('status', $validStatuses))
+            ->whereHas('transaction', fn ($q) => $q->whereIn('status', $validStatuses))
             ->sum('quantity');
 
         $lockedStockRecipe = TransactionRecipe::where('product_id', $productId)
-            ->whereHas('transaction', fn($q) => $q->whereIn('status', $validStatuses))
+            ->whereHas('transaction', fn ($q) => $q->whereIn('status', $validStatuses))
             ->sum('quantity');
 
         $lockedStockDetailPackage = TransactionDetailPackage::where('product_id', $productId)
-            ->whereHas('transaction', fn($q) => $q->whereIn('status', $validStatuses))
+            ->whereHas('transaction', fn ($q) => $q->whereIn('status', $validStatuses))
             ->sum('quantity');
 
         $locked += $lockedStockRecipe + $lockedStockDetailPackage;

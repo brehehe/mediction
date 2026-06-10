@@ -10,11 +10,10 @@ use App\Models\Patient\Patient;
 use App\Models\Practitiont\OneHealth\OneHealthPractitioner;
 use App\Models\Practitiont\Practitioner;
 use App\Models\Transaction\Transaction;
-use App\Models\User;
+use Carbon\Carbon;
 use Exception;
 use Http;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 /**
  * Class PhysicalExamService.
@@ -25,7 +24,7 @@ class PhysicalExamService
 
     public function __construct()
     {
-        $this->url = config('app.one_health.url') . '/fhir-r4/v1';
+        $this->url = config('app.one_health.url').'/fhir-r4/v1';
     }
 
     // Method utama untuk membuat vital signs observation
@@ -44,38 +43,38 @@ class PhysicalExamService
     private function getRequiredEntities($transactionId)
     {
         $transaction = Transaction::find($transactionId);
-        if (!$transaction) {
-            throw new \Exception('Transaction not found for ID: ' . $transactionId);
+        if (! $transaction) {
+            throw new Exception('Transaction not found for ID: '.$transactionId);
         }
 
         $encounter = Encounter::where('transaction_id', $transaction->id)->first();
-        if (!$encounter) {
-            throw new \Exception('Encounter not found for transaction ID: ' . $transaction->id);
+        if (! $encounter) {
+            throw new Exception('Encounter not found for transaction ID: '.$transaction->id);
         }
 
         $OHEncounter = OneHealthEncounter::where('encounter_id', $encounter->id)->first();
-        if (!$OHEncounter) {
-            throw new \Exception('OneHealthEncounter not found for encounter ID: ' . $encounter->id);
+        if (! $OHEncounter) {
+            throw new Exception('OneHealthEncounter not found for encounter ID: '.$encounter->id);
         }
 
         $practitioner = Practitioner::where('user_id', $transaction->doctor_id)->first();
-        if (!$practitioner) {
-            throw new \Exception('Practitioner not found for user ID: ' . $transaction->doctor_id);
+        if (! $practitioner) {
+            throw new Exception('Practitioner not found for user ID: '.$transaction->doctor_id);
         }
 
         $oneHealthPractitioner = OneHealthPractitioner::where('practitioner_id', $practitioner->id)->first();
-        if (!$oneHealthPractitioner) {
-            throw new \Exception('OneHealthPractitioner not found for practitioner ID: ' . $practitioner->id);
+        if (! $oneHealthPractitioner) {
+            throw new Exception('OneHealthPractitioner not found for practitioner ID: '.$practitioner->id);
         }
 
         $patient = Patient::where('user_id', $transaction->patient_id)->first();
-        if (!$patient) {
-            throw new \Exception('Patient not found for user ID: ' . $transaction->patient_id);
+        if (! $patient) {
+            throw new Exception('Patient not found for user ID: '.$transaction->patient_id);
         }
 
         $oneHealthPatient = OneHealthPatient::where('patient_id', $patient->id)->first();
-        if (!$oneHealthPatient) {
-            throw new \Exception('OneHealthPatient not found for patient ID: ' . $patient->id);
+        if (! $oneHealthPatient) {
+            throw new Exception('OneHealthPatient not found for patient ID: '.$patient->id);
         }
 
         $company = Company::find($transaction->company_id);
@@ -88,7 +87,7 @@ class PhysicalExamService
             'oneHealthPractitioner' => $oneHealthPractitioner,
             'patient' => $patient,
             'oneHealthPatient' => $oneHealthPatient,
-            'company' => $company
+            'company' => $company,
         ];
     }
 
@@ -103,54 +102,54 @@ class PhysicalExamService
                 'original_value' => $value,
                 'processed_value' => $processedValue,
                 'type' => gettype($processedValue),
-                'vital_type' => $vitalConfig['logName']
+                'vital_type' => $vitalConfig['logName'],
             ]);
         }
 
         return [
-            "resourceType" => "Observation",
-            "status" => "final",
-            "category" => [
+            'resourceType' => 'Observation',
+            'status' => 'final',
+            'category' => [
                 [
-                    "coding" => [
+                    'coding' => [
                         [
-                            "system" => "http://terminology.hl7.org/CodeSystem/observation-category",
-                            "code" => "vital-signs",
-                            "display" => "Vital Signs"
-                        ]
-                    ]
-                ]
+                            'system' => 'http://terminology.hl7.org/CodeSystem/observation-category',
+                            'code' => 'vital-signs',
+                            'display' => 'Vital Signs',
+                        ],
+                    ],
+                ],
             ],
-            "code" => [
-                "coding" => [
+            'code' => [
+                'coding' => [
                     [
-                        "system" => "http://loinc.org",
-                        "code" => $vitalConfig['code'],
-                        "display" => $vitalConfig['display']
-                    ]
-                ]
+                        'system' => 'http://loinc.org',
+                        'code' => $vitalConfig['code'],
+                        'display' => $vitalConfig['display'],
+                    ],
+                ],
             ],
-            "subject" => [
-                "reference" => "Patient/" . $entities['oneHealthPatient']->id_patient,
-                "display" => $entities['patient']->name ?? $entities['transaction']->patient_name ?? "Unknown Patient"
+            'subject' => [
+                'reference' => 'Patient/'.$entities['oneHealthPatient']->id_patient,
+                'display' => $entities['patient']->name ?? $entities['transaction']->patient_name ?? 'Unknown Patient',
             ],
-            "encounter" => [
-                "reference" => "Encounter/" . $entities['OHEncounter']->id_encounter
+            'encounter' => [
+                'reference' => 'Encounter/'.$entities['OHEncounter']->id_encounter,
             ],
-            "effectiveDateTime" => Carbon::now()->toIso8601String(),
-            "issued" => Carbon::now()->toIso8601String(),
-            "performer" => [
+            'effectiveDateTime' => Carbon::now()->toIso8601String(),
+            'issued' => Carbon::now()->toIso8601String(),
+            'performer' => [
                 [
-                    "reference" => "Practitioner/" . $entities['oneHealthPractitioner']->id_practitiont,
-                    "display" => $entities['practitioner']->name ?? $entities['transaction']->doctor_name ?? "Unknown Practitioner"
-                ]
+                    'reference' => 'Practitioner/'.$entities['oneHealthPractitioner']->id_practitiont,
+                    'display' => $entities['practitioner']->name ?? $entities['transaction']->doctor_name ?? 'Unknown Practitioner',
+                ],
             ],
-            "valueQuantity" => [
-                "value" => $processedValue, // ✅ Pastikan ini numerik
-                "unit" => $vitalConfig['unit'],
-                "system" => "http://unitsofmeasure.org",
-                "code" => $vitalConfig['ucumCode']
-            ]
+            'valueQuantity' => [
+                'value' => $processedValue, // ✅ Pastikan ini numerik
+                'unit' => $vitalConfig['unit'],
+                'system' => 'http://unitsofmeasure.org',
+                'code' => $vitalConfig['ucumCode'],
+            ],
         ];
     }
 
@@ -158,7 +157,7 @@ class PhysicalExamService
     {
         $response = Http::withToken($company?->one_health_access_token ?? '')
             ->withOptions(['verify' => false])
-            ->post($this->url . '/Observation', $data);
+            ->post($this->url.'/Observation', $data);
 
         if ($response->unauthorized()) {
             $this->accessToken($company);
@@ -167,25 +166,25 @@ class PhysicalExamService
 
             $response = Http::withToken($company?->one_health_access_token ?? '')
                 ->withOptions(['verify' => false])
-                ->post($this->url . '/Observation', $data);
+                ->post($this->url.'/Observation', $data);
         }
 
         $responseBody = $response->json();
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             $message = $responseBody['message'] ?? json_encode($responseBody);
 
             // Log error dengan detail untuk debugging
-            Log::error('OneHealth API Error for ' . $logName, [
+            Log::error('OneHealth API Error for '.$logName, [
                 'response_body' => $responseBody,
                 'sent_data' => $data,
-                'status_code' => $response->status()
+                'status_code' => $response->status(),
             ]);
 
             throw new Exception($message, 500);
         }
 
         if (config('app.name') != 'production') {
-            Log::info('Successfully VitalSignsService->create' . $logName, $responseBody);
+            Log::info('Successfully VitalSignsService->create'.$logName, $responseBody);
         }
 
         return $responseBody;
@@ -201,10 +200,13 @@ class PhysicalExamService
                 'unit' => 'beats/minute',
                 'ucumCode' => '{beats}/min',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0;
+                    if ($value === null || $value === '') {
+                        return 0;
+                    }
+
                     return (int) $value; // ✅ Cast ke integer
                 },
-                'logName' => 'HeartRate'
+                'logName' => 'HeartRate',
             ],
             'breathing' => [
                 'code' => '9279-1',
@@ -212,10 +214,13 @@ class PhysicalExamService
                 'unit' => 'breaths/min',
                 'ucumCode' => '{breaths}/min',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0;
+                    if ($value === null || $value === '') {
+                        return 0;
+                    }
+
                     return (int) $value; // ✅ Cast ke integer
                 },
-                'logName' => 'Breathing'
+                'logName' => 'Breathing',
             ],
             'systolic' => [
                 'code' => '8480-6',
@@ -223,10 +228,13 @@ class PhysicalExamService
                 'unit' => 'mm[Hg]',
                 'ucumCode' => 'mm[Hg]',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0;
+                    if ($value === null || $value === '') {
+                        return 0;
+                    }
+
                     return (int) $value; // ✅ Cast ke integer
                 },
-                'logName' => 'SystolicBP'
+                'logName' => 'SystolicBP',
             ],
             'diastolic' => [
                 'code' => '8462-4',
@@ -234,10 +242,13 @@ class PhysicalExamService
                 'unit' => 'mm[Hg]',
                 'ucumCode' => 'mm[Hg]',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0;
+                    if ($value === null || $value === '') {
+                        return 0;
+                    }
+
                     return (int) $value; // ✅ Cast ke integer
                 },
-                'logName' => 'DiastolicBP'
+                'logName' => 'DiastolicBP',
             ],
             'temperature' => [
                 'code' => '8310-5',
@@ -245,10 +256,13 @@ class PhysicalExamService
                 'unit' => 'Cel',
                 'ucumCode' => 'Cel',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0.0;
+                    if ($value === null || $value === '') {
+                        return 0.0;
+                    }
+
                     return (float) $value; // ✅ Cast ke float untuk suhu
                 },
-                'logName' => 'BodyTemperature'
+                'logName' => 'BodyTemperature',
             ],
             'height' => [
                 'code' => '8302-2',
@@ -256,10 +270,13 @@ class PhysicalExamService
                 'unit' => 'cm',
                 'ucumCode' => 'cm',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0.0;
+                    if ($value === null || $value === '') {
+                        return 0.0;
+                    }
+
                     return (float) $value; // ✅ Cast ke float untuk tinggi
                 },
-                'logName' => 'Height'
+                'logName' => 'Height',
             ],
             'weight' => [
                 'code' => '29463-7',
@@ -267,11 +284,14 @@ class PhysicalExamService
                 'unit' => 'kg',
                 'ucumCode' => 'kg',
                 'valueProcessor' => function ($value) {
-                    if ($value === null || $value === '') return 0.0;
+                    if ($value === null || $value === '') {
+                        return 0.0;
+                    }
+
                     return (float) $value; // ✅ Cast ke float untuk berat badan
                 },
-                'logName' => 'Weight'
-            ]
+                'logName' => 'Weight',
+            ],
         ];
     }
 
@@ -279,42 +299,49 @@ class PhysicalExamService
     public function createHeartRate($heartRate, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['heartRate'];
+
         return $this->createVitalSignObservation($heartRate, $transactionId, $config);
     }
 
     public function createBreathing($breathing, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['breathing'];
+
         return $this->createVitalSignObservation($breathing, $transactionId, $config);
     }
 
     public function createBloodPressureSistole($sistole, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['systolic'];
+
         return $this->createVitalSignObservation($sistole, $transactionId, $config);
     }
 
     public function createBloodPressureDiastole($diastole, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['diastolic'];
+
         return $this->createVitalSignObservation($diastole, $transactionId, $config);
     }
 
     public function createBodyTemperature($temperature, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['temperature'];
+
         return $this->createVitalSignObservation($temperature, $transactionId, $config);
     }
 
     public function createHeight($height, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['height'];
+
         return $this->createVitalSignObservation($height, $transactionId, $config);
     }
 
     public function createWeight($weight, $transactionId)
     {
         $config = $this->getVitalSignConfigs()['weight'];
+
         return $this->createVitalSignObservation($weight, $transactionId, $config);
     }
 }

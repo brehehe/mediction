@@ -2,32 +2,25 @@
 
 namespace Database\Seeders\Company;
 
+use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
-use App\Models\Company\CompanyDetail;
 use App\Models\Company\CompanyService;
-use App\Models\Company\CompanyServiceHistory;
+use App\Models\Location\Location;
+use App\Models\Poly\Poly;
 use App\Models\Service\Service;
 use App\Models\Service\ServiceMonth;
 use App\Models\Spatie\Role;
 use App\Models\User;
+use App\Models\User\UserDetail;
+use App\service\apiservice;
+use Carbon\Carbon;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Crypt;
-use App\Helpers\RoleHelper;
-use App\Models\Company\CompanyServiceMonth;
-use App\Models\Location\Location;
-use App\Models\Master\CodeSystem\Patient\AdministrativeGender;
-use App\Models\PaymentMethod\PaymentMethod;
-use App\Models\Poly\Poly;
-use App\Models\Role\RoleCompany;
-use App\Models\User\UserDetail;
-use App\service\apiservice;
-use App\Services\System\Organization\OrganizationService;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 
 class OptimizedCompanySeeder extends Seeder
 {
@@ -36,7 +29,7 @@ class OptimizedCompanySeeder extends Seeder
      */
     public function run(): void
     {
-        $this->command->info("🚀 Memulai optimized company seeding...");
+        $this->command->info('🚀 Memulai optimized company seeding...');
         $startTime = microtime(true);
 
         // Optimize database for bulk operations
@@ -59,11 +52,11 @@ class OptimizedCompanySeeder extends Seeder
             $endTime = microtime(true);
             $executionTime = round($endTime - $startTime, 2);
 
-            $this->command->info("✅ Seeding selesai!");
+            $this->command->info('✅ Seeding selesai!');
             $this->command->info("⏱️  Waktu eksekusi: {$executionTime} detik");
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->command->error("❌ Error: " . $e->getMessage());
+            $this->command->error('❌ Error: '.$e->getMessage());
             throw $e;
         } finally {
             // Restore database settings
@@ -76,7 +69,7 @@ class OptimizedCompanySeeder extends Seeder
      */
     private function createRolesBatch(): void
     {
-        $this->command->info("📋 Creating roles...");
+        $this->command->info('📋 Creating roles...');
 
         $roles = [
             ['uuid' => Str::uuid(), 'name' => 'Super Admin', 'guard_name' => 'web', 'created_at' => now(), 'updated_at' => now()],
@@ -92,10 +85,10 @@ class OptimizedCompanySeeder extends Seeder
         // Check if roles already exist to avoid duplicates
         $existingRoles = Role::whereIn('name', array_column($roles, 'name'))->pluck('name')->toArray();
         $newRoles = array_filter($roles, function ($role) use ($existingRoles) {
-            return !in_array($role['name'], $existingRoles);
+            return ! in_array($role['name'], $existingRoles);
         });
 
-        if (!empty($newRoles)) {
+        if (! empty($newRoles)) {
             DB::table('roles')->insert($newRoles);
         }
     }
@@ -105,7 +98,7 @@ class OptimizedCompanySeeder extends Seeder
      */
     private function createCompaniesBatch($serviceMonth): void
     {
-        $this->command->info("📋 Creating companies and related data...");
+        $this->command->info('📋 Creating companies and related data...');
 
         $faker = Factory::create();
         $now = Carbon::now();
@@ -115,20 +108,20 @@ class OptimizedCompanySeeder extends Seeder
                 'code' => 'Strkds',
                 'name' => 'Starkids Medical Center',
                 'email' => 'starkidsmedicalcenter@gmail.com',
-                'phone' => '08' . $faker->numberBetween(100000000, 999999999),
+                'phone' => '08'.$faker->numberBetween(100000000, 999999999),
                 'website' => 'https://starkidsmedicalcenter.com',
                 'service_id' => $serviceMonth->id,
                 'address' => $faker->streetAddress(),
                 'pic_name' => 'Starkids Medical Center',
                 'pic_position' => 'CEO',
                 'pic_email' => 'starkidsmedicalcenter@gmail.com',
-                'pic_phone' => '08' . $faker->numberBetween(100000000, 999999999),
+                'pic_phone' => '08'.$faker->numberBetween(100000000, 999999999),
                 'is_active' => true,
                 'is_central' => true,
                 'is_main' => true,
                 'is_lifetime' => true,
                 'branch' => 'Pusat',
-                'logo' => 'logos/logo_' . Str::random(10) . '.png',
+                'logo' => 'logos/logo_'.Str::random(10).'.png',
             ],
         ];
 
@@ -228,7 +221,7 @@ class OptimizedCompanySeeder extends Seeder
             ];
         }
 
-        if (!empty($roleCompanies)) {
+        if (! empty($roleCompanies)) {
             DB::table('role_companies')->insert($roleCompanies);
         }
     }
@@ -246,7 +239,7 @@ class OptimizedCompanySeeder extends Seeder
                 'is_offline_payment' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]
+            ],
         ];
 
         DB::table('payment_methods')->insert($paymentMethods);
@@ -300,7 +293,7 @@ class OptimizedCompanySeeder extends Seeder
             'district_code' => 351508,
             'sub_district_code' => 3515081005,
             'postal_code' => 60115,
-            'address' => "Jl. Dharmahusada Indah I No.17",
+            'address' => 'Jl. Dharmahusada Indah I No.17',
             'rt' => 001,
             'rw' => 002,
             'created_at' => $now,
@@ -431,7 +424,7 @@ class OptimizedCompanySeeder extends Seeder
             ];
         }
 
-        if (!empty($companyServiceMonths)) {
+        if (! empty($companyServiceMonths)) {
             DB::table('company_service_months')->insert($companyServiceMonths);
         }
     }
@@ -465,7 +458,7 @@ class OptimizedCompanySeeder extends Seeder
                 'status' => 'active',
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]
+            ],
         ];
 
         DB::table('locations')->insert($locations);
@@ -497,8 +490,8 @@ class OptimizedCompanySeeder extends Seeder
         $sourcePath = public_path('asset/img/logo-starkids.png');
 
         if (file_exists($sourcePath)) {
-            $filename = 'logo_' . Str::random(10) . '.png';
-            $destinationPath = 'logos/' . $filename;
+            $filename = 'logo_'.Str::random(10).'.png';
+            $destinationPath = 'logos/'.$filename;
             Storage::disk('public')->put($destinationPath, file_get_contents($sourcePath));
         }
     }
@@ -519,7 +512,7 @@ class OptimizedCompanySeeder extends Seeder
             }
         } catch (\Exception $e) {
             // Log error but don't fail the seeding
-            $this->command->warn("⚠️ API sync failed: " . $e->getMessage());
+            $this->command->warn('⚠️ API sync failed: '.$e->getMessage());
         }
     }
 

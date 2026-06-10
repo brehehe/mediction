@@ -3,9 +3,8 @@
 namespace App\Livewire\Admin\Consultation\OnCall;
 
 use App\Helpers\AlertHelper;
-use App\Models\Patient\Patient;
-use App\Models\Transaction\Transaction;
 use App\Models\Location\Location;
+use App\Models\Transaction\Transaction;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,20 +23,29 @@ class AdminConsultationOnCallIndex extends Component
     ];
 
     public $search = '';
+
     public $perPage = 10;
 
     // Form fields
     public $data_id;
+
     public $doctor_id;
+
     public $patient_id;
+
     public $location_id;
+
     public $date;
+
     public $schedule_time;
+
     public $note;
 
     // Lookups
     public $doctors = [];
+
     public $patients = [];
+
     public $locations = [];
 
     protected $rules = [
@@ -46,7 +54,7 @@ class AdminConsultationOnCallIndex extends Component
         'location_id' => 'required|exists:locations,id',
         'date' => 'required|date',
         'schedule_time' => 'required|date_format:H:i',
-        'note' => 'nullable|string'
+        'note' => 'nullable|string',
     ];
 
     protected $messages = [
@@ -120,7 +128,7 @@ class AdminConsultationOnCallIndex extends Component
                 'is_on_call' => true,
                 'type_customer' => 'umum',
                 'type_doctor' => 'new',
-                'consultation'=>'yes',
+                'consultation' => 'yes',
             ]);
 
             DB::commit();
@@ -130,7 +138,7 @@ class AdminConsultationOnCallIndex extends Component
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error creating on-call consultation', ['error' => $e->getMessage()]);
-            AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -140,7 +148,7 @@ class AdminConsultationOnCallIndex extends Component
         $date = date('ymd');
 
         $lastTransaction = Transaction::withTrashed()
-            ->where('code', 'like', $prefix . $date . '%')
+            ->where('code', 'like', $prefix.$date.'%')
             ->orderBy('code', 'desc')
             ->first();
 
@@ -151,7 +159,7 @@ class AdminConsultationOnCallIndex extends Component
             $newNumber = '0001';
         }
 
-        return $prefix . $date . $newNumber;
+        return $prefix.$date.$newNumber;
     }
 
     public function delete($id)
@@ -161,7 +169,7 @@ class AdminConsultationOnCallIndex extends Component
             $transaction->delete();
             AlertHelper::success('Berhasil', 'Jadwal Konsultasi On-Call berhasil dihapus.');
         } catch (\Exception $e) {
-            AlertHelper::error('Gagal', 'Gagal menghapus data: ' . $e->getMessage());
+            AlertHelper::error('Gagal', 'Gagal menghapus data: '.$e->getMessage());
         }
     }
 
@@ -173,18 +181,18 @@ class AdminConsultationOnCallIndex extends Component
             ->orderBy('date', 'desc')
             ->orderBy('schedule_time', 'desc');
 
-        if (!empty($this->search)) {
+        if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('patient_name', 'ilike', '%' . $this->search . '%')
-                  ->orWhere('doctor_name', 'ilike', '%' . $this->search . '%')
-                  ->orWhere('code', 'ilike', '%' . $this->search . '%');
+                $q->where('patient_name', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('doctor_name', 'ilike', '%'.$this->search.'%')
+                    ->orWhere('code', 'ilike', '%'.$this->search.'%');
             });
         }
 
         $transactions = $query->paginate($this->perPage);
 
         return view('livewire.admin.consultation.on-call.admin-consultation-on-call-index', [
-            'transactions' => $transactions
+            'transactions' => $transactions,
         ])->extends('layout.app')->section('content');
     }
 }

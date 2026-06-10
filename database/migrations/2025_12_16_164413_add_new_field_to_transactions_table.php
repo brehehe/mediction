@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::table('transactions', function (Blueprint $table) {
             //
-            if (!Schema::hasColumn('transactions', 'insurance_id')) {
+            if (! Schema::hasColumn('transactions', 'insurance_id')) {
                 $table->foreignUuid('insurance_id')->nullable();
             }
-            if (!Schema::hasColumn('transactions', 'is_insurance')) {
+            if (! Schema::hasColumn('transactions', 'is_insurance')) {
                 $table->boolean('is_insurance')->default(false);
             }
-            if (!Schema::hasColumn('transactions', 'is_insurance_claim')) {
+            if (! Schema::hasColumn('transactions', 'is_insurance_claim')) {
                 $table->boolean('is_insurance_claim')->default(false);
             }
-            if (!Schema::hasColumn('transactions', 'insurance_number')) {
+            if (! Schema::hasColumn('transactions', 'insurance_number')) {
                 $table->string('insurance_number')->nullable();
             }
         });

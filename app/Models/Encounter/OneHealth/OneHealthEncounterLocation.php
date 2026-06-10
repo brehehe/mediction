@@ -2,7 +2,6 @@
 
 namespace App\Models\Encounter\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Location\OneHealth\OneHealthLocation;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthEncounterLocation extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +27,6 @@ class OneHealthEncounterLocation extends Model
 
     /**
      * Get the OHEncounter that owns the OneHealthEncounterLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -37,8 +35,6 @@ class OneHealthEncounterLocation extends Model
 
     /**
      * Get the OHLocation that owns the OneHealthEncounterLocation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHLocation(): BelongsTo
     {

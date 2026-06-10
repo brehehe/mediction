@@ -4,7 +4,6 @@ namespace App\Models\Icd;
 
 use App\Models\Company\Company;
 use App\Models\Condition\OneHealth\OneHealthConditionCode;
-use App\Models\Medication\Medication;
 use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,7 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Icd10 extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     public function company()
@@ -26,10 +26,11 @@ class Icd10 extends Model
     public function scopeSearch($query, $search)
     {
         if ($search) {
-            return $query->where('code', 'like', '%' . $search . '%')
-                ->orWhere('display', 'like', '%' . $search . '%')
-                ->orWhere('version', 'like', '%' . $search . '%');
+            return $query->where('code', 'like', '%'.$search.'%')
+                ->orWhere('display', 'like', '%'.$search.'%')
+                ->orWhere('version', 'like', '%'.$search.'%');
         }
+
         return $query;
     }
 
@@ -45,8 +46,6 @@ class Icd10 extends Model
 
     /**
      * Get all of the medicationReqs for the Icd10
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function medicationReqs(): HasMany
     {
@@ -55,8 +54,6 @@ class Icd10 extends Model
 
     /**
      * Get all of the OHMedicationReqReasonCode for the Icd10
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqReasonCode(): HasMany
     {
@@ -65,8 +62,6 @@ class Icd10 extends Model
 
     /**
      * Get all of the OHConditionCode for the Icd10
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditionCode(): HasMany
     {

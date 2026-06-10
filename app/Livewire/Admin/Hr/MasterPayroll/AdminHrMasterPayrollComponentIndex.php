@@ -2,30 +2,36 @@
 
 namespace App\Livewire\Admin\Hr\MasterPayroll;
 
+use App\Helpers\AlertHelper;
 use App\Models\Hr\PayrollComponent;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Helpers\AlertHelper;
 
 class AdminHrMasterPayrollComponentIndex extends Component
 {
     use WithPagination;
 
     public $search = '';
+
     public $perPage = 10;
-    
+
     // Modal properties
     public $data_id;
+
     public $name;
+
     public $type = 'allowance';
+
     public $is_taxable = false;
+
     public $is_active = true;
+
     public $default_amount = 0;
 
     protected $queryString = [
         'search' => ['except' => ''],
-        'page' => ['except' => 1]
+        'page' => ['except' => 1],
     ];
 
     public function updatingSearch()
@@ -57,7 +63,7 @@ class AdminHrMasterPayrollComponentIndex extends Component
         $this->is_taxable = $component->is_taxable;
         $this->is_active = $component->is_active;
         $this->default_amount = $component->default_amount;
-        
+
         $this->openModal();
     }
 
@@ -107,12 +113,12 @@ class AdminHrMasterPayrollComponentIndex extends Component
         $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
 
         $components = PayrollComponent::where('company_id', $companyId)
-            ->where('name', 'like', '%' . $this->search . '%')
+            ->where('name', 'like', '%'.$this->search.'%')
             ->latest()
             ->paginate($this->perPage);
 
         return view('livewire.admin.hr.master-payroll.admin-hr-master-payroll-component-index', [
-            'components' => $components
+            'components' => $components,
         ])->extends('layout.app')->section('content');
     }
 }

@@ -4,24 +4,18 @@ namespace Database\Seeders;
 
 use App\Helpers\RoleHelper;
 use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use App\Models\Product\Product;
 use App\Models\Product\ProductPrice;
 use App\Models\Product\ProductType;
-use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
-use App\Models\Transaction\TransactionDetail;
-use App\Models\Transaction\TransactionPayment;
-use App\Models\Transaction\TransactionProduct;
 use App\Models\Unit\Unit;
 use App\Models\User;
-use App\Models\User\UserCompanyRole;
-use App\Models\User\UserDetail;
 use App\Models\User\UserType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class TransactionSeeder extends Seeder
@@ -40,7 +34,7 @@ class TransactionSeeder extends Seeder
         DB::statement('TRUNCATE TABLE transaction_products CASCADE');
 
         // Cache data yang sering dipakai
-        $company = \App\Models\Company\Company::first();
+        $company = Company::first();
         $branch = Branch::where('company_id', $company->id)->first();
         $adminUser = User::where('company_id', $company->id)->first();
 
@@ -60,11 +54,12 @@ class TransactionSeeder extends Seeder
             ->toArray();
 
         // Baca dan parse CSV files
-        $transactionCsvPath = __DIR__ . '/csvs/transaction.csv';
-        $transactionDetailCsvPath = __DIR__ . '/csvs/transaction_detail.csv';
+        $transactionCsvPath = __DIR__.'/csvs/transaction.csv';
+        $transactionDetailCsvPath = __DIR__.'/csvs/transaction_detail.csv';
 
-        if (!file_exists($transactionCsvPath) || !file_exists($transactionDetailCsvPath)) {
+        if (! file_exists($transactionCsvPath) || ! file_exists($transactionDetailCsvPath)) {
             $this->command->error('CSV files not found!');
+
             return;
         }
 
@@ -105,7 +100,7 @@ class TransactionSeeder extends Seeder
             $totalProductPrice = 0;
             if (isset($groupedDetails[$row['code']])) {
                 foreach ($groupedDetails[$row['code']] as $detail) {
-                    $totalProductPrice += (float)$detail['sub_total'];
+                    $totalProductPrice += (float) $detail['sub_total'];
                 }
             }
 
@@ -148,8 +143,8 @@ class TransactionSeeder extends Seeder
                 'status' => 'completed',
                 'type' => 'non-resep',
                 'order' => $currentOrder,
-                'created_at' => $dateFormatted . ' 00:00:00',
-                'updated_at' => $dateFormatted . ' 00:00:00',
+                'created_at' => $dateFormatted.' 00:00:00',
+                'updated_at' => $dateFormatted.' 00:00:00',
             ];
 
             // Prepare payment data
@@ -200,8 +195,8 @@ class TransactionSeeder extends Seeder
                         'type_transaction' => 'medicine',
                         'company_id' => $company->id,
                         'order' => count($detailsBatch) + 1,
-                        'created_at' => $dateFormatted . ' 00:00:00',
-                        'updated_at' => $dateFormatted . ' 00:00:00',
+                        'created_at' => $dateFormatted.' 00:00:00',
+                        'updated_at' => $dateFormatted.' 00:00:00',
                     ];
 
                     $productsBatch[] = [
@@ -219,8 +214,8 @@ class TransactionSeeder extends Seeder
                         'margin' => 100,
                         'company_id' => $company->id,
                         'order' => count($productsBatch) + 1,
-                        'created_at' => $dateFormatted . ' 00:00:00',
-                        'updated_at' => $dateFormatted . ' 00:00:00',
+                        'created_at' => $dateFormatted.' 00:00:00',
+                        'updated_at' => $dateFormatted.' 00:00:00',
                     ];
 
                     $productsPrices = [
@@ -235,7 +230,7 @@ class TransactionSeeder extends Seeder
                             'is_updated' => true,
                             'created_at' => now(),
                             'updated_at' => now(),
-                        ]
+                        ],
                     ];
                 }
             }
@@ -248,7 +243,7 @@ class TransactionSeeder extends Seeder
         }
 
         // Insert remaining data
-        if (!empty($transactionsBatch)) {
+        if (! empty($transactionsBatch)) {
             $this->insertBatches($transactionsBatch, $detailsBatch, $paymentsBatch, $productsBatch, $newProductsBatch, $productsPrices);
         }
 
@@ -287,19 +282,20 @@ class TransactionSeeder extends Seeder
         $existingUser = User::where('name', $patientName)->first();
         if ($existingUser) {
             $processedUsers[$patientName] = $existingUser->id;
+
             return $existingUser->id;
         }
 
         // Create new user
         $name = strtolower(str_replace(' ', '', $patientName));
-        $username = $name . uniqid();
+        $username = $name.uniqid();
         $userId = Str::uuid();
 
         $userData = [
             'id' => $userId,
             'name' => $patientName,
             'username' => $username,
-            'email' => $username . '@example.com',
+            'email' => $username.'@example.com',
             'password' => Hash::make('12345678'),
             'company_id' => $company->id,
             'type_user' => 'patient',
@@ -314,6 +310,7 @@ class TransactionSeeder extends Seeder
         RoleHelper::assignRoleToUserInCompany($user, 'Pasien', $company->id, null, false, true);
 
         $processedUsers[$patientName] = $user->id;
+
         return $user->id;
     }
 
@@ -353,6 +350,7 @@ class TransactionSeeder extends Seeder
         ];
 
         $existingProducts[$productName] = $productId;
+
         return $productId;
     }
 
@@ -365,41 +363,41 @@ class TransactionSeeder extends Seeder
 
         try {
             // Insert new products first
-            if (!empty($newProducts)) {
+            if (! empty($newProducts)) {
                 DB::table('products')->insert($newProducts);
             }
 
             // Insert transactions
-            if (!empty($transactions)) {
+            if (! empty($transactions)) {
                 DB::table('transactions')->insert($transactions);
             }
 
             // Insert transaction details
-            if (!empty($details)) {
+            if (! empty($details)) {
                 DB::table('transaction_details')->insert($details);
             }
 
             // Insert payments
-            if (!empty($payments)) {
+            if (! empty($payments)) {
                 DB::table('transaction_payments')->insert($payments);
             }
 
             // Insert transaction products
-            if (!empty($products)) {
+            if (! empty($products)) {
                 DB::table('transaction_products')->insert($products);
             }
 
             // Insert product prices
-            if (!empty($productsPrices)) {
+            if (! empty($productsPrices)) {
                 ProductPrice::updateOrCreate($productsPrices[0], $productsPrices[1]);
             }
 
             DB::commit();
 
-            $this->command->info('Inserted batch: ' . count($transactions) . ' transactions');
+            $this->command->info('Inserted batch: '.count($transactions).' transactions');
         } catch (\Exception $e) {
             DB::rollback();
-            $this->command->error('Batch insert failed: ' . $e->getMessage());
+            $this->command->error('Batch insert failed: '.$e->getMessage());
             throw $e;
         }
     }
@@ -411,11 +409,11 @@ class TransactionSeeder extends Seeder
     {
         // Convert from dd-mm-yyyy to yyyy-mm-dd format for PostgreSQL
         $date = \DateTime::createFromFormat('d-m-Y', $dateString);
-        if (!$date) {
+        if (! $date) {
             // Try alternative format if first one fails
             $date = \DateTime::createFromFormat('d/m/Y', $dateString);
         }
-        if (!$date) {
+        if (! $date) {
             // If still fails, try another common format
             $date = \DateTime::createFromFormat('Y-m-d', $dateString);
         }

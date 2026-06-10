@@ -3,9 +3,8 @@
 namespace Database\Seeders\CodeSystem\Organization;
 
 use App\Models\Master\CodeSystem\Organization\MasterOrganizationIndentifierUse;
-use Illuminate\Support\Facades\File;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
 class IdentifierUseSeeder extends Seeder
 {
@@ -22,12 +21,12 @@ class IdentifierUseSeeder extends Seeder
 
         foreach ($datas as $key => $value) {
 
-        MasterOrganizationIndentifierUse::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+            MasterOrganizationIndentifierUse::create([
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-                'comments'   => isset($value['comments']) ? $value['comments'] : null,
-            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+                'comments' => isset($value['comments']) ? $value['comments'] : null,
+                //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
         }
     }

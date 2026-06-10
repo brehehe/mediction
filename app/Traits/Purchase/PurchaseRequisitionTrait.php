@@ -3,7 +3,6 @@
 namespace App\Traits\Purchase;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Product\ProductUnit;
 use App\Models\PurchaseOrder\PurchaseOrder;
 use App\Models\PurchaseOrder\PurchaseOrderItem;
@@ -32,11 +31,11 @@ trait PurchaseRequisitionTrait
         }
 
         if ($this->start_date) {
-            $purchaseRequisitions->where('created_at', '>=', $this->start_date . ' 00:00:00');
+            $purchaseRequisitions->where('created_at', '>=', $this->start_date.' 00:00:00');
         }
 
         if ($this->end_date) {
-            $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
+            $purchaseRequisitions->where('created_at', '<=', $this->end_date.' 23:59:59');
         }
 
         return $purchaseRequisitions->orderBy('order', 'desc')->paginate($this->perPage);
@@ -57,11 +56,11 @@ trait PurchaseRequisitionTrait
         }
 
         if ($this->start_date) {
-            $purchaseRequisitions->where('created_at', '>=', $this->start_date . ' 00:00:00');
+            $purchaseRequisitions->where('created_at', '>=', $this->start_date.' 00:00:00');
         }
 
         if ($this->end_date) {
-            $purchaseRequisitions->where('created_at', '<=', $this->end_date . ' 23:59:59');
+            $purchaseRequisitions->where('created_at', '<=', $this->end_date.' 23:59:59');
         }
 
         return $purchaseRequisitions->orderBy('order', 'desc')->paginate($this->perPage);

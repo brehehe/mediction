@@ -22,7 +22,7 @@ return new class extends Migration
             $table->decimal('net_salary', 15, 2)->default(0);
             $table->enum('status', ['draft', 'published', 'paid'])->default('draft');
             $table->date('payment_date')->nullable();
-            
+
             $table->timestamps();
             $table->softDeletes();
         });

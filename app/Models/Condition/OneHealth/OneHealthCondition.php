@@ -2,7 +2,6 @@
 
 namespace App\Models\Condition\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Condition\Condition;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
@@ -18,7 +17,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthCondition extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -26,16 +26,14 @@ class OneHealthCondition extends Model
         parent::boot();
 
         static::creating(function ($modelCreate) {
-            $lastOrder                  = static::max('order');
-            $modelCreate->order         = $lastOrder ? $lastOrder + 1 : 1;
+            $lastOrder = static::max('order');
+            $modelCreate->order = $lastOrder ? $lastOrder + 1 : 1;
             $modelCreate->recorded_date = Carbon::now();
         });
     }
 
     /**
      * Get the condition that owns the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function condition(): BelongsTo
     {
@@ -44,8 +42,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -54,8 +50,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHPatient that owns the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatient(): BelongsTo
     {
@@ -64,8 +58,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHEncounter that owns the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -74,8 +66,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHConditionClinicalStatus associated with the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHConditionClinicalStatus(): HasOne
     {
@@ -84,8 +74,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHConditionCategory associated with the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHConditionCategory(): HasOne
     {
@@ -94,8 +82,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get the OHConditionCode associated with the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditionCodes(): HasMany
     {
@@ -104,8 +90,6 @@ class OneHealthCondition extends Model
 
     /**
      * Get all of the OHConditionNotes for the OneHealthCondition
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHConditionNotes(): HasMany
     {

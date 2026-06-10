@@ -5,7 +5,6 @@ namespace Database\Seeders\Region;
 use App\Http\Controllers\API\OneHealth\Auth\AuthController;
 use App\Models\Master\Region\District;
 use App\Models\Master\Region\SubDistrict;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -33,25 +32,25 @@ class SubDistrictSeeder extends Seeder
         $districts = District::all();
 
         foreach ($districts as $district) {
-            $sub_districts = $this->fetchData("/masterdata/v1/sub-districts", [
+            $sub_districts = $this->fetchData('/masterdata/v1/sub-districts', [
                 'district_codes' => $district->code,
             ]);
-            Log::info("Total sub-districts for district {$district->code}: " . count($sub_districts));
+            Log::info("Total sub-districts for district {$district->code}: ".count($sub_districts));
 
             foreach ($sub_districts as $sub_district) {
                 SubDistrict::updateOrCreate(
                     ['code' => $sub_district['code']],
                     [
                         'parent_code' => $sub_district['parent_code'],
-                        'bps_code'    => $sub_district['bps_code'],
-                        'name'        => $sub_district['name'],
+                        'bps_code' => $sub_district['bps_code'],
+                        'name' => $sub_district['name'],
                     ]
                 );
             }
             sleep(2);
         }
 
-        Log::info("Sub-districts seeding finished.");
+        Log::info('Sub-districts seeding finished.');
     }
 
     private function fetchData($endpoint, $params = [])
@@ -60,7 +59,7 @@ class SubDistrictSeeder extends Seeder
 
         $response = Http::withToken($access_token['access_token'] ?? '')
             ->withOptions(['verify' => false])
-            ->get($this->url . $endpoint, $params);
+            ->get($this->url.$endpoint, $params);
 
         if ($response->successful()) {
             return $response->json('data');
@@ -73,5 +72,4 @@ class SubDistrictSeeder extends Seeder
 
         return [];
     }
-
 }

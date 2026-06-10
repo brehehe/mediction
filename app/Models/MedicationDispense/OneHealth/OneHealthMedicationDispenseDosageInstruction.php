@@ -2,7 +2,6 @@
 
 namespace App\Models\MedicationDispense\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseDosageDoseRate;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthMedicationDispenseDosageInstruction extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -32,8 +32,6 @@ class OneHealthMedicationDispenseDosageInstruction extends Model
 
     /**
      * Get the OHMedicationDispense that owns the OneHealthMedicationDispenseDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedicationDispense(): BelongsTo
     {
@@ -42,8 +40,6 @@ class OneHealthMedicationDispenseDosageInstruction extends Model
 
     /**
      * Get the doseRateType that owns the OneHealthMedicationRequestDosageInstruction
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function doseRateType(): BelongsTo
     {

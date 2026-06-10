@@ -5,21 +5,14 @@ namespace Database\Seeders;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
-use App\Models\Product\ProductExpiredDate;
-use App\Models\Product\ProductImportStock;
-use App\Models\Product\ProductPrice;
-use App\Models\Product\ProductPriceHistory;
-use App\Models\Product\ProductStock;
-use App\Models\Product\ProductStockHistory;
 use App\Models\Product\ProductType;
 use App\Models\Unit\Unit;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
 {
@@ -27,10 +20,15 @@ class ProductSeeder extends Seeder
 
     // Cache untuk data yang sering digunakan
     private $company;
+
     private $branch;
+
     private $productTypes = [];
+
     private $units = [];
+
     private $users = [];
+
     private $existingProducts = [];
 
     /**
@@ -46,9 +44,10 @@ class ProductSeeder extends Seeder
         // Disable foreign key constraints for PostgreSQL
 
         // Parse CSV file
-        $productCsvPath = __DIR__ . '/csvs/product.csv';
-        if (!file_exists($productCsvPath)) {
-            $this->command->error('CSV file not found: ' . $productCsvPath);
+        $productCsvPath = __DIR__.'/csvs/product.csv';
+        if (! file_exists($productCsvPath)) {
+            $this->command->error('CSV file not found: '.$productCsvPath);
+
             return;
         }
 
@@ -126,9 +125,9 @@ class ProductSeeder extends Seeder
 
             $productId = Str::uuid();
             $quantity = $row['quantity'] ? intval(str_replace(['.', ','], '', $row['quantity'])) : 0;
-            $hpp_average = $row['hpp_average'] ? intval((float)str_replace(',', '.', $row['hpp_average'])) : 0;
-            $selling_price = $row['selling_price'] ? intval((float)str_replace(',', '.', $row['selling_price'])) : 0;
-            $normal = (float)($row['margin'] ?? 0);
+            $hpp_average = $row['hpp_average'] ? intval((float) str_replace(',', '.', $row['hpp_average'])) : 0;
+            $selling_price = $row['selling_price'] ? intval((float) str_replace(',', '.', $row['selling_price'])) : 0;
+            $normal = (float) ($row['margin'] ?? 0);
             $selling_price = $selling_price ? $selling_price : ($hpp_average + ($hpp_average * $normal / 100));
 
             $productTypeId = isset($row['tipe_produk']) && isset($this->productTypes[$row['tipe_produk']])
@@ -151,11 +150,11 @@ class ProductSeeder extends Seeder
             ];
 
             // Add to cache
-            $this->existingProducts[$row['sku_number']] = (object)['id' => $productId];
-            $this->existingProducts[$row['name']] = (object)['id' => $productId];
+            $this->existingProducts[$row['sku_number']] = (object) ['id' => $productId];
+            $this->existingProducts[$row['name']] = (object) ['id' => $productId];
 
             if ($quantity > 0 && $hpp_average > 0) {
-                $batchNumber = 'BATCH-' . $row['sku_number'];
+                $batchNumber = 'BATCH-'.$row['sku_number'];
                 $importStockId = Str::uuid();
                 $stockId = Str::uuid();
                 $expiredDateId = Str::uuid();
@@ -208,7 +207,7 @@ class ProductSeeder extends Seeder
 
                 // Stock history with generated code
                 $code = $this->generateStockCode($today);
-                $description = "Barang masuk: {$quantity} unit pada " . date('d-m-Y') . " (Kode: {$code}), harga per unit: {$hpp_average}.";
+                $description = "Barang masuk: {$quantity} unit pada ".date('d-m-Y')." (Kode: {$code}), harga per unit: {$hpp_average}.";
 
                 $stockHistories[] = [
                     'id' => $historyId,
@@ -265,7 +264,7 @@ class ProductSeeder extends Seeder
         // Bulk insert all data
         $this->insertBatch($products, $importStocks, $stocks, $expiredDates, $stockHistories, $prices, $priceHistories);
 
-        $this->command->info("Batch {$batchNumber}/{$totalBatches} completed - " . count($products) . " products processed");
+        $this->command->info("Batch {$batchNumber}/{$totalBatches} completed - ".count($products).' products processed');
     }
 
     /**
@@ -290,11 +289,13 @@ class ProductSeeder extends Seeder
      * Generate unique stock code efficiently
      */
     private static $codeCounter = 1;
+
     private function generateStockCode($today)
     {
-        $prefix = 'IN/' . $today . '/';
-        $code = $prefix . str_pad(self::$codeCounter, 4, '0', STR_PAD_LEFT);
+        $prefix = 'IN/'.$today.'/';
+        $code = $prefix.str_pad(self::$codeCounter, 4, '0', STR_PAD_LEFT);
         self::$codeCounter++;
+
         return $code;
     }
 
@@ -307,39 +308,39 @@ class ProductSeeder extends Seeder
 
         try {
             // Insert products first
-            if (!empty($products)) {
+            if (! empty($products)) {
                 DB::table('products')->insert($products);
             }
 
             // Insert related data
-            if (!empty($importStocks)) {
+            if (! empty($importStocks)) {
                 DB::table('product_import_stocks')->insert($importStocks);
             }
 
-            if (!empty($stocks)) {
+            if (! empty($stocks)) {
                 DB::table('product_stocks')->insert($stocks);
             }
 
-            if (!empty($expiredDates)) {
+            if (! empty($expiredDates)) {
                 DB::table('product_expired_dates')->insert($expiredDates);
             }
 
-            if (!empty($stockHistories)) {
+            if (! empty($stockHistories)) {
                 DB::table('product_stock_histories')->insert($stockHistories);
             }
 
-            if (!empty($prices)) {
+            if (! empty($prices)) {
                 DB::table('product_prices')->insert($prices);
             }
 
-            if (!empty($priceHistories)) {
+            if (! empty($priceHistories)) {
                 DB::table('product_price_histories')->insert($priceHistories);
             }
 
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
-            $this->command->error('Batch insert failed: ' . $e->getMessage());
+            $this->command->error('Batch insert failed: '.$e->getMessage());
             throw $e;
         }
     }

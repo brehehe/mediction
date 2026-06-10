@@ -29,7 +29,7 @@ class DebugPhoneCommand extends Command
     {
         $phone = $this->argument('phone');
 
-        $this->info("=== Debug Phone Number Conflict ===");
+        $this->info('=== Debug Phone Number Conflict ===');
         $this->info("Searching for phone: {$phone}");
 
         $users = User::where('phone', $phone)
@@ -37,8 +37,8 @@ class DebugPhoneCommand extends Command
             ->with(['userDetail', 'patient'])
             ->get();
 
-        $this->info("Found " . $users->count() . " users with this phone number");
-        $this->line("");
+        $this->info('Found '.$users->count().' users with this phone number');
+        $this->line('');
 
         foreach ($users as $user) {
             $this->info("--- User ID: {$user->id} ---");
@@ -46,27 +46,27 @@ class DebugPhoneCommand extends Command
             $this->line("Company ID: {$user->company_id}");
             $this->line("Phone: {$user->phone}");
             $this->line("Email: {$user->email}");
-            $this->line("Deleted at: " . ($user->deleted_at ? $user->deleted_at->format('Y-m-d H:i:s') : 'null'));
+            $this->line('Deleted at: '.($user->deleted_at ? $user->deleted_at->format('Y-m-d H:i:s') : 'null'));
 
             if ($user->patient) {
-                $this->line("Identity card mother: " . ($user->patient->identity_card_mother ? 'true' : 'false'));
+                $this->line('Identity card mother: '.($user->patient->identity_card_mother ? 'true' : 'false'));
             } else {
-                $this->line("Patient record: null");
+                $this->line('Patient record: null');
             }
 
             if ($user->userDetail && $user->userDetail->identity_card) {
                 try {
                     $decryptedNik = Crypt::decryptString($user->userDetail->identity_card);
-                    $maskedNik = substr($decryptedNik, 0, 4) . '****' . substr($decryptedNik, -4);
+                    $maskedNik = substr($decryptedNik, 0, 4).'****'.substr($decryptedNik, -4);
                     $this->line("NIK: {$maskedNik}");
                 } catch (\Exception $e) {
-                    $this->line("NIK: failed to decrypt");
+                    $this->line('NIK: failed to decrypt');
                 }
             } else {
-                $this->line("NIK: null");
+                $this->line('NIK: null');
             }
 
-            $this->line("");
+            $this->line('');
         }
 
         return 0;

@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class CompanyService extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()

@@ -8,8 +8,8 @@
  */
 
 // Contoh 1: Membuat transaksi dengan deposit
-use App\Models\Transaction\Transaction;
 use App\Models\Deposit\Deposit;
+use App\Models\Transaction\Transaction;
 
 class DepositDiscountExample
 {

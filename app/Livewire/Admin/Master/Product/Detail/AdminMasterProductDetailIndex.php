@@ -3,10 +3,8 @@
 namespace App\Livewire\Admin\Master\Product\Detail;
 
 use App\Helpers\AlertHelper;
-use App\Models\Company\Company;
 use App\Models\Product\Product;
 use App\Models\Product\ProductType;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -17,11 +15,14 @@ use Livewire\WithPagination;
 class AdminMasterProductDetailIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $search = '';
+
     public $perPage = 5;
 
     public function confirmDelete($id)
@@ -55,19 +56,22 @@ class AdminMasterProductDetailIndex extends Component
                 $productFactory->delete();
 
                 DB::commit();
+
                 return AlertHelper::success('Berhasil', 'Data berhasil dihapus.');
             }
 
             DB::rollBack();
             Log::error('Product not found for deletion', ['id' => $itemId]);
+
             return AlertHelper::error('Gagal', 'Data tidak ditemukan.');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error deleting product', [
                 'id' => $itemId,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat menghapus data.');
         }
     }
@@ -82,6 +86,7 @@ class AdminMasterProductDetailIndex extends Component
     public function editProduct($id)
     {
         Session::put('product_id', $id);
+
         return redirect()->route('user.master.product.detail.data');
     }
 
@@ -91,7 +96,7 @@ class AdminMasterProductDetailIndex extends Component
             DB::beginTransaction();
 
             $product = Product::findOrFail($id);
-            $product->is_non_stock = !$product->is_non_stock;
+            $product->is_non_stock = ! $product->is_non_stock;
             $product->save();
 
             DB::commit();
@@ -102,12 +107,12 @@ class AdminMasterProductDetailIndex extends Component
             Log::error('Error toggling is_non_stock', [
                 'id' => $id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return AlertHelper::error('Gagal', 'Terjadi kesalahan saat mengubah status.');
         }
     }
-
 
     public function render()
     {

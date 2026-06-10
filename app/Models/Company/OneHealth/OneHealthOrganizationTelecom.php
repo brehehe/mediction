@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthOrganizationTelecom extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected static function boot()
@@ -27,8 +28,6 @@ class OneHealthOrganizationTelecom extends Model
 
     /**
      * Get the user that owns the OneHealthOrganizationTelecom
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -37,22 +36,17 @@ class OneHealthOrganizationTelecom extends Model
 
     /**
      * Get the system that owns the OneHealthOrganizationTelecom
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function system(): BelongsTo
     {
         return $this->belongsTo(MasterOrganizationContactPointSystem::class, 'system', 'code');
     }
-    
+
     /**
      * Get the use that owns the OneHealthOrganizationTelecom
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function use(): BelongsTo
     {
         return $this->belongsTo(MasterOrganizationContactPointUse::class, 'use', 'code');
     }
-
 }

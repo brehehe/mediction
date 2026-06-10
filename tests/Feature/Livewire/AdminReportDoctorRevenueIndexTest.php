@@ -3,10 +3,13 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\Admin\Report\DoctorRevenue\AdminReportDoctorRevenueIndex;
+use App\Models\Branch\Branch;
 use App\Models\Company\Company;
+use App\Models\Spatie\Role;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
+use App\Models\User\UserType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -64,18 +67,18 @@ class AdminReportDoctorRevenueIndexTest extends TestCase
             'pic_email' => 'pic@company.com',
             'pic_phone' => '123456789',
         ]);
-        $branch = \App\Models\Branch\Branch::create([
+        $branch = Branch::create([
             'name' => 'Main Branch',
             'company_id' => $company->id,
         ]);
 
-        $userType = \App\Models\User\UserType::create([
+        $userType = UserType::create([
             'name' => 'Umum',
             'company_id' => $company->id,
         ]);
 
         // Setup doctor
-        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
         $doctor = User::factory()->create([
             'company_id' => $company->id,
             'name' => 'Test Doctor',
@@ -83,7 +86,7 @@ class AdminReportDoctorRevenueIndexTest extends TestCase
         $doctor->assignRole('Dokter');
 
         // Setup admin to view reports
-        \App\Models\Spatie\Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         $admin = User::factory()->create([
             'company_id' => $company->id,
         ]);

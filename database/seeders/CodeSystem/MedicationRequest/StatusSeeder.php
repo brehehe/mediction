@@ -3,7 +3,6 @@
 namespace Database\Seeders\CodeSystem\MedicationRequest;
 
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -27,15 +26,15 @@ class StatusSeeder extends Seeder
     {
         foreach ($datas as $key => $value) {
 
-        MasterMedicationRequestStatus::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+            MasterMedicationRequestStatus::create([
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-                'comments'   => isset($value['comments']) ? $value['comments'] : null,
-            //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+                'comments' => isset($value['comments']) ? $value['comments'] : null,
+                //  'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
             ]);
 
-        if (isset($value['concept'])) {
+            if (isset($value['concept'])) {
                 $this->_create($value['concept']);
             }
         }

@@ -2,7 +2,6 @@
 
 namespace App\Models\Observation\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
 use App\Models\Observation\Observation;
@@ -17,12 +16,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OneHealthObservation extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'effective_date_time' => 'date',
-        'issued'              => 'date'
+        'issued' => 'date',
     ];
 
     protected static function boot()
@@ -37,8 +37,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the observation that owns the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function observation(): BelongsTo
     {
@@ -47,8 +45,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -57,8 +53,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHPractitioner that owns the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPractitioner(): BelongsTo
     {
@@ -67,8 +61,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHPatient that owns the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatient(): BelongsTo
     {
@@ -77,8 +69,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHEncounter that owns the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -87,17 +77,14 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHObservation associated with the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHObservationCategory(): HasOne
     {
         return $this->hasOne(OneHealthObservationCategory::class, 'one_health_observation_id', 'id');
     }
+
     /**
      * Get the OHObservation associated with the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHObservationCode(): HasOne
     {
@@ -106,8 +93,6 @@ class OneHealthObservation extends Model
 
     /**
      * Get the OHObservationValueQuantity associated with the OneHealthObservation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHObservationValueQuantity(): HasOne
     {

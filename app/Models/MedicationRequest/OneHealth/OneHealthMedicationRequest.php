@@ -2,39 +2,32 @@
 
 namespace App\Models\MedicationRequest\OneHealth;
 
-use App\Models\Company\Company;
 use App\Models\Company\OneHealth\OneHealthOrganization;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use App\Models\MedicationRequest\MedicationRequest;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Encounter\OneHealth\OneHealthEncounter;
-use App\Models\Medication\OneHealth\OneHealthMedication;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestCategory;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestRequester;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestIdentifier;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestReasonCode;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent;
-use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
 use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority;
+use App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus;
+use App\Models\Medication\OneHealth\OneHealthMedication;
 use App\Models\MedicationDispense\OneHealth\OneHealthMedicationDispense;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestCourseTherapy;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDispenseRequest;
-use App\Models\MedicationRequest\OneHealth\OneHealthMedicationRequestDosageInstruction;
+use App\Models\MedicationRequest\MedicationRequest;
 use App\Models\Patient\OneHealth\OneHealthPatient;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class OneHealthMedicationRequest extends Model
 {
     //
-    use SoftDeletes, HasUuids;
+    use HasUuids, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'author_on' => 'date'
+        'author_on' => 'date',
     ];
 
     protected static function boot()
@@ -58,25 +51,22 @@ class OneHealthMedicationRequest extends Model
             //     }
             // }
 
-
             // $model->updateQuietly([
             //     // 'medication_display' => $model?->medicationReq?->medication?->code_coding_display
             // ]);
         });
     }
 
-    function createOHIdentifier()
+    public function createOHIdentifier()
     {
         $this->OHMedicationReqIdentifiers()->create([
             'one_health_organization_id' => $this->medicationReq?->company?->OHOrganization?->id,
-            'value'                      => $this->id,
+            'value' => $this->id,
         ]);
     }
 
     /**
      * Get the medicationRequest that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function medicationReq(): BelongsTo
     {
@@ -85,8 +75,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get all of the OHMedicationReqIdentifiers for the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqIdentifiers(): HasMany
     {
@@ -95,8 +83,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedicationReqCategory associated with the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqCategory(): HasOne
     {
@@ -105,8 +91,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the status that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function status(): BelongsTo
     {
@@ -115,8 +99,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the intent that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function intent(): BelongsTo
     {
@@ -125,8 +107,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the priority that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function priority(): BelongsTo
     {
@@ -135,8 +115,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHOrganization that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHOrganization(): BelongsTo
     {
@@ -145,8 +123,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHPatient that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHPatient(): BelongsTo
     {
@@ -155,8 +131,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedication that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHMedication(): BelongsTo
     {
@@ -165,8 +139,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHEncounter that owns the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function OHEncounter(): BelongsTo
     {
@@ -175,8 +147,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedicationRequester associated with the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqRequester(): HasOne
     {
@@ -185,8 +155,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedicationReqReasonCode associated with the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqReasonCode(): HasOne
     {
@@ -195,8 +163,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedicationReqCourseTherapy associated with the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqCourseTherapy(): HasOne
     {
@@ -205,8 +171,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get all of the OHMedicationReqDosageInstructions for the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationReqDosageInstructions(): HasMany
     {
@@ -215,8 +179,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get the OHMedicationReqDispenseRequest associated with the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function OHMedicationReqDispenseRequest(): HasOne
     {
@@ -225,8 +187,6 @@ class OneHealthMedicationRequest extends Model
 
     /**
      * Get all of the OHMedicationDispenses for the OneHealthMedicationRequest
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function OHMedicationDispenses(): HasMany
     {

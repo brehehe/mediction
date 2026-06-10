@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class QueueController extends Controller
 {
@@ -22,11 +22,12 @@ class QueueController extends Controller
         $queues = $this->getQueues();
         $today = now()->format('Y-m-d');
 
-        $todayQueues = array_filter($queues, function($queue) use ($today) {
+        $todayQueues = array_filter($queues, function ($queue) use ($today) {
             return substr($queue['queue_time'], 0, 10) === $today;
         });
 
         $lastNumber = count($todayQueues);
+
         return str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
     }
 
@@ -35,7 +36,7 @@ class QueueController extends Controller
         $queues = $this->getQueues();
         $today = now()->format('Y-m-d');
 
-        return array_filter($queues, function($queue) use ($today) {
+        return array_filter($queues, function ($queue) use ($today) {
             return substr($queue['queue_time'], 0, 10) === $today;
         });
     }
@@ -43,7 +44,7 @@ class QueueController extends Controller
     public function index()
     {
         // Initialize dummy data if no queues exist
-        if (!session()->has('queues')) {
+        if (! session()->has('queues')) {
             $this->initializeDummyData();
         }
 
@@ -51,7 +52,7 @@ class QueueController extends Controller
 
         // Get today's queues
         $todayQueues = collect($queues)->filter(function ($queue) {
-            return \Carbon\Carbon::parse($queue['queue_time'])->isToday();
+            return Carbon::parse($queue['queue_time'])->isToday();
         })->values()->all();
 
         // Get current queue (the one being served)
@@ -76,7 +77,7 @@ class QueueController extends Controller
                 'complaint' => 'Demam dan batuk sudah 3 hari',
                 'poli' => 'umum',
                 'queue_time' => now()->format('Y-m-d H:i:s'),
-                'status' => 'waiting'
+                'status' => 'waiting',
             ],
             [
                 'id' => 'Q002',
@@ -88,7 +89,7 @@ class QueueController extends Controller
                 'complaint' => 'Sakit gigi geraham kiri',
                 'poli' => 'gigi',
                 'queue_time' => now()->addMinutes(15)->format('Y-m-d H:i:s'),
-                'status' => 'in_progress'
+                'status' => 'in_progress',
             ],
             [
                 'id' => 'Q003',
@@ -100,7 +101,7 @@ class QueueController extends Controller
                 'complaint' => 'Mata merah dan gatal',
                 'poli' => 'mata',
                 'queue_time' => now()->addMinutes(30)->format('Y-m-d H:i:s'),
-                'status' => 'completed'
+                'status' => 'completed',
             ],
             [
                 'id' => 'Q004',
@@ -112,7 +113,7 @@ class QueueController extends Controller
                 'complaint' => 'Kontrol kehamilan rutin',
                 'poli' => 'kandungan',
                 'queue_time' => now()->addMinutes(45)->format('Y-m-d H:i:s'),
-                'status' => 'waiting'
+                'status' => 'waiting',
             ],
             [
                 'id' => 'Q005',
@@ -124,8 +125,8 @@ class QueueController extends Controller
                 'complaint' => 'Checkup kesehatan umum',
                 'poli' => 'umum',
                 'queue_time' => now()->addHour()->format('Y-m-d H:i:s'),
-                'status' => 'waiting'
-            ]
+                'status' => 'waiting',
+            ],
         ];
 
         session(['queues' => $dummyQueues]);
@@ -146,14 +147,14 @@ class QueueController extends Controller
             'phone' => 'required|string|max:20',
             'gender' => 'required|in:Laki-laki,Perempuan',
             'age' => 'required|integer|min:1|max:120',
-            'complaint' => 'required|string|max:500'
+            'complaint' => 'required|string|max:500',
         ]);
 
         // Get existing queues from session
         $queues = session('queues', []);
 
         // Generate queue number
-        $queueNumber = 'A' . str_pad(count($queues) + 1, 3, '0', STR_PAD_LEFT);
+        $queueNumber = 'A'.str_pad(count($queues) + 1, 3, '0', STR_PAD_LEFT);
 
         // Create new queue entry
         $newQueue = [
@@ -165,8 +166,8 @@ class QueueController extends Controller
             'age' => $request->age,
             'complaint' => $request->complaint,
             'department' => $request->department,
-            'queue_time' => $request->date . ' ' . $request->time,
-            'status' => 'Menunggu'
+            'queue_time' => $request->date.' '.$request->time,
+            'status' => 'Menunggu',
         ];
 
         // Add to queues array
@@ -179,11 +180,9 @@ class QueueController extends Controller
             'success' => true,
             'message' => 'Pendaftaran berhasil!',
             'queue_number' => $queueNumber,
-            'data' => $newQueue
+            'data' => $newQueue,
         ]);
     }
-
-
 
     public function getQueueData()
     {
@@ -205,7 +204,7 @@ class QueueController extends Controller
         }
 
         // Sort by queue number
-        usort($todayQueues, function($a, $b) {
+        usort($todayQueues, function ($a, $b) {
             return $a['queue_number'] <=> $b['queue_number'];
         });
 
@@ -214,7 +213,7 @@ class QueueController extends Controller
             'waiting_count' => $waitingCount,
             'completed_today' => $completedToday,
             'total_today' => $totalToday,
-            'today_queues' => $todayQueues
+            'today_queues' => $todayQueues,
         ]);
     }
 }

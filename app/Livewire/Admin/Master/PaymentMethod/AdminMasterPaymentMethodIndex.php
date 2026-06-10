@@ -4,7 +4,6 @@ namespace App\Livewire\Admin\Master\PaymentMethod;
 
 use App\Helpers\AlertHelper;
 use App\Models\Account\Account;
-use App\Models\Company\Company;
 use App\Models\PaymentMethod\PaymentMethod;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
@@ -13,22 +12,36 @@ use Livewire\WithPagination;
 class AdminMasterPaymentMethodIndex extends Component
 {
     use WithPagination;
+
     protected $queryString = [
         // 'page' => ['except' => 1], // Ini akan menghapus ?page=1 dari URL
         'search' => ['except' => ''],
     ];
+
     public $perPage = 5;
+
     public $search = '';
+
     public $data_id;
+
     public $name;
+
     public $code;
+
     public $type;
+
     public $value;
+
     public $type_admin_fee;
+
     public $value_admin_fee;
+
     public $is_offline_payment;
+
     public $is_single_payment;
+
     public $account_id;
+
     public $accounts = [];
 
     public function mount()

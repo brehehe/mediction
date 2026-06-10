@@ -4,9 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Notification;
 use App\Models\User\UserControlSchedule;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class CheckControlSchedule extends Command
 {
@@ -29,7 +29,7 @@ class CheckControlSchedule extends Command
      */
     public function handle()
     {
-        $this->info("Checking control schedules for reminders...");
+        $this->info('Checking control schedules for reminders...');
 
         // Define notification periods: 7 days, 5 days, 2 days, 1 day before, and same day
         $periods = [
@@ -50,6 +50,7 @@ class CheckControlSchedule extends Command
             ->get(['data'])
             ->map(function ($n) {
                 $data = $n->data;
+
                 return "{$data['schedule_id']}|{$data['days_until']}";
             })
             ->flip(); // Flip for O(1) lookup
@@ -65,7 +66,7 @@ class CheckControlSchedule extends Command
                     'user:id,name',
                     'doctor:id,name',
                     'location:id,name',
-                    'transaction:id,status'
+                    'transaction:id,status',
                 ])
                 ->get();
 
@@ -120,7 +121,7 @@ class CheckControlSchedule extends Command
                 } catch (\Exception $e) {
                     Log::error('Failed to create control schedule notification', [
                         'schedule_id' => $schedule->id,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
@@ -129,9 +130,9 @@ class CheckControlSchedule extends Command
         }
 
         $this->info("Created {$totalNotifications} control schedule notifications.");
-        Log::info("CheckControlSchedule completed", [
+        Log::info('CheckControlSchedule completed', [
             'total_checked' => $totalChecked,
-            'notifications_created' => $totalNotifications
+            'notifications_created' => $totalNotifications,
         ]);
 
         return Command::SUCCESS;

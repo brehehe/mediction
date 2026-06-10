@@ -31,7 +31,7 @@ return new class extends Migration
                 'promotion_real',
                 'promotion',
                 'promotion_type',
-                'promotion_value'
+                'promotion_value',
             ]);
         });
     }

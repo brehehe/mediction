@@ -4,7 +4,6 @@ namespace Database\Seeders\CodeSystem\Medication;
 
 use App\Models\Master\CodeSystem\Medication\MasterMedicationOrderableDrugForm;
 use Carbon\Carbon;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -25,10 +24,10 @@ class OrderableDrugFormSeeder extends Seeder
             $property = isset($value['property']) ? collect($value['property'])->firstWhere('code', 'notSelectable') : null;
 
             MasterMedicationOrderableDrugForm::create([
-                'code'       => isset($value['code']) ? $value['code'] : null,
-                'display'    => isset($value['display']) ? $value['display'] : null,
+                'code' => isset($value['code']) ? $value['code'] : null,
+                'display' => isset($value['display']) ? $value['display'] : null,
                 'definition' => isset($value['definition']) ? $value['definition'] : null,
-                'deleted_at' => $property != null ? Carbon::now()->toDateString() : null
+                'deleted_at' => $property != null ? Carbon::now()->toDateString() : null,
             ]);
         }
     }

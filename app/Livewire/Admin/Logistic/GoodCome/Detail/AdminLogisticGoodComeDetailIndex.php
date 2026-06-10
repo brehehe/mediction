@@ -11,19 +11,53 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Livewire\Component;
 use Illuminate\Support\Str;
-use Psy\TabCompletion\Matcher\FunctionsMatcher;
-use Redirect;
+use Livewire\Component;
 
 class AdminLogisticGoodComeDetailIndex extends Component
 {
     use PurchaseOrderTrait;
 
-    public $purchase_order_id, $purchase_order_item_id, $purchase_order_item, $quantity_arrival, $hna, $hna_ppn, $price, $sub_total, $getQuantityAccepted, $ppn, $total;
-    public $hna_old, $hna_ppn_old, $price_old, $quantity_detail, $ppn_old, $discount, $discount_type, $discount_value;
+    public $purchase_order_id;
+
+    public $purchase_order_item_id;
+
+    public $purchase_order_item;
+
+    public $quantity_arrival;
+
+    public $hna;
+
+    public $hna_ppn;
+
+    public $price;
+
+    public $sub_total;
+
+    public $getQuantityAccepted;
+
+    public $ppn;
+
+    public $total;
+
+    public $hna_old;
+
+    public $hna_ppn_old;
+
+    public $price_old;
+
+    public $quantity_detail;
+
+    public $ppn_old;
+
+    public $discount;
+
+    public $discount_type;
+
+    public $discount_value;
 
     public $batch_numbers = [];
+
     public $items = [];
 
     public function mount()
@@ -77,6 +111,7 @@ class AdminLogisticGoodComeDetailIndex extends Component
         $this->reset(['discount_value', 'discount']);
         $this->changePrice();
     }
+
     public function updatedDiscountValue()
     {
         $this->changePrice();
@@ -118,7 +153,7 @@ class AdminLogisticGoodComeDetailIndex extends Component
 
             // Jika stok setelah penghitungan lebih dari nol, tambahkan ke groupedBatches
             if ($stok > 0) {
-                if (!isset($groupedBatches[$expiredDate][$batchNumber])) {
+                if (! isset($groupedBatches[$expiredDate][$batchNumber])) {
                     $groupedBatches[$expiredDate][$batchNumber] = [
                         'expired_date' => $expiredDate,
                         'batch_number' => $batchNumber,
@@ -159,10 +194,12 @@ class AdminLogisticGoodComeDetailIndex extends Component
     {
         $this->changePrice();
     }
+
     public function updatedPrice()
     {
         $this->changePrice();
     }
+
     public function changePrice()
     {
         $hna = $this->hna ? intval(Str::replace('.', '', $this->hna)) : 0;
@@ -280,8 +317,9 @@ class AdminLogisticGoodComeDetailIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving product: ' . $e->getMessage());
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            Log::error('Error saving product: '.$e->getMessage());
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
         }
 
         AlertHelper::success('Berhasil', 'Data berhasil disimpan');
@@ -405,14 +443,14 @@ class AdminLogisticGoodComeDetailIndex extends Component
             }
 
             // Update nilai harga di items
-            $this->items[$index]['hna']         = number_format($hna, 0, ',', '.');
-            $this->items[$index]['hna_old']     = number_format($hna, 0, ',', '.');
-            $this->items[$index]['hna_ppn']     = number_format($hna_ppn, 0, ',', '.');
+            $this->items[$index]['hna'] = number_format($hna, 0, ',', '.');
+            $this->items[$index]['hna_old'] = number_format($hna, 0, ',', '.');
+            $this->items[$index]['hna_ppn'] = number_format($hna_ppn, 0, ',', '.');
             $this->items[$index]['hna_ppn_old'] = number_format($hna_ppn, 0, ',', '.');
-            $this->items[$index]['ppn']         = number_format($ppn, 0, ',', '.');
-            $this->items[$index]['ppn_old']     = number_format($ppn, 0, ',', '.');
-            $this->items[$index]['price']       = number_format($price, 0, ',', '.');
-            $this->items[$index]['price_old']   = number_format($price, 0, ',', '.');
+            $this->items[$index]['ppn'] = number_format($ppn, 0, ',', '.');
+            $this->items[$index]['ppn_old'] = number_format($ppn, 0, ',', '.');
+            $this->items[$index]['price'] = number_format($price, 0, ',', '.');
+            $this->items[$index]['price_old'] = number_format($price, 0, ',', '.');
 
             // Hitung subtotal
             $sub_total = $price * $quantity_detail;
@@ -440,10 +478,10 @@ class AdminLogisticGoodComeDetailIndex extends Component
             }
 
             // Simpan hasil
-            $this->items[$index]['discount_type']  = $discount_type;
+            $this->items[$index]['discount_type'] = $discount_type;
             $this->items[$index]['discount_value'] = number_format($discount_value, 0, ',', '.');
-            $this->items[$index]['discount']       = number_format($discount, 0, ',', '.');
-            $this->items[$index]['total']          = number_format($sub_total - $discount, 0, ',', '.');
+            $this->items[$index]['discount'] = number_format($discount, 0, ',', '.');
+            $this->items[$index]['total'] = number_format($sub_total - $discount, 0, ',', '.');
         }
     }
 
@@ -492,13 +530,14 @@ class AdminLogisticGoodComeDetailIndex extends Component
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving price: ' . $e->getMessage());
-            return AlertHelper::error('Gagal', 'Terjadi kesalahan: ' . $e->getMessage());
+            Log::error('Error saving price: '.$e->getMessage());
+
+            return AlertHelper::error('Gagal', 'Terjadi kesalahan: '.$e->getMessage());
         }
 
         $this->getDetails();
         AlertHelper::success('Berhasil', 'Harga berhasil disimpan');
-        return;
+
     }
 
     public function render()
@@ -506,7 +545,7 @@ class AdminLogisticGoodComeDetailIndex extends Component
         return view(
             'livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-index',
             [
-                'purchaseOrder' => $this->getPurchaseOrder($this->purchase_order_id)
+                'purchaseOrder' => $this->getPurchaseOrder($this->purchase_order_id),
             ]
         )
             ->extends('layout.app')

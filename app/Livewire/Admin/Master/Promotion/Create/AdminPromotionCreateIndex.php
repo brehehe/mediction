@@ -2,19 +2,17 @@
 
 namespace App\Livewire\Admin\Master\Promotion\Create;
 
-use App\Models\Promotion\PromotionSimplified;
 use App\Models\Company\Company;
+use App\Models\Product\Product;
+use App\Models\Promotion\PromotionSimplified;
 use App\Models\User;
 use App\Models\User\UserType;
-use App\Helpers\AlertHelper;
-use App\Models\Product\Product;
-use App\Models\Product\ProductPrice;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
 
 class AdminPromotionCreateIndex extends Component
 {
@@ -22,23 +20,38 @@ class AdminPromotionCreateIndex extends Component
 
     // Basic promotion fields
     public $promotion_id = null;
+
     public $name = '';
+
     public $description = '';
+
     public $code = '';
+
     public $type = 'percentage';
+
     public $value = 0;
+
     public $minimum_purchase = 0;
+
     public $maximum_discount = null;
+
     public $usage_limit = null;
+
     public $usage_limit_per_user = null;
+
     public $start_date = '';
+
     public $end_date = '';
+
     public $is_active = true;
 
     // JSON targeting fields
     public $applicable_products = [];
+
     public $applicable_user_types = [];
+
     public $applicable_users = [];
+
     public $applicable_companies = [];
 
     // Terms and conditions
@@ -46,12 +59,19 @@ class AdminPromotionCreateIndex extends Component
 
     // Select options data
     public $products = [];
+
     public $userTypes = [];
+
     public $users = [];
+
     public $companies = [];
+
     public $selectedProducts = [];
+
     public $selectedUserTypes = [];
+
     public $selectedUsers = [];
+
     public $selectedCompanies = [];
 
     protected $rules = [
@@ -90,10 +110,10 @@ class AdminPromotionCreateIndex extends Component
         $this->loadUserTypes();
 
         // Set default dates
-        if (!$this->start_date) {
+        if (! $this->start_date) {
             $this->start_date = now()->format('Y-m-d');
         }
-        if (!$this->end_date) {
+        if (! $this->end_date) {
             $this->end_date = now()->addMonth()->format('Y-m-d');
         }
     }
@@ -194,7 +214,7 @@ class AdminPromotionCreateIndex extends Component
 
             // Filter empty terms and conditions
             $filteredTerms = array_filter($this->terms_conditions, function ($term) {
-                return !empty(trim($term));
+                return ! empty(trim($term));
             });
 
             $data = [
@@ -211,11 +231,11 @@ class AdminPromotionCreateIndex extends Component
                 'start_date' => $this->start_date,
                 'end_date' => $this->end_date,
                 'is_active' => $this->is_active,
-                'applicable_products' => !empty($this->applicable_products) ? $this->applicable_products : null,
-                'applicable_user_types' => !empty($this->applicable_user_types) ? $this->applicable_user_types : null,
-                'applicable_users' => !empty($this->applicable_users) ? $this->applicable_users : null,
-                'applicable_companies' => !empty($this->applicable_companies) ? $this->applicable_companies : null,
-                'terms_conditions' => !empty($filteredTerms) ? array_values($filteredTerms) : null,
+                'applicable_products' => ! empty($this->applicable_products) ? $this->applicable_products : null,
+                'applicable_user_types' => ! empty($this->applicable_user_types) ? $this->applicable_user_types : null,
+                'applicable_users' => ! empty($this->applicable_users) ? $this->applicable_users : null,
+                'applicable_companies' => ! empty($this->applicable_companies) ? $this->applicable_companies : null,
+                'terms_conditions' => ! empty($filteredTerms) ? array_values($filteredTerms) : null,
             ];
 
             if ($this->promotion_id) {
@@ -232,12 +252,13 @@ class AdminPromotionCreateIndex extends Component
             DB::commit();
 
             session()->flash('message', $message);
+
             return redirect()->route('promotions.index');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error saving promotion: ' . $e->getMessage());
+            Log::error('Error saving promotion: '.$e->getMessage());
 
-            session()->flash('error', 'Terjadi kesalahan saat menyimpan promosi: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan saat menyimpan promosi: '.$e->getMessage());
         }
     }
 
@@ -264,7 +285,7 @@ class AdminPromotionCreateIndex extends Component
             'selectedProducts',
             'selectedUserTypes',
             'selectedUsers',
-            'selectedCompanies'
+            'selectedCompanies',
         ]);
 
         $this->terms_conditions = [''];
@@ -279,8 +300,8 @@ class AdminPromotionCreateIndex extends Component
                 'percentage' => 'Persentase (%)',
                 'fixed_amount' => 'Nominal Tetap (Rp)',
                 'free_shipping' => 'Gratis Ongkir',
-                'buy_x_get_y' => 'Beli X Dapat Y'
-            ]
+                'buy_x_get_y' => 'Beli X Dapat Y',
+            ],
         ]);
     }
 }

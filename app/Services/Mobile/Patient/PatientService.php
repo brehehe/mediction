@@ -15,7 +15,6 @@ use App\Models\User\UserCompanyRole;
 use App\service\apiservice;
 use Exception;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class PatientService
@@ -35,7 +34,9 @@ class PatientService
     {
         $user = User::find($userId);
 
-        if (! $user) return null;
+        if (! $user) {
+            return null;
+        }
 
         return $user;
     }
@@ -47,90 +48,94 @@ class PatientService
             ->where('user_id', $userId)
             ->first();
 
-        if (!$familyMember?->family_id) return null;
+        if (! $familyMember?->family_id) {
+            return null;
+        }
 
         $family = Family::query()
-        ->with([
-            'headUser:id,name',
-            'members:id,family_id,user_id,relationship',
-            'members.user:id,name,email',
-            // Batasi data companyRoles (tanpa load company relation)
-            'members.user.companyRoles' => function ($q) {
-                // $q->select(['id', 'user_id', 'company_id', 'role', 'medical_record_number'])
-                $q->select(['id', 'user_id', 'company_id', 'medical_record_number'])
-                    ->where('company_id', $this->company?->id);
-                    },
-                ])
-                ->find($familyMember?->family_id);
+            ->with([
+                'headUser:id,name',
+                'members:id,family_id,user_id,relationship',
+                'members.user:id,name,email',
+                // Batasi data companyRoles (tanpa load company relation)
+                'members.user.companyRoles' => function ($q) {
+                    // $q->select(['id', 'user_id', 'company_id', 'role', 'medical_record_number'])
+                    $q->select(['id', 'user_id', 'company_id', 'medical_record_number'])
+                        ->where('company_id', $this->company?->id);
+                },
+            ])
+            ->find($familyMember?->family_id);
 
-        if (!$family) return null;
+        if (! $family) {
+            return null;
+        }
 
         return $family?->members ?? [];
     }
 
     public function updateCreatePatient($data, $userId)
     {
-        //user
+        // user
         $patient = User::updateOrCreate(
             [
-                'id' => (string)$userId
+                'id' => (string) $userId,
             ],
             [
-                'name'         => $data['name'] ?? null,
-                'user_id'      => $data['user_id'] ?? null,
-                'username'     => isset($data['username']) ? Str::lower($data['username']) : null,
-                'email'        => isset($data['email']) ? Str::lower($data['email']) : null,
-                'password'     => isset($data['password']) ? Hash::make($data['password']) : Hash::make('12345678'),
-                'phone'        => $data['phone'] ?? null,
+                'name' => $data['name'] ?? null,
+                'user_id' => $data['user_id'] ?? null,
+                'username' => isset($data['username']) ? Str::lower($data['username']) : null,
+                'email' => isset($data['email']) ? Str::lower($data['email']) : null,
+                'password' => isset($data['password']) ? Hash::make($data['password']) : Hash::make('12345678'),
+                'phone' => $data['phone'] ?? null,
                 'user_type_id' => $data['user_type_id'] ?? null,
-                'company_id'   => $this->company?->id,
-                'type_user'    => 'patient',
+                'company_id' => $this->company?->id,
+                'type_user' => 'patient',
                 'email_verified_at' => now(),
             ]
         );
 
-        //detail user
+        // detail user
         $patient?->userDetail()->updateOrCreate(
             [
-                'user_id' => $patient?->id
+                'user_id' => $patient?->id,
             ],
             [
-                'address'               => $data['address'] ?? null,
-                'identity_card'         => $data['identity_card'] ?? null,
+                'address' => $data['address'] ?? null,
+                'identity_card' => $data['identity_card'] ?? null,
                 'administrative_gender' => $data['administrative_gender'] ?? null,
-                'birth_date'            => $data['birth_date'] ?? null,
-                'marital_status'        => $data['marital_status'] ?? null,
-                'province_code'         => $data['province_code'] ?? null,
-                'city_code'             => $data['city_code'] ?? null,
-                'district_code'         => $data['district_code'] ?? null,
-                'sub_district_code'     => $data['sub_district_code'] ?? null,
-                'rt'                    => $data['rt_code'] ?? null,
-                'rw'                    => $data['rw_code'] ?? null,
+                'birth_date' => $data['birth_date'] ?? null,
+                'marital_status' => $data['marital_status'] ?? null,
+                'province_code' => $data['province_code'] ?? null,
+                'city_code' => $data['city_code'] ?? null,
+                'district_code' => $data['district_code'] ?? null,
+                'sub_district_code' => $data['sub_district_code'] ?? null,
+                'rt' => $data['rt_code'] ?? null,
+                'rw' => $data['rw_code'] ?? null,
             ]
         );
 
-        //patient
+        // patient
         $existingPatient = Patient::where('user_id', $patient?->id)->first();
         if ($existingPatient) {
             $existingPatient->update([
                 'identity_card_mother' => $data['identity_card_mother'] ?? false,
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         }
 
-        //role
+        // role
         $role = Role::where('name', 'Pasien')->first();
 
-        if (!$role) {
-            throw new \Exception('Role Pasien tidak ditemukan');
+        if (! $role) {
+            throw new Exception('Role Pasien tidak ditemukan');
         }
 
         $roleCompany = RoleCompany::where('company_id', $this->company?->id)
             ->where('role_id', $role->uuid)
             ->first();
 
-        if (!$roleCompany) {
-            throw new \Exception('Role Pasien tidak tersedia untuk company ini');
+        if (! $roleCompany) {
+            throw new Exception('Role Pasien tidak tersedia untuk company ini');
         }
 
         $existingRole = UserCompanyRole::where('user_id', $patient->id)
@@ -138,7 +143,7 @@ class PatientService
             ->where('role_id', $role->uuid)
             ->first();
 
-        if (!$existingRole) {
+        if (! $existingRole) {
             RoleHelper::assignRoleToUserInCompany(
                 $patient,
                 $role->name,
@@ -157,7 +162,7 @@ class PatientService
         $patient = Patient::where('user_id', $user?->id)->first();
         $oneHealthPatient = OneHealthPatient::where('patient_id', $patient?->id)->first();
 
-        if (!$patient || !$oneHealthPatient || !$oneHealthPatient?->id_patient) {
+        if (! $patient || ! $oneHealthPatient || ! $oneHealthPatient?->id_patient) {
             app(apiservice::class)->createUser($user, $data['identity_card_mother'] ?? null);
         }
     }
@@ -166,38 +171,36 @@ class PatientService
     {
         $familyMember = FamilyMember::where('user_id', $headUser?->id)->first();
 
-
-        $family = Family::with(['members.user.companyRoles' => function($q) {
+        $family = Family::with(['members.user.companyRoles' => function ($q) {
             $q->where('company_id', $this->company?->id);
-            }, 'headUser'])->find($familyMember?->family_id);
+        }, 'headUser'])->find($familyMember?->family_id);
 
-
-        if (!$family) {
+        if (! $family) {
             $family = Family::create([
-                'name'         => 'Keluarga ' . $headUser?->name,
+                'name' => 'Keluarga '.$headUser?->name,
                 'head_user_id' => $headUser?->id,
-                'company_id'   => $this->company?->id,
-                ]);
-
-            FamilyMember::create([
-                'family_id'    => $family?->id,
-                'user_id'      => $headUser?->id,
-                'relationship' => 'kepala_keluarga',
-                'company_id'   => $this->company?->id,
+                'company_id' => $this->company?->id,
             ]);
 
             FamilyMember::create([
-                'family_id'    => $family?->id,
-                'user_id'      => $newMember?->id,
+                'family_id' => $family?->id,
+                'user_id' => $headUser?->id,
+                'relationship' => 'kepala_keluarga',
+                'company_id' => $this->company?->id,
+            ]);
+
+            FamilyMember::create([
+                'family_id' => $family?->id,
+                'user_id' => $newMember?->id,
                 'relationship' => $data['family_status'] ?? 'anggota',
-                'company_id'   => $this->company?->id,
+                'company_id' => $this->company?->id,
             ]);
         } else {
             FamilyMember::create([
-                'family_id'    => $family->id,
-                'user_id'      => $newMember?->id,
+                'family_id' => $family->id,
+                'user_id' => $newMember?->id,
                 'relationship' => $data['family_status'] ?? 'anggota',
-                'company_id'   => $this->company?->id,
+                'company_id' => $this->company?->id,
             ]);
         }
     }

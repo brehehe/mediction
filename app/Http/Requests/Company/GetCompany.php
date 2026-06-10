@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Company;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -19,13 +20,13 @@ class GetCompany extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             //
-            'id' => 'required|uuid'
+            'id' => 'required|uuid',
         ];
     }
 
@@ -39,7 +40,7 @@ class GetCompany extends FormRequest
         return [
             //
             'id.required' => 'Parameter ID wajib diisi.',
-            'id.uuid'     => 'Parameter ID harus berformat UUID.'
+            'id.uuid' => 'Parameter ID harus berformat UUID.',
         ];
     }
 
@@ -49,7 +50,7 @@ class GetCompany extends FormRequest
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Input tidak sesuai dengan ketentuan.',
-            'errors'  => $validator->errors()
+            'errors' => $validator->errors(),
         ], 422));
     }
 }

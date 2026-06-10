@@ -8,16 +8,21 @@ use App\Models\SystemUpdate\SystemUpdate;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
-use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Component;
 
 class AuthNewLoginIndex extends Component
 {
     public $code;
+
     public $captchaCode;
+
     public $captchaInput;
+
     public $username_or_email;
+
     public $password;
+
     public $remember = false;
 
     public function mount()
@@ -67,7 +72,7 @@ class AuthNewLoginIndex extends Component
                     if ($value !== $this->captchaCode) {
                         $fail('Kode captcha tidak sesuai.');
                     }
-                }
+                },
             ],
         ];
     }
@@ -87,14 +92,15 @@ class AuthNewLoginIndex extends Component
         $this->validate();
 
         $company = Company::where('code', $this->code)->first();
-        if (!$company) {
+        if (! $company) {
             $this->showAlert('Kode perusahaan tidak ditemukan');
+
             return;
         }
 
         $userResult = $this->findUserWithIdentityResolution($company->id);
 
-        if (!$userResult['success']) {
+        if (! $userResult['success']) {
             return AlertHelper::error('Akses Ditolak', $userResult['message']);
         }
 
@@ -107,11 +113,11 @@ class AuthNewLoginIndex extends Component
 
         $userRoleCompany = $user->companyRoles()->where('company_id', $company->id)->first();
 
-        if (!$userRoleCompany) {
+        if (! $userRoleCompany) {
             return AlertHelper::error('Akses Ditolak', 'Anda tidak memiliki akses ke perusahaan ini.');
         }
 
-        if (!$userRoleCompany->is_active) {
+        if (! $userRoleCompany->is_active) {
             return AlertHelper::error('Akses Ditolak', 'Akun Anda sedang tidak aktif.');
         }
 
@@ -152,7 +158,7 @@ class AuthNewLoginIndex extends Component
                 'success' => true,
                 'user' => $mainUser['user'],
                 'login_method' => $mainUser['method'],
-                'message' => 'Found via main fields'
+                'message' => 'Found via main fields',
             ];
         }
 
@@ -162,7 +168,7 @@ class AuthNewLoginIndex extends Component
                 'success' => true,
                 'user' => $altUser['user'],
                 'login_method' => $altUser['method'],
-                'message' => 'Found via alternative contacts'
+                'message' => 'Found via alternative contacts',
             ];
         }
 
@@ -170,7 +176,7 @@ class AuthNewLoginIndex extends Component
             'success' => false,
             'user' => null,
             'login_method' => null,
-            'message' => 'Username atau email tidak ditemukan.'
+            'message' => 'Username atau email tidak ditemukan.',
         ];
     }
 
@@ -186,9 +192,10 @@ class AuthNewLoginIndex extends Component
         foreach ($users as $user) {
             if ($user->companyRoles()->where('company_id', $companyId)->where('is_active', true)->exists()) {
                 $method = $this->determineMatchedField($user, $identifier);
+
                 return [
                     'user' => $user,
-                    'method' => $method
+                    'method' => $method,
                 ];
             }
         }
@@ -200,7 +207,7 @@ class AuthNewLoginIndex extends Component
     {
         $users = User::where('type_user', 'employee')
             ->whereJsonContains('alternative_contacts', function ($contact) use ($identifier, $companyId) {
-                return ($contact['value'] === $identifier && $contact['context'] == $companyId);
+                return $contact['value'] === $identifier && $contact['context'] == $companyId;
             })->get();
 
         foreach ($users as $user) {
@@ -217,7 +224,7 @@ class AuthNewLoginIndex extends Component
 
                 return [
                     'user' => $user,
-                    'method' => 'alternative_' . $contactType
+                    'method' => 'alternative_'.$contactType,
                 ];
             }
         }

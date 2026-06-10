@@ -35,6 +35,7 @@ class TestAllIdentityCardDisplayCommand extends Command
 
         if ($userDetails->count() === 0) {
             $this->error('No user details with identity_card found');
+
             return 1;
         }
 
@@ -45,7 +46,7 @@ class TestAllIdentityCardDisplayCommand extends Command
 
             try {
                 $original = $userDetail->getRawOriginal('identity_card');
-                $this->line("Original (encrypted): " . substr($original, 0, 50) . '...');
+                $this->line('Original (encrypted): '.substr($original, 0, 50).'...');
 
                 $decrypted = $userDetail->identity_card;
                 $this->line("Decrypted: {$decrypted}");

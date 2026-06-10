@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use App\Helpers\PromotionHelper;
 use App\Models\Product\ProductPrice;
 use App\Models\Promotion\PromotionSimplified;
-use App\Helpers\PromotionHelper;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class FixDiscountProductLogic extends Command
 {
@@ -65,6 +65,7 @@ class FixDiscountProductLogic extends Command
 
         if ($problematicPrices->isEmpty()) {
             $this->info('✅ No problematic data found. All prices seem to be using correct logic.');
+
             return;
         }
 
@@ -74,17 +75,18 @@ class FixDiscountProductLogic extends Command
             ['Product ID', 'Company ID', 'Original Price', 'Current price_discount', 'Possible Issue'],
             $problematicPrices->map(function ($price) {
                 $discountAmount = $price->price - $price->price_discount;
+
                 return [
-                    substr($price->product_id, 0, 8) . '...',
-                    substr($price->company_id, 0, 8) . '...',
-                    'Rp ' . number_format($price->price, 0, ',', '.'),
-                    'Rp ' . number_format($price->price_discount, 0, ',', '.'),
-                    'Discount: Rp ' . number_format($discountAmount, 0, ',', '.')
+                    substr($price->product_id, 0, 8).'...',
+                    substr($price->company_id, 0, 8).'...',
+                    'Rp '.number_format($price->price, 0, ',', '.'),
+                    'Rp '.number_format($price->price_discount, 0, ',', '.'),
+                    'Discount: Rp '.number_format($discountAmount, 0, ',', '.'),
                 ];
             })->toArray()
         );
 
-        if (!$dryRun) {
+        if (! $dryRun) {
             if ($this->confirm('Do you want to reset these prices to original prices?')) {
                 foreach ($problematicPrices as $price) {
                     $price->update(['price_discount' => $price->price]);
@@ -109,10 +111,10 @@ class FixDiscountProductLogic extends Command
 
         $this->info("Found {$affectedCount} products to reset.");
 
-        if (!$dryRun) {
+        if (! $dryRun) {
             if ($this->confirm('Are you sure you want to reset ALL product discounts?')) {
                 ProductPrice::query()->update(['price_discount' => DB::raw('price')]);
-                $this->info("✅ Reset all product discounts to original prices.");
+                $this->info('✅ Reset all product discounts to original prices.');
             }
         } else {
             $this->info('🔍 DRY RUN: Would reset all product discounts to original prices.');
@@ -134,6 +136,7 @@ class FixDiscountProductLogic extends Command
 
         if ($activePromotions->isEmpty()) {
             $this->info('✅ No active discount promotions found.');
+
             return;
         }
 
@@ -143,16 +146,17 @@ class FixDiscountProductLogic extends Command
                 $productsCount = is_array($promotion->discount_products)
                     ? count($promotion->discount_products)
                     : 0;
+
                 return [
-                    substr($promotion->id, 0, 8) . '...',
+                    substr($promotion->id, 0, 8).'...',
                     $promotion->code ?? 'N/A',
-                    substr($promotion->name ?? 'N/A', 0, 30) . '...',
-                    $productsCount
+                    substr($promotion->name ?? 'N/A', 0, 30).'...',
+                    $productsCount,
                 ];
             })->toArray()
         );
 
-        if (!$dryRun) {
+        if (! $dryRun) {
             if ($this->confirm('Do you want to recalculate these promotions?')) {
                 // First reset all to original prices
                 ProductPrice::query()->update(['price_discount' => DB::raw('price')]);
