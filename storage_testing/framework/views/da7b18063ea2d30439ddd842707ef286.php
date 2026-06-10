@@ -2,7 +2,7 @@
 
 use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
 
-$sidebarUser = auth()->user();
+    $sidebarUser = auth()->user();
 $isFinanceUser = $sidebarUser->hasRole('Finance');
 $isFinanceManagement = $isFinanceUser && (bool) $sidebarUser->is_supervisor;
 $canAccessFinanceMenu = $sidebarUser->hasRole('Super Admin') || $isFinanceUser;

@@ -140,6 +140,8 @@ class AdminSalePosRecipeIndexNew extends Component
 
     public $is_editable_price_pos = false;
 
+    public $original_product_price = 0;
+
     public function mount()
     {
         if (session()->has('saved')) {
@@ -1172,6 +1174,17 @@ class AdminSalePosRecipeIndexNew extends Component
         }
     }
 
+    public function updated($name, $value)
+    {
+        if (str_starts_with($name, 'actions.')) {
+            $key = str_replace('actions.', '', $name);
+            $this->updatedActions($value, $key);
+        } elseif (str_starts_with($name, 'medicines.')) {
+            $key = str_replace('medicines.', '', $name);
+            $this->updatedMedicines($value, $key);
+        }
+    }
+
     public function updatedActions($value, $key)
     {
         // $key pattern: "0.price", "0.discount_input", "0.discount_type"
@@ -1904,6 +1917,16 @@ class AdminSalePosRecipeIndexNew extends Component
             $product_price = $this->is_outside_pharmacy
                 ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)->sum('sub_total_price')
                 : TransactionDetail::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+
+            // Calculate original product price (before any item-level discounts)
+            $this->original_product_price = $this->is_outside_pharmacy
+                ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])
+                    ->where('transaction_id', $this->transaction_id)
+                    ->get()
+                    ->sum(fn ($detail) => $detail->price * $detail->quantity)
+                : TransactionDetail::where('transaction_id', $this->transaction_id)
+                    ->get()
+                    ->sum(fn ($detail) => $detail->price * $detail->quantity);
 
             // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;
