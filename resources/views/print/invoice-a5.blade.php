@@ -78,6 +78,9 @@
         .item-table td.text-right, .item-table th.text-right {
             text-align: right;
         }
+        .item-table td.text-center, .item-table th.text-center {
+            text-align: center;
+        }
         .item-table tr.sub-item td:first-child {
             padding-left: 20px;
             color: #555;
@@ -163,14 +166,20 @@
         <table class="item-table">
             <thead>
                 <tr>
-                    <th>Item / Tindakan</th>
-                    <th class="text-right">Subtotal</th>
+                    <th style="width: 40%;">Item / Tindakan</th>
+                    <th class="text-right" style="width: 15%;">Harga</th>
+                    <th class="text-center" style="width: 10%;">Qty</th>
+                    <th class="text-right" style="width: 15%;">Diskon</th>
+                    <th class="text-right" style="width: 20%;">Total</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
                     <tr>
                         <td>{{ $item->product->name ?? $item->name }}</td>
+                        <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td>
+                        <td class="text-center">{{ $item->quantity }}</td>
+                        <td class="text-right">{{ number_format($item->discount_value, 0, ',', '.') }}</td>
                         <td class="text-right">{{ number_format($item->sub_total_price, 0, ',', '.') }}</td>
                     </tr>
 
@@ -183,6 +192,9 @@
                     @foreach ($transactionDetails as $detail)
                         <tr class="sub-item">
                             <td>- {{ $detail->product->name ?? $detail->name }}</td>
+                            <td class="text-right">{{ number_format($detail->price, 0, ',', '.') }}</td>
+                            <td class="text-center">{{ $detail->quantity }}</td>
+                            <td class="text-right">{{ number_format($detail->discount_value, 0, ',', '.') }}</td>
                             <td class="text-right">{{ number_format($detail->sub_total_price, 0, ',', '.') }}</td>
                         </tr>
                     @endforeach
@@ -191,34 +203,42 @@
                 @foreach ($transaction->transactionRecipes as $key_recipe => $recipe)
                     @if ($recipe->transactionDetail->count() > 1)
                         <tr>
-                            <td colspan="2" style="font-weight:bold;">/R{{ $key_recipe + 1 }}</td>
+                            <td colspan="5" style="font-weight:bold;">/R{{ $key_recipe + 1 }}</td>
                         </tr>
+                        @php
+                            $recipeQty = $recipe->quantity ?: 1;
+                            $recipeTotal = $recipe->price_service_one +
+                                           $recipe->price_service_other +
+                                           $recipe->sub_total_price +
+                                           $recipe->transactionDetail->sum('sub_total_price');
+                            $recipeDiscount = ($recipe->price_discount ?? 0) +
+                                              $recipe->transactionDetail->sum('discount_value');
+                            $recipeUnitPrice = ($recipeTotal + $recipeDiscount) / $recipeQty;
+                        @endphp
                         <tr class="sub-item">
                             <td>{{ $recipe?->notes && trim($recipe->notes) !== '' ? $recipe->notes : 'Racikan Obat' }}</td>
-                            <td class="text-right">
-                                {{ number_format(
-                                    $recipe->price_service_one +
-                                        $recipe->price_service_other +
-                                        $recipe->sub_total_price +
-                                        $recipe->transactionDetail->sum('sub_total_price'),
-                                    0,
-                                    ',',
-                                    '.'
-                                ) }}
-                            </td>
+                            <td class="text-right">{{ number_format($recipeUnitPrice, 0, ',', '.') }}</td>
+                            <td class="text-center">{{ $recipeQty }}</td>
+                            <td class="text-right">{{ number_format($recipeDiscount, 0, ',', '.') }}</td>
+                            <td class="text-right">{{ number_format($recipeTotal, 0, ',', '.') }}</td>
                         </tr>
                     @else
                         @foreach ($recipe->transactionDetail as $i => $detail)
+                            @php
+                                $detailQty = $detail->quantity ?: 1;
+                                $detailTotal = $recipe->price_service_one +
+                                               $recipe->price_service_other +
+                                               $recipe->sub_total_price +
+                                               $detail->sub_total_price;
+                                $detailDiscount = $detail->discount_value;
+                                $detailUnitPrice = ($detailTotal + $detailDiscount) / $detailQty;
+                            @endphp
                             <tr>
                                 <td>{{ $detail->product->name ?? $detail->name }}</td>
-                                <td class="text-right">
-                                    {{ number_format(
-                                        $recipe->price_service_one + $recipe->price_service_other + $recipe->sub_total_price + $detail->sub_total_price,
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) }}
-                                </td>
+                                <td class="text-right">{{ number_format($detailUnitPrice, 0, ',', '.') }}</td>
+                                <td class="text-center">{{ $detailQty }}</td>
+                                <td class="text-right">{{ number_format($detailDiscount, 0, ',', '.') }}</td>
+                                <td class="text-right">{{ number_format($detailTotal, 0, ',', '.') }}</td>
                             </tr>
                         @endforeach
                     @endif
