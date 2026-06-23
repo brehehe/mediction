@@ -142,10 +142,13 @@
 
     <!-- Summary Section -->
     <div class="summary-section">
-        {{-- <div class="summary-row">
+        @php
+            $totalBeforeRounding = $transaction->grand_total_price + ($transaction->promotion_real ?? 0) + $transaction->discount_value - $transaction->rounding;
+        @endphp
+        <div class="summary-row">
             <span class="label">Total</span>
-            <span class="value">{{ number_format($transaction->sub_total_price_before_rounding, 0, ',', '.') }}</span>
-        </div> --}}
+            <span class="value">{{ number_format($totalBeforeRounding, 0, ',', '.') }}</span>
+        </div>
         <div class="summary-row">
             <span class="label">Pembulatan</span>
             <span class="value">{{ number_format($transaction->rounding, 0, ',', '.') }}</span>

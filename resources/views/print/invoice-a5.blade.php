@@ -249,9 +249,12 @@
         <div class="clearfix">
             <div class="summary-section">
                 <table class="summary-table">
+                    @php
+                        $totalBeforeRounding = $transaction->grand_total_price + ($transaction->promotion_real ?? 0) + $transaction->discount_value - $transaction->rounding;
+                    @endphp
                     <tr>
                         <td>Total</td>
-                        <td class="text-right">{{ number_format($transaction->sub_total_price_before_rounding, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($totalBeforeRounding, 0, ',', '.') }}</td>
                     </tr>
                     <tr>
                         <td>Pembulatan</td>

@@ -82,6 +82,27 @@
                                             @endif
                                         </p>
                                     @endif
+                                    
+                                    <div class="mt-2" style="max-width: 200px;">
+                                        <div wire:key="select-tooth-{{ $action['id'] }}" wire:ignore>
+                                            <select {{ in_array($transaction->status, ['draft', 'process']) ? null : 'disabled' }}
+                                                class="{{ in_array($transaction->status, ['draft', 'process']) ? null : 'bg-gray-100 cursor-not-allowed' }} text-xs border rounded p-1 w-full"
+                                                x-data x-ref="input" x-init="$($refs.input).selectize({
+                                                    dropdownParent: 'body',
+                                                    allowClear: true,
+                                                    plugins: ['clear_button'],
+                                                    onChange: function(e) {
+                                                        @this.set('actions.{{ $key_action }}.tooth_number', e ? e : null);
+                                                    }
+                                                });" wire:model.lazy="actions.{{ $key_action }}.tooth_number"
+                                                id="actions.{{ $key_action }}.tooth_number">
+                                                <option value="">-- Pilih Gigi --</option>
+                                                @foreach ($tooth_options as $tooth)
+                                                    <option value="{{ $tooth }}">{{ $tooth }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-2 text-center">
                                     {{ $action['quantity'] }}
