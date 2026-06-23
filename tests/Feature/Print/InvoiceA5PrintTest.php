@@ -305,4 +305,122 @@ class InvoiceA5PrintTest extends TestCase
         $response->assertSee('1.000');  // discount
         $response->assertSee('9.000');  // total: 5000 + 0 + 0 + 4000
     }
+
+    /**
+     * Test print invoice total A5 route renders successfully and shows correct table headers and summary.
+     */
+    public function test_print_invoice_total_a5_renders_successfully(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $company->companyDetail()->create([
+            'address' => 'Test Address',
+            'city' => 'Test City',
+            'province' => 'Test Province',
+        ]);
+
+        $branch = Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+
+        $productType = \App\Models\Product\ProductType::create([
+            'name' => 'Jasa',
+            'company_id' => $company->id,
+        ]);
+
+        $userType = UserType::create([
+            'name' => 'Umum',
+            'company_id' => $company->id,
+        ]);
+
+        $user = User::factory()->create([
+            'company_id' => $company->id,
+        ]);
+        $this->actingAs($user);
+
+        // Create transaction
+        $transaction = Transaction::create([
+            'code' => 'TRX-PRINT-TOTAL-A5',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => User::factory()->create(['company_id' => $company->id])->id,
+            'status' => 'completed',
+            'date' => now()->format('Y-m-d'),
+            'user_type_id' => $userType->id,
+            'sub_total_price_before_rounding' => 0,
+            'sub_total_price' => 285000,
+            'grand_total_price' => 285000,
+            'discount_value' => 15000,
+        ]);
+
+        $serviceProduct = Product::create([
+            'name' => 'Biaya Konsultasi',
+            'company_id' => $company->id,
+            'product_type_id' => $productType->id,
+            'sku_number' => 'SRV101',
+        ]);
+
+        $medicineProduct = Product::create([
+            'name' => 'ADMINISTRASI',
+            'company_id' => $company->id,
+            'sku_number' => 'MED101',
+        ]);
+
+        // Jasa Dokter Detail
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'type_transaction' => 'action',
+            'product_id' => $serviceProduct->id,
+            'price' => 200000,
+            'quantity' => 1,
+            'discount_value' => 10000,
+            'sub_total_price' => 190000,
+        ]);
+
+        // Obat Obatan Detail
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'type_transaction' => 'other',
+            'product_id' => $medicineProduct->id,
+            'price' => 100000,
+            'quantity' => 1,
+            'discount_value' => 5000,
+            'sub_total_price' => 95000,
+        ]);
+
+        $response = $this->get(route('print.invoice-total-a5', $transaction->id));
+
+        $response->assertStatus(200);
+        $response->assertSee('Keterangan');
+        $response->assertSee('Harga');
+        $response->assertSee('Qty');
+        $response->assertSee('Diskon');
+        $response->assertSee('Total');
+
+        $response->assertSee('Jasa Dokter');
+        $response->assertSee('200.000'); // gross price
+        $response->assertSee('10.000');  // discount
+        $response->assertSee('190.000'); // total
+
+        $response->assertSee('Obat Obatan');
+        $response->assertSee('100.000'); // gross price
+        $response->assertSee('5.000');   // discount
+        $response->assertSee('95.000');  // total
+
+        // Grand totals calculations
+        $response->assertSee('Total');
+        $response->assertSee('300.000'); // gross grand total: 285000 + 15000
+    }
 }

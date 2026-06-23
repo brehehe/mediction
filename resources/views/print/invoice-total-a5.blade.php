@@ -79,6 +79,9 @@
         .item-table td.text-right, .item-table th.text-right {
             text-align: right;
         }
+        .item-table td.text-center, .item-table th.text-center {
+            text-align: center;
+        }
         .summary-section {
             width: 65%;
             float: right;
@@ -157,18 +160,69 @@
             @endif
         </table>
 
+        @php
+            $productType = App\Models\Product\ProductType::where('name', 'Jasa')->first();
+            $productServices = App\Models\Product\Product::where('product_type_id', $productType?->id)->get()->pluck('id')->toArray();
+
+            // 1. Jasa Dokter
+            $serviceDetails = $transaction->transactionDetails->whereIn('product_id', $productServices);
+            $serviceQty = $serviceDetails->sum('quantity');
+            $serviceDiscount = $serviceDetails->sum('discount_value');
+            $serviceNet = $serviceDetails->sum('sub_total_price');
+            $serviceGross = $serviceNet + $serviceDiscount;
+            $servicePrice = $serviceQty > 0 ? ($serviceGross / $serviceQty) : 0;
+
+            // 2. Obat Obatan (Non-Service Details + Recipes)
+            $nonServiceDetails = $transaction->transactionDetails->whereNotIn('product_id', $productServices);
+            $nonServiceQty = $nonServiceDetails->sum('quantity');
+            $nonServiceDiscount = $nonServiceDetails->sum('discount_value');
+            $nonServiceNet = $nonServiceDetails->sum('sub_total_price');
+
+            // Recipes
+            $recipeQty = $transaction->transactionRecipes->sum('quantity') ?: $transaction->transactionRecipes->count();
+            $recipeNet = $transaction->transactionRecipes->sum(function($r) {
+                return $r->price_service_one + $r->price_service_other + $r->sub_total_price + $r->transactionDetail->sum('sub_total_price');
+            });
+            $recipeDiscount = $transaction->transactionRecipes->sum(function($r) {
+                return ($r->price_discount ?? 0) + $r->transactionDetail->sum('discount_value');
+            });
+
+            $obatQty = $nonServiceQty + $recipeQty;
+            $obatDiscount = $nonServiceDiscount + $recipeDiscount;
+            $obatNet = $nonServiceNet + $recipeNet;
+            $obatGross = $obatNet + $obatDiscount;
+            $obatPrice = $obatQty > 0 ? ($obatGross / $obatQty) : 0;
+        @endphp
+
         <table class="item-table">
             <thead>
                 <tr>
-                    <th>Keterangan</th>
-                    <th class="text-right">Subtotal</th>
+                    <th style="width: 40%;">Keterangan</th>
+                    <th class="text-right" style="width: 15%;">Harga</th>
+                    <th class="text-center" style="width: 10%;">Qty</th>
+                    <th class="text-right" style="width: 15%;">Diskon</th>
+                    <th class="text-right" style="width: 20%;">Total</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>Total Tagihan</td>
-                    <td class="text-right">{{ number_format($transactionDetailNonService + $transactionRecipes, 0, ',', '.') }}</td>
-                </tr>
+                @if($serviceGross > 0 || $serviceQty > 0)
+                    <tr>
+                        <td>Jasa Dokter</td>
+                        <td class="text-right">{{ number_format($servicePrice, 0, ',', '.') }}</td>
+                        <td class="text-center">{{ $serviceQty }}</td>
+                        <td class="text-right">{{ number_format($serviceDiscount, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($serviceNet, 0, ',', '.') }}</td>
+                    </tr>
+                @endif
+                @if($obatGross > 0 || $obatQty > 0)
+                    <tr>
+                        <td>Total Tagihan</td>
+                        <td class="text-right">{{ number_format($obatPrice, 0, ',', '.') }}</td>
+                        <td class="text-center">{{ $obatQty }}</td>
+                        <td class="text-right">{{ number_format($obatDiscount, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($obatNet, 0, ',', '.') }}</td>
+                    </tr>
+                @endif
             </tbody>
         </table>
 
