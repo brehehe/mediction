@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html lang="<?php
-use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-echo e(str_replace('_', '-', app()->getLocale())); ?>">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
 
     <head>
         <meta charset="utf-8">
@@ -40,7 +37,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
 
         <!-- Additional Styles -->
         <?php echo $__env->yieldPushContent('styles'); ?>
-        <?php echo FrontendAssets::styles(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
 
         <style>
@@ -235,7 +232,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
 
         <!-- Scripts -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js" defer></script>
-        <?php echo FrontendAssets::scripts(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
 
         <script>

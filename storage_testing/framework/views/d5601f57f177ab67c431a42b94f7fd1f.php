@@ -3,12 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Persetujuan Tindakan Medis - <?php
-use Carbon\Carbon;
-    use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo e($transaction->code); ?></title>
+    <title>Persetujuan Tindakan Medis - <?php echo e($transaction->code); ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Arial', sans-serif; font-size: 14px; line-height: 1.5; color: #000; background: #f5f5f5; padding: 20px; display: flex; justify-content: center; }
@@ -60,55 +55,55 @@ use Carbon\Carbon;
             <div class="row">
                 <div class="label">Nama</div>
                 <div class="colon">:</div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->consent_signee['name']) && ! empty($transaction->consent_signee['name'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->consent_signee['name']) && !empty($transaction->consent_signee['name'])): ?>
                     <div class="value" style="border-bottom: 1px solid #000;"><strong><?php echo e($transaction->consent_signee['name']); ?></strong></div>
-                <?php } else { ?>
+                <?php else: ?>
                     <div class="blank-line"></div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="row">
                 <div class="label">Tanggal Lahir/Usia</div>
                 <div class="colon">:</div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->consent_signee['age_or_dob']) && ! empty($transaction->consent_signee['age_or_dob'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->consent_signee['age_or_dob']) && !empty($transaction->consent_signee['age_or_dob'])): ?>
                     <div class="value" style="border-bottom: 1px solid #000;"><?php echo e($transaction->consent_signee['age_or_dob']); ?></div>
-                <?php } else { ?>
+                <?php else: ?>
                     <div class="blank-line"></div>
                     <div style="margin: 0 15px;">/</div>
                     <div class="blank-line" style="flex-grow: 0; width: 100px;"></div>
                     <div style="margin-left: 15px;">Tahun</div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="row">
                 <div class="label">Alamat</div>
                 <div class="colon">:</div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->consent_signee['address']) && ! empty($transaction->consent_signee['address'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->consent_signee['address']) && !empty($transaction->consent_signee['address'])): ?>
                     <div class="value" style="border-bottom: 1px solid #000;"><?php echo e($transaction->consent_signee['address']); ?></div>
-                <?php } else { ?>
+                <?php else: ?>
                     <div class="blank-line"></div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="row">
                 <div class="label">No. Telepon / HP</div>
                 <div class="colon">:</div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->consent_signee['phone']) && ! empty($transaction->consent_signee['phone'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->consent_signee['phone']) && !empty($transaction->consent_signee['phone'])): ?>
                     <div class="value" style="border-bottom: 1px solid #000;"><?php echo e($transaction->consent_signee['phone']); ?></div>
-                <?php } else { ?>
+                <?php else: ?>
                     <div class="blank-line"></div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="row" style="margin-top: 15px;">
                 <div class="label">Hubungan dgn Pasien</div>
                 <div class="colon">:</div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->consent_signee['relationship']) && ! empty($transaction->consent_signee['relationship'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->consent_signee['relationship']) && !empty($transaction->consent_signee['relationship'])): ?>
                     <div class="value"><strong><?php echo e($transaction->consent_signee['relationship']); ?></strong></div>
-                <?php } else { ?>
+                <?php else: ?>
                     <div class="value" style="display: flex; gap: 20px; flex-wrap: wrap;">
                         <label>[ &nbsp;&nbsp;&nbsp; ] Diri Sendiri</label>
                         <label>[ &nbsp;&nbsp;&nbsp; ] Suami/Istri</label>
                         <label>[ &nbsp;&nbsp;&nbsp; ] Orang Tua</label>
                         <label style="display: flex; align-items: flex-end;">[ &nbsp;&nbsp;&nbsp; ] Lainnya: <div class="blank-line-inline" style="width: 150px; margin-left: 10px; height: 18px;"></div></label>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
 
@@ -128,24 +123,24 @@ use Carbon\Carbon;
                 <div class="label">Tanggal Lahir/Usia</div>
                 <div class="colon">:</div>
                 <div class="value">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->birth_date) { ?>
-                        <?php echo e(Carbon::parse($transaction->patient->userDetail->birth_date)->format('d-m-Y')); ?> 
-                        (<?php echo e(Carbon::parse($transaction->patient->userDetail->birth_date)->age); ?> thn)
-                    <?php } else { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->birth_date): ?>
+                        <?php echo e(\Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->format('d-m-Y')); ?> 
+                        (<?php echo e(\Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->age); ?> thn)
+                    <?php else: ?>
                         -
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
             <div class="row">
                 <div class="label">Jenis Kelamin</div>
                 <div class="colon">:</div>
                 <div class="value">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->administrative_gender) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->administrative_gender): ?>
                         <?php echo e($transaction->patient->userDetail->administrative_gender === 'male' ? 'Laki-Laki' : 'Perempuan'); ?>
 
-                    <?php } else { ?>
+                    <?php else: ?>
                         -
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
         </div>
@@ -154,23 +149,23 @@ use Carbon\Carbon;
             <p style="margin-bottom: 15px;">Tindakan medis yang akan dilakukan berupa:</p>
             <div style="padding-left: 20px;">
                 <?php
-                        $actions = is_array($transaction->consent_actions) ? $transaction->consent_actions : [];
-    $actionCount = max(count($actions), 5); // Minimal 5 baris seperti format sebelumnya
-    ?>
+                    $actions = is_array($transaction->consent_actions) ? $transaction->consent_actions : [];
+                    $actionCount = max(count($actions), 5); // Minimal 5 baris seperti format sebelumnya
+                ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php for ($i = 0; $i < $actionCount; $i++) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php for($i = 0; $i < $actionCount; $i++): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <div style="display: flex; align-items: flex-end; margin-bottom: 20px;">
                         <div style="margin-right: 15px;"><?php echo e($i + 1); ?>.</div>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($actions[$i]) && trim($actions[$i]) !== '') { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($actions[$i]) && trim($actions[$i]) !== ''): ?>
                             <div class="value" style="border-bottom: 1px solid #000; padding: 0 10px; font-weight: bold;">
                                 <?php echo e($actions[$i]); ?>
 
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="blank-line"></div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </div>
         </div>
 
@@ -196,13 +191,13 @@ use Carbon\Carbon;
                 <div>Dokter Pelaksana Tindakan,</div>
                 <div><br></div>
                 <div style="margin-top: 80px;">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->doctor->name)) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->doctor->name)): ?>
                         <strong><u style="text-underline-offset: 4px;"><?php echo e($transaction->doctor->name); ?></u></strong>
-                    <?php } else { ?>
+                    <?php else: ?>
                         <div style="display: flex; justify-content: center; align-items: center;">
                             (<div class="blank-line-inline" style="width: 200px; margin: 0 5px;"></div>)
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
         </div>

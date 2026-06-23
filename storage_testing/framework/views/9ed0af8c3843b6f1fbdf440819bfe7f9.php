@@ -12,11 +12,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Kode</label>
-                    <input type="text" value="<?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                    echo e($transaction->code ?? ''); ?>" placeholder="Contoh: Kode" disabled class="mt-1 form-control" />
+                    <input type="text" value="<?php echo e($transaction->code ?? ''); ?>" placeholder="Contoh: Kode" disabled class="mt-1 form-control" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Pasien</label>
@@ -30,7 +26,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     <label class="block text-sm font-medium text-gray-700">Tipe</label>
                     <input type="text" value="<?php echo e(Str::title(Str::replace('-', ' ', $transaction->type)) ?? ''); ?>" placeholder="Contoh: Tipe" disabled class="mt-1 form-control" />
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->type === 'resep') { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->type === 'resep'): ?>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Nomer Resep</label>
                         <input type="text" value="<?php echo e($transaction->number_recipe ?? ''); ?>" placeholder="Contoh: Nomer Resep" disabled class="mt-1 form-control" />
@@ -39,13 +35,13 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <label class="block text-sm font-medium text-gray-700">Dokter</label>
                         <input type="text" value="<?php echo e($transaction->doctor_name ?? ''); ?>" placeholder="Contoh: Dokter" disabled class="mt-1 form-control" />
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
     </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
         <div class="table-container">
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->type == 'non-resep') { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->type == 'non-resep'): ?>
                 <table class="table">
                     <thead>
                         <tr>
@@ -56,11 +52,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionDetails;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $item) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionDetails; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 
                                 <td>
@@ -70,8 +62,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <td><?php echo e($item->quantity); ?></td>
                                 <td>Rp<?php echo e(number_format($item->sub_total_price, 0, ',', '.')); ?></td>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tbody>
                     <tfoot>
                         <tr>
@@ -118,11 +109,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <div class="text-red-600">Rp<?php echo e(number_format($transaction->payment_change, 0, ',', '.')); ?></div>
                             </th>
                         </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionPayments;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $payment) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionPayments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $payment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 <th colspan="6" class="right font-bold">
                                     Pembayaran <?php echo e($payment->paymentMethod->name); ?>
@@ -133,11 +120,10 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
                                 </th>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tfoot>
                 </table>
-            <?php } elseif ($transaction->type == 'resep') { ?>
+            <?php elseif($transaction->type == 'resep'): ?>
                 <table class="table">
                     <thead>
                         <tr>
@@ -152,11 +138,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionRecipes;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $index => $recipe) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionRecipes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $recipe): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 <td colspan="7">
                                     <div class="flex items-center gap-2">
@@ -170,7 +152,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             <input type="text" disabled value="<?php echo e(number_format($recipe->price_service_one ?? 0, 0, ',', '.')); ?>" class="form-control rounded-l-none" placeholder="0" />
                                         </div>
                                         <input type="text" value="<?php echo e(number_format($recipe->numero_recipe ?? 0, 0, ',', '.')); ?>" placeholder="Contoh: Harga" disabled class="mt-1 form-control" />
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! $recipe->is_single) { ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$recipe->is_single): ?>
                                             <input type="text" value="<?php echo e($recipe->product->name ?? ''); ?> - Rp<?php echo e(number_format($recipe->product->productPrice->price, 0, ',', '.')); ?>" placeholder="Contoh: Paten" disabled class="mt-1 form-control" />
                                             <div class="mt-1 flex rounded-md shadow-sm">
                                                 <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-100 px-3 text-gray-500 text-sm">
@@ -178,15 +160,11 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 </span>
                                                 <input type="text" disabled value="<?php echo e(number_format($recipe->sub_total_price ?? 0, 0, ',', '.')); ?>" class="form-control rounded-l-none" placeholder="0" />
                                             </div>
-                                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $recipe->transactionDetail;
-                    $__env->addLoop($__currentLoopData);
-                    foreach ($__currentLoopData as $item) {
-                        $__env->incrementLoopIndices();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $recipe->transactionDetail; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <tr>
                                     <td>
                                         <p class="font-medium"><?php echo e($item->product->name); ?></p>
@@ -199,10 +177,8 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                     <td><?php echo e($item->quantity); ?></td>
                                     <td>Rp<?php echo e(number_format($item->sub_total_price, 0, ',', '.')); ?></td>
                                 </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tbody>
                     <tfoot>
                         <tr>
@@ -267,11 +243,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <div class="text-red-600">Rp<?php echo e(number_format($transaction->payment_change, 0, ',', '.')); ?></div>
                             </th>
                         </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionPayments;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $payment) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionPayments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $payment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 <th colspan="6" class="right font-bold">
                                     Pembayaran <?php echo e($payment->paymentMethod->name); ?>
@@ -282,11 +254,10 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
                                 </th>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tfoot>
                 </table>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     </div>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/admin/sale/report/detail/admin-sale-report-detail-index.blade.php ENDPATH**/ ?>

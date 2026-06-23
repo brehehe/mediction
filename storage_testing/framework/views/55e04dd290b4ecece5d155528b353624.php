@@ -1,11 +1,5 @@
-<?php
-use Illuminate\Foundation\Inspiring;
-use Illuminate\View\AnonymousComponent;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-
-// [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208} ?>
 <!DOCTYPE html>
 <html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" class="dark">
     <head>
@@ -17,40 +11,36 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 <div class="absolute inset-0 bg-neutral-900"></div>
                 <a href="<?php echo e(route('home')); ?>" class="relative z-20 flex items-center text-lg font-medium" wire:navigate>
                     <span class="flex h-10 w-10 items-center justify-center rounded-md">
-                        <?php if (isset($component)) {
-                            $__componentOriginal159d6670770cb479b1921cea6416c26c = $component;
-                        } ?>
-<?php if (isset($attributes)) {
-                            $__attributesOriginal159d6670770cb479b1921cea6416c26c = $attributes;
-                        } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.app-logo-icon', 'data' => ['class' => 'me-2 h-7 fill-current text-white']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                        <?php if (isset($component)) { $__componentOriginal159d6670770cb479b1921cea6416c26c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal159d6670770cb479b1921cea6416c26c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.app-logo-icon','data' => ['class' => 'me-2 h-7 fill-current text-white']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('app-logo-icon'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
 <?php $component->withAttributes(['class' => 'me-2 h-7 fill-current text-white']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal159d6670770cb479b1921cea6416c26c)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal159d6670770cb479b1921cea6416c26c)): ?>
 <?php $attributes = $__attributesOriginal159d6670770cb479b1921cea6416c26c; ?>
 <?php unset($__attributesOriginal159d6670770cb479b1921cea6416c26c); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal159d6670770cb479b1921cea6416c26c)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal159d6670770cb479b1921cea6416c26c)): ?>
 <?php $component = $__componentOriginal159d6670770cb479b1921cea6416c26c; ?>
 <?php unset($__componentOriginal159d6670770cb479b1921cea6416c26c); ?>
-<?php } ?>
+<?php endif; ?>
                     </span>
                     <?php echo e(config('app.name', 'Laravel')); ?>
 
                 </a>
 
                 <?php
-                    [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
-?>
+                    [$message, $author] = str(Illuminate\Foundation\Inspiring::quotes()->random())->explode('-');
+                ?>
 
                 <div class="relative z-20 mt-auto">
                     <blockquote class="space-y-2">
@@ -65,32 +55,28 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
                     <a href="<?php echo e(route('home')); ?>" class="z-20 flex flex-col items-center gap-2 font-medium lg:hidden" wire:navigate>
                         <span class="flex h-9 w-9 items-center justify-center rounded-md">
-                            <?php if (isset($component)) {
-                                $__componentOriginal159d6670770cb479b1921cea6416c26c = $component;
-                            } ?>
-<?php if (isset($attributes)) {
-                                $__attributesOriginal159d6670770cb479b1921cea6416c26c = $attributes;
-                            } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.app-logo-icon', 'data' => ['class' => 'size-9 fill-current text-black dark:text-white']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                            <?php if (isset($component)) { $__componentOriginal159d6670770cb479b1921cea6416c26c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal159d6670770cb479b1921cea6416c26c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.app-logo-icon','data' => ['class' => 'size-9 fill-current text-black dark:text-white']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('app-logo-icon'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
 <?php $component->withAttributes(['class' => 'size-9 fill-current text-black dark:text-white']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal159d6670770cb479b1921cea6416c26c)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal159d6670770cb479b1921cea6416c26c)): ?>
 <?php $attributes = $__attributesOriginal159d6670770cb479b1921cea6416c26c; ?>
 <?php unset($__attributesOriginal159d6670770cb479b1921cea6416c26c); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal159d6670770cb479b1921cea6416c26c)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal159d6670770cb479b1921cea6416c26c)): ?>
 <?php $component = $__componentOriginal159d6670770cb479b1921cea6416c26c; ?>
 <?php unset($__componentOriginal159d6670770cb479b1921cea6416c26c); ?>
-<?php } ?>
+<?php endif; ?>
                         </span>
 
                         <span class="sr-only"><?php echo e(config('app.name', 'Laravel')); ?></span>

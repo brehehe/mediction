@@ -12,12 +12,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
             <!-- Supplier Filter -->
             <div>
-                <div <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-                use Livewire\WireDirective;
-
-                SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                     <select class="mt-1 form-control" x-data x-ref="input" x-init="$($refs.input).selectize({
                         dropdownParent: 'body',
                         allowClear: true,
@@ -28,20 +23,15 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     });"
                         wire:model.live="product_id" id="product_id">
                         <option value="">-- Pilih Produk --</option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $products;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $product) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <option value="<?php echo e($product['id']); ?>"><?php echo e($product['name']); ?></option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </select>
                 </div>
             </div>
             <div x-data="{
-                startDate: <?php if ((object) ('start_date') instanceof WireDirective) { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('start_date'->value()); ?>')<?php echo e('start_date'->hasModifier('live') ? '.live' : ''); ?><?php } else { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('start_date'); ?>')<?php } ?>.live,
-                endDate: <?php if ((object) ('end_date') instanceof WireDirective) { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('end_date'->value()); ?>')<?php echo e('end_date'->hasModifier('live') ? '.live' : ''); ?><?php } else { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('end_date'); ?>')<?php } ?>.live,
+                startDate: <?php if ((object) ('start_date') instanceof \Livewire\WireDirective) : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('start_date'->value()); ?>')<?php echo e('start_date'->hasModifier('live') ? '.live' : ''); ?><?php else : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('start_date'); ?>')<?php endif; ?>.live,
+                endDate: <?php if ((object) ('end_date') instanceof \Livewire\WireDirective) : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('end_date'->value()); ?>')<?php echo e('end_date'->hasModifier('live') ? '.live' : ''); ?><?php else : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('end_date'); ?>')<?php endif; ?>.live,
                 init() {
                     flatpickr(this.$refs.startInput, {
                         dateFormat: 'Y-m-d',
@@ -85,14 +75,14 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 </div>
 
                 <!-- Tombol Reset -->
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($start_date || $end_date) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($start_date || $end_date): ?>
                     <div>
                         <button type="button" @click="resetDates()" wire:click='resetDates()'
                             class="mt-1 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none">
                             <i class="fa-regular fa-xmark text-white text-lg"></i>
                         </button>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
     </div>
@@ -135,13 +125,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                $__currentLoopData = $productStockHistorys;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $index => $productStockHistory) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop();
-                    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $productStockHistorys; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $productStockHistory): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr>
                             <td class="center"><?php echo e($productStockHistorys->firstItem() + $index); ?></td>
                             <td><?php echo e($productStockHistory?->product?->sku_number ?? '-'); ?></td>
@@ -156,14 +140,12 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </div>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop();
-                if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="6" class="no-data">Tidak ada data
                             </td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

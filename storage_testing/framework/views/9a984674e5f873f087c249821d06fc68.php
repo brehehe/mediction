@@ -24,15 +24,11 @@
         </div>
     </div>
 
-    <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (session()->has('message')) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session()->has('message')): ?>
         <div class="bg-green-100 border border-green-200 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
             <span class="block sm:inline"><?php echo e(session('message')); ?></span>
         </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <!-- Tabs & Search -->
@@ -64,37 +60,31 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
         <!-- Notification List -->
         <div class="divide-y divide-gray-100">
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-    $__currentLoopData = $notifications;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $notification) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
-                <div class="p-4 hover:bg-gray-50 transition-colors <?php echo e(! $notification->is_read ? 'bg-blue-50/30' : ''); ?>">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $notifications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notification): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                <div class="p-4 hover:bg-gray-50 transition-colors <?php echo e(!$notification->is_read ? 'bg-blue-50/30' : ''); ?>">
                     <div class="flex items-start gap-4">
                         <div class="flex-shrink-0 mt-1">
-                             <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($notification->type === 'product_expiry') { ?>
+                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($notification->type === 'product_expiry'): ?>
                                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600">
                                     <i class="fas fa-box"></i>
                                 </div>
-                             <?php } elseif ($notification->type === 'pending_payment') { ?>
+                             <?php elseif($notification->type === 'pending_payment'): ?>
                                 <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
                                     <i class="fas fa-file-invoice-dollar"></i>
                                 </div>
-                             <?php } elseif ($notification->type === 'defecta') { ?>
+                             <?php elseif($notification->type === 'defecta'): ?>
                                 <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </div>
-                             <?php } else { ?>
+                             <?php else: ?>
                                 <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                                     <i class="fas fa-bell"></i>
                                 </div>
-                             <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-start">
-                                <h3 class="text-sm font-semibold text-gray-900 <?php echo e(! $notification->is_read ? 'text-[#1E3A8A]' : ''); ?>">
+                                <h3 class="text-sm font-semibold text-gray-900 <?php echo e(!$notification->is_read ? 'text-[#1E3A8A]' : ''); ?>">
                                     <?php echo e($notification->title); ?>
 
                                 </h3>
@@ -109,24 +99,22 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             </p>
 
                             <div class="mt-3 flex items-center gap-3">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($notification->data['action_url'])) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($notification->data['action_url'])): ?>
                                     <a href="<?php echo e(url($notification->data['action_url'])); ?>" class="text-xs font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1">
                                         Lihat Detail <i class="fas fa-arrow-right"></i>
                                     </a>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! $notification->is_read) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$notification->is_read): ?>
                                     <button wire:click="markAsRead('<?php echo e($notification->id); ?>')" class="text-xs font-medium text-gray-500 hover:text-gray-700">
                                         Tandai Dibaca
                                     </button>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </div>
                         </div>
                     </div>
                 </div>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 <div class="p-12 text-center">
                     <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
                         <i class="fas fa-bell-slash text-2xl"></i>
@@ -134,7 +122,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     <h3 class="text-lg font-medium text-gray-900">Tidak ada notifikasi</h3>
                     <p class="text-gray-500 mt-1">Belum ada notifikasi yang sesuai dengan filter ini.</p>
                 </div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
         <!-- Pagination -->

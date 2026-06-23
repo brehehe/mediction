@@ -1,27 +1,25 @@
 <!-- Fixed Header -->
 <?php
     use App\Models\Cash\Cash;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$cash = Cash::where('user_id', Auth::id())
-    ->where('company_id', Auth::user()->company_id)
-    ->where('is_active', true)
-    ->first();
+    $cash = Cash::where('user_id', Auth::id())
+        ->where('company_id', Auth::user()->company_id)
+        ->where('is_active', true)
+        ->first();
 ?>
 <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50 px-6 py-3">
     <div class="max-w-full mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
         <!-- Left: Back Button, Logo & Title -->
         <div class="flex items-center gap-4">
             <!-- Back Button -->
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Request::is('user/sale/pos/detail') || Request::is('user/sale/pos/recipe')) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Request::is('user/sale/pos/detail') || Request::is('user/sale/pos/recipe')): ?>
                 <a href="/user/sale/pos" class="text-[#1E3A8A] hover:text-blue-700 transition-colors">
                     <i class="fas fa-arrow-left"></i>
                 </a>
-            <?php } else { ?>
+            <?php else: ?>
                 <a href="/user" class="text-[#1E3A8A] hover:text-blue-700 transition-colors">
                     <i class="fas fa-arrow-left"></i>
                 </a>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             <h1 class="font-bold text-xl text-[#1E3A8A]">
                 <i class="fas fa-pills mr-2"></i><?php echo e(config('app.name')); ?>

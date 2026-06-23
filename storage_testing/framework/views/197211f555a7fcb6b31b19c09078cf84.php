@@ -7,11 +7,7 @@
                     class="p-2 rounded-xl text-[#1E3A8A] hover:bg-[#C3D4EC]/20 transition-all duration-200 cursor-pointer">
                     <i class="fas fa-bars text-lg"></i>
                 </button>
-                <img src="<?php
-use Carbon\Carbon;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                echo e(Auth::user()?->company?->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
+                <img src="<?php echo e(Auth::user()?->company?->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
                     alt="<?php echo e(config('app.name')); ?> Logo" class="h-7 w-auto">
             </div>
 
@@ -41,40 +37,40 @@ use Carbon\Carbon;
                                 </div>
                                 <hr class="mb-3 border-gray-100">
                                 <div class="flex items-center gap-2">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()?->company?->is_lifetime) { ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()?->company?->is_lifetime): ?>
                                         <i class="fas fa-infinity text-green-500"></i>
                                         <div>
                                             <p class="text-xs text-green-600 font-medium">Status: Seumur Hidup</p>
                                         </div>
-                                    <?php } elseif (Auth::user()?->company) { ?>
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($isExpired ?? false) { ?>
+                                    <?php elseif(Auth::user()?->company): ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isExpired ?? false): ?>
                                             <i class="fas fa-exclamation-triangle text-red-500"></i>
                                             <div>
                                                 <p class="text-xs text-red-600 font-medium">Status: EXPIRED</p>
                                                 <p class="text-xs text-red-500"><?php echo e(abs($daysLeft)); ?> hari yang lalu</p>
                                             </div>
-                                        <?php } elseif ($isExpiringSoon ?? false) { ?>
+                                        <?php elseif($isExpiringSoon ?? false): ?>
                                             <i class="fas fa-clock text-orange-500"></i>
                                             <div>
                                                 <p class="text-xs text-orange-600 font-medium">Berakhir Dalam</p>
                                                 <p class="text-xs text-orange-500"><?php echo e($daysLeft); ?> hari lagi</p>
                                             </div>
-                                        <?php } else { ?>
+                                        <?php else: ?>
                                             <i class="fas fa-calendar-check text-green-500"></i>
                                             <div>
                                                 <p class="text-xs text-green-600 font-medium">Aktif Hingga</p>
                                                 <p class="text-xs text-green-500">
-                                                    <?php echo e(isset($expiredDate) ? Carbon::parse($expiredDate)->format('d M Y') : 'N/A'); ?>
+                                                    <?php echo e(isset($expiredDate) ? \Carbon\Carbon::parse($expiredDate)->format('d M Y') : 'N/A'); ?>
 
                                                 </p>
                                             </div>
-                                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                                    <?php } else { ?>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    <?php else: ?>
                                         <i class="fas fa-exclamation-circle text-gray-500"></i>
                                         <div>
                                             <p class="text-xs text-gray-600 font-medium">Tidak ada perusahaan terkait</p>
                                         </div>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -222,7 +218,7 @@ use Carbon\Carbon;
                         class="flex items-center gap-2 sm:gap-3 p-2 rounded-xl hover:bg-[#C3D4EC]/20 transition-all duration-200">
                         <!-- Profile Image -->
                         <div class="h-8 w-8 rounded-lg overflow-hidden bg-white flex items-center justify-center">
-                            <img src="<?php echo e(auth()->user()->profile ? asset('storage/'.auth()->user()->profile) : asset('asset/img/profile.png')); ?>"
+                            <img src="<?php echo e(auth()->user()->profile ? asset('storage/' . auth()->user()->profile) : asset('asset/img/profile.png')); ?>"
                                 alt="Profile" class="h-full w-full object-cover">
                         </div>
                         <!-- Profile Info (Hidden on small screens) -->

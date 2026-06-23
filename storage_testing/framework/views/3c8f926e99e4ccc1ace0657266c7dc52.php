@@ -6,11 +6,7 @@
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Artikel</h1>
             </div>
             <div>
-                <a href="<?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                echo e(route('user.master.article.create')); ?>" class="btn btn-primary">
+                <a href="<?php echo e(route('user.master.article.create')); ?>" class="btn btn-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -59,13 +55,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                $__currentLoopData = $articles;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $index => $article) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop();
-                    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $articles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $article): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr>
                             <td class="center"><?php echo e($articles->firstItem() + $index); ?></td>
                             <td>
@@ -73,25 +63,25 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <div class="text-xs text-gray-500"><?php echo e($article->slug); ?></div>
                             </td>
                             <td>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($article->category) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($article->category): ?>
                                     <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
                                         <?php echo e($article->category->name); ?>
 
                                     </span>
-                                <?php } else { ?>
+                                <?php else: ?>
                                     <span class="text-gray-400">-</span>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                             <td>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($article->is_published) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($article->is_published): ?>
                                     <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
                                         Published
                                     </span>
-                                <?php } else { ?>
+                                <?php else: ?>
                                     <span class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">
                                         Draft
                                     </span>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                             <td><?php echo e($article->published_at ? $article->published_at->format('d/m/Y H:i') : '-'); ?></td>
                             <td class="center">
@@ -116,13 +106,11 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </div>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop();
-                if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="6" class="no-data">Tidak ada data</td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

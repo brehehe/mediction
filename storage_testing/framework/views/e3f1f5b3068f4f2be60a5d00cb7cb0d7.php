@@ -7,22 +7,13 @@
             <h2 class="text-md text-slate-800">Pilih Pasien</h2>
 
             <div class="space-y-4">
-                <?php
-use Illuminate\Support\Js;
-                use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $patients;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $p) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $patients; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $p): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <?php $isActive = $selectedPatientId === $p['id']; ?>
 
                     <button type="button"
-                            <?php SupportCompiledWireKeys::$currentLoop['key'] = 'patient-'.e($p['id']).''; ?>wire:key="patient-<?php echo e($p['id']); ?>"
+                            <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'patient-'.e($p['id']).''; ?>wire:key="patient-<?php echo e($p['id']); ?>"
                             
-                            wire:click="selectPatient(<?php echo Js::from($p['id'])->toHtml() ?>)"
+                            wire:click="selectPatient(<?php echo \Illuminate\Support\Js::from($p['id'])->toHtml() ?>)"
                             class="relative w-full text-left rounded-2xl bg-white p-3 flex gap-2 items-start
                                 border-2 border-slate-100 shadow-sm transition
                                 [-webkit-tap-highlight-color:transparent]
@@ -32,8 +23,8 @@ use Illuminate\Support\Js;
                         
                         <span class="pointer-events-none absolute inset-0 rounded-2xl
                                     <?php echo e($isActive
-                                                            ? 'shadow-[inset_0_0_0_2px_rgba(14,165,233,1)]'
-                                                            : 'shadow-[inset_0_0_0_0_rgba(0,0,0,0)]'); ?>"></span>
+                                        ? 'shadow-[inset_0_0_0_2px_rgba(14,165,233,1)]'
+                                        : 'shadow-[inset_0_0_0_0_rgba(0,0,0,0)]'); ?>"></span>
 
                         
                         <img src="<?php echo e($p['avatar']); ?>"
@@ -72,8 +63,7 @@ use Illuminate\Support\Js;
                             </div>
                         </div>
                     </button>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </div>
 
             
@@ -92,59 +82,50 @@ use Illuminate\Support\Js;
                 <div class="flex items-center gap-2.5 min-w-max py-1">
                     <?php $lastMonth = null; ?>
 
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $dates;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $d) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $dates; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $d): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <?php
                             $active = $selectedDateKey === $d['key'];
-                    $monthChanged = $lastMonth !== $d['month'];
-                    ?>
+                            $monthChanged = $lastMonth !== $d['month'];
+                        ?>
 
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($monthChanged) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($monthChanged): ?>
                             
                             <div class="ml-1 mr-1 flex items-center gap-2">
                                 <span class="text-xs font-extrabold text-slate-600"><?php echo e($d['month']); ?></span>
                                 <span class="h-6 w-px bg-slate-200"></span>
                             </div>
                             <?php $lastMonth = $d['month']; ?>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                         <button type="button"
-                                <?php SupportCompiledWireKeys::$currentLoop['key'] = 'date-'.e($d['key']).''; ?>wire:key="date-<?php echo e($d['key']); ?>"
+                                <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'date-'.e($d['key']).''; ?>wire:key="date-<?php echo e($d['key']); ?>"
                                 wire:click="selectDate('<?php echo e($d['key']); ?>')"
                                 class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center
                                     font-extrabold shadow-sm transition
                                     [-webkit-tap-highlight-color:transparent]
                                     <?php echo e($active ? 'bg-sky-400 text-white shadow-[0_12px_25px_rgba(14,165,233,0.25)]' : 'bg-slate-400/60 text-white/95'); ?>"
                         >
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($d['is_today']) { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($d['is_today']): ?>
                                 <div class="text-[11px] leading-none">Hari</div>
                                 <div class="text-[11px] leading-none mt-0.5">ini</div>
-                            <?php } else { ?>
+                            <?php else: ?>
                                 <div class="text-sm"><?php echo e($d['dow']); ?></div>
                                 <div class="text-base leading-none"><?php echo e($d['day']); ?></div>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </button>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </div>
             </div>
 
 
             
             <div class="grid grid-cols-2 gap-3">
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $polyclinics;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $c) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $polyclinics; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $c): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <?php $active = $selectedPolyclinic === $c['key']; ?>
 
                     <button type="button"
-                            <?php SupportCompiledWireKeys::$currentLoop['key'] = 'cat-'.e($c['key']).''; ?>wire:key="cat-<?php echo e($c['key']); ?>"
-                            wire:click="selectPolyclinic(<?php echo Js::from($c['key'])->toHtml() ?>)"
+                            <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'cat-'.e($c['key']).''; ?>wire:key="cat-<?php echo e($c['key']); ?>"
+                            wire:click="selectPolyclinic(<?php echo \Illuminate\Support\Js::from($c['key'])->toHtml() ?>)"
                             class="relative isolate w-full rounded-2xl p-4 text-left transition
                                 bg-white shadow-sm
                                 appearance-none focus:outline-none
@@ -169,24 +150,19 @@ use Illuminate\Support\Js;
                             </div>
                         </div>
                     </button>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </div>
 
             
             <div class="space-y-2.5 pt-2">
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $doctorSchedules;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $s) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $doctorSchedules; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <?php $isSelected = $selectedScheduleId === $s['id']; ?>
 
                     
                     <div class="rounded-3xl shadow-[0_12px_30px_rgba(15,23,42,0.10)]">
                         <button type="button"
-                                <?php SupportCompiledWireKeys::$currentLoop['key'] = 'schedule-'.e($s['id']).''; ?>wire:key="schedule-<?php echo e($s['id']); ?>"
-                                wire:click="selectSchedule(<?php echo Js::from($s['id'])->toHtml() ?>)"
+                                <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'schedule-'.e($s['id']).''; ?>wire:key="schedule-<?php echo e($s['id']); ?>"
+                                wire:click="selectSchedule(<?php echo \Illuminate\Support\Js::from($s['id'])->toHtml() ?>)"
                                 class="relative w-full text-left rounded-3xl bg-white p-3 flex gap-3 items-center transition
                                     overflow-hidden
                                     [-webkit-tap-highlight-color:transparent]
@@ -195,8 +171,8 @@ use Illuminate\Support\Js;
                             
                             <span class="pointer-events-none absolute inset-0 rounded-3xl
                                         <?php echo e($isSelected
-                                                ? 'shadow-[inset_0_0_0_2px_rgba(14,165,233,1)]'
-                                                : 'shadow-[inset_0_0_0_2px_rgba(226,232,240,1)]'); ?>"></span>
+                                            ? 'shadow-[inset_0_0_0_2px_rgba(14,165,233,1)]'
+                                            : 'shadow-[inset_0_0_0_2px_rgba(226,232,240,1)]'); ?>"></span>
 
                             <img src="<?php echo e($s['avatar']); ?>"
                                 class="w-24 h-24 rounded-2xl object-cover bg-slate-100"
@@ -227,8 +203,8 @@ use Illuminate\Support\Js;
                             <div class="shrink-0 relative">
                                 <div class="w-6 h-6 rounded-2xl flex items-center justify-center transition
                                             <?php echo e($isSelected
-                                                    ? 'bg-sky-500 text-white shadow-[0_10px_25px_rgba(14,165,233,0.25)]'
-                                                    : 'bg-white shadow-[inset_0_0_0_2px_rgba(226,232,240,1)] text-slate-300'); ?>">
+                                                ? 'bg-sky-500 text-white shadow-[0_10px_25px_rgba(14,165,233,0.25)]'
+                                                : 'bg-white shadow-[inset_0_0_0_2px_rgba(226,232,240,1)] text-slate-300'); ?>">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
                                         <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -236,8 +212,7 @@ use Illuminate\Support\Js;
                             </div>
                         </button>
                     </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </div>
         </section>
 
@@ -246,7 +221,7 @@ use Illuminate\Support\Js;
             <div class="pb-[max(env(safe-area-inset-bottom),0.5rem)]"></div>
 
             <div class="px-3 sm:px-4">
-                <div class="mx-auto w-full max-w-[430px] sm:max-w-[640px] md:max-w-[800px] <?php echo e(! $buttonCreate ? 'hidden' : ''); ?>">
+                <div class="mx-auto w-full max-w-[430px] sm:max-w-[640px] md:max-w-[800px] <?php echo e(!$buttonCreate ? 'hidden' : ''); ?>">
                     <button
                         type="button"
                         x-data

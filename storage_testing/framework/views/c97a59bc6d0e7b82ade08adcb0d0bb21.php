@@ -1,45 +1,41 @@
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
 <?php
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\View\AnonymousComponent;
-use Illuminate\View\Compilers\BladeCompiler;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
+use Illuminate\Validation\ValidationException;
+use Livewire\Volt\Component;
 
 ?>
 
 <section class="w-full">
     <?php echo $__env->make('partials.settings-heading', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <?php if (isset($component)) {
-        $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component;
-    } ?>
-<?php if (isset($attributes)) {
-        $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes;
-    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.settings.layout', 'data' => ['heading' => __('Update password'), 'subheading' => __('Ensure your account is using a long, random password to stay secure')]] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+    <?php if (isset($component)) { $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.settings.layout','data' => ['heading' => __('Update password'),'subheading' => __('Ensure your account is using a long, random password to stay secure')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('settings.layout'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['heading' => BladeCompiler::sanitizeComponentAttribute(__('Update password')), 'subheading' => BladeCompiler::sanitizeComponentAttribute(__('Ensure your account is using a long, random password to stay secure'))]); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['heading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Update password')),'subheading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Ensure your account is using a long, random password to stay secure'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
         <form wire:submit="updatePassword" class="mt-6 space-y-6">
             <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'current_password', 'label' => __('Current password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'current_password', 'label' => __('Current password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'current_password','label' => __('Current password'),'type' => 'password','required' => true,'autocomplete' => 'current-password']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'current_password','label' => __('Current password'),'type' => 'password','required' => true,'autocomplete' => 'current-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
             <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'password', 'label' => __('New password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password', 'label' => __('New password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'password','label' => __('New password'),'type' => 'password','required' => true,'autocomplete' => 'new-password']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password','label' => __('New password'),'type' => 'password','required' => true,'autocomplete' => 'new-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
             <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'password_confirmation', 'label' => __('Confirm Password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password_confirmation', 'label' => __('Confirm Password'), 'type' => 'password', 'required' => true, 'autocomplete' => 'new-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'password_confirmation','label' => __('Confirm Password'),'type' => 'password','required' => true,'autocomplete' => 'new-password']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password_confirmation','label' => __('Confirm Password'),'type' => 'password','required' => true,'autocomplete' => 'new-password'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
 
             <div class="flex items-center gap-4">
@@ -60,44 +56,40 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 <?php echo ltrim(ob_get_clean()); ?>
                 </div>
 
-                <?php if (isset($component)) {
-                    $__componentOriginala665a74688c74e9ee80d4fedd2b98434 = $component;
-                } ?>
-<?php if (isset($attributes)) {
-                    $__attributesOriginala665a74688c74e9ee80d4fedd2b98434 = $attributes;
-                } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.action-message', 'data' => ['class' => 'me-3', 'on' => 'password-updated']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                <?php if (isset($component)) { $__componentOriginala665a74688c74e9ee80d4fedd2b98434 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala665a74688c74e9ee80d4fedd2b98434 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.action-message','data' => ['class' => 'me-3','on' => 'password-updated']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('action-message'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['class' => 'me-3', 'on' => 'password-updated']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['class' => 'me-3','on' => 'password-updated']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
                     <?php echo e(__('Saved.')); ?>
 
                  <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434)): ?>
 <?php $attributes = $__attributesOriginala665a74688c74e9ee80d4fedd2b98434; ?>
 <?php unset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434); ?>
-<?php } ?>
-<?php if (isset($__componentOriginala665a74688c74e9ee80d4fedd2b98434)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginala665a74688c74e9ee80d4fedd2b98434)): ?>
 <?php $component = $__componentOriginala665a74688c74e9ee80d4fedd2b98434; ?>
 <?php unset($__componentOriginala665a74688c74e9ee80d4fedd2b98434); ?>
-<?php } ?>
+<?php endif; ?>
             </div>
         </form>
      <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $attributes = $__attributesOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__attributesOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $component = $__componentOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__componentOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
+<?php endif; ?>
 </section><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/settings/password.blade.php ENDPATH**/ ?>

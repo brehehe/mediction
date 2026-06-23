@@ -13,5 +13,5 @@
             echo $slot->toHtml();
             $__env->endSlot();
         }
-?>
+        ?>
     <?php echo $__env->renderComponent(); ?><?php /**PATH /var/www/html/mediction/otto.mediction.id/storage_testing/framework/views/4943bc92ebba41e8b0e508149542e0ad.blade.php ENDPATH**/ ?>

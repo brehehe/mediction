@@ -33,23 +33,16 @@
             <div x-show="isUploading" class="h-2 bg-gray-200 rounded overflow-hidden mt-2">
                 <div class="h-full bg-blue-500 transition-all duration-300" :style="'width: ' + progress + '%'"></div>
             </div>
-            <?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['import'];
-            $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-            if ($__bag->has($__errorArgs[0])) {
-                if (isset($message)) {
-                    $__messageOriginal = $message;
-                }
-                $message = $__bag->first($__errorArgs[0]); ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['import'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                 <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
             <?php unset($message);
-                if (isset($__messageOriginal)) {
-                    $message = $__messageOriginal;
-                }
-            }
-            unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
         <!-- Footer -->

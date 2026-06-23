@@ -2,12 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Slip Gaji - <?php
-use Carbon\Carbon;
-    use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo e($payroll->user->name ?? 'Pegawai'); ?></title>
+    <title>Slip Gaji - <?php echo e($payroll->user->name ?? 'Pegawai'); ?></title>
     <style>
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
@@ -121,9 +116,9 @@ use Carbon\Carbon;
 <body>
 
     <div class="header">
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($payroll->company->logo_url) { ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($payroll->company->logo_url): ?>
             <img src="<?php echo e(public_path('storage/'.$payroll->company->logo_url)); ?>" alt="Logo" style="max-height: 50px; margin-bottom: 10px;">
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <h1>SLIP GAJI</h1>
         <p><strong><?php echo e($payroll->company->name ?? 'Perusahaan'); ?></strong></p>
     </div>
@@ -131,7 +126,7 @@ use Carbon\Carbon;
     <table class="info-table">
         <tr>
             <td class="info-label">Bulan/Tahun</td>
-            <td>: <?php echo e(Carbon::parse($payroll->period)->translatedFormat('F Y')); ?></td>
+            <td>: <?php echo e(\Carbon\Carbon::parse($payroll->period)->translatedFormat('F Y')); ?></td>
             <td class="info-label">Nomor Induk</td>
             <td>: <?php echo e($payroll->user->userDetail->identity_card ?? '-'); ?></td>
         </tr>
@@ -148,24 +143,16 @@ use Carbon\Carbon;
             <td class="col">
                 <div class="section-title">Penerimaan (+)</div>
                 <table class="details-table">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_5 = true;
-    $__currentLoopData = $payroll->details->where('type', 'allowance');
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $detail) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_5 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_5 = true; $__currentLoopData = $payroll->details->where('type', 'allowance'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_5 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <tr>
                         <td><?php echo e($detail->name); ?></td>
                         <td class="amount">Rp <?php echo e(number_format($detail->amount, 0, ',', '.')); ?></td>
                     </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_5) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_5): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     <tr>
                         <td colspan="2" style="font-style: italic; color: #999;">Tidak ada penambahan.</td>
                     </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <tr class="total-row">
                         <td>Total Penerimaan</td>
                         <td class="amount" style="color: green;">Rp <?php echo e(number_format($payroll->total_allowance, 0, ',', '.')); ?></td>
@@ -175,24 +162,16 @@ use Carbon\Carbon;
             <td class="col">
                 <div class="section-title" style="color: darkred;">Mendapatkan Potongan (-)</div>
                 <table class="details-table">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_5 = true;
-    $__currentLoopData = $payroll->details->where('type', 'deduction');
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $detail) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_5 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_5 = true; $__currentLoopData = $payroll->details->where('type', 'deduction'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_5 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <tr>
                         <td><?php echo e($detail->name); ?></td>
                         <td class="amount">Rp <?php echo e(number_format($detail->amount, 0, ',', '.')); ?></td>
                     </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_5) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_5): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     <tr>
                         <td colspan="2" style="font-style: italic; color: #999;">Tidak ada potongan.</td>
                     </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <tr class="total-row">
                         <td>Total Potongan</td>
                         <td class="amount" style="color: darkred;">Rp <?php echo e(number_format($payroll->total_deduction, 0, ',', '.')); ?></td>

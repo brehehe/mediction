@@ -24,42 +24,31 @@
                 <label for="patient_name" class="block text-sm font-medium text-gray-700">Pasien</label>
                 <input type="text" id="patient_name" wire:model.defer="patient_name" placeholder="Masukkan Pasien"
                     disabled class="mt-1 form-control">
-                <?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['patient_name'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['patient_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="doctor_name" class="block text-sm font-medium text-gray-700">Dokter</label>
                 <input type="text" id="doctor_name" disabled wire:model.defer="doctor_name"
                     placeholder="Masukkan Dokter" class="mt-1 form-control">
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['doctor_name'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['doctor_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="heart_rate" class="block text-sm font-medium text-gray-700">Detak Jantung</label>
@@ -71,20 +60,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         bpm
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['heart_rate'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['heart_rate'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="head_circumference" class="block text-sm font-medium text-gray-700">Lingkar Kepala</label>
@@ -96,20 +81,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         bpm
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['head_circumference'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['head_circumference'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="breathing" class="block text-sm font-medium text-gray-700">Pernafasan</label>
@@ -121,20 +102,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         /menit
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['breathing'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['breathing'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="blood_pressure_sistole" class="block text-sm font-medium text-gray-700">Tekanan Darah
@@ -147,20 +124,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         mmHg
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['blood_pressure_sistole'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['blood_pressure_sistole'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="blood_pressure_diastole" class="block text-sm font-medium text-gray-700">Tekanan Darah
@@ -173,20 +146,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         mmHg
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['blood_pressure_diastole'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['blood_pressure_diastole'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="body_temperature" class="block text-sm font-medium text-gray-700">Suhu Tubuh</label>
@@ -198,20 +167,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         °C
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['body_temperature'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['body_temperature'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="height" class="block text-sm font-medium text-gray-700">Tinggi Badan</label>
@@ -223,20 +188,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         cm
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['height'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['height'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label for="weight" class="block text-sm font-medium text-gray-700">Berat Badan</label>
@@ -248,20 +209,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                         kg
                     </span>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['weight'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['weight'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
         <!-- Footer -->

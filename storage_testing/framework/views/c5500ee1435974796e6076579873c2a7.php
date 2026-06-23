@@ -1,8 +1,4 @@
-<?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$__env->startPush('styles'); ?>
+<?php $__env->startPush('styles'); ?>
 <style>
     /* Tab Scrollbar */
     .tab-scroll-wrapper::-webkit-scrollbar { height: 6px; }
@@ -64,9 +60,9 @@ $__env->startPush('styles'); ?>
             <div class="flex items-center gap-2">
                 <label class="font-semibold text-gray-700">Tahun:</label>
                 <select wire:model.live="year" class="border border-gray-300 rounded-lg px-3 py-2 w-32 focus:ring-blue-500 focus:border-blue-500">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php for ($i = date('Y'); $i >= date('Y') - 5; $i--) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php for($i = date('Y'); $i >= date('Y') - 5; $i--): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <option value="<?php echo e($i); ?>"><?php echo e($i); ?></option>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </select>
             </div>
         </div>
@@ -74,11 +70,7 @@ $__env->startPush('styles'); ?>
 
     
     <ul class="flex flex-wrap text-sm font-medium text-center">
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $months;
-$__env->addLoop($__currentLoopData);
-foreach ($__currentLoopData as $key => $label) {
-    $__env->incrementLoopIndices();
-    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $months; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
             <li class="me-2 mb-2">
                 <button wire:click="selectMonth('<?php echo e($key); ?>')"
                     class="inline-block px-4 py-2.5 rounded-lg transition-all <?php echo e($selectedMonth === $key ? 'text-white bg-blue-600 font-semibold' : 'text-gray-700 bg-gray-100 hover:text-blue-600 hover:bg-gray-200'); ?>">
@@ -86,8 +78,7 @@ foreach ($__currentLoopData as $key => $label) {
 
                 </button>
             </li>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-$loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
     </ul>
 
     
@@ -106,28 +97,23 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                 </thead>
                 <tbody>
                     <?php
-                $dataUmum = [
-                    'Nama Klinik' => $companies['name'] ?? '-',
-                    'Kode Faskes' => $companies['code_health_facility'] ?? '-',
-                    'Alamat Lengkap Klinik' => $companies['company_detail']['address'] ?? '-',
-                    'Nama Pimpinan Klinik' => $companies['pic_name'] ?? '-',
-                    'Telepon/ Ponsel Klinik' => $companies['phone'] ?? '-',
-                    'e-mail Klinik' => $companies['email'] ?? '-',
-                    'Bulan & Tahun Pelaporan' => $months[$selectedMonth].' '.$year,
-                ];
-?>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $dataUmum;
-$__env->addLoop($__currentLoopData);
-foreach ($__currentLoopData as $uraian => $data) {
-    $__env->incrementLoopIndices();
-    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        $dataUmum = [
+                            'Nama Klinik' => $companies['name'] ?? '-',
+                            'Kode Faskes' => $companies['code_health_facility'] ?? '-',
+                            'Alamat Lengkap Klinik' => $companies['company_detail']['address'] ?? '-',
+                            'Nama Pimpinan Klinik' => $companies['pic_name'] ?? '-',
+                            'Telepon/ Ponsel Klinik' => $companies['phone'] ?? '-',
+                            'e-mail Klinik' => $companies['email'] ?? '-',
+                            'Bulan & Tahun Pelaporan' => $months[$selectedMonth] . ' ' . $year
+                        ];
+                    ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $dataUmum; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $uraian => $data): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3 text-center border border-gray-300 font-semibold"><?php echo e($loop->iteration); ?></td>
                             <td class="px-4 py-3 border border-gray-300"><?php echo e($uraian); ?></td>
                             <td class="px-4 py-3 border border-gray-300 <?php echo e($loop->last ? 'font-semibold text-blue-600' : ''); ?>"><?php echo e($data); ?></td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-$loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -267,12 +253,8 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($activities['pain_data']['pain_data']) && $activities['pain_data']['pain_data']->count() > 0) { ?>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $activities['pain_data']['pain_data'];
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $index => $pain) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($activities['pain_data']['pain_data']) && $activities['pain_data']['pain_data']->count() > 0): ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $activities['pain_data']['pain_data']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $pain): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-3 py-2 text-center border border-gray-300"><?php echo e($index + 1); ?></td>
                                     <td class="px-3 py-2 border border-gray-300"><?php echo e($pain['icd10_name']); ?></td>
@@ -295,16 +277,15 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                                     <td class="px-3 py-2 text-center border border-gray-300 bg-pink-50 font-semibold"><?php echo e($pain['total_female']); ?></td>
                                     <td class="px-3 py-2 text-center border border-gray-300 bg-gray-200 font-bold"><?php echo e($pain['grand_total']); ?></td>
                                 </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-                        <?php } else { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                        <?php else: ?>
                             <tr>
                                 <td colspan="16" class="px-3 py-4 text-center border border-gray-300 text-gray-500">
                                     Tidak ada data untuk bulan <?php echo e($months[$selectedMonth]); ?> <?php echo e($year); ?>
 
                                 </td>
                             </tr>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -325,12 +306,8 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($activities['pain_data']['top_pain_data']) && $activities['pain_data']['top_pain_data']->count() > 0) { ?>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $activities['pain_data']['top_pain_data'];
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $index => $disease) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($activities['pain_data']['top_pain_data']) && $activities['pain_data']['top_pain_data']->count() > 0): ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $activities['pain_data']['top_pain_data']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $disease): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-3 py-2 text-center border border-gray-300"><?php echo e($index + 1); ?></td>
                                     <td class="px-3 py-2 border border-gray-300"><?php echo e($disease['icd10_name']); ?></td>
@@ -338,16 +315,15 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                                     <td class="px-3 py-2 text-center border border-gray-300 bg-blue-50 font-semibold"><?php echo e($disease['total_male']); ?></td>
                                     <td class="px-3 py-2 text-center border border-gray-300 bg-pink-50 font-semibold"><?php echo e($disease['total_female']); ?></td>
                                 </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-                        <?php } else { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                        <?php else: ?>
                             <tr>
                                 <td colspan="5" class="px-3 py-4 text-center border border-gray-300 text-gray-500">
                                     Tidak ada data untuk bulan <?php echo e($months[$selectedMonth]); ?> <?php echo e($year); ?>
 
                                 </td>
                             </tr>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -380,12 +356,8 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($activities['clinic_visit_data']) && count($activities['clinic_visit_data']) > 0) { ?>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $activities['clinic_visit_data'];
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $index => $row) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($activities['clinic_visit_data']) && count($activities['clinic_visit_data']) > 0): ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $activities['clinic_visit_data']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr class="hover:bg-gray-50">
                                 <td class="px-3 py-2 text-center border border-gray-300"><?php echo e($index + 1); ?></td>
                                 <td class="px-3 py-2 border border-gray-300"><?php echo e($row['name']); ?></td>
@@ -394,8 +366,7 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                                 <td class="px-3 py-2 text-center border border-gray-300 bg-blue-50"><?php echo e($row['old_l']); ?></td>
                                 <td class="px-3 py-2 text-center border border-gray-300 bg-pink-50"><?php echo e($row['old_p']); ?></td>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         
                         <tr class="bg-gray-100 font-bold">
                             <td class="px-3 py-2 text-center border border-gray-300" colspan="2">Total</td>
@@ -404,13 +375,13 @@ $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireCompo
                             <td class="px-3 py-2 text-center border border-gray-300 bg-blue-100"><?php echo e(collect($activities['clinic_visit_data'])->take(2)->sum('old_l')); ?></td>
                             <td class="px-3 py-2 text-center border border-gray-300 bg-pink-100"><?php echo e(collect($activities['clinic_visit_data'])->take(2)->sum('old_p')); ?></td>
                         </tr>
-                    <?php } else { ?>
+                    <?php else: ?>
                         <tr>
                             <td colspan="6" class="px-3 py-4 text-center border border-gray-300 text-gray-500">
                                 Tidak ada data kunjungan untuk periode ini
                             </td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tbody>
                 </table>
             </div>

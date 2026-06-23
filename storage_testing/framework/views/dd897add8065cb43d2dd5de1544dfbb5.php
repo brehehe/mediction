@@ -30,11 +30,7 @@
             <div class="text-center md:text-left">
                 <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-blue-400 tracking-tight">ANTREAN
                     POLIKLINIK</h1>
-                <p class="text-lg md:text-xl text-slate-400 mt-2 font-medium"><?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                echo e(config('app.name')); ?></p>
+                <p class="text-lg md:text-xl text-slate-400 mt-2 font-medium"><?php echo e(config('app.name')); ?></p>
             </div>
             <div class="text-center md:text-right">
                 <div class="text-4xl md:text-6xl lg:text-7xl font-mono font-bold text-white tracking-widest">
@@ -46,13 +42,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
         <!-- Queue Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 md:gap-8 lg:gap-10">
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                $__currentLoopData = $queues;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $queue) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop();
-                    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $queues; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $queue): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                 <div
                     class="bg-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-700/50 flex flex-col h-full transform transition hover:scale-[1.02] duration-300">
                     <div class="p-5 md:p-8 bg-gradient-to-r from-blue-700 to-blue-600 shadow-inner">
@@ -99,7 +89,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         </div>
                     </div>
 
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($queue['status'] !== 'Kosong') { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($queue['status'] !== 'Kosong'): ?>
                         <div class="bg-blue-500/10 py-4 text-center border-t border-slate-700/30">
                             <span
                                 class="text-blue-400 font-black uppercase tracking-[0.25em] text-xs md:text-sm animate-pulse inline-block">
@@ -107,11 +97,9 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
                             </span>
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop();
-                if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 <div
                     class="col-span-full flex flex-col items-center justify-center py-32 md:py-48 bg-slate-800/50 rounded-[3rem] border-2 border-dashed border-slate-700 shadow-inner">
                     <div class="text-6xl md:text-8xl text-slate-700 mb-6 opacity-40">
@@ -120,7 +108,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     <p class="text-xl md:text-3xl text-slate-500 font-bold tracking-wide italic">Beri tahu jadwal dokter
                         terlebih dahulu</p>
                 </div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
         <!-- Footer / Marquee -->

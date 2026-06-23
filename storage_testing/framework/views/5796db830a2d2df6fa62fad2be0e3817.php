@@ -8,13 +8,7 @@
 
         
         <div class="absolute top-0 -right-40 w-[40rem] h-[40rem] rounded-full">
-            <img src="<?php
-use Illuminate\View\ComponentAttributeBag;
-            use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-            use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-            use TallStackUi\View\Components\Modal;
-
-            echo e(asset('asset/img/mobile/logo-starkids-1.png')); ?>" alt="<?php echo e(config('app.name')); ?>"
+            <img src="<?php echo e(asset('asset/img/mobile/logo-starkids-1.png')); ?>" alt="<?php echo e(config('app.name')); ?>"
                 class="mx-auto drop-shadow-md opacity-20" />
         </div>
 
@@ -55,20 +49,16 @@ use Illuminate\View\ComponentAttributeBag;
                                         focus:outline-none focus-visible:outline-none
                                         focus:ring-4 focus:ring-sky-500/20
                                         focus:border-slate-200" />
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['contect'];
-            $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-            if ($__bag->has($__errorArgs[0])) {
-                if (isset($message)) {
-                    $__messageOriginal = $message;
-                }
-                $message = $__bag->first($__errorArgs[0]); ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['contect'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                 <p class="mt-2 text-xs text-rose-600"><?php echo e($message); ?></p>
                             <?php unset($message);
-                if (isset($__messageOriginal)) {
-                    $message = $__messageOriginal;
-                }
-            }
-            unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
 
                         
@@ -112,20 +102,16 @@ use Illuminate\View\ComponentAttributeBag;
                                 </svg>
                             </button>
 
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['password'];
-            $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-            if ($__bag->has($__errorArgs[0])) {
-                if (isset($message)) {
-                    $__messageOriginal = $message;
-                }
-                $message = $__bag->first($__errorArgs[0]); ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['password'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                 <p class="mt-2 text-xs text-rose-600"><?php echo e($message); ?></p>
                             <?php unset($message);
-                if (isset($__messageOriginal)) {
-                    $message = $__messageOriginal;
-                }
-            }
-            unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
 
                         
@@ -166,33 +152,29 @@ use Illuminate\View\ComponentAttributeBag;
             </div>
         </div>
     </div>
-    <?php if (isset($component)) {
-        $__componentOriginal93360b397272e82c601608cfc5cba0d9 = $component;
-    } ?>
-<?php if (isset($attributes)) {
-        $__attributesOriginal93360b397272e82c601608cfc5cba0d9 = $attributes;
-    } ?>
-<?php $component = Modal::resolve(['id' => 'modal-id', 'center' => true] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+    <?php if (isset($component)) { $__componentOriginal93360b397272e82c601608cfc5cba0d9 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal93360b397272e82c601608cfc5cba0d9 = $attributes; } ?>
+<?php $component = TallStackUi\View\Components\Modal::resolve(['id' => 'modal-id','center' => true] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('ts-modal'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(Modal::ignoredParameterNames()); ?>
-<?php } ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\TallStackUi\View\Components\Modal::ignoredParameterNames()); ?>
+<?php endif; ?>
 <?php $component->withAttributes([]); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
         <form>
 
         </form>
      <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal93360b397272e82c601608cfc5cba0d9)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal93360b397272e82c601608cfc5cba0d9)): ?>
 <?php $attributes = $__attributesOriginal93360b397272e82c601608cfc5cba0d9; ?>
 <?php unset($__attributesOriginal93360b397272e82c601608cfc5cba0d9); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal93360b397272e82c601608cfc5cba0d9)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal93360b397272e82c601608cfc5cba0d9)): ?>
 <?php $component = $__componentOriginal93360b397272e82c601608cfc5cba0d9; ?>
 <?php unset($__componentOriginal93360b397272e82c601608cfc5cba0d9); ?>
-<?php } ?>
+<?php endif; ?>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/mobile/authenticate/authenticate-login-index.blade.php ENDPATH**/ ?>

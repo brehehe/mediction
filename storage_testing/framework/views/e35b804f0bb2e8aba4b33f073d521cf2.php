@@ -25,23 +25,16 @@
                 </label>
                 <input type="number" id="newQuantity" wire:model.defer="newQuantity"
                     class="mt-1 form-control" placeholder="Masukkan kuantitas baru" min="0" step="1">
-                <?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['newQuantity'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['newQuantity'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <div class="mb-4">
@@ -50,20 +43,16 @@ if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]-->
                 </label>
                 <textarea id="updateReason" wire:model.defer="updateReason" rows="3"
                     class="mt-1 form-control" placeholder="Jelaskan alasan perubahan stok..."></textarea>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['updateReason'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['updateReason'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded">

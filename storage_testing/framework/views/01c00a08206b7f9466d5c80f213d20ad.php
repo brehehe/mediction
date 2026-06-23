@@ -1,12 +1,9 @@
-<?php
-use Illuminate\View\ComponentAttributeBag;
-
-// [BlazeFolded]:{flux::icon.chevron-down}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/icon/chevron-down.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::icon.chevron-right}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/icon/chevron-right.blade.php}:{1776985208}?>
-<?php $attributes ??= new ComponentAttributeBag;
+<?php # [BlazeFolded]:{flux::icon.chevron-down}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/icon/chevron-down.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::icon.chevron-right}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/icon/chevron-right.blade.php}:{1776985208} ?>
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];
-$__propNames = ComponentAttributeBag::extractPropNames(([
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'expandable' => false,
     'expanded' => true,
     'heading' => null,
@@ -20,7 +17,7 @@ foreach ($attributes->all() as $__key => $__value) {
     }
 }
 
-$attributes = new ComponentAttributeBag($__newAttributes);
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
 unset($__propNames);
 unset($__newAttributes);
@@ -36,19 +33,17 @@ foreach (array_filter(([
 $__defined_vars = get_defined_vars();
 
 foreach ($attributes->all() as $__key => $__value) {
-    if (array_key_exists($__key, $__defined_vars)) {
-        unset($$__key);
-    }
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
 }
 
 unset($__defined_vars, $__key, $__value); ?>
 
-<?php if ($expandable && $heading) { ?>
+<?php if ($expandable && $heading): ?>
 
 <ui-disclosure
     <?php echo e($attributes->class('group/disclosure')); ?>
 
-    <?php if ($expanded === true) { ?> open <?php } ?>
+    <?php if($expanded === true): ?> open <?php endif; ?>
     data-flux-navlist-group
 >
     <button
@@ -71,7 +66,7 @@ unset($__defined_vars, $__key, $__value); ?>
         <span class="text-sm font-medium leading-none"><?php echo e($heading); ?></span>
     </button>
 
-    <div class="relative hidden space-y-[2px] ps-7 data-open:block" <?php if ($expanded === true) { ?> data-open <?php } ?>>
+    <div class="relative hidden space-y-[2px] ps-7 data-open:block" <?php if($expanded === true): ?> data-open <?php endif; ?>>
         <div class="absolute inset-y-[3px] start-0 ms-4 w-px bg-zinc-200 dark:bg-white/30"></div>
 
         <?php echo e($slot); ?>
@@ -79,7 +74,7 @@ unset($__defined_vars, $__key, $__value); ?>
     </div>
 </ui-disclosure>
 
-<?php } elseif ($heading) { ?>
+<?php elseif ($heading): ?>
 
 <div <?php echo e($attributes->class('block space-y-[2px]')); ?>>
     <div class="px-1 py-2">
@@ -92,12 +87,12 @@ unset($__defined_vars, $__key, $__value); ?>
     </div>
 </div>
 
-<?php } else { ?>
+<?php else: ?>
 
 <div <?php echo e($attributes->class('block space-y-[2px]')); ?>>
     <?php echo e($slot); ?>
 
 </div>
 
-<?php } ?>
+<?php endif; ?>
 <?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/flux/navlist/group.blade.php ENDPATH**/ ?>

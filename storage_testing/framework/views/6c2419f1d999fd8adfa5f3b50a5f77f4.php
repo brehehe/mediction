@@ -13,12 +13,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-blue-100 text-sm font-medium">Total Stock Opname</p>
-                    <h3 class="text-3xl font-bold mt-2"><?php
-use Carbon\Carbon;
-                    use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                    echo e(number_format($this->totalStockOpname, 0, ',', '.')); ?></h3>
+                    <h3 class="text-3xl font-bold mt-2"><?php echo e(number_format($this->totalStockOpname, 0, ',', '.')); ?></h3>
                 </div>
                 <div class="bg-white/20 rounded-full p-4">
                     <i class="fas fa-list text-2xl"></i>
@@ -118,26 +113,20 @@ use Carbon\Carbon;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                    $__currentLoopData = $finances;
-                    $__env->addLoop($__currentLoopData);
-                    foreach ($__currentLoopData as $index => $finance) {
-                        $__env->incrementLoopIndices();
-                        $loop = $__env->getLastLoop();
-                        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $finances; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $finance): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr>
                             <td class="center"><?php echo e($finances->firstItem() + $index); ?></td>
                             <td><?php echo e($finance->code ?? '-'); ?></td>
-                            <td><?php echo e($finance->date ? Carbon::parse($finance->date)->locale('id')->isoFormat('D MMMM Y') : '-'); ?>
+                            <td><?php echo e($finance->date ? \Carbon\Carbon::parse($finance->date)->locale('id')->isoFormat('D MMMM Y') : '-'); ?>
 
                             </td>
-                            <td><?php echo e($finance->total_loss_value ? 'Rp '.number_format($finance->total_loss_value, 0, ',', '.') : '-'); ?>
+                            <td><?php echo e($finance->total_loss_value ? 'Rp ' . number_format($finance->total_loss_value, 0, ',', '.') : '-'); ?>
 
                             </td>
-                            <td><?php echo e($finance->total_excess_value ? 'Rp '.number_format($finance->total_excess_value, 0, ',', '.') : '-'); ?>
+                            <td><?php echo e($finance->total_excess_value ? 'Rp ' . number_format($finance->total_excess_value, 0, ',', '.') : '-'); ?>
 
                             </td>
-                            <td><?php echo e($finance->grand_total ? 'Rp '.number_format($finance->grand_total, 0, ',', '.') : '-'); ?>
+                            <td><?php echo e($finance->grand_total ? 'Rp ' . number_format($finance->grand_total, 0, ',', '.') : '-'); ?>
 
                             </td>
                             <td class="center">
@@ -150,14 +139,12 @@ use Carbon\Carbon;
                                 </div>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                    $loop = $__env->getLastLoop();
-                    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="10" class="no-data">Tidak ada data
                             </td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

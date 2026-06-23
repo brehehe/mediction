@@ -1,37 +1,29 @@
-<?php // [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::radio.group}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/group/index.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::radio}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::radio.group}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/radio/group/index.blade.php}:{1776985208} ?>
 <?php
 
-use Illuminate\View\AnonymousComponent;
-use Illuminate\View\Compilers\BladeCompiler;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
+use Livewire\Volt\Component;
 
 ?>
 
 <section class="w-full">
     <?php echo $__env->make('partials.settings-heading', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <?php if (isset($component)) {
-        $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component;
-    } ?>
-<?php if (isset($attributes)) {
-        $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes;
-    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.settings.layout', 'data' => ['heading' => __('Appearance'), 'subheading' => __('Update the appearance settings for your account')]] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+    <?php if (isset($component)) { $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.settings.layout','data' => ['heading' => __('Appearance'),'subheading' =>  __('Update the appearance settings for your account')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('settings.layout'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['heading' => BladeCompiler::sanitizeComponentAttribute(__('Appearance')), 'subheading' => BladeCompiler::sanitizeComponentAttribute(__('Update the appearance settings for your account'))]); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['heading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Appearance')),'subheading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute( __('Update the appearance settings for your account'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-        <?php ob_start(); ?><?php $__blaze->pushData(['xData' => true, 'variant' => 'segmented', 'xModel' => '$flux.appearance']);
-        $__env->pushConsumableComponentData(['xData' => true, 'variant' => 'segmented', 'xModel' => '$flux.appearance']); ?><ui-radio-group class="block flex p-1 rounded-lg bg-zinc-800/5 dark:bg-white/10 h-10 p-1" x-data="" x-model="$flux.appearance"  data-flux-radio-group-segmented>
+        <?php ob_start(); ?><?php $__blaze->pushData(['xData' => true, 'variant' => 'segmented', 'xModel' => '$flux.appearance']); $__env->pushConsumableComponentData(['xData' => true, 'variant' => 'segmented', 'xModel' => '$flux.appearance']); ?><ui-radio-group class="block flex p-1 rounded-lg bg-zinc-800/5 dark:bg-white/10 h-10 p-1" x-data="" x-model="$flux.appearance"  data-flux-radio-group-segmented>
         <?php ob_start(); ?>
             <?php ob_start(); ?><ui-radio class="flex whitespace-nowrap flex-1 justify-center items-center gap-2 rounded-md data-checked:shadow-xs text-sm font-medium text-zinc-600 hover:text-zinc-800 dark:hover:text-white dark:text-white/70 data-checked:text-zinc-800 dark:data-checked:text-white data-checked:bg-white dark:data-checked:bg-white/20 [&amp;[disabled]]:opacity-50 dark:[&amp;[disabled]]:opacity-75 [&amp;[disabled]]:cursor-default [&amp;[disabled]]:pointer-events-none px-4" value="light" data-flux-control data-flux-radio-segmented tabindex="-1">
             <svg class="shrink-0 [:where(&amp;)]:size-5 text-zinc-500 dark:text-zinc-400 [ui-radio[data-checked]_&]:text-zinc-800 dark:[ui-radio[data-checked]_&]:text-white" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
@@ -69,16 +61,15 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
         <?php echo trim(ob_get_clean()); ?>
 
     </ui-radio-group>
-<?php $__blaze->popData();
-        $__env->popConsumableComponentData(); ?><?php echo ltrim(ob_get_clean()); ?>
+<?php $__blaze->popData(); $__env->popConsumableComponentData(); ?><?php echo ltrim(ob_get_clean()); ?>
      <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $attributes = $__attributesOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__attributesOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $component = $__componentOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__componentOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
+<?php endif; ?>
 </section><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/settings/appearance.blade.php ENDPATH**/ ?>

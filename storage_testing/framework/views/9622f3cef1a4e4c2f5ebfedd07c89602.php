@@ -23,11 +23,7 @@
                             </svg>
                             Export Report
                         </button>
-                        <a href="<?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                        echo e(route('user.master.promotion.create')); ?>"
+                        <a href="<?php echo e(route('user.master.promotion.create')); ?>"
                             class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
                             <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -74,7 +70,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
         </div>
 
         <!-- Analytics Content -->
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($analytics) { ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($analytics): ?>
 
             <!-- Overview Cards -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -175,28 +171,23 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <h3 class="text-lg font-medium text-gray-900">Revenue by Type</h3>
                     </div>
                     <div class="p-6">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($analytics['revenue_impact']['revenue_by_type']) &&
-                                                        count($analytics['revenue_impact']['revenue_by_type']) > 0) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($analytics['revenue_impact']['revenue_by_type']) &&
+                                count($analytics['revenue_impact']['revenue_by_type']) > 0): ?>
                             <div class="space-y-3">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $analytics['revenue_impact']['revenue_by_type'];
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $type => $revenue) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $analytics['revenue_impact']['revenue_by_type']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $type => $revenue): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                     <div class="flex items-center justify-between">
                                         <span
                                             class="text-sm font-medium text-gray-900"><?php echo e(ucfirst(str_replace('_', ' ', $type))); ?></span>
                                         <span class="text-sm text-gray-500">Rp
                                             <?php echo e(number_format($revenue, 0, ',', '.')); ?></span>
                                     </div>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="text-center py-8 text-gray-500">
                                 <p>Belum ada data revenue</p>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
 
@@ -206,7 +197,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <h3 class="text-lg font-medium text-gray-900">Customer Engagement</h3>
                     </div>
                     <div class="p-6">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($analytics['customer_engagement'])) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($analytics['customer_engagement'])): ?>
                             <div class="space-y-4">
                                 <div class="flex justify-between">
                                     <span class="text-sm text-gray-500">Unique Customers</span>
@@ -229,11 +220,11 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         class="font-medium"><?php echo e($analytics['customer_engagement']['average_promotions_per_customer'] ?? 0); ?></span>
                                 </div>
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="text-center py-8 text-gray-500">
                                 <p>Belum ada data customer engagement</p>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -247,8 +238,8 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <h3 class="text-lg font-medium text-gray-900">Top ROI Promotions</h3>
                     </div>
                     <div class="overflow-hidden">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($analytics['revenue_impact']['roi_by_promotion']) &&
-                            count($analytics['revenue_impact']['roi_by_promotion']) > 0) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($analytics['revenue_impact']['roi_by_promotion']) &&
+                                count($analytics['revenue_impact']['roi_by_promotion']) > 0): ?>
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-gray-50">
                                     <tr>
@@ -264,11 +255,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = array_slice($analytics['revenue_impact']['roi_by_promotion'], 0, 5);
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $promo) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = array_slice($analytics['revenue_impact']['roi_by_promotion'], 0, 5); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $promo): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                         <tr>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                                 <?php echo e($promo['promotion_name'] ?? 'Unknown'); ?>
@@ -286,15 +273,14 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 </span>
                                             </td>
                                         </tr>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                 </tbody>
                             </table>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="text-center py-8 text-gray-500">
                                 <p>Belum ada data ROI promosi</p>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
 
@@ -304,7 +290,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <h3 class="text-lg font-medium text-gray-900">Customer Segments</h3>
                     </div>
                     <div class="p-6">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($analytics['customer_engagement']['customer_segments'])) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($analytics['customer_engagement']['customer_segments'])): ?>
                             <div class="space-y-4">
                                 <?php $segments = $analytics['customer_engagement']['customer_segments']; ?>
 
@@ -332,15 +318,15 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                     </span>
                                 </div>
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="text-center py-8 text-gray-500">
                                 <p>Belum ada data customer segments</p>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>
-        <?php } else { ?>
+        <?php else: ?>
             <!-- Loading State -->
             <div class="text-center py-12">
                 <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" fill="none" viewBox="0 0 24 24">
@@ -352,7 +338,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 </svg>
                 <p class="mt-2 text-gray-500">Memuat data analytics...</p>
             </div>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
     <!-- Loading Overlay -->

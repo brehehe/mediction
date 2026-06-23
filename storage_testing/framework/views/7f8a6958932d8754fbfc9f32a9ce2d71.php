@@ -4,11 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <title><?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-    use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-    echo e(config('app.name')); ?></title>
+    <title><?php echo e(config('app.name')); ?></title>
     <!-- Tailwind CSS & Font Awesome -->
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -19,15 +15,15 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
         integrity="sha512-Ars0BmSwpsUJnWMw+KoUKGKunT7+T8NGK0ORRKj+HT8naZzLSIQoOSIIM3oyaJljgLxFi0xImI5oZkAWEFARSA=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()) { ?>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->company->icon) { ?>
-            <link rel="icon" href="<?php echo e(asset('storage/'.Auth::user()->company->icon)); ?>">
-        <?php } else { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()): ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->company->icon): ?>
+            <link rel="icon" href="<?php echo e(asset('storage/' . Auth::user()->company->icon)); ?>">
+        <?php else: ?>
             <link rel="icon" href="<?php echo e(asset('asset/img/icon.webp')); ?>">
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-    <?php } else { ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php else: ?>
         <link rel="icon" href="<?php echo e(asset('asset/img/icon.webp')); ?>">
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <style>
         body {
             font-family: 'Inter', Arial, sans-serif;
@@ -97,7 +93,7 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
             transition: background-color 0.2s ease-in-out;
         }
     </style>
-    <?php echo FrontendAssets::styles(); ?>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
@@ -113,7 +109,7 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
         integrity="sha512-IOebNkvA/HZjMM7MxL0NYeLYEalloZ8ckak+NDtOViP7oiYzG5vn6WVXyrJDiJPhl4yRdmNAG49iuLmhkUdVsQ=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <?php echo FrontendAssets::scripts(); ?>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
     <?php echo $__env->yieldPushContent('scripts'); ?>
     <script>

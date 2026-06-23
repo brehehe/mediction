@@ -36,17 +36,7 @@
 
     
     <div class="space-y-4 mb-6">
-        <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-        if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-        $__currentLoopData = $updates;
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $update) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop();
-            $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $updates; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $update): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow">
                 <div class="p-6">
                     <div class="flex items-start justify-between">
@@ -57,17 +47,17 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                     <?php echo e($types[$update->type] ?? $update->type); ?>
 
                                 </span>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($update->is_active) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($update->is_active): ?>
                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                         <i class="fas fa-check-circle mr-1"></i>
                                         Aktif
                                     </span>
-                                <?php } else { ?>
+                                <?php else: ?>
                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                                         <i class="fas fa-times-circle mr-1"></i>
                                         Tidak Aktif
                                     </span>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </div>
 
                             <h3 class="text-lg font-semibold text-gray-900 mb-2"><?php echo e($update->title); ?></h3>
@@ -101,19 +91,17 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     </div>
                 </div>
             </div>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop();
-        if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-12 text-center">
                 <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
                 <p class="text-gray-500 text-lg">Belum ada update sistem</p>
                 <p class="text-gray-400 text-sm mt-2">Klik tombol "Buat Update Baru" untuk menambahkan</p>
             </div>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
     
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($updates->hasPages()) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($updates->hasPages()): ?>
         <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-5">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
@@ -129,5 +117,5 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 </div>
             </div>
         </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/admin/system-update/admin-system-update-index.blade.php ENDPATH**/ ?>

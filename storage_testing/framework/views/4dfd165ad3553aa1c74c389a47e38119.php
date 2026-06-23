@@ -491,11 +491,7 @@
                 <div class="header">
                     <div class="logo-section">
                         <div class="logo-placeholder">
-                            <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                            use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                            echo e($clinic['name']); ?>
+                            <?php echo e($clinic['name']); ?>
 
                         </div>
                         <div class="clinic-info">
@@ -599,11 +595,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $medicines;
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $medicine) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $medicines; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $medicine): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 <td class="no-col"><?php echo e($medicine['no']); ?></td>
                                 <td class="medicine-col">
@@ -621,8 +613,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                     </div>
                                 </td>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tbody>
                 </table>
 

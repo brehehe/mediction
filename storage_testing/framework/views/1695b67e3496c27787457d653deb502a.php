@@ -1,10 +1,5 @@
 <!DOCTYPE html>
-<html lang="<?php
-use Carbon\Carbon;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-echo e(str_replace('_', '-', app()->getLocale())); ?>">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,18 +58,18 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
                 <div class="bg-white dark:bg-slate-800 overflow-hidden shadow-xl sm:rounded-lg border border-gray-200 dark:border-slate-700">
                     <div class="p-6 text-center">
                         <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Antrian Saat Ini</h2>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($currentQueue) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($currentQueue): ?>
                             <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-8 mb-4">
                                 <div class="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2"><?php echo e($currentQueue['queue_number']); ?></div>
                                 <div class="text-xl text-gray-700 dark:text-gray-300"><?php echo e($currentQueue['patient_name']); ?></div>
                                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-2">Sedang Dilayani</div>
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <div class="bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg p-8 mb-4">
                                 <div class="text-4xl font-bold text-gray-400 dark:text-gray-500 mb-2">-</div>
                                 <div class="text-xl text-gray-500 dark:text-gray-400">Belum ada antrian yang dipanggil</div>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                             <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
@@ -111,13 +106,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700" id="queue-table-body">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-$__currentLoopData = $todayQueues;
-$__env->addLoop($__currentLoopData);
-foreach ($__currentLoopData as $queue) {
-    $__env->incrementLoopIndices();
-    $loop = $__env->getLastLoop();
-    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $todayQueues; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $queue): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <tr class="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors duration-200">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-lg font-bold text-gray-900 dark:text-white"><?php echo e($queue['queue_number']); ?></div>
@@ -127,38 +116,36 @@ foreach ($__currentLoopData as $queue) {
                                         <div class="text-sm text-gray-500 dark:text-gray-400"><?php echo e($queue['gender']); ?>, <?php echo e($queue['age']); ?> tahun</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                        <?php echo e(Carbon::parse($queue['queue_time'])->format('H:i')); ?>
+                                        <?php echo e(\Carbon\Carbon::parse($queue['queue_time'])->format('H:i')); ?>
 
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($queue['status'] === 'Menunggu') { ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($queue['status'] === 'Menunggu'): ?>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
                                                 Menunggu
                                             </span>
-                                        <?php } elseif ($queue['status'] === 'Sedang Dilayani') { ?>
+                                        <?php elseif($queue['status'] === 'Sedang Dilayani'): ?>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
                                                 Sedang Dilayani
                                             </span>
-                                        <?php } elseif ($queue['status'] === 'Selesai') { ?>
+                                        <?php elseif($queue['status'] === 'Selesai'): ?>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
                                                 Selesai
                                             </span>
-                                        <?php } else { ?>
+                                        <?php else: ?>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
                                                 Dibatalkan
                                             </span>
-                                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </td>
                                 </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-$loop = $__env->getLastLoop();
-if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                 <tr>
                                     <td colspan="4" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                                         Belum ada antrian hari ini
                                     </td>
                                 </tr>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -194,7 +181,7 @@ if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><
 
             // Auto refresh queue data every 10 seconds
             setInterval(() => {
-                fetch('<?php echo e(route('queue.data')); ?>')
+                fetch('<?php echo e(route("queue.data")); ?>')
                     .then(response => response.json())
                     .then(data => {
                         // Update current queue display

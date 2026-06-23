@@ -1,11 +1,5 @@
 <div>
-    <?php
-use Carbon\Carbon;
-    use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-    use Livewire\WireDirective;
-
-    echo $__env->make('livewire.admin.consultation.patient.admin-consultation-patient-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php echo $__env->make('livewire.admin.consultation.patient.admin-consultation-patient-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -26,7 +20,7 @@ use Carbon\Carbon;
         <div class="p-6 bg-white shadow rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <div x-data="{
-                    date: <?php if ((object) ('filterBirthDate') instanceof WireDirective) { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('filterBirthDate'->value()); ?>')<?php echo e('filterBirthDate'->hasModifier('live') ? '.live' : ''); ?><?php } else { ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('filterBirthDate'); ?>')<?php } ?>.live,
+                    date: <?php if ((object) ('filterBirthDate') instanceof \Livewire\WireDirective) : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('filterBirthDate'->value()); ?>')<?php echo e('filterBirthDate'->hasModifier('live') ? '.live' : ''); ?><?php else : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e('filterBirthDate'); ?>')<?php endif; ?>.live,
                     init() {
                         flatpickr(this.$refs.dateInput, {
                             dateFormat: 'Y-m-d',
@@ -40,11 +34,11 @@ use Carbon\Carbon;
                     <label class="block text-sm font-medium text-gray-700">Tanggal Lahir</label>
                     <div class="relative flex items-center">
                         <input type="text" x-ref="dateInput" x-model="date" class="mt-1 form-control bg-white" placeholder="Pilih Tanggal">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($filterBirthDate) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($filterBirthDate): ?>
                             <button type="button" @click="date = ''; $refs.dateInput._flatpickr.clear()" wire:click="$set('filterBirthDate', '')" class="absolute right-3 top-1/2 transform text-gray-400 hover:text-red-500">
                                 <i class="fa-regular fa-circle-xmark"></i>
                             </button>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -93,13 +87,7 @@ use Carbon\Carbon;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-    $__currentLoopData = $patients;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $index => $patient) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $patients; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $patient): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr>
                             <td class="center"><?php echo e($patients->firstItem() + $index); ?></td>
                             <td><?php echo e($patient->companyRoles->first()?->medical_record_number ?? '-'); ?></td>
@@ -108,8 +96,8 @@ use Carbon\Carbon;
                             <td><?php echo e($patient->userDetail->address ?? '-'); ?></td>
                             <td>
                                 <?php echo e($patient?->userDetail?->birth_date
-                        ? Carbon::parse($patient->userDetail->birth_date)->locale('id')->translatedFormat('d F Y')
-                        : '-'); ?>
+                                    ? \Carbon\Carbon::parse($patient->userDetail->birth_date)->locale('id')->translatedFormat('d F Y')
+                                    : '-'); ?>
 
                             </td>
                             
@@ -144,13 +132,11 @@ use Carbon\Carbon;
                                 </div>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="7" class="no-data">Tidak ada data</td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

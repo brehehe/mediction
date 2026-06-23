@@ -11,12 +11,7 @@
     <div class="mb-6 border-b border-gray-200">
         <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-500">
             <li class="mr-2">
-                <button wire:click="$set('filterStatus', 'all')" class="inline-flex p-4 border-b-2 rounded-t-lg group <?php
-use Carbon\Carbon;
-                use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                echo e($filterStatus === 'all' ? 'text-blue-600 border-blue-600 active' : 'border-transparent hover:text-gray-600 hover:border-gray-300'); ?>">Seluruh Data</button>
+                <button wire:click="$set('filterStatus', 'all')" class="inline-flex p-4 border-b-2 rounded-t-lg group <?php echo e($filterStatus === 'all' ? 'text-blue-600 border-blue-600 active' : 'border-transparent hover:text-gray-600 hover:border-gray-300'); ?>">Seluruh Data</button>
             </li>
             <li class="mr-2">
                 <button wire:click="$set('filterStatus', 'pending')" class="inline-flex p-4 border-b-2 rounded-t-lg group <?php echo e($filterStatus === 'pending' ? 'text-blue-600 border-blue-600 active' : 'border-transparent hover:text-gray-600 hover:border-gray-300'); ?>">Perlu Persetujuan (Pending)</button>
@@ -71,28 +66,22 @@ use Carbon\Carbon;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                $__currentLoopData = $leaves;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $index => $record) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop();
-                    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $leaves; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $record): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <tr>
                         <td class="center"><?php echo e($leaves->firstItem() + $index); ?></td>
                         <td class="font-medium"><?php echo e($record->user->name ?? '-'); ?></td>
                         <td><?php echo e(ucfirst($record->type)); ?></td>
-                        <td><?php echo e(Carbon::parse($record->start_date)->format('d M Y')); ?></td>
-                        <td><?php echo e(Carbon::parse($record->end_date)->format('d M Y')); ?></td>
+                        <td><?php echo e(\Carbon\Carbon::parse($record->start_date)->format('d M Y')); ?></td>
+                        <td><?php echo e(\Carbon\Carbon::parse($record->end_date)->format('d M Y')); ?></td>
                         <td class="text-xs max-w-[200px] truncate" title="<?php echo e($record->reason); ?>"><?php echo e($record->reason); ?></td>
                         <td class="center">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($record->attachment_path) { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->attachment_path): ?>
                             <a href="<?php echo e(Storage::url($record->attachment_path)); ?>" target="_blank" class="text-blue-600 hover:text-blue-800 transition-colors" title="Lihat Lampiran">
                                 <i class="fas fa-file-alt"></i>
                             </a>
-                            <?php } else { ?>
+                            <?php else: ?>
                             -
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </td>
                         <td class="center">
                             <?php
@@ -101,14 +90,14 @@ use Carbon\Carbon;
                                     'approved' => 'bg-green-100 text-green-800 border border-green-200',
                                     'rejected' => 'bg-red-100 text-red-800 border border-red-200',
                                 ];
-                    ?>
+                            ?>
                             <span class="px-3 py-1 rounded-full text-xs font-semibold <?php echo e($statusBadgeColors[$record->status] ?? 'bg-gray-100 text-gray-800 border border-gray-200'); ?>">
                                 <?php echo e(ucfirst($record->status)); ?>
 
                             </span>
                         </td>
                         <td class="center">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($record->status === 'pending') { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->status === 'pending'): ?>
                             <div class="flex items-center justify-center gap-1">
                                 <button type="button" wire:click="approve('<?php echo e($record->id); ?>')" onclick="confirm('Yakin ingin menyetujui?') || event.stopImmediatePropagation()" class="btn btn-icon text-green-600 hover:text-green-800 transition-colors" title="Setujui">
                                     <i class="fas fa-check-circle text-lg"></i>
@@ -117,18 +106,16 @@ use Carbon\Carbon;
                                     <i class="fas fa-times-circle text-lg"></i>
                                 </button>
                             </div>
-                            <?php } else { ?>
+                            <?php else: ?>
                             -
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </td>
                     </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop();
-                if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     <tr>
                         <td colspan="9" class="no-data">Tidak ada data cuti.</td>
                     </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

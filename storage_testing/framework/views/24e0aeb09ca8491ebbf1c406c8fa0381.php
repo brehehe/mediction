@@ -1,12 +1,7 @@
-<?php
-use Illuminate\View\AnonymousComponent;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-
-$attributes ??= new ComponentAttributeBag;
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];
-$__propNames = ComponentAttributeBag::extractPropNames((['method']));
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames((['method']));
 
 foreach ($attributes->all() as $__key => $__value) {
     if (in_array($__key, $__propNames)) {
@@ -16,7 +11,7 @@ foreach ($attributes->all() as $__key => $__value) {
     }
 }
 
-$attributes = new ComponentAttributeBag($__newAttributes);
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
 unset($__propNames);
 unset($__newAttributes);
@@ -28,9 +23,7 @@ foreach (array_filter((['method']), 'is_string', ARRAY_FILTER_USE_KEY) as $__key
 $__defined_vars = get_defined_vars();
 
 foreach ($attributes->all() as $__key => $__value) {
-    if (array_key_exists($__key, $__defined_vars)) {
-        unset($$__key);
-    }
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
 }
 
 unset($__defined_vars, $__key, $__value); ?>
@@ -45,58 +38,50 @@ $type = match ($method) {
 };
 ?>
 
-<?php if (isset($component)) {
-    $__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb = $component;
-} ?>
-<?php if (isset($attributes)) {
-    $__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb = $attributes;
-} ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'laravel-exceptions-renderer::components.badge', 'data' => ['type' => ''.e($type).'']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php if (isset($component)) { $__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'laravel-exceptions-renderer::components.badge','data' => ['type' => ''.e($type).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('laravel-exceptions-renderer::badge'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
 <?php $component->withAttributes(['type' => ''.e($type).'']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
-    <?php if (isset($component)) {
-        $__componentOriginalba2eecb54ab69c011eea9820c76048d8 = $component;
-    } ?>
-<?php if (isset($attributes)) {
-        $__attributesOriginalba2eecb54ab69c011eea9820c76048d8 = $attributes;
-    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'laravel-exceptions-renderer::components.icons.globe', 'data' => ['class' => 'w-2.5 h-2.5']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+    <?php if (isset($component)) { $__componentOriginalba2eecb54ab69c011eea9820c76048d8 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalba2eecb54ab69c011eea9820c76048d8 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'laravel-exceptions-renderer::components.icons.globe','data' => ['class' => 'w-2.5 h-2.5']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('laravel-exceptions-renderer::icons.globe'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
 <?php $component->withAttributes(['class' => 'w-2.5 h-2.5']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginalba2eecb54ab69c011eea9820c76048d8)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalba2eecb54ab69c011eea9820c76048d8)): ?>
 <?php $attributes = $__attributesOriginalba2eecb54ab69c011eea9820c76048d8; ?>
 <?php unset($__attributesOriginalba2eecb54ab69c011eea9820c76048d8); ?>
-<?php } ?>
-<?php if (isset($__componentOriginalba2eecb54ab69c011eea9820c76048d8)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalba2eecb54ab69c011eea9820c76048d8)): ?>
 <?php $component = $__componentOriginalba2eecb54ab69c011eea9820c76048d8; ?>
 <?php unset($__componentOriginalba2eecb54ab69c011eea9820c76048d8); ?>
-<?php } ?>
+<?php endif; ?>
     <?php echo e($method); ?>
 
  <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb)): ?>
 <?php $attributes = $__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb; ?>
 <?php unset($__attributesOriginal0bc865510ef3ecddbe48edc4e8cc9ddb); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb)): ?>
 <?php $component = $__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb; ?>
 <?php unset($__componentOriginal0bc865510ef3ecddbe48edc4e8cc9ddb); ?>
-<?php } ?>
+<?php endif; ?>
 <?php /**PATH /var/www/html/mediction/otto.mediction.id/vendor/laravel/framework/src/Illuminate/Foundation/resources/exceptions/renderer/components/http-method.blade.php ENDPATH**/ ?>

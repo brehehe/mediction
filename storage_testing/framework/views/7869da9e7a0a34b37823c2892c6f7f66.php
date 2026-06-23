@@ -1,18 +1,15 @@
 <?php
-
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
     Config::set('terbilang.locale', 'id');
 ?>
 <div class="kwitansi-container">
     <div class="content">
         <div class="header">
             <div class="logo-section">
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->company->logo) { ?>
-                    <img src="<?php echo e(asset('storage/'.Auth::user()->company->logo)); ?>" alt="Logo" style="height: 60px;">
-                <?php } else { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->company->logo): ?>
+                    <img src="<?php echo e(asset('storage/' . Auth::user()->company->logo)); ?>" alt="Logo" style="height: 60px;">
+                <?php else: ?>
                     <div class="logo-placeholder" style="font-size: 20px; font-weight: bold;"><?php echo e(Auth::user()->company->name); ?></div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <div class="company-subtitle"><?php echo e(Auth::user()->company->address); ?></div>
             </div>
             <div class="title-section">
@@ -46,9 +43,9 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
                     <div class="info-label">Untuk pembayaran</div>
                     <div class="info-colon">:</div>
                     <div class="info-value">
-                        <?php echo e($payment->description ?: 'Pembayaran Transaksi '.$payment->transaction->code); ?>
+                        <?php echo e($payment->description ?: 'Pembayaran Transaksi ' . $payment->transaction->code); ?>
 
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($payment->is_down_payment) { ?> (Down Payment) <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($payment->is_down_payment): ?> (Down Payment) <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>

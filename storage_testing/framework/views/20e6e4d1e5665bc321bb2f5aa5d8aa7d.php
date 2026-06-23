@@ -1,10 +1,5 @@
 <div>
-    <?php
-use Carbon\Carbon;
-    use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo $__env->make('livewire.admin.consultation.consultation.admin-consultation-consultation-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php echo $__env->make('livewire.admin.consultation.consultation.admin-consultation-consultation-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
@@ -26,14 +21,9 @@ use Carbon\Carbon;
                     <label class="block text-sm font-medium text-gray-700">Lokasi</label>
                     <select class="mt-1 form-control w-full" wire:model.live='location_id'>
                         <option value="">Semua Lokasi</option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $locations;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $id => $name) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $locations; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $id => $name): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <option value="<?php echo e($id); ?>"><?php echo e($name); ?></option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </select>
                 </div>
             </div>
@@ -80,13 +70,7 @@ use Carbon\Carbon;
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-    $__currentLoopData = $transactions;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $index => $transaction) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $transactions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $transaction): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr
                             class="hover:bg-green-50 <?php echo e(in_array($transaction->status, ['draft_consultation', 'call_consultation', 'confirmation_call', 'consultation']) ? '' : ($transaction->status == 'canceled' ? 'bg-red-100' : 'bg-green-100')); ?>">
                             <td class="text-center"><?php echo e($transactions->firstItem() + $index); ?></td>
@@ -94,17 +78,17 @@ use Carbon\Carbon;
                                 <div class="flex flex-col">
                                     <span class="font-medium text-gray-900"><?php echo e($transaction->code_consultation ?? '-'); ?></span>
                                     <span class="text-xs text-gray-500 ml-1">
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->is_on_call) { ?>
-                                            <?php echo e($transaction->schedule_time ? Carbon::parse($transaction->schedule_time)->format('H:i') : '-'); ?> (On-Call)
-                                        <?php } else { ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->is_on_call): ?>
+                                            <?php echo e($transaction->schedule_time ? \Carbon\Carbon::parse($transaction->schedule_time)->format('H:i') : '-'); ?> (On-Call)
+                                        <?php else: ?>
                                             <?php echo e($transaction?->controlDoctor?->start_time_get); ?> - <?php echo e($transaction?->controlDoctor?->end_time_get); ?>
 
-                                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </span>
                                 </div>
                             </td>
                             <td class="text-sm whitespace-nowrap">
-                                <?php echo e($transaction->created_at ? Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-'); ?>
+                                <?php echo e($transaction->created_at ? \Carbon\Carbon::parse($transaction->created_at)->locale('id')->isoFormat('DD MMMM YYYY HH:mm') : '-'); ?>
 
                             </td>
                             <td class="text-sm whitespace-nowrap">
@@ -112,50 +96,50 @@ use Carbon\Carbon;
                             </td>
                             <td class="font-medium text-gray-900 whitespace-nowrap"><?php echo e($transaction->patient_name ?? '-'); ?></td>
                             <td class="text-sm whitespace-nowrap">
-                                <?php echo e($transaction?->patient?->userDetail?->birth_date ? Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('DD MMM YY') : '-'); ?>
+                                <?php echo e($transaction?->patient?->userDetail?->birth_date ? \Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->locale('id')->isoFormat('DD MMM YY') : '-'); ?>
 
                             </td>
                             <td class="text-sm whitespace-nowrap"><?php echo e($transaction?->patient?->phone ?? '-'); ?></td>
                             <td class="text-sm whitespace-nowrap"><?php echo e($transaction?->doctor?->name ?? '-'); ?></td>
                             <td class="text-sm whitespace-nowrap"><?php echo e($transaction->location_name ?? '-'); ?></td>
                             <td>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->status == 'draft_consultation') { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->status == 'draft_consultation'): ?>
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                         Draft
                                     </span>
-                                <?php } elseif ($transaction->status == 'call_consultation') { ?>
+                                <?php elseif($transaction->status == 'call_consultation'): ?>
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                                         Panggilan
                                     </span>
-                                <?php } elseif ($transaction->status == 'confirmation_call') { ?>
+                                <?php elseif($transaction->status == 'confirmation_call'): ?>
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                         Konfirmasi
                                     </span>
-                                <?php } elseif ($transaction->status == 'consultation') { ?>
+                                <?php elseif($transaction->status == 'consultation'): ?>
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                         Konsultasi
                                     </span>
-                                <?php } else { ?>
+                                <?php else: ?>
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                                         Selesai
                                     </span>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                             <td class="text-center">
                                 <div class="flex items-center justify-center gap-1">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! $transaction->transactionPhysicalExamination) { ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$transaction->transactionPhysicalExamination): ?>
                                         <button
                                             class="btn btn-icon text-green-600 hover:text-green-800 transition-colors edit-btn"
                                             wire:click="createPhysicalExam('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-file-medical"></i>
                                         </button>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->status == 'draft_consultation') { ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->status == 'draft_consultation'): ?>
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
                                             wire:click="confirmCallPatient('<?php echo e($transaction->id); ?>')">
@@ -166,7 +150,7 @@ use Carbon\Carbon;
                                             wire:click="confirmCancelled('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
-                                    <?php } elseif ($transaction->status == 'call_consultation') { ?>
+                                    <?php elseif($transaction->status == 'call_consultation'): ?>
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
                                             wire:click="confirmCall('<?php echo e($transaction->id); ?>')">
@@ -177,7 +161,7 @@ use Carbon\Carbon;
                                             wire:click="confirmCancelled('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
-                                    <?php } elseif ($transaction->status == 'confirmation_call') { ?>
+                                    <?php elseif($transaction->status == 'confirmation_call'): ?>
                                         <button
                                             class="btn btn-icon text-green-600 hover:text-green-800 transition-colors edit-btn"
                                             wire:click="confirmConsultation('<?php echo e($transaction->id); ?>')">
@@ -188,7 +172,7 @@ use Carbon\Carbon;
                                             wire:click="confirmCancelled('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
-                                    <?php } elseif ($transaction->status == 'consultation') { ?>
+                                    <?php elseif($transaction->status == 'consultation'): ?>
                                         <button
                                             class="btn btn-icon text-green-600 hover:text-green-800 transition-colors edit-btn"
                                             wire:click="confirmConsultation('<?php echo e($transaction->id); ?>')">
@@ -199,24 +183,22 @@ use Carbon\Carbon;
                                             wire:click="confirmCancelled('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
-                                    <?php } else { ?>
+                                    <?php else: ?>
                                         <button
                                             class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn"
                                             wire:click="confirmDetail('<?php echo e($transaction->id); ?>')">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </div>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="11" class="no-data">Tidak ada data
                             </td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

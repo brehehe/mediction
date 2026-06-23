@@ -1,8 +1,6 @@
 <?php
-use App\Models\Company\Company;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$company = Company::where('code', 'Strkds')->first();
+    use App\Models\Company\Company;
+    $company = Company::where('code', 'Strkds')->first();
 ?>
 <div class="min-h-screen flex flex-col md:flex-row bg-white font-['Inter'] overflow-hidden">
     <!-- Left Side: Visual Experience (Desktop Only) -->
@@ -14,7 +12,7 @@ $company = Company::where('code', 'Strkds')->first();
         <div class="absolute inset-0 flex flex-col justify-between p-12 lg:p-16 text-white">
             <div class="flex items-center gap-4 animate-fade-in-down">
                 <div class="p-3 bg-white rounded-2xl shadow-xl flex items-center justify-center min-w-[60px] h-14">
-                    <img src="<?php echo e($company ? ($company->logo ? asset('storage/'.$company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>z"
+                    <img src="<?php echo e($company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>z"
                         alt="Logo" class="h-10 w-auto object-contain">
                 </div>
             </div>
@@ -49,7 +47,7 @@ $company = Company::where('code', 'Strkds')->first();
             <!-- Branding & Welcome -->
             <div class="mb-10 text-center md:text-left">
                 <div class="inline-flex items-center justify-center p-2 bg-blue-50 rounded-2xl mb-6 md:hidden">
-                    <img src="<?php echo e($company ? ($company->logo ? asset('storage/'.$company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>z"
+                    <img src="<?php echo e($company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>z"
                         alt="Logo" class="h-12 w-auto">
                 </div>
 
@@ -80,13 +78,11 @@ $company = Company::where('code', 'Strkds')->first();
                             class="block w-full pl-16 pr-4 py-3 bg-slate-50 border-2 border-transparent ring-1 ring-slate-100 rounded-[28px] text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition-all shadow-sm group-hover:bg-white group-hover:ring-slate-200"
                             placeholder="Username atau Email">
                     </div>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['username_or_email'];
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['username_or_email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) {
-    if (isset($message)) {
-        $__messageOriginal = $message;
-    }
-    $message = $__bag->first($__errorArgs[0]); ?> <span
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <span
                             class="text-[10px] font-black text-red-500 uppercase tracking-widest ml-4 mt-1 flex items-center gap-1">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
@@ -97,11 +93,9 @@ if ($__bag->has($__errorArgs[0])) {
 
                         </span>
                     <?php unset($message);
-    if (isset($__messageOriginal)) {
-        $message = $__messageOriginal;
-    }
-}
-unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
                 <!-- Password -->
@@ -145,13 +139,11 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
                             </template>
                         </button>
                     </div>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['password'];
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['password'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) {
-    if (isset($message)) {
-        $__messageOriginal = $message;
-    }
-    $message = $__bag->first($__errorArgs[0]); ?> <span
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <span
                             class="text-[10px] font-black text-red-500 uppercase tracking-widest ml-4 mt-1 flex items-center gap-1">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd"
@@ -162,11 +154,9 @@ if ($__bag->has($__errorArgs[0])) {
 
                         </span>
                     <?php unset($message);
-    if (isset($__messageOriginal)) {
-        $message = $__messageOriginal;
-    }
-}
-unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
                 <!-- Remember Me & Extra Action -->

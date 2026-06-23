@@ -1,9 +1,6 @@
 <?php
-use App\Models\Company\Company;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$company = Company::where('code', 'Strkds')->first();
+    use App\Models\Company\Company;
+    $company = Company::where('code', 'Strkds')->first();
 ?>
 <div class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-lg p-6 relative overflow-hidden">
@@ -11,7 +8,7 @@ $company = Company::where('code', 'Strkds')->first();
 
         <!-- Logo & Welcome -->
         <div class="flex flex-col items-center mb-6">
-            <img src="<?php echo e($company ? ($company->logo ? asset('storage/'.$company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>"
+            <img src="<?php echo e($company ? ($company->logo ? asset('storage/' . $company->logo) : asset('asset/img/logo.png')) : asset('asset/img/logo-starkids.png')); ?>"
                 alt="Logo <?php echo e(config('app.name')); ?>" class="h-12 drop-shadow-md mb-4">
             <h1 class="text-2xl font-bold text-[#1E3A8A]">Selamat Datang Kembali!</h1>
             <p class="text-gray-600 text-sm">Akses dashboard admin Anda dengan aman</p>
@@ -37,20 +34,16 @@ $company = Company::where('code', 'Strkds')->first();
                         </svg>
                     </div>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['username_or_email'];
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['username_or_email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) {
-    if (isset($message)) {
-        $__messageOriginal = $message;
-    }
-    $message = $__bag->first($__errorArgs[0]); ?>
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <span class="text-sm text-red-500"><?php echo e($message); ?></span>
                 <?php unset($message);
-    if (isset($__messageOriginal)) {
-        $message = $__messageOriginal;
-    }
-}
-unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <!-- Password dengan Toggle -->
@@ -73,20 +66,16 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
                         </svg>
                     </button>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['password'];
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['password'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) {
-    if (isset($message)) {
-        $__messageOriginal = $message;
-    }
-    $message = $__bag->first($__errorArgs[0]); ?>
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <span class="text-sm text-red-500"><?php echo e($message); ?></span>
                 <?php unset($message);
-    if (isset($__messageOriginal)) {
-        $message = $__messageOriginal;
-    }
-}
-unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <!-- Ingat Saya -->
@@ -119,7 +108,7 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
     </div>
 
     
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($this->systemUpdates->count() > 0) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($this->systemUpdates->count() > 0): ?>
         <div x-data="{ expanded: false, show: true }" x-show="show" class="fixed bottom-4 left-4 z-50 max-w-sm">
 
             
@@ -161,11 +150,7 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
 
                 
                 <div class="max-h-96 overflow-y-auto p-4 space-y-3">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $this->systemUpdates;
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $update) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $this->systemUpdates; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $update): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <div
                             class="bg-<?php echo e($update->typeColor); ?>-50 border border-<?php echo e($update->typeColor); ?>-200 rounded-lg p-3 hover:shadow-md transition-shadow">
                             <div class="flex items-start gap-2">
@@ -184,8 +169,7 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
                                 </div>
                             </div>
                         </div>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </div>
 
                 
@@ -197,5 +181,5 @@ unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireCompone
                 </div>
             </div>
         </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/auth/login/auth-login-index.blade.php ENDPATH**/ ?>

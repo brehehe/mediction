@@ -1,8 +1,4 @@
-<?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$__env->startSection('content'); ?>
+<?php $__env->startSection('content'); ?>
     <div class="container-fluid">
         <div class="row">
             <div class="col-12">
@@ -53,13 +49,7 @@ $__env->startSection('content'); ?>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-$__currentLoopData = $prescriptions;
-$__env->addLoop($__currentLoopData);
-foreach ($__currentLoopData as $index => $prescription) {
-    $__env->incrementLoopIndices();
-    $loop = $__env->getLastLoop();
-    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $prescriptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $prescription): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                         <tr>
                                             <td><?php echo e($prescriptions->firstItem() + $index); ?></td>
                                             <td>
@@ -80,14 +70,14 @@ foreach ($__currentLoopData as $index => $prescription) {
                                             </td>
                                             <td><?php echo e($prescription->poly_name); ?></td>
                                             <td>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($prescription->status == 'completed') { ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($prescription->status == 'completed'): ?>
                                                     <span class="badge badge-success">Selesai</span>
-                                                <?php } elseif ($prescription->status == 'processing') { ?>
+                                                <?php elseif($prescription->status == 'processing'): ?>
                                                     <span class="badge badge-warning">Diproses</span>
-                                                <?php } else { ?>
+                                                <?php else: ?>
                                                     <span
                                                         class="badge badge-secondary"><?php echo e(ucfirst($prescription->status)); ?></span>
-                                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </td>
                                             <td>
                                                 <div class="btn-group" role="group">
@@ -118,9 +108,7 @@ foreach ($__currentLoopData as $index => $prescription) {
                                                 </div>
                                             </td>
                                         </tr>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-$loop = $__env->getLastLoop();
-if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                         <tr>
                                             <td colspan="9" class="text-center">
                                                 <div class="py-4">
@@ -129,13 +117,13 @@ if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><
                                                 </div>
                                             </td>
                                         </tr>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </tbody>
                             </table>
                         </div>
 
                         <!-- Pagination -->
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($prescriptions->hasPages()) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($prescriptions->hasPages()): ?>
                             <div class="row">
                                 <div class="col-md-6">
                                     <p class="text-muted">
@@ -151,7 +139,7 @@ if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><
                                     </div>
                                 </div>
                             </div>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>

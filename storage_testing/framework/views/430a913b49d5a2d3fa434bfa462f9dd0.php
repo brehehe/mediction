@@ -1,14 +1,9 @@
 <?php
-
-use Illuminate\Support\Arr;
-use Illuminate\Support\Js;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
     $personalize = $classes();
 ?>
 
-<div x-data="{ selected: <?php if (! $selected) { ?> <?php echo TallStackUi::blade($attributes, $livewire)->entangle(); ?> <?php } else { ?> <?php echo Js::from($selected)->toHtml() ?> <?php } ?>, tabs: [] }" class="<?php echo e($personalize['base.wrapper']); ?>">
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! $scrollOnMobile) { ?>
+<div x-data="{ selected: <?php if(!$selected): ?> <?php echo TallStackUi::blade($attributes, $livewire)->entangle(); ?> <?php else: ?> <?php echo \Illuminate\Support\Js::from($selected)->toHtml() ?> <?php endif; ?>, tabs: [] }" class="<?php echo e($personalize['base.wrapper']); ?>">
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$scrollOnMobile): ?>
     <div class="<?php echo e($personalize['base.padding']); ?>">
         <select x-model="selected" class="<?php echo e($personalize['base.select']); ?>" aria-label="Select a tab" x-on:change="$refs.ul.dispatchEvent(new CustomEvent('navigate', {detail: {select: selected}}));">
             <template x-for="item in tabs">
@@ -17,8 +12,8 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
             </template>
         </select>
     </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-    <ul role="tablist" class="<?php echo Arr::toCssClasses([$personalize['base.body'], 'hidden sm:flex' => ! $scrollOnMobile]); ?>" <?php echo e($attributes->only('x-on:navigate')); ?> x-ref="ul">
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <ul role="tablist" class="<?php echo \Illuminate\Support\Arr::toCssClasses([$personalize['base.body'], 'hidden sm:flex' => ! $scrollOnMobile]); ?>" <?php echo e($attributes->only('x-on:navigate')); ?> x-ref="ul">
         <template x-for="item in tabs">
             <li role="tab"
                 tabindex="0"
@@ -28,7 +23,7 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
                 x-bind:class="{
                     '<?php echo e($personalize['item.select']); ?>' : selected === item.tab,
                     '<?php echo e($personalize['item.unselect']); ?>' : selected !== item.tab,
-                    'hidden sm:flex': selected !== item.tab && ! <?php echo Js::from($scrollOnMobile)->toHtml() ?>,
+                    'hidden sm:flex': selected !== item.tab && ! <?php echo \Illuminate\Support\Js::from($scrollOnMobile)->toHtml() ?>,
                 }">
                 <div class="<?php echo e($personalize['item.wrapper']); ?>">
                     <template x-if="item.left">
@@ -42,7 +37,7 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
             </li>
         </template>
     </ul>
-    <hr class="<?php echo Arr::toCssClasses([$personalize['base.divider'], 'hidden sm:block' => ! $scrollOnMobile]); ?>">
+    <hr class="<?php echo \Illuminate\Support\Arr::toCssClasses([$personalize['base.divider'], 'hidden sm:block' => ! $scrollOnMobile]); ?>">
     <div class="<?php echo e($personalize['base.content']); ?>">
         <?php echo e($slot); ?>
 

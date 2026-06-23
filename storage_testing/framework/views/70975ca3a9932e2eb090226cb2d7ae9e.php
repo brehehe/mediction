@@ -1,5 +1,5 @@
 <?php
-$personalize = $classes();
+    $personalize = $classes();
 ?>
 
 <span class="<?php echo e($personalize['text']); ?>">

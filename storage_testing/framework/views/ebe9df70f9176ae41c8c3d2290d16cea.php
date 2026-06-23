@@ -1,50 +1,45 @@
-<?php // [BlazeFolded]:{flux::link}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/link.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::text}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/text.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::text}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/text.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::link}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/link.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::text}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/text.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::text}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/text.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
 <?php
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\View\AnonymousComponent;
-use Illuminate\View\Compilers\BladeCompiler;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
+use Livewire\Volt\Component;
 
 ?>
 
 <section class="w-full">
     <?php echo $__env->make('partials.settings-heading', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <?php if (isset($component)) {
-        $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component;
-    } ?>
-<?php if (isset($attributes)) {
-        $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes;
-    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.settings.layout', 'data' => ['heading' => __('Profile'), 'subheading' => __('Update your name and email address')]] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+    <?php if (isset($component)) { $__componentOriginal951a5936e8413b65cd052beecc1fba57 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal951a5936e8413b65cd052beecc1fba57 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.settings.layout','data' => ['heading' => __('Profile'),'subheading' => __('Update your name and email address')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('settings.layout'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['heading' => BladeCompiler::sanitizeComponentAttribute(__('Profile')), 'subheading' => BladeCompiler::sanitizeComponentAttribute(__('Update your name and email address'))]); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['heading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Profile')),'subheading' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('Update your name and email address'))]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'name', 'label' => __('Name'), 'type' => 'text', 'required' => true, 'autofocus' => true, 'autocomplete' => 'name']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'name', 'label' => __('Name'), 'type' => 'text', 'required' => true, 'autofocus' => true, 'autocomplete' => 'name'], [], ['label', 'required', 'autofocus'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'name','label' => __('Name'),'type' => 'text','required' => true,'autofocus' => true,'autocomplete' => 'name']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'name','label' => __('Name'),'type' => 'text','required' => true,'autofocus' => true,'autocomplete' => 'name'], [], ['label', 'required', 'autofocus'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
 
             <div>
                 <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'email', 'label' => __('Email'), 'type' => 'email', 'required' => true, 'autocomplete' => 'email']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'email', 'label' => __('Email'), 'type' => 'email', 'required' => true, 'autocomplete' => 'email'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'email','label' => __('Email'),'type' => 'email','required' => true,'autocomplete' => 'email']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'email','label' => __('Email'),'type' => 'email','required' => true,'autocomplete' => 'email'], [], ['label', 'required'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user() instanceof MustVerifyEmail && ! auth()->user()->hasVerifiedEmail()) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail()): ?>
                     <div>
                         <?php ob_start(); ?><p class="[:where(&amp;)]:font-normal [:where(&amp;)]:text-sm [:where(&amp;)]:text-zinc-500 [:where(&amp;)]:dark:text-white/70 mt-4" data-flux-text ><?php ob_start(); ?>
                             <?php echo e(__('Your email address is unverified.')); ?>
@@ -56,14 +51,14 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
                             <?php echo trim(ob_get_clean()); ?></a><?php echo ltrim(ob_get_clean()); ?>
                         <?php echo trim(ob_get_clean()); ?></p><?php echo ltrim(ob_get_clean()); ?>
 
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (session('status') === 'verification-link-sent') { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('status') === 'verification-link-sent'): ?>
                             <?php ob_start(); ?><p class="[:where(&amp;)]:font-normal [:where(&amp;)]:text-sm [:where(&amp;)]:text-zinc-500 [:where(&amp;)]:dark:text-white/70 mt-2 font-medium !dark:text-green-400 !text-green-600" data-flux-text ><?php ob_start(); ?>
                                 <?php echo e(__('A new verification link has been sent to your email address.')); ?>
 
                             <?php echo trim(ob_get_clean()); ?></p><?php echo ltrim(ob_get_clean()); ?>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
 
             <div class="flex items-center gap-4">
@@ -84,34 +79,30 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
 <?php echo ltrim(ob_get_clean()); ?>
                 </div>
 
-                <?php if (isset($component)) {
-                    $__componentOriginala665a74688c74e9ee80d4fedd2b98434 = $component;
-                } ?>
-<?php if (isset($attributes)) {
-                    $__attributesOriginala665a74688c74e9ee80d4fedd2b98434 = $attributes;
-                } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.action-message', 'data' => ['class' => 'me-3', 'on' => 'profile-updated']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                <?php if (isset($component)) { $__componentOriginala665a74688c74e9ee80d4fedd2b98434 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala665a74688c74e9ee80d4fedd2b98434 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.action-message','data' => ['class' => 'me-3','on' => 'profile-updated']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('action-message'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['class' => 'me-3', 'on' => 'profile-updated']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['class' => 'me-3','on' => 'profile-updated']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
                     <?php echo e(__('Saved.')); ?>
 
                  <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434)): ?>
 <?php $attributes = $__attributesOriginala665a74688c74e9ee80d4fedd2b98434; ?>
 <?php unset($__attributesOriginala665a74688c74e9ee80d4fedd2b98434); ?>
-<?php } ?>
-<?php if (isset($__componentOriginala665a74688c74e9ee80d4fedd2b98434)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginala665a74688c74e9ee80d4fedd2b98434)): ?>
 <?php $component = $__componentOriginala665a74688c74e9ee80d4fedd2b98434; ?>
 <?php unset($__componentOriginala665a74688c74e9ee80d4fedd2b98434); ?>
-<?php } ?>
+<?php endif; ?>
             </div>
         </form>
 
@@ -119,36 +110,36 @@ use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
-        [$__name, $__params] = $__split('settings.delete-user-form', []);
+[$__name, $__params] = $__split('settings.delete-user-form', []);
 
-        $__keyOuter = $__key ?? null;
+$__keyOuter = $__key ?? null;
 
-        $__key = null;
-        $__componentSlots = [];
+$__key = null;
+$__componentSlots = [];
 
-        $__key ??= SupportCompiledWireKeys::generateKey('lw-1505798774-0', $__key);
+$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-1505798774-0', $__key);
 
-        $__html = app('livewire')->mount($__name, $__params, $__key, $__componentSlots);
+$__html = app('livewire')->mount($__name, $__params, $__key, $__componentSlots);
 
-        echo $__html;
+echo $__html;
 
-        unset($__html);
-        unset($__key);
-        $__key = $__keyOuter;
-        unset($__keyOuter);
-        unset($__name);
-        unset($__params);
-        unset($__componentSlots);
-        unset($__split);
-        ?>
+unset($__html);
+unset($__key);
+$__key = $__keyOuter;
+unset($__keyOuter);
+unset($__name);
+unset($__params);
+unset($__componentSlots);
+unset($__split);
+?>
      <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $attributes = $__attributesOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__attributesOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal951a5936e8413b65cd052beecc1fba57)): ?>
 <?php $component = $__componentOriginal951a5936e8413b65cd052beecc1fba57; ?>
 <?php unset($__componentOriginal951a5936e8413b65cd052beecc1fba57); ?>
-<?php } ?>
+<?php endif; ?>
 </section><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/settings/profile.blade.php ENDPATH**/ ?>

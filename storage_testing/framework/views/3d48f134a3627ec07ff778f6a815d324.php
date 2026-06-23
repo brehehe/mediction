@@ -1,12 +1,9 @@
 
 
-<?php
-use Illuminate\View\ComponentAttributeBag;
-
-$attributes ??= new ComponentAttributeBag;
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];
-$__propNames = ComponentAttributeBag::extractPropNames(([
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'variant' => 'outline',
 ]));
 
@@ -18,7 +15,7 @@ foreach ($attributes->all() as $__key => $__value) {
     }
 }
 
-$attributes = new ComponentAttributeBag($__newAttributes);
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
 unset($__propNames);
 unset($__newAttributes);
@@ -32,32 +29,30 @@ foreach (array_filter(([
 $__defined_vars = get_defined_vars();
 
 foreach ($attributes->all() as $__key => $__value) {
-    if (array_key_exists($__key, $__defined_vars)) {
-        unset($$__key);
-    }
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
 }
 
 unset($__defined_vars, $__key, $__value); ?>
 
 <?php
     if ($variant === 'solid') {
-        throw new Exception('The "solid" variant is not supported in Lucide.');
+        throw new \Exception('The "solid" variant is not supported in Lucide.');
     }
 
-$classes = Flux::classes('shrink-0')->add(
-    match ($variant) {
-        'outline' => '[:where(&)]:size-6',
-        'solid' => '[:where(&)]:size-6',
-        'mini' => '[:where(&)]:size-5',
-        'micro' => '[:where(&)]:size-4',
-    },
-);
+    $classes = Flux::classes('shrink-0')->add(
+        match ($variant) {
+            'outline' => '[:where(&)]:size-6',
+            'solid' => '[:where(&)]:size-6',
+            'mini' => '[:where(&)]:size-5',
+            'micro' => '[:where(&)]:size-4',
+        },
+    );
 
-$strokeWidth = match ($variant) {
-    'outline' => 2,
-    'mini' => 2.25,
-    'micro' => 2.5,
-};
+    $strokeWidth = match ($variant) {
+        'outline' => 2,
+        'mini' => 2.25,
+        'micro' => 2.5,
+    };
 ?>
 
 <svg

@@ -1,11 +1,6 @@
 <div>
     <div class="surat-container">
-        <img src="<?php
-use Carbon\Carbon;
-        use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-        echo e(Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
+        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
             class="watermark">
 
         <div class="content">
@@ -13,7 +8,7 @@ use Carbon\Carbon;
             <div class="header">
                 <div class="logo-section">
                     <div class="logo-placeholder">
-                        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
+                        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
                             style="width: 40mm; height: 15mm;">
                     </div>
                 </div>
@@ -66,11 +61,7 @@ use Carbon\Carbon;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $purchase_order->purchaseRequisitionItems;
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $item) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $purchase_order->purchaseRequisitionItems; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr>
                                 <td class="no-col"><?php echo e($loop->iteration); ?></td>
                                 <td class="description-col">
@@ -80,8 +71,7 @@ use Carbon\Carbon;
                                 <td class="qty-col"><?php echo e($item->quantity); ?></td>
                                 <td class="qty-col"><?php echo e($item?->productUnit?->unit?->name); ?></td>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </tbody>
                 </table>
 
@@ -107,7 +97,7 @@ use Carbon\Carbon;
                 
                 <div class="signature-section">
                     <div class="signature-location">Surabaya,
-                        <?php echo e(Carbon::now()->translatedFormat('d F Y')); ?>
+                        <?php echo e(\Carbon\Carbon::now()->translatedFormat('d F Y')); ?>
 
                     </div>
                     

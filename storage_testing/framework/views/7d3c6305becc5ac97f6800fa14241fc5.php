@@ -1,19 +1,16 @@
 <div>
     <?php
-
-use Carbon\Carbon;
-
         Config::set('terbilang.locale', 'id');
     ?>
     <div class="kwitansi-container">
-        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
+        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
             class="watermark">
         <div class="content">
             <!-- Header -->
             <div class="header">
                 <div class="logo-section">
                     <div class="logo-placeholder">
-                        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/'.Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
+                        <img src="<?php echo e(Auth::user()->company->logo ? asset('storage/' . Auth::user()->company->logo) : asset('asset/img/logo.png')); ?>"
                             style="width: 60mm; height: 20mm;">
                     </div>
                 </div>
@@ -101,7 +98,7 @@ use Carbon\Carbon;
 
                 <div class="signature-section">
                     <div class="signature-location">Surabaya,
-                        <?php echo e(Carbon::now()->locale('id')->translatedFormat('d F Y')); ?>
+                        <?php echo e(\Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y')); ?>
 
                     </div>
                     <div class="signature-line"></div>

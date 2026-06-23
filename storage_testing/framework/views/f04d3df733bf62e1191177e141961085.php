@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<html lang="<?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-echo e(str_replace('_', '-', app()->getLocale())); ?>">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
 
     <head>
         <meta charset="utf-8">
@@ -23,15 +19,15 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()) { ?>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()?->company?->icon) { ?>
-                <link rel="icon" href="<?php echo e(asset('storage/'.Auth::user()->company->icon)); ?>">
-            <?php } else { ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()?->company?->icon): ?>
+                <link rel="icon" href="<?php echo e(asset('storage/' . Auth::user()->company->icon)); ?>">
+            <?php else: ?>
                 <link rel="icon" href="<?php echo e(asset('asset/img/icon.webp')); ?>">
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-        <?php } else { ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php else: ?>
             <link rel="icon" href="<?php echo e(asset('asset/img/icon.webp')); ?>">
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
         <style>
             .shadow-top {
@@ -40,7 +36,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
         </style>
         <?php echo $__env->yieldPushContent('styles'); ?>
         <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-        <?php echo FrontendAssets::styles(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
         @fluxStyles
     </head>
@@ -66,7 +62,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
             </div>
         </main>
 
-        <?php echo FrontendAssets::scripts(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
         <?php app('livewire')->forceAssetInjection(); ?>
 <?php echo app('flux')->scripts(); ?>

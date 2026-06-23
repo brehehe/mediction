@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<html lang="<?php
-use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-echo e(str_replace('_', '-', app()->getLocale())); ?>">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +10,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-    <?php echo FrontendAssets::styles(); ?>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
 </head>
 <body class="bg-slate-900 overflow-y-auto">
@@ -23,7 +20,7 @@ echo e(str_replace('_', '-', app()->getLocale())); ?>">
         </div>
     </main>
 
-    <?php echo FrontendAssets::scripts(); ?>
+    <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
 </body>
 </html>

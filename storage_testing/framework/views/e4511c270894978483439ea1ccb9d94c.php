@@ -1,15 +1,11 @@
 <div>
-    <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo $__env->make('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php echo $__env->make('livewire.admin.logistic.good-come.detail.admin-logistic-good-come-detail-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <div class="mb-4">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Detail Penerimaan Barang</h1>
             </div>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! in_array($purchaseOrder->status, ['success', 'return'])) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!in_array($purchaseOrder->status, ['success', 'return'])): ?>
                 <div>
                     <button class="btn btn-warning" wire:click="confirmSavePrice()">
                         <i class="fa-solid fa-circle-check mr-2"></i> Simpan Harga
@@ -18,7 +14,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <i class="fa-solid fa-circle-check mr-2"></i> Akhiri Penerimaan Barang
                     </button>
                 </div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     </div>
     <div class="bg-white/80 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-gray-100 mb-6">
@@ -69,9 +65,9 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         <th rowspan="2">Total</th>
                         <th colspan="3" class="center">Kuantitas</th>
                         <th rowspan="2" class="center">Status</th>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! in_array($purchaseOrder->status, ['success', 'return'])) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!in_array($purchaseOrder->status, ['success', 'return'])): ?>
                             <th class="w-1 center" rowspan="2">Aksi</th>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tr>
                     <tr>
                         <th class="center">Dipesan</th>
@@ -81,13 +77,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 </thead>
                 <tbody>
                     
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_5 = true;
-    $__currentLoopData = $items;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $index => $purchaseOrderItem) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_5 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_5 = true; $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $purchaseOrderItem): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_5 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <tr>
                             <td class="w-1 center"><?php echo e($index + 1); ?></td>
                             <td style="width: 200px;"><?php echo e($purchaseOrderItem['name_product']); ?></td>
@@ -120,18 +110,18 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         <option value="rupiah">RP</option>
                                         <option value="percentage">%</option>
                                     </select>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($items[$index]['discount_type'] == 'percentage') { ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($items[$index]['discount_type'] == 'percentage'): ?>
                                         <input type="number"
                                             wire:model.lazy='items.<?php echo e($index); ?>.discount_value' placeholder="0"
                                             class="form-control rounded-l-none"
                                             <?php echo e(in_array($purchaseOrder->status, ['success', 'return']) ? 'disabled' : null); ?> />
-                                    <?php } else { ?>
+                                    <?php else: ?>
                                         <input type="text" onkeyup="convertToRupiah(this);"
                                             wire:model.lazy='items.<?php echo e($index); ?>.discount_value'
                                             <?php echo e(in_array($purchaseOrder->status, ['success', 'return']) ? ' disabled' : null); ?>
 
                                             class="form-control rounded-l-none" placeholder="0" />
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </div>
                             </td>
                             <td>
@@ -160,18 +150,18 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             <td class="center"><?php echo e($purchaseOrderItem['quantity_accepted']); ?></td>
                             <td class="center"><?php echo e($purchaseOrderItem['productUnit']['unit']['name']); ?></td>
                             <td class="center">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($purchaseOrderItem['quantity_accepted'] == $purchaseOrderItem['quantity']) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($purchaseOrderItem['quantity_accepted'] == $purchaseOrderItem['quantity']): ?>
                                     <span class="bg-green-500 text-white px-2 py-1 rounded-md text-sm">Selesai</span>
-                                <?php } elseif ($purchaseOrderItem['quantity_accepted'] != $purchaseOrderItem['quantity']) { ?>
+                                <?php elseif($purchaseOrderItem['quantity_accepted'] != $purchaseOrderItem['quantity']): ?>
                                     <span class="bg-yellow-500 text-white px-2 py-1 rounded-md text-sm">Sebagian</span>
-                                <?php } else { ?>
+                                <?php else: ?>
                                     <span class="bg-red-500 text-white px-2 py-1 rounded-md text-sm">Belum
                                         Selesai</span>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                             <td class="w-1 center">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! in_array($purchaseOrder->status, ['success', 'return'])) { ?>
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($purchaseOrderItem['quantity_accepted'] < $purchaseOrderItem['quantity']) { ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!in_array($purchaseOrder->status, ['success', 'return'])): ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($purchaseOrderItem['quantity_accepted'] < $purchaseOrderItem['quantity']): ?>
                                         <button
                                             class="btn btn-icon text-yellow-600 hover:text-yellow-800 transition-colors edit-btn"
                                             wire:click="detail('<?php echo e($purchaseOrderItem['id']); ?>')"
@@ -179,17 +169,15 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             <i class="fa-regular fa-memo-circle-info text-yellow-600 text-lg"></i>
                                             <!-- FontAwesome Eye Icon -->
                                         </button>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                         </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_5) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_5): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
                             <td colspan="8" class="center no-data">Tidak ada data</td>
                         </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>

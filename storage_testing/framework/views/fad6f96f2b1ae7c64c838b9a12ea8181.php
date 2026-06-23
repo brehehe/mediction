@@ -1,11 +1,7 @@
-<?php
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$attributes ??= new ComponentAttributeBag;
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];
-$__propNames = ComponentAttributeBag::extractPropNames(([
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames(([
     'status',
 ]));
 
@@ -17,7 +13,7 @@ foreach ($attributes->all() as $__key => $__value) {
     }
 }
 
-$attributes = new ComponentAttributeBag($__newAttributes);
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
 unset($__propNames);
 unset($__newAttributes);
@@ -31,17 +27,15 @@ foreach (array_filter(([
 $__defined_vars = get_defined_vars();
 
 foreach ($attributes->all() as $__key => $__value) {
-    if (array_key_exists($__key, $__defined_vars)) {
-        unset($$__key);
-    }
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
 }
 
 unset($__defined_vars, $__key, $__value); ?>
 
-<?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($status) { ?>
+<?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($status): ?>
     <div <?php echo e($attributes->merge(['class' => 'font-medium text-sm text-green-600'])); ?>>
         <?php echo e($status); ?>
 
     </div>
-<?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 <?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/components/auth-session-status.blade.php ENDPATH**/ ?>

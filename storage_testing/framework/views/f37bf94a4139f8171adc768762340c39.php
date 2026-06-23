@@ -64,17 +64,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                    if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                    $__currentLoopData = $payrolls;
-                    $__env->addLoop($__currentLoopData);
-                    foreach ($__currentLoopData as $index => $item) {
-                        $__env->incrementLoopIndices();
-                        $loop = $__env->getLastLoop();
-                        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $payrolls; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <tr>
                         <td class="center"><?php echo e($payrolls->firstItem() + $index); ?></td>
                         <td>
@@ -98,31 +88,29 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
                         </td>
                         <td class="center">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($item->status == 'paid') { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($item->status == 'paid'): ?>
                                 <span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold border border-green-200">
                                     <i class="fas fa-check-circle mr-1"></i> Dibayar
                                 </span>
                                 <div class="text-[10px] text-gray-400 mt-1"><?php echo e(Carbon\Carbon::parse($item->payment_date)->format('d/m/Y')); ?></div>
-                            <?php } elseif ($item->status == 'published') { ?>
+                            <?php elseif($item->status == 'published'): ?>
                                 <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-bold border border-yellow-200">Terbit</span>
-                            <?php } else { ?>
+                            <?php else: ?>
                                 <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold border border-gray-200">Draft</span>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </td>
                         <td class="center whitespace-nowrap">
                             <button wire:click="viewDetails('<?php echo e($item->id); ?>')" class="btn-action btn-edit bg-blue-50 text-blue-600 hover:bg-blue-100 mr-2" title="Detail & Rincian">
                                 <i class="fas fa-file-invoice-dollar"></i>
                             </button>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($item->status != 'paid') { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($item->status != 'paid'): ?>
                                 <button wire:click="markAsPaid('<?php echo e($item->id); ?>')" onclick="confirm('Tandai gaji <?php echo e($item->user->name); ?> sebagai lunas dibayar?') || event.stopImmediatePropagation()" class="btn-action btn-edit bg-green-50 text-green-600 hover:bg-green-100" title="Bayar Sekarang">
                                     <i class="fas fa-check"></i>
                                 </button>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </td>
                     </tr>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                    $loop = $__env->getLastLoop();
-                    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     <tr>
                         <td colspan="8" class="no-data py-12">
                             <div class="flex flex-col items-center justify-center text-gray-500">
@@ -133,7 +121,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             </div>
                         </td>
                     </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -158,7 +146,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
 
 
     <!-- Modal Detail Gaji -->
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($selectedPayroll) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedPayroll): ?>
     <div wire:ignore.self id="modal-details" class="fixed inset-0 bg-overlay flex items-center justify-center z-50">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl transform transition-all scale-100 duration-300 ease-out animate-fade-in flex flex-col" style="max-height: 90vh;">
             <!-- Header -->
@@ -186,14 +174,14 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     <div class="text-right">
                         <span class="text-sm text-gray-500">Status Pembayaran</span>
                         <div>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($selectedPayroll->status == 'paid') { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedPayroll->status == 'paid'): ?>
                                 <span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold border border-green-200">LUNAS</span>
                                 <div class="text-xs text-gray-500 mt-1"><?php echo e(Carbon\Carbon::parse($selectedPayroll->payment_date)->translatedFormat('d M Y')); ?></div>
-                            <?php } elseif ($selectedPayroll->status == 'published') { ?>
+                            <?php elseif($selectedPayroll->status == 'published'): ?>
                                 <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-bold border border-yellow-200">TERBIT</span>
-                            <?php } else { ?>
+                            <?php else: ?>
                                 <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-bold border border-gray-200">DRAFT (PROSES)</span>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -205,22 +193,14 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             <span><i class="fas fa-plus-circle mr-1"></i> Penambahan</span>
                         </h4>
                         <ul class="space-y-3">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-        $__currentLoopData = $selectedPayroll->details->where('type', 'allowance');
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $detail) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop();
-            $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $selectedPayroll->details->where('type', 'allowance'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <li class="flex justify-between items-center text-sm">
                                     <span class="text-gray-600"><?php echo e($detail->name); ?></span>
                                     <span class="font-medium text-gray-900 flex whitespace-nowrap">Rp <span class="ml-auto min-w-[70px] text-right"><?php echo e(number_format($detail->amount, 0, ',', '.')); ?></span></span>
                                 </li>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop();
-        if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                 <li class="text-sm text-gray-400 italic text-center py-2">Tidak ada tambahan</li>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <li class="flex justify-between items-center text-sm font-bold pt-3 mt-3 border-t border-gray-200">
                                 <span class="text-gray-800">Total Tambahan</span>
                                 <span class="text-green-700 flex whitespace-nowrap">Rp <span class="ml-auto min-w-[70px] text-right"><?php echo e(number_format($selectedPayroll->total_allowance, 0, ',', '.')); ?></span></span>
@@ -234,22 +214,14 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             <span><i class="fas fa-minus-circle mr-1"></i> Pengurangan</span>
                         </h4>
                         <ul class="space-y-3">
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-        $__currentLoopData = $selectedPayroll->details->where('type', 'deduction');
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $detail) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop();
-            $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $selectedPayroll->details->where('type', 'deduction'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                 <li class="flex justify-between items-center text-sm">
                                     <span class="text-gray-600"><?php echo e($detail->name); ?></span>
                                     <span class="font-medium text-gray-900 flex whitespace-nowrap">Rp <span class="ml-auto min-w-[70px] text-right"><?php echo e(number_format($detail->amount, 0, ',', '.')); ?></span></span>
                                 </li>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop();
-        if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                 <li class="text-sm text-gray-400 italic text-center py-2">Tidak ada pengurangan</li>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <li class="flex justify-between items-center text-sm font-bold pt-3 mt-3 border-t border-gray-200">
                                 <span class="text-gray-800">Total Potongan</span>
                                 <span class="text-red-600 flex whitespace-nowrap">Rp <span class="ml-auto min-w-[70px] text-right"><?php echo e(number_format($selectedPayroll->total_deduction, 0, ',', '.')); ?></span></span>
@@ -282,5 +254,5 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
             </div>
         </div>
     </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/admin/hr/payroll/admin-hr-payroll-generate-index.blade.php ENDPATH**/ ?>

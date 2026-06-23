@@ -5,12 +5,7 @@
                 <h1 class="text-2xl font-bold text-[#1E3A8A]">Jurnal Penyesuaian</h1>
             </div>
             <div>
-                <a href="<?php
-use Carbon\Carbon;
-                use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                echo e(route('user.finance.adjustment-journal.detail')); ?>" class="btn btn-primary">
+                <a href="<?php echo e(route('user.finance.adjustment-journal.detail')); ?>" class="btn btn-primary">
                     <i class="fas fa-plus mr-2"></i> Tambah Jurnal Penyesuaian
                 </a>
             </div>
@@ -116,13 +111,7 @@ use Carbon\Carbon;
 
     
     <div class="space-y-4 mb-6">
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                $__currentLoopData = $journals;
-                $__env->addLoop($__currentLoopData);
-                foreach ($__currentLoopData as $index => $journal) {
-                    $__env->incrementLoopIndices();
-                    $loop = $__env->getLastLoop();
-                    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $journals; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $journal): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
             <div x-data="{ expanded: false }" class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-xl">
                 
                 <div @click="expanded = !expanded" class="cursor-pointer p-6 hover:bg-gray-50 transition-colors">
@@ -144,7 +133,7 @@ use Carbon\Carbon;
                                 <p class="text-xs text-gray-500">Tanggal</p>
                                 <p class="font-medium text-gray-900">
                                     <i class="far fa-calendar text-gray-400 mr-1"></i>
-                                    <?php echo e($journal->date ? Carbon::parse($journal->date)->locale('id')->isoFormat('D MMM Y') : '-'); ?>
+                                    <?php echo e($journal->date ? \Carbon\Carbon::parse($journal->date)->locale('id')->isoFormat('D MMM Y') : '-'); ?>
 
                                 </p>
                             </div>
@@ -164,12 +153,12 @@ use Carbon\Carbon;
                                 <div class="flex items-center space-x-2">
                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                         <i class="fas fa-arrow-up mr-1"></i>
-                                        Rp<?php echo e(number_format($journal->items->sum(fn ($item) => $item->accountTransaction->debit ?? 0), 0, ',', '.')); ?>
+                                        Rp<?php echo e(number_format($journal->items->sum(fn($item) => $item->accountTransaction->debit ?? 0), 0, ',', '.')); ?>
 
                                     </span>
                                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                                         <i class="fas fa-arrow-down mr-1"></i>
-                                        Rp<?php echo e(number_format($journal->items->sum(fn ($item) => $item->accountTransaction->credit ?? 0), 0, ',', '.')); ?>
+                                        Rp<?php echo e(number_format($journal->items->sum(fn($item) => $item->accountTransaction->credit ?? 0), 0, ',', '.')); ?>
 
                                     </span>
                                 </div>
@@ -205,13 +194,9 @@ use Carbon\Carbon;
                             </div>
                         </div>
 
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($journal->items->count() > 0) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($journal->items->count() > 0): ?>
                             <div class="space-y-3">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $journal->items;
-                            $__env->addLoop($__currentLoopData);
-                            foreach ($__currentLoopData as $item) {
-                                $__env->incrementLoopIndices();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $journal->items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                     <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-200 hover:border-purple-300 transition-colors">
                                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                             
@@ -227,34 +212,33 @@ use Carbon\Carbon;
                                             
                                             <div>
                                                 <p class="text-xs text-gray-500 mb-1">Debit</p>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($item->accountTransaction->debit) { ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($item->accountTransaction->debit): ?>
                                                     <p class="font-semibold text-green-600">
                                                         <i class="fas fa-plus-circle mr-1"></i>
                                                         Rp <?php echo e(number_format($item->accountTransaction->debit, 0, ',', '.')); ?>
 
                                                     </p>
-                                                <?php } else { ?>
+                                                <?php else: ?>
                                                     <p class="text-gray-400">-</p>
-                                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
 
                                             
                                             <div>
                                                 <p class="text-xs text-gray-500 mb-1">Kredit</p>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($item->accountTransaction->credit) { ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($item->accountTransaction->credit): ?>
                                                     <p class="font-semibold text-red-600">
                                                         <i class="fas fa-minus-circle mr-1"></i>
                                                         Rp <?php echo e(number_format($item->accountTransaction->credit, 0, ',', '.')); ?>
 
                                                     </p>
-                                                <?php } else { ?>
+                                                <?php else: ?>
                                                     <p class="text-gray-400">-</p>
-                                                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                     </div>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             </div>
 
                             
@@ -265,37 +249,35 @@ use Carbon\Carbon;
                                     </div>
                                     <div>
                                         <p class="font-bold text-green-700 text-lg">
-                                            Rp<?php echo e(number_format($journal->items->sum(fn ($item) => $item->accountTransaction->debit ?? 0), 0, ',', '.')); ?>
+                                            Rp<?php echo e(number_format($journal->items->sum(fn($item) => $item->accountTransaction->debit ?? 0), 0, ',', '.')); ?>
 
                                         </p>
                                     </div>
                                     <div>
                                         <p class="font-bold text-red-700 text-lg">
-                                            Rp<?php echo e(number_format($journal->items->sum(fn ($item) => $item->accountTransaction->credit ?? 0), 0, ',', '.')); ?>
+                                            Rp<?php echo e(number_format($journal->items->sum(fn($item) => $item->accountTransaction->credit ?? 0), 0, ',', '.')); ?>
 
                                         </p>
                                     </div>
                                 </div>
                             </div>
-                        <?php } else { ?>
+                        <?php else: ?>
                             <p class="text-gray-500 text-center py-4">Tidak ada detail transaksi</p>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
             </div>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                $loop = $__env->getLastLoop();
-                if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-12 text-center">
                 <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
                 <p class="text-gray-500 text-lg">Tidak ada data jurnal penyesuaian</p>
                 <p class="text-gray-400 text-sm mt-2">Coba ubah filter atau rentang tanggal</p>
             </div>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
     
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($journals->hasPages()) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($journals->hasPages()): ?>
         <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-5">
             <div class="flex items-center justify-between">
                 <div class="text-sm text-gray-700">
@@ -311,5 +293,5 @@ use Carbon\Carbon;
                 </div>
             </div>
         </div>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div><?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/livewire/admin/finance/adjustment-journal/admin-finance-adjustment-journal-index.blade.php ENDPATH**/ ?>

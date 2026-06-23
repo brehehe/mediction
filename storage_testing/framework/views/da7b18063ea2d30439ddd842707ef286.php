@@ -1,13 +1,10 @@
 <?php
-
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
     $sidebarUser = auth()->user();
-$isFinanceUser = $sidebarUser->hasRole('Finance');
-$isFinanceManagement = $isFinanceUser && (bool) $sidebarUser->is_supervisor;
-$canAccessFinanceMenu = $sidebarUser->hasRole('Super Admin') || $isFinanceUser;
-$canAccessFinanceRevenue = $sidebarUser->hasRole('Super Admin') || $isFinanceManagement;
-$financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajemen' : 'Finance Admin') : 'Finance';
+    $isFinanceUser = $sidebarUser->hasRole('Finance');
+    $isFinanceManagement = $isFinanceUser && (bool) $sidebarUser->is_supervisor;
+    $canAccessFinanceMenu = $sidebarUser->hasRole('Super Admin') || $isFinanceUser;
+    $canAccessFinanceRevenue = $sidebarUser->hasRole('Super Admin') || $isFinanceManagement;
+    $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajemen' : 'Finance Admin') : 'Finance';
 ?>
 
 <!-- Sidebar Container with Flex Structure -->
@@ -52,7 +49,7 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                 </div>
 
                 <!-- Divider: MENU PEMBELIAN -->
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir', 'Perawat'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin', 'Resepsionis', 'Kasir', 'Perawat'])): ?>
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -130,8 +127,8 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Dokter'])) { ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Dokter'])): ?>
                     <div>
                         <div
                             class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -198,10 +195,10 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (config('app.salerecipe') != true) { ?>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin', 'Apoteker'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(config('app.salerecipe') != true): ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin', 'Apoteker'])): ?>
                         <div>
                             <div
                                 class="w-full group flex items-center justify-between custom-padding text-xs font-bold text-[#1E3A8A] uppercase tracking-wide">
@@ -477,10 +474,10 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                                 </div>
                             </a>
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin', 'Kasir'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin', 'Kasir'])): ?>
                     <!-- Divider: Kasir -->
                     <div>
                         <div
@@ -541,9 +538,9 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($canAccessFinanceMenu) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessFinanceMenu): ?>
 
                     <div>
                         <div
@@ -615,7 +612,7 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                         </a>
                     </div>
 
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($canAccessFinanceRevenue) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessFinanceRevenue): ?>
                         <div>
                             <a href="/user/finance/profit-loss"
                                 class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg <?php echo e(Request::is('user/finance/profit-loss*') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]'); ?> transition-colors duration-200">
@@ -626,7 +623,7 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                                 </div>
                             </a>
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     <div>
                         <a href="/user/finance/cash-flow"
@@ -680,8 +677,8 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin', 'HR'])) { ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin', 'HR'])): ?>
                     <!-- Divider: HR -->
                     <div>
                         <div
@@ -725,10 +722,10 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
 
                     <div>
                         <a href="/user/hr/leave"
-                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg <?php echo e(Request::is('user/hr/leave') && ! Request::is('user/hr/leave-monitor') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]'); ?> transition-colors duration-200">
+                            class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg <?php echo e(Request::is('user/hr/leave') && !Request::is('user/hr/leave-monitor') ? 'bg-[#C3D4EC]/50 text-[#1E3A8A] active-menu' : 'text-gray-600 hover:bg-[#C3D4EC]/20 hover:text-[#1E3A8A]'); ?> transition-colors duration-200">
                             <div class="flex items-center gap-3">
                                 <i
-                                    class="fa-solid fa-calendar-check mr-2 text-lg <?php echo e(Request::is('user/hr/leave') && ! Request::is('user/hr/leave-monitor') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]'); ?>"></i>
+                                    class="fa-solid fa-calendar-check mr-2 text-lg <?php echo e(Request::is('user/hr/leave') && !Request::is('user/hr/leave-monitor') ? 'text-[#1E3A8A]' : 'text-gray-400 group-hover:text-[#1E3A8A]'); ?>"></i>
                                 <span class="sidebar-text">Cuti</span>
                             </div>
                         </a>
@@ -865,9 +862,9 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </a>
                         </div>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin'])) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin'])): ?>
                     <!-- Divider: Master -->
                     <div>
                         <div
@@ -1156,8 +1153,8 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (auth()->user()->hasRole(['Super Admin'])) { ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->hasRole(['Super Admin'])): ?>
                     <!-- Divider: Master -->
                     <div>
                         <div
@@ -1512,7 +1509,7 @@ $financeSectionLabel = $isFinanceUser ? ($isFinanceManagement ? 'Finance Manajem
                             </div>
                         </a>
                     </div>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </nav>
         </div>
     </div>

@@ -1,9 +1,5 @@
 <div>
-    <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo $__env->make('livewire.admin.sale.pos.admin-sale-pos-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <?php echo $__env->make('livewire.admin.sale.pos.admin-sale-pos-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <div class="max-w-full mx-auto p-4 pt-16 grid grid-cols-1 lg:grid-cols-4 gap-6" style="margin-top: 50px;">
         <div class="bg-white rounded-xl shadow-md p-4 h-[calc(100vh-7rem)] flex flex-col md:col-span-4">
@@ -16,13 +12,13 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                 </div>
                 <div class="text-sm text-gray-600">
                     <div class="flex items-center gap-2">
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($cashBank) { ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($cashBank): ?>
                             <button wire:click='confirmCloseCashier()'
                                 class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 flex items-center gap-2">
                                 <i class="fas fa-cash-register"></i>
                                 <span>Tutup Kasir</span>
                             </button>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         
                         
                         <button wire:click='openModal()'
@@ -94,50 +90,44 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_5 = true;
-    $__currentLoopData = $transactions;
-    $__env->addLoop($__currentLoopData);
-    foreach ($__currentLoopData as $index => $transaction) {
-        $__env->incrementLoopIndices();
-        $loop = $__env->getLastLoop();
-        $__empty_5 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
-                            <tr <?php SupportCompiledWireKeys::$currentLoop['key'] = 'transaction-row-'.e($transaction->id).'-'.e($loop->index).''; ?>wire:key="transaction-row-<?php echo e($transaction->id); ?>-<?php echo e($loop->index); ?>"
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_5 = true; $__currentLoopData = $transactions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $transaction): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_5 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                            <tr <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'transaction-row-'.e($transaction->id).'-'.e($loop->index).''; ?>wire:key="transaction-row-<?php echo e($transaction->id); ?>-<?php echo e($loop->index); ?>"
                                 class="border-b hover:bg-gray-50 transition-colors">
                                 <td class="py-3 px-4"><?php echo e($transaction->code); ?></td>
                                 <td class="py-3 px-4"><?php echo e($transaction->created_at->format('Y-m-d')); ?></td>
                                 <td class="py-3 px-4"><?php echo e($transaction->patient_name ?? 'Unknown'); ?></td>
                                 <td class="py-3 px-4">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->type == 'non-resep') { ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->type == 'non-resep'): ?>
                                         <span
                                             class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Non-Resep</span>
-                                    <?php } elseif ($transaction->type == 'resep') { ?>
+                                    <?php elseif($transaction->type == 'resep'): ?>
                                         <span
                                             class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Resep</span>
-                                    <?php } else { ?>
+                                    <?php else: ?>
                                         <span
                                             class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Konsultasi</span>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </td>
                                 <td class="py-3 px-4">Rp
                                     <?php echo e(number_format($transaction->grand_total_price ?? 0, 0, ',', '.')); ?></td>
                                 <td class="py-3 px-4">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php switch ($transaction->status) {
-                                        case 'completed': ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php switch($transaction->status):
+                                        case ('completed'): ?>
                                             <span
                                                 class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
                                         <?php break; ?>
 
-                                        <?php case 'process': ?>
+                                        <?php case ('process'): ?>
                                             <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Menunggu
                                                 Pembayaran</span>
                                         <?php break; ?>
 
-                                        <?php case 'draft': ?>
+                                        <?php case ('draft'): ?>
                                             <span
                                                 class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Draft</span>
                                         <?php break; ?>
 
-                                        <?php case 'take_medicine': ?>
+                                        <?php case ('take_medicine'): ?>
                                             <span
                                                 class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">Pengambilan
                                                 Obat</span>
@@ -146,22 +136,22 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         <?php default: ?>
                                             <span
                                                 class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">Dibatalkan</span>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endswitch; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </td>
                                 <td class="py-3 px-4 text-center">
-                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php switch ($transaction->status) {
-                                        case 'completed': ?>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php switch($transaction->status):
+                                        case ('completed'): ?>
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('<?php echo e($transaction->id); ?>')" title="Lihat Detail">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->transaction_recipes_count > 0) { ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->transaction_recipes_count > 0): ?>
                                                 <a target="_blank" href="<?php echo e(route('user.receipt.recipe', $transaction->id)); ?>"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
                                                 </a>
-                                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (config('app.salerecipe') == true) { ?>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(config('app.salerecipe') == true): ?>
                                                 <a target="_blank" href="<?php echo e(route('print.invoice-a5', $transaction->id)); ?>"
                                                     class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
                                                     <i class="fas fa-print"></i>
@@ -170,7 +160,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
                                                     <i class="fas fa-print"></i>
                                                 </a>
-                                            <?php } else { ?>
+                                            <?php else: ?>
                                                 <button onclick="printInvoiceFromPage('<?php echo e($transaction->id); ?>','satuan')"
                                                     class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
@@ -179,7 +169,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
                                                 </button>
-                                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             <a target="_blank" href="<?php echo e(route('user.receipt.receipt', $transaction->id)); ?>"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
@@ -190,8 +180,8 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </button>
                                         <?php break; ?>
 
-                                        <?php case 'process': ?>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->hasRole(['Super Admin', 'Kasir'])) { ?>
+                                        <?php case ('process'): ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->hasRole(['Super Admin', 'Kasir'])): ?>
                                                 <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                     wire:click="openDetail('<?php echo e($transaction->id); ?>')" title="Edit">
                                                     <i class="fas fa-edit"></i>
@@ -200,15 +190,15 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     wire:click="confirmDelete('<?php echo e($transaction->id); ?>')" title="Hapus">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
-                                            <?php } else { ?>
+                                            <?php else: ?>
                                                 <button class="text-red-600 hover:text-red-800 mx-1"
                                                     wire:click="confirmDelete('<?php echo e($transaction->id); ?>')" title="Hapus">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
-                                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         <?php break; ?>
 
-                                        <?php case 'draft': ?>
+                                        <?php case ('draft'): ?>
                                             <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                 wire:click="openDetail('<?php echo e($transaction->id); ?>')" title="Edit">
                                                 <i class="fas fa-edit"></i>
@@ -219,19 +209,19 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </button>
                                         <?php break; ?>
 
-                                        <?php case 'take_medicine': ?>
+                                        <?php case ('take_medicine'): ?>
                                             <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
                                                 wire:click="openDetail('<?php echo e($transaction->id); ?>')">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->transaction_recipes_count > 0) { ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->transaction_recipes_count > 0): ?>
                                                 <a target="_blank"
                                                     href="<?php echo e(route('user.receipt.recipe', $transaction->id)); ?>"
                                                     class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
                                                 </a>
-                                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (config('app.salerecipe') == true) { ?>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(config('app.salerecipe') == true): ?>
                                                 <a target="_blank" href="<?php echo e(route('print.invoice-a5', $transaction->id)); ?>"
                                                     class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
                                                     <i class="fas fa-print"></i>
@@ -240,7 +230,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
                                                     <i class="fas fa-print"></i>
                                                 </a>
-                                            <?php } else { ?>
+                                            <?php else: ?>
                                                 <button onclick="printInvoiceFromPage('<?php echo e($transaction->id); ?>','satuan')"
                                                     class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
@@ -249,7 +239,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
                                                     <i class="fas fa-print"></i>
                                                 </button>
-                                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             <a target="_blank" href="<?php echo e(route('user.receipt.receipt', $transaction->id)); ?>"
                                                 class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
                                                 <i class="fas fa-print"></i>
@@ -260,7 +250,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </button>
                                         <?php break; ?>
 
-                                        <?php case 'canceled': ?>
+                                        <?php case ('canceled'): ?>
                                             <button class="text-blue-600 hover:text-blue-800 mx-1" title="Lihat Detail"
                                                 wire:click="openDetail('<?php echo e($transaction->id); ?>')">
                                                 <i class="fas fa-eye"></i>
@@ -276,27 +266,25 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 wire:click="openDetail('<?php echo e($transaction->id); ?>')">
                                                 <i class="fas fa-eye"></i>
                                             </button>
-                                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                    <?php endswitch; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </td>
                             </tr>
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-    $loop = $__env->getLastLoop();
-    if ($__empty_5) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-                                <tr <?php SupportCompiledWireKeys::$currentLoop['key'] = 'empty-transactions-row'; ?>wire:key="empty-transactions-row">
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_5): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                                <tr <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'empty-transactions-row'; ?>wire:key="empty-transactions-row">
                                     <td colspan="7" class="py-8 px-4 text-center text-gray-500">
                                         <i class="fas fa-inbox text-4xl mb-2 block"></i>
                                         Tidak ada data transaksi
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($search || $status || $type_transaction || $date || $patient_company_role_transaction_id) { ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($search || $status || $type_transaction || $date || $patient_company_role_transaction_id): ?>
                                             <div class="mt-2">
                                                 <button wire:click="resetFilters"
                                                     class="text-blue-600 hover:text-blue-800">
                                                     Reset filter untuk melihat semua data
                                                 </button>
                                             </div>
-                                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                     </td>
                                 </tr>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </tbody>
                     </table>
                 </div>

@@ -10,17 +10,14 @@
         
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
-        <?php
-use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-        <?php echo FrontendAssets::styles(); ?>
+        <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
     </head>
 
     <body class="h-full bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
         <?php echo $__env->yieldContent('content'); ?>
-        <?php echo FrontendAssets::scripts(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
         <?php echo $__env->yieldPushContent('scripts'); ?>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

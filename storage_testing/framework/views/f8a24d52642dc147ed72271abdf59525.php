@@ -1,7 +1,4 @@
 <?php
-
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
@@ -12,7 +9,7 @@ $__keyOuter = $__key ?? null;
 $__key = null;
 $__componentSlots = [];
 
-$__key ??= SupportCompiledWireKeys::generateKey('lw-3413652852-0', $__key);
+$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-3413652852-0', $__key);
 
 $__html = app('livewire')->mount($__name, $__params, $__key, $__componentSlots);
 

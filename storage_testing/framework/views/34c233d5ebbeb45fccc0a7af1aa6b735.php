@@ -6,10 +6,7 @@
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <h2 class="text-xl font-semibold text-gray-800"><?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-echo e($banner_id ? 'Edit Banner' : 'Tambah Banner'); ?></h2>
+                <h2 class="text-xl font-semibold text-gray-800"><?php echo e($banner_id ? 'Edit Banner' : 'Tambah Banner'); ?></h2>
             </div>
             <button wire:click="closeModal()" class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
                 &times;
@@ -31,34 +28,30 @@ echo e($banner_id ? 'Edit Banner' : 'Tambah Banner'); ?></h2>
                     <div wire:loading wire:target="new_image" class="text-sm text-gray-500 mt-1">
                         Uploading image...
                     </div>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['new_image'];
-                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                if ($__bag->has($__errorArgs[0])) {
-                    if (isset($message)) {
-                        $__messageOriginal = $message;
-                    }
-                    $message = $__bag->first($__errorArgs[0]); ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['new_image'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                         <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                     <?php unset($message);
-                    if (isset($__messageOriginal)) {
-                        $message = $__messageOriginal;
-                    }
-                }
-                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
                 
                 <div class="md:col-span-2">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($new_image) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($new_image): ?>
                         <div class="mt-4">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Preview:</label>
                             <img src="<?php echo e($new_image->temporaryUrl()); ?>" alt="Preview" class="w-full h-auto rounded border shadow" />
                         </div>
-                    <?php } elseif ($image) { ?>
+                    <?php elseif($image): ?>
                         <div class="mt-4">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Current Banner:</label>
-                            <img src="<?php echo e(asset('storage/'.$image)); ?>" alt="Preview" class="w-full h-auto rounded border shadow" />
+                            <img src="<?php echo e(asset('storage/' . $image)); ?>" alt="Preview" class="w-full h-auto rounded border shadow" />
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
 
                 <div class="md:col-span-2">

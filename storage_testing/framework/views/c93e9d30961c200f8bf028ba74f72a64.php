@@ -1,5 +1,5 @@
-<?php // [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
 <div class="p-6" x-data="attendanceCamera()">
     <div class="mb-6 flex justify-between items-center">
         <?php ob_start(); ?><div class="font-medium [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white text-2xl [&amp;:has(+[data-flux-subheading])]:mb-2 [[data-flux-subheading]+&amp;]:mt-2" data-flux-heading><?php ob_start(); ?>Absensi Kehadiran<?php echo trim(ob_get_clean()); ?></div>

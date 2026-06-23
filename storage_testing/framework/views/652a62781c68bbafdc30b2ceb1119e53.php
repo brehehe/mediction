@@ -1,12 +1,6 @@
 <div id="invoice">
     <div class="logo-section">
-        <div class="store-name"><?php
-use App\Models\Transaction\TransactionDetail;
-        use App\Models\Transaction\TransactionRecipe;
-        use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-        echo e(Auth::user()->company->name); ?></div>
+        <div class="store-name"><?php echo e(Auth::user()->company->name); ?></div>
         <div class="store-info">
             <div class="store-info-line"><?php echo e(Auth::user()->company->companyDetail->address); ?></div>
             <div class="store-info-line"><?php echo e(Auth::user()->company->companyDetail->city); ?></div>
@@ -36,67 +30,53 @@ use App\Models\Transaction\TransactionDetail;
             <span class="label">Pelanggan</span>
             <span class="value"><?php echo e($transaction->patient->name ?? ($transaction->patient_name ?? 'Umum')); ?></span>
         </div>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->doctor_name)) { ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->doctor_name)): ?>
             <div class="info-row">
                 <span class="label">Dokter</span>
                 <span class="value"><?php echo e($transaction->doctor_name); ?></span>
             </div>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
     <!-- Transaction Details -->
     <div class="transaction-section">
         <div class="section-title">DETAIL TRANSAKSI</div>
         <div class="transaction-list">
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']);
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $item) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                 <div class="transaction-item">
                     <span class="item-name"><?php echo e($item->product->name ?? $item->name); ?></span>
                     <span class="item-total"><?php echo e(number_format($item->sub_total_price, 0, ',', '.')); ?></span>
                 </div>
 
                 <?php
-                    $transactionDetails = TransactionDetail::where(
+                    $transactionDetails = App\Models\Transaction\TransactionDetail::where(
                         'transaction_id',
                         $transaction->id,
                     )
                         ->where('transaction_detail_id', $item->id)
                         ->get();
-            ?>
+                ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transactionDetails;
-            $__env->addLoop($__currentLoopData);
-            foreach ($__currentLoopData as $detail) {
-                $__env->incrementLoopIndices();
-                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transactionDetails; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                     <div class="transaction-item sub-item">
                         <span class="item-name">- <?php echo e($detail->product->name ?? $detail->name); ?></span>
                         <span class="item-total"><?php echo e(number_format($detail->sub_total_price, 0, ',', '.')); ?></span>
                     </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 
             <?php
-            $totalPriveService = TransactionRecipe::where('transaction_id', $transaction->id)
-                ->selectRaw('COALESCE(SUM(price_service_one + price_service_other + sub_total_price), 0) as total')
-                ->value('total');
-        $transactionRecipes = TransactionRecipe::where(
-            'transaction_id',
-            $transaction->id,
-        )->get();
-        ?>
+                $totalPriveService = App\Models\Transaction\TransactionRecipe::where('transaction_id', $transaction->id)
+                    ->selectRaw('COALESCE(SUM(price_service_one + price_service_other + sub_total_price), 0) as total')
+                    ->value('total');
+                $transactionRecipes = App\Models\Transaction\TransactionRecipe::where(
+                    'transaction_id',
+                    $transaction->id,
+                )->get();
+            ?>
 
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $transaction->transactionRecipes;
-        $__env->addLoop($__currentLoopData);
-        foreach ($__currentLoopData as $key_recipe => $recipe) {
-            $__env->incrementLoopIndices();
-            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($recipe->transactionDetail->count() > 1) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $transaction->transactionRecipes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key_recipe => $recipe): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($recipe->transactionDetail->count() > 1): ?>
                     <div class="transaction-item">
                         <span class="item-name">/R<?php echo e($key_recipe + 1); ?></span>
                     </div>
@@ -118,12 +98,8 @@ use App\Models\Transaction\TransactionDetail;
 
                         </span>
                     </div>
-                <?php } else { ?>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $recipe->transactionDetail;
-                    $__env->addLoop($__currentLoopData);
-                    foreach ($__currentLoopData as $i => $detail) {
-                        $__env->incrementLoopIndices();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                <?php else: ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $recipe->transactionDetail; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $detail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                         <div class="transaction-item">
                             <span class="item-name"><?php echo e($detail->product->name ?? $detail->name); ?></span>
                             <span class="item-total">
@@ -136,19 +112,19 @@ use App\Models\Transaction\TransactionDetail;
 
                             </span>
                         </div>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 
             
         </div>
     </div>
 
-    <!-- Summary Section -->
     <div class="summary-section">
-        
+        <div class="summary-row">
+            <span class="label">Total</span>
+            <span class="value"><?php echo e(number_format(($transaction->sub_total_price_before_rounding > 0 ? $transaction->sub_total_price_before_rounding : ($transaction->sub_total_price > 0 ? $transaction->sub_total_price : $transaction->sub_total_price_embalage)), 0, ',', '.')); ?></span>
+        </div>
         <div class="summary-row">
             <span class="label">Pembulatan</span>
             <span class="value"><?php echo e(number_format($transaction->rounding, 0, ',', '.')); ?></span>
@@ -162,6 +138,21 @@ use App\Models\Transaction\TransactionDetail;
             <span class="label">Grand Total</span>
             <span class="value"><?php echo e(number_format($transaction->grand_total_price_admin_fee, 0, ',', '.')); ?></span>
         </div>
+        <?php
+            $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
+        ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($dpAmount > 0): ?>
+        <div class="summary-row">
+            <span class="label">Down Payment (DP)</span>
+            <span class="value"><?php echo e(number_format($dpAmount, 0, ',', '.')); ?></span>
+        </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->remaining_bill > 0): ?>
+        <div class="summary-row">
+            <span class="label">Sisa Tagihan</span>
+            <span class="value"><?php echo e(number_format($transaction->remaining_bill, 0, ',', '.')); ?></span>
+        </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <div class="summary-row">
             <span class="label">Bayar</span>
             <span class="value"><?php echo e(number_format($transaction->payment_amount, 0, ',', '.')); ?></span>

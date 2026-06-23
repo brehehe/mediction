@@ -61,7 +61,11 @@
         @endphp
         <div class="summary-row">
             <span class="label">Total</span>
+<<<<<<< Updated upstream
             <span class="value">{{ number_format($totalBeforeRounding, 0, ',', '.') }}</span>
+=======
+            <span class="value">{{ number_format(($transaction->sub_total_price_before_rounding > 0 ? $transaction->sub_total_price_before_rounding : ($transaction->sub_total_price > 0 ? $transaction->sub_total_price : $transaction->sub_total_price_embalage)), 0, ',', '.') }}</span>
+>>>>>>> Stashed changes
         </div>
         <div class="summary-row">
             <span class="label">Pembulatan</span>
@@ -76,6 +80,21 @@
             <span class="label">Grand Total</span>
             <span class="value">{{ number_format($transaction->grand_total_price_admin_fee, 0, ',', '.') }}</span>
         </div>
+        @php
+            $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
+        @endphp
+        @if ($dpAmount > 0)
+        <div class="summary-row">
+            <span class="label">Down Payment (DP)</span>
+            <span class="value">{{ number_format($dpAmount, 0, ',', '.') }}</span>
+        </div>
+        @endif
+        @if ($transaction->remaining_bill > 0)
+        <div class="summary-row">
+            <span class="label">Sisa Tagihan</span>
+            <span class="value">{{ number_format($transaction->remaining_bill, 0, ',', '.') }}</span>
+        </div>
+        @endif
         <div class="summary-row">
             <span class="label">Bayar</span>
             <span class="value">{{ number_format($transaction->payment_amount, 0, ',', '.') }}</span>

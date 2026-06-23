@@ -1,16 +1,18 @@
-<?php // [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::subheading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/subheading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::modal.trigger}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/trigger.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::subheading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/subheading.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::modal.close}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/close.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208}?>
-<?php // [BlazeFolded]:{flux::modal}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/index.blade.php}:{1776985208}?>
+<?php # [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::subheading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/subheading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::modal.trigger}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/trigger.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::heading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/heading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::subheading}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/subheading.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::modal.close}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/close.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::button}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/button/index.blade.php}:{1776985208} ?>
+<?php # [BlazeFolded]:{flux::modal}:{/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/modal/index.blade.php}:{1776985208} ?>
 <?php
 
-use Illuminate\Support\Js;
+use App\Livewire\Actions\Logout;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Volt\Component;
 
 ?>
 
@@ -45,21 +47,16 @@ use Illuminate\Support\Js;
 </div>
 <?php echo ltrim(ob_get_clean()); ?>
 
-    <?php ob_start(); ?><ui-modal <?php if (($__blazeAttr = $errors->isNotEmpty()) !== false && ! is_null($__blazeAttr)) { ?>show="<?php echo e($__blazeAttr === true ? 'show' : $__blazeAttr); ?>"<?php } unset($__blazeAttr); ?> focusable="focusable" data-flux-modal>
+    <?php ob_start(); ?><ui-modal <?php if (($__blazeAttr = $errors->isNotEmpty()) !== false && !is_null($__blazeAttr)): ?>show="<?php echo e($__blazeAttr === true ? 'show' : $__blazeAttr); ?>"<?php endif; unset($__blazeAttr); ?> focusable="focusable" data-flux-modal>
     
     <dialog
         wire:ignore.self 
         class="p-6 [:where(&amp;)]:max-w-xl [:where(&amp;)]:min-w-xs shadow-lg rounded-xl bg-white dark:bg-zinc-800 ring ring-black/5 dark:ring-zinc-700 shadow-lg rounded-xl max-w-lg"
-         data-modal="confirm-user-deletion"                         <?php if (isset($scope)) {
-             $__scope = $scope;
-         } ?><?php $scope = [
-             'name' => 'confirm-user-deletion',
-         ]; ?>
-        x-data="fluxModal(<?php echo Js::from($scope['name'])->toHtml() ?>, <?php echo Js::from(isset($__livewire) ? $__livewire->getId() : null)->toHtml() ?>)"
-        <?php if (isset($__scope)) {
-            $scope = $__scope;
-            unset($__scope);
-        } ?>
+         data-modal="confirm-user-deletion"                         <?php if (isset($scope)) $__scope = $scope; ?><?php $scope = array (
+  'name' => 'confirm-user-deletion',
+); ?>
+        x-data="fluxModal(<?php echo \Illuminate\Support\Js::from($scope['name'])->toHtml() ?>, <?php echo \Illuminate\Support\Js::from(isset($__livewire) ? $__livewire->getId() : null)->toHtml() ?>)"
+        <?php if (isset($__scope)) { $scope = $__scope; unset($__scope); } ?>
         x-on:modal-show.document="handleShow($event)"
         x-on:modal-close.document="handleClose($event)"
     >
@@ -80,8 +77,8 @@ use Illuminate\Support\Js;
             </div>
 
             <?php $__blaze->ensureRequired('/var/www/html/mediction/otto.mediction.id/vendor/livewire/flux/src/../stubs/resources/views/flux/input/index.blade.php', $__blaze->compiledPath.'/f518890e846e845edf5d0c3ea26d961f.php'); ?>
-<?php $__blaze->pushData(['wire:model' => 'password', 'label' => __('Password'), 'type' => 'password']); ?>
-<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password', 'label' => __('Password'), 'type' => 'password'], [], ['label'], [], $__this ?? (isset($this) ? $this : null)); ?>
+<?php $__blaze->pushData(['wire:model' => 'password','label' => __('Password'),'type' => 'password']); ?>
+<?php _f518890e846e845edf5d0c3ea26d961f($__blaze, ['wire:model' => 'password','label' => __('Password'),'type' => 'password'], [], ['label'], [], $__this ?? (isset($this) ? $this : null)); ?>
 <?php $__blaze->popData(); ?>
 
             <div class="flex justify-end space-x-2 rtl:space-x-reverse">

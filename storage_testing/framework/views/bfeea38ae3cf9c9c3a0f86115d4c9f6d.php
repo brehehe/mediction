@@ -1,12 +1,7 @@
-<?php
-use App\Helpers\PromotionHelper;
-use Illuminate\View\ComponentAttributeBag;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-$attributes ??= new ComponentAttributeBag;
+<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
 $__newAttributes = [];
-$__propNames = ComponentAttributeBag::extractPropNames((['product', 'showPercentage' => true, 'variant' => 'default']));
+$__propNames = \Illuminate\View\ComponentAttributeBag::extractPropNames((['product', 'showPercentage' => true, 'variant' => 'default']));
 
 foreach ($attributes->all() as $__key => $__value) {
     if (in_array($__key, $__propNames)) {
@@ -16,7 +11,7 @@ foreach ($attributes->all() as $__key => $__value) {
     }
 }
 
-$attributes = new ComponentAttributeBag($__newAttributes);
+$attributes = new \Illuminate\View\ComponentAttributeBag($__newAttributes);
 
 unset($__propNames);
 unset($__newAttributes);
@@ -28,26 +23,24 @@ foreach (array_filter((['product', 'showPercentage' => true, 'variant' => 'defau
 $__defined_vars = get_defined_vars();
 
 foreach ($attributes->all() as $__key => $__value) {
-    if (array_key_exists($__key, $__defined_vars)) {
-        unset($$__key);
-    }
+    if (array_key_exists($__key, $__defined_vars)) unset($$__key);
 }
 
 unset($__defined_vars, $__key, $__value); ?>
 
 <?php
     $companyId = auth()->user()->company_id ?? null;
-$priceInfo = PromotionHelper::getProductPriceInfo($product->id, $companyId);
+    $priceInfo = \App\Helpers\PromotionHelper::getProductPriceInfo($product->id, $companyId);
 ?>
 
 <div class="product-discount-display">
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($priceInfo['has_discount']) { ?>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($variant === 'compact') { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($priceInfo['has_discount']): ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($variant === 'compact'): ?>
             <span class="text-red-600 text-sm">
                 Rp <?php echo e(number_format($priceInfo['discount_amount'], 0, ',', '.')); ?>
 
             </span>
-        <?php } elseif ($variant === 'detailed') { ?>
+        <?php elseif($variant === 'detailed'): ?>
             <div class="flex flex-col">
                 <span class="text-red-600 font-medium">
                     Rp <?php echo e(number_format($priceInfo['discount_amount'], 0, ',', '.')); ?>
@@ -55,22 +48,22 @@ $priceInfo = PromotionHelper::getProductPriceInfo($product->id, $companyId);
                 </span>
                 
             </div>
-        <?php } elseif ($variant === 'final_price') { ?>
+        <?php elseif($variant === 'final_price'): ?>
             <span class="text-red-600 font-medium">
                 Rp <?php echo e(number_format($priceInfo['final_price'], 0, ',', '.')); ?>
 
             </span>
-        <?php } else { ?>
+        <?php else: ?>
             <span class="text-red-600">
                 Rp <?php echo e(number_format($priceInfo['discount_amount'], 0, ',', '.')); ?>
 
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($showPercentage) { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showPercentage): ?>
                     <small class="text-gray-500">(<?php echo e($priceInfo['discount_percentage']); ?>%)</small>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </span>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
-    <?php } else { ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php else: ?>
         <span class="text-gray-400">-</span>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>
 <?php /**PATH /var/www/html/mediction/otto.mediction.id/resources/views/components/product-discount.blade.php ENDPATH**/ ?>

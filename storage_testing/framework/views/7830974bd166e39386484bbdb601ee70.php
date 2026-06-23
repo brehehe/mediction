@@ -3,10 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice - <?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-echo e($transaction->code); ?></title>
+    <title>Invoice - <?php echo e($transaction->code); ?></title>
     <style>
         @page {
             size: A5;
@@ -121,11 +118,11 @@ echo e($transaction->code); ?></title>
     <div class="container">
         <div class="header">
             <div class="header-left">
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->company->logo) { ?>
-                    <img src="<?php echo e(asset('storage/'.Auth::user()->company->logo)); ?>" alt="Logo">
-                <?php } else { ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->company->logo): ?>
+                    <img src="<?php echo e(asset('storage/' . Auth::user()->company->logo)); ?>" alt="Logo">
+                <?php else: ?>
                     <h2 style="margin:0;"><?php echo e(Auth::user()->company->name); ?></h2>
-                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="header-right">
                 <div class="store-name"><?php echo e(Auth::user()->company->name); ?></div>
@@ -151,14 +148,14 @@ echo e($transaction->code); ?></title>
                 <td>Pelanggan</td>
                 <td>: <?php echo e($transaction->patient->name ?? ($transaction->patient_name ?? 'Umum')); ?></td>
             </tr>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->doctor_name)) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->doctor_name)): ?>
             <tr>
                 <td>Dokter</td>
                 <td>: <?php echo e($transaction->doctor_name); ?></td>
                 <td></td>
                 <td></td>
             </tr>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </table>
 
         <table class="item-table">
@@ -181,7 +178,7 @@ echo e($transaction->code); ?></title>
                 <table class="summary-table">
                     <tr>
                         <td>Total</td>
-                        <td class="text-right"><?php echo e(number_format($transaction->sub_total_price_before_rounding, 0, ',', '.')); ?></td>
+                        <td class="text-right"><?php echo e(number_format(($transaction->sub_total_price_before_rounding > 0 ? $transaction->sub_total_price_before_rounding : ($transaction->sub_total_price > 0 ? $transaction->sub_total_price : $transaction->sub_total_price_embalage)), 0, ',', '.')); ?></td>
                     </tr>
                     <tr>
                         <td>Pembulatan</td>
@@ -196,18 +193,20 @@ echo e($transaction->code); ?></title>
                         <td class="text-right">Rp <?php echo e(number_format($transaction->grand_total_price_admin_fee ?? $transaction->grand_total_price, 0, ',', '.')); ?></td>
                     </tr>
                     <?php
-                            $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
-    ?>
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($dpAmount > 0) { ?>
+                        $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
+                    ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($dpAmount > 0): ?>
                     <tr>
                         <td>Down Payment (DP)</td>
                         <td class="text-right"><?php echo e(number_format($dpAmount, 0, ',', '.')); ?></td>
                     </tr>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->remaining_bill > 0): ?>
                     <tr>
                         <td>Sisa Tagihan</td>
                         <td class="text-right"><?php echo e(number_format($transaction->remaining_bill, 0, ',', '.')); ?></td>
                     </tr>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <tr>
                         <td>Bayar</td>
                         <td class="text-right"><?php echo e(number_format($transaction->payment_amount, 0, ',', '.')); ?></td>

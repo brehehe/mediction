@@ -47,20 +47,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php
-use Illuminate\View\AnonymousComponent;
-                        use Illuminate\View\Compilers\BladeCompiler;
-                        use Illuminate\View\ComponentAttributeBag;
-                        use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                        if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
-                        $__currentLoopData = $products;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $index => $product) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop();
-                            $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <tr class="border-b hover:bg-gray-50">
                                 <td class="py-3 px-4 text-center"><?php echo e($products->firstItem() + $index); ?></td>
                                 <td class="py-3 px-4"><?php echo e($product->sku_number); ?></td>
@@ -71,60 +58,52 @@ use Illuminate\View\AnonymousComponent;
 
                                 </td>
                                 <td class="py-3 px-4">
-                                    <?php if (isset($component)) {
-                                        $__componentOriginal69db86c6e1fe890f389f29829c48024f = $component;
-                                    } ?>
-<?php if (isset($attributes)) {
-                                        $__attributesOriginal69db86c6e1fe890f389f29829c48024f = $attributes;
-                                    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.product-price', 'data' => ['product' => $product, 'variant' => 'table']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                                    <?php if (isset($component)) { $__componentOriginal69db86c6e1fe890f389f29829c48024f = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal69db86c6e1fe890f389f29829c48024f = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.product-price','data' => ['product' => $product,'variant' => 'table']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('product-price'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['product' => BladeCompiler::sanitizeComponentAttribute($product), 'variant' => 'table']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['product' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($product),'variant' => 'table']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginal69db86c6e1fe890f389f29829c48024f)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal69db86c6e1fe890f389f29829c48024f)): ?>
 <?php $attributes = $__attributesOriginal69db86c6e1fe890f389f29829c48024f; ?>
 <?php unset($__attributesOriginal69db86c6e1fe890f389f29829c48024f); ?>
-<?php } ?>
-<?php if (isset($__componentOriginal69db86c6e1fe890f389f29829c48024f)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal69db86c6e1fe890f389f29829c48024f)): ?>
 <?php $component = $__componentOriginal69db86c6e1fe890f389f29829c48024f; ?>
 <?php unset($__componentOriginal69db86c6e1fe890f389f29829c48024f); ?>
-<?php } ?>
+<?php endif; ?>
                                 </td>
                                 <td class="py-3 px-4">
-                                    <?php if (isset($component)) {
-                                        $__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81 = $component;
-                                    } ?>
-<?php if (isset($attributes)) {
-                                        $__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81 = $attributes;
-                                    } ?>
-<?php $component = AnonymousComponent::resolve(['view' => 'components.product-discount', 'data' => ['product' => $product, 'variant' => 'detailed']] + (isset($attributes) && $attributes instanceof ComponentAttributeBag ? $attributes->all() : [])); ?>
+                                    <?php if (isset($component)) { $__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.product-discount','data' => ['product' => $product,'variant' => 'detailed']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('product-discount'); ?>
-<?php if ($component->shouldRender()) { ?>
+<?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof ComponentAttributeBag) { ?>
-<?php $attributes = $attributes->except(AnonymousComponent::ignoredParameterNames()); ?>
-<?php } ?>
-<?php $component->withAttributes(['product' => BladeCompiler::sanitizeComponentAttribute($product), 'variant' => 'detailed']); ?>
-<?php SupportCompiledWireKeys::processComponentKey($component); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['product' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($product),'variant' => 'detailed']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
 
 <?php echo $__env->renderComponent(); ?>
-<?php } ?>
-<?php if (isset($__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81)) { ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81)): ?>
 <?php $attributes = $__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81; ?>
 <?php unset($__attributesOriginaledb2dc88ff2516ef04359f83bbb5ed81); ?>
-<?php } ?>
-<?php if (isset($__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81)) { ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81)): ?>
 <?php $component = $__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81; ?>
 <?php unset($__componentOriginaledb2dc88ff2516ef04359f83bbb5ed81); ?>
-<?php } ?>
+<?php endif; ?>
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <button class="text-blue-600 hover:text-blue-800 mx-1"
@@ -133,14 +112,12 @@ use Illuminate\View\AnonymousComponent;
                                     </button>
                                 </td>
                             </tr>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop();
-                        if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             <tr>
                                 <td colspan="10" class="py-3 px-4 text-center text-gray-500">Tidak ada data produk
                                 </td>
                             </tr>
-                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -180,7 +157,7 @@ use Illuminate\View\AnonymousComponent;
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Pilih Metode Bayar <span
                         class="text-red-600">*</span></label>
-                <div <?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                     <select
                         class="mt-1 block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                         x-data x-ref="input" x-init="$($refs.input).selectize({
@@ -193,30 +170,21 @@ use Illuminate\View\AnonymousComponent;
                         });" wire:model.live="payment_method_id"
                         id="payment_method_id">
                         <option value="">-- Pilih Metode Bayar --</option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $paymentMethods;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $paymentMethod) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $paymentMethods; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $paymentMethod): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                             <option value="<?php echo e($paymentMethod->id); ?>"><?php echo e($paymentMethod->name); ?></option>
-                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </select>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['payment_method_id'];
-                        $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                        if ($__bag->has($__errorArgs[0])) {
-                            if (isset($message)) {
-                                $__messageOriginal = $message;
-                            }
-                            $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['payment_method_id'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                            if (isset($__messageOriginal)) {
-                                $message = $__messageOriginal;
-                            }
-                        }
-                        unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">
@@ -232,22 +200,18 @@ use Illuminate\View\AnonymousComponent;
 
                         class="<?php echo e($is_single_payment ? 'block w-full rounded-r-md border border-gray-300 bg-gray-100 text-gray-500 px-4 py-2 cursor-not-allowed focus:outline-none' : 'block w-full rounded-r-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500'); ?>" />
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['payment_amount'];
-                        $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                        if ($__bag->has($__errorArgs[0])) {
-                            if (isset($message)) {
-                                $__messageOriginal = $message;
-                            }
-                            $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['payment_amount'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                            if (isset($__messageOriginal)) {
-                                $message = $__messageOriginal;
-                            }
-                        }
-                        unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($is_single_payment) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($is_single_payment): ?>
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Biaya Admin</label>
                     <div class="mt-1 flex rounded-md shadow-sm">
@@ -260,7 +224,7 @@ use Illuminate\View\AnonymousComponent;
                             class="block w-full rounded-r-md border border-gray-300 bg-gray-100 text-gray-500 px-4 py-2 cursor-not-allowed focus:outline-none" />
                     </div>
                 </div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <!-- Notes -->
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Catatan</label>
@@ -268,14 +232,14 @@ use Illuminate\View\AnonymousComponent;
                     class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
             </div>
             
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($is_pending_payment) && $is_pending_payment) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($is_pending_payment) && $is_pending_payment): ?>
             <div class="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg flex items-center">
                 <input id="is_down_payment" wire:model="is_down_payment" type="checkbox" class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded cursor-pointer">
                 <label for="is_down_payment" class="ml-2 block text-sm font-medium text-orange-800 cursor-pointer w-full">
                     Jadikan sebagai Down Payment (DP)
                 </label>
             </div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
         <div class="flex justify-between items-center px-6 py-4 border-t bg-white">
             <div class="text-sm text-gray-500">
@@ -325,20 +289,16 @@ use Illuminate\View\AnonymousComponent;
                 </label>
                 <input type="text" wire:model="product_name" placeholder="Masukan Produk"
                     class="block w-full rounded-r-md border border-gray-300 bg-gray-100 text-gray-500 px-4 py-2 cursor-not-allowed focus:outline-none" />
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['product_name'];
-                        $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                        if ($__bag->has($__errorArgs[0])) {
-                            if (isset($message)) {
-                                $__messageOriginal = $message;
-                            }
-                            $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['product_name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                            if (isset($__messageOriginal)) {
-                                $message = $__messageOriginal;
-                            }
-                        }
-                        unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">
@@ -346,20 +306,16 @@ use Illuminate\View\AnonymousComponent;
                 </label>
                 <input type="text" wire:model="username_or_email" placeholder="Masukan Username Or Email"
                     class="block w-full rounded-r-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-blue-500" />
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['username_or_email'];
-                        $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                        if ($__bag->has($__errorArgs[0])) {
-                            if (isset($message)) {
-                                $__messageOriginal = $message;
-                            }
-                            $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['username_or_email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                            if (isset($__messageOriginal)) {
-                                $message = $__messageOriginal;
-                            }
-                        }
-                        unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">
@@ -373,20 +329,16 @@ use Illuminate\View\AnonymousComponent;
                         <i :class="show ? 'fas fa-eye' : 'fas fa-eye-slash'" class="text-sm"></i>
                     </button>
                 </div>
-                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['password'];
-                        $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                        if ($__bag->has($__errorArgs[0])) {
-                            if (isset($message)) {
-                                $__messageOriginal = $message;
-                            }
-                            $message = $__bag->first($__errorArgs[0]); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['password'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                 <?php unset($message);
-                            if (isset($__messageOriginal)) {
-                                $message = $__messageOriginal;
-                            }
-                        }
-                        unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
         <div class="flex justify-between items-center px-6 py-4 border-t bg-white">

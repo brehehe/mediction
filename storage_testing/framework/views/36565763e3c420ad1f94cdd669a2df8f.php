@@ -19,11 +19,7 @@
                         </div>
                         <div id="overall-progress"
                             class="absolute top-1/2 left-0 h-2 bg-blue-600 rounded-full transform -translate-y-1/2 transition-all duration-700 ease-out shadow-lg"
-                            style="width: <?php
-use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
-                            use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-                            echo e($progress_bar); ?>%"></div>
+                            style="width: <?php echo e($progress_bar); ?>%"></div>
                     </div>
 
                     <!-- Step Indicators -->
@@ -106,7 +102,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                     <input type="hidden" name="doctor_id" id="selected_doctor_id">
                     <input type="hidden" name="visit_time" id="selected_visit_time">
 
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($step === 1) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($step === 1): ?>
                         <!-- Step 1: Pilih Cabang -->
                         <div id="step2" class="step animate-fade-in">
                             <div class="text-center mb-6">
@@ -114,13 +110,9 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <p class="text-gray-600">Silakan pilih cabang klinik yang dituju</p>
                             </div>
                             <div class="grid grid-cols-1 gap-4">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $company_items;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $key => $company_item) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $company_items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $company_item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                     <label class="company-option cursor-pointer group"
-                                        <?php SupportCompiledWireKeys::$currentLoop['key'] = ''; ?>wire:key='company-<?php echo e($company_item->id); ?>'>
+                                        <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = ''; ?>wire:key='company-<?php echo e($company_item->id); ?>'>
                                         <input type="radio" wire:model.live="company"
                                             value="<?php echo e($company_item?->id); ?>" class="sr-only">
                                         <div
@@ -141,8 +133,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </div>
                                         </div>
                                     </label>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             </div>
                             <button type="button" id="next-step1" wire:click="nextStep()"
                                 class="mt-8 w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
@@ -156,7 +147,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </span>
                             </button>
                         </div>
-                    <?php } elseif ($step === 2) { ?>
+                    <?php elseif($step === 2): ?>
                         <!-- Step 1: Pilih Poli -->
                         <div id="step2" class="step animate-fade-in">
                             <div class="text-center mb-6">
@@ -164,13 +155,9 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <p class="text-gray-600">Silakan pilih jenis layanan kesehatan yang Anda butuhkan</p>
                             </div>
                             <div class="grid grid-cols-1 gap-4 mb-8">
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $poli_items;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $poli_item) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $poli_items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $poli_item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                     <label class="poli-option cursor-pointer group"
-                                        <?php SupportCompiledWireKeys::$currentLoop['key'] = ''; ?>wire:key='poli-<?php echo e($poli_item->id); ?>'>
+                                        <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = ''; ?>wire:key='poli-<?php echo e($poli_item->id); ?>'>
                                         <input type="radio" wire:model.live="poli" value="<?php echo e($poli_item?->id); ?>"
                                             class="sr-only">
                                         <div
@@ -196,8 +183,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </div>
                                         </div>
                                     </label>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             </div>
                             <div class="flex space-x-4">
                                 <button type="button" id="prev-step2" wire:click="prevStep()"
@@ -224,7 +210,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </button>
                             </div>
                         </div>
-                    <?php } elseif ($step === 3) { ?>
+                    <?php elseif($step === 3): ?>
                         <!-- Step 2: Pilih Dokter -->
                         <div id="step3" class="step animate-fade-in">
                             <div class="text-center mb-6">
@@ -233,23 +219,19 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                             </div>
                             <div id="doctor-list" class="space-y-4 mb-8">
                                 
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $doctors;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $doctor) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $doctors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $doctor): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                     <?php
-                                    $isFullyBooked = false;
-                            $availableSlots = 9999;
-                            $percentage = 1 * 100;
-                            ?>
+                                        $isFullyBooked = false;
+                                        $availableSlots = 9999;
+                                        $percentage = 1 * 100;
+                                    ?>
 
                                     <label
                                         class="block border rounded-lg p-4 transition-all duration-200 <?php echo e($doctor?->id == $selected_doctor ? 'border-blue-500 bg-blue-50 ring-blue-500' : ''); ?>
 
                                             <?php echo e($isFullyBooked
-                                        ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
-                                        : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900 cursor-pointer'); ?>">
+                                                ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
+                                                : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900 cursor-pointer'); ?>">
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center space-x-3">
                                                 <input type="radio" name="doctor_id"
@@ -269,8 +251,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             
                                         </div>
                                     </label>
-                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                             </div>
                             <div class="flex space-x-4">
                                 <button type="button" id="prev-step2" wire:click="prevStep()"
@@ -297,7 +278,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </button>
                             </div>
                         </div>
-                    <?php } elseif ($step === 4) { ?>
+                    <?php elseif($step === 4): ?>
                         <!-- Step 3: Pilih Jadwal -->
                         <div id="step4" class="step animate-fade-in">
                             <div class="text-center mb-6">
@@ -334,23 +315,19 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         Slot Waktu Tersedia
                                     </label>
                                     <div id="time-slots" class="grid grid-cols-2 gap-3">
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $time_slots;
-                        $__env->addLoop($__currentLoopData);
-                        foreach ($__currentLoopData as $slot) {
-                            $__env->incrementLoopIndices();
-                            $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $time_slots; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $slot): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                             <?php
-                                    $isFullyBooked = $slot['is_full'];
-                            $availableSlots = $slot['is_unlimited'] ? '♾️' : $slot['remaining_quota'];
-                            $percentage = $slot['is_unlimited'] ? 100 : ($slot['current_patients'] / $slot['max_patients']) * 100;
-                            ?>
+                                                $isFullyBooked = $slot['is_full'];
+                                                $availableSlots = $slot['is_unlimited'] ? '♾️' : $slot['remaining_quota'];
+                                                $percentage = $slot['is_unlimited'] ? 100 : ($slot['current_patients'] / $slot['max_patients']) * 100;
+                                            ?>
 
                                             <label
                                                 class="border rounded-lg p-3 cursor-pointer transition-all duration-200 <?php echo e($slot['id'] == $selected_time ? 'border-blue-500 bg-blue-50 ring-blue-500' : ''); ?>
 
                                                 <?php echo e($isFullyBooked
-                                    ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
-                                    : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'); ?>">
+                                                    ? 'border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-600 opacity-60 cursor-not-allowed'
+                                                    : 'border-gray-300 dark:border-slate-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'); ?>">
                                                 <div class="flex items-center justify-between mb-2">
                                                     <div class="flex items-center space-x-2">
                                                         <input type="radio" name="visit_time"
@@ -383,8 +360,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     </div>
                                                 </div>
                                             </label>
-                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                        $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                     </div>
                                     <div id="no-slots-message" class="hidden text-center py-8">
                                         <div class="text-gray-400">
@@ -423,7 +399,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </button>
                             </div>
                         </div>
-                    <?php } elseif ($step === 5) { ?>
+                    <?php elseif($step === 5): ?>
                         <!-- Step 4: Data Pasien -->
                         <div id="step5" class="step animate-fade-in">
                             <div class="text-center mb-6">
@@ -431,7 +407,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 <p class="text-gray-600">Lengkapi data diri untuk menyelesaikan pendaftaran</p>
                             </div>
 
-                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (! $open_form) { ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$open_form): ?>
                                 <!-- NIK Search Section -->
                                 <div id="nik-search-section"
                                     class="bg-gradient-to-r from-green-50 to-emerald-50/20/20 rounded-xl p-6 space-y-6">
@@ -500,7 +476,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         </button>
                                     </div>
                                 </div>
-                            <?php } else { ?>
+                            <?php else: ?>
                                 <!-- Patient Data Form (Hidden initially) -->
                                 <div id="patient-form-section" class="space-y-6 animate-fade-in">
                                     
@@ -521,20 +497,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             <input type="text" id="name" name="name"
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                 placeholder="Masukkan nama lengkap" wire:model.defer="name">
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['name'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                 <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                             <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         </div>
 
                                         <div>
@@ -555,20 +527,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <span class="ml-3 text-sm font-medium text-gray-900">NIK Ibu ?</span>
                                             </label>
                                             <input type="hidden" name="identity_card_mother" wire:model.defer="identity_card_mother" value="false">
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['identity_card'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['identity_card'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                 <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                             <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
@@ -585,20 +553,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <input type="tel" id="phone" name="phone"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                     placeholder="08xxxxxxxxxx" wire:model.defer="phone">
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['phone'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['phone'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="email" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -607,20 +571,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 </label>
                                                 <input type="email" id="email" name="email" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                 placeholder="user@gmail.com" wire:model.defer='email'>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['email'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
 
@@ -630,68 +590,50 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
                                                     Provinsi <span class="text-red-500">*</span>
                                                 </label>
-                                                <div <?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                                                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                                                     <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                         wire:model.lazy="province_code" id="province_code">
                                                         <option value="">-- Pilih Provinsi --</option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $provinces;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $province) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $provinces; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $province): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                             <option value="<?php echo e($province['code']); ?>"><?php echo e($province['name']); ?></option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                     </select>
                                                 </div>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['province_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['province_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="city_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
                                                     Kota / Kabupaten <span class="text-red-500">*</span>
                                                 </label>
-                                                <div <?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                                                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                                                     <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                         wire:model.lazy="city_code" id="city_code">
                                                         <option value="">-- Pilih Kota --</option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $cities;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $city) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $cities; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $city): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                             <option value="<?php echo e($city['code']); ?>"><?php echo e($city['name']); ?></option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                     </select>
                                                 </div>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['city_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['city_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -700,68 +642,50 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
                                                     Kecamatan <span class="text-red-500">*</span>
                                                 </label>
-                                                <div <?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                                                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                                                     <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                         wire:model.lazy="district_code" id="district_code">
                                                         <option value="">-- Pilih Kecamatan --</option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $districts;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $district) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $districts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $district): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                             <option value="<?php echo e($district['code']); ?>"><?php echo e($district['name']); ?></option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                     </select>
                                                 </div>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['district_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['district_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="sub_district_code" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                                                     <i class="ti ti-map-pin mr-2 text-purple-600 text-xl"></i>
                                                     Kelurahan <span class="text-red-500">*</span>
                                                 </label>
-                                                <div <?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
+                                                <div <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::$currentLoop['key'] = 'select-'.e(rand()).''; ?>wire:key="select-<?php echo e(rand()); ?>">
                                                     <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                         wire:model.lazy="sub_district_code" id="sub_district_code">
                                                         <option value="">-- Pilih Kelurahan --</option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $subDistricts;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $sub_district) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $subDistricts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sub_district): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                             <option value="<?php echo e($sub_district['code']); ?>"><?php echo e($sub_district['name']); ?></option>
-                                                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                     </select>
                                                 </div>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['sub_district_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['sub_district_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                         <div>
@@ -771,20 +695,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             </label>
                                             
                                             <textarea name="address" id="" cols="30" rows="2" wire:model.defer="address" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"></textarea>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['address'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['address'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                 <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                             <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <div>
@@ -802,20 +722,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <input type="number" id="postal_code" name="postal_code"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                     placeholder="Masukkan kode pos" min="1" max="120" wire:model.defer="postal_code">
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['address'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['address'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="rt"
@@ -832,20 +748,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <input type="number" id="rt" name="rt"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                     placeholder="Masukkan nomor RT" min="1" max="120" wire:model.defer="rt_code">
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['rt_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['rt_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="rw"
@@ -862,20 +774,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <input type="number" id="rw" name="rw"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                     placeholder="Masukkan nomor RW" min="1" max="120" wire:model.defer="rw_code">
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['rw_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['rw_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -893,20 +801,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                     <option value="O">O</option>
                                                     <option value="Tidak Tahu">Tidak Tahu</option>
                                                 </select>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['blood_group'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['blood_group'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="administrative_gender" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -916,30 +820,21 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <select id="administrative_gender" name="administrative_gender" wire:model.defer='administrative_gender'
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
                                                     <option value="">Pilih jenis kelamin</option>
-                                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $administrativeGenderDetails;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $administrativeGenderDetail) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $administrativeGenderDetails; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $administrativeGenderDetail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                         <option value="<?php echo e($administrativeGenderDetail['code']); ?>">
                                                             <?php echo e($administrativeGenderDetail['display']); ?></option>
-                                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                 </select>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['administrative_gender'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['administrative_gender'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -951,30 +846,21 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <select id="marital_status" name="marital_status" wire:model.defer="marital_status"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300">
                                                     <option value="">Pilih status perkawinan</option>
-                                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $maritalStatusDetails;
-                                $__env->addLoop($__currentLoopData);
-                                foreach ($__currentLoopData as $maritalStatusDetail) {
-                                    $__env->incrementLoopIndices();
-                                    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $maritalStatusDetails; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $maritalStatusDetail): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
                                                         <option value="<?php echo e($maritalStatusDetail['code']); ?>">
                                                             <?php echo e($maritalStatusDetail['display_ind']); ?></option>
-                                                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
-                                $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                                                 </select>
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['marital_status'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['marital_status'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                             <div>
                                                 <label for="birth_date" class="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -984,20 +870,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                                 <input type="date" id="birth_date" name="birth_date" wire:model.defer="birth_date"
                                                     class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300"
                                                     placeholder="Masukkan nomor RW" min="1" max="120">
-                                                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['birth_code'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['birth_code'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                     <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                                 <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                             </div>
                                         </div>
                                         <div>
@@ -1015,20 +897,16 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                             <textarea id="complaint" name="complaint" rows="4" wire:model.defer='patient_complaint'
                                                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500-all duration-300 hover:border-purple-300 resize-none"
                                                 placeholder="Jelaskan keluhan Anda ..."></textarea>
-                                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php $__errorArgs = ['complaint'];
-                                $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-                                if ($__bag->has($__errorArgs[0])) {
-                                    if (isset($message)) {
-                                        $__messageOriginal = $message;
-                                    }
-                                    $message = $__bag->first($__errorArgs[0]); ?>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__errorArgs = ['complaint'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
                                                 <p class="text-sm text-red-600 mt-1"><?php echo e($message); ?></p>
                                             <?php unset($message);
-                                    if (isset($__messageOriginal)) {
-                                        $message = $__messageOriginal;
-                                    }
-                                }
-                                unset($__errorArgs, $__bag); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         </div>
 
                                         <div class="text-center pt-3">
@@ -1046,7 +924,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                         </div>
                                     </div>
                                 </div>
-                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <div class="flex space-x-4 mt-8">
                                 <button type="button" id="prev-step4" wire:click="prevStep()"
                                     class="flex-1 bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white py-4 px-6 rounded-xl font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
@@ -1072,7 +950,7 @@ use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
                                 </a>
                             </div>
                         </div>
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </form>
             </div>
         </div>

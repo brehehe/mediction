@@ -1,16 +1,12 @@
 <?php
-
-use Illuminate\Support\Arr;
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
     $personalize = $classes();
 ?>
 
-<label <?php if ($id) { ?> for="<?php echo e($id); ?>" <?php } ?> class="<?php echo Arr::toCssClasses([$personalize['text'], $personalize['error'] => $error && ! $invalidate]); ?>" <?php echo e($attributes); ?>>
+<label <?php if($id): ?> for="<?php echo e($id); ?>" <?php endif; ?> class="<?php echo \Illuminate\Support\Arr::toCssClasses([$personalize['text'], $personalize['error'] => $error && !$invalidate]); ?>" <?php echo e($attributes); ?>>
     <?php echo $word; ?>
 
-    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($asterisk) { ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($asterisk): ?>
         <span class="<?php echo e($personalize['asterisk']); ?>">*</span>
-    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </label>
 <?php /**PATH /var/www/html/mediction/otto.mediction.id/vendor/tallstackui/tallstackui/src/resources/views/components/form/label.blade.php ENDPATH**/ ?>

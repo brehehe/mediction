@@ -4,12 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-        <title><?php
-use Illuminate\Support\Facades\Route;
-        use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-        use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
-
-        echo e($title ?? config('app.name')); ?></title>
+        <title><?php echo e($title ?? config('app.name')); ?></title>
         <style>
             /* Hide scrollbar but keep scroll */
                 * {
@@ -24,13 +19,13 @@ use Illuminate\Support\Facades\Route;
 
         <?php echo $__env->yieldPushContent('styles'); ?>
         <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-        <?php echo FrontendAssets::styles(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
     </head>
 
     <?php
-                // default config layout
-                $showHeader = $showHeader ?? true;
+        // default config layout
+        $showHeader = $showHeader ?? true;
         $showBottom = $showBottom ?? false;
 
         // container width responsif (hp -> tablet)
@@ -44,9 +39,9 @@ use Illuminate\Support\Facades\Route;
 
         // ✅ helper safe route (kalau route belum ada -> '#')
         $safeRoute = function (string $name) {
-            return Route::has($name) ? route($name) : '#';
+            return \Illuminate\Support\Facades\Route::has($name) ? route($name) : '#';
         };
-        ?>
+    ?>
 
     <body class="min-h-dvh <?php echo e($bodyClass); ?>">
         <div class="min-h-dvh flex flex-col">
@@ -55,7 +50,7 @@ use Illuminate\Support\Facades\Route;
             <div class="pt-[max(env(safe-area-inset-top),0px)]"></div>
 
             
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($showHeader) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showHeader): ?>
                 <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
                     <div class="mx-auto w-full <?php echo e($containerClass); ?>">
                         <div class="h-14 flex items-center gap-3 px-4 sm:px-6">
@@ -79,7 +74,7 @@ use Illuminate\Support\Facades\Route;
                         </div>
                     </div>
                 </header>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
             
@@ -91,7 +86,7 @@ use Illuminate\Support\Facades\Route;
             </main>
 
             
-            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($showBottom) { ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showBottom): ?>
                 <footer class="fixed left-0 right-0 bottom-0 z-[40] pb-[max(env(safe-area-inset-bottom),0.5rem)]">
                     <div class="px-2 sm:px-6">
                         
@@ -178,7 +173,7 @@ use Illuminate\Support\Facades\Route;
                                     shadow-[0_12px_25px_rgba(15,23,42,0.18)]
                                     flex items-center justify-center"
                             aria-label="Checkup">
-                                <div class="w-13 h-13 rounded-full flex items-center justify-center <?php echo e($activeTab == 'queue-register' ? 'bg-sky-500 text-white' : 'bg-gray-200/50  text-sky-500'); ?> ">
+                                <div class="w-13 h-13 rounded-full flex items-center justify-center <?php echo e($activeTab == 'queue-register' ? 'bg-sky-500 text-white'  : 'bg-gray-200/50  text-sky-500'); ?> ">
                                     <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none">
                                         <path d="M6 3v6a4 4 0 0 0 8 0V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                                         <path d="M10 13v1a6 6 0 0 0 12 0v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(-4 0)"/>
@@ -193,15 +188,15 @@ use Illuminate\Support\Facades\Route;
                 <style>
                     .has-bottom-nav { padding-bottom: 110px; }
                 </style>
-            <?php } else { ?>
+            <?php else: ?>
                 
                 <div class="pb-[max(env(safe-area-inset-bottom),0px)]"></div>
-            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
         </div>
 
         <script src="/tallstackui/script/tallstackui-CSqCfOdr.js" defer></script><link href="/tallstackui/style/tippy-BHH8rdGj.css" rel="stylesheet" type="text/css">
-        <?php echo FrontendAssets::scripts(); ?>
+        <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
 
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <?php echo $__env->yieldPushContent('scripts'); ?>

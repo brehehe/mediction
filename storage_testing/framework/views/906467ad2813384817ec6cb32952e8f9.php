@@ -1,5 +1,7 @@
 <?php
 
+use Livewire\Component;
+
 ?>
 
 <div>

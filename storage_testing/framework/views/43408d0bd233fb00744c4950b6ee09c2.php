@@ -3,11 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Rujukan - <?php
-use Carbon\Carbon;
-    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-    echo e($transaction->code); ?></title>
+    <title>Surat Rujukan - <?php echo e($transaction->code); ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Arial', sans-serif; font-size: 14px; line-height: 1.5; color: #000; background: #f5f5f5; padding: 20px; display: flex; justify-content: center; }
@@ -63,7 +59,7 @@ use Carbon\Carbon;
             <div class="row" style="margin-top: 15px;">
                 <div class="label">Tanggal Rujukan</div>
                 <div class="colon">:</div>
-                <div class="value"><?php echo e($reference->date_refer ? Carbon::parse($reference->date_refer)->format('d F Y') : '-'); ?></div>
+                <div class="value"><?php echo e($reference->date_refer ? \Carbon\Carbon::parse($reference->date_refer)->format('d F Y') : '-'); ?></div>
             </div>
         </div>
 
@@ -78,24 +74,24 @@ use Carbon\Carbon;
                 <div class="label">Tanggal Lahir/Usia</div>
                 <div class="colon">:</div>
                 <div class="value">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->birth_date) { ?>
-                        <?php echo e(Carbon::parse($transaction->patient->userDetail->birth_date)->format('d-m-Y')); ?> 
-                        (<?php echo e(Carbon::parse($transaction->patient->userDetail->birth_date)->age); ?> thn)
-                    <?php } else { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->birth_date): ?>
+                        <?php echo e(\Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->format('d-m-Y')); ?> 
+                        (<?php echo e(\Carbon\Carbon::parse($transaction->patient->userDetail->birth_date)->age); ?> thn)
+                    <?php else: ?>
                         -
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
             <div class="row">
                 <div class="label">Jenis Kelamin</div>
                 <div class="colon">:</div>
                 <div class="value">
-                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->administrative_gender) { ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->patient && $transaction->patient->userDetail && $transaction->patient->userDetail->administrative_gender): ?>
                         <?php echo e($transaction->patient->userDetail->administrative_gender === 'male' ? 'Laki-Laki' : 'Perempuan'); ?>
 
-                    <?php } else { ?>
+                    <?php else: ?>
                         -
-                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
             <div class="row">

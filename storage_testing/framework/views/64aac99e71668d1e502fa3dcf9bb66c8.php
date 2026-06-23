@@ -1,9 +1,6 @@
 <div id="invoice">
     <div class="logo-section">
-        <div class="store-name"><?php
-use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
-
-echo e(Auth::user()->company->name); ?></div>
+        <div class="store-name"><?php echo e(Auth::user()->company->name); ?></div>
         <div class="store-info">
             <div class="store-info-line"><?php echo e(Auth::user()->company->companyDetail->address); ?></div>
             <div class="store-info-line"><?php echo e(Auth::user()->company->companyDetail->city); ?></div>
@@ -33,12 +30,12 @@ echo e(Auth::user()->company->name); ?></div>
             <span class="label">Pelanggan</span>
             <span class="value"><?php echo e($transaction->patient->name ?? ($transaction->patient_name ?? 'Umum')); ?></span>
         </div>
-        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->doctor_name)) { ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->doctor_name)): ?>
             <div class="info-row">
                 <span class="label">Dokter</span>
                 <span class="value"><?php echo e($transaction->doctor_name); ?></span>
             </div>
-        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
     <!-- Transaction Details -->
@@ -61,7 +58,7 @@ echo e(Auth::user()->company->name); ?></div>
     <div class="summary-section">
         <div class="summary-row">
             <span class="label">Total</span>
-            <span class="value"><?php echo e(number_format($transaction->sub_total_price_before_rounding, 0, ',', '.')); ?></span>
+            <span class="value"><?php echo e(number_format(($transaction->sub_total_price_before_rounding > 0 ? $transaction->sub_total_price_before_rounding : ($transaction->sub_total_price > 0 ? $transaction->sub_total_price : $transaction->sub_total_price_embalage)), 0, ',', '.')); ?></span>
         </div>
         <div class="summary-row">
             <span class="label">Pembulatan</span>
@@ -76,6 +73,21 @@ echo e(Auth::user()->company->name); ?></div>
             <span class="label">Grand Total</span>
             <span class="value"><?php echo e(number_format($transaction->grand_total_price_admin_fee, 0, ',', '.')); ?></span>
         </div>
+        <?php
+            $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
+        ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($dpAmount > 0): ?>
+        <div class="summary-row">
+            <span class="label">Down Payment (DP)</span>
+            <span class="value"><?php echo e(number_format($dpAmount, 0, ',', '.')); ?></span>
+        </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->remaining_bill > 0): ?>
+        <div class="summary-row">
+            <span class="label">Sisa Tagihan</span>
+            <span class="value"><?php echo e(number_format($transaction->remaining_bill, 0, ',', '.')); ?></span>
+        </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <div class="summary-row">
             <span class="label">Bayar</span>
             <span class="value"><?php echo e(number_format($transaction->payment_amount, 0, ',', '.')); ?></span>
