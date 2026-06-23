@@ -143,9 +143,9 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             ->test(AdminReportDoctorTreatmentIndex::class)
             ->assertViewHas('recap')
             ->assertViewHas('totalTindakan', 2)
-            ->assertViewHas('totalBilling', 200000.0)
+            ->assertViewHas('totalBilling', 250000.0)
             ->assertViewHas('totalDiscount', 50000.0)
-            ->assertViewHas('totalNetBilling', 150000.0)
+            ->assertViewHas('totalNetBilling', 200000.0)
             ->assertViewHas('dokterAktif', 1)
             ->assertViewHas('tindakanTerbanyak', 'Scaling Gigi (2x)');
 

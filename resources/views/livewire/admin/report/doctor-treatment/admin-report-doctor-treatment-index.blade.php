@@ -217,9 +217,9 @@
                                 </span>
                             </td>
                             <td>{{ $trx->date ? \Carbon\Carbon::parse($trx->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}</td>
-                            <td class="text-right font-medium text-gray-900">Rp {{ number_format($trx->total_action_price ?? 0, 0, ',', '.') }}</td>
+                            <td class="text-right font-medium text-gray-900">Rp {{ number_format(($trx->total_action_price ?? 0) + ($trx->total_action_discount ?? 0), 0, ',', '.') }}</td>
                             <td class="text-right font-medium text-red-600">Rp {{ number_format($trx->total_action_discount ?? 0, 0, ',', '.') }}</td>
-                            <td class="text-right font-semibold text-emerald-700">Rp {{ number_format(($trx->total_action_price ?? 0) - ($trx->total_action_discount ?? 0), 0, ',', '.') }}</td>
+                            <td class="text-right font-semibold text-emerald-700">Rp {{ number_format($trx->total_action_price ?? 0, 0, ',', '.') }}</td>
                             <td class="center">
                                 <button
                                     @click="open = !open"
@@ -252,13 +252,13 @@
                                                         {{ (int) $detail->quantity }}
                                                     </td>
                                                     <td class="px-4 py-2 text-right font-medium text-gray-900">
-                                                        Rp {{ number_format($detail->sub_total_price, 0, ',', '.') }}
+                                                        Rp {{ number_format($detail->sub_total_price + ($detail->discount ?? 0), 0, ',', '.') }}
                                                     </td>
                                                     <td class="px-4 py-2 text-right font-medium text-red-600">
                                                         Rp {{ number_format($detail->discount ?? 0, 0, ',', '.') }}
                                                     </td>
                                                     <td class="px-4 py-2 text-right font-semibold text-emerald-700">
-                                                        Rp {{ number_format($detail->sub_total_price - ($detail->discount ?? 0), 0, ',', '.') }}
+                                                        Rp {{ number_format($detail->sub_total_price, 0, ',', '.') }}
                                                     </td>
                                                 </tr>
                                             @endforeach

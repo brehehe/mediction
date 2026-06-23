@@ -624,7 +624,7 @@
                 @if ($is_pending_payment)
                     <div class="p-3 bg-orange-50 rounded-lg border border-orange-200 mt-3">
                         <label class="block text-sm font-semibold text-orange-800 mb-2">Pengaturan Cicilan</label>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-3 mb-3">
                             <div>
                                 <label class="block text-xs font-medium text-gray-700 mb-1">Berapa Kali Cicilan</label>
                                 <input type="number" wire:model.live.debounce.500ms="installment_count" min="1" placeholder="Misal: 3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm" />
@@ -635,6 +635,26 @@
                                     <option value="">-- Pilih Periode --</option>
                                     <option value="weekly">Perminggu</option>
                                     <option value="monthly">Perbulan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Nominal DP</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                        <span class="text-gray-500 text-xs">Rp</span>
+                                    </div>
+                                    <input type="text" onkeyup="convertToRupiah(this)" wire:model.live.debounce.500ms="dp_amount" placeholder="0" class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm" />
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Metode Bayar DP</label>
+                                <select wire:model.live="dp_payment_method_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm bg-white">
+                                    <option value="">-- Pilih Metode Bayar --</option>
+                                    @foreach ($paymentMethods as $paymentMethod)
+                                        <option value="{{ $paymentMethod->id }}">{{ $paymentMethod->name }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>

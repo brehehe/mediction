@@ -295,9 +295,9 @@ class AdminReportDoctorTreatmentIndex extends Component
         }
 
         $totalTindakan = (int) $statsQuery->sum('transaction_details.quantity');
-        $totalBilling = (float) $statsQuery->sum('transaction_details.sub_total_price');
+        $totalNetBilling = (float) $statsQuery->sum('transaction_details.sub_total_price');
         $totalDiscount = (float) $statsQuery->sum('transaction_details.discount');
-        $totalNetBilling = $totalBilling - $totalDiscount;
+        $totalBilling = $totalNetBilling + $totalDiscount;
         $dokterAktif = (int) $statsQuery->clone()
             ->distinct()
             ->count(DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
@@ -334,7 +334,7 @@ class AdminReportDoctorTreatmentIndex extends Component
         if ($this->filter_type === 'yearly') {
             $trendData = $trendQuery->select(
                 DB::raw('EXTRACT(MONTH FROM transactions.date) as period'),
-                DB::raw('SUM(transaction_details.sub_total_price - COALESCE(transaction_details.discount, 0)) as total')
+                DB::raw('SUM(transaction_details.sub_total_price) as total')
             )
                 ->groupBy('period')
                 ->orderBy('period')
@@ -349,7 +349,7 @@ class AdminReportDoctorTreatmentIndex extends Component
         } else {
             $trendData = $trendQuery->select(
                 'transactions.date as period',
-                DB::raw('SUM(transaction_details.sub_total_price - COALESCE(transaction_details.discount, 0)) as total')
+                DB::raw('SUM(transaction_details.sub_total_price) as total')
             )
                 ->groupBy('transactions.date')
                 ->orderBy('transactions.date')

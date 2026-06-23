@@ -2900,7 +2900,8 @@ class AdminConsultationConsultationDetailIndex extends Component
         $hppPrice = $productPrice ? $this->parseIntValue(number_format($productPrice->hpp_average, 0, ',', '.')) : 0;
         $quantity = $data['quantity'];
         $sellingPrice = $data['price'];
-        $subTotalPrice = $data['price'] * $quantity;
+        $discountValue = $transactionDetail->discount_value ?? 0;
+        $subTotalPrice = ($sellingPrice * $quantity) - $discountValue;
 
         // Update transaction detail for main product
         $transactionDetail->update([
@@ -2908,6 +2909,8 @@ class AdminConsultationConsultationDetailIndex extends Component
             'sub_total_price_hpp' => $hppPrice * $quantity,
             'sub_total_price' => $subTotalPrice,
         ]);
+
+        $data->sub_total_price = $subTotalPrice;
 
         // Create transaction product for main product
         $this->createTransactionProduct($transaction, $data, $product, $hppPrice, $quantity, $sellingPrice);

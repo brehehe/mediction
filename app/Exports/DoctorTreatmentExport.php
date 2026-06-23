@@ -99,9 +99,9 @@ class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, 
         $rows = [];
         $no = 1;
         foreach ($data as $item) {
-            $gross = (float) $item->total_billing;
+            $net = (float) $item->total_billing;
             $discount = (float) ($item->discount_amount ?? 0);
-            $net = $gross - $discount;
+            $gross = $net + $discount;
 
             $rows[] = [
                 $no++,

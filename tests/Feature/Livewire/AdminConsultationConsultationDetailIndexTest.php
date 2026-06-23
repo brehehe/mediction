@@ -95,7 +95,87 @@ class AdminConsultationConsultationDetailIndexTest extends TestCase
             ->assertSet('discount', '210.000') // Check formatted representation
             ->assertSet('discount_type', 'rupiah');
 
-        $this->assertContains(18, $component->get('tooth_options'));
-        $this->assertContains(85, $component->get('tooth_options'));
+        $this->assertContains('18', $component->get('tooth_options'));
+        $this->assertContains('85', $component->get('tooth_options'));
+    }
+
+    public function test_simpan_preserves_item_discount_subtotal(): void
+    {
+        config(['logging.default' => 'null']);
+
+        $company = Company::create([
+            'name' => 'Test Company 2',
+            'code' => 'TEST2',
+            'email' => 'test2@example.com',
+            'phone' => '1234567',
+        ]);
+
+        $userType = UserType::create([
+            'name' => 'Umum',
+            'company_id' => $company->id,
+        ]);
+
+        Role::firstOrCreate(['name' => 'Terapis', 'guard_name' => 'web', 'uuid' => (string) Str::uuid()]);
+        Role::firstOrCreate(['name' => 'Perawat', 'guard_name' => 'web', 'uuid' => (string) Str::uuid()]);
+        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web', 'uuid' => (string) Str::uuid()]);
+        Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web', 'uuid' => (string) Str::uuid()]);
+
+        $user = User::factory()->create([
+            'company_id' => $company->id,
+            'user_type_id' => $userType->id,
+        ]);
+        $this->actingAs($user);
+
+        UserDetail::create([
+            'user_id' => $user->id,
+            'birth_date' => '1990-01-01',
+        ]);
+
+        $branch = Branch::create([
+            'name' => 'Test Branch 2',
+            'company_id' => $company->id,
+        ]);
+
+        $transaction = Transaction::create([
+            'patient_id' => $user->id,
+            'doctor_id' => $user->id,
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'discount' => 0,
+            'discount_type' => 'rupiah',
+            'status' => 'consultation',
+            'code' => 'TX-002',
+            'code_consultation' => 'C-002',
+            'user_type_id' => $userType->id,
+        ]);
+
+        $product = Product::create([
+            'name' => 'Scaling RA+RB',
+            'company_id' => $company->id,
+            'is_non_stock' => true,
+            'code' => 'P-002',
+        ]);
+
+        $detail = TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'price' => 500000,
+            'discount_type' => 'nominal',
+            'discount' => 50000,
+            'discount_value' => 50000,
+            'sub_total_price' => 450000,
+            'type_transaction' => 'action',
+            'company_id' => $company->id,
+        ]);
+
+        session(['transaction_id' => $transaction->id]);
+
+        Livewire::test(AdminConsultationConsultationDetailIndex::class)
+            ->call('simpan');
+
+        // Check if the database value was updated but preserved the discount (500000 - 50000 = 450000)
+        $updatedDetail = TransactionDetail::find($detail->id);
+        $this->assertEquals(450000, $updatedDetail->sub_total_price);
     }
 }

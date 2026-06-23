@@ -1014,7 +1014,7 @@ class AdminPharmacyConsultationDetailIndex extends Component
             // Gunakan sub_total_price_before_rounding jika tersedia, jika tidak gunakan subtotal yang dihitung
             if (! empty($transaction->sub_total_price_before_rounding) && $transaction->sub_total_price_before_rounding > 0) {
                 // dd($transaction->sub_total_price_before_rounding);
-                $subtotal = $subtotal;
+                $subtotal = $transaction->sub_total_price_before_rounding;
             }
             // dd($subtotal);
 
