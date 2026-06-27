@@ -13,6 +13,7 @@ use App\Observers\TransactionObserver;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -44,5 +45,6 @@ class AppServiceProvider extends ServiceProvider
         // TransactionDetail::observe(TransactionDetailObserver::class);
         // TransactionRecipe::observe(TransactionRecipeObserver::class);
         PromotionSimplified::observe(PromotionObserver::class);
+        Vite::usePreloadTagAttributes(false);
     }
 }

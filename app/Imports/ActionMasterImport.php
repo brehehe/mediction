@@ -38,41 +38,57 @@ class ActionMasterImport implements ToCollection, WithHeadingRow
                 continue;
             }
 
-            // Duplicate check
-            $exists = Product::where('product_type_id', $this->productTypeId)
-                ->where('company_id', $this->companyId)
-                ->where('name', 'ilike', $name)
-                ->exists();
-
-            if ($exists) {
-                $this->skipped++;
-
-                continue;
-            }
-
             DB::beginTransaction();
             try {
-                $product = Product::create([
-                    'name' => $name,
-                    'description' => $description ?: null,
-                    'product_type_id' => $this->productTypeId,
-                    'company_id' => $this->companyId,
-                    'is_non_stock' => true,
-                    'branch_id' => $branchId,
-                    'type_incentive_nurse' => $typeIncentiveNurse,
-                    'type_incentive_doctor' => $typeIncentiveDoctor,
-                    'incentive_nurse' => $incentiveNurse,
-                    'incentive_doctor' => $incentiveDoctor,
-                ]);
+                $product = Product::where('product_type_id', $this->productTypeId)
+                    ->where('company_id', $this->companyId)
+                    ->where('name', 'ilike', $name)
+                    ->first();
 
-                ProductPrice::create([
-                    'product_id' => $product->id,
-                    'company_id' => $this->companyId,
-                    'branch_id' => $branchId,
-                    'hpp_average' => $hppAverage,
-                    'price' => $price,
-                    'is_updated' => true,
-                ]);
+                if ($product) {
+                    $product->update([
+                        'description' => $description ?: null,
+                        'type_incentive_nurse' => $typeIncentiveNurse,
+                        'type_incentive_doctor' => $typeIncentiveDoctor,
+                        'incentive_nurse' => $incentiveNurse,
+                        'incentive_doctor' => $incentiveDoctor,
+                    ]);
+
+                    ProductPrice::updateOrCreate(
+                        [
+                            'product_id' => $product->id,
+                            'company_id' => $this->companyId,
+                            'branch_id' => $branchId,
+                        ],
+                        [
+                            'hpp_average' => $hppAverage,
+                            'price' => $price,
+                            'is_updated' => true,
+                        ]
+                    );
+                } else {
+                    $product = Product::create([
+                        'name' => $name,
+                        'description' => $description ?: null,
+                        'product_type_id' => $this->productTypeId,
+                        'company_id' => $this->companyId,
+                        'is_non_stock' => true,
+                        'branch_id' => $branchId,
+                        'type_incentive_nurse' => $typeIncentiveNurse,
+                        'type_incentive_doctor' => $typeIncentiveDoctor,
+                        'incentive_nurse' => $incentiveNurse,
+                        'incentive_doctor' => $incentiveDoctor,
+                    ]);
+
+                    ProductPrice::create([
+                        'product_id' => $product->id,
+                        'company_id' => $this->companyId,
+                        'branch_id' => $branchId,
+                        'hpp_average' => $hppAverage,
+                        'price' => $price,
+                        'is_updated' => true,
+                    ]);
+                }
 
                 DB::commit();
                 $this->inserted++;

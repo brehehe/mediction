@@ -82,9 +82,10 @@ class AdminDashboardIndex extends Component
             : 0;
 
         // Monthly revenue data for chart (last 6 months)
+        $isSqlite = DB::getDriverName() === 'sqlite';
         $monthlyData = Transaction::select(
-            DB::raw('EXTRACT(YEAR FROM created_at) as year'),
-            DB::raw('EXTRACT(MONTH FROM created_at) as month'),
+            $isSqlite ? DB::raw('strftime("%Y", created_at) as year') : DB::raw('EXTRACT(YEAR FROM created_at) as year'),
+            $isSqlite ? DB::raw('cast(strftime("%m", created_at) as integer) as month') : DB::raw('EXTRACT(MONTH FROM created_at) as month'),
             DB::raw('SUM(grand_total_price) as total_revenue')
         )
             ->where('status', 'completed')

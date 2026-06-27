@@ -17,7 +17,7 @@ namespace App\Models\Account{
  * @property string $category_account_id
  * @property string $name
  * @property string $code
- * @property bool $is_cash
+ * @property int $is_cash
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -176,7 +176,7 @@ namespace App\Models\Admin\Hr{
  * @property string $name
  * @property string $start_time
  * @property string $end_time
- * @property bool $is_active
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -206,15 +206,15 @@ namespace App\Models\Admin\Hr{
 namespace App\Models\Api{
 /**
  * @property string $id
- * @property array<array-key, mixed> $model_classes Untuk menyimpan class model
- * @property array<array-key, mixed> $model_ids Untuk menyimpan id model
- * @property string $service_class Untuk menyimpan class service
- * @property string $service_method Untuk menyimpan function service
- * @property string|null $request_body menyimpan data request
- * @property string|null $response_body menyimpan data response
- * @property string $status status antrian api
- * @property int $execution jumlah perulangan model dengan service yang sama
- * @property string|null $execute_at waktu eksekusi data api
+ * @property array<array-key, mixed> $model_classes
+ * @property array<array-key, mixed> $model_ids
+ * @property string $service_class
+ * @property string $service_method
+ * @property string|null $request_body
+ * @property string|null $response_body
+ * @property string $status
+ * @property int $execution
+ * @property string|null $execute_at
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -412,7 +412,7 @@ namespace App\Models\Banner{
  * @property string $id
  * @property string $company_id
  * @property string $image
- * @property bool $is_active
+ * @property int $is_active
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -473,7 +473,7 @@ namespace App\Models\Cash{
  * @property string|null $company_id
  * @property string $start_date
  * @property string|null $end_date
- * @property bool $is_active
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -522,27 +522,27 @@ namespace App\Models\Company{
  * @property string|null $pic_position
  * @property string|null $pic_email
  * @property string|null $pic_phone
- * @property bool $is_active
+ * @property int $is_active
  * @property string|null $expires_at
  * @property int $duration_days
  * @property string|null $start_date
- * @property bool $is_central
- * @property bool $is_main
- * @property bool $is_lifetime
- * @property string|null $one_health_access_token save auth access token
+ * @property int $is_central
+ * @property int $is_main
+ * @property int $is_lifetime
+ * @property string|null $one_health_access_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
- * @property bool $is_editable_price_pos
- * @property bool $with_pharmacy
- * @property string|null $icon Path atau URL icon perusahaan
+ * @property int $is_editable_price_pos
+ * @property int $with_pharmacy
+ * @property string|null $icon
  * @property string|null $work_days
  * @property string|null $clock_in_time
  * @property string|null $clock_out_time
  * @property numeric|null $latitude
  * @property numeric|null $longitude
- * @property int|null $attendance_radius in meters
+ * @property int|null $attendance_radius
  * @property-read \App\Models\Company\OneHealth\OneHealthOrganization|null $OHOrganization
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Company> $companies
  * @property-read int|null $companies_count
@@ -622,25 +622,25 @@ namespace App\Models\Company{
 /**
  * @property string $id
  * @property string|null $company_id
- * @property string|null $one_health_code Kode satusehat
- * @property string|null $facility_code Kode sarana by one health
- * @property string|null $organization_id Nomor organisasi by one health
- * @property string|null $province_code Kode provinsi by one health
+ * @property string|null $one_health_code
+ * @property string|null $facility_code
+ * @property string|null $organization_id
+ * @property string|null $province_code
  * @property string|null $province
- * @property string|null $city_code Kode kabupaten by one health
+ * @property string|null $city_code
  * @property string|null $city
- * @property string|null $district_code Kode kecamatan by one health
+ * @property string|null $district_code
  * @property string|null $district
- * @property string|null $sub_district_code Kode kelurahan by one health
+ * @property string|null $sub_district_code
  * @property string|null $sub_district
  * @property string|null $postal_code
  * @property string|null $address
  * @property string $country
- * @property string|null $rt Kode RT by one health
- * @property string|null $rw Kode RW by one health
- * @property string $longitude Kode longitude by one health
- * @property string $latitude Kode latitude by one health
- * @property string $altitude Kode altitude by one health
+ * @property string|null $rt
+ * @property string|null $rw
+ * @property string $longitude
+ * @property string $latitude
+ * @property string $altitude
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -690,8 +690,8 @@ namespace App\Models\Company{
  * @property string|null $expires_at
  * @property int $duration_days
  * @property int $order
- * @property bool $is_lifetime
- * @property bool $is_active
+ * @property int $is_lifetime
+ * @property int $is_active
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -730,7 +730,7 @@ namespace App\Models\Company{
  * @property string $start_date
  * @property int $duration_days
  * @property string|null $expires_at
- * @property bool $is_lifetime
+ * @property int $is_lifetime
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -763,13 +763,13 @@ namespace App\Models\Company\OneHealth{
 /**
  * @property string $id
  * @property string|null $company_id
- * @property string|null $id_organization ID organisasi dari satu sehat
- * @property bool $active Berisi data status keaktifan data organisasi dengan tipe data boolean.
- * @property string $type_coding_system Berisi data tipe organisasi dengan tipe data CodeableConcept.
- * @property string $type_coding_code Berisi data tipe organisasi dengan tipe data CodeableConcept.
- * @property string $type_coding_display Berisi data tipe organisasi dengan tipe data CodeableConcept.
- * @property string $name Berisi data nama organisasi dengan tipe data string.
- * @property string|null $part_of_reference organisasi bagian dari organisasi lain (suborganisasi) dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization
+ * @property string|null $id_organization
+ * @property int $active
+ * @property string $type_coding_system
+ * @property string $type_coding_code
+ * @property string $type_coding_display
+ * @property string $name
+ * @property string|null $part_of_reference
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -827,12 +827,12 @@ namespace App\Models\Company\OneHealth{
 /**
  * @property string $id
  * @property string $one_health_organization_id
- * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
- * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressType|null $type Berisi data jenis alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressType
- * @property string $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data string.
- * @property string|null $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
- * @property string|null $postal_code Berisi data kode pos dengan tipe data string.
- * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan dengan tipe data string.
+ * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressUse|null $use
+ * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationAddressType|null $type
+ * @property string $line
+ * @property string|null $city
+ * @property string|null $postal_code
+ * @property string $country
  * @property string $extention_url
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -868,8 +868,8 @@ namespace App\Models\Company\OneHealth{
 /**
  * @property string $id
  * @property string $one_health_organization_address_id
- * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
- * @property string|null $value_code value of master data region
+ * @property string $url
+ * @property string|null $value_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -897,9 +897,9 @@ namespace App\Models\Company\OneHealth{
 /**
  * @property string $id
  * @property string $one_health_organization_id
- * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationIndentifierUse|null $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse
- * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
- * @property string $value Berisi kode atau nomor internal sub organisasi. (value of one_health_organization.id)
+ * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationIndentifierUse|null $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -928,9 +928,9 @@ namespace App\Models\Company\OneHealth{
 /**
  * @property string $id
  * @property string $one_health_organization_id
- * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationContactPointSystem|null $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
- * @property string $value Berisi data nomor/email/website kontak organisasi dengan tipe data string.
- * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationContactPointUse|null $use Berisi data penggunaan kontak organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointUse.
+ * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationContactPointSystem|null $system
+ * @property string $value
+ * @property \App\Models\Master\CodeSystem\Organization\MasterOrganizationContactPointUse|null $use
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -994,12 +994,12 @@ namespace App\Models\Condition{
  * @property string|null $condition_id
  * @property string|null $patient_id
  * @property string|null $encounter_id
- * @property string $clinical_status Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
- * @property string $category Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
- * @property string $codes Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
- * @property string|null $onset_date_time Berisi data mengenai kapan kondisi dimulai menurut pendapat dokter
- * @property string|null $recorded_date Berisi data kondisi yang menunjukkan kapan Kondisi/keluhan ini tercatat dalam sistem
- * @property array<array-key, mixed>|null $notes Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit
+ * @property string $clinical_status
+ * @property string $category
+ * @property string $codes
+ * @property string|null $onset_date_time
+ * @property string|null $recorded_date
+ * @property array<array-key, mixed>|null $notes
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1042,12 +1042,12 @@ namespace App\Models\Condition\OneHealth{
  * @property string|null $one_health_organization_id
  * @property string|null $one_health_patient_id
  * @property string|null $one_health_encounter_id
- * @property string $subject_reference Berisi data subjek dari kondisi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $subject_display Berisi data subjek dari kondisi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $encounter_reference Berisi data informasi terkait kunjungan di mana diagnosis ditegakkan yang setiap datanya direpresentasikan dengan tipe data Reference yang direferensikan ke data yang tersimpan di resources Encounter
- * @property string|null $encounter_display Berisi data informasi terkait kunjungan di mana diagnosis ditegakkan yang setiap datanya direpresentasikan dengan tipe data Reference yang direferensikan ke data yang tersimpan di resources Encounter
- * @property string|null $onset_date_time Berisi data mengenai kapan kondisi dimulai menurut pendapat dokter
- * @property string|null $recorded_date Berisi data kondisi yang menunjukkan kapan Kondisi/keluhan ini tercatat dalam sistem
+ * @property string $subject_reference
+ * @property string $subject_display
+ * @property string $encounter_reference
+ * @property string|null $encounter_display
+ * @property string|null $onset_date_time
+ * @property string|null $recorded_date
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1092,9 +1092,9 @@ namespace App\Models\Condition\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_condition_id
- * @property string $coding_system Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
- * @property string $coding_code Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
- * @property string $coding_display Berisi satu atau lebih data kode kategori kondisi apakah problem atau keluhan yang dirasakan pasien (diagnosis pasien) dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionCategoryCodes.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1124,9 +1124,9 @@ namespace App\Models\Condition\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_condition_id
- * @property string $coding_system Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
- * @property string $coding_code Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
- * @property string $coding_display Berisi satu atau lebih data kode status klinis dari kondisi pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi ConditionClinicalStatusCodes.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1156,9 +1156,9 @@ namespace App\Models\Condition\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_condition_id
- * @property string $coding_system Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
- * @property string $coding_code Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
- * @property string $coding_display Berisi kode diagnosis dengan tipe data CodeableConcept, yang nilainya mengacu pada dua data terminologi ICD-10 tahun 2010 (untuk melaporkan terkait diagnosis pasien saat kunjungan) dan http://terminology.kemkes.go.id/CodeSystem/clinical-term (untuk melaporkan kondisi saat meninggalkan rumah sakit).
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1190,7 +1190,7 @@ namespace App\Models\Condition\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_condition_id
- * @property string $text Berisi satu atau lebih data informasi tambahan tentang Kondisi/ Keluhan/ Penyakit
+ * @property string $text
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1251,7 +1251,7 @@ namespace App\Models\DeadStock{
  * @property numeric $total
  * @property string $status
  * @property string|null $company_id
- * @property bool $is_process_finance
+ * @property int $is_process_finance
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1705,12 +1705,12 @@ namespace App\Models\Encounter{
  * @property string|null $company_id
  * @property string|null $location_id
  * @property string|null $patient_id
- * @property string $type Type untuk kunjungan rawat jalan atau rawat inap
- * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status Berisi data status tahapan dari pertemuan pasien dengan tipe data code, yang nilainya mengacu pada data terminologi EncounterStatus
- * @property string $class_code Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
- * @property string|null $period_start Diisi dengan waktu mulai, sama dengan waktu kedatangan pasien dengan tipe data dateTime
- * @property string|null $period_end Diisi dengan waktu mulai, sama dengan waktu kepulangan pasien dengan tipe data dateTime
- * @property string|null $hospital_discharge_text Catatan setelah pasien dipulangkan
+ * @property string $type
+ * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status
+ * @property string $class_code
+ * @property string|null $period_start
+ * @property string|null $period_end
+ * @property string|null $hospital_discharge_text
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1763,9 +1763,9 @@ namespace App\Models\Encounter{
 /**
  * @property string $id
  * @property string|null $encounter_id
- * @property string $class_code Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
- * @property \Illuminate\Support\Carbon|null $period_start Diisi dengan waktu mulai, sama dengan waktu dimulainya suatu klasifikasi kunjungan dalam format YYYY-MM-DD.
- * @property \Illuminate\Support\Carbon|null $period_end Diisi dengan waktu selesai, sama dengan waktu berakhirnya suatu klasifikasi kunjungan dalam format YYYY-MM-DD.
+ * @property string $class_code
+ * @property \Illuminate\Support\Carbon|null $period_start
+ * @property \Illuminate\Support\Carbon|null $period_end
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1871,7 +1871,7 @@ namespace App\Models\Encounter{
  * @property string $id
  * @property string|null $encounter_id
  * @property string|null $practitioner_id
- * @property string $type_coding_code Berisi satu atau lebih data partisipan pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ParticipantType.
+ * @property string $type_coding_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -1900,9 +1900,9 @@ namespace App\Models\Encounter{
 /**
  * @property string $id
  * @property string|null $encounter_id
- * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status Berisi data status tahapan dari pertemuan pasien dengan tipe data code, yang nilainya mengacu pada data terminologi EncounterStatus
- * @property \Illuminate\Support\Carbon|null $period_start Diisi dengan waktu mulai, sama dengan waktu dimulainya suatu status kunjungan dalam format YYYY-MM-DD.
- * @property \Illuminate\Support\Carbon|null $period_end Diisi dengan waktu selesai, sama dengan waktu berakhirnya suatu status kunjungan dalam format YYYY-MM-DD.
+ * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status
+ * @property \Illuminate\Support\Carbon|null $period_start
+ * @property \Illuminate\Support\Carbon|null $period_end
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -2005,7 +2005,7 @@ namespace App\Models\Encounter\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_encounter_id
- * @property string|null $one_health_practitioner_id id lokal untuk data practitiont
+ * @property string|null $one_health_practitioner_id
  * @property string $type_coding_system
  * @property string|null $type_coding_code
  * @property string|null $type_coding_display
@@ -2044,18 +2044,18 @@ namespace App\Models\Encounter\OneHealth{
 /**
  * @property string $id
  * @property string|null $encounter_id
- * @property string|null $id_encounter id yang di peroleh dari satu sehat
- * @property string|null $one_health_organization_id id lokal untuk data organization
- * @property string|null $one_health_patient_id id lokal untuk data patient
- * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status Berisi data status tahapan dari pertemuan pasien dengan tipe data code, yang nilainya mengacu pada data terminologi EncounterStatus
- * @property string $class_system Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
- * @property string $class_code Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
- * @property string $class_display Berisi data klasifikasi dari pertemuan pasien dengan tipe data Coding, yang nilainya mengacu pada salah satu data terminologi dengan nama ActEncounterCode.
- * @property string $subject_reference Berisi data subjek dari pertemuan pasien dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient
- * @property string $subject_display Berisi data subjek dari pertemuan pasien dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient
- * @property \Illuminate\Support\Carbon|null $period_start Diisi dengan waktu mulai, sama dengan waktu kedatangan pasien dengan tipe data dateTime
- * @property \Illuminate\Support\Carbon|null $period_end Diisi dengan waktu mulai, sama dengan waktu kepulangan pasien dengan tipe data dateTime
- * @property string $service_provider_reference berisi data organisasi pengelola lokasi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization. (id lokal one_health_organization_id)
+ * @property string|null $id_encounter
+ * @property string|null $one_health_organization_id
+ * @property string|null $one_health_patient_id
+ * @property \App\Models\Master\CodeSystem\Encounter\MasterEncounterStatus|null $status
+ * @property string $class_system
+ * @property string $class_code
+ * @property string $class_display
+ * @property string $subject_reference
+ * @property string $subject_display
+ * @property \Illuminate\Support\Carbon|null $period_start
+ * @property \Illuminate\Support\Carbon|null $period_end
+ * @property string $service_provider_reference
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -2249,9 +2249,9 @@ namespace App\Models\Encounter\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_encounter_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $system Di mana isi dari parameter {patient-ihs-number} adalah ID Patient yang didapatkan dari master pasien indeks.
- * @property string $value Berisi kode atau nomor pasien. (value of one_health_encounter.id)
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -2281,8 +2281,8 @@ namespace App\Models\Encounter\OneHealth{
  * @property string $id
  * @property string|null $one_health_encounter_id
  * @property string|null $one_health_location_id
- * @property string $location_reference Berisi data lokasi dari pertemuan pasien. Dapat diisi oleh ruangan periksa pasien / poli pemeriksaannya dengan tipe data Reference
- * @property string|null $location_display Berisi data lokasi dari pertemuan pasien. Dapat diisi oleh ruangan periksa pasien / poli pemeriksaannya dengan tipe data Reference
+ * @property string $location_reference
+ * @property string|null $location_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -2373,7 +2373,7 @@ namespace App\Models\Family{
  * @property string $id
  * @property string $family_id
  * @property string $user_id
- * @property string $relationship kepala_keluarga, istri, anak, ayah, ibu, kakek, nenek, lainnya
+ * @property string $relationship
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -3182,11 +3182,11 @@ namespace App\Models\Location{
  * @property string $id
  * @property string|null $company_id
  * @property string|null $location_id
- * @property \App\Models\Master\CodeSystem\Location\MasterLocationStatus|null $status Berisi data status lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationStatus.
- * @property string $name Berisi data nama lokasi dengan tipe data string.
- * @property string $description Berisi data deskripsi lokasi dengan tipe data string.
- * @property \App\Models\Master\CodeSystem\Location\MasterLocationMode|null $mode Berisi data mode lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationMode.
- * @property string $physical_type Berisi satu atau lebih daftar data mengenai informasi terkait tipe fisik lokasi dengan tipe data Coding.
+ * @property \App\Models\Master\CodeSystem\Location\MasterLocationStatus|null $status
+ * @property string $name
+ * @property string $description
+ * @property \App\Models\Master\CodeSystem\Location\MasterLocationMode|null $mode
+ * @property string $physical_type
  * @property string $slug
  * @property string|null $image
  * @property int $order
@@ -3233,19 +3233,19 @@ namespace App\Models\Location\OneHealth{
  * @property string $id
  * @property string|null $one_health_organization_id
  * @property string|null $location_id
- * @property string|null $id_location ID location dari satu sehat
- * @property \App\Models\Master\CodeSystem\Location\MasterLocationStatus|null $status Berisi data status lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationStatus.
- * @property string $name Berisi data nama lokasi dengan tipe data string.
- * @property string $description Berisi data deskripsi lokasi dengan tipe data string.
- * @property \App\Models\Master\CodeSystem\Location\MasterLocationMode|null $mode Berisi data mode lokasi dengan tipe data code, yang nilainya mengacu pada data terminologi LocationMode.
- * @property string $physicalType_coding_system Berisi satu atau lebih daftar data mengenai informasi terkait tipe fisik lokasi dengan tipe data Coding.
- * @property string $physicalType_coding_code Berisi satu atau lebih daftar data mengenai informasi terkait tipe fisik lokasi dengan tipe data Coding.
- * @property string $physicalType_coding_display Berisi satu atau lebih daftar data mengenai informasi terkait tipe fisik lokasi dengan tipe data Coding.
- * @property string $position_longitude Berisi data informasi mengenai garis bujur dengan tipe data decimal.
- * @property string $position_latitude Berisi data informasi mengenai garis lintang dengan tipe data decimal.
- * @property string $position_altitude Berisi data informasi mengenai ketinggian dengan tipe data decimal.
- * @property string|null $managing_organization_reference Berisi data organisasi pengelola lokasi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization.
- * @property string|null $part_of_reference Berisi data lokasi bagian dari lokasi lain (sub lokasi) dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Location
+ * @property string|null $id_location
+ * @property \App\Models\Master\CodeSystem\Location\MasterLocationStatus|null $status
+ * @property string $name
+ * @property string $description
+ * @property \App\Models\Master\CodeSystem\Location\MasterLocationMode|null $mode
+ * @property string $physicalType_coding_system
+ * @property string $physicalType_coding_code
+ * @property string $physicalType_coding_display
+ * @property string $position_longitude
+ * @property string $position_latitude
+ * @property string $position_altitude
+ * @property string|null $managing_organization_reference
+ * @property string|null $part_of_reference
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3295,11 +3295,11 @@ namespace App\Models\Location\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_location_id
- * @property \App\Models\Master\CodeSystem\Location\MasterLocationAddressUse|null $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
- * @property string $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data string.
- * @property string $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
- * @property string|null $postal_code Berisi data kode pos dengan tipe data string.
- * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan dengan tipe data string.
+ * @property \App\Models\Master\CodeSystem\Location\MasterLocationAddressUse|null $use
+ * @property string $line
+ * @property string $city
+ * @property string|null $postal_code
+ * @property string $country
  * @property string $extention_url
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -3334,8 +3334,8 @@ namespace App\Models\Location\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_location_address_id
- * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
- * @property string $value_code value of master data region
+ * @property string $url
+ * @property string $value_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3362,9 +3362,9 @@ namespace App\Models\Location\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_location_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
- * @property string $value BerIsi kode atau nomor internal lokasi. (value of one_health_location.id)
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3393,9 +3393,9 @@ namespace App\Models\Location\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_location_id
- * @property string $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
- * @property string $value Berisi data nomor/email/website kontak organisasi dengan tipe data string.
- * @property string $use Berisi data penggunaan kontak organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointUse.
+ * @property string $system
+ * @property string $value
+ * @property string $use
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3648,7 +3648,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $code
  * @property string $display
  * @property string|null $definition
- * @property string $code_system HL7 Condition Category Code System
+ * @property string $code_system
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3679,7 +3679,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $code
  * @property string $display
  * @property string|null $definition
- * @property string $code_system HL7 Condition Clinical Code System
+ * @property string $code_system
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3710,7 +3710,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $code
  * @property string $display
  * @property string|null $definition
- * @property string $code_system HL7 Condition Verification Status Code System
+ * @property string $code_system
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3740,9 +3740,9 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $id
  * @property string $code
  * @property string $display
- * @property string $code_system Snomed CT Code System
+ * @property string $code_system
  * @property string|null $keterangan
- * @property string $type Type of Snomed CT, e.g., keluhan utama or riwayat penyakit
+ * @property string $type
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -3772,7 +3772,7 @@ namespace App\Models\Master\CodeSystem\Consultation{
  * @property string $id
  * @property string $code
  * @property string $display
- * @property string $code_system Terminology Code System
+ * @property string $code_system
  * @property string|null $keterangan
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -6007,14 +6007,14 @@ namespace App\Models\MedicationDispense{
  * @property string|null $medication_request_id
  * @property string|null $performerable_type
  * @property string|null $performerable_id
- * @property \App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus|null $status Berisi data yang berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code yang nilainya mengacu pada MedicationDispense Status.
- * @property string $category Berisi satu atau lebih data yang berkaitan dengan tipe permintaan pengobatan, seperti pengobatan yang diberikan/dikonsumsi pada rawat inap atau rawat jalan dengan tipe data Coding, yang nilainya mengacu pada MedicationDispense category.
- * @property int $quantity_value Berisi data jumlah obat yang dikeluarkan dalam bentuk numerical dengan tipe data SimpleQuantity, yang nilai satuan kekuatan zat aktif dapat mengacu pada data terminologi OrderableDrugForm (http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm) dan SNOMED CT.
- * @property string $quantity_code Berisi data jumlah obat yang dikeluarkan dalam bentuk numerical dengan tipe data SimpleQuantity, yang nilai satuan kekuatan zat aktif dapat mengacu pada data terminologi OrderableDrugForm (http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm) dan SNOMED CT.
- * @property int $day_value Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property string $day_code Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property \Illuminate\Support\Carbon $when_prepare Berisi data yang berkaitan dengan kapan obat dikemas dan dicek
- * @property \Illuminate\Support\Carbon $when_hand_over Berisi data yang berisikan data waktu pemberian obat kepada pasien atau penanggungjawab pasien
+ * @property \App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus|null $status
+ * @property string $category
+ * @property int $quantity_value
+ * @property string $quantity_code
+ * @property int $day_value
+ * @property string $day_code
+ * @property \Illuminate\Support\Carbon $when_prepare
+ * @property \Illuminate\Support\Carbon $when_hand_over
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6067,14 +6067,14 @@ namespace App\Models\MedicationDispense{
 /**
  * @property string $id
  * @property string|null $medication_dispense_id
- * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
- * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
- * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
- * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
- * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
- * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $sequence
+ * @property string $text
+ * @property int $timing_repeat_frequency
+ * @property int $timing_repeat_period
+ * @property string $timing_repeat_period_unit
+ * @property string $dose_rate_type_coding_code
+ * @property int $dose_rate_quantity_value
+ * @property string $dose_rate_quantity_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6116,24 +6116,24 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @property string|null $one_health_encounter_id
  * @property string|null $one_health_medication_id
  * @property string|null $one_health_medication_request_id
- * @property \App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus|null $status Berisi data yang berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code yang nilainya mengacu pada MedicationDispense Status.
- * @property string $medication_reference Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
- * @property string $medication_display Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
- * @property string $subject_reference Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $subject_display Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $context_reference Berisi data informasi terkait kunjungan di mana dispense obat dilakukan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Encounter | EpisodeOfCare
- * @property string $location_reference Berisi data lokasi di mana obat diberikan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Location.id
- * @property string $location_display Berisi data lokasi di mana obat diberikan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Location.id
- * @property string $authorizing_reference Berisi data otorisasi resep dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource MedicationRequest.id
- * @property string $quantity_system Berisi data jumlah obat yang dikeluarkan dalam bentuk numerical dengan tipe data SimpleQuantity, yang nilai satuan kekuatan zat aktif dapat mengacu pada data terminologi OrderableDrugForm (http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm) dan SNOMED CT.
- * @property string $quantity_code Berisi data jumlah obat yang dikeluarkan dalam bentuk numerical dengan tipe data SimpleQuantity, yang nilai satuan kekuatan zat aktif dapat mengacu pada data terminologi OrderableDrugForm (http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm) dan SNOMED CT.
- * @property int $quantity_value Berisi data jumlah obat yang dikeluarkan dalam bentuk numerical dengan tipe data SimpleQuantity, yang nilai satuan kekuatan zat aktif dapat mengacu pada data terminologi OrderableDrugForm (http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm) dan SNOMED CT.
- * @property int $day_value Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property string $day_unit Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property string $day_system Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property string $day_code Berisi data jumlah pengobatan yang dinyatakan dalam satuan hari dengan tipe data SimpleQuantity.
- * @property \Illuminate\Support\Carbon $when_prepare Berisi data yang berkaitan dengan kapan obat dikemas dan dicek
- * @property \Illuminate\Support\Carbon $when_hand_over Berisi data yang berisikan data waktu pemberian obat kepada pasien atau penanggungjawab pasien
+ * @property \App\Models\Master\CodeSystem\MedicationDispanse\MasterMedicationDispenseStatus|null $status
+ * @property string $medication_reference
+ * @property string $medication_display
+ * @property string $subject_reference
+ * @property string $subject_display
+ * @property string $context_reference
+ * @property string $location_reference
+ * @property string $location_display
+ * @property string $authorizing_reference
+ * @property string $quantity_system
+ * @property string $quantity_code
+ * @property int $quantity_value
+ * @property int $day_value
+ * @property string $day_unit
+ * @property string $day_system
+ * @property string $day_code
+ * @property \Illuminate\Support\Carbon $when_prepare
+ * @property \Illuminate\Support\Carbon $when_hand_over
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6231,18 +6231,18 @@ namespace App\Models\MedicationDispense\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
- * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
- * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
- * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
- * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
- * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
- * @property string $dose_rate_type_coding_system Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property string $dose_rate_type_coding_display Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_unit Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_system Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $sequence
+ * @property string $text
+ * @property int $timing_repeat_frequency
+ * @property int $timing_repeat_period
+ * @property string $timing_repeat_period_unit
+ * @property string $dose_rate_type_coding_system
+ * @property string $dose_rate_type_coding_code
+ * @property string $dose_rate_type_coding_display
+ * @property int $dose_rate_quantity_value
+ * @property string $dose_rate_quantity_unit
+ * @property string $dose_rate_quantity_system
+ * @property string $dose_rate_quantity_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6282,9 +6282,9 @@ namespace App\Models\MedicationDispense\OneHealth{
  * @property string $id
  * @property string|null $one_health_medication_dispense_id
  * @property string|null $one_health_organization_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
- * @property string $value Berisi ID lokal obat yang disimpan di sistem internal masing-masing organisasi. (value of one_health_medication_request.id)
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6355,15 +6355,15 @@ namespace App\Models\MedicationRequest{
  * @property string|null $patient_id
  * @property string|null $encounter_id
  * @property string|null $medication_id
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status Berisi data berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code, yang nilainya mengacu pada data terminologi medicationrequest Status (http://hl7.org/fhir/CodeSystem/medicationrequest-status).
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent Berisi data berkaitan dengan tujuan pengobatan yang diresepkan apakah usulan, rencana, atau rencana pengobatan asli dengan tipe data code, yang nilainya mengacu pada data terminologi medicationRequest Intent (http://hl7.org/fhir/CodeSystem/medicationrequest-intent).
- * @property string $category Berisi data berkaitan dengan tipe permintaan pengobatan, seperti pengobatan yang diberikan/dikonsumsi pada rawat inap atau rawat jalan dengan tipe data CodeableConcept, yang nilainya mengacu pada data terminologi MedicationRequest Category Codes (http://terminology.hl7.org/CodeSystem/medicationrequest-category).
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority Berisi data yang mengindikasikan seberapa cepat permintaan pengobatan sebaiknya ditangani terkait dengan permintaan lainnya dengan tipe data code, yang nilainya mengacu pada data terminologi RequestPriority (http://hl7.org/fhir/request-priority).
- * @property \Illuminate\Support\Carbon $author_on Berisi data waktu peresepan dengan tipe data dateTime
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent
+ * @property string $category
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority
+ * @property \Illuminate\Support\Carbon $author_on
  * @property string $requestable_type
  * @property string $requestable_id
- * @property string $reason_code Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
- * @property string $course_of_therapy Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property string $reason_code
+ * @property string $course_of_therapy
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6414,15 +6414,15 @@ namespace App\Models\MedicationRequest{
  * @property string $id
  * @property string|null $medication_request_id
  * @property string|null $company_id
- * @property int $dispense_interval_value Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property string $dispense_interval_code Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property \Illuminate\Support\Carbon $validity_start Berisi data Periode waktu peresepan obat valid
- * @property \Illuminate\Support\Carbon $validity_end Berisi data Periode waktu peresepan obat valid
- * @property int $number_repeat Berisi data Periode waktu peresepan obat valid
- * @property int $quantity_value Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property string $quantity_code Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property int $expect_value Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
- * @property string $expect_code Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
+ * @property int $dispense_interval_value
+ * @property string $dispense_interval_code
+ * @property \Illuminate\Support\Carbon $validity_start
+ * @property \Illuminate\Support\Carbon $validity_end
+ * @property int $number_repeat
+ * @property int $quantity_value
+ * @property string $quantity_code
+ * @property int $expect_value
+ * @property string $expect_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6460,17 +6460,17 @@ namespace App\Models\MedicationRequest{
 /**
  * @property string $id
  * @property string|null $medication_request_id
- * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
- * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
- * @property string|null $additional_text Berisi data yang berkaitan dengan instruksi tambahan bagi pasien mengenai bagaimana penggunaan obat
- * @property string|null $patient_instruction Berisi data instruksi aturan pakai dengan orientasi pasien dengan tipe data string.
- * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
- * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
- * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
- * @property string $route_coding_code Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
- * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $sequence
+ * @property string $text
+ * @property string|null $additional_text
+ * @property string|null $patient_instruction
+ * @property int $timing_repeat_frequency
+ * @property int $timing_repeat_period
+ * @property string $timing_repeat_period_unit
+ * @property string $route_coding_code
+ * @property string $dose_rate_type_coding_code
+ * @property int $dose_rate_quantity_value
+ * @property string $dose_rate_quantity_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6517,15 +6517,15 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @property string|null $one_health_encounter_id
  * @property string|null $one_health_medication_id
  * @property string|null $id_medication_request
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status Berisi data berkaitan dengan kode spesifik yang menunjukkan status pengobatan saat ini yang umumnya akan berupa status aktif atau komplit dengan tipe data code, yang nilainya mengacu pada data terminologi medicationrequest Status (http://hl7.org/fhir/CodeSystem/medicationrequest-status).
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent Berisi data berkaitan dengan tujuan pengobatan yang diresepkan apakah usulan, rencana, atau rencana pengobatan asli dengan tipe data code, yang nilainya mengacu pada data terminologi medicationRequest Intent (http://hl7.org/fhir/CodeSystem/medicationrequest-intent).
- * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority Berisi data yang mengindikasikan seberapa cepat permintaan pengobatan sebaiknya ditangani terkait dengan permintaan lainnya dengan tipe data code, yang nilainya mengacu pada data terminologi RequestPriority (http://hl7.org/fhir/request-priority).
- * @property string $medication_reference Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
- * @property string $medication_display Berisi data informasi obat yang diresepkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Medication
- * @property string $subject_reference Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $subject_display Berisi data informasi pasien yang diresepkan obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group
- * @property string $encounter_reference Berisi data informasi terkait kunjungan di mana peresepan obat dilakukan. WAJIB diisi apabila peresepan obat terjadi di rumah sakit dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Encounter.
- * @property \Illuminate\Support\Carbon $author_on Berisi data waktu peresepan dengan tipe data dateTime
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestStatus|null $status
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestIntent|null $intent
+ * @property \App\Models\Master\CodeSystem\MedicationRequest\MasterMedicationRequestPriority|null $priority
+ * @property string $medication_reference
+ * @property string $medication_display
+ * @property string $subject_reference
+ * @property string $subject_display
+ * @property string $encounter_reference
+ * @property \Illuminate\Support\Carbon $author_on
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6612,9 +6612,9 @@ namespace App\Models\MedicationRequest\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_medication_request_id
- * @property string $coding_system Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
- * @property string $coding_code Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
- * @property string $coding_display Berisi data yang mendeskripsikan keseluruhan pola pemberian obat pada pasien dengan tipe data Coding yang nilainya mengacu pada data terminologi MedicationRequest Course of Therapy Codes.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6645,22 +6645,22 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string|null $one_health_organization_id
- * @property int $dispense_interval_value Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property string $dispense_interval_unit Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property string $dispense_interval_system Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property string $dispense_interval_code Berisi data yang Berkaitan dengan periode waktu minimal yang harus dilakukan antara pengeluaran obat
- * @property \Illuminate\Support\Carbon $validity_start Berisi data Periode waktu peresepan obat valid
- * @property \Illuminate\Support\Carbon $validity_end Berisi data Periode waktu peresepan obat valid
- * @property int $number_repeat Berisi data Periode waktu peresepan obat valid
- * @property int $quantity_value Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property string $quantity_unit Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property string $quantity_system Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property string $quantity_code Berisi data jumlah obat yang diberikan dalam 1 kali resep
- * @property int $expect_value Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
- * @property string $expect_unit Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
- * @property string $expect_system Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
- * @property string $expect_code Berisi data identifikasi periode waktu selama produk yang diberikan diharapkan digunakan atau lamanya waktu pengeluaran yang diharapkan
- * @property string $performer_reference Berisi data organisasi yang ditunjuk untuk melakukan dispensing obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization.
+ * @property int $dispense_interval_value
+ * @property string $dispense_interval_unit
+ * @property string $dispense_interval_system
+ * @property string $dispense_interval_code
+ * @property \Illuminate\Support\Carbon $validity_start
+ * @property \Illuminate\Support\Carbon $validity_end
+ * @property int $number_repeat
+ * @property int $quantity_value
+ * @property string $quantity_unit
+ * @property string $quantity_system
+ * @property string $quantity_code
+ * @property int $expect_value
+ * @property string $expect_unit
+ * @property string $expect_system
+ * @property string $expect_code
+ * @property string $performer_reference
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6707,23 +6707,23 @@ namespace App\Models\MedicationRequest\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_medication_request_id
- * @property int $sequence Berisi data paket aturan pakai dengan nilai sequence dengan tipe data integer.
- * @property string $text Berisi satu atau lebih data aturan pakai obat dalam bentuk naratif dengan tipe data string.
- * @property string|null $additional_text Berisi data yang berkaitan dengan instruksi tambahan bagi pasien mengenai bagaimana penggunaan obat
- * @property string|null $patient_instruction Berisi data instruksi aturan pakai dengan orientasi pasien dengan tipe data string.
- * @property int $timing_repeat_frequency Berisi data frekuensi pengulangan dalam jangka waktu (period) tertentu
- * @property int $timing_repeat_period Berisi data jangka waktu/durasi waktu di mana repetisi akan terjadi
- * @property string $timing_repeat_period_unit Berisi data unit dari period dalam UCUM (http://unitsofmeasure.org)
- * @property string $route_coding_system Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
- * @property string $route_coding_code Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
- * @property string $route_coding_display Berisi data kode untuk aturan kapan suatu obat harus dikonsumsi
- * @property string $dose_rate_type_coding_system Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property string $dose_rate_type_coding_code Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property string $dose_rate_type_coding_display Berisi data yang berkaitan dengan jenis atau laju pengobatan yang diresepkan dengan tipe data CodeableConcept yang nilainya mengacu pada data terminologi DoseAndRateType.
- * @property int $dose_rate_quantity_value Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_unit Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_system Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
- * @property string $dose_rate_quantity_code Berisi data jumlah obat yang diberikan perdosis dituliskan dalam bentuk kuantitas
+ * @property int $sequence
+ * @property string $text
+ * @property string|null $additional_text
+ * @property string|null $patient_instruction
+ * @property int $timing_repeat_frequency
+ * @property int $timing_repeat_period
+ * @property string $timing_repeat_period_unit
+ * @property string $route_coding_system
+ * @property string $route_coding_code
+ * @property string $route_coding_display
+ * @property string $dose_rate_type_coding_system
+ * @property string $dose_rate_type_coding_code
+ * @property string $dose_rate_type_coding_display
+ * @property int $dose_rate_quantity_value
+ * @property string $dose_rate_quantity_unit
+ * @property string $dose_rate_quantity_system
+ * @property string $dose_rate_quantity_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6769,9 +6769,9 @@ namespace App\Models\MedicationRequest\OneHealth{
  * @property string $id
  * @property string|null $one_health_medication_request_id
  * @property string|null $one_health_organization_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
- * @property string $value Berisi ID lokal obat yang disimpan di sistem internal masing-masing organisasi. (value of one_health_medication_request.id)
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6802,9 +6802,9 @@ namespace App\Models\MedicationRequest\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_medication_request_id
- * @property string $coding_system Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
- * @property string $coding_code Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
- * @property string $coding_display Berisi data mengenai alasan atau indikasi untuk meminta atau tidak meminta pengobatan dengan tipe data Coding yang nilainya mengacu pada kode ICD-10 code versi 2010.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6870,14 +6870,14 @@ namespace App\Models\Medication{
  * @property string $id
  * @property string|null $product_id
  * @property string|null $company_id
- * @property string|null $code_coding_code Berisi data kode obat yang digunakan akan menggunakan kode obat yang tersedia pada KFA (kamus farmasi dan alat kesehatan) dengan tipe data CodeableConcept.
- * @property string|null $code_coding_display Berisi data kode obat yang digunakan akan menggunakan kode obat yang tersedia pada KFA (kamus farmasi dan alat kesehatan) dengan tipe data CodeableConcept.
- * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
- * @property string|null $manufacturer_reference Berisi data kode obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization, yang menyimpan data pabrik obat.
- * @property string|null $form_coding_code Berisi data yang menjelaskan bentuk dari sediaan obat yang merujuk pada Peraturan Kepala Badan Pengawas Obat dan Makanan Republik Indonesia Nomor 24 Tahun 2017 dengan tipe data Coding.
- * @property string|null $form_coding_display Berisi data yang menjelaskan bentuk dari sediaan obat yang merujuk pada Peraturan Kepala Badan Pengawas Obat dan Makanan Republik Indonesia Nomor 24 Tahun 2017 dengan tipe data Coding.
- * @property string $medication_type_code Berisi satu atau lebih data bertipe Extension yang digunakan menyimpan informasi apakah obat yang diresepkan atau dikeluarkan merupakan obat non-racikan, obat racikan dengan instruksi berikan dalam dosis demikian/ d.t.d, atau obat racikan non-d.t.d, yang nilai dan strukturnya mengacu pada extension tambahan dengan nama MedicationType.
- * @property string|null $medication_type_display Berisi satu atau lebih data bertipe Extension yang digunakan menyimpan informasi apakah obat yang diresepkan atau dikeluarkan merupakan obat non-racikan, obat racikan dengan instruksi berikan dalam dosis demikian/ d.t.d, atau obat racikan non-d.t.d, yang nilai dan strukturnya mengacu pada extension tambahan dengan nama MedicationType.
+ * @property string|null $code_coding_code
+ * @property string|null $code_coding_display
+ * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status
+ * @property string|null $manufacturer_reference
+ * @property string|null $form_coding_code
+ * @property string|null $form_coding_display
+ * @property string $medication_type_code
+ * @property string|null $medication_type_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6922,13 +6922,13 @@ namespace App\Models\Medication{
  * @property string $id
  * @property string|null $medication_id
  * @property string|null $product_id
- * @property string $item_coding_code Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
- * @property string|null $item_coding_display Berisi data kode zat aktif atau kode obat template dengan tipe data Coding, yang nilainya mengacu pada data terminologi [Kamus Farmasi dan Alat Kesehatan.
- * @property bool $is_active Berisi data informasi apakah komposisi obat tersebut merupakan zat aktif dengan tipe data boolean.
+ * @property string $item_coding_code
+ * @property string|null $item_coding_display
+ * @property int $is_active
  * @property numeric $strength_numerator_value
- * @property string $strength_numerator_code Berisi dari data master_value_quantities
+ * @property string $strength_numerator_code
  * @property numeric $strength_denominator_value
- * @property string $strength_denominator_code Berisi dari data master_value_quantities, master_orderable_drug_forms
+ * @property string $strength_denominator_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -6965,8 +6965,8 @@ namespace App\Models\Medication\OneHealth{
  * @property string|null $medication_id
  * @property string|null $id_medication
  * @property string $meta_profile
- * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status Berisi data kode yang mengindikasikan pengobatan dalam penggunaan aktif dengan tipe data code, yang nilainya mengacu pada data terminologi Medication Status Codes.
- * @property string|null $manufacturer_reference Berisi data kode obat dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Organization, yang menyimpan data pabrik obat.
+ * @property \App\Models\Master\CodeSystem\Medication\MasterMedicationStatus|null $status
+ * @property string|null $manufacturer_reference
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7103,9 +7103,9 @@ namespace App\Models\Medication\OneHealth{
  * @property string $id
  * @property string|null $one_health_medication_id
  * @property string|null $one_health_organization_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $system Di mana isi dari parameter {organization-ihs-number} adalah ID organisasi induk yang didapatkan dari master sarana indeks.
- * @property string $value Berisi ID lokal obat yang disimpan di sistem internal masing-masing organisasi. (value of one_health_medication.id)
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7140,13 +7140,13 @@ namespace App\Models\Medication\OneHealth{
  * @property string $item_coding_system
  * @property string $item_coding_code
  * @property string $item_coding_display
- * @property bool $is_active
+ * @property int $is_active
  * @property int $strength_numerator_value
  * @property string $strength_numerator_system
- * @property string $strength_numerator_code Berisi dari data master_value_quantities
+ * @property string $strength_numerator_code
  * @property int $strength_denominator_value
  * @property string $strength_denominator_system
- * @property string $strength_denominator_code erisi dari data master_value_quantities, master_orderable_drug_forms
+ * @property string $strength_denominator_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7186,7 +7186,7 @@ namespace App\Models\MedicineType{
  * @property string $name
  * @property numeric $service_price
  * @property numeric $price_other
- * @property bool $is_single
+ * @property int $is_single
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -7269,7 +7269,7 @@ namespace App\Models\Notification{
  * @property string $id
  * @property string $name
  * @property string|null $description
- * @property bool $is_read
+ * @property int $is_read
  * @property string|null $user_id
  * @property string|null $users
  * @property string|null $url
@@ -7320,13 +7320,13 @@ namespace App\Models\Observation{
  * @property string|null $practitioner_id
  * @property string|null $patient_id
  * @property string|null $encounter_id
- * @property string $status Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
- * @property string $category Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi Observation Category Codes.
- * @property string $code Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
- * @property string|null $effective_date_time Berisi data mengenai kapan observasi dilakukan
- * @property \Illuminate\Support\Carbon|null $issued Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi
- * @property int $value_value Berisi data mengenai informasi hasil aktual dari pengamatan.
- * @property string $value_code Berisi data mengenai informasi hasil aktual dari pengamatan.
+ * @property string $status
+ * @property string $category
+ * @property string $code
+ * @property string|null $effective_date_time
+ * @property \Illuminate\Support\Carbon|null $issued
+ * @property int $value_value
+ * @property string $value_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7371,12 +7371,12 @@ namespace App\Models\Observation\OneHealth{
  * @property string|null $one_health_practitioner_id
  * @property string|null $one_health_patient_id
  * @property string|null $one_health_encounter_id
- * @property string $status Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
- * @property string $subject_reference Berisi data pasien yang memiliki hasil observasi dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Patient | Group | Device | Location
- * @property string $performer_reference Berisi data siapa yang bertanggung jawab untuk menyatakan nilai observasi sebagai "benar" dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Practitioner | PractitionerRole | Organization | CareTeam | Patient | RelatedPerson
- * @property string $encounter_reference Berisi data kunjungan di mana hasil observasi didapatkan dengan tipe data Reference, yang direferensikan ke data yang tersimpan di resource Encounter
- * @property \Illuminate\Support\Carbon|null $effective_date_time Berisi data mengenai kapan observasi dilakukan
- * @property \Illuminate\Support\Carbon|null $issued Berisi data tanggal dan waktu versi observasi ini tersedia, biasanya setelah hasilnya ditinjau/direview dan diverifikasi
+ * @property string $status
+ * @property string $subject_reference
+ * @property string $performer_reference
+ * @property string $encounter_reference
+ * @property \Illuminate\Support\Carbon|null $effective_date_time
+ * @property \Illuminate\Support\Carbon|null $issued
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7420,9 +7420,9 @@ namespace App\Models\Observation\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_observation_id
- * @property string $coding_system Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
- * @property string $coding_code Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
- * @property string $coding_display Berisi data mengenai status dari hasil observasi dengan tipe data code yang nilainya mengacu pada data terminologi ObservationStatus.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7452,9 +7452,9 @@ namespace App\Models\Observation\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_observation_id
- * @property string $coding_system Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
- * @property string $coding_code Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
- * @property string $coding_display Berisi satu atau lebih data dengan tipe data Coding. Nilainya mengacu pada data terminologi LOINC Codes.
+ * @property string $coding_system
+ * @property string $coding_code
+ * @property string $coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7483,11 +7483,11 @@ namespace App\Models\Observation\OneHealth{
 namespace App\Models\Observation\OneHealth{
 /**
  * @property string $id
- * @property string|null $one_health_observation_id Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
- * @property string $system Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
- * @property int $value Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
- * @property string $code Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
- * @property string $unit Berisi data hasil observasi berupa numerik dengan satuan dengan tipe data Quantity.
+ * @property string|null $one_health_observation_id
+ * @property string $system
+ * @property int $value
+ * @property string $code
+ * @property string $unit
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7518,18 +7518,18 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $patient_id
- * @property string|null $id_patient id yang dapat dari respon satu sehat
- * @property string $name_use Berisi data nama penjamin dengan tipe data code.
- * @property string $name_text Berisi data nama penjamin dengan tipe data string.
- * @property \App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender|null $gender Berisi data jenis kelamin pasien dengan tipe data code, yang nilainya mengacu pada salah satu data di terminologi dengan nama AdministrativeGender.
- * @property \Illuminate\Support\Carbon|null $birth_date Berisi data tanggal lahir pasien dengan tipe data date dalam format YYYY-MM-DD.
- * @property string|null $deceased_date Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak dengan tipe data dateTime
- * @property bool $deceased_boolean Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak dengan tipe data boolean.
- * @property bool $active Berisi data apakah catatan pasien aktif digunakan dengan tipe data boolean.
+ * @property string|null $id_patient
+ * @property string $name_use
+ * @property string $name_text
+ * @property \App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender|null $gender
+ * @property \Illuminate\Support\Carbon|null $birth_date
+ * @property string|null $deceased_date
+ * @property int $deceased_boolean
+ * @property int $active
  * @property string $meta_profile
- * @property string $marital_status_coding_system Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes
- * @property string|null $marital_status_coding_code Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes
- * @property string|null $marital_status_coding_display Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes
+ * @property string $marital_status_coding_system
+ * @property string|null $marital_status_coding_code
+ * @property string|null $marital_status_coding_display
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7582,11 +7582,11 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_patient_id
- * @property string $use Berisi data penggunaan alamat organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse.
- * @property string|null $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data string.
- * @property string|null $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
- * @property string|null $postal_code Berisi data kode pos dengan tipe data string.
- * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan dengan tipe data string.
+ * @property string $use
+ * @property string|null $line
+ * @property string|null $city
+ * @property string|null $postal_code
+ * @property string $country
  * @property string $extention_url
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -7621,8 +7621,8 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_patient_address_id
- * @property string|null $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village/rt/rw
- * @property string|null $value_code value of master data region
+ * @property string|null $url
+ * @property string|null $value_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7650,10 +7650,10 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_patient_id
- * @property string $name_use Berisi data nama penjamin dengan tipe data code.
- * @property string|null $name_text Berisi data nama penjamin dengan tipe data string.
- * @property string $relationship_coding_system Berisi data mengenai hubungan antara pasien dan orang yang dihubungi dengan tipe data Coding, yang nilainya mengacu pada data terminologi PatientContactRelationship.
- * @property string|null $relationship_coding_code Berisi data mengenai hubungan antara pasien dan orang yang dihubungi dengan tipe data Coding, yang nilainya mengacu pada data terminologi PatientContactRelationship.
+ * @property string $name_use
+ * @property string|null $name_text
+ * @property string $relationship_coding_system
+ * @property string|null $relationship_coding_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7685,9 +7685,9 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_patient_contact_relationship_id
- * @property string|null $system Berisi data jenis kontak dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointSystem.
- * @property string|null $value Berisi data nomor/email/website kontak organisasi dengan tipe data string.
- * @property string $use Berisi data penggunaan kontak organisasi dengan tipe data code, yang nilainya mengacu pada data terminologi ContactPointUse.
+ * @property string|null $system
+ * @property string|null $value
+ * @property string $use
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7716,9 +7716,9 @@ namespace App\Models\Patient\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_patient_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string|null $system Di mana isi dari parameter {patient-ihs-number} adalah ID Patient yang didapatkan dari master pasien indeks.
- * @property string $value Berisi kode atau nomor pasien. (value of one_health_patient.id)
+ * @property string $use
+ * @property string|null $system
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7750,14 +7750,14 @@ namespace App\Models\Patient{
  * @property string|null $ihs_number
  * @property string|null $blood_group
  * @property string $name
- * @property \Illuminate\Support\Carbon|null $birth_date Berisi data tanggal lahir pasien.
- * @property \App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender|null $gender Jenis kelamin
- * @property \Illuminate\Support\Carbon|null $deceased_date Berisi data yang menunjukkan apakah individu tersebut meninggal atau tidak.
- * @property bool $identity_card_mother Nomor NIK Ibu
- * @property string|null $identity_card Nomor NIK
- * @property string|null $passport_number Nomor Pasport
- * @property string|null $family_card_number Nomor Kartu keluarga
- * @property string|null $marital_status Berisi data status perkawinan (sipil) terakhir pasien dengan tipe data Coding, yang nilainya mengacu pada data terminologi Marital Status Codes.
+ * @property \Illuminate\Support\Carbon|null $birth_date
+ * @property \App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender|null $gender
+ * @property \Illuminate\Support\Carbon|null $deceased_date
+ * @property int $identity_card_mother
+ * @property string|null $identity_card
+ * @property string|null $passport_number
+ * @property string|null $family_card_number
+ * @property string|null $marital_status
  * @property string $status
  * @property string|null $phone
  * @property string|null $email
@@ -7821,17 +7821,17 @@ namespace App\Models\Patient{
 /**
  * @property string $id
  * @property string $patient_id
- * @property string $use Berisi data penggunaan alamat pasien dengan tipe data code, yang nilainya mengacu pada data terminologi AddressUse
- * @property string $line Berisi satu atau lebih data nama, blok, no jalan atau no rumah dengan tipe data
- * @property string $city Berisi satu data kota
- * @property string $postal_code Berisi data kode pos
- * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID)
- * @property string $province_code Berisi satu data kode provinsi
- * @property string $city_code Berisi satu data kode kota
- * @property string $district_code Berisi satu data kode kecamatan
- * @property string $sub_district_code Berisi satu data kode kelurahan
- * @property string $rt Berisi satu data nomor rt
- * @property string $rw Berisi satu data nomor rw
+ * @property string $use
+ * @property string $line
+ * @property string $city
+ * @property string $postal_code
+ * @property string $country
+ * @property string $province_code
+ * @property string $city_code
+ * @property string $district_code
+ * @property string $sub_district_code
+ * @property string $rt
+ * @property string $rw
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -7898,9 +7898,9 @@ namespace App\Models\Patient{
 /**
  * @property string $id
  * @property string $patient_id
- * @property string $name_use Berisi data nama penjamin dengan tipe data code.
- * @property string $name_text Berisi data nama penjamin dengan tipe data string.
- * @property string $relationship_coding_code Berisi data mengenai hubungan antara pasien dan orang yang dihubungi dengan tipe data Coding, yang nilainya mengacu pada data terminologi PatientContactRelationship.
+ * @property string $name_use
+ * @property string $name_text
+ * @property string $relationship_coding_code
  * @property string|null $phone
  * @property string|null $email
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -7934,8 +7934,8 @@ namespace App\Models\Patient{
 /**
  * @property string $id
  * @property string $patient_id
- * @property string|null $name Berisi data nama penjamin dengan tipe data string.
- * @property string|null $relationship_coding_code Berisi data mengenai hubungan antara pasien dan orang yang dihubungi dengan tipe data Coding, yang nilainya mengacu pada data terminologi PatientContactRelationship.
+ * @property string|null $name
+ * @property string|null $relationship_coding_code
  * @property string|null $phone
  * @property string|null $email
  * @property int $order
@@ -7968,22 +7968,22 @@ namespace App\Models\Patient{
 /**
  * @property string $id
  * @property string|null $patient_id
- * @property string|null $province_code Kode provinsi by one health
+ * @property string|null $province_code
  * @property string|null $province
- * @property string|null $city_code Kode kabupaten by one health
+ * @property string|null $city_code
  * @property string|null $city
- * @property string|null $district_code Kode kecamatan by one health
+ * @property string|null $district_code
  * @property string|null $district
- * @property string|null $sub_district_code Kode kelurahan by one health
+ * @property string|null $sub_district_code
  * @property string|null $sub_district
  * @property string|null $postal_code
  * @property string|null $address
  * @property string $country
- * @property string|null $rt Kode RT by one health
- * @property string|null $rw Kode RW by one health
- * @property string $longitude Kode longitude by one health
- * @property string $latitude Kode latitude by one health
- * @property string $altitude Kode altitude by one health
+ * @property string|null $rt
+ * @property string|null $rw
+ * @property string $longitude
+ * @property string $latitude
+ * @property string $altitude
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -8025,9 +8025,9 @@ namespace App\Models\Patient{
 /**
  * @property string $id
  * @property string $patient_id
- * @property string $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse
- * @property string $system Berisi data yang nilainya memiliki format : nik, paspor, kk
- * @property string $value Berisi kode atau nomor pasien.
+ * @property string $use
+ * @property string $system
+ * @property string $value
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8059,7 +8059,7 @@ namespace App\Models\Patient{
  * @property string $referred_id
  * @property string|null $transaction_id
  * @property numeric $amount
- * @property string $incentive_type persen or rupiah
+ * @property string $incentive_type
  * @property string $status
  * @property string|null $month
  * @property string|null $year
@@ -8105,8 +8105,8 @@ namespace App\Models\PaymentMethod{
  * @property float $value
  * @property string $type_admin_fee
  * @property float $value_admin_fee
- * @property bool $is_offline_payment
- * @property bool $is_single_payment
+ * @property int $is_offline_payment
+ * @property int $is_single_payment
  * @property string|null $account_id
  * @property string|null $company_id
  * @property int $order
@@ -8181,11 +8181,11 @@ namespace App\Models\Practitiont\OneHealth{
 /**
  * @property string $id
  * @property string|null $practitioner_id
- * @property string|null $id_practitiont ID practitiont dari satu sehat
- * @property string $name_text Berisi satu atau lebih data mengenai nama tenaga kesehatan dengan tipe data HumanName.
+ * @property string|null $id_practitiont
+ * @property string $name_text
  * @property string $name_use
- * @property \Illuminate\Support\Carbon $birth_date Berisi satu atau lebih data mengenai informasi tanggal lahir tenaga kesehatan dengan tipe data date.
- * @property string $gender Berisi satu atau lebih data mengenai informasi jenis kelamin tenaga kesehatan untuk keperluan administrasi dan pencatatan dengan tipe data code.
+ * @property \Illuminate\Support\Carbon $birth_date
+ * @property string $gender
  * @property string|null $full_url
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8231,11 +8231,11 @@ namespace App\Models\Practitiont\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_practitiont_id
- * @property string $use Berisi data penggunaan alamat dengan tipe data code.
- * @property string $line Berisi data alamat lengkap tenaga kesehatan dengan tipe data string.
- * @property string $city Berisi satu atau lebih data mengenai nama kota, kotamadya, pinggiran kota, desa atau komunitas lain atau pusat pengiriman dengan tipe data string.
- * @property string $country Berisi data kode negara berdasarkan ISO 3316 2-letter (contoh: ID) dengan tipe data string.
- * @property string|null $postal_code Berisi data kode pos yang menunjuk wilayah yang ditentukan oleh layanan pos dengan tipe data string.
+ * @property string $use
+ * @property string $line
+ * @property string $city
+ * @property string $country
+ * @property string|null $postal_code
  * @property string $extention_url
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -8270,8 +8270,8 @@ namespace App\Models\Practitiont\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_practitiont_address_id
- * @property string $url Source of the definition for the extension code - a logical name or a URL. value : province/city/district/village
- * @property string $value_code value of master data region
+ * @property string $url
+ * @property string $value_code
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -8299,9 +8299,9 @@ namespace App\Models\Practitiont\OneHealth{
 /**
  * @property string $id
  * @property string|null $one_health_practitiont_id
- * @property string|null $system Di mana isi dari parameter
- * @property string|null $use Berisi data dengan tipe data code, yang nilainya mengacu pada data terminologi IdentifierUse.
- * @property string $value BerIsi kode atau nomor
+ * @property string|null $system
+ * @property string|null $use
+ * @property string $value
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -8469,8 +8469,8 @@ namespace App\Models\Product{
  * @property string|null $item_display
  * @property string|null $display
  * @property string|null $registration_path
- * @property bool|null $is_narcotics
- * @property bool|null $is_non_stock
+ * @property int|null $is_narcotics
+ * @property int|null $is_non_stock
  * @property int $medicine_dosage
  * @property string|null $dosage_unit
  * @property int $numerator_value
@@ -8480,7 +8480,7 @@ namespace App\Models\Product{
  * @property string|null $unit_id
  * @property int $normal
  * @property int $recipe
- * @property bool $is_stock_ingredient
+ * @property int $is_stock_ingredient
  * @property int|null $minimun_stock
  * @property int|null $safety_stock
  * @property int|null $maximum_stock
@@ -8680,7 +8680,7 @@ namespace App\Models\Product{
  * @property numeric $selling_price_recipe
  * @property string|null $branch_id
  * @property string|null $company_id
- * @property bool $is_process_finance
+ * @property int $is_process_finance
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -8814,7 +8814,7 @@ namespace App\Models\Product{
  * @property numeric $quantity
  * @property numeric $sub_total_price
  * @property numeric $hpp_average
- * @property bool $is_updated
+ * @property int $is_updated
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -9075,10 +9075,10 @@ namespace App\Models{
  * @property int $total_quota
  * @property int $quota_per_user
  * @property int $used_count
- * @property bool $is_unlimited
+ * @property int $is_unlimited
  * @property bool $is_active
  * @property bool $is_stackable
- * @property bool $is_auto_apply
+ * @property int $is_auto_apply
  * @property string|null $applicable_days
  * @property string|null $start_time
  * @property string|null $end_time
@@ -9125,11 +9125,11 @@ namespace App\Models{
  * @property string|null $customer_segments
  * @property string|null $geographic_restrictions
  * @property string|null $time_restrictions
- * @property bool $allow_combination
+ * @property int $allow_combination
  * @property string|null $combination_rules
  * @property int|null $max_discount_per_item
  * @property numeric|null $max_total_discount
- * @property bool $requires_code
+ * @property int $requires_code
  * @property string|null $promo_code_pattern
  * @property string|null $test_group
  * @property numeric|null $test_percentage
@@ -9431,10 +9431,10 @@ namespace App\Models\Promotion{
  * @property int $total_quota
  * @property int $quota_per_user
  * @property int $used_count
- * @property bool $is_unlimited
+ * @property int $is_unlimited
  * @property bool $is_active
- * @property bool $is_stackable
- * @property bool $is_auto_apply
+ * @property int $is_stackable
+ * @property int $is_auto_apply
  * @property string|null $applicable_days
  * @property string|null $start_time
  * @property string|null $end_time
@@ -9471,7 +9471,7 @@ namespace App\Models\Promotion{
  * @property int|null $max_usage
  * @property int $current_usage
  * @property int|null $max_usage_per_user
- * @property bool $is_first_purchase_only
+ * @property int $is_first_purchase_only
  * @property string $product_discount_mode
  * @property string $discount_application
  * @property string|null $volume_tiers
@@ -9481,11 +9481,11 @@ namespace App\Models\Promotion{
  * @property string|null $customer_segments
  * @property string|null $geographic_restrictions
  * @property string|null $time_restrictions
- * @property bool $allow_combination
+ * @property int $allow_combination
  * @property string|null $combination_rules
  * @property int|null $max_discount_per_item
  * @property numeric|null $max_total_discount
- * @property bool $requires_code
+ * @property int $requires_code
  * @property string|null $promo_code_pattern
  * @property string|null $test_group
  * @property numeric|null $test_percentage
@@ -9803,7 +9803,7 @@ namespace App\Models\PurchaseOrder{
  * @property numeric $tax_total
  * @property numeric $price_tax_total
  * @property string|null $note
- * @property bool $is_process_finance
+ * @property int $is_process_finance
  * @property string $company_id
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property int $order
@@ -9994,7 +9994,7 @@ namespace App\Models\PurchaseRequisition{
  * @property int $quantity_detail
  * @property int $quantity_real
  * @property string $status
- * @property string $type draft, purchase
+ * @property string $type
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property int $order
@@ -10163,7 +10163,7 @@ namespace App\Models\Service{
  * @property string $id
  * @property string $name
  * @property string $description
- * @property bool $is_active
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -10193,9 +10193,9 @@ namespace App\Models\Service{
  * @property string $description
  * @property int $duration_days
  * @property numeric $price
- * @property bool $is_trial
- * @property bool $is_lifetime
- * @property bool $is_active
+ * @property int $is_trial
+ * @property int $is_lifetime
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -10261,7 +10261,7 @@ namespace App\Models{
  * @property string $name
  * @property string $start_time
  * @property string $end_time
- * @property bool $is_active
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -10496,7 +10496,7 @@ namespace App\Models\StockOpname{
  * @property numeric $total_excess_value
  * @property \Illuminate\Support\Carbon|null $approved_at
  * @property string|null $approved_by
- * @property bool $is_process_finance
+ * @property int $is_process_finance
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -10829,7 +10829,7 @@ namespace App\Models\Transaction{
  * @property numeric $single_payment_admin_fee
  * @property numeric $single_payment_payment_amount
  * @property numeric $single_payment_payment_real
- * @property bool $is_single_payment
+ * @property int $is_single_payment
  * @property string|null $branch_id
  * @property string $type_customer
  * @property string $type_doctor
@@ -10862,16 +10862,16 @@ namespace App\Models\Transaction{
  * @property string|null $company_id
  * @property string|null $created_by
  * @property string $status
- * @property bool $is_take_medicine
+ * @property int $is_take_medicine
  * @property string $consultation
  * @property string $pharmacy
  * @property string $type
- * @property bool $is_outside_pharmacy
+ * @property int $is_outside_pharmacy
  * @property string|null $date_prepare
  * @property string|null $note
  * @property string|null $diagnosas
  * @property string|null $immunization
- * @property bool $is_process_finance
+ * @property int $is_process_finance
  * @property string|null $use_control_schedule_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -10884,10 +10884,10 @@ namespace App\Models\Transaction{
  * @property numeric $promotion_value
  * @property string|null $deposit_id
  * @property string|null $insurance_id
- * @property bool $is_insurance
- * @property bool $is_insurance_claim
+ * @property int $is_insurance
+ * @property int $is_insurance_claim
  * @property string|null $insurance_number
- * @property bool $is_pending_payment
+ * @property int $is_pending_payment
  * @property string $status_payment
  * @property array<array-key, mixed>|null $consent_actions
  * @property array<array-key, mixed>|null $consent_signee
@@ -10895,7 +10895,7 @@ namespace App\Models\Transaction{
  * @property int|null $installment_count
  * @property string|null $installment_period
  * @property string|null $schedule_time
- * @property bool $is_on_call
+ * @property int $is_on_call
  * @property-read \App\Models\Branch\Branch|null $branch
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User\ControlDoctor|null $controlDoctor
@@ -11169,11 +11169,11 @@ namespace App\Models\Transaction{
  * @property numeric $discount
  * @property numeric $sub_total_price
  * @property numeric $sub_total_price_hpp
- * @property bool $is_narcotic
- * @property bool $is_free_item
+ * @property int $is_narcotic
+ * @property int $is_free_item
  * @property string|null $user_asign_narcotic_id
  * @property string $type_transaction
- * @property bool $is_outside_pharmacy
+ * @property int $is_outside_pharmacy
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -11397,9 +11397,9 @@ namespace App\Models\Transaction{
 namespace App\Models\Transaction{
 /**
  * @property string $id
- * @property string|null $transaction_id ID transaksi yang terkait dengan perawat ini
- * @property string|null $nurse_id ID perawat yang terkait dengan transaksi ini
- * @property string|null $nurse_name Nama perawat yang terkait dengan transaksi ini
+ * @property string|null $transaction_id
+ * @property string|null $nurse_id
+ * @property string|null $nurse_name
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -11437,13 +11437,13 @@ namespace App\Models\Transaction{
  * @property float $admin_fee
  * @property float $payment_amount
  * @property float $payment_real
- * @property bool $is_single_payment
+ * @property int $is_single_payment
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property bool $is_down_payment
+ * @property int $is_down_payment
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\PaymentMethod\PaymentMethod|null $paymentMethod
  * @property-read \App\Models\Transaction\Transaction|null $transaction
@@ -11894,8 +11894,8 @@ namespace App\Models\Unit{
 namespace App\Models{
 /**
  * @property string $id
- * @property string|null $identity_card Nomor KTP / NIK
- * @property bool $identity_card_mother Apakah KTP ini adalah KTP Ibu?
+ * @property string|null $identity_card
+ * @property int $identity_card_mother
  * @property string $name
  * @property string|null $email
  * @property string|null $username
@@ -11903,14 +11903,14 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $profile
- * @property string|null $user_id User Referensi untuk relasi diri sendiri
+ * @property string|null $user_id
  * @property string|null $user_type_id
  * @property string|null $company_id
  * @property int $order
- * @property string|null $alternative_contacts Alternative emails/phones for different contexts
- * @property string $type_user Type of user: employee, or patient
- * @property bool $is_head Apakah role ini adalah kepala dari perusahaan atau tidak
- * @property bool $is_active Status aktif dari role ini
+ * @property string|null $alternative_contacts
+ * @property string $type_user
+ * @property int $is_head
+ * @property int $is_active
  * @property string|null $remember_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -12035,7 +12035,7 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon $start_time
  * @property \Illuminate\Support\Carbon $end_time
  * @property int $max_patients
- * @property bool $is_unlimited
+ * @property int $is_unlimited
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -12077,9 +12077,9 @@ namespace App\Models\User{
  * @property string $role_id
  * @property string|null $role_company_id
  * @property string|null $company_id
- * @property string|null $medical_record_number Nomor rekam medis untuk pasien (bisa kosong untuk non-pasien)
- * @property bool $is_head Apakah role ini adalah kepala dari perusahaan atau tidak
- * @property bool $is_active Status aktif dari role ini
+ * @property string|null $medical_record_number
+ * @property int $is_head
+ * @property int $is_active
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -12162,41 +12162,41 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string $user_id
- * @property string|null $doctor_id ID dokter, jika pengguna adalah dokter
- * @property string|null $province_code Kode provinsi by one health
+ * @property string|null $doctor_id
+ * @property string|null $province_code
  * @property string|null $province
- * @property string|null $city_code Kode kabupaten by one health
+ * @property string|null $city_code
  * @property string|null $city
- * @property string|null $district_code Kode kecamatan by one health
+ * @property string|null $district_code
  * @property string|null $district
- * @property string|null $sub_district_code Kode kelurahan by one health
+ * @property string|null $sub_district_code
  * @property string|null $sub_district
  * @property string|null $postal_code
- * @property string|null $address Alamat lengkap pengguna
+ * @property string|null $address
  * @property string $country
- * @property string|null $rt Kode RT by one health
- * @property string|null $rw Kode RW by one health
- * @property string $longitude Kode longitude by one health
- * @property string $latitude Kode latitude by one health
- * @property string $altitude Kode altitude by one health
- * @property string|null $ihs_number Nomor IHS untuk pasien (bisa kosong untuk non-pasien)
- * @property string|null $identity_card Foto / path file kartu identitas (KTP, BPJS, dll)
- * @property string|null $blood_group Golongan darah (jika tersedia)
- * @property string|null $administrative_gender Jenis kelamin administratif, mengacu pada terminologi AdministrativeGender
- * @property \Illuminate\Support\Carbon|null $birth_date Tanggal lahir
- * @property \Illuminate\Support\Carbon|null $deceased_date Tanggal kematian (jika pasien sudah meninggal)
- * @property string|null $marital_status Status pernikahan sipil, mengacu pada terminologi Marital Status Codes
- * @property string $status Status akun pengguna
- * @property string|null $sip_number Nomor Surat Izin Praktik (hanya untuk dokter)
- * @property string|null $specialization Spesialisasi dokter
- * @property string|null $license_number Nomor Surat Izin Praktik (hanya untuk dokter)
- * @property string $doctor_type Tipe dokter (umum atau spesialis)
- * @property string $type Tipe dokter (in house atau out house)
+ * @property string|null $rt
+ * @property string|null $rw
+ * @property string $longitude
+ * @property string $latitude
+ * @property string $altitude
+ * @property string|null $ihs_number
+ * @property string|null $identity_card
+ * @property string|null $blood_group
+ * @property string|null $administrative_gender
+ * @property \Illuminate\Support\Carbon|null $birth_date
+ * @property \Illuminate\Support\Carbon|null $deceased_date
+ * @property string|null $marital_status
+ * @property string $status
+ * @property string|null $sip_number
+ * @property string|null $specialization
+ * @property string|null $license_number
+ * @property string $doctor_type
+ * @property string $type
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property numeric|null $referral_percentage Persentase referral dokter
+ * @property numeric|null $referral_percentage
  * @property-read mixed $identity_card_display
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserDetail newModelQuery()
@@ -12250,19 +12250,19 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string $user_id
- * @property string|null $transaction_id ID transaksi yang terkait dengan insentif ini
- * @property numeric|null $amount Jumlah insentif, bisa kosong jika tidak ada insentif
- * @property string|null $month Bulan insentif, bisa kosong jika tidak ada insentif
- * @property string|null $year Tahun insentif, bisa kosong jika tidak ada insentif
- * @property string $status Status perawat dalam transaksi ini
+ * @property string|null $transaction_id
+ * @property numeric|null $amount
+ * @property string|null $month
+ * @property string|null $year
+ * @property string $status
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string|null $transaction_detail_id ID detail transaksi untuk insentif berbasis produk
+ * @property string|null $transaction_detail_id
  * @property string|null $description
- * @property bool $is_generate
+ * @property int $is_generate
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\Transaction\Transaction|null $transaction
  * @property-read \App\Models\User|null $user
@@ -12296,12 +12296,12 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string $user_id
- * @property string|null $insurance_number Nomor asuransi pasien (jika ada)
- * @property string|null $insurance_type Tipe asuransi pasien (jika ada)
- * @property string|null $insurance_company Perusahaan asuransi pasien (jika ada)
- * @property string|null $insurance_expiry_date Tanggal kedaluwarsa asuransi pasien (jika ada)
- * @property string|null $insurance_status Status asuransi pasien (aktif/non-aktif)
- * @property string|null $insurance_card Foto / path file kartu asuransi (jika ada)
+ * @property string|null $insurance_number
+ * @property string|null $insurance_type
+ * @property string|null $insurance_company
+ * @property string|null $insurance_expiry_date
+ * @property string|null $insurance_status
+ * @property string|null $insurance_card
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -12335,15 +12335,15 @@ namespace App\Models\User{
 /**
  * @property string $id
  * @property string $user_id
- * @property numeric|null $price_doctor Harga untuk dokter, bisa kosong jika tidak ada harga
- * @property string $type_incentive_doctor Tipe insentif untuk dokter, bisa berupa rupiah atau persen
- * @property string $type_incentive_nurse Tipe insentif untuk perawat/terapis, bisa berupa rupiah atau persen
- * @property string $type_incentive_pharmacy Tipe insentif untuk apoteker, bisa berupa rupiah atau persen
- * @property string $type_incentive_cashier Tipe insentif untuk kasir, bisa berupa rupiah atau persen
- * @property numeric|null $incentive_doctor Incentive untuk dokter, bisa kosong jika tidak ada harga
- * @property numeric|null $incentive_nurse Incentive untuk Perawat / Terapis, bisa kosong jika tidak ada harga
- * @property numeric|null $incentive_pharmacy Incentive untuk Apoteker, bisa kosong jika tidak ada
- * @property numeric|null $incentive_cashier Incentive untuk Kasir, bisa kosong jika tidak ada
+ * @property numeric|null $price_doctor
+ * @property string $type_incentive_doctor
+ * @property string $type_incentive_nurse
+ * @property string $type_incentive_pharmacy
+ * @property string $type_incentive_cashier
+ * @property numeric|null $incentive_doctor
+ * @property numeric|null $incentive_nurse
+ * @property numeric|null $incentive_pharmacy
+ * @property numeric|null $incentive_cashier
  * @property string|null $company_id
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $deleted_at
