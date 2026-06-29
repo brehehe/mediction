@@ -77,7 +77,7 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
             }
 
             if (! empty($nik)) {
-                $nikExists = UserDetail::where('nik', $nik)->exists();
+                $nikExists = UserDetail::where('identity_card', $nik)->exists();
                 if ($nikExists) {
                     $this->skipped++;
 
@@ -102,20 +102,22 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
                 // User Detail
                 UserDetail::create([
                     'user_id' => $user->id,
-                    'nik' => $nik ?: null,
+                    'identity_card' => $nik ?: null,
                     'address' => $address,
                     'administrative_gender' => $gender,
                     'referral_percentage' => $referralPercentage,
+                    'sip_number' => $sipNumber ?: null,
+                    'specialization' => $specialization ?: null,
+                    'doctor_type' => $doctorType,
+                    'type' => $type,
                 ]);
 
                 // Doctor model
                 Doctor::create([
                     'user_id' => $user->id,
                     'name' => $name,
-                    'sip_number' => $sipNumber ?: null,
                     'specialization' => $specialization ?: null,
-                    'doctor_type' => $doctorType,
-                    'type' => $type,
+                    'type' => 'internal',
                     'company_id' => $this->companyId,
                 ]);
 
@@ -128,7 +130,7 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
                 UserPrice::create([
                     'user_id' => $user->id,
                     'company_id' => $this->companyId,
-                    'price' => $priceDoctor,
+                    'price_doctor' => $priceDoctor,
                     'incentive_doctor' => $incentiveDoctor,
                     'type_incentive_doctor' => $typeIncentiveDoctor,
                     'incentive_nurse' => $incentiveNurse,

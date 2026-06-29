@@ -50,30 +50,30 @@ class DoctorMasterExport implements FromArray, ShouldAutoSize, WithHeadings, Wit
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'Dokter');
             })
-            ->with(['detail', 'doctor', 'userPrices' => function ($q) {
+            ->with(['userDetail', 'roleDoctor', 'userPrice' => function ($q) {
                 $q->where('company_id', $this->companyId);
             }])
             ->get();
 
         $rows = [];
         foreach ($doctors as $doc) {
-            $doctorModel = $doc->doctor;
-            $detailModel = $doc->detail;
-            $priceModel = $doc->userPrices->first();
+            $doctorModel = $doc->roleDoctor;
+            $detailModel = $doc->userDetail;
+            $priceModel = $doc->userPrice;
 
             $rows[] = [
                 $doc->name,
                 $doc->username,
                 $doc->email,
                 $doc->phone,
-                $detailModel?->nik ?? '',
-                $doctorModel?->sip_number ?? '',
-                $doctorModel?->specialization ?? '',
-                $doctorModel?->doctor_type ?? 'general',
-                $doctorModel?->type ?? 'in',
+                $detailModel?->identity_card ?? '',
+                $detailModel?->sip_number ?? '',
+                $detailModel?->specialization ?? '',
+                $detailModel?->doctor_type ?? 'general',
+                $detailModel?->type ?? 'in',
                 $doc->is_active ? '1' : '0',
                 $detailModel?->referral_percentage ?? 0,
-                $priceModel?->price ?? 0,
+                $priceModel?->price_doctor ?? 0,
                 $priceModel?->incentive_doctor ?? 0,
                 $priceModel?->type_incentive_doctor ?? 'rupiah',
                 $priceModel?->incentive_nurse ?? 0,
