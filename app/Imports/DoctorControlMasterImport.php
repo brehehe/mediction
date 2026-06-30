@@ -21,6 +21,7 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
     {
         foreach ($collection as $row) {
             $email = trim($row['email_dokter'] ?? '');
+            $phone = trim($row['no_telepon_dokter'] ?? '');
             $locationName = trim($row['nama_polilokasi'] ?? '');
             $daysString = trim($row['hari_koma_terpisah_cth_senin_rabu_jumat'] ?? '');
             $startTime = trim($row['jam_mulai_hhmm'] ?? '');
@@ -28,16 +29,24 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
             $maxPatients = intval($row['maksimal_pasien'] ?? 0);
             $isUnlimited = trim($row['kuota_tidak_terbatas_10'] ?? '0') === '1';
 
-            if (empty($email) || empty($locationName) || empty($daysString)) {
+            if ((empty($email) && empty($phone)) || empty($locationName) || empty($daysString)) {
                 $this->skipped++;
 
                 continue;
             }
 
-            // Find doctor
-            $user = User::where('email', $email)
-                ->where('company_id', $this->companyId)
-                ->first();
+            // Find doctor by email first, then fallback to phone
+            $user = null;
+            if (! empty($email)) {
+                $user = User::where('email', $email)
+                    ->where('company_id', $this->companyId)
+                    ->first();
+            }
+            if (! $user && ! empty($phone)) {
+                $user = User::where('phone', $phone)
+                    ->where('company_id', $this->companyId)
+                    ->first();
+            }
 
             // Find location
             $location = Location::where('name', $locationName)

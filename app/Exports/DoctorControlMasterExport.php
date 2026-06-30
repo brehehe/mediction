@@ -23,6 +23,7 @@ class DoctorControlMasterExport implements FromArray, ShouldAutoSize, WithHeadin
     {
         return [
             'Email Dokter',
+            'No Telepon Dokter',
             'Nama Poli/Lokasi',
             'Hari (Koma terpisah, cth: Senin, Rabu, Jumat)',
             'Jam Mulai (HH:MM)',
@@ -45,6 +46,7 @@ class DoctorControlMasterExport implements FromArray, ShouldAutoSize, WithHeadin
 
             $rows[] = [
                 $control->user->email ?? '',
+                $control->user->phone ?? '',
                 $control->location->name ?? '',
                 $daysString,
                 $control->start_time ? substr($control->start_time, 0, 5) : '08:00',
