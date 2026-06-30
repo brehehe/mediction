@@ -5,12 +5,14 @@ namespace App\Exports;
 use App\Models\User;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class DoctorMasterExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
+class DoctorMasterExport implements FromArray, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithStyles, WithTitle
 {
     public function __construct(protected ?string $companyId) {}
 
@@ -43,6 +45,15 @@ class DoctorMasterExport implements FromArray, ShouldAutoSize, WithHeadings, Wit
         ];
     }
 
+    public function columnFormats(): array
+    {
+        return [
+            'D' => NumberFormat::FORMAT_TEXT, // No Telepon
+            'E' => NumberFormat::FORMAT_TEXT, // NIK
+            'F' => NumberFormat::FORMAT_TEXT, // No SIP
+        ];
+    }
+
     public function array(): array
     {
         $doctors = User::where('company_id', $this->companyId)
@@ -57,17 +68,21 @@ class DoctorMasterExport implements FromArray, ShouldAutoSize, WithHeadings, Wit
 
         $rows = [];
         foreach ($doctors as $doc) {
-            $doctorModel = $doc->roleDoctor;
             $detailModel = $doc->userDetail;
             $priceModel = $doc->userPrice;
+
+            // Prefix dengan tab agar Excel tidak konversi ke angka
+            $nik = $detailModel?->identity_card ?? '';
+            $phone = $doc->phone ?? '';
+            $sipNumber = $detailModel?->sip_number ?? '';
 
             $rows[] = [
                 $doc->name,
                 $doc->username,
                 $doc->email,
-                $doc->phone,
-                $detailModel?->identity_card ?? '',
-                $detailModel?->sip_number ?? '',
+                $phone !== '' ? "\t".$phone : '',
+                $nik !== '' ? "\t".$nik : '',
+                $sipNumber !== '' ? "\t".$sipNumber : '',
                 $detailModel?->specialization ?? '',
                 $detailModel?->doctor_type ?? 'general',
                 $detailModel?->type ?? 'in',

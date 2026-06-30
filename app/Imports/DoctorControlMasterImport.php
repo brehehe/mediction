@@ -6,6 +6,7 @@ use App\Models\Location\Location;
 use App\Models\User;
 use App\Models\User\ControlDoctor;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -29,13 +30,23 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
             $maxPatients = intval($row['maksimal_pasien'] ?? 0);
             $isUnlimited = trim($row['kuota_tidak_terbatas_10'] ?? '0') === '1';
 
+            // Bersihkan tab prefix yang ditambahkan saat export
+            $email = ltrim($email, "\t");
+            $phone = ltrim($phone, "\t");
+
             if ((empty($email) && empty($phone)) || empty($locationName) || empty($daysString)) {
+                Log::warning('DoctorControlImport: skip - data tidak lengkap', [
+                    'email' => $email,
+                    'phone' => $phone,
+                    'location' => $locationName,
+                    'days' => $daysString,
+                ]);
                 $this->skipped++;
 
                 continue;
             }
 
-            // Find doctor by email first, then fallback to phone
+            // Cari dokter berdasarkan email atau nomor telepon
             $user = null;
             if (! empty($email)) {
                 $user = User::where('email', $email)
@@ -48,22 +59,29 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
                     ->first();
             }
 
-            // Find location
+            // Cari lokasi/poli
             $location = Location::where('name', $locationName)
                 ->where('company_id', $this->companyId)
                 ->first();
 
             if (! $user || ! $location) {
+                Log::warning('DoctorControlImport: skip - user/lokasi tidak ditemukan', [
+                    'email' => $email,
+                    'phone' => $phone,
+                    'location' => $locationName,
+                    'user_found' => (bool) $user,
+                    'location_found' => (bool) $location,
+                ]);
                 $this->skipped++;
 
                 continue;
             }
 
-            // Parse days
+            // Parse hari
             $daysArray = array_map('trim', explode(',', $daysString));
             $daysJson = json_encode($daysArray);
 
-            // Check duplicate
+            // Cek duplikat
             $exists = ControlDoctor::where('company_id', $this->companyId)
                 ->where('user_id', $user->id)
                 ->where('location_id', $location->id)
@@ -72,6 +90,12 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
                 ->exists();
 
             if ($exists) {
+                Log::warning('DoctorControlImport: skip - duplikat jadwal', [
+                    'user' => $user->name,
+                    'location' => $locationName,
+                    'start' => $startTime,
+                    'end' => $endTime,
+                ]);
                 $this->skipped++;
 
                 continue;
@@ -91,6 +115,13 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
 
                 $this->inserted++;
             } catch (\Exception $e) {
+                Log::error('DoctorControlImport: error saat insert', [
+                    'user' => $user->name,
+                    'location' => $locationName,
+                    'error' => $e->getMessage(),
+                    'file' => basename($e->getFile()),
+                    'line' => $e->getLine(),
+                ]);
                 $this->skipped++;
             }
         }

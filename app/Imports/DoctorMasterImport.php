@@ -29,9 +29,9 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
             $name = trim($row['nama'] ?? '');
             $username = trim($row['username'] ?? '');
             $email = trim($row['email'] ?? '');
-            $phone = trim($row['no_telepon'] ?? '');
-            $nik = trim($row['nik'] ?? '');
-            $sipNumber = trim($row['no_sip'] ?? '');
+            $phone = ltrim(trim($row['no_telepon'] ?? ''), "\t");
+            $nik = ltrim(trim($row['nik'] ?? ''), "\t");
+            $sipNumber = ltrim(trim($row['no_sip'] ?? ''), "\t");
             $specialization = trim($row['spesialisasi'] ?? '');
             $doctorType = trim($row['jenis_dokter'] ?? 'general');
             $type = trim($row['tipe_dokter_inout'] ?? 'in');
