@@ -11,6 +11,7 @@ use App\Models\User\UserPrice;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -45,6 +46,7 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
             $gender = trim($row['jenis_kelamin_malefemale'] ?? 'male');
 
             if (empty($name) || empty($phone)) {
+                Log::warning('DoctorImport: skip - name/phone kosong', ['nama' => $name, 'phone' => $phone]);
                 $this->skipped++;
 
                 continue;
@@ -64,6 +66,7 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
                 ->exists();
 
             if ($exists) {
+                Log::warning('DoctorImport: skip - duplikat', ['nama' => $name, 'phone' => $phone, 'email' => $email, 'username' => $username]);
                 $this->skipped++;
 
                 continue;
@@ -72,6 +75,7 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
             if (! empty($nik)) {
                 $nikExists = UserDetail::where('identity_card', $nik)->exists();
                 if ($nikExists) {
+                    Log::warning('DoctorImport: skip - NIK duplikat', ['nama' => $name, 'nik' => $nik]);
                     $this->skipped++;
 
                     continue;
@@ -137,6 +141,13 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
                 $this->inserted++;
             } catch (\Exception $e) {
                 DB::rollBack();
+                Log::error('DoctorImport: exception saat insert', [
+                    'nama' => $name,
+                    'phone' => $phone,
+                    'error' => $e->getMessage(),
+                    'file' => basename($e->getFile()),
+                    'line' => $e->getLine(),
+                ]);
                 $this->skipped++;
             }
         }
