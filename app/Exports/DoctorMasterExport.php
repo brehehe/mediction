@@ -71,7 +71,7 @@ class DoctorMasterExport implements FromArray, ShouldAutoSize, WithColumnFormatt
             $detailModel = $doc->userDetail;
             $priceModel = $doc->userPrice;
 
-            // Prefix dengan tab agar Excel tidak konversi ke angka
+            // Prefix dengan apostrophe agar Excel tidak konversi ke angka
             $nik = $detailModel?->identity_card ?? '';
             $phone = $doc->phone ?? '';
             $sipNumber = $detailModel?->sip_number ?? '';
@@ -80,8 +80,8 @@ class DoctorMasterExport implements FromArray, ShouldAutoSize, WithColumnFormatt
                 $doc->name,
                 $doc->username,
                 $doc->email,
-                $phone !== '' ? "\t".$phone : '',
-                $nik !== '' ? "\t".$nik : '',
+                $phone !== '' ? "\t".$phone : '',    // tab prefix agar dibaca teks
+                $nik !== '' ? "\t".$nik : '',         // tab prefix agar dibaca teks
                 $sipNumber !== '' ? "\t".$sipNumber : '',
                 $detailModel?->specialization ?? '',
                 $detailModel?->doctor_type ?? 'general',
