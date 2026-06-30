@@ -59,18 +59,19 @@ class DoctorControlMasterImport implements ToCollection, WithHeadingRow
                     ->first();
             }
 
-            // Cari lokasi/poli
-            $location = Location::where('name', $locationName)
-                ->where('company_id', $this->companyId)
-                ->first();
+            // Cari atau buat lokasi/poli jika belum ada
+            $location = Location::firstOrCreate(
+                [
+                    'name' => $locationName,
+                    'company_id' => $this->companyId,
+                ],
+            );
 
-            if (! $user || ! $location) {
-                Log::warning('DoctorControlImport: skip - user/lokasi tidak ditemukan', [
+            if (! $user) {
+                Log::warning('DoctorControlImport: skip - dokter tidak ditemukan', [
                     'email' => $email,
                     'phone' => $phone,
                     'location' => $locationName,
-                    'user_found' => (bool) $user,
-                    'location_found' => (bool) $location,
                 ]);
                 $this->skipped++;
 
