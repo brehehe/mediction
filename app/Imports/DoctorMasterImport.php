@@ -2,11 +2,10 @@
 
 namespace App\Imports;
 
+use App\Helpers\RoleHelper;
 use App\Models\Doctor\Doctor;
 use App\Models\Practitiont\Practitioner;
-use App\Models\Role\RoleCompany;
 use App\Models\User;
-use App\Models\User\UserCompanyRole;
 use App\Models\User\UserDetail;
 use App\Models\User\UserPrice;
 use Illuminate\Support\Collection;
@@ -25,12 +24,6 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $collection)
     {
-        $roleId = RoleCompany::where('company_id', $this->companyId)
-            ->whereHas('role', function ($query) {
-                $query->where('name', 'Dokter');
-            })
-            ->value('id');
-
         foreach ($collection as $row) {
             $name = trim($row['nama'] ?? '');
             $username = trim($row['username'] ?? '');
@@ -137,14 +130,8 @@ class DoctorMasterImport implements ToCollection, WithHeadingRow
                     'type_incentive_nurse' => $typeIncentiveNurse,
                 ]);
 
-                // Role Company
-                if ($roleId) {
-                    UserCompanyRole::create([
-                        'user_id' => $user->id,
-                        'company_id' => $this->companyId,
-                        'role_company_id' => $roleId,
-                    ]);
-                }
+                // Assign Role
+                RoleHelper::assignRoleToUserInCompany($user, 'Dokter', $this->companyId, null, false, $isActive);
 
                 DB::commit();
                 $this->inserted++;
