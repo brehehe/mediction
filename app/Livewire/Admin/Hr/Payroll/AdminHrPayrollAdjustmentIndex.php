@@ -85,7 +85,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
             'description' => 'nullable|string',
         ]);
 
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         try {
             PayrollAdjustment::updateOrCreate(
@@ -136,7 +136,7 @@ class AdminHrPayrollAdjustmentIndex extends Component
 
     public function render()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $adjustments = PayrollAdjustment::with('user')
             ->where('company_id', $companyId)

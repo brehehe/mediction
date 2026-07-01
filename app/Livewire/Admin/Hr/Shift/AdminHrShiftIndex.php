@@ -70,9 +70,7 @@ class AdminHrShiftIndex extends Component
             'is_active' => 'boolean',
         ]);
 
-        $companyId = Auth::user()->company->is_main
-            ? Auth::user()->company->id
-            : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         Shift::updateOrCreate(
             ['id' => $this->data_id],
@@ -102,9 +100,7 @@ class AdminHrShiftIndex extends Component
 
     public function render()
     {
-        $companyId = Auth::user()->company->is_main
-            ? Auth::user()->company->id
-            : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $shifts = Shift::where('company_id', $companyId)
             ->where('name', 'like', '%'.$this->search.'%')

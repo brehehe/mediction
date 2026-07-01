@@ -78,7 +78,7 @@ class AdminHrMasterPayrollComponentIndex extends Component
             'default_amount' => 'numeric|min:0',
         ]);
 
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         PayrollComponent::updateOrCreate(
             ['id' => $this->data_id],
@@ -110,7 +110,7 @@ class AdminHrMasterPayrollComponentIndex extends Component
 
     public function render()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $components = PayrollComponent::where('company_id', $companyId)
             ->where('name', 'like', '%'.$this->search.'%')

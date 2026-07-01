@@ -144,14 +144,14 @@ class AdminProfileIndex extends Component
             ->get()
             ->toArray();
 
-        $company = Auth::user()->company;
-
-        $mainCompanyId = $company->is_main ? $company->id : $company->company_id;
+        $mainCompanyId = Auth::user()->getMainCompanyId();
 
         $this->companys = Company::select('id', 'name', 'is_main')
-            ->where(function ($query) use ($mainCompanyId) {
-                $query->where('company_id', $mainCompanyId)
-                    ->orWhere('id', $mainCompanyId);
+            ->when($mainCompanyId, function ($query) use ($mainCompanyId) {
+                $query->where(function ($query) use ($mainCompanyId) {
+                    $query->where('company_id', $mainCompanyId)
+                        ->orWhere('id', $mainCompanyId);
+                });
             })
             ->get()
             ->mapWithKeys(function ($company) {

@@ -51,7 +51,7 @@ class AdminHrPayrollGenerateIndex extends Component
 
     public function generatePayroll()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         // Fetch all active employees that have a master payroll setup
         $employees = User::where('type_user', 'employee')
@@ -237,7 +237,7 @@ class AdminHrPayrollGenerateIndex extends Component
 
     public function render()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $payrolls = Payroll::with(['user'])
             ->where('company_id', $companyId)

@@ -38,7 +38,7 @@ class AdminHrAttendanceMonitorIndex extends Component
 
     public function mount()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $this->usersList = User::where('type_user', 'employee')
             ->where('company_id', $companyId)
@@ -86,9 +86,9 @@ class AdminHrAttendanceMonitorIndex extends Component
         ]);
 
         $company = Auth::user()->company;
-        $latitude = $company->latitude ?? null;
-        $longitude = $company->longitude ?? null;
-        $address = $company->address ?? 'Lokasi Perusahaan (Manual Entry)';
+        $latitude = $company?->latitude ?? null;
+        $longitude = $company?->longitude ?? null;
+        $address = $company?->address ?? 'Lokasi Perusahaan (Manual Entry)';
 
         // Formatting times
         $clockInTime = $this->entry_clock_in ? $this->entry_clock_in.':00' : null;

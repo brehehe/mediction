@@ -87,7 +87,7 @@ class AdminHrMasterPayrollSettingIndex extends Component
             'payment_type' => 'required|in:monthly,weekly,daily',
         ]);
 
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         DB::beginTransaction();
 
@@ -133,7 +133,7 @@ class AdminHrMasterPayrollSettingIndex extends Component
 
     public function render()
     {
-        $companyId = Auth::user()->company->is_main ? Auth::user()->company->id : Auth::user()->company->company_id;
+        $companyId = Auth::user()->getMainCompanyId();
 
         $employees = User::where('type_user', 'employee')
             ->where('company_id', $companyId)

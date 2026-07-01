@@ -153,14 +153,14 @@ class AdminHrEmployeeIndex extends Component
             ->get()
             ->toArray();
 
-        $company = Auth::user()->company;
-
-        $mainCompanyId = $company->is_main ? $company->id : $company->company_id;
+        $mainCompanyId = Auth::user()->getMainCompanyId();
 
         $this->companys = Company::select('id', 'name', 'is_main')
-            ->where(function ($query) use ($mainCompanyId) {
-                $query->where('company_id', $mainCompanyId)
-                    ->orWhere('id', $mainCompanyId);
+            ->when($mainCompanyId, function ($query) use ($mainCompanyId) {
+                $query->where(function ($query) use ($mainCompanyId) {
+                    $query->where('company_id', $mainCompanyId)
+                        ->orWhere('id', $mainCompanyId);
+                });
             })
             ->get()
             ->mapWithKeys(function ($company) {
@@ -895,12 +895,15 @@ class AdminHrEmployeeIndex extends Component
     {
         $company = Auth::user()->company;
 
-        $companyIds = $company->is_main
-            ? Company::where('company_id', $company->id)
-                ->orWhere('id', $company->id)
-                ->pluck('id')
-                ->toArray() // <--- tambahkan ini
-            : [$company->id]; // hanya cabang
+        $companyIds = [];
+        if ($company) {
+            $companyIds = $company->is_main
+                ? Company::where('company_id', $company->id)
+                    ->orWhere('id', $company->id)
+                    ->pluck('id')
+                    ->toArray()
+                : [$company->id];
+        }
 
         $user = User::role(['Super Admin', 'Perawat', 'Terapis', 'Apoteker', 'Kasir', 'Resepsionis'])
             ->search($this->search)

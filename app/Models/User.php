@@ -82,6 +82,17 @@ class User extends Authenticatable
         return $this->belongsTo(Company::class);
     }
 
+    public function getMainCompanyId(): ?string
+    {
+        $company = $this->company;
+
+        if (! $company) {
+            return null;
+        }
+
+        return $company->is_main ? $company->id : $company->company_id;
+    }
+
     public function patient()
     {
         return $this->hasOne(Patient::class, 'user_id', 'id');
@@ -293,21 +304,23 @@ class User extends Authenticatable
             // kalau bukan format tanggal → biarin null
         }
 
-        return $query->where(function ($q) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
-            $q->where('name', 'ilike', "%{$search}%")
-                ->orWhere('email', 'ilike', "%{$search}%")
-                ->orWhere('phone', 'ilike', "%{$search}%")
-                ->orWhere('username', 'ilike', "%{$search}%")
-                ->orWhereHas('companyRoles', function ($r) use ($search) {
-                    $r->where('medical_record_number', 'ilike', "%{$search}%")
-                        ->orWhereHas('role', function ($qr) use ($search) {
-                            $qr->where('name', 'ilike', "%{$search}%");
+        $like = DB::connection()->getDriverName() === 'sqlite' ? 'like' : 'ilike';
+
+        return $query->where(function ($q) use ($search, $parsedDate, $parsedMonth, $parsedYear, $like) {
+            $q->where('name', $like, "%{$search}%")
+                ->orWhere('email', $like, "%{$search}%")
+                ->orWhere('phone', $like, "%{$search}%")
+                ->orWhere('username', $like, "%{$search}%")
+                ->orWhereHas('companyRoles', function ($r) use ($search, $like) {
+                    $r->where('medical_record_number', $like, "%{$search}%")
+                        ->orWhereHas('role', function ($qr) use ($search, $like) {
+                            $qr->where('name', $like, "%{$search}%");
                         });
                 })
-                ->orWhereHas('userDetail', function ($qd) use ($search, $parsedDate, $parsedMonth, $parsedYear) {
-                    $qd->where('identity_card', 'ilike', "%{$search}%")
-                        ->orWhere('address', 'ilike', "%{$search}%")
-                        ->orWhere('ihs_number', 'ilike', "%{$search}%");
+                ->orWhereHas('userDetail', function ($qd) use ($search, $parsedDate, $parsedMonth, $parsedYear, $like) {
+                    $qd->where('identity_card', $like, "%{$search}%")
+                        ->orWhere('address', $like, "%{$search}%")
+                        ->orWhere('ihs_number', $like, "%{$search}%");
 
                     // 🔹 Jika input valid tanggal lengkap
                     if ($parsedDate) {
@@ -328,9 +341,11 @@ class User extends Authenticatable
                     }
 
                     // 🔹 Fallback: coba cocokkan dengan format string tanggal di DB (butuh lc_time=id_ID biar bulan Indo)
-                    $qd->orWhereRaw("to_char(birth_date, 'DD FMMonth YYYY') ILIKE ?", ["%{$search}%"])
-                        ->orWhereRaw("to_char(birth_date, 'FMMonth YYYY') ILIKE ?", ["%{$search}%"])
-                        ->orWhereRaw("to_char(birth_date, 'YYYY') ILIKE ?", ["%{$search}%"]);
+                    if (DB::connection()->getDriverName() !== 'sqlite') {
+                        $qd->orWhereRaw("to_char(birth_date, 'DD FMMonth YYYY') ILIKE ?", ["%{$search}%"])
+                            ->orWhereRaw("to_char(birth_date, 'FMMonth YYYY') ILIKE ?", ["%{$search}%"])
+                            ->orWhereRaw("to_char(birth_date, 'YYYY') ILIKE ?", ["%{$search}%"]);
+                    }
                 });
         });
     }
