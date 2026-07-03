@@ -42,6 +42,7 @@ class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, 
             'Tanggal',
             'Nama Dokter',
             'Nomer Transaksi',
+            'Nama Pasien',
             'Poli',
             'Nama Perawatan / Tindakan',
             'Quantity',
@@ -61,6 +62,7 @@ class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, 
             ->leftJoin('users as docs', function ($join) {
                 $join->on('docs.id', '=', DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
             })
+            ->leftJoin('users as patients', 'patients.id', '=', 'transactions.patient_id')
             ->leftJoin('products', 'products.id', '=', 'transaction_details.product_id')
             ->leftJoin('locations', 'locations.id', '=', 'transactions.location_id')
             ->where('transactions.company_id', $this->companyId)
@@ -86,14 +88,15 @@ class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, 
             'transactions.date as transaction_date',
             'docs.name as doctor_name',
             'transactions.code as transaction_code',
+            DB::raw('COALESCE(patients.name, transactions.patient_name) as patient_name'),
             'locations.name as location_name',
             DB::raw('COALESCE(products.name, transaction_details.name) as treatment_name'),
             'transaction_details.quantity as qty',
             'transaction_details.sub_total_price as total_billing',
             'transaction_details.discount as discount_amount'
         )
-            ->orderBy('docs.name')
             ->orderBy('transactions.date', 'desc')
+            ->orderBy('transactions.code', 'asc')
             ->get();
 
         $rows = [];
@@ -108,6 +111,7 @@ class DoctorTreatmentExport implements FromArray, ShouldAutoSize, WithHeadings, 
                 $item->transaction_date ? Carbon::parse($item->transaction_date)->format('Y-m-d') : '-',
                 $item->doctor_name ?? '-',
                 $item->transaction_code ?? '-',
+                $item->patient_name ?? '-',
                 $item->location_name ?? '-',
                 $item->treatment_name ?? '-',
                 (int) $item->qty,

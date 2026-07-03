@@ -228,4 +228,110 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             ->call('exportExcel')
             ->assertFileDownloaded();
     }
+
+    /**
+     * Test excel export contains patient name and is sorted correctly.
+     */
+    public function test_doctor_treatment_export_contains_patient_name_and_sorted_correctly(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company',
+            'code' => 'TEST_COMP',
+            'email' => 'test@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $branch = Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+        $userType = UserType::create([
+            'name' => 'Umum',
+            'company_id' => $company->id,
+        ]);
+
+        Role::firstOrCreate(['name' => 'Dokter', 'guard_name' => 'web']);
+        $doctor = User::factory()->create([
+            'company_id' => $company->id,
+            'name' => 'Test Doctor',
+        ]);
+        $doctor->assignRole('Dokter');
+        $this->actingAs($doctor);
+
+        $patient1 = User::factory()->create(['company_id' => $company->id, 'name' => 'Patient Alice']);
+        $patient2 = User::factory()->create(['company_id' => $company->id, 'name' => 'Patient Bob']);
+
+        // Create transaction 1 (later date)
+        $trx1 = Transaction::create([
+            'code' => 'TRX0002',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => $patient2->id,
+            'doctor_id' => $doctor->id,
+            'status' => 'completed',
+            'date' => '2023-01-02',
+            'user_type_id' => $userType->id,
+        ]);
+
+        // Create transaction 2 (earlier date)
+        $trx2 = Transaction::create([
+            'code' => 'TRX0001',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => $patient1->id,
+            'doctor_id' => $doctor->id,
+            'status' => 'completed',
+            'date' => '2023-01-01',
+            'user_type_id' => $userType->id,
+        ]);
+
+        $product = Product::create([
+            'name' => 'Scaling Gigi',
+            'company_id' => $company->id,
+            'sku_number' => 'SC123',
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $trx1->id,
+            'company_id' => $company->id,
+            'type_transaction' => 'action',
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'sub_total_price' => 100000,
+            'discount' => 0,
+            'doctor_id' => $doctor->id,
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $trx2->id,
+            'company_id' => $company->id,
+            'type_transaction' => 'action',
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'sub_total_price' => 100000,
+            'discount' => 0,
+            'doctor_id' => $doctor->id,
+        ]);
+
+        $export = new \App\Exports\DoctorTreatmentExport('2023-01-01', '2023-01-03', null, $company->id);
+
+        $headings = $export->headings();
+        $this->assertContains('Nama Pasien', $headings);
+        $patientIndex = array_search('Nama Pasien', $headings);
+
+        $rows = $export->array();
+        $this->assertCount(2, $rows);
+
+        // The first row should be the later date (2023-01-02, TRX0002, Patient Bob)
+        $this->assertEquals('2023-01-02', $rows[0][1]);
+        $this->assertEquals('TRX0002', $rows[0][3]);
+        $this->assertEquals('Patient Bob', $rows[0][$patientIndex]);
+
+        // The second row should be the earlier date (2023-01-01, TRX0001, Patient Alice)
+        $this->assertEquals('2023-01-01', $rows[1][1]);
+        $this->assertEquals('TRX0001', $rows[1][3]);
+        $this->assertEquals('Patient Alice', $rows[1][$patientIndex]);
+    }
 }

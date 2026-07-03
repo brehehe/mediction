@@ -251,6 +251,7 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         $recap = $query->with([
             'doctor:id,name',
+            'patient:id,name',
             'location:id,name',
             'transactionDetails' => function ($q) {
                 $q->where('type_transaction', 'action')
@@ -270,6 +271,7 @@ class AdminReportDoctorTreatmentIndex extends Component
             },
         ])
             ->orderBy('transactions.date', 'desc')
+            ->orderBy('transactions.code', 'asc')
             ->paginate($this->perPage);
 
         // 2. Stats calculation

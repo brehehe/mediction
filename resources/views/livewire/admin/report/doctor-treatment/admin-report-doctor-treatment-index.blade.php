@@ -197,6 +197,7 @@
                         <th class="w-1 center">No</th>
                         <th>Nama Dokter</th>
                         <th>Nomer Transaksi</th>
+                        <th>Nama Pasien</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
                         <th class="text-right">Tarif (Gross)</th>
@@ -211,6 +212,7 @@
                             <td class="center">{{ $recap->firstItem() + $index }}</td>
                             <td class="font-semibold text-gray-900">{{ $trx->doctor->name ?? '-' }}</td>
                             <td class="font-mono font-semibold text-[#1E3A8A]">{{ $trx->code }}</td>
+                            <td class="text-gray-900">{{ $trx->patient->name ?? $trx->patient_name ?? '-' }}</td>
                             <td>
                                 <span class="bg-blue-50 text-[#1E3A8A] text-xs font-semibold px-2.5 py-0.5 rounded border border-blue-100">
                                     {{ $trx->location->name ?? '-' }}
@@ -230,7 +232,7 @@
                             </td>
                         </tr>
                         <tr x-show="open" x-cloak class="bg-gray-50/50">
-                            <td colspan="9" class="p-4">
+                            <td colspan="10" class="p-4">
                                 <div class="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
                                     <table class="w-full text-sm text-left text-gray-500">
                                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">
@@ -271,7 +273,7 @@
                 @empty
                     <tbody>
                         <tr>
-                            <td colspan="9" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
+                            <td colspan="10" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
                         </tr>
                     </tbody>
                 @endforelse
