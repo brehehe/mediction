@@ -154,7 +154,11 @@ class AdminSalePendingIndex extends Component
     public function render()
     {
         $transactions = Transaction::where('company_id', Auth::user()->company_id)
-            ->where('status_payment', $this->status_payment)
+            ->when($this->status_payment === 'draft', function ($query) {
+                $query->whereIn('status_payment', ['draft', 'partial']);
+            }, function ($query) {
+                $query->where('status_payment', $this->status_payment);
+            })
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('code', 'ilike', '%'.$this->search.'%')

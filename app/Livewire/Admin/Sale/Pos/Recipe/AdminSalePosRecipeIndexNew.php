@@ -2421,6 +2421,20 @@ class AdminSalePosRecipeIndexNew extends Component
             return [];
         }
 
+        // If transaction already has installments saved in the database, return them
+        if ($this->transaction && $this->transaction->id && $this->transaction->transactionInstallments()->exists()) {
+            return $this->transaction->transactionInstallments()
+                ->orderBy('tenor', 'asc')
+                ->get()
+                ->map(fn ($item) => [
+                    'tenor' => $item->tenor,
+                    'date' => Carbon::parse($item->due_date)->format('d/m/Y'),
+                    'amount' => (float) $item->amount,
+                    'status' => $item->status,
+                ])
+                ->toArray();
+        }
+
         $grandTotal = (float) ($this->transaction->grand_total_price ?? 0);
         $totalPaid = 0;
 
@@ -2455,6 +2469,7 @@ class AdminSalePosRecipeIndexNew extends Component
                 'tenor' => $i,
                 'date' => $currentDate->format('d/m/Y'),
                 'amount' => $currentAmount,
+                'status' => 'unpaid',
             ];
         }
 

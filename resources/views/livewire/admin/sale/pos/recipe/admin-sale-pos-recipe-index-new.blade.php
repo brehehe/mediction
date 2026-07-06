@@ -698,7 +698,16 @@
                                             <tr>
                                                 <td class="py-1.5">{{ $item['tenor'] }}x</td>
                                                 <td class="py-1.5">{{ $item['date'] }}</td>
-                                                <td class="py-1.5 text-right font-medium">Rp {{ number_format($item['amount'], 0, ',', '.') }}</td>
+                                                <td class="py-1.5 text-right font-medium">
+                                                    Rp {{ number_format($item['amount'], 0, ',', '.') }}
+                                                    @if (isset($item['status']))
+                                                        @if ($item['status'] === 'paid')
+                                                            <span class="ml-1 text-[10px] text-green-600 bg-green-50 px-1 py-0.5 rounded border border-green-200">Paid</span>
+                                                        @else
+                                                            <span class="ml-1 text-[10px] text-orange-600 bg-orange-50 px-1 py-0.5 rounded border border-orange-200">Unpaid</span>
+                                                        @endif
+                                                    @endif
+                                                </td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -706,7 +715,7 @@
                             </div>
                             <div class="mt-2 pt-2 border-t border-blue-200 flex justify-between items-center text-xs">
                                 <span class="text-gray-600">Sisa Tagihan (setelah DP)</span>
-                                <span class="font-bold text-blue-700">Rp {{ number_format(max(0, ($transaction->grand_total_price ?? 0) - ($transaction->payment_amount ?? 0)), 0, ',', '.') }}</span>
+                                <span class="font-bold text-blue-700">Rp {{ number_format(max(0, ($transaction->grand_total_price ?? 0) - ($transaction->transactionPayments()->where('is_down_payment', true)->sum('payment_amount') ?? 0)), 0, ',', '.') }}</span>
                             </div>
                         </div>
                     @endif
