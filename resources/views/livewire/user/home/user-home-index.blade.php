@@ -669,7 +669,7 @@
                             <div>
                                 <div class="font-semibold">Alamat</div>
                                 <div class="text-gray-300">
-                                    {{ $company->companyDetail->address ?? 'Jl. Kesehatan No. 123, Jakarta Selatan' }}
+                                    {{ $company?->companyDetail?->address ?? 'Jl. Kesehatan No. 123, Jakarta Selatan' }}
                                 </div>
                             </div>
                         </div>

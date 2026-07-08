@@ -16,7 +16,7 @@
         crossorigin="anonymous" referrerpolicy="no-referrer">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if (Auth::user())
-        @if (Auth::user()->company->icon)
+        @if (Auth::user()->company?->icon)
             <link rel="icon" href="{{ asset('storage/' . Auth::user()->company->icon) }}">
         @else
             <link rel="icon" href="{{ asset('asset/img/icon.webp') }}">
