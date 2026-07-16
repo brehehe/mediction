@@ -11186,7 +11186,6 @@ namespace App\Models\Transaction{
  * @property string|null $odontogram_color
  * @property string|null $discount_type
  * @property numeric $discount_value
- * @property string|null $tooth_number
  * @property-read \Illuminate\Database\Eloquent\Collection<int, TransactionDetail> $childDetails
  * @property-read int|null $child_details_count
  * @property-read \App\Models\Company\Company|null $company
@@ -11232,7 +11231,6 @@ namespace App\Models\Transaction{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereQuantityReal($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereSubTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereSubTotalPriceHpp($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereToothNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionDetailId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TransactionDetail whereTransactionRecipeId($value)
@@ -12126,7 +12124,6 @@ namespace App\Models\User{
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $status
  * @property-read \App\Models\Company\Company|null $company
  * @property-read \App\Models\User|null $doctor
  * @property-read \App\Models\Location\Location|null $location
@@ -12147,7 +12144,6 @@ namespace App\Models\User{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereLocationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereProducts($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereTransactionArrivalId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereTransactionId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserControlSchedule whereUpdatedAt($value)
