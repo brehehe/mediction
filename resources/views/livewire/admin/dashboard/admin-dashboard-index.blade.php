@@ -8,17 +8,32 @@
         <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
     </div>
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Total Revenue Today -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
         @if(Auth::user()->is_supervisor)
+        <!-- Total Revenue Today -->
         <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-blue-100 text-sm font-medium">Revenue Today</p>
+                    <p class="text-blue-100 text-sm font-medium">Revenue Today (Nett)</p>
                     <p class="text-2xl font-bold">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
                 </div>
                 <div class="bg-blue-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-money-bill-wave text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if(Auth::user()->is_supervisor)
+        <!-- Total Piutang Today -->
+        <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Piutang Today</p>
+                    <p class="text-2xl font-bold">Rp {{ number_format($todayPiutang, 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-red-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-file-invoice-dollar text-2xl"></i>
                 </div>
             </div>
         </div>
@@ -37,8 +52,8 @@
             </div>
         </div>
 
-        <!-- Average Transaction Value -->
         @if(Auth::user()->is_supervisor)
+        <!-- Average Transaction Value -->
         <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>

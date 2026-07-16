@@ -38,16 +38,17 @@ class AdminDashboardIndex extends Component
         // Today's data
         $todayStats = Transaction::where('status', 'completed')
             ->whereDate('created_at', $today)
-            ->selectRaw('count(*) as count, sum(grand_total_price) as revenue')
+            ->selectRaw('count(*) as count, sum(grand_total_price - COALESCE(remaining_bill, 0)) as revenue, sum(COALESCE(remaining_bill, 0)) as piutang')
             ->first();
 
         $todayRevenue = $todayStats->revenue ?? 0;
+        $todayPiutang = $todayStats->piutang ?? 0;
         $todayTransactions = $todayStats->count;
 
         // Yesterday's data
         $yesterdayStats = Transaction::where('status', 'completed')
             ->whereDate('created_at', $yesterday)
-            ->selectRaw('count(*) as count, sum(grand_total_price) as revenue')
+            ->selectRaw('count(*) as count, sum(grand_total_price - COALESCE(remaining_bill, 0)) as revenue')
             ->first();
 
         $yesterdayRevenue = $yesterdayStats->revenue ?? 0;
@@ -86,7 +87,7 @@ class AdminDashboardIndex extends Component
         $monthlyData = Transaction::select(
             $isSqlite ? DB::raw('strftime("%Y", created_at) as year') : DB::raw('EXTRACT(YEAR FROM created_at) as year'),
             $isSqlite ? DB::raw('cast(strftime("%m", created_at) as integer) as month') : DB::raw('EXTRACT(MONTH FROM created_at) as month'),
-            DB::raw('SUM(grand_total_price) as total_revenue')
+            DB::raw('SUM(grand_total_price - COALESCE(remaining_bill, 0)) as total_revenue')
         )
             ->where('status', 'completed')
             // ->where('created_at', '>=', Carbon::now()->subMonths(6))
@@ -185,7 +186,7 @@ class AdminDashboardIndex extends Component
             'transactions.patient_id',
             'transactions.patient_name',
             DB::raw('COUNT(*) as total_transactions'),
-            DB::raw('SUM(transactions.grand_total_price) as total_spent')
+            DB::raw('SUM(transactions.grand_total_price - COALESCE(transactions.remaining_bill, 0)) as total_spent')
         )
             ->where('transactions.status', 'completed')
             // ->whereMonth('transactions.created_at', Carbon::now()->month)
@@ -198,7 +199,9 @@ class AdminDashboardIndex extends Component
         // Additional metrics
         $avgTransactionValue = Transaction::where('status', 'completed')
             // ->whereMonth('created_at', Carbon::now()->month)
-            ->avg('grand_total_price') ?? 0;
+            ->selectRaw('avg(grand_total_price - COALESCE(remaining_bill, 0)) as avg_val')
+            ->first()
+            ->avg_val ?? 0;
 
         $totalPaymentMethods = PaymentMethod::count();
 
@@ -221,6 +224,7 @@ class AdminDashboardIndex extends Component
 
         return view('livewire.admin.dashboard.admin-dashboard-index', [
             'todayRevenue' => $todayRevenue,
+            'todayPiutang' => $todayPiutang,
             'revenueGrowth' => $revenueGrowth,
             'todayTransactions' => $todayTransactions,
             'transactionGrowth' => $transactionGrowth,
