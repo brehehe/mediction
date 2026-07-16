@@ -7,18 +7,83 @@
         <h1 class="text-3xl font-bold text-[#1E3A8A] mb-2">Welcome back, {{ Auth::user()->name ?? 'Belum Login' }}!</h1>
         <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
     </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Period Selector -->
+                <div class="flex flex-col gap-1">
+                    <label for="period-select" class="text-xs font-semibold text-gray-500 uppercase">Periode</label>
+                    <select id="period-select" wire:model.live="period" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="today">Hari Ini</option>
+                        <option value="yesterday">Kemarin</option>
+                        <option value="this_week">Minggu Ini</option>
+                        <option value="this_month">Bulan Ini</option>
+                        <option value="this_year">Tahun Ini</option>
+                        <option value="custom">Kustom Tanggal</option>
+                    </select>
+                </div>
+
+                <!-- Custom Date Range -->
+                @if($period === 'custom')
+                <div class="flex items-center gap-2 mt-4 md:mt-0">
+                    <div class="flex flex-col gap-1">
+                        <label for="start-date" class="text-xs font-semibold text-gray-500 uppercase">Mulai</label>
+                        <input type="date" id="start-date" wire:model.live="startDate" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <span class="text-gray-400 self-end mb-2">—</span>
+                    <div class="flex flex-col gap-1">
+                        <label for="end-date" class="text-xs font-semibold text-gray-500 uppercase">Selesai</label>
+                        <input type="date" id="end-date" wire:model.live="endDate" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <!-- Active Filter Subtext -->
+            <div class="text-sm text-gray-500 self-end md:self-center bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 flex items-center gap-2">
+                <i class="fas fa-calendar-alt text-blue-500"></i>
+                <span>Aktif: <strong class="text-gray-700">
+                    @if($period === 'today') Hari Ini
+                    @elseif($period === 'yesterday') Kemarin
+                    @elseif($period === 'this_week') Minggu Ini
+                    @elseif($period === 'this_month') Bulan Ini
+                    @elseif($period === 'this_year') Tahun Ini
+                    @elseif($period === 'custom') Kustom ({{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d M Y') : '...' }} - {{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d M Y') : '...' }})
+                    @endif
+                </strong></span>
+            </div>
+        </div>
+    </div>
+
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Total Revenue Today -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
         @if(Auth::user()->is_supervisor)
+        <!-- Total Revenue Today -->
         <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-blue-100 text-sm font-medium">Revenue Today</p>
+                    <p class="text-blue-100 text-sm font-medium">Revenue Today (Nett)</p>
                     <p class="text-2xl font-bold">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
                 </div>
                 <div class="bg-blue-400 bg-opacity-30 rounded-full p-3">
                     <i class="fas fa-money-bill-wave text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if(Auth::user()->is_supervisor)
+        <!-- Total Piutang Today -->
+        <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Piutang Today</p>
+                    <p class="text-2xl font-bold">Rp {{ number_format($todayPiutang, 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-red-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-file-invoice-dollar text-2xl"></i>
                 </div>
             </div>
         </div>
@@ -37,8 +102,8 @@
             </div>
         </div>
 
-        <!-- Average Transaction Value -->
         @if(Auth::user()->is_supervisor)
+        <!-- Average Transaction Value -->
         <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
@@ -70,21 +135,25 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Revenue Chart -->
         @if(Auth::user()->is_supervisor)
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="revenueChart({{ Js::from($monthlyLabels) }}, {{ Js::from($monthlyRevenue) }})"
+             wire:ignore>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
             </div>
             <div style="height: 300px;">
-                <canvas id="revenueChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
         @endif
 
         <!-- Transaction Types Chart -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="transactionTypesChart({{ Js::from($transactionTypesLabels) }}, {{ Js::from($transactionTypesData) }})"
+             wire:ignore>
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Transaction Types</h3>
             <div style="height: 300px;">
-                <canvas id="transactionTypesChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
     </div>
@@ -92,18 +161,22 @@
     <!-- Additional Charts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Daily Transactions -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions (Last 7 Days)</h3>
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="dailyTransactionsChart({{ Js::from($dailyLabels) }}, {{ Js::from($dailyTransactions) }})"
+             wire:ignore>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions Trend</h3>
             <div style="height: 250px;">
-                <canvas id="dailyTransactionsChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
 
         <!-- Payment Methods -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Payment Methods</h3>
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="paymentMethodsChart({{ Js::from($paymentMethodsLabels) }}, {{ Js::from($paymentMethodsData) }})"
+             wire:ignore>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Payment Methods Distribution</h3>
             <div style="height: 250px;">
-                <canvas id="paymentMethodsChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
     </div>
@@ -322,156 +395,173 @@
     <!-- Chart.js Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Revenue Chart
-        const revenueChartEl = document.getElementById('revenueChart');
-        if (revenueChartEl) {
-            const revenueCtx = revenueChartEl.getContext('2d');
-            const revenueChart = new Chart(revenueCtx, {
-                type: 'line',
-                data: {
-                    labels: {!! json_encode($monthlyLabels) !!},
-                    datasets: [{
-                        label: 'Revenue',
-                        data: {!! json_encode($monthlyRevenue) !!},
-                        borderColor: 'rgb(59, 130, 246)',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return 'Rp ' + value.toLocaleString('id-ID');
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('revenueChart', (initialLabels, initialRevenue) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                label: 'Revenue',
+                                data: initialRevenue,
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return 'Rp ' + value.toLocaleString('id-ID');
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
-                }
-            });
-        }
+                    });
 
-        // Transaction Types Chart
-        const typesCtxEl = document.getElementById('transactionTypesChart');
-        if (typesCtxEl) {
-            const typesCtx = typesCtxEl.getContext('2d');
-            const transactionTypesChart = new Chart(typesCtx, {
-
-            type: 'doughnut',
-            data: {
-                labels: {!! json_encode($transactionTypesLabels) !!},
-                datasets: [{
-                    data: {!! json_encode($transactionTypesData) !!},
-                    backgroundColor: [
-                        'rgba(59, 130, 246, 0.8)',
-                        'rgba(16, 185, 129, 0.8)',
-                        'rgba(245, 158, 11, 0.8)',
-                        'rgba(239, 68, 68, 0.8)'
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-        }
-
-        // Daily Transactions Chart
-        const dailyCtxEl = document.getElementById('dailyTransactionsChart');
-        if (dailyCtxEl) {
-            const dailyCtx = dailyCtxEl.getContext('2d');
-            const dailyTransactionsChart = new Chart(dailyCtx, {
-                type: 'bar',
-                data: {
-                    labels: {!! json_encode($dailyLabels) !!},
-                    datasets: [{
-                        label: 'Transactions',
-                        data: {!! json_encode($dailyTransactions) !!},
-                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                        borderColor: 'rgba(16, 185, 129, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.monthlyLabels && e.detail.monthlyRevenue) {
+                            this.chart.data.labels = e.detail.monthlyLabels;
+                            this.chart.data.datasets[0].data = e.detail.monthlyRevenue;
+                            this.chart.update();
                         }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
+                    });
                 }
-            });
-        }
+            }));
 
-        // Payment Methods Chart
-        const paymentCtxEl = document.getElementById('paymentMethodsChart');
-        if (paymentCtxEl) {
-            const paymentCtx = paymentCtxEl.getContext('2d');
-            const paymentMethodsChart = new Chart(paymentCtx, {
-                type: 'pie',
-                data: {
-                    labels: {!! json_encode($paymentMethodsLabels) !!},
-                    datasets: [{
-                        data: {!! json_encode($paymentMethodsData) !!},
-                        backgroundColor: [
-                            'rgba(147, 51, 234, 0.8)',
-                            'rgba(245, 158, 11, 0.8)',
-                            'rgba(239, 68, 68, 0.8)',
-                            'rgba(34, 197, 94, 0.8)'
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#fff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                fontSize: 12
+            Alpine.data('transactionTypesChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                data: initialData,
+                                backgroundColor: [
+                                    'rgba(59, 130, 246, 0.8)',
+                                    'rgba(16, 185, 129, 0.8)',
+                                    'rgba(245, 158, 11, 0.8)',
+                                    'rgba(239, 68, 68, 0.8)'
+                                ],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' }
                             }
                         }
-                    }
-                }
-            });
-        }
+                    });
 
-        // Function to update revenue chart period
-        function updateRevenueChart(period) {
-            // This would typically make an AJAX call to get new data
-            // For now, we'll just update the button states
-            document.querySelectorAll('[onclick^="updateRevenueChart"]').forEach(btn => {
-                btn.className = 'px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full';
-            });
-            event.target.className = 'px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full';
-        }
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.transactionTypesLabels && e.detail.transactionTypesData) {
+                            this.chart.data.labels = e.detail.transactionTypesLabels;
+                            this.chart.data.datasets[0].data = e.detail.transactionTypesData;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+
+            Alpine.data('dailyTransactionsChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                label: 'Transactions',
+                                data: initialData,
+                                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                                borderColor: 'rgba(16, 185, 129, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.dailyLabels && e.detail.dailyTransactions) {
+                            this.chart.data.labels = e.detail.dailyLabels;
+                            this.chart.data.datasets[0].data = e.detail.dailyTransactions;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+
+            Alpine.data('paymentMethodsChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                data: initialData,
+                                backgroundColor: [
+                                    'rgba(147, 51, 234, 0.8)',
+                                    'rgba(245, 158, 11, 0.8)',
+                                    'rgba(239, 68, 68, 0.8)',
+                                    'rgba(34, 197, 94, 0.8)'
+                                ],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { fontSize: 12 }
+                                }
+                            }
+                        }
+                    });
+
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.paymentMethodsLabels && e.detail.paymentMethodsData) {
+                            this.chart.data.labels = e.detail.paymentMethodsLabels;
+                            this.chart.data.datasets[0].data = e.detail.paymentMethodsData;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+        });
     </script>
     <script>
         const btnConnect = document.getElementById('btnConnect');
