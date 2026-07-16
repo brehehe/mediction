@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\User\UserCompanyRole;
 use App\Models\User\UserType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -148,5 +149,72 @@ class AdminDashboardIndexTest extends TestCase
         $response->assertStatus(200);
         $response->assertDontSee('Revenue Today (Nett)');
         $response->assertDontSee('Piutang Today');
+    }
+
+    public function test_can_filter_dashboard_by_period_and_branch(): void
+    {
+        $this->actingAs($this->supervisor);
+
+        $otherBranch = Branch::create([
+            'name' => 'Other Branch',
+            'company_id' => $this->company->id,
+        ]);
+
+        // Transaction in main branch today (100k nett)
+        Transaction::create([
+            'code' => 'TRX0001',
+            'company_id' => $this->company->id,
+            'branch_id' => $this->branch->id,
+            'patient_id' => User::factory()->create(['company_id' => $this->company->id])->id,
+            'status' => 'completed',
+            'grand_total_price' => 100000,
+            'remaining_bill' => 0,
+            'date' => now()->format('Y-m-d'),
+            'user_type_id' => $this->userType->id,
+        ]);
+
+        // Transaction in other branch today (250k nett)
+        $trx2 = Transaction::create([
+            'code' => 'TRX0002',
+            'company_id' => $this->company->id,
+            'branch_id' => $this->branch->id, // Created initially with main branch
+            'patient_id' => User::factory()->create(['company_id' => $this->company->id])->id,
+            'status' => 'completed',
+            'grand_total_price' => 250000,
+            'remaining_bill' => 0,
+            'date' => now()->format('Y-m-d'),
+            'user_type_id' => $this->userType->id,
+        ]);
+        // Force update branch_id after creation to bypass the creating boot hook overwrite
+        DB::table('transactions')->where('id', $trx2->id)->update(['branch_id' => $otherBranch->id]);
+
+        // Transaction in main branch yesterday (300k nett)
+        Transaction::create([
+            'code' => 'TRX0003',
+            'company_id' => $this->company->id,
+            'branch_id' => $this->branch->id,
+            'patient_id' => User::factory()->create(['company_id' => $this->company->id])->id,
+            'status' => 'completed',
+            'grand_total_price' => 300000,
+            'remaining_bill' => 0,
+            'date' => now()->subDay()->format('Y-m-d'),
+            'created_at' => now()->subDay(),
+            'user_type_id' => $this->userType->id,
+        ]);
+
+        // 1. Default (today, all branches) -> sum = 100k + 250k = 350k
+        Livewire::test(AdminDashboardIndex::class)
+            ->assertViewHas('todayRevenue', 350000)
+            // 2. Filter by main branch only -> sum = 100k
+            ->set('branchId', $this->branch->id)
+            ->assertViewHas('todayRevenue', 100000)
+            // 3. Filter by other branch only -> sum = 250k
+            ->set('branchId', $otherBranch->id)
+            ->assertViewHas('todayRevenue', 250000)
+            // 4. Filter by period = yesterday (all branches) -> sum = 300k
+            ->set('branchId', '')
+            ->set('period', 'yesterday')
+            ->assertViewHas('todayRevenue', 300000)
+            ->assertStatus(200);
     }
 }
