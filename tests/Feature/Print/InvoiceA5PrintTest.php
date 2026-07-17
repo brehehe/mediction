@@ -5,6 +5,7 @@ namespace Tests\Feature\Print;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use App\Models\Product\Product;
+use App\Models\Product\ProductType;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\Transaction\TransactionRecipe;
@@ -331,7 +332,7 @@ class InvoiceA5PrintTest extends TestCase
             'company_id' => $company->id,
         ]);
 
-        $productType = \App\Models\Product\ProductType::create([
+        $productType = ProductType::create([
             'name' => 'Jasa',
             'company_id' => $company->id,
         ]);
@@ -414,7 +415,7 @@ class InvoiceA5PrintTest extends TestCase
         $response->assertSee('10.000');  // discount
         $response->assertSee('190.000'); // total
 
-        $response->assertSee('Obat Obatan');
+        $response->assertSee('Total Tagihan');
         $response->assertSee('100.000'); // gross price
         $response->assertSee('5.000');   // discount
         $response->assertSee('95.000');  // total
@@ -422,5 +423,135 @@ class InvoiceA5PrintTest extends TestCase
         // Grand totals calculations
         $response->assertSee('Total');
         $response->assertSee('300.000'); // gross grand total: 285000 + 15000
+    }
+
+    public function test_transaction_created_at_synced_with_date_on_creating(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company Date',
+            'code' => 'TEST_COMP_DATE',
+            'email' => 'testdate@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $branch = Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+        $user = User::factory()->create([
+            'company_id' => $company->id,
+        ]);
+        $this->actingAs($user);
+
+        $transaction = Transaction::create([
+            'code' => 'TRX-DATE-CREATE',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => $user->id,
+            'status' => 'draft',
+            'date' => '2026-07-10',
+        ]);
+
+        $this->assertEquals('2026-07-10', $transaction->created_at->format('Y-m-d'));
+    }
+
+    public function test_transaction_created_at_synced_with_date_on_updating(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company Date 2',
+            'code' => 'TEST_COMP_DATE_2',
+            'email' => 'testdate2@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $branch = Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+        $user = User::factory()->create([
+            'company_id' => $company->id,
+        ]);
+        $this->actingAs($user);
+
+        $transaction = Transaction::create([
+            'code' => 'TRX-DATE-UPDATE',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => $user->id,
+            'status' => 'draft',
+            'date' => '2026-07-13',
+        ]);
+
+        $transaction->update(['date' => '2026-07-10']);
+
+        $this->assertEquals('2026-07-10', $transaction->fresh()->created_at->format('Y-m-d'));
+    }
+
+    public function test_print_invoice_a5_shows_tooth_number(): void
+    {
+        $company = Company::create([
+            'name' => 'Test Company Tooth',
+            'code' => 'TEST_COMP_TOOTH',
+            'email' => 'testtooth@company.com',
+            'phone' => '123456789',
+            'pic_name' => 'PIC Name',
+            'pic_email' => 'pic@company.com',
+            'pic_phone' => '123456789',
+        ]);
+        $company->companyDetail()->create([
+            'address' => 'Test Address',
+            'city' => 'Test City',
+            'province' => 'Test Province',
+        ]);
+        $branch = Branch::create([
+            'name' => 'Main Branch',
+            'company_id' => $company->id,
+        ]);
+        $userType = UserType::create([
+            'name' => 'Umum',
+            'company_id' => $company->id,
+        ]);
+        $user = User::factory()->create([
+            'company_id' => $company->id,
+        ]);
+        $this->actingAs($user);
+
+        $transaction = Transaction::create([
+            'code' => 'TRX-PRINT-TOOTH',
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'patient_id' => $user->id,
+            'status' => 'completed',
+            'date' => now()->format('Y-m-d'),
+            'user_type_id' => $userType->id,
+            'sub_total_price' => 100000,
+            'grand_total_price' => 100000,
+        ]);
+
+        $product = Product::create([
+            'name' => 'Cabut Gigi Super',
+            'company_id' => $company->id,
+            'sku_number' => 'CG101',
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'company_id' => $company->id,
+            'branch_id' => $branch->id,
+            'type_transaction' => 'action',
+            'product_id' => $product->id,
+            'price' => 100000,
+            'quantity' => 1,
+            'sub_total_price' => 100000,
+            'tooth_number' => '18',
+        ]);
+
+        $response = $this->get(route('print.invoice-a5', $transaction->id));
+        $response->assertStatus(200);
+        $response->assertSee('Cabut Gigi Super (Regio: 18)');
     }
 }

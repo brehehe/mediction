@@ -217,4 +217,15 @@ class AdminDashboardIndexTest extends TestCase
             ->assertViewHas('todayRevenue', 300000)
             ->assertStatus(200);
     }
+
+    public function test_can_filter_dashboard_by_custom_period(): void
+    {
+        $this->actingAs($this->supervisor);
+
+        Livewire::test(AdminDashboardIndex::class)
+            ->set('period', 'custom')
+            ->set('startDate', now()->subDays(5)->format('Y-m-d'))
+            ->set('endDate', now()->format('Y-m-d'))
+            ->assertStatus(200);
+    }
 }

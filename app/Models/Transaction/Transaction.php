@@ -21,6 +21,7 @@ use App\Models\User\UserPrice;
 use App\Models\User\UserType;
 use App\Models\User\UserTypeIncentive;
 use App\Services\DoctorIncentiveService;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -153,6 +154,15 @@ class Transaction extends Model
             $modelCreate->created_by = auth()->user()->id;
             $modelCreate->date = $modelCreate->date ?? date('Y-m-d');
             $modelCreate->user_type_id = $modelCreate->user_type_id ? $modelCreate->user_type_id : ($modelCreate->patient ? $modelCreate->patient->user_type_id : UserType::where('name', 'Umum')->first()->id); // Default to 'member' if not set
+
+            if ($modelCreate->date) {
+                try {
+                    $dateStr = is_string($modelCreate->date) ? $modelCreate->date : $modelCreate->date->format('Y-m-d');
+                    $timeStr = now()->format('H:i:s');
+                    $modelCreate->created_at = Carbon::parse($dateStr.' '.$timeStr);
+                } catch (\Exception $e) {
+                }
+            }
         });
 
         static::saved(function ($modelUpdate) {
@@ -161,6 +171,15 @@ class Transaction extends Model
         });
 
         static::updating(function ($modelUpdate) {
+            if ($modelUpdate->isDirty('date') && $modelUpdate->date) {
+                try {
+                    $dateStr = is_string($modelUpdate->date) ? $modelUpdate->date : $modelUpdate->date->format('Y-m-d');
+                    $timeStr = $modelUpdate->created_at ? $modelUpdate->created_at->format('H:i:s') : now()->format('H:i:s');
+                    $modelUpdate->created_at = Carbon::parse($dateStr.' '.$timeStr);
+                } catch (\Exception $e) {
+                }
+            }
+
             try {
                 // Force commit any pending transactions before proceeding
                 $initialTransactionLevel = \DB::transactionLevel();

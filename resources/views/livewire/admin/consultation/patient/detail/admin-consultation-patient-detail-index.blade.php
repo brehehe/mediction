@@ -390,7 +390,7 @@
                             <tr>
                                 <td class="center">{{ $actions->firstItem() + $index }}</td>
                                 <td>{{ $action?->product?->sku_number ?? '-' }}</td>
-                                <td>{{ $action?->product?->name ?? $action?->name ?? '-' }}</td>
+                                <td>{{ $action?->product?->name ?? $action?->name ?? '-' }}{{ $action->tooth_number ? ' (Regio: ' . $action->tooth_number . ')' : '' }}</td>
                                 <td>Rp{{ number_format($action->price, 0, ',', '.') ?? 0 }}</td>
                                 <td>{{ $action->quantity ?? '-' }}</td>
                                 <td>Rp{{ number_format($action->sub_total_price, 0, ',', '.') ?? 0 }}</td>

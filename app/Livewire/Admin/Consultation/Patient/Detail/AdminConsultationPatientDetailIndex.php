@@ -285,7 +285,7 @@ class AdminConsultationPatientDetailIndex extends Component
             return collect();
         }
 
-        return TransactionDetail::select('id', 'transaction_id', 'product_id', 'type_transaction', 'created_at', 'quantity', 'price', 'sub_total_price', 'name')
+        return TransactionDetail::select('id', 'transaction_id', 'product_id', 'type_transaction', 'created_at', 'quantity', 'price', 'sub_total_price', 'name', 'tooth_number')
             ->whereNull('odontogram_code')
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)

@@ -111,7 +111,7 @@ class AdminDashboardIndex extends Component
         }
 
         // Calculate previous period for growth comparison
-        $durationInDays = $start->diffInDays($end) + 1;
+        $durationInDays = (int) ($start->diffInDays($end) + 1);
         $prevStart = $start->copy()->subDays($durationInDays);
         $prevEnd = $end->copy()->subDays($durationInDays);
 
@@ -234,8 +234,8 @@ class AdminDashboardIndex extends Component
         $this->transactionTypesData = $transactionTypes->pluck('count')->toArray();
 
         // Daily transactions for selected period
-        $diffDays = $start->diffInDays($end);
-        $daysCount = min($diffDays + 1, 14);
+        $diffDays = (int) $start->diffInDays($end);
+        $daysCount = (int) min($diffDays + 1, 14);
 
         $dailyCountsQuery = Transaction::select(
             DB::raw('DATE(created_at) as date'),

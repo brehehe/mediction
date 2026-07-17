@@ -176,7 +176,7 @@
             <tbody>
                 @foreach ($transaction->transactionDetails->whereNull('transaction_detail_id')->whereIn('type_transaction', ['medicine', 'action', 'other']) as $item)
                     <tr>
-                        <td>{{ $item->product->name ?? $item->name }}</td>
+                        <td>{{ $item->product->name ?? $item->name }}{{ $item->tooth_number ? ' (Regio: ' . $item->tooth_number . ')' : '' }}</td>
                         <td class="text-right">{{ number_format($item->price, 0, ',', '.') }}</td>
                         <td class="text-center">{{ $item->quantity }}</td>
                         <td class="text-right">{{ number_format($item->discount_value, 0, ',', '.') }}</td>
@@ -191,7 +191,7 @@
 
                     @foreach ($transactionDetails as $detail)
                         <tr class="sub-item">
-                            <td>- {{ $detail->product->name ?? $detail->name }}</td>
+                            <td>- {{ $detail->product->name ?? $detail->name }}{{ $detail->tooth_number ? ' (Regio: ' . $detail->tooth_number . ')' : '' }}</td>
                             <td class="text-right">{{ number_format($detail->price, 0, ',', '.') }}</td>
                             <td class="text-center">{{ $detail->quantity }}</td>
                             <td class="text-right">{{ number_format($detail->discount_value, 0, ',', '.') }}</td>

@@ -1,0 +1,118 @@
+<div>
+    <?php
+use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
+    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+
+    echo $__env->make('livewire.admin.master.action.admin-master-action-modal-new', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    <div class="mb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-[#1E3A8A]">Tindakan</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <button wire:click="export" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button onclick="document.getElementById('import-file-action').click()" class="btn btn-warning">
+                    <i class="fas fa-upload"></i> Import
+                </button>
+                <input type="file" id="import-file-action" wire:model="importFile" class="hidden" accept=".xlsx,.xls,.csv">
+                <button wire:click="openModal('modal')" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Tindakan
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+        <div class="flex items-center">
+            <span class="text-sm text-gray-700 mr-2">Tampil</span>
+            <select class="mt-1 form-control" wire:model.live='perPage'>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <span class="text-sm text-gray-700 ml-2">data</span>
+        </div>
+
+        <div class="relative w-full sm:w-64">
+            <input type="text" class="mt-1 form-control-search" placeholder="Cari Sesuatu..." wire:model.live='search'>
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <i class="fas fa-search h-3 w-3 text-gray-400"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="w-1 center">No</th>
+                        <th>Nama Tindakan</th>
+                        <th>Deskripsi</th>
+                        
+                        <th>Harga Jual</th>
+                        <th class="w-1 center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
+    $__currentLoopData = $products;
+    $__env->addLoop($__currentLoopData);
+    foreach ($__currentLoopData as $index => $product) {
+        $__env->incrementLoopIndices();
+        $loop = $__env->getLastLoop();
+        $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
+                        <tr>
+                            <td class="center"><?php echo e($products->firstItem() + $index); ?></td>
+                            <td><?php echo e($product->name); ?></td>
+                            <td><?php echo e($product->description ?? '-'); ?></td>
+                            
+                            <td>Rp<?php echo e(number_format($product->productPrice->price ?? 0, 0, ',', '.')); ?></td>
+                            <td class="center">
+                                <div class="flex items-center">
+                                    <button class="btn btn-icon text-blue-600 hover:text-blue-800 transition-colors edit-btn" wire:click="edit('<?php echo e($product->id); ?>')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                    <button class="btn btn-icon text-red-600 hover:text-red-800 transition-colors delete-btn" wire:click="confirmDelete('<?php echo e($product->id); ?>')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
+    $loop = $__env->getLastLoop();
+    if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
+                        <tr>
+                            <td colspan="7" class="no-data">Tidak ada data</td>
+                        </tr>
+                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-5 py-4 bg-gray-50/80 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Menampilkan <span class="font-medium"><?php echo e($products->firstItem()); ?></span> sampai <span class="font-medium"><?php echo e($products->lastItem()); ?></span> dari <span class="font-medium"><?php echo e($products->total()); ?></span> hasil
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        <?php echo e($products->links('vendor.livewire.custom')); ?> <!-- Menampilkan pagination -->
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><?php /**PATH /var/www/html/mediction/ravedental.mediction.id/resources/views/livewire/admin/master/action/admin-master-action-index.blade.php ENDPATH**/ ?>

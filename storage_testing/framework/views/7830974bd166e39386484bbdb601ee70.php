@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice - <?php echo e($transaction->code); ?></title>
+    <title>Invoice - <?php
+use App\Models\Product\Product;
+    use App\Models\Product\ProductType;
+    use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+
+    echo e($transaction->code); ?></title>
     <style>
         @page {
             size: A5;
@@ -79,6 +84,9 @@
         .item-table td.text-right, .item-table th.text-right {
             text-align: right;
         }
+        .item-table td.text-center, .item-table th.text-center {
+            text-align: center;
+        }
         .summary-section {
             width: 65%;
             float: right;
@@ -118,11 +126,11 @@
     <div class="container">
         <div class="header">
             <div class="header-left">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->company->logo): ?>
-                    <img src="<?php echo e(asset('storage/' . Auth::user()->company->logo)); ?>" alt="Logo">
-                <?php else: ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->company->logo) { ?>
+                    <img src="<?php echo e(asset('storage/'.Auth::user()->company->logo)); ?>" alt="Logo">
+                <?php } else { ?>
                     <h2 style="margin:0;"><?php echo e(Auth::user()->company->name); ?></h2>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
             </div>
             <div class="header-right">
                 <div class="store-name"><?php echo e(Auth::user()->company->name); ?></div>
@@ -148,37 +156,91 @@
                 <td>Pelanggan</td>
                 <td>: <?php echo e($transaction->patient->name ?? ($transaction->patient_name ?? 'Umum')); ?></td>
             </tr>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($transaction->doctor_name)): ?>
+            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (isset($transaction->doctor_name)) { ?>
             <tr>
                 <td>Dokter</td>
                 <td>: <?php echo e($transaction->doctor_name); ?></td>
                 <td></td>
                 <td></td>
             </tr>
-            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
         </table>
+
+        <?php
+                $productType = ProductType::where('name', 'Jasa')->first();
+    $productServices = Product::where('product_type_id', $productType?->id)->get()->pluck('id')->toArray();
+
+    // 1. Jasa Dokter
+    $serviceDetails = $transaction->transactionDetails->whereIn('product_id', $productServices);
+    $serviceQty = $serviceDetails->sum('quantity');
+    $serviceDiscount = $serviceDetails->sum('discount_value');
+    $serviceNet = $serviceDetails->sum('sub_total_price');
+    $serviceGross = $serviceNet + $serviceDiscount;
+    $servicePrice = $serviceQty > 0 ? ($serviceGross / $serviceQty) : 0;
+
+    // 2. Obat Obatan (Non-Service Details + Recipes)
+    $nonServiceDetails = $transaction->transactionDetails->whereNotIn('product_id', $productServices);
+    $nonServiceQty = $nonServiceDetails->sum('quantity');
+    $nonServiceDiscount = $nonServiceDetails->sum('discount_value');
+    $nonServiceNet = $nonServiceDetails->sum('sub_total_price');
+
+    // Recipes
+    $recipeQty = $transaction->transactionRecipes->sum('quantity') ?: $transaction->transactionRecipes->count();
+    $recipeNet = $transaction->transactionRecipes->sum(function ($r) {
+        return $r->price_service_one + $r->price_service_other + $r->sub_total_price + $r->transactionDetail->sum('sub_total_price');
+    });
+    $recipeDiscount = $transaction->transactionRecipes->sum(function ($r) {
+        return ($r->price_discount ?? 0) + $r->transactionDetail->sum('discount_value');
+    });
+
+    $obatQty = $nonServiceQty + $recipeQty;
+    $obatDiscount = $nonServiceDiscount + $recipeDiscount;
+    $obatNet = $nonServiceNet + $recipeNet;
+    $obatGross = $obatNet + $obatDiscount;
+    $obatPrice = $obatQty > 0 ? ($obatGross / $obatQty) : 0;
+    ?>
 
         <table class="item-table">
             <thead>
                 <tr>
-                    <th>Keterangan</th>
-                    <th class="text-right">Subtotal</th>
+                    <th style="width: 40%;">Keterangan</th>
+                    <th class="text-right" style="width: 15%;">Harga</th>
+                    <th class="text-center" style="width: 10%;">Qty</th>
+                    <th class="text-right" style="width: 15%;">Diskon</th>
+                    <th class="text-right" style="width: 20%;">Total</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>Total Tagihan</td>
-                    <td class="text-right"><?php echo e(number_format($transactionDetailNonService + $transactionRecipes, 0, ',', '.')); ?></td>
-                </tr>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($serviceGross > 0 || $serviceQty > 0) { ?>
+                    <tr>
+                        <td>Jasa Dokter</td>
+                        <td class="text-right"><?php echo e(number_format($servicePrice, 0, ',', '.')); ?></td>
+                        <td class="text-center"><?php echo e($serviceQty); ?></td>
+                        <td class="text-right"><?php echo e(number_format($serviceDiscount, 0, ',', '.')); ?></td>
+                        <td class="text-right"><?php echo e(number_format($serviceNet, 0, ',', '.')); ?></td>
+                    </tr>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($obatGross > 0 || $obatQty > 0) { ?>
+                    <tr>
+                        <td>Total Tagihan</td>
+                        <td class="text-right"><?php echo e(number_format($obatPrice, 0, ',', '.')); ?></td>
+                        <td class="text-center"><?php echo e($obatQty); ?></td>
+                        <td class="text-right"><?php echo e(number_format($obatDiscount, 0, ',', '.')); ?></td>
+                        <td class="text-right"><?php echo e(number_format($obatNet, 0, ',', '.')); ?></td>
+                    </tr>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
             </tbody>
         </table>
 
         <div class="clearfix">
             <div class="summary-section">
                 <table class="summary-table">
+                    <?php
+                    $totalBeforeRounding = $transaction->grand_total_price + ($transaction->promotion_real ?? 0) + $transaction->discount_value - $transaction->rounding;
+    ?>
                     <tr>
                         <td>Total</td>
-                        <td class="text-right"><?php echo e(number_format(($transaction->sub_total_price_before_rounding > 0 ? $transaction->sub_total_price_before_rounding : ($transaction->sub_total_price > 0 ? $transaction->sub_total_price : $transaction->sub_total_price_embalage)), 0, ',', '.')); ?></td>
+                        <td class="text-right"><?php echo e(number_format($totalBeforeRounding, 0, ',', '.')); ?></td>
                     </tr>
                     <tr>
                         <td>Pembulatan</td>
@@ -193,20 +255,18 @@
                         <td class="text-right">Rp <?php echo e(number_format($transaction->grand_total_price_admin_fee ?? $transaction->grand_total_price, 0, ',', '.')); ?></td>
                     </tr>
                     <?php
-                        $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
-                    ?>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($dpAmount > 0): ?>
+        $dpAmount = $transaction->transactionPayments->where('is_down_payment', true)->sum('payment_amount');
+    ?>
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($dpAmount > 0) { ?>
                     <tr>
                         <td>Down Payment (DP)</td>
                         <td class="text-right"><?php echo e(number_format($dpAmount, 0, ',', '.')); ?></td>
                     </tr>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($transaction->remaining_bill > 0): ?>
                     <tr>
                         <td>Sisa Tagihan</td>
                         <td class="text-right"><?php echo e(number_format($transaction->remaining_bill, 0, ',', '.')); ?></td>
                     </tr>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                     <tr>
                         <td>Bayar</td>
                         <td class="text-right"><?php echo e(number_format($transaction->payment_amount, 0, ',', '.')); ?></td>

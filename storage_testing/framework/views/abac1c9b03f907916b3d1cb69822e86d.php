@@ -1,4 +1,9 @@
-<?php $__env->startSection('title', 'Dashboard'); ?>
+<?php
+use Carbon\Carbon;
+use Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys;
+use Livewire\Mechanisms\ExtendBlade\ExtendBlade;
+
+$__env->startSection('title', 'Dashboard'); ?>
 <?php $__env->startPush('styles'); ?>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <?php $__env->stopPush(); ?>
@@ -7,14 +12,64 @@
         <h1 class="text-3xl font-bold text-[#1E3A8A] mb-2">Welcome back, <?php echo e(Auth::user()->name ?? 'Belum Login'); ?>!</h1>
         <p class="text-gray-600">Here's what's happening with your pharmacy today.</p>
     </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Period Selector -->
+                <div class="flex flex-col gap-1">
+                    <label for="period-select" class="text-xs font-semibold text-gray-500 uppercase">Periode</label>
+                    <select id="period-select" wire:model.live="period" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="today">Hari Ini</option>
+                        <option value="yesterday">Kemarin</option>
+                        <option value="this_week">Minggu Ini</option>
+                        <option value="this_month">Bulan Ini</option>
+                        <option value="this_year">Tahun Ini</option>
+                        <option value="custom">Kustom Tanggal</option>
+                    </select>
+                </div>
+
+                <!-- Custom Date Range -->
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($period === 'custom') { ?>
+                <div class="flex items-center gap-2 mt-4 md:mt-0">
+                    <div class="flex flex-col gap-1">
+                        <label for="start-date" class="text-xs font-semibold text-gray-500 uppercase">Mulai</label>
+                        <input type="date" id="start-date" wire:model.live="startDate" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <span class="text-gray-400 self-end mb-2">—</span>
+                    <div class="flex flex-col gap-1">
+                        <label for="end-date" class="text-xs font-semibold text-gray-500 uppercase">Selesai</label>
+                        <input type="date" id="end-date" wire:model.live="endDate" class="rounded-md border border-gray-300 py-1.5 px-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+            </div>
+
+            <!-- Active Filter Subtext -->
+            <div class="text-sm text-gray-500 self-end md:self-center bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 flex items-center gap-2">
+                <i class="fas fa-calendar-alt text-blue-500"></i>
+                <span>Aktif: <strong class="text-gray-700">
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if ($period === 'today') { ?> Hari Ini
+                    <?php } elseif ($period === 'yesterday') { ?> Kemarin
+                    <?php } elseif ($period === 'this_week') { ?> Minggu Ini
+                    <?php } elseif ($period === 'this_month') { ?> Bulan Ini
+                    <?php } elseif ($period === 'this_year') { ?> Tahun Ini
+                    <?php } elseif ($period === 'custom') { ?> Kustom (<?php echo e($startDate ? Carbon::parse($startDate)->format('d M Y') : '...'); ?> - <?php echo e($endDate ? Carbon::parse($endDate)->format('d M Y') : '...'); ?>)
+                    <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+                </strong></span>
+            </div>
+        </div>
+    </div>
+
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
+        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
         <!-- Total Revenue Today -->
-        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
         <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-blue-100 text-sm font-medium">Revenue Today</p>
+                    <p class="text-blue-100 text-sm font-medium">Revenue Today (Nett)</p>
                     <p class="text-2xl font-bold">Rp <?php echo e(number_format($todayRevenue, 0, ',', '.')); ?></p>
                 </div>
                 <div class="bg-blue-400 bg-opacity-30 rounded-full p-3">
@@ -22,7 +77,22 @@
                 </div>
             </div>
         </div>
-        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
+
+        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
+        <!-- Total Piutang Today -->
+        <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-red-100 text-sm font-medium">Piutang Today</p>
+                    <p class="text-2xl font-bold">Rp <?php echo e(number_format($todayPiutang, 0, ',', '.')); ?></p>
+                </div>
+                <div class="bg-red-400 bg-opacity-30 rounded-full p-3">
+                    <i class="fas fa-file-invoice-dollar text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
 
         <!-- Total Transactions Today -->
         <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
@@ -37,8 +107,8 @@
             </div>
         </div>
 
+        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
         <!-- Average Transaction Value -->
-        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
         <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
@@ -50,7 +120,7 @@
                 </div>
             </div>
         </div>
-        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
 
         <!-- Total Customers -->
         <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white">
@@ -69,22 +139,26 @@
     <!-- Charts Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Revenue Chart -->
-        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="revenueChart(<?php echo e(Js::from($monthlyLabels)); ?>, <?php echo e(Js::from($monthlyRevenue)); ?>)"
+             wire:ignore>
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
             </div>
             <div style="height: 300px;">
-                <canvas id="revenueChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
-        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
 
         <!-- Transaction Types Chart -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="transactionTypesChart(<?php echo e(Js::from($transactionTypesLabels)); ?>, <?php echo e(Js::from($transactionTypesData)); ?>)"
+             wire:ignore>
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Transaction Types</h3>
             <div style="height: 300px;">
-                <canvas id="transactionTypesChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
     </div>
@@ -92,18 +166,22 @@
     <!-- Additional Charts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Daily Transactions -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions (Last 7 Days)</h3>
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="dailyTransactionsChart(<?php echo e(Js::from($dailyLabels)); ?>, <?php echo e(Js::from($dailyTransactions)); ?>)"
+             wire:ignore>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Daily Transactions Trend</h3>
             <div style="height: 250px;">
-                <canvas id="dailyTransactionsChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
 
         <!-- Payment Methods -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-4">Payment Methods</h3>
+        <div class="bg-white rounded-lg shadow-lg p-6" 
+             x-data="paymentMethodsChart(<?php echo e(Js::from($paymentMethodsLabels)); ?>, <?php echo e(Js::from($paymentMethodsData)); ?>)"
+             wire:ignore>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Payment Methods Distribution</h3>
             <div style="height: 250px;">
-                <canvas id="paymentMethodsChart"></canvas>
+                <canvas x-ref="canvas"></canvas>
             </div>
         </div>
     </div>
@@ -112,7 +190,11 @@
     <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
         <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Selling Products</h3>
         <div class="space-y-3">
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $topProducts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $topProducts;
+$__env->addLoop($__currentLoopData);
+foreach ($__currentLoopData as $index => $product) {
+    $__env->incrementLoopIndices();
+    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
                 <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div class="flex items-center">
                         <div
@@ -126,13 +208,14 @@
                         </div>
                     </div>
                     <div class="text-right">
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                         <p class="font-semibold text-gray-800">Rp
                             <?php echo e(number_format($product->total_revenue, 0, ',', '.')); ?></p>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                     </div>
                 </div>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
+$loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
         </div>
     </div>
 
@@ -146,7 +229,13 @@
                 <i class="fas fa-users text-blue-500"></i>
             </div>
             <div class="space-y-3">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $topPatients; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $patient): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
+$__currentLoopData = $topPatients;
+$__env->addLoop($__currentLoopData);
+foreach ($__currentLoopData as $patient) {
+    $__env->incrementLoopIndices();
+    $loop = $__env->getLastLoop();
+    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
                     <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div class="flex items-center space-x-3">
                             <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -158,16 +247,18 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                             <p class="font-semibold text-gray-900">Rp
                                 <?php echo e(number_format($patient->total_spent, 0, ',', '.')); ?></p>
                             <p class="text-xs text-gray-500">Total Spent</p>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                         </div>
                     </div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
+$loop = $__env->getLastLoop();
+if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
                     <p class="text-gray-500 text-center py-4">No patient data available</p>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
             </div>
         </div>
 
@@ -178,7 +269,13 @@
                 <i class="fas fa-credit-card text-green-500"></i>
             </div>
             <div class="space-y-4">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $paymentMethodsAmounts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $payment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__empty_1 = true;
+$__currentLoopData = $paymentMethodsAmounts;
+$__env->addLoop($__currentLoopData);
+foreach ($__currentLoopData as $payment) {
+    $__env->incrementLoopIndices();
+    $loop = $__env->getLastLoop();
+    $__empty_1 = false; ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-3">
                             <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
@@ -191,10 +288,10 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                             <p class="font-semibold text-gray-900">Rp
                                 <?php echo e(number_format($payment->total_amount, 0, ',', '.')); ?></p>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                             <div class="w-20 bg-gray-200 rounded-full h-2 mt-1">
                                 <div class="bg-green-500 h-2 rounded-full"
                                     style="width: <?php echo e(($payment->total_amount / $paymentMethodsAmounts->max('total_amount')) * 100); ?>%">
@@ -202,20 +299,22 @@
                             </div>
                         </div>
                     </div>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
+$loop = $__env->getLastLoop();
+if ($__empty_1) { ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
                     <p class="text-gray-500 text-center py-4">No payment data available</p>
-                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
             </div>
 
             <!-- Additional Payment Stats -->
             <div class="mt-6 pt-4 border-t border-gray-200">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="text-center">
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                         <p class="text-2xl font-bold text-blue-600">Rp
                             <?php echo e(number_format($avgTransactionValue, 0, ',', '.')); ?></p>
                         <p class="text-sm text-gray-500">Avg Transaction</p>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                     </div>
                     <div class="text-center">
                         <p class="text-2xl font-bold text-green-600"><?php echo e(number_format($completionRate, 1)); ?>%</p>
@@ -243,10 +342,10 @@
                             Customer</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type
                         </th>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                        <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Amount</th>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date
@@ -254,7 +353,11 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $recentTransactions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $transaction): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php SupportCompiledWireKeys::openLoop(); ?><?php } ?><?php $__currentLoopData = $recentTransactions;
+$__env->addLoop($__currentLoopData);
+foreach ($__currentLoopData as $transaction) {
+    $__env->incrementLoopIndices();
+    $loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::startLoopIteration(); ?><?php } ?>
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-medium text-gray-900"><?php echo e($transaction->code); ?></div>
@@ -266,26 +369,26 @@
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span
                                     class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                    <?php if($transaction->type == 'resep'): ?> bg-blue-100 text-blue-800
-                                    <?php elseif($transaction->type == 'konsultasi'): ?> bg-green-100 text-green-800
-                                    <?php else: ?> bg-gray-100 text-gray-800 <?php endif; ?>">
+                                    <?php if ($transaction->type == 'resep') { ?> bg-blue-100 text-blue-800
+                                    <?php } elseif ($transaction->type == 'konsultasi') { ?> bg-green-100 text-green-800
+                                    <?php } else { ?> bg-gray-100 text-gray-800 <?php } ?>">
                                     <?php echo e(ucfirst($transaction->type)); ?>
 
                                 </span>
                             </td>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::user()->is_supervisor): ?>
+                            <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if BLOCK]><![endif]--><?php } ?><?php if (Auth::user()->is_supervisor) { ?>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 Rp <?php echo e(number_format($transaction->grand_total_price, 0, ',', '.')); ?>
 
                             </td>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <?php } ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php } ?>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span
                                     class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                    <?php if($transaction->status == 'completed'): ?> bg-green-100 text-green-800
-                                    <?php elseif($transaction->status == 'process'): ?> bg-yellow-100 text-yellow-800
-                                    <?php elseif($transaction->status == 'canceled'): ?> bg-red-100 text-red-800
-                                    <?php else: ?> bg-gray-100 text-gray-800 <?php endif; ?>">
+                                    <?php if ($transaction->status == 'completed') { ?> bg-green-100 text-green-800
+                                    <?php } elseif ($transaction->status == 'process') { ?> bg-yellow-100 text-yellow-800
+                                    <?php } elseif ($transaction->status == 'canceled') { ?> bg-red-100 text-red-800
+                                    <?php } else { ?> bg-gray-100 text-gray-800 <?php } ?>">
                                     <?php echo e(ucfirst(str_replace('_', ' ', $transaction->status))); ?>
 
                                 </span>
@@ -295,7 +398,8 @@
 
                             </td>
                         </tr>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                    <?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><?php SupportCompiledWireKeys::endLoop(); ?><?php } ?><?php } $__env->popLoop();
+$loop = $__env->getLastLoop(); ?><?php if (ExtendBlade::isRenderingLivewireComponent()) { ?><!--[if ENDBLOCK]><![endif]--><?php SupportCompiledWireKeys::closeLoop(); ?><?php } ?>
                 </tbody>
             </table>
         </div>
@@ -321,156 +425,173 @@
     <!-- Chart.js Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Revenue Chart
-        const revenueChartEl = document.getElementById('revenueChart');
-        if (revenueChartEl) {
-            const revenueCtx = revenueChartEl.getContext('2d');
-            const revenueChart = new Chart(revenueCtx, {
-                type: 'line',
-                data: {
-                    labels: <?php echo json_encode($monthlyLabels); ?>,
-                    datasets: [{
-                        label: 'Revenue',
-                        data: <?php echo json_encode($monthlyRevenue); ?>,
-                        borderColor: 'rgb(59, 130, 246)',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return 'Rp ' + value.toLocaleString('id-ID');
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('revenueChart', (initialLabels, initialRevenue) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                label: 'Revenue',
+                                data: initialRevenue,
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return 'Rp ' + value.toLocaleString('id-ID');
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
-                }
-            });
-        }
+                    });
 
-        // Transaction Types Chart
-        const typesCtxEl = document.getElementById('transactionTypesChart');
-        if (typesCtxEl) {
-            const typesCtx = typesCtxEl.getContext('2d');
-            const transactionTypesChart = new Chart(typesCtx, {
-
-            type: 'doughnut',
-            data: {
-                labels: <?php echo json_encode($transactionTypesLabels); ?>,
-                datasets: [{
-                    data: <?php echo json_encode($transactionTypesData); ?>,
-                    backgroundColor: [
-                        'rgba(59, 130, 246, 0.8)',
-                        'rgba(16, 185, 129, 0.8)',
-                        'rgba(245, 158, 11, 0.8)',
-                        'rgba(239, 68, 68, 0.8)'
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-        }
-
-        // Daily Transactions Chart
-        const dailyCtxEl = document.getElementById('dailyTransactionsChart');
-        if (dailyCtxEl) {
-            const dailyCtx = dailyCtxEl.getContext('2d');
-            const dailyTransactionsChart = new Chart(dailyCtx, {
-                type: 'bar',
-                data: {
-                    labels: <?php echo json_encode($dailyLabels); ?>,
-                    datasets: [{
-                        label: 'Transactions',
-                        data: <?php echo json_encode($dailyTransactions); ?>,
-                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                        borderColor: 'rgba(16, 185, 129, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.monthlyLabels && e.detail.monthlyRevenue) {
+                            this.chart.data.labels = e.detail.monthlyLabels;
+                            this.chart.data.datasets[0].data = e.detail.monthlyRevenue;
+                            this.chart.update();
                         }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
+                    });
                 }
-            });
-        }
+            }));
 
-        // Payment Methods Chart
-        const paymentCtxEl = document.getElementById('paymentMethodsChart');
-        if (paymentCtxEl) {
-            const paymentCtx = paymentCtxEl.getContext('2d');
-            const paymentMethodsChart = new Chart(paymentCtx, {
-                type: 'pie',
-                data: {
-                    labels: <?php echo json_encode($paymentMethodsLabels); ?>,
-                    datasets: [{
-                        data: <?php echo json_encode($paymentMethodsData); ?>,
-                        backgroundColor: [
-                            'rgba(147, 51, 234, 0.8)',
-                            'rgba(245, 158, 11, 0.8)',
-                            'rgba(239, 68, 68, 0.8)',
-                            'rgba(34, 197, 94, 0.8)'
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#fff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                fontSize: 12
+            Alpine.data('transactionTypesChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                data: initialData,
+                                backgroundColor: [
+                                    'rgba(59, 130, 246, 0.8)',
+                                    'rgba(16, 185, 129, 0.8)',
+                                    'rgba(245, 158, 11, 0.8)',
+                                    'rgba(239, 68, 68, 0.8)'
+                                ],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' }
                             }
                         }
-                    }
-                }
-            });
-        }
+                    });
 
-        // Function to update revenue chart period
-        function updateRevenueChart(period) {
-            // This would typically make an AJAX call to get new data
-            // For now, we'll just update the button states
-            document.querySelectorAll('[onclick^="updateRevenueChart"]').forEach(btn => {
-                btn.className = 'px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-full';
-            });
-            event.target.className = 'px-3 py-1 text-xs bg-blue-100 text-blue-600 rounded-full';
-        }
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.transactionTypesLabels && e.detail.transactionTypesData) {
+                            this.chart.data.labels = e.detail.transactionTypesLabels;
+                            this.chart.data.datasets[0].data = e.detail.transactionTypesData;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+
+            Alpine.data('dailyTransactionsChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                label: 'Transactions',
+                                data: initialData,
+                                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                                borderColor: 'rgba(16, 185, 129, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.dailyLabels && e.detail.dailyTransactions) {
+                            this.chart.data.labels = e.detail.dailyLabels;
+                            this.chart.data.datasets[0].data = e.detail.dailyTransactions;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+
+            Alpine.data('paymentMethodsChart', (initialLabels, initialData) => ({
+                chart: null,
+                init() {
+                    const ctx = this.$refs.canvas.getContext('2d');
+                    this.chart = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: initialLabels,
+                            datasets: [{
+                                data: initialData,
+                                backgroundColor: [
+                                    'rgba(147, 51, 234, 0.8)',
+                                    'rgba(245, 158, 11, 0.8)',
+                                    'rgba(239, 68, 68, 0.8)',
+                                    'rgba(34, 197, 94, 0.8)'
+                                ],
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { fontSize: 12 }
+                                }
+                            }
+                        }
+                    });
+
+                    window.addEventListener('charts-updated', (e) => {
+                        if (e.detail && e.detail.paymentMethodsLabels && e.detail.paymentMethodsData) {
+                            this.chart.data.labels = e.detail.paymentMethodsLabels;
+                            this.chart.data.datasets[0].data = e.detail.paymentMethodsData;
+                            this.chart.update();
+                        }
+                    });
+                }
+            }));
+        });
     </script>
     <script>
         const btnConnect = document.getElementById('btnConnect');
