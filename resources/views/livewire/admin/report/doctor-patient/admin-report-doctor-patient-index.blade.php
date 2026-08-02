@@ -124,6 +124,7 @@
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">No</th>
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">Kode Transaksi</th>
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">Tanggal</th>
+                            <th class="px-4 py-3 text-left font-semibold text-gray-600">Jam Masuk</th>
                             <th class="px-4 py-3 text-right font-semibold text-gray-600">Total</th>
                             <th class="px-4 py-3 text-center font-semibold text-gray-600">Aksi</th>
                         </tr>
@@ -134,6 +135,7 @@
                                 <td class="px-4 py-3 text-gray-500">{{ $i + 1 }}</td>
                                 <td class="px-4 py-3 font-mono font-semibold text-[#1E3A8A]">{{ $trx['code'] }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ $trx['date'] }}</td>
+                                <td class="px-4 py-3 text-gray-700"><span class="font-mono text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded"><i class="fa-regular fa-clock mr-1"></i>{{ $trx['jam_masuk'] }}</span></td>
                                 <td class="px-4 py-3 text-right font-semibold text-gray-800">Rp {{ $trx['total_price'] }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <a href="javascript:void(0)" wire:click="openTransactionDetail('{{ $trx['id'] }}')"

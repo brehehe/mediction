@@ -279,6 +279,7 @@ class AdminReportDoctorTreatmentIndex extends Component
             ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
             ->where('transactions.company_id', $companyId)
             ->where('transactions.status', 'completed')
+            ->whereNull('transactions.deleted_at')
             ->where('transaction_details.type_transaction', 'action')
             ->whereNull('transaction_details.deleted_at');
 

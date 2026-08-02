@@ -145,6 +145,7 @@ class AdminReportDoctorRevenueIndex extends Component
                 ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
                 ->where('transactions.company_id', $companyId)
                 ->where('transactions.status', 'completed')
+                ->whereNull('transactions.deleted_at')
                 ->where('transaction_details.type_transaction', 'action')
                 ->whereNull('transaction_details.deleted_at')
                 ->where(function ($q) {
@@ -185,6 +186,7 @@ class AdminReportDoctorRevenueIndex extends Component
                     'transactions.id',
                     'transactions.code',
                     'transactions.date',
+                    'transactions.created_at',
                     'transactions.patient_id',
                     'transactions.location_id',
                     'transactions.grand_total_price',
@@ -237,6 +239,7 @@ class AdminReportDoctorRevenueIndex extends Component
                 ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
                 ->where('transactions.company_id', $companyId)
                 ->where('transactions.status', 'completed')
+                ->whereNull('transactions.deleted_at')
                 ->where('transaction_details.type_transaction', 'action')
                 ->whereNull('transaction_details.deleted_at')
                 ->where(function ($q) {

@@ -1665,9 +1665,9 @@ class AdminSalePosRecipeIndexNew extends Component
                     'status' => 'completed',
                 ];
 
-                if ($this->is_pending_payment) {
+                if ($this->is_pending_payment || $transaction->remaining_bill > 0) {
                     $updateData['is_pending_payment'] = true;
-                    $updateData['status_payment'] = 'draft';
+                    $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                     $updateData['installment_count'] = $this->installment_count;
                     $updateData['installment_period'] = $this->installment_period;
                 }
@@ -1743,9 +1743,9 @@ class AdminSalePosRecipeIndexNew extends Component
                     }
 
                     $updateData = array_merge(['status' => 'completed'], $statusData);
-                    if ($this->is_pending_payment) {
+                    if ($this->is_pending_payment || $transaction->remaining_bill > 0) {
                         $updateData['is_pending_payment'] = true;
-                        $updateData['status_payment'] = 'draft';
+                        $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                         $updateData['installment_count'] = $this->installment_count;
                         $updateData['installment_period'] = $this->installment_period;
                     }
@@ -1761,9 +1761,9 @@ class AdminSalePosRecipeIndexNew extends Component
                         'date_prepare' => now()->format('Y-m-d'),
                     ], $statusData);
 
-                    if ($this->is_pending_payment) {
+                    if ($this->is_pending_payment || $transaction->remaining_bill > 0) {
                         $updateData['is_pending_payment'] = true;
-                        $updateData['status_payment'] = 'draft';
+                        $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                         $updateData['installment_count'] = $this->installment_count;
                         $updateData['installment_period'] = $this->installment_period;
                     }
@@ -2094,6 +2094,14 @@ class AdminSalePosRecipeIndexNew extends Component
             $transaction->remaining_bill = $transaction->grand_total_price - $transaction->payment_amount;
             $transaction->remaining_bill = $transaction->remaining_bill < 0 ? 0 : $transaction->remaining_bill;
             $transaction->grand_total_price_admin_fee = $transaction->grand_total_price + ($transaction->single_payment_admin_fee ?? 0);
+
+            if ($transaction->remaining_bill > 0) {
+                $transaction->is_pending_payment = true;
+                $transaction->status_payment = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
+            } else {
+                $transaction->is_pending_payment = false;
+                $transaction->status_payment = 'paid';
+            }
 
             // 10. Simpan transaksi dan refresh data
             $transaction->save();

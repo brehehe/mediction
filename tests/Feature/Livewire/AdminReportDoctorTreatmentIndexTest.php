@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Livewire;
 
+use App\Exports\DoctorTreatmentExport;
 use App\Livewire\Admin\Report\DoctorTreatment\AdminReportDoctorTreatmentIndex;
 use App\Models\Branch\Branch;
 use App\Models\Company\Company;
@@ -315,23 +316,25 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
             'doctor_id' => $doctor->id,
         ]);
 
-        $export = new \App\Exports\DoctorTreatmentExport('2023-01-01', '2023-01-03', null, $company->id);
+        $export = new DoctorTreatmentExport('2023-01-01', '2023-01-03', null, $company->id);
 
         $headings = $export->headings();
         $this->assertContains('Nama Pasien', $headings);
+        $this->assertContains('Nomer Transaksi', $headings);
         $patientIndex = array_search('Nama Pasien', $headings);
+        $trxIndex = array_search('Nomer Transaksi', $headings);
 
         $rows = $export->array();
         $this->assertCount(2, $rows);
 
         // The first row should be the later date (2023-01-02, TRX0002, Patient Bob)
         $this->assertEquals('2023-01-02', $rows[0][1]);
-        $this->assertEquals('TRX0002', $rows[0][3]);
+        $this->assertEquals('TRX0002', $rows[0][$trxIndex]);
         $this->assertEquals('Patient Bob', $rows[0][$patientIndex]);
 
         // The second row should be the earlier date (2023-01-01, TRX0001, Patient Alice)
         $this->assertEquals('2023-01-01', $rows[1][1]);
-        $this->assertEquals('TRX0001', $rows[1][3]);
+        $this->assertEquals('TRX0001', $rows[1][$trxIndex]);
         $this->assertEquals('Patient Alice', $rows[1][$patientIndex]);
     }
 }

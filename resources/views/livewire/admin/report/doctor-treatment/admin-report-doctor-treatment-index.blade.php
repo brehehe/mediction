@@ -200,6 +200,7 @@
                         <th>Nama Pasien</th>
                         <th>Poli</th>
                         <th>Tanggal</th>
+                        <th>Jam Masuk</th>
                         <th class="text-right">Tarif (Gross)</th>
                         <th class="text-right">Diskon</th>
                         <th class="text-right">Total Akhir</th>
@@ -219,6 +220,7 @@
                                 </span>
                             </td>
                             <td>{{ $trx->date ? \Carbon\Carbon::parse($trx->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}</td>
+                            <td><span class="font-mono text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded"><i class="fa-regular fa-clock mr-1"></i>{{ $trx->created_at ? $trx->created_at->format('H:i') : '-' }}</span></td>
                             <td class="text-right font-medium text-gray-900">Rp {{ number_format(($trx->total_action_price ?? 0) + ($trx->total_action_discount ?? 0), 0, ',', '.') }}</td>
                             <td class="text-right font-medium text-red-600">Rp {{ number_format($trx->total_action_discount ?? 0, 0, ',', '.') }}</td>
                             <td class="text-right font-semibold text-emerald-700">Rp {{ number_format($trx->total_action_price ?? 0, 0, ',', '.') }}</td>
@@ -232,7 +234,7 @@
                             </td>
                         </tr>
                         <tr x-show="open" x-cloak class="bg-gray-50/50">
-                            <td colspan="10" class="p-4">
+                            <td colspan="11" class="p-4">
                                 <div class="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
                                     <table class="w-full text-sm text-left text-gray-500">
                                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">

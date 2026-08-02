@@ -47,9 +47,10 @@ class AdminReportDoctorPatientIndex extends Component
             ->where('doctor_id', $doctor_id)
             ->where('patient_id', $patient_id)
             ->where('status', 'completed')
+            ->whereNull('deleted_at')
             ->with(['doctor:id,name', 'patient:id,name'])
             ->orderByDesc('date')
-            ->get(['id', 'code', 'date', 'doctor_id', 'patient_id', 'status', 'grand_total_price']);
+            ->get(['id', 'code', 'date', 'created_at', 'doctor_id', 'patient_id', 'status', 'grand_total_price']);
 
         $first = $transactions->first();
         $this->modalDoctorName = $first?->doctor?->name ?? '-';
@@ -57,6 +58,7 @@ class AdminReportDoctorPatientIndex extends Component
         $this->modalTransactions = $transactions->map(fn ($t) => [
             'code' => $t->code ?? '-',
             'date' => $t->date ? Carbon::parse($t->date)->locale('id')->isoFormat('D MMMM Y') : '-',
+            'jam_masuk' => $t->created_at ? $t->created_at->format('H:i') : '-',
             'total_price' => number_format($t->grand_total_price, 0, ',', '.'),
             'id' => $t->id,
             'detail_url' => route('user.consultation.history.detail', ['transaction_id' => $t->id]),

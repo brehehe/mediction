@@ -207,6 +207,7 @@
                             <th class="w-1 center">No</th>
                             <th>Kode Transaksi</th>
                             <th>Tanggal</th>
+                            <th>Jam Masuk</th>
                             <th>Pasien</th>
                             <th>Poliklinik</th>
                             <th class="text-right">Total Transaksi</th>
@@ -219,6 +220,7 @@
                                 <td class="center">{{ $transactions->firstItem() + $index }}</td>
                                 <td class="font-mono font-semibold text-[#1E3A8A]">{{ $trx->code }}</td>
                                 <td>{{ $trx->date ? \Carbon\Carbon::parse($trx->date)->locale('id')->isoFormat('D MMMM Y') : '-' }}</td>
+                                <td><span class="font-mono text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-1 rounded"><i class="fa-regular fa-clock mr-1"></i>{{ $trx->created_at ? $trx->created_at->format('H:i') : '-' }}</span></td>
                                 <td>{{ $trx->patient->name ?? '-' }}</td>
                                 <td>
                                     <span class="bg-blue-50 text-[#1E3A8A] text-xs font-semibold px-2.5 py-0.5 rounded border border-blue-100">
