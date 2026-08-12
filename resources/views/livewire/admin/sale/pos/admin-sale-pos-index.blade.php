@@ -55,6 +55,7 @@
                     class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua Status</option>
                     <option value="completed">Selesai</option>
+                    <option value="pending">Pending</option>
                     <option value="take_medicine">Pengambilan Obat</option>
                     <option value="process">Proses</option>
                     <option value="draft">Draft</option>
@@ -144,9 +145,16 @@
                                                 class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
                                         @break
 
+                                        @case('pending')
+                                            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">Pending</span>
+                                        @break
+
                                         @case('process')
-                                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Menunggu
-                                                Pembayaran</span>
+                                            @if ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
+                                                <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">Pending</span>
+                                            @else
+                                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">Menunggu Pembayaran</span>
+                                            @endif
                                         @break
 
                                         @case('draft')
@@ -207,7 +215,28 @@
                                             </button>
                                         @break
 
+                                        @case('pending')
+                                            <a href="{{ route('user.sale.pending.detail', $transaction->id) }}"
+                                                class="text-amber-600 hover:text-amber-800 mx-1" title="Lanjutkan Pembayaran di Penjualan Pending">
+                                                <i class="fas fa-credit-card"></i>
+                                            </a>
+                                            <button class="text-blue-600 hover:text-blue-800 mx-1"
+                                                wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="text-red-600 hover:text-red-800 mx-1"
+                                                wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @break
+
                                         @case('process')
+                                            @if ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
+                                                <a href="{{ route('user.sale.pending.detail', $transaction->id) }}"
+                                                    class="text-amber-600 hover:text-amber-800 mx-1" title="Lanjutkan Pembayaran di Penjualan Pending">
+                                                    <i class="fas fa-credit-card"></i>
+                                                </a>
+                                            @endif
                                             @if (Auth::user()->hasRole(['Super Admin', 'Kasir']))
                                                 <button class="text-blue-600 hover:text-blue-800 mx-1"
                                                     wire:click="openDetail('{{ $transaction->id }}')" title="Edit">

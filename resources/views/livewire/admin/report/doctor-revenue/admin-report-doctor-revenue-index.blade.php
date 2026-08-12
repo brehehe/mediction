@@ -72,7 +72,7 @@
             </div>
             <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
                 <div>
-                    <h5 class="text-sm font-medium text-emerald-100 uppercase tracking-wider">Total Tagihan Pasien</h5>
+                    <h5 class="text-sm font-medium text-emerald-100 uppercase tracking-wider">Grand Total</h5>
                     <h3 class="text-3xl font-extrabold mt-1">Rp {{ number_format($totalBilling, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-3 bg-emerald-400/30 rounded-xl">
@@ -93,7 +93,7 @@
             </div>
             <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
                 <div>
-                    <h5 class="text-sm font-medium text-emerald-100 uppercase tracking-wider">Total Tagihan Pasien</h5>
+                    <h5 class="text-sm font-medium text-emerald-100 uppercase tracking-wider">Grand Total</h5>
                     <h3 class="text-3xl font-extrabold mt-1">Rp {{ number_format($overallBilling, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-3 bg-emerald-400/30 rounded-xl">
@@ -116,7 +116,7 @@
                         labels: {{ json_encode($chartLabels ?? []) }},
                         datasets: [
                             {
-                                label: 'Total Tagihan Pasien',
+                                label: 'Grand Total',
                                 data: {{ json_encode($chartBillingData ?? []) }},
                                 borderColor: '#3B82F6',
                                 backgroundColor: 'rgba(59, 130, 246, 0.1)',

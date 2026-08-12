@@ -10,6 +10,7 @@ Schedule::command('check:control-schedule')->dailyAt('00:30')->withoutOverlappin
 Schedule::command('check:pending-payment')->lastDayOfMonth('00:30')->withoutOverlapping();
 
 Schedule::command('check:price-product-null')->dailyAt('00:40')->withoutOverlapping();
+Schedule::command('transactions:delete-canceled --force')->dailyAt('00:50')->withoutOverlapping();
 Schedule::command('app:dead-stock-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:import-stock-command')->everyTwoHours()->withoutOverlapping();
 Schedule::command('app:purchase-command')->everyTwoHours()->withoutOverlapping();

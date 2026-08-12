@@ -50,11 +50,12 @@ class AdminSalePosIndexTest extends TestCase
         ]);
         $this->actingAs($user);
 
-        UserType::create(['name' => 'Umum']);
+        UserType::create(['name' => 'Umum', 'company_id' => $company->id]);
 
         Livewire::test(AdminSalePosIndex::class)
             ->set('type', 'non-resep')
             ->set('type_customer', 'umum')
+            ->set('patient_name', 'Umum Test')
             ->call('saveTransaction')
             ->assertHasNoErrors();
 

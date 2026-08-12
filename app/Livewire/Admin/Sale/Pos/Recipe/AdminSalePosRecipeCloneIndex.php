@@ -745,7 +745,7 @@ class AdminSalePosRecipeCloneIndex extends Component
     {
         $this->transaction_details = [];
 
-        $transactionDetails = $this->is_outside_pharmacy ? [] : TransactionRecipe::where('transaction_id', $this->transaction_id)
+        $transactionDetails = TransactionRecipe::where('transaction_id', $this->transaction_id)
             ->orderBy('order', 'asc')
             ->get();
 
@@ -1901,12 +1901,10 @@ class AdminSalePosRecipeCloneIndex extends Component
 
         if ($transaction) {
             // 1. Hitung komponen dasar subtotal
-            $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
-            $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
-            $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy
-                ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)->sum('sub_total_price')
-                : TransactionDetail::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $first_service_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $service_other_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
+            $price_product_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $product_price = TransactionDetail::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
 
             // Set komponen dasar transaksi
             $transaction->sub_total_price_embalage = $first_service_price + $price_product_price + $product_price;

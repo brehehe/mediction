@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Sale\Pos;
 use App\Helpers\AlertHelper;
 use App\Helpers\RoleHelper;
 use App\Models\Cash\Cash;
+use App\Models\Company\Company;
 use App\Models\Doctor\Doctor;
 use App\Models\Location\Location;
 use App\Models\Master\CodeSystem\Patient\MasterPatientAdministrativeGender;
@@ -332,6 +333,8 @@ class AdminSalePosIndex extends Component
                 $code = 'TRX'.now()->format('ymd').str_pad($newNumber, 4, '0', STR_PAD_LEFT);
             }
 
+            $company = Company::find(Auth::user()->company_id);
+
             $transaction = Transaction::create([
                 'code' => $code,
                 'type_customer' => $this->type_customer,
@@ -339,6 +342,8 @@ class AdminSalePosIndex extends Component
                 'type' => $this->type,
                 'catatan' => $this->catatan,
                 'status' => 'draft',
+                'company_id' => Auth::user()->company_id,
+                'is_outside_pharmacy' => $company?->with_pharmacy ? true : false,
             ]);
 
             if ($this->type_customer == 'new') {
@@ -433,6 +438,7 @@ class AdminSalePosIndex extends Component
             $transaction->patient_name = $user ? $user->name : $this->patient_name;
             $transaction->patient_id = $user ? $user->id : $this->patient_id;
             $transaction->patient_company_role_id = $patient_company ? $patient_company->id : $this->patient_company_role_id;
+            $transaction->company_id = Auth::user()?->company_id;
             $transaction->save();
 
             DB::commit();
@@ -610,7 +616,7 @@ class AdminSalePosIndex extends Component
                 'grand_total_price',
             ])
             ->where('company_id', Auth::user()->company_id)
-            ->whereIn('status', ['draft', 'process', 'take_medicine', 'completed', 'canceled'])
+            ->whereIn('status', ['draft', 'process', 'pending', 'take_medicine', 'completed', 'canceled'])
 
             // ✅ Gunakan pencarian efisien (case insensitive)
             ->when($this->search, function ($q) {
@@ -619,7 +625,17 @@ class AdminSalePosIndex extends Component
             })
 
             // ✅ Filter kondisi ringan (gunakan index bila ada)
-            ->when($this->status, fn ($q) => $q->where('status', $this->status))
+            ->when($this->status, function ($q) {
+                if ($this->status === 'pending') {
+                    $q->where(function ($sub) {
+                        $sub->where('status', 'pending')
+                            ->orWhere('is_pending_payment', true)
+                            ->orWhere('remaining_bill', '>', 0);
+                    });
+                } else {
+                    $q->where('status', $this->status);
+                }
+            })
             ->when($this->type_transaction, fn ($q) => $q->where('type', $this->type_transaction))
 
             // ✅ Hindari parse date berulang

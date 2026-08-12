@@ -179,7 +179,8 @@ class AdminSalePosRecipeIndex extends Component
                     ->get()
                     ->toArray();
 
-                $this->is_outside_pharmacy = $transaction->is_outside_pharmacy ?? false;
+                $company = Company::find(Auth::user()->company_id);
+                $this->is_outside_pharmacy = $transaction->is_outside_pharmacy ?? ($company?->with_pharmacy ? true : false);
 
                 // Check if transaction has deposit and set up discount
                 $this->checkDepositDiscount();
@@ -693,7 +694,7 @@ class AdminSalePosRecipeIndex extends Component
     {
         $this->transaction_details = [];
 
-        $transactionDetails = $this->is_outside_pharmacy ? [] : TransactionRecipe::where('transaction_id', $this->transaction_id)
+        $transactionDetails = TransactionRecipe::where('transaction_id', $this->transaction_id)
             ->orderBy('order', 'asc')
             ->get();
 
@@ -1075,6 +1076,7 @@ class AdminSalePosRecipeIndex extends Component
             $transaction->immunization = $this->immunization;
             $transaction->is_insurance = $this->is_insurance ? true : false;
             $transaction->insurance_number = $this->insurance_number;
+            $transaction->is_outside_pharmacy = $this->is_outside_pharmacy ? true : false;
 
             if ($this->is_pending_payment) {
                 $transaction->is_pending_payment = true;
@@ -1282,15 +1284,18 @@ class AdminSalePosRecipeIndex extends Component
                     app(apiservice::class)->createTransaction($data);
                 }
 
+                $isPending = ($this->is_pending_payment || $transaction->remaining_bill > 0) && $transaction->status_payment !== 'paid';
+
                 $updateData = [
                     'insurance_number' => $this->insurance_number,
                     'is_insurance' => $this->is_insurance ? true : false,
-                    'status' => 'completed',
+                    'is_outside_pharmacy' => true,
+                    'status' => $isPending ? 'process' : 'completed',
                 ];
 
-                if ($this->is_pending_payment) {
+                if ($isPending) {
                     $updateData['is_pending_payment'] = true;
-                    $updateData['status_payment'] = 'draft';
+                    $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                 }
 
                 $transaction->update($updateData);
@@ -1363,14 +1368,16 @@ class AdminSalePosRecipeIndex extends Component
                         app(apiservice::class)->createTransaction($data);
                     }
 
-                    $updateData = array_merge(['status' => 'completed'], $statusData);
-                    if ($this->is_pending_payment) {
+                    $isPending = ($this->is_pending_payment || $transaction->remaining_bill > 0) && $transaction->status_payment !== 'paid';
+                    $updateData = array_merge(['status' => $isPending ? 'process' : 'completed'], $statusData);
+                    if ($isPending) {
                         $updateData['is_pending_payment'] = true;
-                        $updateData['status_payment'] = 'draft';
+                        $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                     }
                     $transaction->update($updateData);
                 } else {
-                    $status = in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine';
+                    $isPending = ($this->is_pending_payment || $transaction->remaining_bill > 0) && $transaction->status_payment !== 'paid';
+                    $status = $isPending ? 'process' : (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine');
 
                     $updateData = array_merge([
                         'insurance_number' => $this->insurance_number,
@@ -1380,9 +1387,9 @@ class AdminSalePosRecipeIndex extends Component
                         'date_prepare' => now()->format('Y-m-d'),
                     ], $statusData);
 
-                    if ($this->is_pending_payment) {
+                    if ($isPending) {
                         $updateData['is_pending_payment'] = true;
-                        $updateData['status_payment'] = 'draft';
+                        $updateData['status_payment'] = ($transaction->payment_amount > 0) ? 'partial' : 'draft';
                     }
 
                     $transaction->update($updateData);
@@ -1554,11 +1561,10 @@ class AdminSalePosRecipeIndex extends Component
 
         if ($transaction) {
             // 1. Hitung komponen dasar subtotal
-            $first_service_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
-            $service_other_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
-            $price_product_price = $this->is_outside_pharmacy ? 0 : TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
-            $product_price = $this->is_outside_pharmacy ? TransactionDetail::whereIn('type_transaction', ['action', 'other'])->where('transaction_id', $this->transaction_id)
-                ->sum('sub_total_price') : TransactionDetail::where('transaction_id', $this->transaction_id)
+            $first_service_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_one');
+            $service_other_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('price_service_other');
+            $price_product_price = TransactionRecipe::where('transaction_id', $this->transaction_id)->sum('sub_total_price');
+            $product_price = TransactionDetail::where('transaction_id', $this->transaction_id)
                 ->sum('sub_total_price');
 
             // Set komponen dasar transaksi

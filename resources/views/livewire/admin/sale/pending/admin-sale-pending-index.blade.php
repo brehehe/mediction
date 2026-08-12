@@ -12,11 +12,11 @@
         <div class="flex p-1 bg-gray-100 rounded-lg w-fit">
             <button wire:click="setStatus('draft')"
                 class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'draft' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
-                Draft
+                Belum Terbayar
             </button>
             <button wire:click="setStatus('paid')"
                 class="px-4 py-2 text-sm font-medium rounded-md transition-all {{ $status_payment === 'paid' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
-                Paid
+                Sudah Lunas
             </button>
         </div>
     </div>
@@ -51,11 +51,9 @@
                         <th>No. Transaksi</th>
                         <th>Tanggal</th>
                         <th>Pasien</th>
-                        <th>Tenor</th>
-                        <th>Sisa Tenor</th>
                         <th class="text-right">Total Tagihan</th>
                         <th class="text-right">Terbayar</th>
-                        <th class="text-right">Sisa Tagihan</th>
+                        <th class="text-right">Sisa Pembayaran</th>
                         <th class="center">Status</th>
                         <th class="w-1 center">Aksi</th>
                     </tr>
@@ -70,40 +68,14 @@
                                 <div class="font-medium text-gray-900">{{ $transaction->patient_name ?? '-' }}</div>
                                 <div class="text-xs text-gray-500">{{ $transaction->patient?->member_id ?? '' }}</div>
                             </td>
-                            <td>
-                                @if ($transaction->installment_count)
-                                    <div>
-                                        <span class="font-medium text-blue-600">{{ $transaction->installment_count }}x</span>
-                                        <span
-                                            class="text-[10px] text-gray-400 capitalize">({{ $transaction->installment_period ?? '-' }})</span>
-                                    </div>
-                                @else
-                                    <span class="text-gray-300">-</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if ($transaction->installment_count)
-                                    @php
-                                        $paidCount = $transaction->transactionPayments->where('is_down_payment', false)->count();
-                                        $remainingTenor = max(0, $transaction->installment_count - $paidCount);
-                                    @endphp
-                                    <span class="font-medium {{ $remainingTenor > 0 ? 'text-orange-600' : 'text-green-600' }}">
-                                        {{ $remainingTenor }}x
-                                    </span>
-                                @else
-                                    <span class="text-gray-300">-</span>
-                                @endif
-                            </td>
                             <td class="text-right font-medium">Rp @number($transaction->grand_total_price)</td>
                             <td class="text-right font-medium text-green-600">Rp @number($transaction->payment_amount)</td>
                             <td class="text-right font-medium text-red-600">Rp @number($transaction->remaining_bill)</td>
                             <td class="center">
-                                @if($transaction->status_payment == 'paid')
-                                    <span class="badge badge-success">Paid</span>
-                                @elseif($transaction->status_payment == 'draft')
-                                    <span class="badge badge-gray">Draft</span>
+                                @if($transaction->status_payment == 'paid' || $transaction->remaining_bill <= 0)
+                                    <span class="badge badge-success">Sudah Lunas</span>
                                 @else
-                                    <span class="badge badge-warning">{{ ucfirst($transaction->status_payment) }}</span>
+                                    <span class="badge badge-warning">Belum Terbayar</span>
                                 @endif
                             </td>
                             <td class="center">
@@ -154,7 +126,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="no-data">Tidak ada data transaksi</td>
+                            <td colspan="9" class="no-data">Tidak ada data transaksi</td>
                         </tr>
                     @endforelse
                 </tbody>

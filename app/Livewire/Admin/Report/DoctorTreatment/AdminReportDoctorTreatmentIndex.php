@@ -6,7 +6,6 @@ use App\Exports\DoctorTreatmentExport;
 use App\Models\Transaction\Transaction;
 use App\Models\Transaction\TransactionDetail;
 use App\Models\User;
-use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -298,12 +297,18 @@ class AdminReportDoctorTreatmentIndex extends Component
         }
 
         $totalTindakan = (int) $statsQuery->sum('transaction_details.quantity');
+        $totalKunjungan = (int) $statsQuery->clone()->distinct('transactions.id')->count('transactions.id');
         $totalNetBilling = (float) $statsQuery->sum('transaction_details.sub_total_price');
         $totalDiscount = (float) $statsQuery->sum('transaction_details.discount');
         $totalBilling = $totalNetBilling + $totalDiscount;
         $dokterAktif = (int) $statsQuery->clone()
             ->distinct()
             ->count(DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
+
+        $pasienBaru = (int) $statsQuery->clone()
+            ->where('transactions.type_customer', 'new')
+            ->distinct('transactions.id')
+            ->count('transactions.id');
 
         $tindakanTerbanyakRow = $statsQuery->clone()
             ->leftJoin('products', 'products.id', '=', 'transaction_details.product_id')
@@ -351,20 +356,22 @@ class AdminReportDoctorTreatmentIndex extends Component
             }
         } else {
             $trendData = $trendQuery->select(
-                'transactions.date as period',
+                DB::raw('DATE(transactions.date) as period'),
                 DB::raw('SUM(transaction_details.sub_total_price) as total')
             )
-                ->groupBy('transactions.date')
-                ->orderBy('transactions.date')
+                ->groupBy('period')
+                ->orderBy('period')
                 ->get()
                 ->keyBy('period');
 
-            $period = CarbonPeriod::create($startDate, $endDate);
+            $start = Carbon::parse($startDate);
+            $end = Carbon::parse($endDate);
             $trendLabels = [];
             $trendValues = [];
-            foreach ($period as $date) {
-                $dateStr = $date->format('Y-m-d');
-                $trendLabels[] = $date->locale('id')->isoFormat('D MMM');
+
+            for ($dt = $start->copy(); $dt->lte($end); $dt->addDay()) {
+                $dateStr = $dt->format('Y-m-d');
+                $trendLabels[] = $dt->format('d/m');
                 $trendValues[] = (float) ($trendData->get($dateStr)->total ?? 0);
             }
         }
@@ -380,11 +387,13 @@ class AdminReportDoctorTreatmentIndex extends Component
             'recap' => $recap,
             'isDoctor' => $isDoctor,
             'totalTindakan' => $totalTindakan,
+            'totalKunjungan' => $totalKunjungan,
             'totalBilling' => $totalBilling,
             'totalDiscount' => $totalDiscount,
             'totalNetBilling' => $totalNetBilling,
             'dokterAktif' => $dokterAktif,
             'tindakanTerbanyak' => $tindakanTerbanyak,
+            'pasienBaru' => $pasienBaru,
             'chartLabels' => $chartLabels,
             'chartData' => $chartData,
             'trendLabels' => $trendLabels,

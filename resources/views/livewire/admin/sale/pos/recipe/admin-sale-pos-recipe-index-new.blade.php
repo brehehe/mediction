@@ -641,27 +641,13 @@
                         </label>
                     </div>
                 </div>
-                <!-- Installment Options Section -->
+                <!-- Simplified Pending Payment Section -->
                 @if ($is_pending_payment)
                     <div class="p-3 bg-orange-50 rounded-lg border border-orange-200 mt-3">
-                        <label class="block text-sm font-semibold text-orange-800 mb-2">Pengaturan Cicilan</label>
-                        <div class="grid grid-cols-2 gap-3 mb-3">
-                            <div>
-                                <label class="block text-xs font-medium text-gray-700 mb-1">Berapa Kali Cicilan</label>
-                                <input type="number" wire:model.live.debounce.500ms="installment_count" min="1" placeholder="Misal: 3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-700 mb-1">Periode Cicilan</label>
-                                <select wire:model.live="installment_period" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 focus:outline-none text-sm bg-white">
-                                    <option value="">-- Pilih Periode --</option>
-                                    <option value="weekly">Perminggu</option>
-                                    <option value="monthly">Perbulan</option>
-                                </select>
-                            </div>
-                        </div>
+                        <label class="block text-sm font-semibold text-orange-800 mb-2">Pembayaran DP / Bayar Awal (Opsional)</label>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-medium text-gray-700 mb-1">Nominal DP</label>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Nominal Bayar / DP</label>
                                 <div class="relative rounded-md shadow-sm">
                                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                                         <span class="text-gray-500 text-xs">Rp</span>
@@ -680,45 +666,6 @@
                             </div>
                         </div>
                     </div>
-
-                    @if (!empty($this->installment_breakdown))
-                        <div class="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                            <label class="block text-sm font-semibold text-blue-800 mb-2">Rincian Cicilan</label>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-xs text-left">
-                                    <thead>
-                                        <tr class="text-gray-500 border-b border-blue-200">
-                                            <th class="pb-1">#</th>
-                                            <th class="pb-1">Tgl. Jth Tempo</th>
-                                            <th class="pb-1 text-right">Nominal</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-blue-100">
-                                        @foreach ($this->installment_breakdown as $item)
-                                            <tr>
-                                                <td class="py-1.5">{{ $item['tenor'] }}x</td>
-                                                <td class="py-1.5">{{ $item['date'] }}</td>
-                                                <td class="py-1.5 text-right font-medium">
-                                                    Rp {{ number_format($item['amount'], 0, ',', '.') }}
-                                                    @if (isset($item['status']))
-                                                        @if ($item['status'] === 'paid')
-                                                            <span class="ml-1 text-[10px] text-green-600 bg-green-50 px-1 py-0.5 rounded border border-green-200">Paid</span>
-                                                        @else
-                                                            <span class="ml-1 text-[10px] text-orange-600 bg-orange-50 px-1 py-0.5 rounded border border-orange-200">Unpaid</span>
-                                                        @endif
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="mt-2 pt-2 border-t border-blue-200 flex justify-between items-center text-xs">
-                                <span class="text-gray-600">Sisa Tagihan (setelah DP)</span>
-                                <span class="font-bold text-blue-700">Rp {{ number_format(max(0, ($transaction->grand_total_price ?? 0) - ($transaction->transactionPayments()->where('is_down_payment', true)->sum('payment_amount') ?? 0)), 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-                    @endif
                 @endif
                 <!-- Payment Methods Section -->
                 <div class="space-y-3 mt-3">

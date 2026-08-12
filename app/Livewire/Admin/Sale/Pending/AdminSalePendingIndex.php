@@ -139,6 +139,7 @@ class AdminSalePendingIndex extends Component
             $transaction->remaining_bill = 0;
             $transaction->status_payment = 'paid';
             $transaction->is_pending_payment = false;
+            $transaction->status = 'completed';
         }
 
         $transaction->save();

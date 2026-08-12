@@ -89,11 +89,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-blue-100 uppercase tracking-wider">Total Tindakan</h5>
-                <h3 class="text-2xl font-extrabold mt-1">{{ $totalTindakan }}</h3>
+                <h5 class="text-xs font-medium text-blue-100 uppercase tracking-wider">Total Kunjungan</h5>
+                <h3 class="text-2xl font-extrabold mt-1">{{ $totalKunjungan }}</h3>
             </div>
             <div class="p-2.5 bg-blue-400/30 rounded-lg">
-                <i class="fa-solid fa-stethoscope text-xl"></i>
+                <i class="fa-solid fa-hospital-user text-xl"></i>
             </div>
         </div>
         <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
@@ -116,7 +116,7 @@
         </div>
         <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Total Akhir (Net)</h5>
+                <h5 class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Grand Total</h5>
                 <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalNetBilling, 0, ',', '.') }}</h3>
             </div>
             <div class="p-2.5 bg-indigo-400/30 rounded-lg">
@@ -138,13 +138,13 @@
         </div>
         <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-amber-100 uppercase tracking-wider">Tindakan Terbanyak</h5>
-                <h3 class="text-sm font-extrabold mt-1 truncate max-w-[140px]" title="{{ $tindakanTerbanyak }}">
-                    {{ $tindakanTerbanyak }}
+                <h5 class="text-xs font-medium text-amber-100 uppercase tracking-wider">Pasien Baru</h5>
+                <h3 class="text-2xl font-extrabold mt-1">
+                    {{ $pasienBaru }} Pasien
                 </h3>
             </div>
             <div class="p-2.5 bg-amber-400/30 rounded-lg">
-                <i class="fa-solid fa-ranking-star text-xl"></i>
+                <i class="fa-solid fa-user-plus text-xl"></i>
             </div>
         </div>
     </div>

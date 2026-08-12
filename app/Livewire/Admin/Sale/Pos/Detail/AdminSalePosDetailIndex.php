@@ -129,6 +129,9 @@ class AdminSalePosDetailIndex extends Component
                 $this->diagnosas = $transaction->diagnosas ?? '';
                 $this->immunization = $transaction->immunization ?? '';
 
+                $company = Company::find(Auth::user()->company_id);
+                $this->is_outside_pharmacy = $transaction->is_outside_pharmacy || ($company?->with_pharmacy ? true : false);
+
                 $this->details();
             } else {
                 return redirect()->route('user.sale.pos');
@@ -769,11 +772,14 @@ class AdminSalePosDetailIndex extends Component
                 ->where('transaction_id', $this->transaction_id)
                 ->exists();
 
+            $isPending = ($transaction->is_pending_payment || $transaction->remaining_bill > 0) && $transaction->status_payment !== 'paid';
+            $status = $isPending ? 'process' : ($this->is_outside_pharmacy ? 'completed' : ($hasMedicine ? 'take_medicine' : 'completed'));
+
             // Update status transaksi
             $transaction->update([
-                // 'status' => $hasMedicine ? (in_array($transaction->status, ['take_medicine', 'completed']) ? $transaction->status : 'take_medicine') : 'completed',
-                'status' => 'take_medicine',
-                'is_take_medicine' => $hasMedicine,
+                'status' => $status,
+                'is_take_medicine' => $this->is_outside_pharmacy ? false : $hasMedicine,
+                'is_outside_pharmacy' => $this->is_outside_pharmacy ? true : false,
                 'cashier_id' => Auth::user()->id,
                 'cashier_name' => Auth::user()->name,
                 'diagnosas' => $this->diagnosas,
