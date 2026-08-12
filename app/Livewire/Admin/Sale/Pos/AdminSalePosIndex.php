@@ -408,9 +408,18 @@ class AdminSalePosIndex extends Component
 
             Session::put('transaction_id', $transaction->id);
 
-            $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first();
+            $location = Location::where('name', 'Instalasi Farmasi')->where('company_id', Auth::user()->company_id)->first()
+                ?? Location::where('company_id', Auth::user()->company_id)->first();
 
-            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0], explode(' ', $location->name))));
+            if (! $location) {
+                $location = Location::create([
+                    'company_id' => Auth::user()->company_id,
+                    'name' => 'Instalasi Farmasi',
+                ]);
+            }
+
+            $locationWords = array_filter(explode(' ', $location->name));
+            $locationCode = strtoupper(implode('', array_map(fn ($word) => $word[0] ?? '', $locationWords))) ?: 'IF';
             $todayCount = Transaction::where('location_id', $location->id)
                 ->whereDate('date', Carbon::now())
                 ->count() + 1;
