@@ -41,16 +41,13 @@ class AdminSalePosIndexTest extends TestCase
 
         \Livewire\Livewire::test(\App\Livewire\Admin\Sale\Pos\AdminSalePosIndex::class)
             ->set('type', 'non-resep')
-            ->set('patient_type', 'guest')
-            ->set('patient_name', 'Guest Patient')
-            ->set('patient_phone', '08999999999')
-            ->call('store')
-            ->assertHasNoErrors()
-            ->assertRedirect(route('user.sale.pos.detail'));
+            ->set('type_customer', 'umum')
+            ->call('saveTransaction')
+            ->assertHasNoErrors();
 
         $this->assertDatabaseHas('transactions', [
             'company_id' => $company->id,
-            'patient_name' => 'Guest Patient',
+            'type_customer' => 'umum',
         ]);
     }
 }
