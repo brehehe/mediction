@@ -98,28 +98,28 @@
         </div>
         <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Tarif (Gross)</h5>
-                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalBilling, 0, ',', '.') }}</h3>
+                <h5 class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Total Tagihan</h5>
+                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalNetBilling, 0, ',', '.') }}</h3>
             </div>
             <div class="p-2.5 bg-emerald-400/30 rounded-lg">
                 <i class="fa-solid fa-cash-register text-xl"></i>
             </div>
         </div>
-        <div class="bg-gradient-to-br from-rose-500 to-rose-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
+        <div class="bg-gradient-to-br from-green-600 to-green-700 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-rose-100 uppercase tracking-wider">Total Diskon</h5>
-                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</h3>
+                <h5 class="text-xs font-medium text-green-100 uppercase tracking-wider">Terbayar</h5>
+                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalTerbayar, 0, ',', '.') }}</h3>
             </div>
-            <div class="p-2.5 bg-rose-400/30 rounded-lg">
-                <i class="fa-solid fa-tags text-xl"></i>
+            <div class="p-2.5 bg-green-500/30 rounded-lg">
+                <i class="fa-solid fa-circle-check text-xl"></i>
             </div>
         </div>
-        <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
+        <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-white p-4 rounded-xl shadow-lg flex items-center justify-between hover:scale-[1.01] transition-transform duration-200">
             <div>
-                <h5 class="text-xs font-medium text-indigo-100 uppercase tracking-wider">Grand Total</h5>
-                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalNetBilling, 0, ',', '.') }}</h3>
+                <h5 class="text-xs font-medium text-amber-100 uppercase tracking-wider">Sisa Pembayaran</h5>
+                <h3 class="text-2xl font-extrabold mt-1">Rp {{ number_format($totalSisaPembayaran, 0, ',', '.') }}</h3>
             </div>
-            <div class="p-2.5 bg-indigo-400/30 rounded-lg">
+            <div class="p-2.5 bg-amber-400/30 rounded-lg">
                 <i class="fa-solid fa-wallet text-xl"></i>
             </div>
         </div>
@@ -203,7 +203,9 @@
                         <th>Jam Masuk</th>
                         <th class="text-right">Tarif (Gross)</th>
                         <th class="text-right">Diskon</th>
-                        <th class="text-right">Total Akhir</th>
+                        <th class="text-right">Grand Total</th>
+                        <th class="text-right">Terbayar</th>
+                        <th class="text-right">Sisa Pembayaran</th>
                         <th class="center w-1">Detail</th>
                     </tr>
                 </thead>
@@ -224,6 +226,8 @@
                             <td class="text-right font-medium text-gray-900">Rp {{ number_format(($trx->total_action_price ?? 0) + ($trx->total_action_discount ?? 0), 0, ',', '.') }}</td>
                             <td class="text-right font-medium text-red-600">Rp {{ number_format($trx->total_action_discount ?? 0, 0, ',', '.') }}</td>
                             <td class="text-right font-semibold text-emerald-700">Rp {{ number_format($trx->total_action_price ?? 0, 0, ',', '.') }}</td>
+                            <td class="text-right font-semibold text-green-700">Rp {{ number_format($trx->payment_amount ?? 0, 0, ',', '.') }}</td>
+                            <td class="text-right font-semibold {{ ($trx->remaining_bill ?? 0) > 0 ? 'text-amber-600' : 'text-gray-500' }}">Rp {{ number_format($trx->remaining_bill ?? 0, 0, ',', '.') }}</td>
                             <td class="center">
                                 <button
                                     @click="open = !open"
@@ -234,40 +238,112 @@
                             </td>
                         </tr>
                         <tr x-show="open" x-cloak class="bg-gray-50/50">
-                            <td colspan="11" class="p-4">
-                                <div class="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
-                                    <table class="w-full text-sm text-left text-gray-500">
-                                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                                            <tr>
-                                                <th class="px-4 py-2">Nama Perawatan / Tindakan</th>
-                                                <th class="px-4 py-2 text-center">Quantity</th>
-                                                <th class="px-4 py-2 text-right">Tarif (Gross)</th>
-                                                <th class="px-4 py-2 text-right">Diskon</th>
-                                                <th class="px-4 py-2 text-right">Total Akhir</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($trx->transactionDetails as $detail)
-                                                <tr class="border-b border-gray-100 last:border-0">
-                                                    <td class="px-4 py-2 font-medium text-gray-900">
-                                                        {{ $detail->product->name ?? $detail->name }}
-                                                    </td>
-                                                    <td class="px-4 py-2 text-center">
-                                                        {{ (int) $detail->quantity }}
-                                                    </td>
-                                                    <td class="px-4 py-2 text-right font-medium text-gray-900">
-                                                        Rp {{ number_format($detail->sub_total_price + ($detail->discount ?? 0), 0, ',', '.') }}
-                                                    </td>
-                                                    <td class="px-4 py-2 text-right font-medium text-red-600">
-                                                        Rp {{ number_format($detail->discount ?? 0, 0, ',', '.') }}
-                                                    </td>
-                                                    <td class="px-4 py-2 text-right font-semibold text-emerald-700">
-                                                        Rp {{ number_format($detail->sub_total_price, 0, ',', '.') }}
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                            <td colspan="13" class="p-4">
+                                <div class="border border-gray-200 rounded-xl bg-white overflow-hidden shadow-sm p-4 space-y-4">
+                                    {{-- Rincian Tindakan --}}
+                                    <div>
+                                        <h6 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-stethoscope text-blue-600"></i> Rincian Perawatan / Tindakan
+                                        </h6>
+                                        <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                            <table class="w-full text-sm text-left text-gray-500">
+                                                <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                                                    <tr>
+                                                        <th class="px-4 py-2">Nama Perawatan / Tindakan</th>
+                                                        <th class="px-4 py-2 text-center">Quantity</th>
+                                                        <th class="px-4 py-2 text-right">Tarif (Gross)</th>
+                                                        <th class="px-4 py-2 text-right">Diskon</th>
+                                                        <th class="px-4 py-2 text-right">Total Akhir</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($trx->transactionDetails as $detail)
+                                                        <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
+                                                            <td class="px-4 py-2 font-medium text-gray-900">
+                                                                {{ $detail->product->name ?? $detail->name }}
+                                                            </td>
+                                                            <td class="px-4 py-2 text-center font-medium">
+                                                                {{ (int) $detail->quantity }}
+                                                            </td>
+                                                            <td class="px-4 py-2 text-right font-medium text-gray-900">
+                                                                Rp {{ number_format($detail->sub_total_price + ($detail->discount ?? 0), 0, ',', '.') }}
+                                                            </td>
+                                                            <td class="px-4 py-2 text-right font-medium text-red-600">
+                                                                Rp {{ number_format($detail->discount ?? 0, 0, ',', '.') }}
+                                                            </td>
+                                                            <td class="px-4 py-2 text-right font-semibold text-emerald-700">
+                                                                Rp {{ number_format($detail->sub_total_price, 0, ',', '.') }}
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    {{-- Rincian Pembayaran / Termin --}}
+                                    <div>
+                                        <h6 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-credit-card text-emerald-600"></i> Rincian Pembayaran & Termin
+                                        </h6>
+                                        <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                            <table class="w-full text-sm text-left text-gray-500">
+                                                <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                                                    <tr>
+                                                        <th class="px-4 py-2">Jenis / Termin</th>
+                                                        <th class="px-4 py-2">Metode Pembayaran</th>
+                                                        <th class="px-4 py-2">Tanggal Bayar</th>
+                                                        <th class="px-4 py-2 text-right">Nominal Terbayar</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @forelse($trx->transactionPayments as $pIndex => $payment)
+                                                        <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
+                                                            <td class="px-4 py-2 font-semibold">
+                                                                @if($payment->is_down_payment || ($trx->is_pending_payment && $pIndex === 0))
+                                                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-semibold">DP (Down Payment)</span>
+                                                                @else
+                                                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-semibold">Termin {{ $pIndex + 1 }}</span>
+                                                                @endif
+                                                            </td>
+                                                            <td class="px-4 py-2 text-gray-900 font-medium">
+                                                                {{ $payment->paymentMethod->name ?? 'Cash / Tunai' }}
+                                                                @if($payment->description)
+                                                                    <span class="text-xs text-gray-400 block font-normal">{{ $payment->description }}</span>
+                                                                @endif
+                                                            </td>
+                                                            <td class="px-4 py-2 text-gray-600 text-xs font-mono">
+                                                                {{ $payment->created_at ? $payment->created_at->format('d/m/Y H:i') : '-' }}
+                                                            </td>
+                                                            <td class="px-4 py-2 text-right font-bold text-emerald-700">
+                                                                Rp {{ number_format($payment->payment_amount ?? 0, 0, ',', '.') }}
+                                                            </td>
+                                                        </tr>
+                                                    @empty
+                                                        <tr class="border-b border-gray-100">
+                                                            <td colspan="4" class="px-4 py-2 text-gray-700 font-medium">
+                                                                <span class="px-2 py-0.5 bg-green-100 text-green-800 rounded text-xs font-semibold mr-2">Pelunasan Langsung</span>
+                                                                Total Terbayar: <strong class="text-emerald-700">Rp {{ number_format($trx->payment_amount ?? 0, 0, ',', '.') }}</strong>
+                                                            </td>
+                                                        </tr>
+                                                    @endforelse
+                                                </tbody>
+                                                <tfoot class="bg-gray-50 text-xs font-bold text-gray-800 border-t">
+                                                    <tr>
+                                                        <td colspan="3" class="px-4 py-2 text-right uppercase tracking-wider">Total Terbayar / Sisa Pembayaran:</td>
+                                                        <td class="px-4 py-2 text-right">
+                                                            <span class="text-emerald-700">Rp {{ number_format($trx->payment_amount ?? 0, 0, ',', '.') }}</span>
+                                                            @if(($trx->remaining_bill ?? 0) > 0)
+                                                                <span class="text-amber-700 ml-3">(Sisa: Rp {{ number_format($trx->remaining_bill, 0, ',', '.') }})</span>
+                                                            @else
+                                                                <span class="text-green-700 ml-3">(Lunas)</span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -275,7 +351,7 @@
                 @empty
                     <tbody>
                         <tr>
-                            <td colspan="10" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
+                            <td colspan="13" class="text-center text-gray-500 py-6">Data rekap perawatan tidak ditemukan.</td>
                         </tr>
                     </tbody>
                 @endforelse

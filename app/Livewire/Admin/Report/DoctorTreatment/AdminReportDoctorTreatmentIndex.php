@@ -192,10 +192,10 @@ class AdminReportDoctorTreatmentIndex extends Component
 
         [$startDate, $endDate] = $this->getEffectiveDates();
 
-        // 1. Main recap table query (completed transactions)
+        // 1. Main recap table query
         $query = Transaction::query()
             ->where('transactions.company_id', $companyId)
-            ->where('transactions.status', 'completed')
+            ->whereIn('transactions.status', ['completed', 'process', 'pending', 'take_medicine'])
             ->whereHas('transactionDetails', function ($q) {
                 $q->where('type_transaction', 'action')
                     ->whereNull('deleted_at');
@@ -252,6 +252,9 @@ class AdminReportDoctorTreatmentIndex extends Component
             'doctor:id,name',
             'patient:id,name',
             'location:id,name',
+            'transactionPayments' => function ($q) {
+                $q->with('paymentMethod:id,name')->orderBy('order', 'asc')->orderBy('created_at', 'asc');
+            },
             'transactionDetails' => function ($q) {
                 $q->where('type_transaction', 'action')
                     ->whereNull('deleted_at')
@@ -277,7 +280,7 @@ class AdminReportDoctorTreatmentIndex extends Component
         $statsQuery = TransactionDetail::query()
             ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
             ->where('transactions.company_id', $companyId)
-            ->where('transactions.status', 'completed')
+            ->whereIn('transactions.status', ['completed', 'process', 'pending', 'take_medicine'])
             ->whereNull('transactions.deleted_at')
             ->where('transaction_details.type_transaction', 'action')
             ->whereNull('transaction_details.deleted_at');
@@ -301,6 +304,11 @@ class AdminReportDoctorTreatmentIndex extends Component
         $totalNetBilling = (float) $statsQuery->sum('transaction_details.sub_total_price');
         $totalDiscount = (float) $statsQuery->sum('transaction_details.discount');
         $totalBilling = $totalNetBilling + $totalDiscount;
+
+        $trxIds = $statsQuery->clone()->distinct('transactions.id')->pluck('transactions.id');
+        $totalTerbayar = (float) Transaction::whereIn('id', $trxIds)->sum('payment_amount');
+        $totalSisaPembayaran = (float) Transaction::whereIn('id', $trxIds)->sum('remaining_bill');
+
         $dokterAktif = (int) $statsQuery->clone()
             ->distinct()
             ->count(DB::raw('COALESCE(transaction_details.doctor_id, transactions.doctor_id)'));
@@ -391,6 +399,8 @@ class AdminReportDoctorTreatmentIndex extends Component
             'totalBilling' => $totalBilling,
             'totalDiscount' => $totalDiscount,
             'totalNetBilling' => $totalNetBilling,
+            'totalTerbayar' => $totalTerbayar,
+            'totalSisaPembayaran' => $totalSisaPembayaran,
             'dokterAktif' => $dokterAktif,
             'tindakanTerbanyak' => $tindakanTerbanyak,
             'pasienBaru' => $pasienBaru,
