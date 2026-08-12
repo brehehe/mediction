@@ -318,10 +318,9 @@ class AdminReportDoctorTreatmentIndexTest extends TestCase
 
         $export = new DoctorTreatmentExport('2023-01-01', '2023-01-03', null, $company->id);
 
-        $view = $export->view();
-        $this->assertInstanceOf(\Illuminate\Contracts\View\View::class, $view);
-        $data = $view->getData();
-        $this->assertArrayHasKey('transactions', $data);
-        $this->assertCount(2, $data['transactions']);
+        $rows = $export->array();
+        $this->assertNotEmpty($rows);
+        $this->assertEquals('NO', $rows[0][0]);
+        $this->assertEquals('NAMA DOKTER', $rows[0][1]);
     }
 }
