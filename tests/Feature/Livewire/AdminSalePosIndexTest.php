@@ -2,8 +2,13 @@
 
 namespace Tests\Feature\Livewire;
 
+use App\Livewire\Admin\Sale\Pos\AdminSalePosIndex;
+use App\Models\Branch\Branch;
+use App\Models\Company\Company;
 use App\Models\User;
+use App\Models\User\UserType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdminSalePosIndexTest extends TestCase
@@ -25,11 +30,17 @@ class AdminSalePosIndexTest extends TestCase
 
     public function test_create_transaction_handles_missing_instalasi_farmasi_location(): void
     {
-        $company = \App\Models\Company\Company::create([
+        $company = Company::create([
             'name' => 'POS Test Company',
             'code' => 'POSTC01',
             'phone' => '08123456789',
             'email' => 'pos@test.com',
+            'is_main' => true,
+        ]);
+
+        $branch = Branch::create([
+            'company_id' => $company->id,
+            'name' => 'Main Branch',
             'is_main' => true,
         ]);
 
@@ -39,7 +50,9 @@ class AdminSalePosIndexTest extends TestCase
         ]);
         $this->actingAs($user);
 
-        \Livewire\Livewire::test(\App\Livewire\Admin\Sale\Pos\AdminSalePosIndex::class)
+        UserType::create(['name' => 'Umum']);
+
+        Livewire::test(AdminSalePosIndex::class)
             ->set('type', 'non-resep')
             ->set('type_customer', 'umum')
             ->call('saveTransaction')

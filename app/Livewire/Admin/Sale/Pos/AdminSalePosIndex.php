@@ -415,6 +415,7 @@ class AdminSalePosIndex extends Component
                 $location = Location::create([
                     'company_id' => Auth::user()->company_id,
                     'name' => 'Instalasi Farmasi',
+                    'description' => 'Instalasi Farmasi',
                 ]);
             }
 
