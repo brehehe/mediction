@@ -209,6 +209,7 @@ class DatabaseSeeder extends Seeder
             // Other
             // ProductSeeder::class,
             // TransactionSeeder::class,
+            // PatientSeeder::class,
         ]);
     }
 }

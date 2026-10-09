@@ -83,6 +83,9 @@ class ReconcilePendingPayments extends Command
             if (! $dryRun) {
                 $transaction->is_pending_payment = 0;
                 $transaction->status_payment = 'paid';
+                if ($transaction->status === 'process') {
+                    $transaction->status = 'completed';
+                }
                 $transaction->save();
             }
         }

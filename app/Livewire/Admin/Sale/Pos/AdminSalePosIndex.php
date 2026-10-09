@@ -614,6 +614,10 @@ class AdminSalePosIndex extends Component
                 'location_name',
                 'doctor_name',
                 'grand_total_price',
+                'payment_amount',
+                'remaining_bill',
+                'is_pending_payment',
+                'status_payment',
             ])
             ->where('company_id', Auth::user()->company_id)
             ->whereIn('status', ['draft', 'process', 'pending', 'take_medicine', 'completed', 'canceled'])

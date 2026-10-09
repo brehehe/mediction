@@ -97,8 +97,10 @@ class AdminSalePendingDetailIndex extends Component
         if ($updateData['remaining_bill'] <= 0) {
             $updateData['status_payment'] = 'paid';
             $updateData['is_pending_payment'] = false;
+            $updateData['status'] = 'completed';
         } else {
             $updateData['status_payment'] = 'partial';
+            $updateData['is_pending_payment'] = true;
         }
 
         $this->transaction->update($updateData);

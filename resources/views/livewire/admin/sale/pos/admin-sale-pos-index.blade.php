@@ -150,7 +150,10 @@
                                         @break
 
                                         @case('process')
-                                            @if ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
+                                            @if ($transaction->status_payment === 'paid' || ($transaction->remaining_bill <= 0 && $transaction->payment_amount > 0))
+                                                <span
+                                                    class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Selesai</span>
+                                            @elseif ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
                                                 <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">Pending</span>
                                             @else
                                                 <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">Menunggu Pembayaran</span>
@@ -231,26 +234,66 @@
                                         @break
 
                                         @case('process')
-                                            @if ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
-                                                <a href="{{ route('user.sale.pending.detail', $transaction->id) }}"
-                                                    class="text-amber-600 hover:text-amber-800 mx-1" title="Lanjutkan Pembayaran di Penjualan Pending">
-                                                    <i class="fas fa-credit-card"></i>
-                                                </a>
-                                            @endif
-                                            @if (Auth::user()->hasRole(['Super Admin', 'Kasir']))
+                                            @if ($transaction->status_payment === 'paid' || ($transaction->remaining_bill <= 0 && $transaction->payment_amount > 0))
                                                 <button class="text-blue-600 hover:text-blue-800 mx-1"
-                                                    wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
-                                                    <i class="fas fa-edit"></i>
+                                                    wire:click="openDetail('{{ $transaction->id }}')" title="Lihat Detail">
+                                                    <i class="fas fa-eye"></i>
                                                 </button>
+                                                @if ($transaction->transaction_recipes_count > 0)
+                                                    <a target="_blank" href="{{ route('user.receipt.recipe', $transaction->id) }}"
+                                                        class="text-yellow-600 hover:text-yellow-800 mx-1" title="Cetak">
+                                                        <i class="fas fa-print"></i>
+                                                    </a>
+                                                @endif
+                                                @if (config('app.salerecipe') == true)
+                                                    <a target="_blank" href="{{ route('print.invoice-a5', $transaction->id) }}"
+                                                        class="text-green-600 hover:text-green-800 mx-1" title="Cetak Satuan">
+                                                        <i class="fas fa-print"></i>
+                                                    </a>
+                                                    <a target="_blank" href="{{ route('print.invoice-total-a5', $transaction->id) }}"
+                                                        class="text-red-600 hover:text-red-800 mx-1" title="Cetak Total">
+                                                        <i class="fas fa-print"></i>
+                                                    </a>
+                                                @else
+                                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','satuan')"
+                                                        class="text-green-600 hover:text-green-800 mx-1" title="Cetak">
+                                                        <i class="fas fa-print"></i>
+                                                    </button>
+                                                    <button onclick="printInvoiceFromPage('{{ $transaction->id }}','total')"
+                                                        class="text-red-600 hover:text-red-800 mx-1" title="Cetak">
+                                                        <i class="fas fa-print"></i>
+                                                    </button>
+                                                @endif
+                                                <a target="_blank" href="{{ route('user.receipt.receipt', $transaction->id) }}"
+                                                    class="text-blue-600 hover:text-blue-800 mx-1" title="Cetak">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
                                                 <button class="text-red-600 hover:text-red-800 mx-1"
                                                     wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             @else
-                                                <button class="text-red-600 hover:text-red-800 mx-1"
-                                                    wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
+                                                @if ($transaction->is_pending_payment || $transaction->remaining_bill > 0)
+                                                    <a href="{{ route('user.sale.pending.detail', $transaction->id) }}"
+                                                        class="text-amber-600 hover:text-amber-800 mx-1" title="Lanjutkan Pembayaran di Penjualan Pending">
+                                                        <i class="fas fa-credit-card"></i>
+                                                    </a>
+                                                @endif
+                                                @if (Auth::user()->hasRole(['Super Admin', 'Kasir']))
+                                                    <button class="text-blue-600 hover:text-blue-800 mx-1"
+                                                        wire:click="openDetail('{{ $transaction->id }}')" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="text-red-600 hover:text-red-800 mx-1"
+                                                        wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                @else
+                                                    <button class="text-red-600 hover:text-red-800 mx-1"
+                                                        wire:click="confirmDelete('{{ $transaction->id }}')" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                @endif
                                             @endif
                                         @break
 

@@ -135,6 +135,7 @@ class AdminSalePendingIndex extends Component
             $transaction->remaining_bill = abs($transaction->payment_change);
             $transaction->payment_change = 0;
             $transaction->status_payment = 'partial';
+            $transaction->is_pending_payment = true;
         } else {
             $transaction->remaining_bill = 0;
             $transaction->status_payment = 'paid';
@@ -156,7 +157,10 @@ class AdminSalePendingIndex extends Component
     {
         $transactions = Transaction::where('company_id', Auth::user()->company_id)
             ->when($this->status_payment === 'draft', function ($query) {
-                $query->whereIn('status_payment', ['draft', 'partial']);
+                $query->where(function ($q) {
+                    $q->whereIn('status_payment', ['draft', 'partial'])
+                        ->orWhere('is_pending_payment', true);
+                });
             }, function ($query) {
                 $query->where('status_payment', $this->status_payment);
             })
@@ -166,7 +170,6 @@ class AdminSalePendingIndex extends Component
                         ->orWhere('patient_name', 'ilike', '%'.$this->search.'%');
                 });
             })
-            ->where('is_pending_payment', true)
             ->orderBy('created_at', 'desc')
             ->paginate($this->perPage);
 
