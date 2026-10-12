@@ -384,7 +384,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
                 </svg>
-                <h2 class="text-xl font-semibold text-gray-800">Form Bukti Tindakan</h2>
+                <h2 class="text-xl font-semibold text-gray-800">{{ $proof_of_action_id ? 'Form Edit Bukti Tindakan' : 'Form Bukti Tindakan' }}</h2>
             </div>
             <button wire:click="closeModalProofOfAction"
                 class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
@@ -502,11 +502,26 @@
 
                     @if ($before_photo)
                         <div class="mt-2 flex items-start gap-3">
-                            <img src="{{ $before_photo->temporaryUrl() }}" class="object-cover rounded-lg"
-                                style="width: 300px; height: 300px;">
+                            <div>
+                                <span class="text-xs text-green-600 font-semibold block mb-1">Foto Baru yang Dipilih:</span>
+                                <img src="{{ $before_photo->temporaryUrl() }}" class="object-cover rounded-lg"
+                                    style="width: 300px; height: 300px;">
+                            </div>
                             <button type="button" wire:click="$set('before_photo', null)"
                                 class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
-                                <i class="fas fa-trash"></i> Hapus
+                                <i class="fas fa-trash"></i> Hapus Foto Baru
+                            </button>
+                        </div>
+                    @elseif ($existing_before_photo)
+                        <div class="mt-2 flex items-start gap-3">
+                            <div>
+                                <span class="text-xs text-gray-500 block mb-1">Foto Saat Ini:</span>
+                                <img src="{{ asset('storage/' . $existing_before_photo) }}" class="object-cover rounded-lg"
+                                    style="width: 300px; height: 300px;">
+                            </div>
+                            <button type="button" wire:click="removeExistingBeforePhoto"
+                                class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
+                                <i class="fas fa-trash"></i> Hapus Foto
                             </button>
                         </div>
                     @endif
@@ -611,11 +626,26 @@
 
                     @if ($after_photo)
                         <div class="mt-2 flex items-start gap-3">
-                            <img src="{{ $after_photo->temporaryUrl() }}" class="object-cover rounded-lg"
-                                style="width: 300px; height: 300px;">
+                            <div>
+                                <span class="text-xs text-green-600 font-semibold block mb-1">Foto Baru yang Dipilih:</span>
+                                <img src="{{ $after_photo->temporaryUrl() }}" class="object-cover rounded-lg"
+                                    style="width: 300px; height: 300px;">
+                            </div>
                             <button type="button" wire:click="$set('after_photo', null)"
                                 class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
-                                <i class="fas fa-trash"></i> Hapus
+                                <i class="fas fa-trash"></i> Hapus Foto Baru
+                            </button>
+                        </div>
+                    @elseif ($existing_after_photo)
+                        <div class="mt-2 flex items-start gap-3">
+                            <div>
+                                <span class="text-xs text-gray-500 block mb-1">Foto Saat Ini:</span>
+                                <img src="{{ asset('storage/' . $existing_after_photo) }}" class="object-cover rounded-lg"
+                                    style="width: 300px; height: 300px;">
+                            </div>
+                            <button type="button" wire:click="removeExistingAfterPhoto"
+                                class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
+                                <i class="fas fa-trash"></i> Hapus Foto
                             </button>
                         </div>
                     @endif
@@ -636,7 +666,7 @@
             <button wire:click="saveAction"
                 class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-colors">
                 <i class="fas fa-save"></i>
-                <span>Simpan</span>
+                <span>{{ $proof_of_action_id ? 'Perbarui' : 'Simpan' }}</span>
             </button>
         </div>
     </div>

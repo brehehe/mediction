@@ -424,16 +424,22 @@
         </div>
     @elseif ($tab == 'bukti-tindakan')
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-            <div class="flex items-center">
-                <span class="text-sm text-gray-700 mr-2">Tampil</span>
-                <select class="mt-1 form-control" wire:model.live='perPage'>
-                    <option value="5">5</option>
-                    <option value="10">10</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                <span class="text-sm text-gray-700 ml-2">data</span>
+            <div class="flex flex-wrap items-center gap-3">
+                <button wire:click="createProofOfAction()"
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Tambahkan Bukti Tindakan
+                </button>
+                <div class="flex items-center">
+                    <span class="text-sm text-gray-700 mr-2">Tampil</span>
+                    <select class="mt-1 form-control" wire:model.live='perPage'>
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span class="text-sm text-gray-700 ml-2">data</span>
+                </div>
             </div>
 
             <div class="relative w-full sm:w-64">
@@ -452,16 +458,24 @@
                     <thead>
                         <tr>
                             <th class="w-1 center">No</th>
+                            <th>Kunjungan / Transaksi</th>
                             <th>Deskripsi</th>
                             <th>Foto Sebelum</th>
                             <th>Foto Setelah</th>
                             <th>Tanggal</th>
+                            <th class="w-1 center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($proofs as $index => $proof)
                             <tr>
                                 <td class="center">{{ $proofs->firstItem() + $index }}</td>
+                                <td>
+                                    <span class="font-semibold text-[#1E3A8A] font-mono">{{ $proof->transaction?->code ?? '-' }}</span>
+                                    @if ($proof->transaction?->date)
+                                        <span class="block text-xs text-gray-500">{{ Carbon\Carbon::parse($proof->transaction->date)->translatedFormat('d F Y') }}</span>
+                                    @endif
+                                </td>
                                 <td>{{ $proof->description ?? '-' }}</td>
                                 <td>
                                     <img src="{{ $proof->before_photo ? asset('storage/' . $proof->before_photo) : asset('asset/img/No-Image-Placeholder.svg.png') }}"
@@ -476,6 +490,22 @@
                                         id="after-image-{{ $proof->id }}">
                                 </td>
                                 <td>{{ Carbon\Carbon::parse($proof->created_at)->translatedFormat('d F Y') ?? '-' }}
+                                </td>
+                                <td class="center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button
+                                            wire:click="editProofOfAction('{{ $proof->id }}')"
+                                            class="btn btn-warning" data-bs-toggle="tooltip"
+                                            data-bs-placement="top" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                        <button
+                                            wire:click="confirmDeleteProofOfAction('{{ $proof->id }}')"
+                                            class="btn btn-danger" data-bs-toggle="tooltip"
+                                            data-bs-placement="top" title="Hapus">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -1337,4 +1367,135 @@
             </div>
         </div>
     @endif
+
+    {{-- Modal Bukti Tindakan Pasien --}}
+    <div wire:ignore.self id="modalPatientProofOfAction"
+        class="fixed inset-0 bg-overlay hidden items-center justify-center z-50 transition-opacity duration-300 ease-in-out">
+        <div
+            class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full transform transition-all scale-95 duration-300 ease-out animate-fade-in mx-4">
+            <!-- Header -->
+            <div class="flex justify-between items-center p-6 border-b flex-none">
+                <div class="flex items-center gap-2">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13 16h-1v-4h-1m1-4h.01M12 20.5C6.753 20.5 2.5 16.247 2.5 11S6.753 1.5 12 1.5 21.5 5.753 21.5 11 17.247 20.5 12 20.5z" />
+                    </svg>
+                    <h2 class="text-xl font-semibold text-gray-800">
+                        {{ $proof_of_action_id ? 'Edit Bukti Tindakan Pasien' : 'Tambah Bukti Tindakan Pasien' }}
+                    </h2>
+                </div>
+                <button wire:click="closeModalProofOfAction"
+                    class="text-gray-500 hover:text-red-500 transition-colors text-2xl leading-none cursor-pointer">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="px-6 py-4 text-gray-600 max-h-[70vh] overflow-y-auto">
+                <!-- Transaction Selection -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Pilih Kunjungan / Transaksi <span class="text-red-600">*</span></label>
+                    <select wire:model="proof_transaction_id" class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                        <option value="">-- Pilih Kunjungan Pasien --</option>
+                        @foreach ($patient_transactions as $trx)
+                            <option value="{{ $trx->id }}">
+                                {{ $trx->code }} ({{ Carbon\Carbon::parse($trx->date)->translatedFormat('d F Y') }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('proof_transaction_id')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Description Field -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Deskripsi Tindakan <span class="text-red-600">*</span></label>
+                    <textarea wire:model='proof_description' rows="3" placeholder="Masukkan deskripsi tindakan"
+                        class="mt-1 block w-full rounded-md border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"></textarea>
+                    @error('proof_description')
+                        <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <!-- Before Photo -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Foto Sebelum Tindakan</label>
+                        <input type="file" wire:model="proof_before_photo" accept="image/*"
+                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        @if ($proof_before_photo)
+                            <div class="mt-2 flex items-start gap-2">
+                                <div>
+                                    <span class="text-xs text-green-600 font-semibold block mb-1">Foto Baru:</span>
+                                    <img src="{{ $proof_before_photo->temporaryUrl() }}" class="object-cover rounded-lg w-36 h-36">
+                                </div>
+                                <button type="button" wire:click="$set('proof_before_photo', null)" class="px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        @elseif ($proof_existing_before_photo)
+                            <div class="mt-2 flex items-start gap-2">
+                                <div>
+                                    <span class="text-xs text-gray-500 block mb-1">Foto Saat Ini:</span>
+                                    <img src="{{ asset('storage/' . $proof_existing_before_photo) }}" class="object-cover rounded-lg w-36 h-36">
+                                </div>
+                                <button type="button" wire:click="removeExistingBeforePhoto" class="px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        @endif
+                        @error('proof_before_photo')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- After Photo -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Foto Sesudah Tindakan</label>
+                        <input type="file" wire:model="proof_after_photo" accept="image/*"
+                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        @if ($proof_after_photo)
+                            <div class="mt-2 flex items-start gap-2">
+                                <div>
+                                    <span class="text-xs text-green-600 font-semibold block mb-1">Foto Baru:</span>
+                                    <img src="{{ $proof_after_photo->temporaryUrl() }}" class="object-cover rounded-lg w-36 h-36">
+                                </div>
+                                <button type="button" wire:click="$set('proof_after_photo', null)" class="px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        @elseif ($proof_existing_after_photo)
+                            <div class="mt-2 flex items-start gap-2">
+                                <div>
+                                    <span class="text-xs text-gray-500 block mb-1">Foto Saat Ini:</span>
+                                    <img src="{{ asset('storage/' . $proof_existing_after_photo) }}" class="object-cover rounded-lg w-36 h-36">
+                                </div>
+                                <button type="button" wire:click="removeExistingAfterPhoto" class="px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        @endif
+                        @error('proof_after_photo')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex justify-end gap-3 p-6 border-t bg-gray-50">
+                <button wire:click="closeModalProofOfAction"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    Batal
+                </button>
+                <button wire:click="saveProofOfAction"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-colors">
+                    <i class="fas fa-save"></i>
+                    <span>{{ $proof_of_action_id ? 'Perbarui' : 'Simpan' }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </div>

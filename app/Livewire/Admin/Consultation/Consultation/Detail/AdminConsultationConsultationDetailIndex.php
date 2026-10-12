@@ -201,6 +201,12 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public $after_photo;
 
+    public $proof_of_action_id;
+
+    public $existing_before_photo;
+
+    public $existing_after_photo;
+
     // Recipe
     public $recipes = [];
 
@@ -1704,12 +1710,46 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function createProofOfAction()
     {
+        $this->reset(['proof_of_action_id', 'description', 'type_before_photo', 'before_photo', 'type_after_photo', 'after_photo', 'existing_before_photo', 'existing_after_photo']);
+
         return $this->dispatch('open-modal', ['id' => 'modalProofOfAction']);
+    }
+
+    public function editProofOfAction($id)
+    {
+        $proof_of_action = TransactionProofOfAction::find($id);
+
+        if (! $proof_of_action) {
+            AlertHelper::error('Gagal', 'Bukti tindakan tidak ditemukan.');
+
+            return;
+        }
+
+        $this->proof_of_action_id = $proof_of_action->id;
+        $this->description = $proof_of_action->description;
+        $this->existing_before_photo = $proof_of_action->before_photo;
+        $this->existing_after_photo = $proof_of_action->after_photo;
+        $this->type_before_photo = $proof_of_action->before_photo ? 'upload' : null;
+        $this->type_after_photo = $proof_of_action->after_photo ? 'upload' : null;
+        $this->before_photo = null;
+        $this->after_photo = null;
+
+        $this->dispatch('open-modal', ['id' => 'modalProofOfAction']);
+    }
+
+    public function removeExistingBeforePhoto()
+    {
+        $this->existing_before_photo = null;
+    }
+
+    public function removeExistingAfterPhoto()
+    {
+        $this->existing_after_photo = null;
     }
 
     public function closeModalProofOfAction()
     {
-        $this->reset(['description', 'type_before_photo', 'before_photo', 'type_after_photo', 'after_photo']);
+        $this->reset(['proof_of_action_id', 'description', 'type_before_photo', 'before_photo', 'type_after_photo', 'after_photo', 'existing_before_photo', 'existing_after_photo']);
         $this->dispatch('close-modal', ['id' => 'modalProofOfAction']);
     }
 
@@ -1721,7 +1761,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             'after_photo' => 'nullable|image|max:2048',
         ]);
 
-        $before_photo = null;
+        $before_photo = $this->existing_before_photo;
         if ($this->before_photo) {
             $manager = new ImageManager(new Driver);
             $image = $manager->read($this->before_photo->getRealPath());
@@ -1734,7 +1774,7 @@ class AdminConsultationConsultationDetailIndex extends Component
             $before_photo = 'proof_of_action/before/'.$randomName;
         }
 
-        $after_photo = null;
+        $after_photo = $this->existing_after_photo;
         if ($this->after_photo) {
             $manager = new ImageManager(new Driver);
             $image = $manager->read($this->after_photo->getRealPath());
@@ -1746,15 +1786,40 @@ class AdminConsultationConsultationDetailIndex extends Component
             Storage::disk('public')->put('proof_of_action/after/'.$randomName, (string) $encoded);
             $after_photo = 'proof_of_action/after/'.$randomName;
         }
-        TransactionProofOfAction::create([
-            'transaction_id' => $this->transaction_id,
-            'description' => $this->description,
-            'before_photo' => $before_photo,
-            'after_photo' => $after_photo,
-            'date' => now(),
-            'user_id' => $this->transaction->patient_id,
-        ]);
-        AlertHelper::success('Berhasil', 'Bukti tindakan berhasil ditambahkan.');
+
+        if ($this->proof_of_action_id) {
+            $proof_of_action = TransactionProofOfAction::find($this->proof_of_action_id);
+
+            if ($proof_of_action) {
+                if ($proof_of_action->before_photo && $proof_of_action->before_photo !== $before_photo && Storage::disk('public')->exists($proof_of_action->before_photo)) {
+                    Storage::disk('public')->delete($proof_of_action->before_photo);
+                }
+                if ($proof_of_action->after_photo && $proof_of_action->after_photo !== $after_photo && Storage::disk('public')->exists($proof_of_action->after_photo)) {
+                    Storage::disk('public')->delete($proof_of_action->after_photo);
+                }
+
+                $proof_of_action->update([
+                    'description' => $this->description,
+                    'before_photo' => $before_photo,
+                    'after_photo' => $after_photo,
+                ]);
+
+                AlertHelper::success('Berhasil', 'Bukti tindakan berhasil diperbarui.');
+            } else {
+                AlertHelper::error('Gagal', 'Bukti tindakan tidak ditemukan.');
+            }
+        } else {
+            TransactionProofOfAction::create([
+                'transaction_id' => $this->transaction_id,
+                'description' => $this->description,
+                'before_photo' => $before_photo,
+                'after_photo' => $after_photo,
+                'date' => now(),
+                'user_id' => $this->transaction->patient_id,
+            ]);
+            AlertHelper::success('Berhasil', 'Bukti tindakan berhasil ditambahkan.');
+        }
+
         $this->closeModalProofOfAction();
         $this->detailProofOfAction();
     }
@@ -1766,8 +1831,8 @@ class AdminConsultationConsultationDetailIndex extends Component
 
     public function deleteProofOfAction($id)
     {
-
-        $proof_of_action = TransactionProofOfAction::find($id[0]);
+        $id = is_array($id) ? $id[0] : $id;
+        $proof_of_action = TransactionProofOfAction::find($id);
 
         if ($proof_of_action) {
             if ($proof_of_action->before_photo && Storage::disk('public')->exists($proof_of_action->before_photo)) {

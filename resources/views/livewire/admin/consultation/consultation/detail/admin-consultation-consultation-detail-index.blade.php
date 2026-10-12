@@ -1484,7 +1484,7 @@
                 this.panning = false;
             }
         }">
-            @if (!in_array($status, ['completed', 'cancelled']))
+            @if ($status !== 'cancelled')
                 <div class="md:col-span-2 mb-4">
                     <button wire:click="createProofOfAction()"
                         class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md w-full"><i
@@ -1500,7 +1500,7 @@
                                 <th>Deskripsi</th>
                                 <th>Sebelum Tindakan</th>
                                 <th>Setelah Tindakan</th>
-                                @if (!in_array($status, ['completed', 'cancelled']))
+                                @if ($status !== 'cancelled')
                                     <th class="w-1 center">Aksi</th>
                                 @endif
                             </tr>
@@ -1524,9 +1524,15 @@
                                             @click="openModal('{{ $proof_of_action['after_photo'] ? asset('storage/' . $proof_of_action['after_photo']) : asset('asset/img/No-Image-Placeholder.svg.png') }}')"
                                             id="after-image-{{ $proof_of_action['id'] }}">
                                     </td>
-                                    @if (!in_array($status, ['completed', 'cancelled']))
+                                    @if ($status !== 'cancelled')
                                         <td class="center">
                                             <div class="flex items-center justify-center gap-2">
+                                                <button
+                                                    wire:click="editProofOfAction('{{ $proof_of_action['id'] }}')"
+                                                    class="btn btn-warning" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" title="Edit">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
                                                 <button
                                                     wire:click="confirmDeleteProofOfAction('{{ $proof_of_action['id'] }}')"
                                                     class="btn btn-danger" data-bs-toggle="tooltip"

@@ -17,14 +17,18 @@ use App\Models\Transaction\TransactionReference;
 use App\Models\User;
 use App\Models\User\AllergyMedicine;
 use App\Models\User\UserControlSchedule;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Session;
 
 class AdminConsultationPatientDetailIndex extends Component
 {
-    use WithPagination;
+    use WithFileUploads, WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -53,6 +57,20 @@ class AdminConsultationPatientDetailIndex extends Component
     public $odontogram = null; // Needed for blade compatibility if we share code
 
     public $odontogram_color = '#3b82f6'; // Default color
+
+    public $proof_of_action_id;
+
+    public $proof_transaction_id;
+
+    public $proof_description;
+
+    public $proof_before_photo;
+
+    public $proof_after_photo;
+
+    public $proof_existing_before_photo;
+
+    public $proof_existing_after_photo;
 
     public function mount($id = null)
     {
@@ -144,6 +162,7 @@ class AdminConsultationPatientDetailIndex extends Component
             'icd9s' => $this->getIcd9s(),
             'actions' => $this->getActions(),
             'proofs' => $this->getProofs(),
+            'patient_transactions' => $this->tab === 'bukti-tindakan' ? Transaction::where('patient_id', $this->user_id)->where('company_id', auth()->user()->company_id)->orderBy('date', 'desc')->get(['id', 'code', 'date']) : collect(),
             'userControls' => $this->getUserControls(),
             'references' => $this->getReferences(),
             'recipes' => $this->getRecipes(),
@@ -312,6 +331,7 @@ class AdminConsultationPatientDetailIndex extends Component
         return TransactionProofOfAction::select('id', 'transaction_id', 'date', 'before_photo', 'after_photo', 'description', 'created_at')
             ->whereIn('transaction_id', $this->transactions)
             ->where('company_id', auth()->user()->company_id)
+            ->with(['transaction:id,code,date'])
             ->when($this->search, function ($query) {
                 $query->where('description', 'ilike', '%'.$this->search.'%')
                     ->orWhere('before_photo', 'ilike', '%'.$this->search.'%')
@@ -468,5 +488,177 @@ class AdminConsultationPatientDetailIndex extends Component
             ->groupBy('product_id', 'product_name')
             ->orderBy('total_quantity', 'desc')
             ->paginate($this->perPage);
+    }
+
+    public function createProofOfAction()
+    {
+        $this->reset([
+            'proof_of_action_id',
+            'proof_transaction_id',
+            'proof_description',
+            'proof_before_photo',
+            'proof_after_photo',
+            'proof_existing_before_photo',
+            'proof_existing_after_photo',
+        ]);
+
+        $latestTransaction = Transaction::where('patient_id', $this->user_id)
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('date', 'desc')
+            ->first();
+        $this->proof_transaction_id = $latestTransaction?->id;
+
+        $this->dispatch('open-modal', ['id' => 'modalPatientProofOfAction']);
+    }
+
+    public function editProofOfAction($id)
+    {
+        $proof = TransactionProofOfAction::find($id);
+
+        if (! $proof) {
+            AlertHelper::error('Gagal', 'Bukti tindakan tidak ditemukan.');
+
+            return;
+        }
+
+        $this->proof_of_action_id = $proof->id;
+        $this->proof_transaction_id = $proof->transaction_id;
+        $this->proof_description = $proof->description;
+        $this->proof_existing_before_photo = $proof->before_photo;
+        $this->proof_existing_after_photo = $proof->after_photo;
+        $this->proof_before_photo = null;
+        $this->proof_after_photo = null;
+
+        $this->dispatch('open-modal', ['id' => 'modalPatientProofOfAction']);
+    }
+
+    public function closeModalProofOfAction()
+    {
+        $this->reset([
+            'proof_of_action_id',
+            'proof_transaction_id',
+            'proof_description',
+            'proof_before_photo',
+            'proof_after_photo',
+            'proof_existing_before_photo',
+            'proof_existing_after_photo',
+        ]);
+
+        $this->dispatch('close-modal', ['id' => 'modalPatientProofOfAction']);
+    }
+
+    public function removeExistingBeforePhoto()
+    {
+        $this->proof_existing_before_photo = null;
+    }
+
+    public function removeExistingAfterPhoto()
+    {
+        $this->proof_existing_after_photo = null;
+    }
+
+    public function saveProofOfAction()
+    {
+        $this->validate([
+            'proof_transaction_id' => 'required',
+            'proof_description' => 'required',
+            'proof_before_photo' => 'nullable|image|max:2048',
+            'proof_after_photo' => 'nullable|image|max:2048',
+        ], [
+            'proof_transaction_id.required' => 'Pilih kunjungan/transaksi pasien terlebih dahulu.',
+            'proof_description.required' => 'Deskripsi tindakan wajib diisi.',
+            'proof_before_photo.image' => 'File foto sebelum harus berupa gambar.',
+            'proof_before_photo.max' => 'Ukuran foto sebelum maksimal 2MB.',
+            'proof_after_photo.image' => 'File foto setelah harus berupa gambar.',
+            'proof_after_photo.max' => 'Ukuran foto setelah maksimal 2MB.',
+        ]);
+
+        $before_photo = $this->proof_existing_before_photo;
+        if ($this->proof_before_photo) {
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->proof_before_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/before/'.$randomName, (string) $encoded);
+            $before_photo = 'proof_of_action/before/'.$randomName;
+        }
+
+        $after_photo = $this->proof_existing_after_photo;
+        if ($this->proof_after_photo) {
+            $manager = new ImageManager(new Driver);
+            $image = $manager->read($this->proof_after_photo->getRealPath());
+            if ($image->width() > 1024) {
+                $image->scaleDown(width: 1024);
+            }
+            $encoded = $image->toWebp(70);
+            $randomName = Str::random(40).'.webp';
+            Storage::disk('public')->put('proof_of_action/after/'.$randomName, (string) $encoded);
+            $after_photo = 'proof_of_action/after/'.$randomName;
+        }
+
+        if ($this->proof_of_action_id) {
+            $proof = TransactionProofOfAction::find($this->proof_of_action_id);
+
+            if ($proof) {
+                if ($proof->before_photo && $proof->before_photo !== $before_photo && Storage::disk('public')->exists($proof->before_photo)) {
+                    Storage::disk('public')->delete($proof->before_photo);
+                }
+                if ($proof->after_photo && $proof->after_photo !== $after_photo && Storage::disk('public')->exists($proof->after_photo)) {
+                    Storage::disk('public')->delete($proof->after_photo);
+                }
+
+                $proof->update([
+                    'transaction_id' => $this->proof_transaction_id,
+                    'description' => $this->proof_description,
+                    'before_photo' => $before_photo,
+                    'after_photo' => $after_photo,
+                ]);
+
+                AlertHelper::success('Berhasil', 'Bukti tindakan berhasil diperbarui.');
+            } else {
+                AlertHelper::error('Gagal', 'Bukti tindakan tidak ditemukan.');
+            }
+        } else {
+            TransactionProofOfAction::create([
+                'transaction_id' => $this->proof_transaction_id,
+                'description' => $this->proof_description,
+                'before_photo' => $before_photo,
+                'after_photo' => $after_photo,
+                'date' => now(),
+                'user_id' => $this->user_id,
+            ]);
+
+            AlertHelper::success('Berhasil', 'Bukti tindakan berhasil ditambahkan.');
+        }
+
+        $this->closeModalProofOfAction();
+    }
+
+    public function confirmDeleteProofOfAction($id)
+    {
+        return AlertHelper::confirmDelete('deleteProofOfAction', 'Apakah Anda yakin ingin menghapus bukti tindakan ini?', $id);
+    }
+
+    public function deleteProofOfAction($id)
+    {
+        $id = is_array($id) ? $id[0] : $id;
+        $proof = TransactionProofOfAction::find($id);
+
+        if ($proof) {
+            if ($proof->before_photo && Storage::disk('public')->exists($proof->before_photo)) {
+                Storage::disk('public')->delete($proof->before_photo);
+            }
+            if ($proof->after_photo && Storage::disk('public')->exists($proof->after_photo)) {
+                Storage::disk('public')->delete($proof->after_photo);
+            }
+
+            $proof->delete();
+            AlertHelper::success('Berhasil', 'Bukti tindakan berhasil dihapus.');
+        } else {
+            AlertHelper::error('Gagal', 'Bukti tindakan tidak ditemukan.');
+        }
     }
 }
