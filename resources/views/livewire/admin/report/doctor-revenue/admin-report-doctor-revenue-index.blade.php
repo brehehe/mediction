@@ -106,11 +106,12 @@
     {{-- Chart Section --}}
     @if($isSingleView)
         <div x-data="{
-            chart: null,
             init() {
-                const ctx = document.getElementById('trendChart')?.getContext('2d');
-                if (!ctx) return;
-                this.chart = new Chart(ctx, {
+                const canvas = document.getElementById('trendChart');
+                const ctx = canvas?.getContext('2d');
+                if (!ctx || typeof Chart === 'undefined') return;
+                Chart.getChart(canvas)?.destroy();
+                const chart = new Chart(ctx, {
                     type: 'line',
                     data: {
                         labels: {{ json_encode($chartLabels ?? []) }},
@@ -157,10 +158,10 @@
 
                 this.$wire.on('chartDataUpdated', (event) => {
                     const data = event[0];
-                    if (this.chart) {
-                        this.chart.data.labels = data.labels;
-                        this.chart.data.datasets[0].data = data.billing;
-                        this.chart.update();
+                    if (chart && data) {
+                        chart.data.labels = data.labels;
+                        chart.data.datasets[0].data = data.billing;
+                        chart.update();
                     }
                 });
             }

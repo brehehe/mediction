@@ -396,171 +396,176 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('alpine:init', () => {
-            Alpine.data('revenueChart', (initialLabels, initialRevenue) => ({
-                chart: null,
-                init() {
-                    const ctx = this.$refs.canvas.getContext('2d');
-                    this.chart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: initialLabels,
-                            datasets: [{
-                                label: 'Revenue',
-                                data: initialRevenue,
-                                borderColor: 'rgb(59, 130, 246)',
-                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                                borderWidth: 3,
-                                fill: true,
-                                tension: 0.4
-                            }]
+            const createDashboardChart = (buildConfig, extractUpdate) => (initialLabels, initialData) => {
+                let chart = null;
+                let updateHandler = null;
+
+                return {
+                    init() {
+                        const canvas = this.$refs.canvas;
+                        const ctx = canvas?.getContext('2d');
+                        if (!ctx || typeof Chart === 'undefined') {
+                            return;
+                        }
+
+                        Chart.getChart(canvas)?.destroy();
+                        chart = new Chart(ctx, buildConfig(initialLabels, initialData));
+
+                        updateHandler = (e) => {
+                            if (!chart || !e.detail) {
+                                return;
+                            }
+                            const next = extractUpdate(e.detail);
+                            if (next) {
+                                chart.data.labels = next.labels;
+                                chart.data.datasets[0].data = next.data;
+                                chart.update();
+                            }
+                        };
+                        window.addEventListener('charts-updated', updateHandler);
+                    },
+                    destroy() {
+                        if (updateHandler) {
+                            window.removeEventListener('charts-updated', updateHandler);
+                            updateHandler = null;
+                        }
+                        if (chart) {
+                            chart.destroy();
+                            chart = null;
+                        }
+                    }
+                };
+            };
+
+            Alpine.data('revenueChart', createDashboardChart(
+                (labels, revenue) => ({
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Revenue',
+                            data: revenue,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
                         },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: { display: false }
-                            },
-                            scales: {
-                                y: {
-                                    beginAtZero: true,
-                                    ticks: {
-                                        callback: function(value) {
-                                            return 'Rp ' + value.toLocaleString('id-ID');
-                                        }
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + value.toLocaleString('id-ID');
                                     }
                                 }
                             }
                         }
-                    });
+                    }
+                }),
+                (detail) => detail.monthlyLabels && detail.monthlyRevenue
+                    ? { labels: detail.monthlyLabels, data: detail.monthlyRevenue }
+                    : null
+            ));
 
-                    window.addEventListener('charts-updated', (e) => {
-                        if (e.detail && e.detail.monthlyLabels && e.detail.monthlyRevenue) {
-                            this.chart.data.labels = e.detail.monthlyLabels;
-                            this.chart.data.datasets[0].data = e.detail.monthlyRevenue;
-                            this.chart.update();
+            Alpine.data('transactionTypesChart', createDashboardChart(
+                (labels, data) => ({
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(239, 68, 68, 0.8)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
                         }
-                    });
-                }
-            }));
+                    }
+                }),
+                (detail) => detail.transactionTypesLabels && detail.transactionTypesData
+                    ? { labels: detail.transactionTypesLabels, data: detail.transactionTypesData }
+                    : null
+            ));
 
-            Alpine.data('transactionTypesChart', (initialLabels, initialData) => ({
-                chart: null,
-                init() {
-                    const ctx = this.$refs.canvas.getContext('2d');
-                    this.chart = new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                            labels: initialLabels,
-                            datasets: [{
-                                data: initialData,
-                                backgroundColor: [
-                                    'rgba(59, 130, 246, 0.8)',
-                                    'rgba(16, 185, 129, 0.8)',
-                                    'rgba(245, 158, 11, 0.8)',
-                                    'rgba(239, 68, 68, 0.8)'
-                                ],
-                                borderWidth: 2,
-                                borderColor: '#fff'
-                            }]
+            Alpine.data('dailyTransactionsChart', createDashboardChart(
+                (labels, data) => ({
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Transactions',
+                            data,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
                         },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: { position: 'bottom' }
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                }),
+                (detail) => detail.dailyLabels && detail.dailyTransactions
+                    ? { labels: detail.dailyLabels, data: detail.dailyTransactions }
+                    : null
+            ));
+
+            Alpine.data('paymentMethodsChart', createDashboardChart(
+                (labels, data) => ({
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: [
+                                'rgba(147, 51, 234, 0.8)',
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(239, 68, 68, 0.8)',
+                                'rgba(34, 197, 94, 0.8)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 12 } }
                             }
                         }
-                    });
-
-                    window.addEventListener('charts-updated', (e) => {
-                        if (e.detail && e.detail.transactionTypesLabels && e.detail.transactionTypesData) {
-                            this.chart.data.labels = e.detail.transactionTypesLabels;
-                            this.chart.data.datasets[0].data = e.detail.transactionTypesData;
-                            this.chart.update();
-                        }
-                    });
-                }
-            }));
-
-            Alpine.data('dailyTransactionsChart', (initialLabels, initialData) => ({
-                chart: null,
-                init() {
-                    const ctx = this.$refs.canvas.getContext('2d');
-                    this.chart = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: initialLabels,
-                            datasets: [{
-                                label: 'Transactions',
-                                data: initialData,
-                                backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                                borderColor: 'rgba(16, 185, 129, 1)',
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: { display: false }
-                            },
-                            scales: {
-                                y: { beginAtZero: true }
-                            }
-                        }
-                    });
-
-                    window.addEventListener('charts-updated', (e) => {
-                        if (e.detail && e.detail.dailyLabels && e.detail.dailyTransactions) {
-                            this.chart.data.labels = e.detail.dailyLabels;
-                            this.chart.data.datasets[0].data = e.detail.dailyTransactions;
-                            this.chart.update();
-                        }
-                    });
-                }
-            }));
-
-            Alpine.data('paymentMethodsChart', (initialLabels, initialData) => ({
-                chart: null,
-                init() {
-                    const ctx = this.$refs.canvas.getContext('2d');
-                    this.chart = new Chart(ctx, {
-                        type: 'pie',
-                        data: {
-                            labels: initialLabels,
-                            datasets: [{
-                                data: initialData,
-                                backgroundColor: [
-                                    'rgba(147, 51, 234, 0.8)',
-                                    'rgba(245, 158, 11, 0.8)',
-                                    'rgba(239, 68, 68, 0.8)',
-                                    'rgba(34, 197, 94, 0.8)'
-                                ],
-                                borderWidth: 2,
-                                borderColor: '#fff'
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                    labels: { fontSize: 12 }
-                                }
-                            }
-                        }
-                    });
-
-                    window.addEventListener('charts-updated', (e) => {
-                        if (e.detail && e.detail.paymentMethodsLabels && e.detail.paymentMethodsData) {
-                            this.chart.data.labels = e.detail.paymentMethodsLabels;
-                            this.chart.data.datasets[0].data = e.detail.paymentMethodsData;
-                            this.chart.update();
-                        }
-                    });
-                }
-            }));
+                    }
+                }),
+                (detail) => detail.paymentMethodsLabels && detail.paymentMethodsData
+                    ? { labels: detail.paymentMethodsLabels, data: detail.paymentMethodsData }
+                    : null
+            ));
         });
     </script>
     <script>
