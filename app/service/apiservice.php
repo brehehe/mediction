@@ -35,10 +35,11 @@ class apiservice
 
     public function createUser($user, $identity_card_mother = false)
     {
-        // Langkah 1: Cek apakah sudah ada pasien berdasarkan company_id, nik, dan name
-        $checkResponse = Http::withHeaders([
-            'Accept' => 'application/json',
-        ])->get($this->url.'/testing/patient/get-nik', [
+        try {
+            // Langkah 1: Cek apakah sudah ada pasien berdasarkan company_id, nik, dan name
+            $checkResponse = Http::withHeaders([
+                'Accept' => 'application/json',
+            ])->timeout(8)->get($this->url.'/testing/patient/get-nik', [
             'company_id' => $user->company_id,
             'nik' => $user->userDetail->identity_card,
             'name' => $user->name,
@@ -106,16 +107,26 @@ class apiservice
 
         $response = Http::withHeaders([
             'Accept' => 'application/json',
-        ])->post($this->url.'/testing/patient/post-put', $data);
+        ])->timeout(8)->post($this->url.'/testing/patient/post-put', $data);
 
-        $responseData = $response->json();
-        Log::info('API Response Patient: ', [
-            'response_data' => $responseData,
-            'status_code' => $response->status(),
-            'success' => $response->successful(),
-        ]);
+            $responseData = $response->json();
+            Log::info('API Response Patient: ', [
+                'response_data' => $responseData,
+                'status_code' => $response->status(),
+                'success' => $response->successful(),
+            ]);
 
-        return $responseData;
+            return $responseData;
+        } catch (\Throwable $e) {
+            Log::warning('SatuSehat createUser failed/timed out: '.$e->getMessage(), [
+                'user_id' => $user->id ?? null,
+            ]);
+
+            return [
+                'status' => 'skipped',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     public function syncCompany($company)
