@@ -18,7 +18,7 @@ class ControlDoctor extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'day' => 'json',
+        'days' => 'json',
         'start_time' => 'datetime:H:i',
         'end_time' => 'datetime:H:i',
     ];
@@ -54,13 +54,13 @@ class ControlDoctor extends Model
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->whereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'like', '%'.$search.'%');
-                })->orWhere('day', 'like', '%'.$search.'%')
-                    ->orWhere('start_time', 'like', '%'.$search.'%')
-                    ->orWhere('end_time', 'like', '%'.$search.'%')
-                    ->orWhere('max_patients', 'like', '%'.$search.'%')
+                    $q->where('name', 'ilike', '%'.$search.'%');
+                })->orWhereRaw('days::text ilike ?', ['%'.$search.'%'])
+                    ->orWhereRaw('start_time::text ilike ?', ['%'.$search.'%'])
+                    ->orWhereRaw('end_time::text ilike ?', ['%'.$search.'%'])
+                    ->orWhereRaw('max_patients::text ilike ?', ['%'.$search.'%'])
                     ->orWhereHas('company', function ($q) use ($search) {
-                        $q->where('name', 'like', '%'.$search.'%');
+                        $q->where('name', 'ilike', '%'.$search.'%');
                     });
             });
         }
