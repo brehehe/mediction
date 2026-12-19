@@ -100,6 +100,10 @@ class AdminSalePosRecipeIndex extends Component
 
     public $is_pending_payment = false;
 
+    public $dp_amount = '';
+
+    public $dp_payment_method_id = '';
+
     public $diagnosas;
 
     public $immunization;
@@ -148,6 +152,15 @@ class AdminSalePosRecipeIndex extends Component
                 $this->transaction = $transaction;
                 $this->is_insurance = $transaction->is_insurance ?? false;
                 $this->is_pending_payment = $transaction->is_pending_payment ?? false;
+
+                $dpPayment = $transaction->transactionPayments()->where('is_down_payment', true)->first();
+                if ($dpPayment) {
+                    $this->dp_amount = number_format($dpPayment->payment_amount, 0, ',', '.');
+                    $this->dp_payment_method_id = $dpPayment->payment_method_id;
+                } else {
+                    $this->dp_amount = '';
+                    $this->dp_payment_method_id = '';
+                }
                 $this->transaction_id = $transaction_id;
                 $this->discount_type = $transaction->discount_type ?? 'rupiah';
                 $this->discount = $this->discount_type == 'percentage' ? $transaction->discount : number_format($transaction->discount, 0, ',', '.');
@@ -1911,12 +1924,92 @@ class AdminSalePosRecipeIndex extends Component
                 $transaction->save();
             }
 
+            $is_dp = $transactionPayment->is_down_payment;
             $transactionPayment->delete();
+            if ($is_dp) {
+                $this->dp_amount = '';
+                $this->dp_payment_method_id = '';
+            }
             $this->updateTotal();
             AlertHelper::success('Berhasil', 'Pembayaran berhasil dihapus.');
         } else {
             AlertHelper::error('Gagal', 'Pembayaran tidak ditemukan.');
         }
+    }
+
+    public function updatedIsPendingPayment($value)
+    {
+        if (! $value && $this->transaction && $this->transaction->id) {
+            $this->transaction->transactionPayments()->where('is_down_payment', true)->delete();
+            $this->dp_amount = '';
+            $this->dp_payment_method_id = '';
+            $this->updateTotal();
+        }
+    }
+
+    public function updatedDpAmount($value)
+    {
+        $amount = intval(preg_replace('/[^0-9]/', '', strval($this->dp_amount)));
+        $this->dp_amount = $amount > 0 ? number_format($amount, 0, ',', '.') : '';
+        $this->saveOrUpdateDownPayment();
+    }
+
+    public function updatedDpPaymentMethodId($value)
+    {
+        $this->saveOrUpdateDownPayment();
+    }
+
+    public function saveOrUpdateDownPayment()
+    {
+        if (! $this->transaction || ! $this->transaction->id) {
+            return;
+        }
+
+        $amount = intval(preg_replace('/[^0-9]/', '', strval($this->dp_amount)));
+
+        if ($amount <= 0 && ! $this->dp_payment_method_id) {
+            $this->transaction->transactionPayments()->where('is_down_payment', true)->delete();
+            $this->updateTotal();
+
+            return;
+        }
+
+        if ($amount > 0 && $this->dp_payment_method_id) {
+            $paymentMethod = PaymentMethod::find($this->dp_payment_method_id);
+            $payment_type = $paymentMethod ? $paymentMethod->type : null;
+            $admin_fee = 0;
+            if ($payment_type === 'debit_card' || $payment_type === 'credit_card' || $payment_type === 'qris') {
+                $admin_fee = $paymentMethod->percentage > 0
+                    ? (int) ($amount * ($paymentMethod->percentage / 100))
+                    : ($paymentMethod->value_admin_fee ?? 0);
+            }
+
+            $dpPayment = $this->transaction->transactionPayments()->where('is_down_payment', true)->first();
+            if ($dpPayment) {
+                $dpPayment->update([
+                    'payment_method_id' => $this->dp_payment_method_id,
+                    'payment_amount' => $amount,
+                    'admin_fee' => $admin_fee,
+                    'payment_real' => $amount + $admin_fee,
+                ]);
+            } else {
+                TransactionPayment::create([
+                    'user_id' => $this->transaction->patient_id,
+                    'transaction_id' => $this->transaction->id,
+                    'payment_method_id' => $this->dp_payment_method_id,
+                    'description' => 'Down Payment (DP)',
+                    'payment_amount' => $amount,
+                    'admin_fee' => $admin_fee,
+                    'payment_real' => $amount + $admin_fee,
+                    'company_id' => Auth::user()->company_id,
+                    'is_down_payment' => true,
+                ]);
+            }
+        } else {
+            $this->transaction->transactionPayments()->where('is_down_payment', true)->delete();
+        }
+
+        $this->updateTotal();
     }
 
     public function updatedPaymentAmount()
